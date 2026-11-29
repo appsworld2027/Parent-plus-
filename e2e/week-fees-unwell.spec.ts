@@ -80,11 +80,11 @@ test('UN-10 a class-cancel failure midway: the cancelled class family is told, t
   });
   await page.addInitScript(() => { (window as any).__announceFixture = { posts: [], fails: 0 }; });
   await backend(page, { academy: true, readyClass: true });
-  await page.addInitScript(() => {   // installed after the fixture so it wraps it: the 2nd class save fails
+  await page.addInitScript(() => {   // installed after the fixture so it wraps it: the 2nd class cancel fails
     let saves = 0; const original = window.fetch.bind(window);
     window.fetch = async (input, init) => {
       const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      if (raw.includes('/rpc/save_class_session') && ++saves === 2) return new Response(JSON.stringify({ message: 'Fictional failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      if (raw.includes('/rpc/cancel_class') && ++saves === 2) return new Response(JSON.stringify({ message: 'Fictional failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
       return original(input, init);
     };
   });
