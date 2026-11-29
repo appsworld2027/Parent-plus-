@@ -61,3 +61,24 @@ Contracts: `docs/product/<slug>/ACCEPTANCE.md` (attendance-patterns, fee-receipt
 
 ## 10. Memory updates
 None saved outside the repo. Durable rules live in `AGENTS.md`, this file and `docs/product/SESSION_STATE.md`.
+
+---
+## Update 29 Nov — corrections and security review (self-review, NOT independent)
+**Corrections to the sections above:** my features are already released: PR #58 merged `MM/development` into `main` and contains `fd794a2`. Other sessions have since built M2-09, M2-07, M2-23, M2-10, M2-43, M2-24 and parent attendance (see `docs/product/BACKLOG.md` on `MM/development`); Coach Plus is the active build (session P10). Check that backlog before building anything.
+
+**Scope reviewed:** `supabase/functions/notify-batch` (deployed v2), `public.push_*` tables and functions on `parentplus-dev`, `supabase/candidates/202611280030_web_push.sql`. Method: live catalog queries on the hosted dev project plus code reading. Not independent; a fresh session should repeat it.
+
+| Check | Result |
+|---|---|
+| `verify_jwt` | ON for `notify-batch` (also checks `auth.getUser()` in code → 401 when signed out; live smoke test earlier) |
+| Function grants | `push_targets`, `push_forget`: service_role only (anon/authenticated cannot execute). `save/remove_push_subscription`: authenticated only (no anon). All SECURITY DEFINER with `search_path = ''`, all checking `auth.uid()` where relevant |
+| Table grants / RLS | `push_subscriptions`, `push_settings`: RLS on, no policies, no anon/authenticated privileges; service_role only |
+| Coach authority | caller must see the batch through RLS (`batches` policy `academy_access` = `coach_private.owns_academy`); strangers/parents get 403 |
+| Family/academy isolation | `push_targets` returns only active-linked parents of children currently enrolled in that batch; tested incl. inactive link and other batch (WP-05/06) |
+| VAPID private key | stored only in `public.push_settings` (service role only); never returned (only the public key is); never logged; never in repo/chat. At review time `push_settings` was empty (key is created on first call) and there were 0 subscriptions |
+| Secrets in repo | none |
+| SSRF | FOUND: a client could store any URL as endpoint and the server would POST to it. FIXED in two layers: deployed v2 filters endpoints to https/443 + allowlisted push hosts (done by another session; repo source now synced to match) and a DB CHECK constraint `push_subscriptions_endpoint_host` (migration `web_push_endpoint_hardening`, test WP-09) |
+| Abuse / rate limit | NOT FIXED: no per-coach rate limit on pushes (a coach could spam their own families). Low risk; open item |
+| Staff/delegates | not applicable yet (workspace candidates 015–021 unapplied); the function trusts only academy owners |
+| Endpoint takeover | a user who learns another browser's endpoint could re-assign it (endpoints are unguessable secrets); accepted, the upsert also supports legitimately switching account on a shared browser |
+| Not exercised | real push delivery to a real browser; live refusals for stranger/other coach (needs live sign-in) |

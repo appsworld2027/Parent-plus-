@@ -47,3 +47,8 @@ revoke all on function public.save_push_subscription(text,text,text), public.rem
 grant execute on function public.save_push_subscription(text,text,text), public.remove_push_subscription(text) to authenticated;
 grant execute on function public.push_targets(uuid), public.push_forget(text) to service_role;
 grant select, insert on public.push_settings to service_role;
+
+-- Hardening (security review 29 Nov): only real browser push services can be stored (defence in depth with the function's own allowlist).
+alter table public.push_subscriptions drop constraint if exists push_subscriptions_endpoint_host;
+alter table public.push_subscriptions add constraint push_subscriptions_endpoint_host
+  check (endpoint ~* '^https://([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)/');

@@ -32,7 +32,7 @@ beforeAll(async () => {
 });
 
 describe('web push candidate', () => {
-  const ep = (n: number) => `https://push.example.test/send/fictional-endpoint-${n}`;
+  const ep = (n: number) => `https://fcm.googleapis.com/fcm/send/fictional-endpoint-${n}`;
   const save = (who: string, endpoint: string) => { return ok(`select public.save_push_subscription('${endpoint}', 'fictional-p256dh-key-1', 'fictional-auth-1')`); };
   it('WP-01 a parent saves and replaces their own subscription (one row per endpoint)', async () => {
     await as(parent); expect(await save(parent, ep(1))).toBe(true); expect(await save(parent, ep(1))).toBe(true);
@@ -70,6 +70,12 @@ describe('web push candidate', () => {
     await db.exec('reset role'); expect((await rows(`select * from public.push_subscriptions where endpoint='${ep(1)}'`)).length).toBe(1);
     await as(parent); await ok(`select public.remove_push_subscription('${ep(1)}')`);
     await db.exec('reset role'); expect((await rows(`select * from public.push_subscriptions where endpoint='${ep(1)}'`)).length).toBe(0);
+  });
+  it('WP-09 only real push-service hosts can be stored (no internal or arbitrary URLs)', async () => {
+    await as(parent);
+    for (const bad of ['https://internal.example.test/hook-aaaaaaaaaaaa', 'http://fcm.googleapis.com/fcm/send/aaaaaaaaaaaa', 'https://fcm.googleapis.com.evil.test/aaaaaaaaaaaa', 'https://169.254.169.254/latest/meta-data/aaaaaa']) expect(await save(parent, bad)).toBe(false);
+    for (const good of ['https://updates.push.services.mozilla.com/wpush/v2/aaaaaaaaaaaa', 'https://wns2-pn1p.notify.windows.com/w/?token=aaaaaaaaaaaa', 'https://web.push.apple.com/aaaaaaaaaaaaaaaaaaaa']) expect(await save(parent, good)).toBe(true);
+    await db.exec('reset role'); await db.exec(`delete from public.push_subscriptions where endpoint like '%mozilla%' or endpoint like '%windows%' or endpoint like '%apple%'`);
   });
   it('WP-08 the server can drop a dead endpoint', async () => {
     await db.exec('reset role'); await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values ('${parent}','${ep(4)}','aaaaaaaaaaaa','bbbbbbbbbbbb')`);

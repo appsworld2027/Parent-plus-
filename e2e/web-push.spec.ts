@@ -15,7 +15,7 @@ async function fakePush(page: Page, permission: 'default' | 'denied' | 'granted'
     N.requestPermission = async () => { if (state === 'default') state = ans as string; return state; };
     (window as unknown as { Notification: unknown }).Notification = N;
     (window as unknown as { PushManager: unknown }).PushManager = function () {};
-    const reg = { pushManager: { getSubscription: async () => sub, subscribe: async () => { sub = { endpoint: 'https://push.example.test/send/fictional-device-endpoint', toJSON: () => ({ endpoint: 'https://push.example.test/send/fictional-device-endpoint', keys: { p256dh: 'fictional-p256dh-key', auth: 'fictional-auth-secret' } }), unsubscribe: async () => { sub = null; return true; } }; return sub; } } };
+    const reg = { pushManager: { getSubscription: async () => sub, subscribe: async () => { sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/fictional-device-endpoint', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/fictional-device-endpoint', keys: { p256dh: 'fictional-p256dh-key', auth: 'fictional-auth-secret' } }), unsubscribe: async () => { sub = null; return true; } }; return sub; } } };
     Object.defineProperty(navigator, 'serviceWorker', { value: { register: async () => reg, getRegistration: async () => reg, ready: Promise.resolve(reg) }, configurable: true });
   }, [permission, answer, supported] as const);
 }
@@ -26,7 +26,7 @@ test('WPN-01/02/06 parent turns alerts on, then off', async ({ page }) => {
   await expect(page.getByText('Get alerts from your coach', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Turn on notifications', exact: true }).click();
   await expect(page.getByText('Alerts are on for this device', { exact: true })).toBeVisible();
-  expect((await fixture(page)).subs).toEqual(['https://push.example.test/send/fictional-device-endpoint']);
+  expect((await fixture(page)).subs).toEqual(['https://fcm.googleapis.com/fcm/send/fictional-device-endpoint']);
   await page.getByRole('button', { name: 'Turn off notifications', exact: true }).click();
   await expect(page.getByText('Get alerts from your coach', { exact: true })).toBeVisible();
   expect((await fixture(page)).subs).toEqual([]);
