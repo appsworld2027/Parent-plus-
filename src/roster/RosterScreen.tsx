@@ -13,6 +13,11 @@ import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
 import { TeachingPathCard } from '../teachingpath/TeachingPathCard';
+import { loadPath, type KV } from '../teachingpath/store';
+import type { TeachingPath } from '../teachingpath/path';
+import { stagesForChild } from '../reports/monthlyReport';
+import { firstWhatsappPhone } from '../observations/whatsapp';
+import { deviceStorage } from '../deviceStorage';
 import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRosterScreen';
 import { PhotoControl } from '../photos/PhotoControl';
 import { localParts } from '../classes/model';
@@ -194,6 +199,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   }
   const profile = data?.students.find(student=>student.id===profileId);
   const profileBatches = profile ? data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).map(e=>data.batches.find(b=>b.id===e.batch_id)).filter((b):b is Batch=>!!b)??[] : [];
+  const [childStages,setChildStages]=useState<string[]>([]);
+  const stageKey=profileBatches.map(b=>b.id).join(',');
+  useEffect(()=>{let on=true;setChildStages([]);if(profile&&stageKey)void Promise.all(stageKey.split(',').map(b=>loadPath(deviceStorage as KV,academy,b).catch(()=>null))).then(ps=>{if(on)setChildStages(stagesForChild(ps.filter((p):p is TeachingPath=>!!p)));});return()=>{on=false;};},[academy,profile?.id,stageKey]);
   const selectedBatch = data?.batches.find(batch => batch.id === activeBatch && !batch.archived_at);
   const members = data && activeBatch ? batchStudents(data, activeBatch, today) : [];
   const heading = batchDraft ? (studentDraft ? 'Create a batch for this student' : data?.batches.some(x => x.id === batchDraft.id) ? 'Edit batch' : 'Create a batch') : studentDraft ? (data?.students.some(x => x.id === studentDraft.id) ? 'Edit student' : 'Add a student')
@@ -287,7 +295,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label="Create a batch for this student" soft disabled={working} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
         </>}
       </View>
-      {!profile.archived_at && <MonthlyReportCard key={profile.id} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={data?.contacts.find(contact=>contact.student_id===profile.id)?.phone} disabled={working} />}
+      {!profile.archived_at && <MonthlyReportCard key={profile.id} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
       {!profile.archived_at && <ParentLinkCard key={profile.id} academy={academy} student={profile.id} name={profile.name} savedEmail={data?.contacts.find(contact=>contact.student_id===profile.id)?.email} disabled={working} onWorking={setBusy} />}
       <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={working} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
     </> : <>

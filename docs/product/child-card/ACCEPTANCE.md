@@ -16,3 +16,10 @@ AI-drafted under founder direction of 29 Nov 2026; not separately approved. Reco
 | CC-10 | it goes only to that child's family: shared by WhatsApp to that student's guardian phone only when the coach taps share |
 Out: auto-sending, parent-app copy, AI wording.
 Tests: tests/child-card.test.ts (9), tests/monthly-report.test.ts (existing), e2e/monthly-report.spec.ts (5). NOT RUN: real WhatsApp send; device.
+
+## Review fixes (independent review CONDITIONAL, 29 Nov)
+- CC-08 now enforced: a Next line that sounds like a deadline, rank, score, comparison or diagnosis is left out of the family text with a message; flagged notes show a warning before sharing.
+- CC-09 now wired: approved teaching-path stage names (device) appear as one-tap choices; typing still works.
+- CC-11 truncation by character (emoji at the cut crashed the share link).
+- CC-12 several guardians: first usable WhatsApp number.
+- NOT RUN: independent re-review of these fixes; real WhatsApp; device.

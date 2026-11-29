@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { wallTime } from '../classes/model';
 import { whatsappLink } from '../observations/whatsapp';
-import { monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
+import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
 
 // Monthly progress report for one child (M2-23). Built only from attendance and recorded observations the coach already saved.
 // Facts are read for the chosen month only (range queries, paged) so long histories are never silently cut off.
@@ -34,7 +34,7 @@ async function loadFacts(academy: string, student: string, month: string, timezo
   }
   return { marks, notes };
 }
-export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, disabled }: { academy: string; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
+export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[] } | null>(null), [next, setNext] = useState('');
   const current = useRef(student); current.current = student;
   const thisMonth = monthKey(new Date().toISOString(), timezone);
@@ -50,7 +50,10 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
   return <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
     <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. It goes only to this child's family, and only when you share it. Only notes you wrote for this child alone are included; nothing is sent until you choose to share it. Read the text before sharing.</Text>
     <View style={s.row}>{[thisMonth, previousMonth(thisMonth)].map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Prepare ${monthLabel(m)} report`} disabled={busy || disabled} onPress={() => { void prepare(m); }} style={s.btn}><Text style={s.btnText}>{monthLabel(m)}</Text></Pressable>)}</View>
-    <TextInput accessibilityLabel="What the class works on next (optional)" value={next} onChangeText={v => setNext(v.slice(0, 120))} placeholder="What the class works on next (optional)" style={s.input} />
+    <TextInput accessibilityLabel="What the class works on next (optional)" value={next} onChangeText={v => setNext(cutChars(v, 120))} placeholder="What the class works on next (optional)" style={s.input} />
+    {stages.length > 0 && <View style={s.row}>{stages.map(g => <Pressable key={g} accessibilityRole="button" accessibilityLabel={`Use stage ${g} as next`} onPress={() => setNext(cutChars(g, 120))} style={s.btn}><Text style={s.btnText}>{g}</Text></Pressable>)}</View>}
+    {!!report?.nextBlocked && <Text accessibilityRole="alert" style={s.err}>{report.nextBlocked}</Text>}
+    {!!report?.noteWarning && <Text accessibilityRole="alert" style={s.err}>One of the notes sounds like a deadline, rank or comparison. Read it and edit the note before sharing.</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {report && <><Text style={s.report} selectable>{report.text}</Text>
       {report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}
