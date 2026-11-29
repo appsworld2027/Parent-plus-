@@ -1,0 +1,115 @@
+// P5 candidate migration 202611290034 on a disposable in-memory Postgres (PGlite). Never touches a hosted database.
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+
+const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const [owner, other, academy, foreign, batch, batch2, student, student2, session] = [1, 2, 11, 12, 31, 32, 21, 22, 51].map(id);
+let db: PGlite;
+const asUser = (user = owner) => db.exec(`reset role; set request.jwt.claim.sub='${user}'; set role authenticated;`);
+async function rejected(sql: string, params: unknown[], code?: string) {
+  await db.exec('savepoint expected_error');
+  try { await (code ? expect(db.query(sql, params)).rejects.toMatchObject({ code }) : expect(db.query(sql, params)).rejects.toBeTruthy()); }
+  finally { await db.exec('rollback to savepoint expected_error; release savepoint expected_error'); }
+}
+const ctx = (rev = 0) => `${batch}|2026-11-12T10:00:00.000Z|2026-11-12T11:00:00.000Z|scheduled`;
+const save = (revision: number, marks: object[]) => db.query<{ r: number }>('select public.save_class_attendance_checked($1,$2,$3,$4::jsonb) as r', [session, revision, ctx(), JSON.stringify(marks)]);
+const status = async (s = student) => (await db.query<{ status: string }>('select status from public.attendance where session_id=$1 and student_id=$2', [session, s])).rows[0]?.status;
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+    create schema auth; create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+    grant usage on schema auth,public to authenticated,anon,service_role; grant execute on function auth.uid() to authenticated,anon,service_role;`);
+  for (const f of ['202611110001_coach_foundation.sql', '202611120002_roster_operations.sql', '202611120003_classes_attendance.sql', '202611120004_attendance_context.sql'])
+    await db.exec(readFileSync(new URL(`../supabase/migrations/${f}`, import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/candidates/202611290034_coach_plus_p5.sql', import.meta.url), 'utf8'));
+  await db.query('insert into auth.users values($1),($2)', [owner, other]);
+}, 60_000);
+beforeEach(async () => {
+  await db.exec('begin');
+  await db.query('insert into public.academies(id,owner_id,name) values($1,$2,$3),($4,$5,$6)', [academy, owner, 'Fictional A', foreign, other, 'Fictional B']);
+  await db.query('insert into public.batches(id,academy_id,name) values($1,$2,$3),($4,$2,$5)', [batch, academy, 'Class A', batch2, 'Class B']);
+  await db.query('insert into public.students(id,academy_id,name) values($1,$2,$3),($4,$2,$5)', [student, academy, 'Student A', student2, 'Student B']);
+  await db.query("insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,'2026-11-01'),($1,$4,$3,'2026-11-01')", [academy, student, batch, student2]);
+  await asUser();
+  await db.query('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [academy, session, batch, '2026-11-12T10:00:00Z', '2026-11-12T11:00:00Z', 'Room 1', 'scheduled']);
+});
+afterEach(async () => { await db.exec('rollback; reset role;'); });
+afterAll(async () => { await db?.close(); });
+
+describe('P5-1 excused status', () => {
+  it('EX-DB-01 excused is accepted and stored; existing statuses still work', async () => {
+    await save(0, [{ student_id: student, status: 'excused' }, { student_id: student2, status: 'late' }]);
+    expect(await status()).toBe('excused'); expect(await status(student2)).toBe('late');
+  });
+  it('EX-DB-02 an unknown status is still refused (22023) and nothing is saved', async () => {
+    await rejected('select public.save_class_attendance_checked($1,0,$2,$3::jsonb)', [session, ctx(), JSON.stringify([{ student_id: student, status: 'sick' }, { student_id: student2, status: 'present' }])], '22023');
+    expect(await status()).toBeUndefined();
+  });
+  it('EX-DB-03 the table constraint also refuses a direct bad status', async () => {
+    await db.exec('reset role');
+    await rejected("insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values($1,$2,$3,$4,'sick')", [academy, session, student, batch]);
+  });
+});
+
+const hist = async () => (await db.query<{ student_id: string; version: number; previous_status: string | null; new_status: string; reason: string | null }>(
+  'select student_id,version,previous_status,new_status,reason from public.attendance_history where session_id=$1 order by student_id,version', [session])).rows;
+const correct = (revision: number, changes: object[], reason: string) =>
+  db.query<{ r: number }>('select public.correct_class_attendance($1,$2,$3::jsonb,$4) as r', [session, revision, JSON.stringify(changes), reason]);
+
+describe('P5-2 attendance correction with reason and versioned history', () => {
+  beforeEach(async () => { await save(0, [{ student_id: student, status: 'present' }, { student_id: student2, status: 'absent' }]); });
+  it('HIST-01 the first save records version 1 for each child with no reason', async () => {
+    expect(await hist()).toEqual([{ student_id: student, version: 1, previous_status: null, new_status: 'present', reason: null }, { student_id: student2, version: 1, previous_status: null, new_status: 'absent', reason: null }]);
+  });
+  it('HIST-02 a correction changes the mark, adds version 2 with the reason and bumps the revision', async () => {
+    const r = (await correct(1, [{ student_id: student2, status: 'excused' }], 'Parent called: fever')).rows[0].r;
+    expect(r).toBe(2); expect(await status(student2)).toBe('excused'); expect(await status()).toBe('present');
+    expect((await hist()).filter(h => h.student_id === student2)).toEqual([{ student_id: student2, version: 1, previous_status: null, new_status: 'absent', reason: null }, { student_id: student2, version: 2, previous_status: 'absent', new_status: 'excused', reason: 'Parent called: fever' }]);
+    expect((await db.query<{ attendance_revision: number }>('select attendance_revision from public.class_sessions where id=$1', [session])).rows[0].attendance_revision).toBe(2);
+  });
+  it('HIST-03 a reason of 3-300 characters is required', async () => {
+    for (const reason of ['', '  ', 'ab', 'x'.repeat(301)]) await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: student2, status: 'late' }]), reason], '22023');
+    expect(await status(student2)).toBe('absent');
+  });
+  it('HIST-04 a stale revision is refused (40001) and nothing changes', async () => {
+    await rejected('select public.correct_class_attendance($1,0,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: student2, status: 'late' }]), 'Marked wrongly'], '40001');
+    expect(await status(student2)).toBe('absent'); expect((await hist()).length).toBe(2);
+  });
+  it('HIST-05 another academy owner cannot correct; unknown child is refused', async () => {
+    await asUser(other); await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: student2, status: 'late' }]), 'Not my class'], '42501');
+    await asUser(); await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: id(99), status: 'late' }]), 'Unknown child'], '22023');
+  });
+  it('HIST-06 a correction that changes nothing, a duplicate child or an invalid status is refused', async () => {
+    const go = (changes: object[]) => rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify(changes), 'Checking again'], '22023');
+    await go([{ student_id: student, status: 'present' }]);
+    await go([{ student_id: student, status: 'late' }, { student_id: student, status: 'absent' }]);
+    await go([{ student_id: student, status: 'sick' }]); await go([]);
+  });
+  it('HIST-07 a multi-child correction is all or nothing', async () => {
+    await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: student, status: 'late' }, { student_id: id(99), status: 'late' }]), 'Both wrong'], '22023');
+    expect(await status()).toBe('present'); expect((await hist()).length).toBe(2);
+  });
+  it('HIST-08 history is readable by the owner only and never writable by clients', async () => {
+    expect((await db.query('select 1 from public.attendance_history')).rows.length).toBe(2);
+    await asUser(other); expect((await db.query('select 1 from public.attendance_history')).rows.length).toBe(0);
+    await asUser(); await rejected("insert into public.attendance_history(academy_id,session_id,student_id,version,new_status) values($1,$2,$3,9,'present')", [academy, session, student]);
+    await rejected("update public.attendance_history set reason='edited'", []); await rejected('delete from public.attendance_history', []);
+  });
+  it('HIST-09 the older full re-save still works and is recorded without a reason', async () => {
+    await save(1, [{ student_id: student, status: 'late' }, { student_id: student2, status: 'absent' }]);
+    expect((await hist()).filter(h => h.student_id === student).pop()).toEqual({ student_id: student, version: 2, previous_status: 'present', new_status: 'late', reason: null });
+    expect((await hist()).filter(h => h.student_id === student2).length).toBe(1);
+  });
+  it('HIST-10 a cancelled class cannot be corrected', async () => {
+    await db.exec("reset role; update public.class_sessions set status='cancelled'"); await asUser();
+    await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: student, status: 'late' }]), 'Late arrival'], '22023');
+  });
+  it('HIST-11 a mark saved before history existed gets its original recorded on first correction', async () => {
+    await db.exec('reset role; alter table public.attendance disable trigger user; delete from public.attendance_history; alter table public.attendance enable trigger user;'); await asUser();
+    await correct(1, [{ student_id: student, status: 'late' }], 'Arrived late');
+    expect((await hist()).filter(h => h.student_id === student)).toEqual([{ student_id: student, version: 1, previous_status: null, new_status: 'present', reason: null }, { student_id: student, version: 2, previous_status: 'present', new_status: 'late', reason: 'Arrived late' }]);
+  });
+});

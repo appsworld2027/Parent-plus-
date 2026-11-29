@@ -18,8 +18,10 @@ import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { attendanceDrafts } from './localDrafts';
 import { ClassSafetyCard } from '../safety/ClassSafetyCard';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
-import { classValues, completeMarks, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
-import { classFailure, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
+import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
+import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
+import { changedMarks, correctionProblem } from './history';
+import { classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
 import { fillLabel, suggestedMarks } from './smartDefaults';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
@@ -57,6 +59,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [busy, setBusy] = useState(false);
   const [holidayAsk, setHolidayAsk] = useState(false);
   const [usual, setUsual] = useState<Marks>({});
+  const [correctionReason, setCorrectionReason] = useState('');
   const [signalMarks, setSignalMarks] = useState<Marks>({});
   const openedSession = useRef('');
   const [familyNote, setFamilyNote] = useState('');
@@ -122,7 +125,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   useEffect(() => { onBusyChange(busy); return () => onBusyChange(false); }, [busy, onBusyChange]);
   useEffect(onViewChange, [draft?.id, active?.session.id, onViewChange]);
 
-  function close() { setBatchDraft(null); setDraft(null); setActive(null); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
+  function close() { setBatchDraft(null); setDraft(null); setActive(null); setCorrectionReason(''); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
   function back() { if (dirty || batchDraft) setDiscard(true); else { close(); void reload(); } }
   function edit(session?: ClassSession) {
     const start = session ? localParts(session.starts_at, academy.timezone) : { date: selectedDate, time: '16:00' };
@@ -184,7 +187,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
           setConflict(local);
         } else { value.marks = marks; value.local = true; setNotice('Unsent attendance draft restored from this device. Review and save to your class.'); }
       }
-      openedSession.current = loaded.session.id; setActive(value); setDirty(false); setUsual({}); setSignalMarks({});
+      openedSession.current = loaded.session.id; setActive(value); setDirty(false); setUsual({}); setSignalMarks({}); setCorrectionReason('');
       if (loaded.session.attendance_revision === 0) void loadSessionSignals(academy.id, loaded.session.id).then(rows => openedSession.current === loaded.session.id && setSignalMarks(marksFromSignals(rows, eligibleStudents(latest, loaded.session, academy.timezone).map(x => x.id), {}))).catch(() => setSignalMarks({}));
       if (loaded.session.attendance_revision === 0) void loadBatchHistory(academy.id, loaded.session.batch_id, loaded.session.starts_at).then(h => openedSession.current === loaded.session.id && setUsual(suggestedMarks(h.sessions, h.marks, eligibleStudents(latest, loaded.session, academy.timezone).map(x => x.id), {}))).catch(() => setUsual({}));
     } catch (failure) { setError(classFailure(failure, 'Attendance could not be opened. Check the connection and class status. Your device draft is retained.')); }
@@ -208,7 +211,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   async function finishSaved(value: Active, revision: number) {
     setActive({ ...value, session: { ...value.session, attendance_revision: revision }, saved: value.marks, local: false });
     const count = (mark: Mark) => Object.values(value.marks).filter(saved => saved === mark).length;
-    setDirty(false); setNotice(`Attendance saved to your class. Present: ${count('present')} · Late: ${count('late')} · Absent: ${count('absent')}.`, { kind: 'success', title: 'Attendance saved to class' });
+    setDirty(false); setNotice(`Attendance saved to your class. Present: ${count('present')} · Late: ${count('late')} · Absent: ${count('absent')}${count('excused') ? ` · Excused: ${count('excused')}` : ''}.`, { kind: 'success', title: 'Attendance saved to class' });
     // A cleanup failure must not misrepresent a confirmed server save as failed.
     try { await attendanceDrafts.clear(scope(value.session.id)); setDeviceDraft(null); }
     catch { setNotice('Attendance saved to your class. The old device draft could not be cleared; it will be compared when reopened.', { title: 'Attendance saved; device cleanup needs attention' }); }
@@ -233,6 +236,21 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       } catch { setError(classFailure(failure, 'Attendance was not confirmed. Your entries remain on this screen. Reconnect and reopen saved attendance.')); }
       onViewChange();
     } finally { setBusy(false); }
+  }
+  // A saved class is corrected with a reason; every change lands in the class history (P5-2).
+  async function submitCorrection() {
+    if (!active || busy) return;
+    const changes = changedMarks(active.saved, active.marks), problem = correctionProblem(correctionReason);
+    if (!changes.length) return;
+    if (problem) { setError(problem); onViewChange(); return; }
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const revision = await correctAttendance(active.session, changes, correctionReason);
+      setActive({ ...active, session: { ...active.session, attendance_revision: revision }, saved: active.marks, local: false }); setCorrectionReason(''); setDirty(false);
+      setNotice(`Correction saved: ${changes.length} ${changes.length === 1 ? 'mark' : 'marks'} changed. The class history shows your reason.`, { kind: 'success', title: 'Correction saved' });
+      try { await attendanceDrafts.clear(scope(active.session.id)); setDeviceDraft(null); } catch { /* the draft is compared when the class is reopened */ }
+    } catch (failure) { setError(classFailure(failure, 'The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again.')); onViewChange(); }
+    finally { setBusy(false); }
   }
   async function discardDeviceDraft() {
     setBusy(true); setError(''); setNotice('');
@@ -281,8 +299,10 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {(() => { const fresh = Object.fromEntries(Object.entries(usual).filter(([id]) => !active.marks[id] && !signalMarks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>Based on each child's last 5 classes. Nothing is saved until you tap Save.</Text><Button title={fillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       <Button title="Mark all present" disabled={busy || !students.length || students.length > 500 || !!conflict} onPress={() => { void changeMarks(Object.fromEntries(students.map(student => [student.id, 'present']))); }} />
       {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text>
-        <View style={s.row}>{(['present', 'late', 'absent'] as Mark[]).map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
+        <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
       </View>)}
+      {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
+      {active.session.attendance_revision > 0 && <HistoryPanel key={`${active.session.id}-${active.session.attendance_revision}`} academy={academy.id} session={active.session.id} names={Object.fromEntries((context?.students ?? []).map(student => [student.id, student.name]))} timezone={academy.timezone} />}
       <Button title={busy ? 'Please wait…' : 'Save attendance to class'} disabled={busy || !students.length || !!conflict} onPress={() => { void submitAttendance(); }} />
       {onWriteFeedback&&<Button title="Write feedback for this class" disabled={busy||active.local||!!conflict||active.session.attendance_revision<1} onPress={()=>onWriteFeedback(active.session,students.filter(student=>active.saved[student.id]==='present'||active.saved[student.id]==='late').map(student=>student.id))} />}
       <Button title="Reopen saved attendance" disabled={busy} onPress={() => { void openAttendance(active.session); }} />
@@ -332,6 +352,6 @@ const s = StyleSheet.create({
   field:{gap:7},input:{paddingHorizontal:11,paddingVertical:10,minHeight:44,borderWidth:1,borderColor:c.border,borderRadius:12,color:c.text,fontSize:13,backgroundColor:c.raised},
   button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.white,alignItems:'center'},buttonText:{color:c.black,fontSize:13.5,fontWeight:'800'},
   disabled:{opacity:0.5},row:{flexDirection:'row',flexWrap:'wrap',gap:6},choice:{paddingHorizontal:11,paddingVertical:9,minHeight:44,borderRadius:11,borderWidth:1,borderColor:c.outline,backgroundColor:c.raised,justifyContent:'center'},
-  choiceText:{fontSize:11.5,fontWeight:'800',color:c.text},attendanceText:{fontSize:12,fontWeight:prototypeWeight(850),color:c.text},selected:{backgroundColor:c.white,borderColor:c.white},selectedText:{color:c.black},attendancePresent:{backgroundColor:c.mint,borderColor:c.mint},attendanceLate:{backgroundColor:c.sun,borderColor:c.sun},attendanceAbsent:{backgroundColor:c.rose,borderColor:c.rose},student:{paddingVertical:12,gap:10,borderTopWidth:1,borderTopColor:c.border},
+  choiceText:{fontSize:11.5,fontWeight:'800',color:c.text},attendanceText:{fontSize:12,fontWeight:prototypeWeight(850),color:c.text},selected:{backgroundColor:c.white,borderColor:c.white},selectedText:{color:c.black},attendancePresent:{backgroundColor:c.mint,borderColor:c.mint},attendanceLate:{backgroundColor:c.sun,borderColor:c.sun},attendanceExcused:{backgroundColor:c.sky,borderColor:c.sky},attendanceAbsent:{backgroundColor:c.rose,borderColor:c.rose},student:{paddingVertical:12,gap:10,borderTopWidth:1,borderTopColor:c.border},
   notice:{padding:12,color:c.sky,backgroundColor:c.raised,lineHeight:20,fontSize:13,borderRadius:12},error:{padding:12,color:c.rose,backgroundColor:c.raised,lineHeight:20,fontSize:13,borderRadius:12},
 });

@@ -1,6 +1,14 @@
 import type { Batch, Enrolment, Student } from '../roster/model';
 
-export type Mark = 'present' | 'late' | 'absent';
+export const MARKS = ['present', 'late', 'absent', 'excused'] as const;
+export type Mark = (typeof MARKS)[number];
+const LABELS: Record<Mark, string> = { present: 'Present', late: 'Late', absent: 'Absent', excused: 'Excused' };
+export const markLabel = (mark: Mark) => LABELS[mark];
+export function markCounts(marks: Record<string, string>): Record<Mark, number> {
+  const counts = { present: 0, late: 0, absent: 0, excused: 0 };
+  for (const value of Object.values(marks)) if (value in counts) counts[value as Mark]++;
+  return counts;
+}
 export type Marks = Record<string, Mark>;
 export type ClassSession = { id: string; batch_id: string; starts_at: string; ends_at: string; room: string;
   status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number };
@@ -65,5 +73,5 @@ export function sameMarks(local: Marks, saved: Marks) {
 export function completeMarks(marks: Marks, context: ClassContext, session: ClassSession, timezone: string) {
   const students = eligibleStudents(context, session, timezone);
   return students.length > 0 && students.length <= 500 && Object.keys(marks).length === students.length
-    && students.every(student => ['present', 'late', 'absent'].includes(marks[student.id]));
+    && students.every(student => (MARKS as readonly string[]).includes(marks[student.id]));
 }

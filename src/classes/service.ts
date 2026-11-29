@@ -2,6 +2,7 @@ import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { ClassContext, ClassDraft, ClassSession, Marks } from './model';
 import { classValues, dayRange, fingerprint } from './model';
+import type { HistoryRow } from './history';
 
 export function classFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
@@ -70,4 +71,19 @@ export async function loadSessionSignals(academy: string, session: string): Prom
   const r = await supabase.from('parent_signals').select('student_id,kind,changed_at').eq('academy_id', academy).eq('session_id', session).order('changed_at', { ascending: false }).limit(500);
   if (r.error) throw r.error;
   return (r.data ?? []) as { student_id: string; kind: string; changed_at: string }[];
+}
+
+// Correct saved marks with a reason (P5-2). The database refuses a stale revision, a missing reason and a no-change correction.
+export async function correctAttendance(session: ClassSession, changes: { student_id: string; status: string }[], reason: string): Promise<number> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('correct_class_attendance', { target_session: session.id, expected_revision: session.attendance_revision, changes, change_reason: reason.trim() });
+  if (result.error) throw result.error;
+  return result.data as number;
+}
+// Coach-only read of every saved version of this class's marks. A failure is thrown so the screen never shows "no history" by mistake.
+export async function loadAttendanceHistory(academy: string, session: string): Promise<HistoryRow[]> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('attendance_history').select('student_id,version,previous_status,new_status,reason,changed_at').eq('academy_id', academy).eq('session_id', session).order('changed_at', { ascending: false }).range(0, 999);
+  if (result.error) throw result.error;
+  return (result.data ?? []) as HistoryRow[];
 }

@@ -41,6 +41,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       const state = window.__coachFixture;
       const payload = init?.body ? JSON.parse(String(init.body)) : {};
       const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+      type HistoryRow = { session_id: string; student_id: string; version: number; previous_status: string | null; new_status: string; reason: string | null; changed_at: string };
+      const fixtureHistory = (): HistoryRow[] => { const w = window as unknown as { __fixtureHistory?: HistoryRow[] }; return w.__fixtureHistory ??= []; };
       const persistRoster = () => sessionStorage.setItem('__fictional_roster', JSON.stringify(state.roster));
       const persistClasses = () => sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: state.classes, attendance: state.attendance }));
       state.calls.push(url.pathname);
@@ -117,10 +119,31 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         else if ([session.batch_id, new Date(session.starts_at).toISOString(), new Date(session.ends_at).toISOString(), session.status].join('|') !== payload.expected_context || session.attendance_revision !== payload.expected_revision) { status = 400; data = { code: '40001', message: 'Changed attendance' }; }
         else if (payload.marks.length !== state.roster.students.filter(student => !student.archived_at && state.roster.enrolments.some(e => e.student_id === student.id && e.batch_id === session.batch_id)).length) { status = 400; data = { code: '40001', message: 'Changed roster' }; }
         else {
+          for (const m of payload.marks as { student_id: string; status: string }[]) {
+            const before = state.attendance[session.id]?.[m.student_id]; const history = fixtureHistory(); const mine = history.filter(h => h.session_id === session.id && h.student_id === m.student_id);
+            if (before !== m.status) history.push({ session_id: session.id, student_id: m.student_id, version: mine.length + 1, previous_status: before ?? null, new_status: m.status, reason: null, changed_at: new Date().toISOString() });
+          }
           state.attendance[session.id] = Object.fromEntries(payload.marks.map((m: { student_id: string; status: string }) => [m.student_id, m.status]));
           session.attendance_revision++; data = session.attendance_revision; persistClasses();
           if (state.loseAttendanceResponse) { state.loseAttendanceResponse = false; throw new TypeError('Simulated lost response after attendance commit'); }
         }
+      } else if (url.pathname.endsWith('/rpc/correct_class_attendance')) {
+        const session = state.classes.find(c => c.id === payload.target_session); const reason = String(payload.change_reason ?? '').trim();
+        const changes = payload.changes as { student_id: string; status: string }[];
+        if ((window as unknown as { __failCorrection?: boolean }).__failCorrection) { status = 500; data = { message: 'Private correction failure' }; }
+        else if (!session || session.status === 'cancelled') { status = 400; data = { code: '22023', message: 'Unavailable class' }; }
+        else if (session.attendance_revision !== payload.expected_revision) { status = 400; data = { code: '40001', message: 'Changed attendance' }; }
+        else if (reason.length < 3 || reason.length > 300 || !changes.length || changes.some(c => !state.attendance[session.id]?.[c.student_id] || state.attendance[session.id][c.student_id] === c.status)) { status = 400; data = { code: '22023', message: 'Check the correction' }; }
+        else {
+          for (const c of changes) {
+            const history = fixtureHistory(); const mine = history.filter(h => h.session_id === session.id && h.student_id === c.student_id);
+            history.push({ session_id: session.id, student_id: c.student_id, version: mine.length + 1, previous_status: state.attendance[session.id][c.student_id], new_status: c.status, reason, changed_at: new Date().toISOString() });
+            state.attendance[session.id][c.student_id] = c.status as never;
+          }
+          session.attendance_revision++; data = session.attendance_revision; persistClasses();
+        }
+      } else if (url.pathname.endsWith('/attendance_history')) {
+        const sid = (url.searchParams.get('session_id') ?? '').replace(/^eq\./, ''); data = fixtureHistory().filter(h => h.session_id === sid);
       } else if (url.pathname.endsWith('/rpc/save_observation')) {
         while (state.holdObservation) await new Promise(resolve => setTimeout(resolve, 20));
         const existing = state.observations.find(row => row.id === payload.target_observation);
