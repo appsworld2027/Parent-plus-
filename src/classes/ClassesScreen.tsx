@@ -108,7 +108,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     if (saving.current) return;
     saving.current = true; setBusy(true); setError(''); setNotice('');
     const saved: ClassSession[] = []; let failure: unknown = null;
-    try { for (const s of sessions) { await saveClass(academy.id, withStatus(s, status, academy.timezone), academy.timezone); saved.push(s); } }
+    // Cancelling always carries a reason (P5-6): holidays use "Holiday" plus the optional note; nothing cancels through the plain class save.
+    const holidayReason = `Holiday${familyNote.trim() ? `: ${familyNote.trim()}` : ''}`.slice(0, CANCEL_REASON_MAX);
+    try { for (const s of sessions) { if (status === 'cancelled') await cancelClass(s.id, holidayReason); else await saveClass(academy.id, withStatus(s, status, academy.timezone), academy.timezone); saved.push(s); } }
     catch (e) { failure = e; }
     const now = new Date(); const names = batchNames();
     const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote)
@@ -307,7 +309,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {advanced && <>
       <Field label="End date (YYYY-MM-DD)" value={draft.endDate} onChange={v => update('endDate', v)} disabled={busy} />
       <Text style={s.label}>Class status</Text>
-      {(['scheduled', 'completed', 'cancelled'] as const).map(status => <Pressable key={status} accessibilityRole="radio" accessibilityLabel={`Class status ${status}`} accessibilityState={{ checked: draft.status === status, disabled: busy }} aria-checked={draft.status === status} disabled={busy} onPress={() => update('status', status)} style={[s.choice,draft.status===status&&s.selected]}><Text style={[s.choiceText,draft.status===status&&s.selectedText]}>{draft.status === status ? '●' : '○'} {status}</Text></Pressable>)}
+      {(draft.status === 'cancelled' ? ['scheduled', 'completed', 'cancelled'] as const : ['scheduled', 'completed'] as const).map(status => <Pressable key={status} accessibilityRole="radio" accessibilityLabel={`Class status ${status}`} accessibilityState={{ checked: draft.status === status, disabled: busy }} aria-checked={draft.status === status} disabled={busy} onPress={() => update('status', status)} style={[s.choice,draft.status===status&&s.selected]}><Text style={[s.choiceText,draft.status===status&&s.selectedText]}>{draft.status === status ? '●' : '○'} {status}</Text></Pressable>)}
+      <Text style={s.body}>To cancel a class, use Cancel class on the class list: it asks for a reason and tells families.</Text>
       <Text style={s.body}>After attendance is recorded, class times are protected. Cancel the class and create a replacement to change its timing.</Text>
       </>}
       <Button title={busy ? 'Saving…' : 'Save class'} disabled={busy || !!batchDraft} onPress={() => { void saveSession(); }} />
@@ -326,7 +329,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       </View>)}
       {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
       {active.session.attendance_revision > 0 && <HistoryPanel key={`${active.session.id}-${active.session.attendance_revision}`} academy={academy.id} session={active.session.id} names={Object.fromEntries((context?.students ?? []).map(student => [student.id, student.name]))} timezone={academy.timezone} />}
-      <Button title={busy ? 'Please wait…' : 'Save attendance to class'} disabled={busy || !students.length || !!conflict} onPress={() => { void submitAttendance(); }} />
+      {active.session.attendance_revision > 0 && changedMarks(active.saved, active.marks).length > 0 && <Text style={s.body}>You changed a saved mark. Add a reason above and tap Save correction with reason.</Text>}
+      <Button title={busy ? 'Please wait…' : 'Save attendance to class'} disabled={busy || !students.length || !!conflict || (active.session.attendance_revision > 0 && changedMarks(active.saved, active.marks).length > 0)} onPress={() => { void submitAttendance(); }} />
       {onWriteFeedback&&<Button title="Write feedback for this class" disabled={busy||active.local||!!conflict||active.session.attendance_revision<1} onPress={()=>onWriteFeedback(active.session,students.filter(student=>active.saved[student.id]==='present'||active.saved[student.id]==='late').map(student=>student.id))} />}
       {!active.local && !conflict && active.session.attendance_revision >= 1 && <ClassCloseKit key={active.session.id} academy={academy} session={active.session} className={batchName(active.session.batch_id)} date={localParts(active.session.starts_at, academy.timezone).date} roster={students} allNames={context?.students.map(x => x.name)} marks={active.saved} />}
       <Button title="Reopen saved attendance" disabled={busy} onPress={() => { void openAttendance(active.session); }} />

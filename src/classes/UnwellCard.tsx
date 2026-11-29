@@ -5,8 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { notifyFamilies } from '../today/pushNotify';
-import { withStatus } from './holiday';
-import { loadClasses, saveClass } from './service';
+import { cancelClass, loadClasses } from './service';
 import { UNWELL_NOTE_LIMIT, unwellPlan, type UnwellPlan } from './unwell';
 import type { ClassContext } from './model';
 import type { Notice } from './scheduleNotice';
@@ -30,7 +29,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   }
   const confirm = () => void run(async () => {
     if (!plan || !ctx) return; const done: string[] = [];
-    try { for (const s of plan.sessions) { await saveClass(academy.id, withStatus(s, 'cancelled', academy.timezone), academy.timezone); done.push(s.id); } }
+    try { for (const s of plan.sessions) { await cancelClass(s.id, 'Coach unwell'); done.push(s.id); } }
     catch {
       onChanged?.();
       if (!done.length) { setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }

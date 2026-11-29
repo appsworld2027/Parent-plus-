@@ -62,10 +62,13 @@ test('device draft, confirmed class save and failure have distinct visible feedb
   expect(await page.evaluate(() => window.__coachFixture.classes[0].attendance_revision)).toBe(1);
   await page.getByRole('radio', { name: 'Fictional Ria: late', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Not yet saved to your class');
-  await page.evaluate(() => { window.__coachFixture.failAttendance = true; });
-  await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
+  // A saved mark can only change through a correction with a reason (P5): the plain save is off, the correction fails visibly.
+  await expect(page.getByRole('button', { name: 'Save attendance to class', exact: true })).toBeDisabled();
+  await page.getByLabel('Reason for the correction').fill('Arrived late');
+  await page.evaluate(() => { (window as unknown as { __failCorrection: boolean }).__failCorrection = true; });
+  await page.getByRole('button', { name: 'Save correction with reason', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Action needs attention');
-  await expect(page.getByRole('alert')).toContainText('entries remain on this screen');
+  await expect(page.getByRole('alert')).toContainText('edits and reason remain on this screen');
   expect(await page.evaluate(() => window.__coachFixture.classes[0].attendance_revision)).toBe(1);
 });
 

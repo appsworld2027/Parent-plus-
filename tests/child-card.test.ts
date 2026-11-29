@@ -45,3 +45,34 @@ describe('child card', () => {
     expect(stageNames(p)).toEqual(['One', 'Two']);
   });
 });
+
+import { cutChars, flagged, stagesForChild } from '../src/reports/monthlyReport';
+import { firstWhatsappPhone, whatsappLink } from '../src/observations/whatsapp';
+import { emptyPath, approvePath, saveDraft } from '../src/teachingpath/path';
+describe('child card review fixes', () => {
+  it('CC-11 truncation is by character, never leaving a broken emoji; the share link then still builds', () => {
+    const next = 'a'.repeat(119) + '😀😀';
+    const out = monthlyReport('A', 'B', '2026-11', tz, att, [n(5, 'b'.repeat(299) + '😀x')], next).text;
+    expect(() => encodeURIComponent(out)).not.toThrow(); expect(whatsappLink('+910000000001', out)).not.toBeNull();
+    expect(cutChars('😀😀😀', 2)).toBe('😀😀'); expect(cutChars('ab\uD83D', 5)).toBe('ab'); expect(cutChars('a', 0)).toBe('');
+  });
+  it('CC-08b deadlines, ranks and comparisons in the Next line are left out of the family text and reported', () => {
+    for (const bad of ['Ria must finish by Friday', 'ahead of the batch', 'best in class', 'score 9 out of 10', 'slower than others', 'Ria is behind', 'rank 1', 'deadline next week']) {
+      const r = monthlyReport('A', 'B', '2026-11', tz, att, [], bad); expect(r.text).not.toContain('Next in class'); expect(r.nextBlocked).toBeTruthy();
+    }
+    const ok = monthlyReport('A', 'B', '2026-11', tz, att, [], 'Pinch pots and joining pieces'); expect(ok.text).toContain('Next in class: Pinch pots'); expect(ok.nextBlocked).toBeNull();
+  });
+  it('CC-08c a note that mentions a rank or deadline is still shown but flagged for the coach to read first', () => {
+    const r = monthlyReport('A', 'B', '2026-11', tz, att, [n(5, 'Ahead of the others this week')]); expect(r.noteWarning).toBe(true);
+    expect(monthlyReport('A', 'B', '2026-11', tz, att, [n(5, 'Rolled a coil')]).noteWarning).toBe(false); expect(flagged('Friday class was fun')).toBe(false);
+  });
+  it('CC-12 with several guardians the first usable WhatsApp number is used; none usable gives no link', () => {
+    expect(firstWhatsappPhone([null, '', '12345', '+910000000002', '+910000000003'])).toBe('+910000000002'); expect(firstWhatsappPhone([null, 'abc'])).toBeNull(); expect(firstWhatsappPhone([])).toBeNull();
+  });
+  it('CC-09b stage names come from the latest approved path only (a draft never appears)', () => {
+    let p = saveDraft(emptyPath('b'), [{ name: 'Draft stage', when: 'x', acts: ['a'], signs: ['s'] }], 'template'); expect(stagesForChild([p])).toEqual([]);
+    p = approvePath(p, new Date('2026-11-29T00:00:00Z')); const q = approvePath(saveDraft(emptyPath('c'), [{ name: 'Other stage', when: 'x', acts: ['a'], signs: ['s'] }], 't'), new Date());
+    expect(stagesForChild([p, q])).toEqual(['Draft stage', 'Other stage']);
+  });
+  it('CC-13 an empty month with a flagged Next line has no Next, no share', () => { const r = monthlyReport('A', 'B', '2026-10', tz, [], [], 'deadline'); expect(r.empty).toBe(true); expect(r.text).not.toContain('Next in class'); });
+});
