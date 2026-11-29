@@ -17,7 +17,7 @@ export function planAmount(plan: FeePlan, ctx: PlanContext): PlanResult {
   if (plan.kind === 'monthly') amount = paise;
   else if (plan.kind === 'perClass') {
     const n = ctx.classesInMonth;
-    if (n === undefined || !Number.isInteger(n) || n < 0 || n > 62) return fail('The number of classes this month is needed for a per-class plan.');
+    if (n === undefined || !Number.isInteger(n) || n < 1 || n > 62) return fail('Enter the number of classes this month (1 to 62) for a per-class plan.');
     amount = paise * n;
   } else {
     const { months } = plan, i = ctx.monthIndex;

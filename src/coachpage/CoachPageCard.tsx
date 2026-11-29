@@ -10,8 +10,15 @@ function Button({ label, onPress, disabled, secondary }: { label: string; onPres
 }
 export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () => void; initial?: MyPage }) {
   const [page, setPage] = useState<MyPage | null>(initial ?? null), [values, setValues] = useState<PageValues>(initial?.values ?? emptyValues()), [errors, setErrors] = useState<Partial<Record<keyof PageValues, string>>>({});
-  const [loadError, setLoadError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
+  const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
+  const setMessage = (text: string, ok = false) => setNote({ text, ok }), message = note.text;
   useEffect(() => { if (initial) return; let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
+  useEffect(() => {
+    if (initial || !page || page.status !== 'shared') return; let alive = true;
+    loadChildNames().then(roster => { if (alive && Object.keys(validatePage(page.values, roster)).length) setMessage("Your shared page now contains a child's name, an address, a phone number or an email. Edit it or stop sharing.", false); })
+      .catch(() => { if (alive) setMessage('We could not re-check your shared page against your roster. Open this screen again to retry.', false); });
+    return () => { alive = false; };
+  }, [page?.status, page?.token]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!page) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Coach page for parents</Text><Text style={s.hint}>{loadError || 'Loading your coach page…'}</Text></View>;
   const shared = page.status === 'shared', saved = PAGE_FIELDS.every(f => page.values[f.key].trim() === values[f.key].trim());
   async function guarded(work: () => Promise<void>, failure: string) {
@@ -21,14 +28,14 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
   const names = async () => { try { return await loadChildNames(); } catch { setMessage('We could not check the names on your roster, so nothing was saved. Try again.'); return null; } };
   const saveNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const found = validatePage(values, roster); setErrors(found); if (Object.keys(found).length) return;
-    const next = await savePage(values); setPage(next); setValues(next.values); setMessage(shared ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.');
+    const next = await savePage(values); setPage(next); setValues(next.values); setMessage(shared ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', true);
   }, 'Your page was not saved. Your entries are still here; try again.');
   const publishNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const blockers = publishBlockers(page.eligible ? 'verified' : 'pending', values, roster, saved);
     if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page.' : `Before sharing: ${blockers.join(', ')}.`); return; }
-    const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.');
+    const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true);
   }, 'Your page was not shared. Try again.');
-  const unpublishNow = () => void guarded(async () => { const next = await unpublishPage(); setPage(next); setMessage('Your page is off. The old link no longer works.'); }, 'Your page was not changed. Try again.');
+  const unpublishNow = () => void guarded(async () => { const next = await unpublishPage(); setPage(next); setMessage('Your page is off. The old link no longer works.', true); }, 'Your page was not changed. Try again.');
   const url = page.token ? sharedUrl(page.token) : '';
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
@@ -46,7 +53,7 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
       <Button label="Share link" secondary onPress={() => void Share.share({ message: shareMessage('', values.activity, url) }).catch(() => setMessage('Sharing is not available here. Copy the link above.'))} />
       <Button label="Stop sharing" secondary disabled={busy} onPress={unpublishNow} />
     </> : <Button label="Share page by link" disabled={busy} onPress={publishNow} />}
-    {!!message && <Text testID="coach-page-message" style={message.startsWith('Your page is') || message.includes('saved') ? s.hint : s.error}>{message}</Text>}
+    {!!message && <Text testID="coach-page-message" accessibilityRole="alert" accessibilityLiveRegion="polite" style={note.ok ? s.hint : s.error}>{message}</Text>}
   </View>;
 }
 const s = StyleSheet.create({

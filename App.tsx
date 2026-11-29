@@ -76,6 +76,7 @@ function Action({ label, onPress, secondary = false }: { label: string; onPress:
 function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
+  const [weekKey, setWeekKey] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
@@ -212,8 +213,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && <CoachSignals academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <CoachReactions academyId={auth.academy.id} />}
           {auth.academy && <CoachAnnounce academyId={auth.academy.id} />}
-          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} />}
-          {auth.academy && <UnwellCard key={auth.academy.id} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
+          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} />}
+          {auth.academy && <UnwellCard key={auth.academy.id} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
           {auth.academy && <TodayClasses academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
           {auth.academy&&<ParentConnectionApprovals academy={auth.academy.id} disabled={formBusy} onWorking={setFormBusy} />}
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>

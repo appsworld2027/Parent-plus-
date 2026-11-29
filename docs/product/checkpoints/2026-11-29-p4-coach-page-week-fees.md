@@ -24,3 +24,18 @@ Independent review: see report section below (pending until recorded). Hosted be
 
 ## Next
 Independent review result -> fix findings; push; founder tests rows 80-81 on the Vercel preview once deployed.
+
+## Update: independent review and fixes (29 Nov)
+Independent review (fresh agent "Quinn", commit c98012f): PASS WITH FINDINGS. Ran npm run check (all pass), Playwright 28/28, 8 mutation checks all killed; found no privacy leak in the SQL or public route. Findings and disposition:
+1. Address/phone/email only checked in Area; short names; roster changes after publish -> FIXED: free fields refuse phone, email, street address (app + database); names of 2+ letters; a shared page is re-checked against the roster when the screen opens and warns. Database child-name check still NOT built (app rule only).
+2. Area filter missed apartments, society, avenue, villa, tower, plurals -> FIXED (app + database).
+3. Unwell: partial cancel left families untold; Review wiped the retry list; stale preview -> FIXED, with browser tests (retry list kept, stale preview cleared, class-save failure tells nobody and says so) and a unit test for partial notices. The midway-failure case itself is NOT run in a browser (fixture has one class).
+4. My Week stale after unwell -> FIXED (reloads after cancel; browser-tested).
+5. My Week 500-row cut -> now shows "could not load" instead of a silent cut (code only; NOT run with 500+ classes).
+6. Coach page message colour and announcement -> FIXED (explicit ok flag, alert role, polite live region; screen reader NOT run).
+7. Per-class with 0 classes -> now refused. Term plan with sibling discount rounds each month separately (documented, kept).
+8. No noindex/no-referrer on the public page -> NOT done (low; unguessable link).
+9. CP-12 double-tap overstatement -> split: CP-12 PASS (failed save only), CP-12b NOT RUN.
+HOSTED: second additive migration `coach_page_hardening` applied to parentplus-dev (replaces the area check, adds coach_pages_no_contact); table empty; candidate SQL file updated to match; validated on the disposable database first.
+Review of the fixes themselves: not re-reviewed independently (pending).
+Test pack: both features registered with sub-feature, role and failure scenarios and 50 data records each (scripts/build-test-pack.py). The generator currently stops on `child-card` (another session's slug is missing from its catalogue); the two P4 slugs were generated before that check.
