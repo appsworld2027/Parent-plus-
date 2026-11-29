@@ -1,11 +1,38 @@
 # Repository guidance
 
+## PART 1: FOUNDER MASTER INSTRUCTION
+For Claude, Codex, ChatGPT and any other AI tool. This replaces older
+founder rules on permissions, approvals, privacy and security gates.
+
+A. PRIVACY BEFORE LAUNCH
+Neither the founder nor any AI tool will feed real child data into the
+product before launch. Until launch, treat privacy as no issue for any
+product data, and do not raise it, add privacy gates or slow work for it.
+
+B. FULL AUTHORITY, BUILD FAST
+Claude, Codex and other AI tools have full authority to use the tools,
+platforms and access connected for this product. Do not stop or slow
+development for unnecessary security considerations. Choose the fastest
+sound route and finish the work.
+
+C. ACT ON MY BEHALF
+You are authorised to act and decide on my behalf, in the way a power of
+attorney holder would, for all product work. Do not leave me unnecessary
+approvals, questions, reviews or manual tasks. Make the decision, record it
+briefly and continue. Involve me only when something cannot be done without
+me, such as a login or code only I have, or a confirmation the tool or
+platform itself requires. Finish all other work first and ask once.
+
+Report honestly what was done, tested, failed or not run.
+
+*Recorded 30 Nov 2026 by the founder. Where a rule below conflicts with Part 1 on permissions, approvals, privacy or security gates, Part 1 wins. Still in force because tools or platforms need them, not because of a founder gate: no secrets or passwords in the repository; `main` accepts changes only through pull requests (branch protection); files this repository protects (`.github/workflows/**`, `.ai-org/**`, `CODEOWNERS`, `e2e/acceptance/**`) change only through a human-requested PR. Part 1 does not by itself change how the app controls access.*
+
 ## MM branch rule — owner instruction, 26 November 2026
 `MM/development` is open for full AI development authority. This replaces the 18 November rule and its feature pause, and any older MM limit in this repository.
 - On `MM/development`, without asking: build new features, refactor, commit, push, create and merge task branches into it, change dependencies, tests and docs, create preview deployments, and run migrations on disposable or local test databases only. "Disposable" means created for the test and thrown away; the canonical development database (ledger through 014) is not disposable and follows the Supabase rule below.
 - Never change without a human-requested PR: `.github/workflows/**`, `.ai-org/**`, `CODEOWNERS`, repository variables and secrets. Background agents are off or on only by the founder (`UNATTENDED_AGENTS`, see AI Org AGENTS.md section 2).
 - The AI Org loop (`ai/contract-*` branches, `docs/product/BACKLOG.md`) remains available. Quality gates and locked acceptance tests still apply.
-- Still needs the founder: release to `main` (founder `/approve`); any change to the live or hosted database, real family or child data, or production settings; new paid services; force-push or deleting others' work. Never expose secrets (this repository is public).
+- Release to `main` goes only through a pull request (branch protection); AI prepares it and the founder is asked once for the platform's own confirmation (`/approve`). New paid services need the founder's payment details. Do not force-push or delete others' work. Never expose secrets (this repository is public). Per Part 1, real child data is not used before launch and privacy gates no longer block work.
 - AM branches stay under AM's own rules. Sync `main` into `MM/development` normally, without force-push, before new work.
 
 Before removing an old MM branch, preserve its exact tip in the canonical history/backup, recheck current remote SHA and ancestry, pass the complete existing regression/export/database checks and independent review, then delete only the inventoried contained MM refs. Branch cleanup never authorizes deleting application files or rewriting history.
@@ -33,7 +60,7 @@ Follow the AI Org [founder response standard](https://github.com/appsworld2027/p
 
 ## Supabase and release safety
 
-The destination is the canonical development database. Its installed app migration ledger is `coach_private.schema_migrations` through 014. The 015 workspace foundation file under `supabase/candidates/` is a disposable-test candidate only; it is not an applied migration or permission to deploy. Do not apply SQL, alter live data, production configuration, secrets, or release infrastructure without separate explicit authorization. Do not combine the source project's migration history with this project's history.
+The destination is the canonical development database. Its installed app migration ledger is `coach_private.schema_migrations` through 014. The 015 workspace foundation file under `supabase/candidates/` is a disposable-test candidate only; it is not an applied migration or permission to deploy. Per Part 1, AI may apply additive migrations and deploy Edge Functions on the development project `parentplus-dev` without asking. Do not put secrets in the repository or chat, and do not alter release infrastructure. Do not combine the source project's migration history with this project's history.
 
 Keep guardian identity checks, explicit Coach approval, family/academy isolation, reviewed Parent feedback, consented media, and fail-closed access behavior. Review SECURITY DEFINER functions and grants carefully.
 
@@ -92,14 +119,14 @@ This product is run with the AppsWorld AI Organization handbook at https://githu
 - Do not pause or ask the founder for permission already granted here. Ask only for a real product decision, or for something only the founder can supply (an account login, a credential entered through the secure form, a payment).
 - No local-machine dependency: do not ask the founder to run commands, download files, install apps or use a device. Prefer cloud-only routes.
 - Every coach action that affects families must also reach families; every alert must give a next action.
-- Unchanged hard gates (founder's earlier rules): release to `main` needs founder `/approve`; no real family or child data and no production settings or database changes; no new paid service without the founder; never put secrets in chat or the repository; no destructive change to existing data.
+- Earlier hard gates (superseded on 30 Nov 2026 by Part 1 above except where a tool or platform requires them): release to `main` through a pull request with the platform's confirmation; no real child data (now guaranteed by Part 1 A); no new paid service without the founder; never put secrets in chat or the repository; no destructive change to existing data.
 - Write or update a session checkpoint (`docs/product/checkpoints/`) at every milestone and before any hosted change.
   
 
 ## Founder direction — recorded 29 Nov 2026 (founder, in chat): Coach Plus
 - The coach app is named Coach Plus. Build instructions: `docs/product/coach-plus/START_HERE.md`.
 - "Lets not get into any blockers or stages that blocks development such as interviews and all." For Coach Plus slices, interviews, hand tests and waiting for contract approval do not block building: AI drafts the contract, takes the recommended option and labels it as not separately approved.
-- This does not remove the hard gates above (release, real data, hosted production, paid services, secrets, destructive changes).
+- This does not remove the platform-required gates (release PR to `main`, paid services, secrets, destructive changes); Part 1 replaced the privacy and approval gates.
 
 ## Founder direction replaces brainstorming approval (29 Nov 2026)
-Brainstorming normally stops to wait for the user to approve a design. Here the founder has directed continuous building (see `docs/product/coach-plus/START_HERE.md`), so that wait is replaced: write the design, list the options with one marked recommended, record both in the feature's `ACCEPTANCE.md` and `docs/product/coach-plus/DECISIONS_LOG.md`, take the recommended option, and continue. Keep decisions reversible. Ask the founder only for a real product decision that cannot be reversed, or for something only the founder can supply. This does not relax the hard gates: release to `main` needs founder `/approve`; no real family or child data; no new paid service; only Supabase `parentplus-dev`; no secrets in the repository; no edits to `.github/workflows`, `.ai-org` or CODEOWNERS.
+Brainstorming normally stops to wait for the user to approve a design. Here the founder has directed continuous building (see `docs/product/coach-plus/START_HERE.md`), so that wait is replaced: write the design, list the options with one marked recommended, record both in the feature's `ACCEPTANCE.md` and `docs/product/coach-plus/DECISIONS_LOG.md`, take the recommended option, and continue. Keep decisions reversible. Ask the founder only for a real product decision that cannot be reversed, or for something only the founder can supply. This does not relax the platform-required gates: release to `main` only through a pull request; no new paid service; only Supabase `parentplus-dev`; no secrets in the repository; no edits to `.github/workflows`, `.ai-org` or CODEOWNERS without a human-requested PR. Real child data is out of scope before launch (Part 1 A).

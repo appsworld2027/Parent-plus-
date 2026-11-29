@@ -48,3 +48,6 @@ show duplicate skill names.
 References:
 - [OpenAI: Build skills](https://learn.chatgpt.com/docs/build-skills)
 - [Upstream Superpowers installation](https://github.com/obra/superpowers#installation)
+
+## Precedence
+The founder master instruction (AGENTS.md, Part 1) outranks any skill text. Where a skill says to stop and ask the user for approval, decide, record the decision briefly and continue; ask only for a login, code or platform confirmation.
