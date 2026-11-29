@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Audits every feature slug under docs/product/ for the Coach Plus test pack and prints a Markdown coverage table.
-Checks: SCENARIOS.csv exists; the 13 categories of ai-workspace/test-plans/README.md are each represented; TEST_DATA.csv has
+Checks: SCENARIOS.csv exists; the 13 categories of docs/quality/test-plans/README.md are each represented; TEST_DATA.csv has
 >= 50 records; testing/workbooks/<slug>.xlsx exists; the slug is in scripts/build-test-pack.py FEATURES.
 PASS counts only rows whose status is PASS. Usage (repo root): python3 scripts/audit-coach-plus-coverage.py"""
 import csv, os, re, glob, collections

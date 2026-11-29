@@ -13,8 +13,8 @@ One shared product, two founders, versioned AI working rules.
 - [What is in the database?](docs/engineering/DATABASE_CHANGES.md)
 - [Where does a new session start?](docs/product/SESSION_STATE.md)
 - [Full product requirements](PRD.md) and [prototypes](founders/prototypes/README.md) (visual references)
-- [Feature-by-feature testing coverage and remaining gaps](ai-workspace/validation/FEATURE_COVERAGE.md): older than the code; BACKLOG.md and the master status page win where they differ.
-- [Recreate the test environment in another account/workspace](ai-workspace/validation/LOCAL_SUPABASE_TESTING.md)
+- [Feature-by-feature testing coverage and remaining gaps](docs/quality/FEATURE_COVERAGE.md): older than the code; BACKLOG.md and the master status page win where they differ.
+- [Recreate the test environment in another account/workspace](docs/quality/LOCAL_SUPABASE_TESTING.md)
 
 ## Documentation workflow
 
