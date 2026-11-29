@@ -65,7 +65,7 @@ language sql stable security definer set search_path = '' as $$
     join public.batches b on b.id = a.batch_id and b.academy_id = a.academy_id and b.archived_at is null
    where l.parent_user_id = auth.uid() and coach_private.parent_link_ok(auth.uid(), l.academy_id, l.student_id)
      and a.created_at > now() - interval '7 days'
-     and a.created_at::date >= e.starts_on and (e.ends_on is null or a.created_at::date <= e.ends_on)
+     and (a.created_at at time zone 'Asia/Kolkata')::date >= e.starts_on and (e.ends_on is null or (a.created_at at time zone 'Asia/Kolkata')::date <= e.ends_on)
    order by a.id, l.child_id
 $$;
 
@@ -74,7 +74,7 @@ returns table(endpoint text, p256dh text, auth text) language sql stable securit
   select distinct s.endpoint, s.p256dh, s.auth
     from public.batches b
     join public.enrolments e on e.academy_id = b.academy_id and e.batch_id = b.id
-      and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date)
+      and e.starts_on <= (now() at time zone 'Asia/Kolkata')::date and (e.ends_on is null or e.ends_on >= (now() at time zone 'Asia/Kolkata')::date)
     join public.parent_coach_links l on l.academy_id = e.academy_id and l.student_id = e.student_id
     join public.push_subscriptions s on s.user_id = l.parent_user_id
    where b.id = target_batch and b.archived_at is null
@@ -154,3 +154,32 @@ begin
   insert into public.batch_announcements(academy_id, batch_id, body, created_by) values (b.academy_id, b.id, clean, auth.uid()) returning id into new_id;
   return new_id;
 end $$;
+
+-- ---------------------------------------------------------------------------------------------------------------
+-- Second review (Part B). Apply AFTER 202611290034_teaching_path.sql and 202611290040_coach_page.sql.
+-- B-M1: get_parent_teaching_paths skipped the shared parent rule (approval, verified guardian email, family owner,
+-- student not archived). Same rule as every other parent read, and IST dates for enrolment bounds (A-L4).
+create or replace function public.get_parent_teaching_paths()
+returns table(batch_id uuid, child_id uuid, batch_name text, version integer, stages jsonb, approved_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select distinct on (p.batch_id, l.child_id) p.batch_id, l.child_id, b.name, p.version, p.stages, p.created_at
+    from public.parent_coach_links l
+    join public.enrolments e on e.academy_id = l.academy_id and e.student_id = l.student_id
+    join public.batch_teaching_paths p on p.batch_id = e.batch_id and p.academy_id = e.academy_id
+    join public.batches b on b.id = p.batch_id and b.academy_id = p.academy_id
+   where l.parent_user_id = auth.uid() and coach_private.parent_link_ok(auth.uid(), l.academy_id, l.student_id) and b.archived_at is null
+     and (e.starts_on is null or e.starts_on <= (now() at time zone 'Asia/Kolkata')::date)
+     and (e.ends_on is null or e.ends_on >= (now() at time zone 'Asia/Kolkata')::date)
+   order by p.batch_id, l.child_id, p.version desc
+$$;
+
+-- B-M2: the public coach page must not carry contact details. The existing rule skipped age_group and area for the
+-- @ and phone checks, only knew ASCII digits and only space/hyphen separators. Applies to ALL five text fields.
+-- Screening aid, not a guarantee (words like "DM me" cannot be detected). NOT VALID: checks every new or changed row.
+alter table public.coach_pages drop constraint if exists coach_pages_no_contact_all;
+alter table public.coach_pages add constraint coach_pages_no_contact_all check (
+  (activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note) !~ '@'
+  and (activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note) !~* '(https?:|www\.|wa\.me|\.com|\.in\y|\.org|t\.me|instagram|whatsapp)'
+  and translate(activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note,
+        '०१२३४५६७८९٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹０１２３４５６７８９', '0123456789012345678901234567890123456789') !~ '[0-9][0-9 ./()-]{5,}[0-9]'
+) not valid;
