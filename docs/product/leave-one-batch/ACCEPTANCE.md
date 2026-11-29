@@ -1,0 +1,3 @@
+# Leave one batch with an end date (Coach Plus P5)
+Contract, options taken and schema: [docs/product/coach-plus-p5/PLAN.md](../coach-plus-p5/PLAN.md). Recommended option taken per the founder direction of 29 Nov 2026; not separately approved.
+Scenario list: SCENARIOS.csv. Database candidate: supabase/candidates/202611290034_coach_plus_p5.sql.
