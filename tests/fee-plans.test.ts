@@ -5,6 +5,7 @@ describe('flexible fee plans (FP-01..05)', () => {
   it('FP-01 monthly plan', () => expect(planAmount({ kind: 'monthly', rupees: '1500' }, {})).toEqual({ ok: true, paise: r(1500) }));
   it('FP-02 per class counts only non-cancelled classes', () =>
     expect(planAmount({ kind: 'perClass', rupees: '200' }, { classesInMonth: 9 })).toEqual({ ok: true, paise: r(1800) }));
+  it('FP-02 review: per class with 0 classes is refused, not proposed as zero', () => expect(planAmount({ kind: 'perClass', rupees: '200' }, { classesInMonth: 0 }).ok).toBe(false));
   it('FP-02 per class needs the class count', () => expect(planAmount({ kind: 'perClass', rupees: '200' }, {}).ok).toBe(false));
   it('FP-03 term: remainder goes to the first month so the sum is exact', () => {
     const plan: FeePlan = { kind: 'term', rupees: '1000', months: 3 };

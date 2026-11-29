@@ -18,6 +18,14 @@ describe('coach-shared page rules (CP-01..14)', () => {
     expect(e.about).toMatch(/Do not name children/); expect(validatePage({ ...good, price_note: 'discount for asha' }, ['Asha']).price_note).toMatch(/Do not name children/);
   });
   it('CP-05 a name that only appears inside a longer word is not a match', () => expect(validatePage({ ...good, about: 'Classes for ages 4 to 7 with lots of fun and clay.' }, ['Ana'])).toEqual({}));
+  it.each(['Sunrise Apartments', 'Green Park Society', 'MG Roads', 'Sunrise Avenue', 'Rose Villa', 'Tower B Colony', 'Lotus Residency'])('CP-04 review: area %j is address-like', area =>
+    expect(validatePage({ ...good, area }, []).area).toMatch(/area or city only/i));
+  it.each([['about', 'Classes at 12 MG Road, call 9876543210 for details.'], ['about', 'Mail me at coach@example.test for more details please.'], ['activity', 'Clay at flat 4B'], ['price_note', 'Call 98765 43210'],
+    ['about', 'Come to House No 12 Sunrise Layout for classes today.'], ['about', 'Visit 45 Lake Street to join the weekend clay classes.']] as const)('CP-04 review: %s %j carries an address, phone or email', (key, value) =>
+    expect(validatePage({ ...good, [key]: value }, [])[key]).toMatch(/address, phone number or email/i));
+  it.each(['Weekend clay classes with floor exercises and cross-training games for kids.', 'Ages 4 to 7, 8 classes a month, groups of 6 to 10 children.'])('CP-04 review: ordinary text %j is not blocked', about =>
+    expect(validatePage({ ...good, about }, [])).toEqual({}));
+  it('CP-05 review: a two-letter first name is caught', () => expect(validatePage({ ...good, about: 'Om is doing great in my weekend clay class this term.' }, ['Om Rao']).about).toMatch(/Do not name children/));
   it('CP-02 publish is blocked unless the profile is Verified', () => {
     for (const status of ['draft', 'pending', 'rejected'] as const) expect(publishBlockers(status, good, [], true)).toContain('Get verified first');
     expect(publishBlockers('verified', good, [], true)).toEqual([]);

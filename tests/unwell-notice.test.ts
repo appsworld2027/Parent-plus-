@@ -30,5 +30,9 @@ describe('coach-unwell notice (UN-01..06)', () => {
     const n = unwellPlan(list, '2026-12-03', names, tz, now).notices.find(x => x.batchId === 'b1')!;
     expect(n.message).toContain('Clay Club'); expect(n.message).not.toContain('b1');
   });
+  it('UN-03 review: after a partial cancel, the notice for only the cancelled classes can be composed', () => {
+    const all = unwellPlan(list, '2026-12-03', names, tz, now), onlyFirst = unwellPlan([all.sessions[0]], '2026-12-03', names, tz, now);
+    expect(all.notices).toHaveLength(2); expect(onlyFirst.notices.map(n => n.batchId)).toEqual(['b1']);
+  });
   it('UN-03 the plan names each class to cancel', () => expect(unwellPlan(list, '2026-12-03', names, tz, now).sessions.every(x => x.status === 'scheduled')).toBe(true));
 });

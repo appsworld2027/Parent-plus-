@@ -14,9 +14,10 @@ export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timez
     try {
       if (!supabase) throw new Error('Client unavailable');
       const [sessions, batches] = await Promise.all([
-        supabase.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy.id).gte('starts_at', from).lt('starts_at', to).order('starts_at').limit(500),
+        supabase.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy.id).gte('starts_at', from).lt('starts_at', to).order('starts_at').limit(501),
         supabase.from('batches').select('id,name').eq('academy_id', academy.id)]);
       if (sessions.error) throw sessions.error; if (batches.error) throw batches.error;
+      if ((sessions.data?.length ?? 0) > 500) throw new Error('Too many classes to show the whole week'); // never show a silently cut week
       return [{ id: academy.id, name: academy.name, timezone: academy.timezone, batches: Object.fromEntries((batches.data ?? []).map(b => [b.id as string, b.name as string])), sessions: (sessions.data ?? []) as WeekAcademy['sessions'], error: false }];
     } catch { return [{ id: academy.id, name: academy.name, timezone: academy.timezone, batches: {}, sessions: [], error: true }]; }
   } };
@@ -37,8 +38,8 @@ export function WeekView({ week, onRetry }: { week: Week | null; onRetry: () => 
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, gap: 8, marginBottom: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 16 }, day: { gap: 4 },
   strong: { color: c.text, fontWeight: '700' }, body: { color: c.text, fontSize: 13.5 }, hint: { color: c.muted, fontSize: 13 }, error: { color: c.rose, fontSize: 13 }, link: { color: c.sky, fontWeight: '700', paddingVertical: 6 }, cancelled: { textDecorationLine: 'line-through', color: c.muted } });
-export function LiveMyWeek({ academy }: { academy: Pick<Academy, 'id' | 'name' | 'timezone'> }) {
+export function LiveMyWeek({ academy, reloadKey = 0 }: { academy: Pick<Academy, 'id' | 'name' | 'timezone'>; reloadKey?: number }) {
   const start = localParts(new Date().toISOString(), academy.timezone).date;
   const source = useMemo(() => ownedAcademySource(academy, start), [academy.id, academy.name, academy.timezone, start]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <MyWeekCard source={source} start={start} />;
+  return <MyWeekCard source={source} start={start} reloadKey={reloadKey} />;
 }

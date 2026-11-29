@@ -40,6 +40,36 @@ test('UN-03 a failed family notice is shown with Retry and is never reported as 
   await page.getByRole('button', { name: 'Retry notices' }).click();
   await expect(page.getByTestId('unwell-message')).toContainText('Every affected family was notified');
 });
+test('UN-03 review: the retry list survives a second Review, and the week updates after the cancel', async ({ page }) => {
+  await openToday(page);
+  await page.evaluate(() => { (window as any).__announceFixture.fails = 1; });
+  await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
+  await page.getByRole('button', { name: 'Review classes and notices' }).click();
+  await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
+  await expect(page.getByRole('button', { name: 'Retry notices' })).toBeVisible();
+  await expect(page.getByTestId('week-item').first()).toContainText('cancelled');          // My week reloaded
+  await page.getByRole('button', { name: 'Review classes and notices' }).click();            // used to wipe the retry list
+  await expect(page.getByRole('button', { name: 'Retry notices' })).toBeVisible();
+  await page.getByRole('button', { name: 'Retry notices' }).click();
+  await expect(page.getByTestId('unwell-message')).toContainText('Every affected family was notified');
+});
+test('UN-02 review: editing the date or note after Review clears the preview so Confirm cannot act on a stale plan', async ({ page }) => {
+  await openToday(page);
+  await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
+  await page.getByRole('button', { name: 'Review classes and notices' }).click(); await expect(page.getByTestId('unwell-preview')).toBeVisible();
+  await page.getByLabel('Note for families').fill('Back on Monday'); await expect(page.getByTestId('unwell-preview')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Review classes and notices' }).click(); await expect(page.getByTestId('unwell-preview')).toContainText('Back on Monday');
+  await page.getByLabel('Unwell date').fill('2031-01-01'); await expect(page.getByRole('button', { name: 'Cancel classes and notify families' })).toHaveCount(0);
+});
+test('UN-03 review: a class-cancel failure cancels nothing and tells no family, and says so', async ({ page }) => {
+  await openToday(page);
+  await page.evaluate(() => { (window as any).__coachFixture.failClass = true; });
+  await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
+  await page.getByRole('button', { name: 'Review classes and notices' }).click();
+  await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
+  await expect(page.getByTestId('unwell-message')).toContainText('No class was cancelled and no family was told');
+  expect(await page.evaluate(() => (window as any).__announceFixture.posts.length)).toBe(0);
+});
 test('UN-04 a date with no classes says so and offers nothing to cancel', async ({ page }) => {
   await openToday(page);
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
