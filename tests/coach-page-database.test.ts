@@ -45,6 +45,13 @@ describe('coach-shared page candidate (disposable database)', () => {
       expect(await save(bad)).toBe('22023');
     expect(await save([good[0], 'Weekend clay classes for 8 to 12 children, 4 times a month.', good[2], good[3], good[4]])).toBe('');
   });
+  it('CP-04 re-review: the database refuses spaced, dotted and other-script phone numbers and street names, in every free field, but allows price ranges', async () => {
+    await as(coach);
+    for (const bad of [[good[0], 'Call 98765/43210 for the details please.', good[2], good[3], ''], [good[0], good[1], '98765 43210', good[3], ''], [good[0], 'Call ९८७६५४३२१० for the details please.', good[2], good[3], ''],
+      [good[0], 'Visit 12 Park Road for the weekend classes.', good[2], good[3], ''], [good[0], good[1], good[2], 'Indira\u0966\u0967', ''], [good[0], good[1], good[2], good[3], 'text +91 98765 43210']])
+      expect(await save(bad)).toBe('22023');
+    for (const price of ['Rs 1500 - 2000 per month', '2024-2025 term price 1500', 'Fictional 1,500 per month']) expect(await save([good[0], good[1], good[2], good[3], price])).toBe('');
+  });
   it('CP-14 publishing without a saved page is refused and creates no public record', async () => { await as(rival); expect(await commit('select public.publish_coach_page()')).toBe('22023'); });
   it('CP-06/07 publish gives a 64-character token; the public read returns only the whitelist, signed out', async () => {
     await as(coach); expect(await save()).toBe(''); expect(await commit('select public.publish_coach_page()')).toBe('');

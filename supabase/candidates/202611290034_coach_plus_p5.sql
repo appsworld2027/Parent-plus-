@@ -35,6 +35,11 @@ begin
       and e.starts_on <= session_date and (e.ends_on is null or e.ends_on >= session_date) and s.archived_at is null) then
       raise exception 'Student is not enrolled for this session' using errcode = '22023';
     end if;
+    -- Changing a saved mark needs a reason: only correct_class_attendance sets coach.correction_reason.
+    if exists(select 1 from public.attendance a where a.session_id = session.id and a.student_id = child and a.status <> item->>'status')
+      and coalesce(pg_catalog.current_setting('coach.correction_reason', true), '') = '' then
+      raise exception 'Use a correction with a reason to change a saved mark' using errcode = '22023';
+    end if;
     insert into public.attendance(academy_id, session_id, student_id, batch_id, status)
       values(session.academy_id, session.id, child, session.batch_id, item->>'status')
       on conflict(session_id,student_id) do update set status = excluded.status, updated_at = now();
@@ -248,4 +253,42 @@ begin
 end $$;
 revoke all on function public.cancel_class(uuid,text) from public, anon;
 grant execute on function public.cancel_class(uuid,text) to authenticated;
+-- 7. Cancelling goes through cancel_class (reason required). The plain class save no longer cancels. -------------------------
+create or replace function public.save_class_session(
+  target_academy uuid, target_session uuid, target_batch uuid,
+  begins_at timestamptz, finishes_at timestamptz, class_room text default '', class_status text default 'scheduled'
+) returns uuid language plpgsql security definer set search_path='' as $$
+declare existing public.class_sessions;
+begin
+  if target_session is null or not coach_private.owns_academy(target_academy) then
+    raise exception 'Workspace unavailable' using errcode='42501';
+  end if;
+  if begins_at is null or finishes_at is null or not pg_catalog.isfinite(begins_at) or not pg_catalog.isfinite(finishes_at)
+    or finishes_at<=begins_at or length(coalesce(class_room,''))>100
+    or class_status is null or class_status not in ('scheduled','completed','cancelled') then
+    raise exception 'Check class details' using errcode='22023';
+  end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(target_session::text,0));
+  select * into existing from public.class_sessions where id=target_session for update;
+  if existing.id is not null and existing.academy_id<>target_academy then
+    raise exception 'Class unavailable' using errcode='42501';
+  end if;
+  if class_status='cancelled' and (existing.id is null or existing.status<>'cancelled') then
+    raise exception 'Cancel a class with a reason' using errcode='22023';
+  end if;
+  if not exists(select 1 from public.batches where id=target_batch and academy_id=target_academy and archived_at is null) then
+    raise exception 'Batch unavailable' using errcode='42501';
+  end if;
+  if existing.id is not null and exists(select 1 from public.attendance where session_id=target_session)
+    and (existing.batch_id<>target_batch or existing.starts_at<>begins_at or existing.ends_at<>finishes_at) then
+    raise exception 'Recorded attendance protects class times; cancel and create a replacement class' using errcode='22023';
+  end if;
+  insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,room,status)
+    values(target_session,target_academy,target_batch,begins_at,finishes_at,trim(coalesce(class_room,'')),class_status)
+    on conflict(id) do update set batch_id=excluded.batch_id,starts_at=excluded.starts_at,ends_at=excluded.ends_at,room=excluded.room,status=excluded.status;
+  return target_session;
+end;
+$$;
+revoke all on function public.save_class_session(uuid,uuid,uuid,timestamptz,timestamptz,text,text) from public,anon;
+grant execute on function public.save_class_session(uuid,uuid,uuid,timestamptz,timestamptz,text,text) to authenticated;
 notify pgrst, 'reload schema';

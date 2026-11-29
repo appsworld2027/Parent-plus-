@@ -25,11 +25,11 @@ AI-drafted 29 Nov 2026 under the founder's direction of that day. Evidence = a f
 | 4.1-F1 | Today's classes | Works | Instructor line on Today (class override, else batch) — INS-E2E-01; tests/instructor.test.ts |
 | 4.2-F1 | Needs you: feedback | Works | docs/product/coach-needs-you (13 PASS), tests/needs-you*.test.ts |
 | 5.1-F1 | One dated class | Works | Instructor override on the class form — INS-E2E-01..02; INS-DB-02..04 |
-| 5.2-F1 | Cancel and restore | Works (fixture + disposable DB), 2 known gaps | P5: "Cancel class" asks reason + shows affected students, family notice carries the reason, restore clears it — CAN-DB-01..06, CAN-E2E-01..03, tests/cancel-reason.test.ts. KNOWN GAP: Edit class > status and the holiday button still cancel without a reason |
+| 5.2-F1 | Cancel and restore | Works (fixture + disposable DB) | P5: "Cancel class" asks reason + shows affected students, family notice carries the reason, restore clears it — CAN-DB-01..06, CAN-E2E-01..03, tests/cancel-reason.test.ts.  Closed 29 Nov: Edit class > status removed; holiday and unwell cancel with a reason ("Holiday…", "Coach unwell"); the database refuses a cancel without one |
 | 7.1-F1 | Open class roster | Works | e2e/classes.spec.ts; nobody pre-marked |
 | 7.1-F2 | Mark and save | Works | P5: excused added end to end (database constraint, save, draft, parent read already accepted it) — tests/attendance-excused.test.ts, EX-DB-01..03, EX-E2E-01 |
 | 7.1-F3 | Draft and resume | Works | local drafts, tests/workspace-attendance.test.ts, e2e/classes.spec.ts |
-| 7.2-F1 | Correct a saved mark with reason, versioned | Works (fixture + disposable DB), 1 known gap | P5: correction needs a 3-300 character reason, versioned in attendance_history — HIST-01..11, HIST-E2E-01..02. KNOWN GAP: the older "Save attendance to class" button can still change a saved mark with no reason (history says "No reason recorded") |
+| 7.2-F1 | Correct a saved mark with reason, versioned | Works (fixture + disposable DB) | P5: correction needs a 3-300 character reason, versioned in attendance_history — HIST-01..11, HIST-E2E-01..02. Closed 29 Nov: the plain Save is off once a saved mark is changed, and the database refuses it |
 | 7.2-F2 | View history | Works (fixture + disposable DB) | P5: "View attendance history" lists versions newest first — HIST-APP-05..08, HIST-E2E-01,03,04 |
 | 8.1-F1 | Write, draft, record, revise feedback | Works | e2e/observations.spec.ts, tests/observations*.test.ts |
 | 8.2-F1 | Review audience and share | Works | e2e/feedback.spec.ts, tests/reviewed-feedback-database.test.ts |

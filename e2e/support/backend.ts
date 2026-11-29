@@ -94,7 +94,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         if (student) student.archived_at = new Date().toISOString();
         persistRoster(); data = true;
       } else if (/\/rpc\/(restore_student|archive_batch|restore_batch|end_enrolment|cancel_class|set_class_instructor)$/.test(url.pathname)) {
-        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name);
+        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name) || (name === 'cancel_class' && !!state.failClass);
         const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase(); const respond = (code: string, message: string) => { status = 400; data = { code, message }; };
         if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
         else if (name === 'restore_student') { const st = state.roster.students.find(x => x.id === payload.target_student); if (!st) respond('42501', 'Student unavailable'); else { st.archived_at = null; persistRoster(); data = 0; } }
@@ -135,6 +135,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       } else if (url.pathname.endsWith('/rpc/get_coach_parent_requests')) { data = []; } else if (url.pathname.endsWith('/rpc/save_class_session')) {
         const index = state.classes.findIndex(c => c.id === payload.target_session);
         if (state.failClass) { status = 500; data = { message: 'Private class backend failure' }; }
+        else if (payload.class_status === 'cancelled' && (index < 0 || state.classes[index].status !== 'cancelled')) { status = 400; data = { code: '22023', message: 'Cancel a class with a reason' }; }
         else if (index >= 0 && state.classes[index].attendance_revision > 0 && (state.classes[index].starts_at !== payload.begins_at || state.classes[index].ends_at !== payload.finishes_at || state.classes[index].batch_id !== payload.target_batch)) {
           status = 400; data = { code: '22023', message: 'Attendance protects class timing' };
         } else {
@@ -148,6 +149,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         if (state.failAttendance) { status = 500; data = { message: 'Private attendance backend failure' }; }
         else if (!session || session.status === 'cancelled') { status = 400; data = { code: '22023', message: 'Unavailable class' }; }
         else if ([session.batch_id, new Date(session.starts_at).toISOString(), new Date(session.ends_at).toISOString(), session.status].join('|') !== payload.expected_context || session.attendance_revision !== payload.expected_revision) { status = 400; data = { code: '40001', message: 'Changed attendance' }; }
+        else if ((payload.marks as { student_id: string; status: string }[]).some(m => state.attendance[session.id]?.[m.student_id] && state.attendance[session.id][m.student_id] !== m.status)) { status = 400; data = { code: '22023', message: 'Use a correction with a reason' }; }
         else if (payload.marks.length !== state.roster.students.filter(student => !student.archived_at && state.roster.enrolments.some(e => e.student_id === student.id && e.batch_id === session.batch_id)).length) { status = 400; data = { code: '40001', message: 'Changed roster' }; }
         else {
           for (const m of payload.marks as { student_id: string; status: string }[]) {

@@ -5,8 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { notifyFamilies } from '../today/pushNotify';
-import { withStatus } from './holiday';
-import { loadClasses, saveClass } from './service';
+import { cancelClass, loadClasses } from './service';
 import { UNWELL_NOTE_LIMIT, unwellPlan, type UnwellPlan } from './unwell';
 import type { ClassContext } from './model';
 import type { Notice } from './scheduleNotice';
@@ -23,29 +22,29 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
     try { const x = await loadClasses(academy.id, date, academy.timezone); setCtx(x); const p = unwellPlan(x.sessions, date, names(x), academy.timezone, new Date(), note); setPlan(p); if (!p.sessions.length) setMessage(p.empty); }
     catch { setPlan(null); setMessage('Your classes could not load, so nothing was changed. Try again.'); }
   });
-  async function send(list: Notice[]) {
+  async function send(list: Notice[], keep: Notice[] = []) {
     const bad: Notice[] = [];
     for (const n of list) { try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); } catch { bad.push(n); } }
-    setFailed(bad); return bad;
+    setFailed([...keep, ...bad]); return [...keep, ...bad];
   }
   const confirm = () => void run(async () => {
     if (!plan || !ctx) return; const done: string[] = [];
-    try { for (const s of plan.sessions) { await saveClass(academy.id, withStatus(s, 'cancelled', academy.timezone), academy.timezone); done.push(s.id); } }
+    try { for (const s of plan.sessions) { await cancelClass(s.id, 'Coach unwell'); done.push(s.id); } }
     catch {
       onChanged?.();
       if (!done.length) { setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }
       const cancelled = plan.sessions.filter(s => done.includes(s.id)), told = unwellPlan(cancelled, date, names(ctx), academy.timezone, new Date(), note).notices, bad = await send(told);
       setPlan(null); setMessage(`${done.length} of ${plan.sessions.length} classes were cancelled; families of those ${bad.length ? 'could not all be told. Use Retry notices.' : 'were told.'} The rest were not cancelled: review again to retry.`); return;
     }
-    onChanged?.(); const bad = await send(plan.notices); setPlan(null);
+    onChanged?.(); const bad = await send(plan.notices, failed); setPlan(null);
     setMessage(bad.length ? `${plan.sessions.length} classes cancelled. ${bad.length} family ${bad.length === 1 ? 'notice' : 'notices'} could not be sent. Use Retry.` : `${plan.sessions.length} ${plan.sessions.length === 1 ? 'class' : 'classes'} cancelled and every affected family was notified.`);
   });
   const retry = () => void run(async () => { const bad = await send(failed); setMessage(bad.length ? `${bad.length} notices still could not be sent.` : 'Every affected family was notified.'); });
   if (!open) return <View style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="I am unwell" onPress={() => setOpen(true)} style={s.secondary}><Text style={s.secondaryLabel}>I am unwell: cancel a day and tell families</Text></Pressable></View>;
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>I am unwell</Text>
-    <Text style={s.label}>Date (YYYY-MM-DD)</Text><TextInput accessibilityLabel="Unwell date" value={date} onChangeText={v => { setDate(v); setPlan(null); }} style={s.input} />
-    <Text style={s.label}>Short note for families (optional, {UNWELL_NOTE_LIMIT} characters)</Text><TextInput accessibilityLabel="Note for families" value={note} maxLength={UNWELL_NOTE_LIMIT} onChangeText={v => { setNote(v); setPlan(null); }} style={s.input} />
+    <Text style={s.label}>Date (YYYY-MM-DD)</Text><TextInput accessibilityLabel="Unwell date" value={date} onChangeText={v => { setDate(v); setPlan(null); setMessage(''); }} style={s.input} />
+    <Text style={s.label}>Short note for families (optional, {UNWELL_NOTE_LIMIT} characters)</Text><TextInput accessibilityLabel="Note for families" value={note} maxLength={UNWELL_NOTE_LIMIT} onChangeText={v => { setNote(v); setPlan(null); setMessage(''); }} style={s.input} />
     <Pressable accessibilityRole="button" accessibilityLabel="Review classes and notices" disabled={busy} onPress={review} style={[s.button, busy && s.disabled]}><Text style={s.buttonLabel}>Review classes and notices</Text></Pressable>
     {plan && plan.sessions.length > 0 && <View testID="unwell-preview" style={s.preview}><Text style={s.strong}>{plan.sessions.length} {plan.sessions.length === 1 ? 'class' : 'classes'} will be cancelled. Families will receive:</Text>
       {plan.notices.map(n => <Text key={n.batchId} style={s.body}>• {n.message}</Text>)}

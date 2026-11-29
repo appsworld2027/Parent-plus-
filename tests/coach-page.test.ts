@@ -25,6 +25,11 @@ describe('coach-shared page rules (CP-01..14)', () => {
     expect(validatePage({ ...good, [key]: value }, [])[key]).toMatch(/address, phone number or email/i));
   it.each(['Weekend clay classes with floor exercises and cross-training games for kids.', 'Ages 4 to 7, 8 classes a month, groups of 6 to 10 children.'])('CP-04 review: ordinary text %j is not blocked', about =>
     expect(validatePage({ ...good, about }, [])).toEqual({}));
+  it.each(['call 98765/43210 for details now', 'reach me (98765) 43210 after school', 'phone 98765.43210 for the classes', '९८७६५४३२१० now call me please', 'whatsapp +91 98765 43210 anytime', 'text 9876543210 for more details', 'call 98 76 54 32 10 for details'])('CP-04 re-review: phone number %j is refused in About', about =>
+    expect(validatePage({ ...good, about }, []).about).toMatch(/address, phone number or email/i));
+  it.each(['Rs 1500 - 2000 per month', 'Fictional 1500-2000 per month', '2024-2025 term price 1500', 'Fictional 1,500 per month', 'Batch 1 2 3 4 5 6'])('CP-04 re-review: price text %j is not mistaken for a phone number', price_note =>
+    expect(validatePage({ ...good, price_note }, []).price_note).toBeUndefined());
+  it('CP-04 re-review: age group is checked like the other free fields', () => expect(validatePage({ ...good, age_group: '98765 43210' }, []).age_group).toMatch(/phone number/i));
   it('CP-05 review: a two-letter first name is caught', () => expect(validatePage({ ...good, about: 'Om is doing great in my weekend clay class this term.' }, ['Om Rao']).about).toMatch(/Do not name children/));
   it('CP-02 publish is blocked unless the profile is Verified', () => {
     for (const status of ['draft', 'pending', 'rejected'] as const) expect(publishBlockers(status, good, [], true)).toContain('Get verified first');

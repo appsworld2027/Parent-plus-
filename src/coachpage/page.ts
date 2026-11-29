@@ -16,7 +16,9 @@ export const emptyValues = (): PageValues => ({ activity: '', about: '', age_gro
 export const emptyPage = (): PageState => ({ status: 'off', token: null, values: emptyValues() });
 const ADDRESS = /\d|\b(flats?|houses?|plots?|doors?|streets?|st|roads?|rd|lanes?|apartments?|apt|cross|floors?|blocks?|sector|avenues?|ave|villas?|towers?|colony|society|residency|marg|my home|my house|my place)\b/i;
 // Free-text fields: a street address, a phone number or an email must not appear anywhere on the page.
-const CONTACT = /@|\d[\d\s-]{5,}\d|\b(?:flat|house|plot|door)\s*(?:no\.?|number)?\s*\d|\b\d+[a-z]?,?\s+(?:[\p{L}.]+\s+){0,3}(?:roads?|rd|streets?|st|lanes?|avenues?|marg)\b/iu;
+const CONTACT = /@|\d{7,}|\+\s?\d{7,}|\d(?:[\s\-./()]{0,3}\d){9,}|\b(?:flat|house|plot|door)\s*(?:no\.?|number)?\s*\d|\b\d+[a-z]?,?\s+(?:[\p{L}.]+\s+){0,3}(?:roads?|rd|streets?|st|lanes?|avenues?|marg)\b/iu;
+// Digits from any script count as digits (a Devanagari phone number is still a phone number). Spelled-out numbers are NOT detected.
+export const looksLikeContact = (text: string) => CONTACT.test(text.replace(/\p{Nd}/gu, '0'));
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function namesChild(text: string, children: string[]) {
   const t = text.toLowerCase();
@@ -29,7 +31,7 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
     const text = v[f.key].trim(), [min, max] = limits[f.key];
     if (text.length < min || text.length > max) errors[f.key] = min === 0 ? `Keep ${f.label.toLowerCase()} to ${max} characters.` : `${f.label}: enter ${min} to ${max} characters.`;
     else if (f.key === 'area' && ADDRESS.test(text)) errors.area = 'Use your area or city only, not a street address.';
-    else if (f.key !== 'area' && CONTACT.test(text)) errors[f.key] = 'Do not put an address, phone number or email on this page.';
+    else if (f.key !== 'area' && looksLikeContact(text)) errors[f.key] = 'Do not put an address, phone number or email on this page.';
     else if (namesChild(text, childNames)) errors[f.key] = 'Do not name children on this page.';
   }
   return errors;
