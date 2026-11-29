@@ -6,7 +6,7 @@ export const UNWELL_NOTE_LIMIT = 200;
 export type UnwellPlan = { sessions: ClassSession[]; notices: Notice[]; empty: string };
 const dayLabel = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 export function unwellPlan(sessions: ClassSession[], date: string, batchNames: Record<string, string>, tz: string, now: Date, note = ''): UnwellPlan {
-  const picked = sessions.filter(s => s.status === 'scheduled' && Date.parse(s.starts_at) > now.getTime() && localParts(s.starts_at, tz).date === date)
+  const picked = sessions.filter(s => s.status === 'scheduled' && s.attendance_revision === 0 && Date.parse(s.starts_at) > now.getTime() && localParts(s.starts_at, tz).date === date)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
   if (!picked.length) return { sessions: [], notices: [], empty: 'No classes that day.' };
   const extra = note.trim().slice(0, UNWELL_NOTE_LIMIT), tail = extra ? ` ${extra}` : '';

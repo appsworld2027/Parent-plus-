@@ -4,6 +4,7 @@ import { Text } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { approvalDate } from './model';
+import { CoachPageCard } from '../coachpage/CoachPageCard';
 import { LISTING_FIELDS, loadAdminListings, loadListing, publishListing, saveListing, sameListing, unpublishListing, validateListing, type AdminListing, type ListingValues, type ListingView } from './listing';
 
 const empty: ListingValues = { title: '', description: '', sport: '', age_group: '', location: '', price_note: '' };
@@ -57,6 +58,7 @@ export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) 
         {!!missing && <Text testID="publish-missing" style={s.error}>{missing}</Text>}
       </>}
     </View>
+    <CoachPageCard onOpenProfile={onOpenProfile} />
     {view.is_admin && <AllListings />}
   </View>;
 }
