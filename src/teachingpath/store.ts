@@ -15,6 +15,6 @@ export async function loadPath(kv: KV, academy: string, batch: string): Promise<
   if (p.draft !== null && !(typeof p.draft?.source === 'string' && okStages(p.draft.stages))) return damaged();
   const vs = p.versions as any[];
   if (!vs.every((v, i) => Number.isInteger(v?.version) && typeof v.approvedAt === 'string' && okStages(v.stages) && validateStages(v.stages) === null && (i === 0 || v.version > vs[i - 1].version))) return damaged();
-  return { batchId: batch, draft: p.draft === null ? null : { stages: p.draft.stages, source: p.draft.source }, versions: vs.map(v => ({ version: v.version, stages: v.stages, approvedAt: v.approvedAt })) };
+  return { batchId: batch, draft: p.draft === null ? null : { stages: p.draft.stages, source: p.draft.source }, versions: vs.map(v => ({ version: v.version, stages: v.stages, approvedAt: v.approvedAt, ...(v.shared === true ? { shared: true } : {}) })) };
 }
 export async function savePathLocal(kv: KV, academy: string, p: TeachingPath): Promise<void> { await kv.setItem(pathKey(academy, p.batchId), JSON.stringify(p)); }

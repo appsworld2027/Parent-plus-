@@ -25,6 +25,16 @@ beforeAll(async () => {
 });
 
 describe('verified-email gate candidate (disposable database)', () => {
+  it('AI-09b an unverified owner cannot read or write rows in tables beyond academies (security review H1)', async () => {
+    await db.exec('reset role');
+    await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Fictional Child U'),($3,$4,'Fictional Child V') on conflict do nothing`, [id(21), academyU, id(22), academyV]);
+    await as(unverified);
+    expect(await rows('select * from public.students')).toBe(0);
+    expect(await rows("update public.students set name='X' where id=$1 returning id", [id(21)])).toBe(0);
+    expect(await rows('select * from public.student_contacts')).toBe(0);
+    await as(verified);
+    expect(await rows('select * from public.students')).toBe(1);
+  });
   it('AI-06 an unverified account cannot create an academy by function or direct insert', async () => {
     await as(id(3));
     await db.exec('reset role'); await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'n@example.test',null)`, [id(3)]); await as(id(3));

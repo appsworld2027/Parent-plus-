@@ -60,3 +60,28 @@ test('TP-16 the coach adds a second stage by hand, names it, and approves two st
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
   await expect(page.getByText('Approved version 1')).toBeVisible(); await expect(page.getByText(/4\. Fictional extra stage/)).toBeVisible();
 });
+
+async function approveOne(page: Page, name: string) {
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.');
+  await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
+  await page.getByLabel('Stage 1 name', { exact: true }).fill(name);
+  await page.getByRole('button', { name: 'Approve path', exact: true }).click();
+}
+test('TP-30 approving shares the approved stages (never a draft) with the batch and says so', async ({ page }) => {
+  await openBatch(page); await approveOne(page, 'Fictional shared stage');
+  await expect(page.getByText('Path approved and shared with parents of this batch.')).toBeVisible();
+  await expect(page.getByText(/Parents of children in this batch can see version 1\./)).toBeVisible();
+  const published = await page.evaluate(() => (window as any).__pathFixture.published);
+  expect(published).toHaveLength(1); expect(JSON.stringify(published[0])).toContain('Fictional shared stage');
+});
+test('TP-32 if sharing fails the path stays approved on the device, the coach is told, and Share with parents retries once', async ({ page }) => {
+  await openBatch(page); await page.evaluate(() => { (window as any).__pathFixture = { published: [], fails: 1 }; });
+  await approveOne(page, 'Fictional retry stage');
+  await expect(page.getByText(/Path approved and kept on this device\. Could not share with parents yet\./)).toBeVisible();
+  await expect(page.getByText('Approved version 1')).toBeVisible(); await expect(page.getByText('Only you can see this for now. Parents do not see it yet.')).toBeVisible();
+  await page.getByRole('button', { name: 'Share with parents', exact: true }).click();
+  await expect(page.getByText('Shared with parents of this batch.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Share with parents', exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__pathFixture.published.length)).toBe(1);
+});

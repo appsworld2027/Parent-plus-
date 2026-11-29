@@ -1,6 +1,6 @@
 // Coach Plus slice B1: teaching path. Pure rules, no network. AI only drafts; nothing reaches parents until the coach approves.
 export type Stage = { name: string; when: string; acts: string[]; signs: string[] };
-export type PathVersion = { version: number; stages: Stage[]; approvedAt: string };
+export type PathVersion = { version: number; stages: Stage[]; approvedAt: string; shared?: boolean };
 export type TeachingPath = { batchId: string; draft: { stages: Stage[]; source: string } | null; versions: PathVersion[] };
 export type DraftResult = { stages: Stage[]; source: string };
 // A real model is plugged in behind this interface (server function only, never a key in the app).
@@ -28,6 +28,10 @@ export function approvePath(p: TeachingPath, now: Date): TeachingPath {
   const problem = validateStages(p.draft.stages); if (problem) throw new Error(problem);
   return { ...p, draft: null, versions: [...p.versions, { version: (p.versions[p.versions.length - 1]?.version ?? 0) + 1, stages: copy(p.draft.stages), approvedAt: now.toISOString() }].slice(-MAX_VERSIONS) };
 }
+// B3: a version counts as shared only after the database accepted it; until then it is retried, never assumed.
+export const markShared = (p: TeachingPath, version: number): TeachingPath => ({ ...p, versions: p.versions.map(v => v.version === version ? { ...v, shared: true } : v) });
+export const latestUnshared = (p: TeachingPath): PathVersion | null => { const v = p.versions[p.versions.length - 1]; return v && !v.shared ? v : null; };
+export const stageNames = (p: TeachingPath): string[] => (p.versions[p.versions.length - 1]?.stages ?? []).map(g => g.name).filter(Boolean);
 // What a parent may see: only the latest approved version, never a draft.
 export function parentView(p: TeachingPath): PathVersion | null { const v = p.versions[p.versions.length - 1]; return v ? { ...v, stages: copy(v.stages) } : null; }
 

@@ -17,6 +17,7 @@ import { canRestore, holidayMessage, holidayTargets, withStatus } from './holida
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { attendanceDrafts } from './localDrafts';
 import { ClassSafetyCard } from '../safety/ClassSafetyCard';
+import { ClassCloseKit } from '../classshare/ClassCloseKit';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
 import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
 import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
@@ -327,6 +328,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {active.session.attendance_revision > 0 && <HistoryPanel key={`${active.session.id}-${active.session.attendance_revision}`} academy={academy.id} session={active.session.id} names={Object.fromEntries((context?.students ?? []).map(student => [student.id, student.name]))} timezone={academy.timezone} />}
       <Button title={busy ? 'Please wait…' : 'Save attendance to class'} disabled={busy || !students.length || !!conflict} onPress={() => { void submitAttendance(); }} />
       {onWriteFeedback&&<Button title="Write feedback for this class" disabled={busy||active.local||!!conflict||active.session.attendance_revision<1} onPress={()=>onWriteFeedback(active.session,students.filter(student=>active.saved[student.id]==='present'||active.saved[student.id]==='late').map(student=>student.id))} />}
+      {!active.local && !conflict && active.session.attendance_revision >= 1 && <ClassCloseKit key={active.session.id} academy={academy} session={active.session} className={batchName(active.session.batch_id)} date={localParts(active.session.starts_at, academy.timezone).date} roster={students} allNames={context?.students.map(x => x.name)} marks={active.saved} />}
       <Button title="Reopen saved attendance" disabled={busy} onPress={() => { void openAttendance(active.session); }} />
       <Button title="Back to classes" disabled={busy || !!conflict} onPress={back} />
     </View> : <>
