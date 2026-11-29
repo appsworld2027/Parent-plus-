@@ -22,6 +22,9 @@ for d in sorted(glob.glob('docs/product/*/')):
     rows = list(csv.DictReader(open(sc, encoding='utf-8'))) if os.path.exists(sc) else []
     types = [r['test_type'].lower() for r in rows]
     miss = [c for c, kws in CATS.items() if not any(k in t for t in types for k in kws)] if slug not in ALIAS else []
+    ex = d + 'EXCLUSIONS.md'  # lines like "- boundary: reason (>= 15 chars)"; the README allows excluding a category with a stated reason
+    excluded = set(m.group(1).strip().lower() for l in (open(ex, encoding='utf-8').read().splitlines() if os.path.exists(ex) else []) for m in [re.match(r'^- ([a-z /]+): (.{15,})$', l)] if m)
+    miss = [c for c in miss if c not in excluded]
     td = d + 'TEST_DATA.csv'; n_td = len(list(csv.DictReader(open(td, encoding='utf-8')))) if os.path.exists(td) else 0
     st = collections.Counter(r['status'].strip().upper() or 'NOT RUN' for r in rows)
     wb = os.path.exists(f'testing/workbooks/{slug}.xlsx')
