@@ -93,10 +93,10 @@ describe('P5-2 attendance correction with reason and versioned history', () => {
     await asUser(); await rejected("insert into public.attendance_history(academy_id,session_id,student_id,version,new_status) values($1,$2,$3,9,'present')", [academy, session, student]);
     await rejected("update public.attendance_history set reason='edited'", []); await rejected("insert into public.attendance_history(academy_id,session_id,batch_id,student_id,version,new_status) values($1,$2,$3,$4,99,'present')", [academy, session, batch, student]); await rejected('delete from public.attendance_history', []);
   });
-  it('HIST-09 the older full re-save still works and is recorded without a reason', async () => {
-    await save(1, [{ student_id: student, status: 'late' }, { student_id: student2, status: 'absent' }]);
-    expect((await hist()).filter(h => h.student_id === student).pop()).toEqual({ student_id: student, version: 2, previous_status: 'present', new_status: 'late', reason: null });
-    expect((await hist()).filter(h => h.student_id === student2).length).toBe(1);
+  it('HIST-09 the older full re-save can no longer change a saved mark (reason required); unchanged re-save still works', async () => {
+    await rejected('select public.save_class_attendance_checked($1,1,$2,$3::jsonb)', [session, ctx(), JSON.stringify([{ student_id: student, status: 'late' }, { student_id: student2, status: 'absent' }])], '22023');
+    expect(await status()).toBe('present'); expect((await hist()).length).toBe(2);
+    await save(1, [{ student_id: student, status: 'present' }, { student_id: student2, status: 'absent' }]); expect(await status()).toBe('present');
   });
   it('HIST-10 a cancelled class cannot be corrected', async () => {
     await db.exec("reset role; update public.class_sessions set status='cancelled'"); await asUser();
@@ -228,8 +228,12 @@ describe('P5-6 cancel with a reason', () => {
     await db.query('select public.cancel_class($1,$2)', [session, 'Hall flooded']);
     await rejected('select public.save_class_attendance_checked($1,0,$2,$3::jsonb)', [session, `${batch}|2026-11-12T10:00:00.000Z|2026-11-12T11:00:00.000Z|cancelled`, JSON.stringify([{ student_id: student, status: 'present' }])]);
   });
-  it('CAN-DB-06 the status change made by the older class save also keeps working and carries no stale reason', async () => {
-    await db.query('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [academy, session, batch, '2026-11-12T10:00:00Z', '2026-11-12T11:00:00Z', 'Room 1', 'cancelled']);
-    expect(await row()).toEqual({ status: 'cancelled', cancel_reason: null });
+  it('CAN-DB-06 the plain class save can no longer cancel (no reason); editing a cancelled class or restoring it still works', async () => {
+    const save7 = (st: string) => db.query('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [academy, session, batch, '2026-11-12T10:00:00Z', '2026-11-12T11:00:00Z', 'Room 1', st]);
+    await rejected('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [academy, session, batch, '2026-11-12T10:00:00Z', '2026-11-12T11:00:00Z', 'Room 1', 'cancelled'], '22023');
+    await rejected('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [academy, id(60), batch, '2026-12-12T10:00:00Z', '2026-12-12T11:00:00Z', '', 'cancelled'], '22023');
+    expect(await row()).toEqual({ status: 'scheduled', cancel_reason: null });
+    await db.query('select public.cancel_class($1,$2)', [session, 'Hall flooded']); await save7('cancelled'); expect(await row()).toEqual({ status: 'cancelled', cancel_reason: 'Hall flooded' });
+    await save7('scheduled'); expect(await row()).toEqual({ status: 'scheduled', cancel_reason: null });
   });
 });
