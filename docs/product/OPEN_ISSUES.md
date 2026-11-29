@@ -9,6 +9,7 @@ Created 30 Nov 2026 from the [review report](https://claude.ai/artifact/XkJHz6Ha
 - The prototype comment about a "real schedule" is unverified: do not block work for it and do not call it fictional ([founders/prototypes/Parent_Plus_Aurora.html](../../founders/prototypes/Parent_Plus_Aurora.html), line 292).
 
 ## Open issues
+Founder instruction 30 Nov 2026 (chat): I-1 (retire hosted test accounts) and I-4 (leaked-password protection) are skipped; do not do them or remind the founder until the founder says the product is ready for launch. I-11 is launch-time only and needs nothing now.
 | # | Issue | Source | Owner / next step |
 |---|---|---|---|
 | I-1 | Hosted fictional test accounts and one verified provider row still exist; their passwords appeared in logged SQL calls and count as burned | [session 7 handover](checkpoints/2026-11-29-session7-handover.md) step 1 | AI: retire (founder said "do all next steps"), after the manual gaps below close |

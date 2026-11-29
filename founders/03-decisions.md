@@ -3,10 +3,7 @@
 Under AGENTS.md Part 1 the AI decides routine matters on your behalf and records them. This page lists what is left. Details and sources: [docs/product/OPEN_ISSUES.md](../docs/product/OPEN_ISSUES.md).
 
 ## Needs you (only you can do it)
-1. Leaked-password protection switch on `parentplus-dev` (Supabase dashboard).
-2. Firebase key (native phone push), AI provider key and cost, and the trademark check for "Coach Plus" (launch plan gate 4).
-3. Platform confirmation when `MM/development` is released to `main` by pull request.
-4. Real-phone checks you choose to do (WhatsApp share, push).
+Nothing now. At launch time only: Firebase key (phone push), AI provider key and cost, trademark check for "Coach Plus", and saying "release" in chat when you want `MM/development` shipped to `main`. Skipped until you say the product is ready for launch: leaked-password protection and retiring the hosted test accounts.
 
 ## Product choices the AI will propose and take unless you object
 Sign-in method (phone code or email), pricing story (free for coaches vs the prototype's paid plan), stars and streaks (rules ban scores), whether accepting a trial holds a seat, safety-card contents (emergency contact, authorised pick-up).
