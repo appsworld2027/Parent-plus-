@@ -1,8 +1,9 @@
 name: Parent Plus full validation
 on:
   workflow_dispatch:
+  # MM/development is validated through its open integration PR; avoid duplicate push + PR suites.
   push:
-    branches: [main, MM/development]
+    branches: [main]
     paths-ignore: ['**/*.md', 'docs/images/**']
   pull_request:
 permissions:
