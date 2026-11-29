@@ -27,9 +27,9 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] signal-attendance — Coach can apply parents' running-late/missing/dropped-off signals to attendance in one tap, then save — M2-10
 
 ## Coach Plus (founder direction 29 Nov; read docs/product/coach-plus/START_HERE.md; no approval wait)
-- [ ] coach-plus-baseline — Verify the Coach Plus rename and current checks, then write the gap table — Coach Plus
-- [ ] coach-plus-quick-start-safety — Quick start and safety card at attendance — Coach Plus
-- [ ] coach-plus-teaching-path — Coach-approved teaching path with manual and stand-in drafting — Coach Plus
+- [x] coach-plus-baseline — Verify the Coach Plus rename and current checks, then write the gap table — Coach Plus
+- [x] coach-plus-quick-start-safety — Quick start and safety card at attendance — Coach Plus
+- [ ] coach-plus-teaching-path — Coach-approved teaching path with manual and stand-in drafting — Coach Plus (B1+B2 built and reviewed, device-only; B3 database and parent read NOT built)
 - [ ] coach-plus-class-share — One-minute class close and WhatsApp share kit — Coach Plus
 - [ ] coach-plus-child-card — Monthly child card — Coach Plus
 - [ ] coach-plus-coach-page — Parent info sheet and coach-shared page (off by default) — Coach Plus

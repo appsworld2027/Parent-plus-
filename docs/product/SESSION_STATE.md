@@ -39,3 +39,8 @@ Workbooks: testing/workbooks/needs-you-fees-overdue.xlsx, testing/workbooks/coac
 
 ## 29 Nov 2026 (session 4)
 Current handover: docs/product/checkpoints/2026-11-29-coach-plus-handover.md (last Update). Coach Plus build items 0 and 1 done; slice A groundwork committed but paused and not wired in; Superpowers fix done. Cezar not run.
+
+
+## Session 5 end (29 Nov): SWITCH recommended
+Long session (many tool calls, two review rounds). State: see docs/product/checkpoints/2026-11-29-coach-plus-handover.md (updates session 5, 5b) and docs/product/coach-plus/LAUNCH_PLAN.md. Next step: founder chooses fan-out; first package P1 (teaching path B3) or P2.
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md and the last Update of docs/product/checkpoints/2026-11-29-coach-plus-handover.md. Work package <P1..P6> from LAUNCH_PLAN.md. Use the Superpowers skills and name them; independent review by a fresh agent that runs the tests; scenarios, workbook, founder row; no .github/workflows or .ai-org edits; do not claim Cezar ran."
