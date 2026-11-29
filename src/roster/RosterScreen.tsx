@@ -8,6 +8,7 @@ import { formatFee, validateBatch, validateStudent, batchStudents, proficiencyLa
 import { addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
 import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
+import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
@@ -319,6 +320,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
         </View>
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
+        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />

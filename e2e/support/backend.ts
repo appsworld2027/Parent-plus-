@@ -235,6 +235,12 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         if (url.pathname.endsWith('/student_safety_notes')) { if (fx.failLoad) { status = 500; data = { code: '500' }; } else data = fx.note ? [{ student_id: '00000000-0000-0000-0000-000000000021', note: fx.note }] : []; }
         else if (fx.failSave) { status = 500; data = { code: '500' }; }
         else { fx.note = String(payload.note_text ?? '').trim(); fx.saves.push(fx.note); sessionStorage.setItem('__sn', JSON.stringify(fx)); data = null; status = 204; }
+      } else if (url.pathname.endsWith('/trial_requests') || url.pathname.endsWith('/rpc/log_trial_request') || url.pathname.endsWith('/rpc/decide_trial_request')) {
+        const f = ((window as unknown as { __trialFixture?: { rows: any[]; fails: number; failLoad?: boolean } }).__trialFixture ??= { rows: [], fails: 0 });
+        if (url.pathname.endsWith('/trial_requests')) { if (f.failLoad) { status = 500; data = { message: 'Fictional failure' }; } else data = f.rows.map(r => ({ ...r })); }
+        else if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
+        else if (url.pathname.endsWith('/rpc/log_trial_request')) { const id = 't' + (f.rows.length + 1); f.rows.push({ id, batch_id: payload.target_batch, child_name: payload.name_in, guardian_phone: payload.phone_in || null, note: payload.note_in || null, status: 'requested', decision_note: null, created_at: new Date(Date.now() + f.rows.length * 1000).toISOString() }); data = id; }
+        else { const r = f.rows.find(x => x.id === payload.target_request); if (!r || r.status === 'accepted' || r.status === 'declined') { status = 400; data = { message: 'Already decided' }; } else { r.status = payload.decision; r.decision_note = payload.note_in || null; data = payload.decision; } }
       } else if (url.pathname.endsWith('/parent_signals')) {
         data = (window as unknown as { __coachSignals?: unknown[] }).__coachSignals ?? [];
       } else if (url.pathname.endsWith('/observation_versions')) {
