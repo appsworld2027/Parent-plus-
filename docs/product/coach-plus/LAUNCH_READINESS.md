@@ -1,16 +1,16 @@
 # Coach Plus launch readiness (P6) — 29 Nov 2026
 
-Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on branch MM/coach-plus-p6. Skills used: using-superpowers, session-handover, verification-before-completion. Cezar: NOT run. Re-run at the end of P1–P5 merges is still PENDING (this is the first pass).
+Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on branch MM/coach-plus-p6. Skills used: using-superpowers, session-handover, verification-before-completion. Cezar: NOT run. Final re-run after P1–P2, P4, P5 merged (b0fa7c7) done for checks 1–4; the Vercel preview of that commit and the P1/P3 branch (MM/coach-plus-p1p3) merge status are NOT re-checked.
 
 **Verdict: NO-GO for real families. GO for a fictional-data pilot on the Vercel preview.** Checklist 8/13 ticked (evidence only).
 
 ## Go / no-go checklist
 | # | Item | Status | Evidence |
 |---|---|---|---|
-| 1 | Typecheck + unit + component (`npm run check`) | ✅ | 77 files, 796 passed + 2 expected-fail; component 27 passed |
-| 2 | Full browser suite | ✅ | 348 passed, 1 skipped (SU-12 password bypass, skipped by design in the spec), 0 failed, 6.4 min, fixture backend |
-| 3 | `export:web` | ✅ | exit 0 |
-| 4 | `export:android` | ✅ | exit 0 (bundle export only; not a device run) |
+| 1 | Typecheck + unit + component (`npm run check`) | ✅ | (re-run after P1–P5 merged, b0fa7c7) 1045 passed + 2 expected-fail; component 68 passed |
+| 2 | Full browser suite | ✅ | (re-run b0fa7c7) 406 passed, 1 skipped (SU-12 password bypass, skipped by design in the spec), 0 failed, 5.8 min, fixture backend |
+| 3 | `export:web` | ✅ | exit 0 (b0fa7c7) |
+| 4 | `export:android` | ✅ | exit 0 on b0fa7c7 (bundle export only; not a device run) |
 | 5 | SC-04 safety note refusal + parent isolation DB tests (disposable PGlite) | ✅ | safety-notes-candidate SN-03/SN-04/SN-05 pass; 10 DB files, 143 passed + 2 expected-fail (parent, identity, reviewed feedback, reactions, quick signals, academy isolation, workspace authz, classes, announcements) |
 | 6 | Independent security review (fresh agent, static read) | ⚠️ done, findings open | see below; 0 Critical, 1 High, 3 Medium |
 | 7 | Vercel preview opens | ✅ | deployment for 5dd642a READY, HTTP 200, title "Coach Plus" |
@@ -18,7 +18,7 @@ Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on
 | 9 | Security High/Medium fixed | ✅ in candidate SQL + tests (not applied) | H1 in `202611270022_verified_email_gate.sql`; M1/M2/M3 + L1/L2/L8 in new `202611290050_security_hardening.sql`; `tests/security-hardening-candidate.test.ts` (12) and `login-verified-email-candidate` AI-09b; mutation check: weakening the host rule, link check or rate limit makes the tests fail; `npm run check` 826 passed. Hosted apply + notify-batch redeploy NOT done |
 | 10 | Real login / hosted parentplus-dev check | ❌ NOT RUN | |
 | 11 | Real device, native push, screen reader | ❌ NOT RUN | |
-| 12 | Independent review of B1/B2 fixes, P1–P5 slices | ❌ NOT RUN | |
+| 12 | Independent review of SQL candidates incl. P1–P5 | ⚠️ static read of 034/035/040 + fixes done; B1/B2 app fixes and client code NOT reviewed | second review above |
 | 13 | Founder gates below | ❌ | founder only |
 
 ## Security findings (static review; fixes added as candidates, nothing applied or deployed)
