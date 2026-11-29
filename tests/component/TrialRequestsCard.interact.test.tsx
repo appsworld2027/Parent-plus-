@@ -9,7 +9,7 @@ import { TrialRequestsCard } from '../../src/trials/TrialRequestsCard';
 let root: Root, host: HTMLElement;
 const tick = async () => { for (let i = 0; i < 8; i++) await act(async () => { await Promise.resolve(); }); };
 const el = (l: string) => host.querySelector(`[aria-label="${l}"]`) as HTMLElement;
-const chain: any = { select: () => chain, eq: () => chain, order: () => chain, limit: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+const chain: any = { select: () => chain, eq: () => chain, in: () => chain, order: () => chain, limit: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
 async function type(l: string, v: string) { const e = el(l) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); }
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
@@ -24,5 +24,18 @@ describe('TrialRequestsCard double tap', () => {
     await act(async () => { save.click(); save.click(); }); await tick();
     release(); await tick();
     expect(calls).toBe(1);
+  });
+});
+
+describe('TrialRequestsCard large lists', () => {
+  it('TR-RV2 open requests load oldest-first beyond 200 rows; finished ones load newest-first and separately', async () => {
+    const calls: { ins: unknown[][]; orders: unknown[][]; limit?: number }[] = [];
+    const client: any = { rpc: async () => ({ data: null, error: null }), from: () => { const q: { ins: unknown[][]; orders: unknown[][]; limit?: number } = { ins: [], orders: [] }; calls.push(q);
+      const c: any = { select: () => c, eq: () => c, in: (...a: unknown[]) => { q.ins.push(a); return c; }, order: (...a: unknown[]) => { q.orders.push(a); return c; }, limit: (n: number) => { q.limit = n; return c; }, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) }; return c; } };
+    await act(async () => { root.render(<TrialRequestsCard academy="a" academyName="Fictional Studio" batch="b" batchName="Fictional Clay" client={client} />); }); await tick();
+    const open = calls.find(q => JSON.stringify(q.ins).includes('waitlisted'))!, done = calls.find(q => JSON.stringify(q.ins).includes('declined'))!;
+    expect(open).toBeTruthy(); expect(done).toBeTruthy();
+    expect(JSON.stringify(open.orders)).not.toContain('false'); expect(open.limit!).toBeGreaterThanOrEqual(1000);
+    expect(JSON.stringify(done.orders)).toContain('false');
   });
 });

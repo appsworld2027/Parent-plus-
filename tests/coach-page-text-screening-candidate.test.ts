@@ -17,7 +17,7 @@ const shared = async (token: unknown) => (await run('select public.get_shared_co
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [rival, 'r'], [unapproved, 'n'], [nobody, 'z']] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   for (const u of [coach, rival]) await db.query(`insert into public.provider_profiles(user_id,name,phone,bio,sports,experience_years,status) values ($1,'Fictional Coach','9876543210','Fictional bio of a coach with real experience.','{Clay}',3,'verified')`, [u]);
@@ -26,7 +26,7 @@ beforeAll(async () => {
 
 
 describe('page text screening hardening (independent review P4 #1-#3), disposable database', () => {
-  const bad = ['９８７６５４３２１０', 'call 9\u200b8\u200b7\u200b6\u200b5\u200b4\u200b3\u200b2\u200b1\u200b0', '9_8_7_6_5_4_3_2_1_0', '98 · 76 · 54 · 32 · 10', '98,76,54,32,10', '①②③④⑤⑥⑦⑧⑨⑩', 'visit www.mysite.com', 'wa.me/9198', 'https://x.in', 'name[at]gmail.com'];
+  const bad = ['９８７６５４３２１０', 'call 9\u200b8\u200b7\u200b6\u200b5\u200b4\u200b3\u200b2\u200b1\u200b0', '9_8_7_6_5_4_3_2_1_0', '98 · 76 · 54 · 32 · 10', '98,76,54,32,10', '①②③④⑤⑥⑦⑧⑨⑩', 'visit www.mysite.com', 'wa.me/9198', 'https://x.in', 'name[at]gmail.com', '๙๘๗๖๕๔๓๒๑๐', '\u{1D7D7}\u{1D7D6}\u{1D7D5}\u{1D7D4}\u{1D7D3}\u{1D7D2}\u{1D7D1}\u{1D7D0}\u{1D7CF}\u{1D7CE}', '12 Café Road', 'Flat\u00a05'];
   for (const t of bad) it(`TXT blocks ${JSON.stringify(t)} in about`, async () => {
     await as(coach); expect(await save([good[0], `Weekend clay classes for children. ${t}`, good[2], good[3], good[4]])).not.toBe('');
   });

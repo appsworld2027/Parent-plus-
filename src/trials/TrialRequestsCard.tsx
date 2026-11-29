@@ -15,7 +15,13 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState('');
   const load = useCallback(async () => {
     if (!client) { setLoadFailed(true); return; }
-    try { const r = await client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at').eq('academy_id', academy).eq('batch_id', batch).order('created_at').limit(200); if (r.error) throw r.error; setRows((r.data ?? []) as TrialRow[]); setLoadFailed(false); }
+    const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at').eq('academy_id', academy).eq('batch_id', batch);
+    try {
+      // Open requests oldest-first (waitlist positions need the whole line); finished ones newest-first, only a few are shown.
+      const [o, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted', 'declined']).order('created_at', { ascending: false }).limit(20)]);
+      if (o.error || d.error) throw o.error ?? d.error;
+      setRows([...((d.data ?? []) as TrialRow[]).slice().reverse(), ...((o.data ?? []) as TrialRow[])]); setLoadFailed(false);
+    }
     catch { setLoadFailed(true); }
   }, [academy, batch, client]);
   useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); void load(); }, [load]);

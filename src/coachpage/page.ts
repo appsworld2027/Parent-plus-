@@ -34,7 +34,7 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
     const text = v[f.key].trim(), [min, max] = limits[f.key];
     if (text.length < min || text.length > max) errors[f.key] = min === 0 ? `Keep ${f.label.toLowerCase()} to ${max} characters.` : `${f.label}: enter ${min} to ${max} characters.`;
     else if (f.key === 'area' && ADDRESS.test(text)) errors.area = 'Use your area or city only, not a street address.';
-    else if (f.key !== 'area' && looksLikeContact(text)) errors[f.key] = 'Do not put an address, phone number or email on this page.';
+    else if (f.key !== 'area' && looksLikeContact(text)) errors[f.key] = 'Do not put an address, phone number, email or web link on this page. Write ages and times in words, for example "ages 3 to 5".';
     else if (namesChild(text, childNames)) errors[f.key] = 'Do not name children on this page.';
   }
   return errors;
