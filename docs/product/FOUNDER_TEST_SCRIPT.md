@@ -65,4 +65,7 @@ Rules: use the Vercel preview link, a coach account with a verified email, and O
 <!-- feature:signal-attendance -->
 | 30 | As parent, on **Fictional Aarav**'s card tap **Missing today** (class today). As coach: Schedule → Attendance for today's Clay class | Text "Parents told you: 1 missing. Nothing is saved until you tap Save." and button "Apply parent signals (1)"; tap it: Aarav shows absent but is not saved until Save. With no parent signal the button is absent. | signal-attendance |
 
+<!-- feature:quick-start-safety-card -->
+| 31 | Sign up a NEW coach with an empty academy. On Today, "Start your first class" shows. Enter class **Fictional Saturday Art**, time **16:30**, children (one per line) **Fictional Aarav** and **Fictional Bela**; tap "Create class and take attendance". Then on Students open **Fictional Aarav**, save safety note **Fictional peanut allergy**, go to Schedule → Attendance for the class | Attendance opens with "0/2 marked" and nobody marked present; back on Today the form is gone. At attendance a card "Safety notes for this class (private to you)" lists "Fictional Aarav: Fictional peanut allergy" and not Bela. Failure case: enter time **4pm** → "Enter the start time as hours and minutes". Empty case: a class with no notes shows no card. | quick-start-safety-card |
+
 Not tested by AI and needing you: real phone behaviour, real email delivery (parked), anything on the live database.

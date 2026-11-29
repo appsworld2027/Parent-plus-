@@ -33,6 +33,7 @@ import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/A
 import { NeedsYou } from './src/today/NeedsYou';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
 import { Spotlight } from './src/today/Spotlight';
+import { QuickStartGate } from './src/quickstart/QuickStartGate';
 import { CoachAttendanceAlerts } from './src/today/CoachAttendanceAlerts';
 import { loadNeedsYouData } from './src/today/service';
 import type { Invoice } from './src/fees/model';
@@ -199,6 +200,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               feesError={needsYouFeesError}
             />
           </>}
+          {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
           {auth.academy && <CoachAttendanceAlerts academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} academyName={auth.academy.name} />}

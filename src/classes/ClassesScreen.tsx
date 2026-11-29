@@ -16,6 +16,7 @@ import { canRemindClass, classReminder } from './classReminder';
 import { canRestore, holidayMessage, holidayTargets, withStatus } from './holiday';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { attendanceDrafts } from './localDrafts';
+import { ClassSafetyCard } from '../safety/ClassSafetyCard';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
 import { classValues, completeMarks, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
 import { classFailure, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
@@ -272,6 +273,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Button title="Back to classes" disabled={busy} onPress={back} />
     </View> : active ? <View style={s.card}>
       <Text style={s.title}>{batchName(active.session.batch_id)}</Text><Text style={s.body}>{caption(active.session)}</Text>
+      <ClassSafetyCard roster={students} />
       <ClassMediaPanel key={active.session.id} academy={academy.id} session={active.session.id} students={students} disabled={busy || !!conflict} onWorking={setBusy} />
       <Text style={s.body}>{active.local ? 'Unsent device draft' : 'Showing saved class attendance'} · {Object.keys(active.marks).length}/{students.length} marked</Text>
       {!students.length && <Text style={s.body}>No active students are enrolled for this class date.</Text>}
