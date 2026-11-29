@@ -49,6 +49,10 @@ Deno.serve(async (req: Request) => {
     // Only the coach who owns this batch (row-level security on batches) may push to its families.
     const batch = await caller.from('batches').select('id,name').eq('id', body.batch_id!).maybeSingle();
     if (batch.error || !batch.data) return json({ error: 'Not available' }, 403);
+    // Rate limit: at most 20 alerts per coach per hour (the in-app notice is unaffected).
+    const allowed = await admin.rpc('push_allow', { sender: who.data.user.id, target_batch: body.batch_id });
+    if (allowed.error) throw allowed.error;
+    if (allowed.data !== true) return json({ error: 'Too many alerts. Try again later.' }, 429);
     const targets = await admin.rpc('push_targets', { target_batch: body.batch_id });
     if (targets.error) throw targets.error;
     const list = ((targets.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]).filter(t => safeEndpoint(t.endpoint)).slice(0, 1000);

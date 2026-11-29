@@ -78,7 +78,7 @@ None saved outside the repo. Durable rules live in `AGENTS.md`, this file and `d
 | VAPID private key | stored only in `public.push_settings` (service role only); never returned (only the public key is); never logged; never in repo/chat. At review time `push_settings` was empty (key is created on first call) and there were 0 subscriptions |
 | Secrets in repo | none |
 | SSRF | FOUND: a client could store any URL as endpoint and the server would POST to it. FIXED in two layers: deployed v2 filters endpoints to https/443 + allowlisted push hosts (done by another session; repo source now synced to match) and a DB CHECK constraint `push_subscriptions_endpoint_host` (migration `web_push_endpoint_hardening`, test WP-09) |
-| Abuse / rate limit | NOT FIXED: no per-coach rate limit on pushes (a coach could spam their own families). Low risk; open item |
+| Abuse / rate limit | FIXED 29 Nov: `public.push_allow` (service role only) limits each coach to 20 alerts per hour; `notify-batch` v3 returns 429 beyond that (in-app notice unaffected). Migration `web_push_rate_limit` applied to parentplus-dev; test WP-10 |
 | Staff/delegates | not applicable yet (workspace candidates 015–021 unapplied); the function trusts only academy owners |
 | Endpoint takeover | a user who learns another browser's endpoint could re-assign it (endpoints are unguessable secrets); accepted, the upsert also supports legitimately switching account on a shared browser |
 | Not exercised | real push delivery to a real browser; live refusals for stranger/other coach (needs live sign-in) |

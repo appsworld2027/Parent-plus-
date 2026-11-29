@@ -77,6 +77,15 @@ describe('web push candidate', () => {
     for (const good of ['https://updates.push.services.mozilla.com/wpush/v2/aaaaaaaaaaaa', 'https://wns2-pn1p.notify.windows.com/w/?token=aaaaaaaaaaaa', 'https://web.push.apple.com/aaaaaaaaaaaaaaaaaaaa']) expect(await save(parent, good)).toBe(true);
     await db.exec('reset role'); await db.exec(`delete from public.push_subscriptions where endpoint like '%mozilla%' or endpoint like '%windows%' or endpoint like '%apple%'`);
   });
+  it('WP-10 each coach may trigger at most 20 alerts per hour; others are unaffected; clients cannot call it', async () => {
+    await as(coach); expect(await ok(`select public.push_allow('${coach}', '${batch}')`)).toBe(false);
+    await db.exec('reset role; set role service_role');
+    for (let i = 0; i < 20; i++) expect((await rows(`select public.push_allow('${coach}', '${batch}') as ok`))[0].ok).toBe(true);
+    expect((await rows(`select public.push_allow('${coach}', '${batch}') as ok`))[0].ok).toBe(false);
+    expect((await rows(`select public.push_allow('${otherCoach}', '${batch}') as ok`))[0].ok).toBe(true);
+    await db.exec(`reset role; update public.push_sends set sent_at = now() - interval '2 hours'`); await db.exec('set role service_role');
+    expect((await rows(`select public.push_allow('${coach}', '${batch}') as ok`))[0].ok).toBe(true);
+  });
   it('WP-08 the server can drop a dead endpoint', async () => {
     await db.exec('reset role'); await db.query(`insert into public.push_subscriptions(user_id,endpoint,p256dh,auth) values ('${parent}','${ep(4)}','aaaaaaaaaaaa','bbbbbbbbbbbb')`);
     await db.exec('set role service_role'); await db.query(`select public.push_forget('${ep(4)}')`);

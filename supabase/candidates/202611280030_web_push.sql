@@ -52,3 +52,24 @@ grant select, insert on public.push_settings to service_role;
 alter table public.push_subscriptions drop constraint if exists push_subscriptions_endpoint_host;
 alter table public.push_subscriptions add constraint push_subscriptions_endpoint_host
   check (endpoint ~* '^https://([a-z0-9-]+\.)*(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)/');
+
+-- Rate limit (security review 29 Nov): at most 20 browser alerts per coach per hour (a holiday sends one per batch). Server-only.
+create table if not exists public.push_sends (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  batch_id uuid not null,
+  sent_at timestamptz not null default now()
+);
+create index if not exists push_sends_user_idx on public.push_sends(user_id, sent_at desc);
+alter table public.push_sends enable row level security;
+revoke all on public.push_sends from public, anon, authenticated;
+create or replace function public.push_allow(sender uuid, target_batch uuid, hourly_limit integer default 20)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.push_sends where sent_at < now() - interval '1 day';
+  if (select count(*) from public.push_sends where user_id = sender and sent_at > now() - interval '1 hour') >= hourly_limit then return false; end if;
+  insert into public.push_sends(user_id, batch_id) values (sender, target_batch);
+  return true;
+end $$;
+revoke all on function public.push_allow(uuid,uuid,integer) from public, anon, authenticated;
+grant execute on function public.push_allow(uuid,uuid,integer) to service_role;
