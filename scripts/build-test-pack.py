@@ -339,6 +339,12 @@ for f in FEATURES:
     prior={r['test_id']:r for r in (csv.DictReader(open(p,encoding='utf-8')) if os.path.exists(p) else [])
            if re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id']) and (r.get('status') or '').strip().upper() not in ('','NOT RUN')}
     added=[prior.get(a['test_id'],a) for a in added]
+    # Hand-written extras (-X- numbers beyond the generated range, e.g. gap-closing rows) are kept, not regenerated away.
+    n_gen=len(added)
+    extra=[r for r in (csv.DictReader(open(p,encoding='utf-8')) if os.path.exists(p) else [])
+           if re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id']) and int(r['test_id'][-3:])>n_gen]
+    added+=extra
+    new+=[dict(type='',pre='',steps='',input='',exp='',pr='',basis='Manual extra') for _ in extra]
     append_rows(p,added,f['slug'])
     td=test_data(f); writecsv(f'{d}/TEST_DATA.csv',DCOLS,td); alld+=td
     for r in existing: master.append(dict(r,feature=f['slug'],area=f['area'],source='Existing scenario',pr='',basis='Existing'))

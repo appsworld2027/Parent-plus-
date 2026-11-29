@@ -38,11 +38,11 @@ export function validateUpdate(text: string, childNames: string[], allowed: stri
   if (!text.trim()) return 'Write the class update first.';
   if (text.length > MAX_UPDATE) return `Use up to ${MAX_UPDATE} characters.`;
   let checked = norm(text);
-  for (const phrase of allowed.map(norm).filter(Boolean).sort((x, y) => y.length - x.length)) checked = checked.split(phrase).join(' ');
+  for (const phrase of allowed.map(norm).filter(Boolean).sort((x, y) => y.length - x.length)) checked = checked.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${esc(phrase)}(?=$|[^\\p{L}\\p{N}])`, 'gu'), '$1 ');
   for (const n of childNames) {
     const name = norm(n);
     if (name.length >= 2 && whole(checked, name)) return BLOCKED;
-    for (const part of name.split(' ')) if ([...part].length >= 3 && whole(checked, part)) return BLOCKED;
+    for (const part of name.split(' ')) if ([...part].length >= 2 && whole(checked, part)) return BLOCKED;
   }
   return null;
 }

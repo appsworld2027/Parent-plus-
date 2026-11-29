@@ -115,3 +115,14 @@ describe('class share rules: sub-feature edges', () => {
     expect((await draftUpdate(facts, async () => 'a'.repeat(700))).text).toHaveLength(MAX_UPDATE);
   });
 });
+
+describe('independent review fixes (name guard)', () => {
+  it('RV-1 an allowed class name only exempts whole words, not part of a child name', () => {
+    expect(validateUpdate('Clayton did great', ['Clayton Rao'], ['Clay'])).not.toBeNull();
+    expect(validateUpdate('Clay class went well', ['Clayton Rao'], ['Clay'])).toBeNull();
+  });
+  it('RV-2 two-letter name parts are blocked', () => {
+    expect(validateUpdate('Li did great', ['Li Wei'])).not.toBeNull();
+    expect(validateUpdate('Lily did great', ['Li Wei'])).toBeNull();
+  });
+});

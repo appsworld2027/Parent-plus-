@@ -8,7 +8,7 @@ export const monthLabel = (month: string) => new Date(`${month}-15T12:00:00Z`).t
 // Cut by whole characters (never leaves half an emoji, which would make the WhatsApp link throw) and drop stray surrogates.
 export const cutChars = (v: string, n: number) => [...v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')].slice(0, n).join('');
 // Words that sound like a deadline, rank, comparison, score or diagnosis. Such a line never goes into a family message.
-const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d)\b/i;
+const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging)\b/i;
 export const flagged = (v: string) => FLAG.test(v);
 export const stagesForChild = (paths: TeachingPath[]): string[] => [...new Set(paths.flatMap(stageNames))];
 export type Report = { nextBlocked: string | null; noteWarning: boolean; held: number; attended: number; late: number; absent: number; excused: number; notes: string[]; text: string; empty: boolean; thin: boolean };

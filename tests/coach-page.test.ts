@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPage, publishBlockers, publicView, shareMessage, validatePage, PAGE_FIELDS, type PageValues } from '../src/coachpage/page';
+import { looksLikeContact, emptyPage, publishBlockers, publicView, shareMessage, validatePage, PAGE_FIELDS, type PageValues } from '../src/coachpage/page';
 const good: PageValues = { activity: 'Clay modelling', about: 'Weekend clay classes for young children, taught my way.', age_group: '4 to 7', area: 'Indiranagar, Fictional City', price_note: 'Fictional 1500 per month' };
 describe('coach-shared page rules (CP-01..14)', () => {
   it('CP-01 an empty page is Off with no link', () => { const p = emptyPage(); expect(p.status).toBe('off'); expect(p.token).toBeNull(); });
@@ -46,4 +46,11 @@ describe('coach-shared page rules (CP-01..14)', () => {
   it('CP-06 the share message holds the link and no child detail', () => {
     const m = shareMessage('Fictional Coach', 'Clay modelling', 'https://example.test/c/abc'); expect(m).toContain('https://example.test/c/abc'); expect(m).toContain('Clay modelling');
   });
+});
+
+describe('independent review fixes (contact screening)', () => {
+  const bad = ['visit www.mysite.com', 'wa.me/9198', 'https://x.in', '９８７６５４３２１０', 'call 9​8​7​6​5​4​3​2​1​0', '9_8_7_6_5_4_3_2_1_0', '98 · 76 · 54 · 32 · 10', '98,76,54,32,10', '①②③④⑤⑥⑦⑧⑨⑩', 'name at gmail dot com', 'name[at]gmail.com'];
+  for (const t of bad) it(`RV-3 blocks "${t}"`, () => expect(looksLikeContact(t)).toBe(true));
+  const ok = ['Ages 4 to 7, 2 classes a week', 'Fee from 1,500 a month', 'Founded in 2019, 12 years teaching', 'Clay art and play'];
+  for (const t of ok) it(`RV-3 allows "${t}"`, () => expect(looksLikeContact(t)).toBe(false));
 });

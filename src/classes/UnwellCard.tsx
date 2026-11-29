@@ -33,7 +33,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
     catch {
       onChanged?.();
       if (!done.length) { setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }
-      const cancelled = plan.sessions.filter(s => done.includes(s.id)), told = unwellPlan(cancelled, date, names(ctx), academy.timezone, new Date(), note).notices, bad = await send(told);
+      const cancelled = plan.sessions.filter(s => done.includes(s.id)), told = unwellPlan(cancelled, date, names(ctx), academy.timezone, new Date(), note).notices, bad = await send(told, failed);
       setPlan(null); setMessage(`${done.length} of ${plan.sessions.length} classes were cancelled; families of those ${bad.length ? 'could not all be told. Use Retry notices.' : 'were told.'} The rest were not cancelled: review again to retry.`); return;
     }
     onChanged?.(); const bad = await send(plan.notices, failed); setPlan(null);

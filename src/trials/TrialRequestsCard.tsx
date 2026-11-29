@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
@@ -19,17 +19,18 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     catch { setLoadFailed(true); }
   }, [academy, batch, client]);
   useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); void load(); }, [load]);
+  const lock = useRef(false); // a ref, not state: two taps before a re-render must not both run
   async function add() {
-    if (busy) return; const bad = checkTrialInput({ name, phone, note }); if (bad) { setError(bad); return; }
-    setBusy(true); setError(''); const r = await logTrial(client, batch, { name, phone, note });
+    if (busy || lock.current) return; const bad = checkTrialInput({ name, phone, note }); if (bad) { setError(bad); return; }
+    lock.current = true; setBusy(true); setError(''); const r = await logTrial(client, batch, { name, phone, note });
     if (r.ok) { setName(''); setPhone(''); setNote(''); setAdding(false); setNotice('Trial request saved. Nothing is held for this child yet.'); await load(); } else setError(r.reason);
-    setBusy(false);
+    lock.current = false; setBusy(false);
   }
   async function decide(row: TrialRow, d: Decision) {
-    if (busy) return; setBusy(true); setError(''); const r = await decideTrial(client, row.id, d, reply);
-    if (!r.ok) { setError(r.reason); setBusy(false); return; }
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await decideTrial(client, row.id, d, reply);
+    if (!r.ok) { setError(r.reason); lock.current = false; setBusy(false); return; }
     const fresh = rows!.map(x => x.id === row.id ? { ...x, status: d, decision_note: reply.trim() || null } : x); setRows(fresh);
-    setNotice(`${row.child_name}: ${STATUS[d].toLowerCase()}. No seat is held and nobody is enrolled automatically.`); setReply(''); setBusy(false); void load();
+    setNotice(`${row.child_name}: ${STATUS[d].toLowerCase()}. No seat is held and nobody is enrolled automatically.`); setReply(''); lock.current = false; setBusy(false); void load();
   }
   const reachOut = (row: TrialRow) => { const t = replyText({ academy: academyName, batch: batchName, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); return row.guardian_phone ? whatsappLink(row.guardian_phone, t) : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text accessibilityRole="alert" style={s.err}>Trial requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;

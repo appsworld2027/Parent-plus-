@@ -76,3 +76,9 @@ describe('child card review fixes', () => {
   });
   it('CC-13 an empty month with a flagged Next line has no Next, no share', () => { const r = monthlyReport('A', 'B', '2026-10', tz, [], [], 'deadline'); expect(r.empty).toBe(true); expect(r.text).not.toContain('Next in class'); });
 });
+
+describe('independent review fixes (CC-08 wording)', () => {
+  const bad = ['Aarav may have ADHD', 'Possibly dyslexic', 'autistic traits', 'He is the weakest in class', 'He is the top student', 'Riya is stronger than Aarav', 'Compared with the others he lags', 'Will be tested on 12 Dec', 'needs to pass by 5 May', 'Ranked 1st', 'lags behind'];
+  for (const t of bad) it(`RV-4 flags "${t}"`, () => expect(flagged(t)).toBe(true));
+  for (const t of ['Enjoyed rolling clay snakes today', 'Shared the paint with a friend', 'Listened well and tried a new colour']) it(`RV-4 keeps "${t}"`, () => expect(flagged(t)).toBe(false));
+});
