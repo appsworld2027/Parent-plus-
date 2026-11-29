@@ -1,4 +1,4 @@
-// Validates supabase/candidates/202611290040_security_hardening.sql (security review M1, M2, M3, L2) on a DISPOSABLE
+// Validates supabase/candidates/202611290050_security_hardening.sql (security review M1, M2, M3, L2) on a DISPOSABLE
 // in-memory database only. Nothing here is applied to a hosted project.
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
@@ -30,7 +30,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/migrations/202611270023_parent_quick_signals.sql', 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202611270026_class_announcements.sql', 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202611280030_web_push.sql', 'utf8'));
-  await db.exec(readFileSync('supabase/candidates/202611290040_security_hardening.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202611290050_security_hardening.sql', 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [parent, 'p'], [stranger, 's'], [otherCoach, 'o'], [parent2, 'p2'], [parent3, 'p3']]) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, coach, otherAcademy, otherCoach]);

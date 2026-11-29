@@ -44,3 +44,8 @@ Current handover: docs/product/checkpoints/2026-11-29-coach-plus-handover.md (la
 ## Session 5 end (29 Nov): SWITCH recommended
 Long session (many tool calls, two review rounds). State: see docs/product/checkpoints/2026-11-29-coach-plus-handover.md (updates session 5, 5b) and docs/product/coach-plus/LAUNCH_PLAN.md. Next step: founder chooses fan-out; first package P1 (teaching path B3) or P2.
 Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md and the last Update of docs/product/checkpoints/2026-11-29-coach-plus-handover.md. Work package <P1..P6> from LAUNCH_PLAN.md. Use the Superpowers skills and name them; independent review by a fresh agent that runs the tests; scenarios, workbook, founder row; no .github/workflows or .ai-org edits; do not claim Cezar ran."
+
+## Session 6 end (29 Nov): SWITCH
+Done: P1 teaching path B3 (reviewed, fixed), P3 child card + trial requests built. Checkpoints: docs/product/checkpoints/2026-11-29-p1-teaching-path-b3.md, 2026-11-29-p3-child-card-trials.md. Hosted parentplus-dev: 3 additive migrations (teaching_path, teaching_path_review_fixes, trial_requests).
+Next: (1) fresh independent review of P3 that runs tests; fix findings; (2) full browser suite + export:android (P6); (3) packages P2, P4, P5 from LAUNCH_PLAN.md.
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md, SESSION_STATE.md (Session 6) and docs/product/checkpoints/2026-11-29-p3-child-card-trials.md. First run an independent review of P3 (child card, trial requests), then continue with the next package. Name Superpowers skills used; no .github/workflows or .ai-org edits; do not claim Cezar ran."
