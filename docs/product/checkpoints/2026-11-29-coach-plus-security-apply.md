@@ -1,0 +1,11 @@
+# Checkpoint: security apply to parentplus-dev (29 Nov 2026) — written BEFORE the hosted change
+- Authorization: founder said "Go ahead" (steps 1-4) then "Go for step 5 too" (security apply) in chat. Sign-in providers were not named by the founder; read from the dev database instead: auth.identities providers = [email] only (6 users, 1 unconfirmed; that account loses academy access once the verified-email gate is on, which is the intended effect; all dev/fictional data).
+- Scope (parentplus-dev zcgcnycnanqkbdlwojln ONLY; never APVerse or production; additive, replace function bodies, one new table, one NOT VALID constraint; no data change):
+  1. supabase/candidates/202611270022_verified_email_gate.sql (H1: owns_academy now needs a verified email; restrictive policy on academies).
+  2. supabase/candidates/202611290050_security_hardening.sql (M1 shared parent_link_ok eligibility; M2 push host allow-list + caps; M3 broadcast_log + claim_broadcast + claim_push_broadcast; L2; get_parent_teaching_paths eligibility; coach_pages_no_contact_all NOT VALID).
+  3. Redeploy Edge Function notify-batch from supabase/functions/notify-batch/index.ts (it calls claim_push_broadcast, so it is deployed AFTER step 2).
+- Pre-checks (read-only, done): all referenced tables/columns/functions exist on hosted; broadcast_log and claim_* absent; batches has UNIQUE(id, academy_id); coach_pages 0 rows; academies has one policy (own_academy).
+- Disposable validation: tests/security-hardening-candidate.test.ts + tests/login-verified-email-candidate.test.ts 18 pass.
+- Independent SQL review by a fresh agent: pending at the time of writing (verdict recorded below before applying).
+- Security advisors BEFORE: 9 INFO rls_enabled_no_policy, WARN anon can run get_shared_coach_page (intended, token page), 70 WARN authenticated SECURITY DEFINER functions (by design, each checks auth.uid()), WARN leaked-password protection disabled (dashboard setting, founder-only, not changed).
+- Rollback: re-create previous bodies (owns_academy plain owner check; old push/parent function bodies are in supabase/migrations and candidates 280030); drop table broadcast_log and constraint coach_pages_no_contact_all; redeploy previous notify-batch version.
