@@ -9,7 +9,7 @@ ParentPlus is a mobile-first Expo/React Native application with two workspaces:
 - **Coach:** manage academies, batches, students, sessions, attendance, feedback, and consented class media.
 - **Aurora Parent:** manage family and child profiles, private plans and memories, and view explicitly connected, Coach-reviewed feedback.
 
-The destination Supabase project is the canonical development database. Its installed application migrations are recorded through **014** in `coach_private.schema_migrations`. The private workspace foundation under `supabase/candidates/` is a disposable-test candidate only; it is not an applied migration. Do not run candidate SQL against a live project.
+The destination project `parentplus-dev` (ref in `config/public-client.json`) is the development database, used by the deployed preview app. Founder decision recorded 30 Nov 2026: it is development only and holds no real family or child data. The full list of installed changes is [docs/engineering/DATABASE_CHANGES.md](docs/engineering/DATABASE_CHANGES.md); the ledger `coach_private.schema_migrations` covers updates 001-014 only, later changes are Supabase migrations.
 
 ## Start here
 

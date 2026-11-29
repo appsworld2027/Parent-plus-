@@ -2,7 +2,7 @@
 
 The loop controller (`ai-loop`, mode `next`) takes the **first unchecked line** whenever nothing else is in flight,
 and Maya turns it into a Feature Contract for founder approval. Reorder lines to change priority. Format:
-`- [ ] <slug> — <one-line outcome> — <roadmap id>`. Tick `[x]` when shipped.
+`- [ ] <slug> — <one-line outcome> — <roadmap id>`. Tick `[x]` when built with evidence (a test file or checkpoint named on the line). Corrected 30 Nov 2026: six Coach Plus lines were unticked although built.
 
 - [x] coach-needs-you — Coach "Needs you" list on Today (children needing feedback) — M2-41
 - [x] needs-you-fees-overdue — Coach "Needs you" shows overdue fees with one tap to the student's fee record — M2-41
@@ -29,9 +29,9 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 ## Coach Plus (founder direction 29 Nov; read docs/product/coach-plus/START_HERE.md; no approval wait)
 - [x] coach-plus-baseline — Verify the Coach Plus rename and current checks, then write the gap table — Coach Plus
 - [x] coach-plus-quick-start-safety — Quick start and safety card at attendance — Coach Plus
-- [ ] coach-plus-teaching-path — Coach-approved teaching path with manual and stand-in drafting — Coach Plus (B1+B2 built and reviewed, device-only; B3 database and parent read NOT built)
-- [ ] coach-plus-class-share — One-minute class close and WhatsApp share kit — Coach Plus
-- [ ] coach-plus-child-card — Monthly child card — Coach Plus
-- [ ] coach-plus-coach-page — Parent info sheet and coach-shared page (off by default) — Coach Plus
-- [ ] coach-plus-trial-waitlist — Trial request and waitlist — Coach Plus
-- [ ] coach-plus-week-fees-unwell — Flexible fees, coach-unwell notice, My Week — Coach Plus
+- [x] coach-plus-teaching-path — Coach-approved teaching path with manual and stand-in drafting — Coach Plus (B1-B3 built: tests/teaching-path*.test.ts, candidate 202611290034, hosted `teaching_path` + review fixes; evidence docs/product/checkpoints/2026-11-29-p1-teaching-path-b3.md; browser/device checks per that file)
+- [x] coach-plus-class-share — One-minute class close and WhatsApp share kit — Coach Plus (tests/class-share.test.ts; evidence 2026-11-29-coach-plus-p2-class-share.md; real WhatsApp share NOT run)
+- [x] coach-plus-child-card — Monthly child card — Coach Plus (tests/child-card.test.ts; evidence 2026-11-29-p3-child-card-trials.md)
+- [x] coach-plus-coach-page — Parent info sheet and coach-shared page (off by default) — Coach Plus (tests/coach-page*.test.ts, candidates 202611290040-063; evidence 2026-11-29-p4-coach-page-week-fees.md)
+- [x] coach-plus-trial-waitlist — Trial request and waitlist — Coach Plus (tests/trial-requests*.test.ts; evidence 2026-11-29-p3-child-card-trials.md; accepting a trial does not hold a seat, see docs/product/OPEN_ISSUES.md)
+- [x] coach-plus-week-fees-unwell — Flexible fees, coach-unwell notice, My Week — Coach Plus (tests/fee-plans.test.ts, unwell-notice.test.ts, my-week.test.ts; evidence 2026-11-29-p4-coach-page-week-fees.md and coach-plus-p5.md)

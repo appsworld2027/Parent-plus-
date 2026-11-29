@@ -1,0 +1,49 @@
+# Database changes: what is installed on `parentplus-dev`
+
+Master list (created 30 Nov 2026). One database matters: Supabase project `parentplus-dev`, ref `zcgcnycnanqkbdlwojln` (source: [config/public-client.json](../../config/public-client.json), the same ref the deployed preview app uses). **Founder decision (30 Nov 2026, AGENTS.md Part 1 A): it is a development database and holds no real family or child data.**
+
+How this was checked: the "Applied" table is the Supabase migration list read from the hosted project on 30 Nov 2026 (29 entries). The "Source" column links the file in this repository. Applied dates are the version prefix (UTC). Nothing was changed on the database by this page. Row contents were not inspected.
+
+## Two ledgers
+1. **Updates 001-014** (coach foundation to verified parent connections): files in [supabase/migrations/](../../supabase/migrations/), recorded in the in-database table `coach_private.schema_migrations` ([AGENTS.md](../../AGENTS.md), [docs/SUPABASE_SETUP.md](../SUPABASE_SETUP.md)). Not re-listed by the hosted migration list below; not re-verified on 30 Nov.
+2. **Supabase migrations after 014**: the table below. The earlier statement "installed list stops at 014" was wrong.
+
+## Applied after 014 (hosted migration list, 30 Nov 2026)
+| Version | Name | Source in repository |
+|---|---|---|
+| 20261117090944 | parent_attendance_read | [supabase/migrations/20261117090944_parent_attendance_read.sql](../../supabase/migrations/20261117090944_parent_attendance_read.sql) |
+| 20261127112525 | provider_verification_c1_2 | [candidates/202611270023_provider_verification.sql](../../supabase/candidates/202611270023_provider_verification.sql) |
+| 20261127112552 | provider_listing_c1_3 | [candidates/202611270024_provider_listing.sql](../../supabase/candidates/202611270024_provider_listing.sql) |
+| 20261127113302 | provider_review_hardening | [candidates/202611270025_provider_review_hardening.sql](../../supabase/candidates/202611270025_provider_review_hardening.sql) |
+| 20261127143912 | provider_verified_list | [candidates/202611270026_provider_verified_list.sql](../../supabase/candidates/202611270026_provider_verified_list.sql) |
+| 20261127144351 and 20261127144442 | parent_quick_signals (listed twice) | [migrations/202611270023_parent_quick_signals.sql](../../supabase/migrations/202611270023_parent_quick_signals.sql) |
+| 20261127144401 | class_announcements | [candidates/202611270026_class_announcements.sql](../../supabase/candidates/202611270026_class_announcements.sql) |
+| 20261128091841 | web_push | [candidates/202611280030_web_push.sql](../../supabase/candidates/202611280030_web_push.sql) |
+| 20261128093927 | push_endpoint_ssrf_guard | no matching file name found; see [web-push checkpoint](../product/web-push/ACCEPTANCE.md) |
+| 20261128111630 | student_safety_notes | [migrations/202611280031_student_safety_notes.sql](../../supabase/migrations/202611280031_student_safety_notes.sql) |
+| 20261128111646 | feedback_reactions | [migrations/202611280032_feedback_reactions.sql](../../supabase/migrations/202611280032_feedback_reactions.sql) |
+| 20261128112557 | reactions_coach_counts | [migrations/202611280033_reactions_coach_counts.sql](../../supabase/migrations/202611280033_reactions_coach_counts.sql) |
+| 20261129071913 | web_push_endpoint_hardening | no matching file name found |
+| 20261129072609 | teaching_path | [candidates/202611290034_teaching_path.sql](../../supabase/candidates/202611290034_teaching_path.sql) |
+| 20261129072833 | web_push_rate_limit | no matching file name found |
+| 20261129073422 | coach_page | [candidates/202611290040_coach_page.sql](../../supabase/candidates/202611290040_coach_page.sql) |
+| 20261129073821 | teaching_path_review_fixes | no matching file name found; [P1 checkpoint](../product/checkpoints/2026-11-29-p1-teaching-path-b3.md) |
+| 20261129074343 | trial_requests | [candidates/202611290035_trial_requests.sql](../../supabase/candidates/202611290035_trial_requests.sql) |
+| 20261129074415 | coach_page_hardening | no matching file name found |
+| 20261129130221 | coach_plus_p5_gap_fixes | [candidates/202611290034_coach_plus_p5.sql](../../supabase/candidates/202611290034_coach_plus_p5.sql) |
+| 20261129133653 | coach_page_contact_screening | no matching file name found |
+| 20261129134916 | coach_plus_p5_close_reason_bypasses | no matching file name found; [P5 checkpoint](../product/checkpoints/2026-11-29-coach-plus-p5.md) |
+| 20261129141853 | coach_page_text_screening | [candidates/202611290060_page_text_screening.sql](../../supabase/candidates/202611290060_page_text_screening.sql) |
+| 20261129142748 | coach_page_text_screening_2 | [candidates/202611290061_page_text_screening_2.sql](../../supabase/candidates/202611290061_page_text_screening_2.sql) |
+| 20261129145158 | verified_email_gate | [candidates/202611270022_verified_email_gate.sql](../../supabase/candidates/) (named in the 29 Nov security checkpoint) |
+| 20261129145305 | security_hardening | [candidates/202611290050_security_hardening.sql](../../supabase/candidates/202611290050_security_hardening.sql); [security apply checkpoint](../product/checkpoints/2026-11-29-coach-plus-security-apply.md) |
+| 20261129152227 | area_text_screening | [candidates/202611290062_area_text_screening.sql](../../supabase/candidates/202611290062_area_text_screening.sql) |
+| 20261129172943 | page_text_wide_separators | [candidates/202611290063_page_text_wide_separators.sql](../../supabase/candidates/202611290063_page_text_wide_separators.sql) |
+
+"No matching file name found" means the repository holds that change inside another file or only in a checkpoint; it is a gap in the record, not evidence it is missing from the database. Edge Function `notify-batch` (source [supabase/functions/notify-batch/index.ts](../../supabase/functions/notify-batch/index.ts)) is deployed separately and is not in this list.
+
+## Not applied (candidates only)
+Workspace foundation candidates 015-021 and the account-eligibility / attendance projection files in [supabase/candidates/](../../supabase/candidates/) (workspace_account_eligibility.sql, parent_attendance_*.sql) are not in the hosted list. Source: [supabase/candidates/README.md](../../supabase/candidates/README.md).
+
+## Original records (kept, not rewritten)
+[docs/product/checkpoints/](../product/checkpoints/) (hosted-change entries), [2026-11-27-to-29-session-state-log.md](../product/checkpoints/2026-11-27-to-29-session-state-log.md) ("Hosted DB log"), [docs/product/coach-plus/DECISIONS_LOG.md](../product/coach-plus/DECISIONS_LOG.md).
