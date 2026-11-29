@@ -11,3 +11,8 @@
 - Test pack: six slugs registered in scripts/build-test-pack.py with 50 fictional records each (docs/product/<slug>/TEST_DATA.csv), workbooks rebuilt. scripts/build-test-pack.py stops at "Features with scenarios but not in catalogue: ['trial-requests']" (another package's slug) so the master workbook testing/test-pack was NOT rebuilt by me; the owner of trial-requests must register it.
 - Counts across my six workbooks: PASS 39, NOT RUN 179 (each NOT RUN has its reason in the row).
 - Next: founder tries rows 33-38 on the Vercel preview; decide whether to close the two reason-bypass gaps (edit 2-3 existing tests).
+
+## Update: reason bypasses closed (29 Nov, founder said "Yes, close the reason bypasses")
+- Plain "Save attendance to class" is disabled once a saved mark is changed (hint points to the correction box); save_attendance now refuses a changed mark unless the reason setting is present. Edit class no longer offers "cancelled"; save_class_session refuses a move to cancelled; holiday cancels with "Holiday[: note]" and "I am unwell" cancels with "Coach unwell", both through cancel_class.
+- Existing tests changed because the behaviour was removed on purpose: e2e/classes.spec.ts (first test cancels through Cancel class), e2e/feedback.spec.ts (edit after save now goes through the correction), e2e/support/backend.ts mock. e2e/acceptance untouched.
+- Candidate file updated (save_attendance + save_class_session replaced). HOSTED parentplus-dev still has the PREVIOUS version of those two functions: the hosted copy must be re-applied (additive replace) before the app change is released, otherwise the new app and old functions are still compatible but the bypass remains in the database. Status: see the line below.
