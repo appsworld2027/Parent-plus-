@@ -53,3 +53,7 @@ Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/pro
 
 ## 29 Nov (review session) — see docs/product/checkpoints/2026-11-29-coach-plus-review-session.md
 State: MM/development holds the reviewed fixes; hosted parentplus-dev has coach_page_text_screening and _2 (additive). Check 1113+73, e2e 408/1 skipped, exports 0. Next: round-2 independent review, tailor scenario rows, preview click-through, security apply only after founder go. Handover status: Saved + Synced; not yet Verified by a fresh session.
+
+## Session 7 end (29 Nov): SWITCH
+Current handover: docs/product/checkpoints/2026-11-29-session7-handover.md. main merged (PR 61). Next: retire test data on founder word, manual gaps, second review of area fix.
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md (Session 7) and docs/product/checkpoints/2026-11-29-session7-handover.md. Do open items in order; name Superpowers skills used; independent review by a fresh agent; no .github/workflows, .ai-org or CODEOWNERS edits; do not claim Cezar ran."
