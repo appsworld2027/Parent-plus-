@@ -12,6 +12,6 @@ export function QuickStartGate({ academy, timezone, onReady }: { academy: string
     loadRoster(academy).then(r => { if (active) setState({ kind: 'ready', students: r.students.length, batches: r.batches.length }); }).catch(() => { if (active) setState({ kind: 'failed' }); });
     return () => { active = false; };
   }, [academy]);
-  const deps = useMemo(() => buildQuickStartDeps(academy, timezone, { saveBatch, saveStudent, saveClass }, todayInZone(timezone)), [academy, timezone]);
-  return <GateBody state={state} deps={deps} onReady={id => { setState({ kind: 'done' }); onReady(id); }} />;
+  const deps = useMemo(() => buildQuickStartDeps(academy, timezone, { saveBatch, saveStudent, saveClass }, () => todayInZone(timezone)), [academy, timezone]);
+  return <GateBody state={state} deps={deps} storeKey={academy} onReady={id => { setState({ kind: 'done' }); onReady(id); }} />;
 }

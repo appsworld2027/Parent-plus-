@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endTime, failureMessage, MAX_QUICK_CHILDREN, parseChildNames, runQuickStart, shouldOfferQuickStart, validateQuickStart, type Deps, type Plan } from '../src/quickstart/plan';
+import { nextPlan, pendingStore, endTime, failureMessage, MAX_QUICK_CHILDREN, parseChildNames, runQuickStart, shouldOfferQuickStart, validateQuickStart, type Deps, type Plan } from '../src/quickstart/plan';
 const ok = { batchName: 'Saturday Art', startTime: '16:30', childText: 'Aarav\nBela' };
 const plan: Plan = { batchId: 'b', classId: 'c', childIds: ['k0', 'k1'], names: ['Aarav', 'Bela'], batchName: 'Saturday Art', startTime: '16:30' };
 function deps(fail: string[] = []) { const calls: string[] = [];
@@ -20,8 +20,9 @@ describe('quick start rules (slice A)', () => {
     expect(validateQuickStart({ ...ok, startTime: '22:59' })).toBeNull(); expect(validateQuickStart({ ...ok, startTime: '23:00' })).toMatch(/before 23:00/);
     expect(parseChildNames('a'.repeat(100)).error).toBeNull(); expect(parseChildNames('a'.repeat(101)).error).toMatch(/100/);
   });
-  it('QS-04 names split on lines and commas, are trimmed and de-duplicated ignoring case; max 12', () => {
-    expect(parseChildNames('Aarav, bela\n  Bela \n\nChirag').names).toEqual(['Aarav', 'bela', 'Chirag']);
+  it('QS-04 names split on lines only (a comma stays in the name), are trimmed and de-duplicated ignoring case; max 12', () => {
+    expect(parseChildNames('Aarav\nbela\n  Bela \n\nChirag').names).toEqual(['Aarav', 'bela', 'Chirag']);
+    expect(parseChildNames('Smith, John').names).toEqual(['Smith, John']);
     expect(parseChildNames(Array.from({ length: MAX_QUICK_CHILDREN }, (_, i) => `K${i}`).join('\n')).error).toBeNull();
     expect(parseChildNames(Array.from({ length: MAX_QUICK_CHILDREN + 1 }, (_, i) => `K${i}`).join('\n')).error).toMatch(/up to 12/);
   });
@@ -42,5 +43,23 @@ describe('quick start rules (slice A)', () => {
   it('QS-09 offered only to a new coach with nothing loaded wrongly', () => {
     expect(shouldOfferQuickStart({ loading: false, error: false, students: 0, batches: 0 })).toBe(true);
     for (const o of [{ loading: true }, { error: true }, { students: 1 }, { batches: 1 }]) expect(shouldOfferQuickStart({ loading: false, error: false, students: 0, batches: 0, ...o })).toBe(false);
+  });
+});
+
+describe('quick start retry safety (review findings 1-2)', () => {
+  const input = { batchName: 'Saturday Art', startTime: '16:30', names: ['Aarav', 'Bela'] };
+  const mk = (() => { let n = 0; return () => `id${n++}`; });
+  it('QS-05 editing the form after a failure keeps the same ids, so nothing is created twice', () => {
+    const a = nextPlan(null, input, mk()); const b = nextPlan(a, { ...input, batchName: 'Saturday Art ', names: ['Aarav', 'Bela', 'Chirag'] }, mk());
+    expect(b.batchId).toBe(a.batchId); expect(b.classId).toBe(a.classId); expect(b.childIds.slice(0, 2)).toEqual(a.childIds); expect(b.childIds[2]).not.toBe(a.childIds[0]);
+  });
+  it('QS-05 a renamed child gets its own id; reordering keeps each child on its id', () => {
+    const a = nextPlan(null, input, mk()); const b = nextPlan(a, { ...input, names: ['bela', 'Aarav'] }, mk());
+    expect(b.childIds).toEqual([a.childIds[1], a.childIds[0]]);
+  });
+  it('QS-05 unfinished work survives leaving and returning to Today (store), and is cleared when done', () => {
+    const plan = nextPlan(null, input, mk()); pendingStore.set('acad', { plan, done: new Set(['batch']) });
+    expect(pendingStore.get('acad')?.plan.batchId).toBe(plan.batchId); expect(pendingStore.get('other')).toBeUndefined();
+    pendingStore.clear('acad'); expect(pendingStore.get('acad')).toBeUndefined();
   });
 });

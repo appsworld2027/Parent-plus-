@@ -10,10 +10,10 @@ export type Services = {
 export function todayInZone(timezone: string, now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
 }
-export function buildQuickStartDeps(academy: string, timezone: string, svc: Services, today: string): Deps {
+export function buildQuickStartDeps(academy: string, timezone: string, svc: Services, today: () => string): Deps {
   return {
     saveBatch: (id, name) => svc.saveBatch(academy, { id, name, room: '', fee: '' }),
     saveChild: (id, name, batchId) => svc.saveStudent(academy, { id, name, age: '', guardian: '', email: '', phone: '', batches: [batchId] }),
-    saveClass: (id, batch, startTime, endTime) => svc.saveClass(academy, { id, batch, startDate: today, startTime, endDate: today, endTime, room: '', status: 'scheduled' }, timezone),
+    saveClass: (id, batch, startTime, endTime) => { const day = today(); return svc.saveClass(academy, { id, batch, startDate: day, startTime, endDate: day, endTime, room: '', status: 'scheduled' }, timezone); },
   };
 }

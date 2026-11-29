@@ -15,3 +15,11 @@
 - Cezar: not run; assessment in docs/product/coach-plus/CEZAR_ASSESSMENT.md (unproven, not needed for the build).
 - NOT RUN: independent review of anything in this session; real device; preview check. The hook takes effect in NEW sessions only.
 - Next: slice A wiring (above), then item 3 (teaching path) per START_HERE.md.
+
+## Update — session 5 (29 Nov): slice A wired and independently reviewed; slice B1 started
+- Slice A wired on MM/development (710d8fc + fixes): QuickStartGate on Today (App.tsx), ClassSafetyCard at attendance (ClassesScreen.tsx), e2e/quick-start.spec.ts (5) + e2e/class-safety.spec.ts (3), SCENARIOS.csv, testing/workbooks/quick-start-safety-card.xlsx, FOUNDER_TEST_SCRIPT row 31. Skills used: using-superpowers, writing-plans, test-driven-development, verification-before-completion, session-handover.
+- Independent review (fresh agent quinn-qa, 710d8fc): PASS WITH FINDINGS; ran npm run check + 20 e2e, all pass. Fixed: (1) edit-after-failure duplicates (nextPlan reuses ids), (2) unfinished quick start lost on leaving Today (in-memory pendingStore; not across app restart), (3) stale date (read at save), (5) commas no longer split names. (4) contract wording fixed. OPEN low priority: (6) safety card uses one .in() query for up to 500 ids; failure is safe (warning).
+- Evidence after fixes: npm run check 786 unit pass + 2 expected fail, 23 component pass; 5/5 quick-start e2e pass (fixture backend). export:web OK before fixes (re-run pending in CI).
+- NOT RUN: SC-04 database refusal re-run (reviewer read the policy only); hosted real login; real device; screen reader; export:android; full browser suite after this change; whether safety_notes table (migration 202611280031) exists on parentplus-dev (ledger note says 014).
+- Slice B1 (teaching path rules core) pushed: src/teachingpath/path.ts, tests/teaching-path.test.ts (9 pass), docs/product/teaching-path/ACCEPTANCE.md. B2 (screen + device storage) and B3 (table + RLS + parent read, disposable DB first) NOT built. No independent review of B1 yet.
+- Next: B2 coach screen reachable from a batch (device draft, template drafter, approve), then B3; then slice C (item 4).

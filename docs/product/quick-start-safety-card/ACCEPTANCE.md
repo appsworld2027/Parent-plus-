@@ -12,7 +12,7 @@ A new coach opens the app to an empty Today and must find Students, Batches and 
 ## Acceptance criteria
 | ID | Given | When | Then |
 |---|---|---|---|
-| QS-01 | a new coach with no children or batches | opens Today | "Start your first class" form shows above the other cards |
+| QS-01 | a new coach with no children or batches | opens Today | "Start your first class" form shows on Today (below the Needs you card) |
 | QS-02 | a coach who already has a child or batch, or data is loading or failed to load | opens Today | the form is not shown |
 | QS-03 | blank name, bad time, no children, a name over 100 characters, more than 12 children, start 23:00 or later | taps Create | refused with a plain message; nothing created |
 | QS-04 | valid form | taps Create | batch, children (enrolled in it) and today's class are created; attendance for that class opens with nobody pre-marked |

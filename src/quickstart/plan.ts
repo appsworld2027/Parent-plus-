@@ -5,7 +5,7 @@ export type QuickInput = { batchName: string; startTime: string; childText: stri
 export type Parsed = { names: string[]; error: string | null };
 export function parseChildNames(text: string): Parsed {
   const seen = new Set<string>(); const names: string[] = [];
-  for (const raw of text.split(/[\n,]/)) {
+  for (const raw of text.split(/\n/)) {
     const n = raw.trim().replace(/\s+/g, ' '); if (!n) continue;
     if (n.length > 100) return { names: [], error: 'Each child name must be 100 characters or fewer.' };
     const key = n.normalize('NFKC').toLowerCase(); if (seen.has(key)) continue; seen.add(key); names.push(n);
@@ -43,3 +43,13 @@ export async function runQuickStart(plan: Plan, deps: Deps, done: Set<string> = 
 export const failureMessage = (failed: string) => failed === 'batch' ? 'The class could not be created.' : failed === 'class' ? 'Your children were added, but today’s class could not be scheduled.' : 'Some children could not be added.';
 // Quick start shows only for a coach with no children and no batches, once loading has finished without an error.
 export const shouldOfferQuickStart = (s: { loading: boolean; error: boolean; students: number; batches: number }) => !s.loading && !s.error && s.students === 0 && s.batches === 0;
+
+const nameKey = (n: string) => n.normalize('NFKC').toLowerCase();
+// Reuses every id already minted for this academy's quick start (batch, class, and each child by name), so an edit after a failure never creates a second copy.
+export function nextPlan(prev: Plan | null, i: { batchName: string; startTime: string; names: string[] }, newId: () => string): Plan {
+  const known = new Map<string, string>(); prev?.names.forEach((n, k) => known.set(nameKey(n), prev.childIds[k]));
+  return { batchId: prev?.batchId ?? newId(), classId: prev?.classId ?? newId(), names: i.names, childIds: i.names.map(n => known.get(nameKey(n)) ?? newId()), batchName: i.batchName.trim(), startTime: i.startTime.trim() };
+}
+// Unfinished quick starts survive leaving and returning to Today (in memory for this app session; not across a restart).
+const pending = new Map<string, { plan: Plan; done: Set<string> }>();
+export const pendingStore = { get: (k: string) => pending.get(k), set: (k: string, v: { plan: Plan; done: Set<string> }) => { pending.set(k, v); }, clear: (k: string) => { pending.delete(k); } };

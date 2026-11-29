@@ -43,3 +43,15 @@ test('QS-05 a failed step says so, and tapping again finishes without creating a
   const counts = await page.evaluate(() => { const r = (window as any).__coachFixture.roster; return { b: r.batches.length, s: r.students.length }; });
   expect(counts).toEqual({ b: 1, s: 1 });
 });
+test('QS-05 after a partial failure, leaving Today and coming back still offers the unfinished class with the answers kept', async ({ page }) => {
+  await backend(page, { academy: true }); await login(page);
+  await expect(page.getByText('Start your first class')).toBeVisible();
+  await page.evaluate(() => { (window as any).__failTables = ['save_class_session']; });
+  const f = form(page); await f.name.fill('Fictional Art'); await f.time.fill('16:30'); await f.kids.fill('Fictional Aarav');
+  await f.go.click(); await expect(page.getByText(/could not be scheduled/)).toBeVisible();
+  await page.getByRole('tab', { name: 'Students', exact: true }).click(); await page.getByRole('tab', { name: 'Today', exact: true }).click();
+  await expect(page.getByText('Start your first class')).toBeVisible(); await expect(f.name).toHaveValue('Fictional Art');
+  await page.evaluate(() => { (window as any).__failTables = []; }); await f.go.click();
+  await expect(page.getByText('0/1 marked')).toBeVisible();
+  expect(await page.evaluate(() => { const r = (window as any).__coachFixture.roster; return [r.batches.length, r.students.length]; })).toEqual([1, 1]);
+});
