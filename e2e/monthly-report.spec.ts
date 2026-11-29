@@ -45,3 +45,12 @@ test('CC-07 an empty month ignores a typed next line and offers no sharing', asy
   await expect(page.getByText('Nothing was recorded this month.')).toBeVisible();
   await expect(page.getByText(/Next in class/)).toHaveCount(0);
 });
+test('CC-08/11 a Next line with a deadline is left out with a message; an emoji at the cut does not crash the card', async ({ page }) => {
+  await open(page, true);
+  await page.getByRole('button', { name: /^Prepare \w+ \d{4} report$/ }).first().click();
+  const next = page.getByLabel('What the class works on next (optional)');
+  await next.fill('Ria must finish by Friday');
+  await expect(page.getByText(/sounds like a deadline, rank or comparison/)).toBeVisible(); await expect(page.getByText(/Next in class:/)).toHaveCount(0);
+  await next.fill('a'.repeat(119) + '😀😀');
+  await expect(page.getByText(/Next in class: a+/)).toBeVisible(); await expect(page.getByRole('button', { name: 'Share report on WhatsApp' })).toHaveCount(0);
+});

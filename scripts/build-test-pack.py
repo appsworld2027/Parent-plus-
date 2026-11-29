@@ -157,6 +157,8 @@ FEATURES = [
           E('Compatibility','Open a shared link on a real phone browser and on desktop','Page reads clearly at 320 to 1440 px; no sign-in asked','P1')]),
  F('coach-plus-trial-waitlist','Trial request and waitlist','Coach Plus','Coach and parent',PL,'Open a request from a shared page','accept, decline or waitlist','Coach decides; the family is told',[('Parent name','person_name'),('Parent phone','guardian_phone')],write=True,shares=True,timed=True,neigh='roster capacity',
    edges=[E('Security','Submit 100 requests quickly','Rate limited or safely handled','P0'),E('Concurrency','Two families take the last seat','No double booking; no automatic seat hold unless specified')]),
+ F('trial-requests','Trial requests and waitlist (coach logs; built slice of coach-plus-trial-waitlist)','Coach Plus','Coach',B,'Open a batch','log a trial request, then accept, waitlist or decline','Coach decides; no seat is held and nobody is enrolled automatically',[('Child name','person_name'),('Guardian phone','guardian_phone'),('Note','announcement')],write=True,shares=True,timed=True,neigh='roster, WhatsApp share',
+   edges=[E('Security','As a parent or another academy coach, read or decide a request','Refused; nothing visible','P0'),E('Functional','Accept a request','No student or enrolment is created; no seat held','P0'),E('Concurrency','Decide the same request on two devices','Second decision refused as already decided')]),
  F('coach-plus-week-fees-unwell','Flexible fees, coach unwell, My Week','Coach Plus','Coach',B,'Fees tab fee plan helper; Today unwell and My week','propose a fee, send an unwell notice, view the week','Fee helper saves nothing; unwell notice reviewed then sent to affected families with a next step; My Week tagged by academy',[('Plan amount','plan_rupees'),('Classes this month','class_count'),('Months in the term','term_months'),('Sibling discount percent','sibling_percent'),('Unwell note','unwell_note'),('Unwell date','date')],write=True,shares=True,timed=True,db='class_sessions, batches',neigh='classes, announcements, fees, academies',
    edges=[E('Authorization/Security','Coach in two academies opens My Week and each academy','No record from one academy appears inside or is shared with the other','P0'),
           E('Functional','Per class plan with 9 classes of which 2 cancelled; term plan 1000 over 3 months; second child at 10 percent','Amounts follow the contract (cancelled excluded; term parts add up exactly; discount from second child only)','P0'),
@@ -343,7 +345,7 @@ for f in FEATURES:
     for r,s in zip(added,new): master.append(dict(r,feature=f['slug'],area=f['area'],source='Added 29 Nov',pr=s['pr'],basis=s['basis']))
     f['_n']=(len(existing),len(added))
 
-missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card'}]  # child-card = built slice of coach-plus-child-card
+missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card','trial-requests'}]  # built slices of coach-plus-child-card and coach-plus-trial-waitlist
 if missing: raise SystemExit(f'Features with scenarios but not in catalogue: {missing}')
 
 # ---------------------------------------------------------------- master workbook
