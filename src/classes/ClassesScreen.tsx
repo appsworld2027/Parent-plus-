@@ -21,7 +21,9 @@ import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Mar
 import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
 import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
 import { changedMarks, correctionProblem } from './history';
-import { classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
+import { cancelNote, cancelProblem, affectedFamiliesText, CANCEL_REASON_MAX } from './cancel';
+import { instructorFor, instructorLine, instructorProblem } from './instructor';
+import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
 import { fillLabel, suggestedMarks } from './smartDefaults';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
@@ -60,6 +62,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [holidayAsk, setHolidayAsk] = useState(false);
   const [usual, setUsual] = useState<Marks>({});
   const [correctionReason, setCorrectionReason] = useState('');
+  const [cancelling, setCancelling] = useState<{ session: ClassSession; reason: string } | null>(null);
   const [signalMarks, setSignalMarks] = useState<Marks>({});
   const openedSession = useRef('');
   const [familyNote, setFamilyNote] = useState('');
@@ -84,6 +87,20 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     const failed = await sendNotices([{ batchId: s.batch_id, message: classReminder(batchNames()[s.batch_id] ?? 'Class', s, academy.timezone, new Date()) }]);
     if (failed.length) setError('The reminder could not be sent. Use "Send notice to families" to retry.'); else setNotice('Families notified.', { kind: 'success', title: 'Reminder sent' });
     saving.current = false; setBusy(false);
+  }
+  // P5-6: cancel one class with a reason; tell the affected families, and keep the cancel if only the notice fails.
+  async function confirmCancel() {
+    if (!cancelling || saving.current) return;
+    const problem = cancelProblem(cancelling.reason); if (problem) { setError(problem); onViewChange(); return; }
+    const target = cancelling.session, reason = cancelling.reason.trim();
+    saving.current = true; setBusy(true); setError(''); setNotice('');
+    try {
+      await cancelClass(target.id, reason); setCancelling(null);
+      const names = batchNames(); const notice = changeNotice(target, withStatus(target, 'cancelled', academy.timezone), names[target.batch_id] ?? 'Class', target.starts_at, academy.timezone, new Date(), cancelNote(reason));
+      const failed = notice ? await sendNotices([notice]) : []; const told = notice ? noticeSummary(1 - failed.length, failed.length) : '';
+      setNotice(`Class cancelled. ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Class cancelled' });
+      saving.current = false; setBusy(false); await reload();
+    } catch (failure) { saving.current = false; setBusy(false); setError(classFailure(failure, 'The class was not cancelled. Your reason is kept on this screen; retry.')); onViewChange(); }
   }
   const batchNames = () => Object.fromEntries((context?.batches ?? []).map(b => [b.id, b.name]));
   async function setStatus(sessions: ClassSession[], status: ClassSession['status'], done: string, holiday = false) {
@@ -125,13 +142,13 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   useEffect(() => { onBusyChange(busy); return () => onBusyChange(false); }, [busy, onBusyChange]);
   useEffect(onViewChange, [draft?.id, active?.session.id, onViewChange]);
 
-  function close() { setBatchDraft(null); setDraft(null); setActive(null); setCorrectionReason(''); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
+  function close() { setCancelling(null); setBatchDraft(null); setDraft(null); setActive(null); setCorrectionReason(''); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
   function back() { if (dirty || batchDraft) setDiscard(true); else { close(); void reload(); } }
   function edit(session?: ClassSession) {
     const start = session ? localParts(session.starts_at, academy.timezone) : { date: selectedDate, time: '16:00' };
     const end = session ? localParts(session.ends_at, academy.timezone) : { date: selectedDate, time: '17:00' };
     setDraft({ id: session?.id ?? randomUUID(), batch: session?.batch_id ?? initialBatch ?? (context?.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : ''), startDate: start.date, startTime: start.time,
-      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled' });
+      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled', instructor: session?.instructor ?? '' });
     setAdvanced(!!session); setBatchDraft(null); setDirty(false); setNotice(''); setError('');
   }
   function update(field: keyof ClassDraft, value: string) { setDraft(current => current ? { ...current, [field]: value } : current); setDirty(true); }
@@ -151,11 +168,15 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   async function saveSession() {
     if (!draft || busy || saving.current) return;
     try { classValues(draft, academy.timezone); } catch (failure) { setError(failure instanceof Error ? failure.message : 'Check class details.'); onViewChange(); return; }
+    const instructorIssue = instructorProblem(draft.instructor ?? ''); if (instructorIssue) { setError(instructorIssue); onViewChange(); return; }
     saving.current = true; setBusy(true); setError(''); setNotice('');
     try { await saveClass(academy.id, draft, academy.timezone); const nextDate = draft.startDate; close();
+      // The instructor is saved only when it changed, so a database without the P5 update keeps saving classes as before.
+      const previousInstructor = (context?.sessions.find(s => s.id === draft.id)?.instructor ?? '').trim(); let instructorFailed = false;
+      if ((draft.instructor ?? '').trim() !== previousInstructor) { try { await setClassInstructor(draft.id, draft.instructor ?? ''); } catch { instructorFailed = true; } }
       const before = context?.sessions.find(s => s.id === draft.id); const notices = changeNotice(before, draft, batchNames()[draft.batch] ?? 'Class', classValues(draft, academy.timezone).starts, academy.timezone, new Date(), familyNote);
       const failed = notices ? await sendNotices([notices]) : []; const told = notices ? noticeSummary(1 - failed.length, failed.length) : '';
-      setNotice(`Class saved. ${draft.startDate} ${draft.startTime} – ${draft.endDate} ${draft.endTime} (${academy.timezone}). ${told}`.trim(), { kind: 'success', title: 'Class saved' }); setFamilyNote(''); setDate(nextDate); setSelectedDate(nextDate); await reload(); }
+      setNotice(`Class saved. ${draft.startDate} ${draft.startTime} – ${draft.endDate} ${draft.endTime} (${academy.timezone}). ${told}${instructorFailed ? ' The instructor name could not be saved; open Edit class to try again.' : ''}`.trim(), { kind: instructorFailed ? 'info' : 'success', title: 'Class saved' }); setFamilyNote(''); setDate(nextDate); setSelectedDate(nextDate); await reload(); }
     catch (failure) { setError(classFailure(failure, 'The class save could not be confirmed. Keep your entries and retry. Once attendance is recorded, class times are protected.')); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
@@ -280,6 +301,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Field label="Start time (HH:MM, 24 hour)" value={draft.startTime} onChange={v => update('startTime', v)} disabled={busy} />
       <Field label="End time (HH:MM, 24 hour)" value={draft.endTime} onChange={v => update('endTime', v)} disabled={busy} />
       <Field label="Class room or location" value={draft.room} onChange={v => update('room', v)} disabled={busy} />
+      <Field label="Instructor for this class (optional, leave blank to use the batch's)" value={draft.instructor ?? ''} onChange={v => update('instructor', v)} disabled={busy} />
       <Button title={advanced ? 'Hide extra class settings' : 'More class settings'} disabled={busy} onPress={() => setAdvanced(value => !value)} />
       {advanced && <>
       <Field label="End date (YYYY-MM-DD)" value={draft.endDate} onChange={v => update('endDate', v)} disabled={busy} />
@@ -326,9 +348,19 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {context && !loading && !context.sessions.length && <Text style={s.body}>No classes scheduled for {selectedDate}.</Text>}
       {context?.sessions.map(session => <View style={s.card} key={session.id}>
         <Text style={s.title}>{batchName(session.batch_id)}</Text><Text style={s.body}>{caption(session)} · {session.status}</Text><Text style={s.body}>{session.room || 'Location not set'}</Text>
+        {(() => { const line = instructorLine(instructorFor(session, context.batches.find(b => b.id === session.batch_id))); return line ? <Text style={s.body}>{line}</Text> : null; })()}
+        {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
         <Button title={`Attendance for ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading || session.status === 'cancelled'} onPress={() => { void openAttendance(session); }} />
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />
         {canRemindClass(session, new Date()) && <Button title={`Remind families about ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void remind(session); }} />}
+        {session.status === 'scheduled' && cancelling?.session.id !== session.id && <Button title={`Cancel class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { setCancelling({ session, reason: '' }); setError(''); setNotice(''); }} />}
+        {cancelling?.session.id === session.id && <View style={s.card}>
+          <Text style={s.title}>Cancel this class?</Text>
+          <Text style={s.body}>{affectedFamiliesText(eligibleStudents(context, session, academy.timezone).length)}</Text>
+          <Field label="Reason for cancelling (families will see it)" value={cancelling.reason} onChange={v => setCancelling(current => current ? { ...current, reason: v.slice(0, CANCEL_REASON_MAX) } : current)} disabled={busy} />
+          <Button title={busy ? 'Cancelling…' : 'Confirm cancel class'} disabled={busy} onPress={() => { void confirmCancel(); }} />
+          <Button title="Keep class" disabled={busy} onPress={() => { setCancelling(null); setError(''); }} />
+        </View>}
         {canRestore(session) && <Button title={`Restore class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void setStatus([session], 'scheduled', 'Class restored.'); }} />}
       </View>)}
     </>}

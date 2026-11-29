@@ -11,9 +11,9 @@ export function markCounts(marks: Record<string, string>): Record<Mark, number> 
 }
 export type Marks = Record<string, Mark>;
 export type ClassSession = { id: string; batch_id: string; starts_at: string; ends_at: string; room: string;
-  status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number };
+  status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number; instructor?: string | null; cancel_reason?: string | null };
 export type ClassDraft = { id: string; batch: string; startDate: string; startTime: string; endDate: string; endTime: string;
-  room: string; status: ClassSession['status'] };
+  room: string; status: ClassSession['status']; instructor?: string };
 export type ClassContext = { sessions: ClassSession[]; batches: Batch[]; students: Student[]; enrolments: Enrolment[] };
 export type AttendanceDraft = { version: 1; owner: string; academy: string; session: string; fingerprint: string;
   revision: number; marks: Marks; savedAt: string };

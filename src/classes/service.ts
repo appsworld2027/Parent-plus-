@@ -4,6 +4,7 @@ import type { ClassContext, ClassDraft, ClassSession, Marks } from './model';
 import { classValues, dayRange, fingerprint } from './model';
 import type { HistoryRow } from './history';
 
+const SESSION_COLUMNS = 'id,batch_id,starts_at,ends_at,room,status,attendance_revision';
 export function classFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const text = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
@@ -16,9 +17,13 @@ export function classFailure(error: unknown, fallback: string) {
 export async function loadClasses(academy: string, date: string, timezone: string): Promise<ClassContext> {
   if (!supabase) throw new Error('Client unavailable');
   const range = dayRange(date, timezone);
+  // The instructor and cancel-reason columns arrive with the P5 database update; an older database is read without them.
+  const sessions = () => supabase!.from('class_sessions').select(`${SESSION_COLUMNS},instructor,cancel_reason`).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at');
+  const batches = () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at,instructor').eq('academy_id', academy).order('name');
+  const older = <T,>(newer: () => PromiseLike<T & { error: unknown }>, fallback: () => PromiseLike<T>) => Promise.resolve(newer()).then(result => result.error && ['42703', 'PGRST204'].includes(String((result.error as { code?: unknown }).code)) ? fallback() : result);
   const results = await Promise.all([
-    supabase.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at'),
-    supabase.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name'),
+    older(sessions, () => supabase!.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at')),
+    older(batches, () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name')),
     supabase.from('students').select('id,name,age_years,archived_at').eq('academy_id', academy).order('name'),
     supabase.from('enrolments').select('student_id,batch_id,starts_on,ends_on').eq('academy_id', academy),
   ]);
@@ -86,4 +91,17 @@ export async function loadAttendanceHistory(academy: string, session: string): P
   const result = await supabase.from('attendance_history').select('student_id,version,previous_status,new_status,reason,changed_at').eq('academy_id', academy).eq('session_id', session).order('changed_at', { ascending: false }).range(0, 999);
   if (result.error) throw result.error;
   return (result.data ?? []) as HistoryRow[];
+}
+
+// P5-5: set or clear a class's own instructor (blank = use the batch's).
+export async function setClassInstructor(session: string, name: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('set_class_instructor', { target_session: session, instructor_name: name.trim() });
+  if (result.error) throw result.error;
+}
+// P5-6: cancel with a reason (3-300 characters, enforced by the database too).
+export async function cancelClass(session: string, reason: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('cancel_class', { target_session: session, reason: reason.trim() });
+  if (result.error) throw result.error;
 }

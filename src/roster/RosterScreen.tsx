@@ -314,6 +314,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <View style={s.batchHero}>
           <Text style={s.heroTitle}>{members.length} students</Text>
           <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'} · {formatFee(selectedBatch.monthly_fee_paise)} per student / month</Text>
+          {!!selectedBatch.instructor?.trim() && <Text style={s.heroBody}>Instructor: {selectedBatch.instructor.trim()}</Text>}
           {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={working} onPress={() => onScheduleBatch(selectedBatch.id)} />}
           <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
         </View>
@@ -353,6 +354,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         {displayedBatches.map(batch => <View key={batch.id} style={s.card}><Text style={s.title}>{batch.name}</Text>
           {!!batch.archived_at && <Text style={s.body}>Archived · read only</Text>}
           <Text style={s.body}>{batch.room || 'Location not set'} · {formatFee(batch.monthly_fee_paise)}/month</Text>
+          {!!batch.instructor?.trim() && <Text style={s.body}>Instructor: {batch.instructor.trim()}</Text>}
           <Text style={s.body}>{data ? batchStudents(data, batch.id, today).length : 0} active students</Text>
           <Button label={`Open batch ${batch.name}`} disabled={working || !!batch.archived_at} onPress={() => { setActiveBatch(batch.id); setAddingMembers(false); onViewChange(); }} />
           <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />

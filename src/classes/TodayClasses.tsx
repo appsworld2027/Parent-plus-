@@ -5,6 +5,7 @@ import { Text } from '../ui/Typography';
 import type { Academy } from '../auth/AuthProvider';
 import type { ClassContext } from './model';
 import { localParts } from './model';
+import { instructorFor, instructorLine } from './instructor';
 import { classFailure, loadClasses } from './service';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -39,7 +40,7 @@ export function TodayClasses({ academy, onOpen, onOpenSession }: { academy: Acad
         <Text style={s.body}>{date} · {academy.timezone}</Text>
         <Text style={s.caption}>{classes.filter(session => session.status !== 'cancelled').length} classes · {classes.filter(session => session.status === 'cancelled').length} cancelled</Text>
         <Text style={s.caption}>{classes.filter(session => session.status !== 'cancelled' && session.attendance_revision > 0).length} classes have an attendance save.</Text>
-        {classes.filter(session=>session.status!=='cancelled').map(session=><View key={session.id} style={s.session}><Text style={s.time}>{localParts(session.starts_at,academy.timezone).time}</Text><View style={s.stripe}/><View style={s.sessionBody}><Text style={s.sessionName}>{context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'}</Text><Text style={s.caption}>{session.room||'Location not set'} · {session.attendance_revision>0?'Attendance saved':'Attendance to record'}</Text>{onOpenSession&&<Pressable accessibilityRole="button" accessibilityLabel={`Open attendance for ${context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'} at ${localParts(session.starts_at,academy.timezone).time}`} onPress={()=>onOpenSession(session.id)} style={s.smallButton}><Text style={s.smallButtonText}>{session.attendance_revision>0?'Open attendance':'Start class'}</Text></Pressable>}</View></View>)}
+        {classes.filter(session=>session.status!=='cancelled').map(session=><View key={session.id} style={s.session}><Text style={s.time}>{localParts(session.starts_at,academy.timezone).time}</Text><View style={s.stripe}/><View style={s.sessionBody}><Text style={s.sessionName}>{context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'}</Text><Text style={s.caption}>{session.room||'Location not set'} · {session.attendance_revision>0?'Attendance saved':'Attendance to record'}</Text>{!!instructorLine(instructorFor(session,context.batches.find(batch=>batch.id===session.batch_id)))&&<Text style={s.caption}>{instructorLine(instructorFor(session,context.batches.find(batch=>batch.id===session.batch_id)))}</Text>}{onOpenSession&&<Pressable accessibilityRole="button" accessibilityLabel={`Open attendance for ${context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'} at ${localParts(session.starts_at,academy.timezone).time}`} onPress={()=>onOpenSession(session.id)} style={s.smallButton}><Text style={s.smallButtonText}>{session.attendance_revision>0?'Open attendance':'Start class'}</Text></Pressable>}</View></View>)}
       </> : <Text style={s.body}>Loading today’s classes…</Text>}
       <Pressable accessibilityRole="button" onPress={onOpen} style={s.button}><Text style={s.buttonText}>Open classes and attendance</Text></Pressable>
     </View>

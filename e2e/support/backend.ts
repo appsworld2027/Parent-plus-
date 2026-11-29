@@ -135,7 +135,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         else if (index >= 0 && state.classes[index].attendance_revision > 0 && (state.classes[index].starts_at !== payload.begins_at || state.classes[index].ends_at !== payload.finishes_at || state.classes[index].batch_id !== payload.target_batch)) {
           status = 400; data = { code: '22023', message: 'Attendance protects class timing' };
         } else {
-          const value = { id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision };
+          const value = { id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision, instructor: index < 0 ? null : (state.classes[index] as { instructor?: string | null }).instructor ?? null, cancel_reason: payload.class_status === 'cancelled' && index >= 0 ? (state.classes[index] as { cancel_reason?: string | null }).cancel_reason ?? null : null };
           if (index < 0) state.classes.push(value); else state.classes[index] = value;
           persistClasses(); data = value.id;
         }

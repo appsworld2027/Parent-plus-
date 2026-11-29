@@ -1,3 +1,4 @@
+import { INSTRUCTOR_MAX } from '../classes/instructor';
 export type Proficiency = 'unassessed' | 'new' | 'beginner' | 'intermediate' | 'advanced';
 export const proficiencyLabels: Record<Proficiency,string> = {unassessed:'Not assessed',new:'New learner',beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'};
 export type Student = { id: string; name: string; age_years: number | null; archived_at: string | null; proficiency_level?: Proficiency };
@@ -7,7 +8,7 @@ export type Enrolment = { id?: string; student_id: string; batch_id: string; sta
 export type Roster = { students: Student[]; contacts: Contact[]; batches: Batch[]; enrolments: Enrolment[] };
 export type StudentDraft = { id: string; name: string; age: string; guardian: string; email: string; phone: string; batches: string[]; proficiency?: Proficiency };
 export type BatchDraft = { id: string; name: string; room: string; fee: string; instructor?: string; instructorWas?: boolean };
-export const INSTRUCTOR_MAX = 100;
+export { INSTRUCTOR_MAX };
 
 // Parse decimal text directly into paise. Floating-point rupees (parseFloat * 100)
 // can round incorrectly; API/database amounts use integers. No currency conversion.
