@@ -37,3 +37,7 @@ No release to main without founder /approve on the green head; no real family/ch
 - NOT merged on purpose: maintenance/avoid-duplicate-dev-validation, maintenance/cancel-stale-validation-runs, maintenance/consolidate-parent-plus-actions (they edit .github/workflows: protected, need a human-requested PR); p0/private-ai-org-connectivity (58 own commits, 282 behind, 27 Nov: needs a founder look before any merge or delete).
 - main is 5 docs-only commits behind MM/development; release to main needs a new founder /approve (earlier approval covered PR 61 head only).
 - Open items unchanged from "Update (session 7, after handover)" above: second independent review of 062/063, row 35 batch restore, row 32 blank-name browser check, row 36, parent-side screens, real device checks, then retire test data.
+
+## Closing note (end of session 7)
+- PR 64 (MM/development -> main) is OPEN, NOT merged. CI `foundation` failed only on time-of-day e2e fixtures (class start = now+1h/2h crossed IST midnight at ~23:30 IST). Fixed with e2e/support/time.ts `soonToday()` in class-reminders, schedule-changes, smart-defaults, signal-attendance specs; those 4 specs plus end-of-day-queue pass locally (18 tests). Full e2e not re-run after the last fix; CI on the newest head decides. Then founder /approve on the green head and merge.
+- Maintenance branches: PR 60 and 62 already merged; PR 63 still open (workflow file, needs a human-requested merge).

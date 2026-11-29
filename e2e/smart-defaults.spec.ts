@@ -1,12 +1,13 @@
 // Browser tests for M2-09 smart attendance defaults (SD-09..11) and M2-07 holiday hint (HC-06). Rules: tests/smart-defaults.test.ts.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
+import { soonToday } from './support/time';
 
 const BATCH = '00000000-0000-0000-0000-000000000031', STUDENT = '00000000-0000-0000-0000-000000000021';
 const day = (n: number) => new Date(Date.now() + n * 86_400_000);
 const cls = (id: string, start: Date, rev: number) => ({ id, batch_id: BATCH, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: rev });
 async function open(page: Page, past: string[]) {
-  const classes = [cls('00000000-0000-0000-0000-000000000901', new Date(Date.now() + 3_600_000), 0), ...past.map((_, i) => cls(`00000000-0000-0000-0000-00000000090${i + 2}`, day(-(i + 1)), 1))];
+  const classes = [cls('00000000-0000-0000-0000-000000000901', soonToday(3_600_000), 0), ...past.map((_, i) => cls(`00000000-0000-0000-0000-00000000090${i + 2}`, day(-(i + 1)), 1))];
   const attendance = Object.fromEntries(past.map((st, i) => [`00000000-0000-0000-0000-00000000090${i + 2}`, { [STUDENT]: st }]));
   await page.addInitScript(([c, a]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: a })); }, [classes, attendance] as const);
   await backend(page, { academy: true, readyClass: true }); await login(page);
