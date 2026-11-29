@@ -2,7 +2,7 @@
 
 # Build confidence
 
-Read [hosted QA](../../VERCEL_QA.md), [workspace validation gates](../../MULTI_WORKSPACE_VALIDATION.md), and the newest [progress entry](../../../PROGRESS.md) together. A passing test count alone does not establish release readiness.
+Read [hosted QA](../../records/qa/VERCEL_QA.md), [workspace validation gates](../../quality/MULTI_WORKSPACE_VALIDATION.md), and the newest [progress entry](../../../PROGRESS.md) together. A passing test count alone does not establish release readiness.
 
 Existing reports distinguish local, CI, hosted, database-candidate, and device evidence. Unrun scenarios and open release gates remain visible.
 

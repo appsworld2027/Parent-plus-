@@ -2,9 +2,9 @@
 
 Use existing technical documents as authoritative sources rather than copying their facts.
 
-- [Architecture](../docs/ARCHITECTURE.md) and [developer guide](../docs/DEVELOPER_GUIDE.md)
-- [Database design and snapshot limits](../docs/CONSOLIDATED_DATABASE_DESIGN.md)
-- [Feature inventory](../docs/CONSOLIDATED_PRODUCT_ROADMAP.md)
+- [Architecture](../docs/engineering/architecture/ARCHITECTURE.md) and [developer guide](../docs/engineering/development/DEVELOPER_GUIDE.md)
+- [Database design and snapshot limits](../docs/engineering/architecture/CONSOLIDATED_DATABASE_DESIGN.md)
+- [Feature inventory](../founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md)
 - [Scenario and independent-review rules](../docs/quality/test-plans/README.md)
 - [Adoption and branch synchronization](agent-instructions/adoption.md)
 

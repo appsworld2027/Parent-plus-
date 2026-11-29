@@ -15,4 +15,4 @@ Sign-in method (phone code or email), pricing story (free for coaches vs the pro
 No real child data before launch; privacy not a gate; `parentplus-dev` is development only; the review's folder plan and order approved; the prototype "real schedule" comment stays unverified and does not block work.
 
 ## Decision records (history, kept)
-[docs/PRODUCT_DECISIONS.md](../docs/PRODUCT_DECISIONS.md), [docs/product/coach-plus/DECISIONS_LOG.md](../docs/product/coach-plus/DECISIONS_LOG.md), [governance/DECISIONS.md](../governance/DECISIONS.md), and the dated founder directions in [AGENTS.md](../AGENTS.md).
+[founders/product/PRODUCT_DECISIONS.md](product/PRODUCT_DECISIONS.md), [docs/product/coach-plus/DECISIONS_LOG.md](../docs/product/coach-plus/DECISIONS_LOG.md), [governance/DECISIONS.md](../governance/DECISIONS.md), and the dated founder directions in [AGENTS.md](../AGENTS.md).

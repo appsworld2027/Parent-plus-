@@ -1,6 +1,6 @@
 # AUTH-01 / AUTH-02 — browser recovery evidence
 
-17 November 2026. Requirements: [PRD](../../../PRD.md) AUTH-01/02. Runtime candidate0.13.2, Android20; original implementation commita01a373. New shared AI documentation was adopted from mainfc16814 through a history-preserving merge after the implementation was saved; it does not alter the runtime. This record adds stable scenario IDs to the active repair without restarting it. [Setup and operator limits](../../AUTH_SETUP.md); current release state remains in PROGRESS.md and the PR.
+17 November 2026. Requirements: [PRD](../../../PRD.md) AUTH-01/02. Runtime candidate0.13.2, Android20; original implementation commita01a373. New shared AI documentation was adopted from mainfc16814 through a history-preserving merge after the implementation was saved; it does not alter the runtime. This record adds stable scenario IDs to the active repair without restarting it. [Setup and operator limits](../../engineering/database/setup/AUTH_SETUP.md); current release state remains in PROGRESS.md and the PR.
 
 Acceptance: a real email returns to the public app; a fresh email tab in the requesting browser can redeem its addressed proof, retain Coach/Parent intent and set a new password through verified Supabase Auth. Pending proofs must not expose sessions or let one tab switch another tab's account or erase its requests. Existing sessions/reload, native storage and database permissions remain. The founder owns inbox confirmation/new password entry, not technical validation.
 

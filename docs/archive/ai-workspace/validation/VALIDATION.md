@@ -50,7 +50,7 @@ The local foundation passes its implemented automated checks and Android bundlin
 - Expo SecureStore adapter writes bounded ASCII chunks and commits a manifest only after all new chunks exist. Native adapter runtime and device credential storage are not verified by browser/Node tests.
 - Expo Crypto supplies native secure random values and SHA-256 through an adapter. Standard UTF-8 encoding is provided where absent. Email-link actions refuse to proceed if the required crypto APIs are unavailable rather than use the SDK's weaker fallback. The adapter has known-digest and delegation checks, but still requires native-device validation.
 - Direct cloud-to-Supabase access remains blocked. Actual email delivery, real verification/recovery, refresh against the provider, native links, Expo authorization/signing, and APK/device checks remain open. No real-payment functionality exists yet.
-- Email URL/provider setup instructions are in `docs/AUTH_SETUP.md`; preserving email confirmation is required.
+- Email URL/provider setup instructions are in `docs/engineering/database/setup/AUTH_SETUP.md`; preserving email confirmation is required.
 
 ## Module 3 and Android preview preparation — 12 November 2026
 

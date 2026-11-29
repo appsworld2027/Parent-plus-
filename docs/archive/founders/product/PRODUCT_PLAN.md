@@ -2,7 +2,7 @@
 
 # Parent Plus Coach — two-day pilot product plan
 
-**Later owner authorisation,16November2026:** build the separate Aurora Parent workspace on the same Supabase/Auth project. Both original prototypes are now in docs/prototypes/. Read [docs/PARENT_PRD.md](../../../../founders/product/PARENT_PRD.md) and [docs/PARENT_MODULE.md](../../../engineering/features/PARENT_MODULE.md). This supersedes older parent-app deferral language; it does not activate device push, real payments or public release.
+**Later owner authorisation,16November2026:** build the separate Aurora Parent workspace on the same Supabase/Auth project. Both original prototypes are now in docs/prototypes/. Read [founders/product/PARENT_PRD.md](../../../../founders/product/PARENT_PRD.md) and [docs/engineering/features/PARENT_MODULE.md](../../../engineering/features/PARENT_MODULE.md). This supersedes older parent-app deferral language; it does not activate device push, real payments or public release.
 
 
 **Current owner priority (16November2026):** feedback-first, easy batch/class setup, coach-reviewed WhatsApp, held Parent snapshots and consented class media. Fee collection/gateway work is shelved. This supersedes older payment-first sequencing and no-parent-sharing exclusions below. See [current reset](../../../../founders/product/COACH_FEEDBACK_RESET.md) and PRD1.6. Exact prototype styling is blocked by the missing original Coach reference.

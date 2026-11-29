@@ -40,7 +40,7 @@ Files: `src/learning/feedbackContext.ts`, `tests/learning-feedback-context.test.
 
 ## Task3 — Review, evidence and handover
 
-Files: `PRD.md`, `docs/PARENT_PRD.md`, `docs/CONSOLIDATED_PRODUCT_ROADMAP.md`, `docs/records/qa/LEARNING_CONTEXT_QA.md`, `PROGRESS.md`, developer guide.
+Files: `PRD.md`, `founders/product/PARENT_PRD.md`, `founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md`, `docs/records/qa/LEARNING_CONTEXT_QA.md`, `PROGRESS.md`, developer guide.
 
 - [x] Add stable requirement/scenario IDs before implementation and keep actual evidence separate from targets.
 - [x] Run TypeScript/full automated tests and actual PostgreSQL checks appropriate to new SQL. Existing runtime has no new UI; explain why browser/provider/device reruns are excluded unless changes justify them.

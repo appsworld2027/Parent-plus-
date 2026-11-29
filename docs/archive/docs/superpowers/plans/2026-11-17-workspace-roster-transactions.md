@@ -8,7 +8,7 @@
 
 **Architecture:** private017 candidate after015/016, retaining installed001–014 APIs and client behavior. Trusted operations use the academy→workspace→actor lock order and current memberships. Typed resource versions and request receipts bind workspace, member, resource and payload. Public APIs remain gated until full conversion/staging.
 
-**Spec:** docs/MULTI_WORKSPACE_FOUNDATION.md and docs/MULTI_WORKSPACE_VALIDATION.md. No new dependencies, fake academy for independent practice, production SQL, guardian expansion or client grants. Existing fees and historical teaching attribution remain.
+**Spec:** docs/engineering/architecture/MULTI_WORKSPACE_FOUNDATION.md and docs/quality/MULTI_WORKSPACE_VALIDATION.md. No new dependencies, fake academy for independent practice, production SQL, guardian expansion or client grants. Existing fees and historical teaching attribution remain.
 
 ## Task 1: transactional roster/class slice
 
