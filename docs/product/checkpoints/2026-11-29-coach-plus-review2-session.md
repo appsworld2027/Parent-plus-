@@ -16,3 +16,8 @@ See the appended section below (written when the fresh reviewer reported).
 
 ## Not run
 Cezar not run. Browser suite and exports not re-run this session (no app code changed).
+
+## Independent review result (fresh agent Rex, ran 32 tests plus ~130 bypass inputs; changed nothing)
+- F2 (push endpoint host allow-list, 700-char cap): good, no bypass found (userinfo, port, trailing dot, subdomain tricks all rejected; 700 accepted, 701 rejected). 061 `page_text_ok`: pure, immutable, empty search_path, no ReDoS.
+- MEDIUM finding: F1 left the `area` field without non-ASCII digit screening (fullwidth, Thai, circled, mathematical digits accepted on the public page). FIXED test-first: new candidate `202611290062_area_text_screening.sql` (constraint `coach_pages_area_text`, NOT VALID); 4 new block tests fail without it (4 failed / 19 passed with an empty file) and pass with it (38 passed across the two candidate test files). Applied additively to parentplus-dev (zcgcnycnanqkbdlwojln) as migration `area_text_screening`; coach_pages has 0 rows, no data change. Not re-verified by a second independent reviewer.
+- LOW, accepted screening limits (logged): wide-separator phone (4+ spaces) passes in `about`; date ranges like "01/12/2026 to 31/03/2027" blocked (fails closed); spelled digits, letter-for-digit swaps, short-link TLDs (.xyz, .app, bit.ly), "abc dot com", fullwidth ＠ not detected. Suggested cheap follow-up: allow up to 6 separators; add 700/701 boundary test for the push endpoint.
