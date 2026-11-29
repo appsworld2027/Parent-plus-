@@ -48,6 +48,17 @@ def build(slug):
     sm.append([]); sm.append(['Rule: only executed scenarios with evidence are PASS. NOT RUN is never counted as a pass.'])
     sm.column_dimensions['A'].width = 40
 
+    data = f'docs/product/{slug}/TEST_DATA.csv'
+    if os.path.exists(data):
+        td = wb.create_sheet('Test Data'); drows = list(csv.reader(open(data, encoding='utf-8')))
+        for r in drows:
+            td.append(r)
+            for c in td[td.max_row]:
+                c.data_type = 's'; c.alignment = Alignment(wrap_text=True, vertical='top')  # test strings must never become formulas
+        for c in td[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = head
+        for i, w in enumerate([32, 26, 16, 30, 50, 28, 60, 18, 60], 1): td.column_dimensions[openpyxl.utils.get_column_letter(i)].width = w
+        td.freeze_panes = 'B2'; td.auto_filter.ref = td.dimensions
+
     os.makedirs('testing/workbooks', exist_ok=True)
     out = f'testing/workbooks/{slug}.xlsx'; wb.save(out)
     print(out, dict(by_status))

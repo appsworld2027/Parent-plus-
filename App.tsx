@@ -16,7 +16,12 @@ import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
 import ParentApp from './src/parent/ParentApp';
 import { FeesScreen } from './src/fees/FeesScreen';
+import { FeePlanCard } from './src/fees/FeePlanCard';
+import { UnwellCard } from './src/classes/UnwellCard';
+import { LiveMyWeek } from './src/today/MyWeekCard';
+import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
+import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
 import { AccountSettings } from './src/auth/AccountSettings';
@@ -33,6 +38,7 @@ import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/A
 import { NeedsYou } from './src/today/NeedsYou';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
 import { Spotlight } from './src/today/Spotlight';
+import { QuickStartGate } from './src/quickstart/QuickStartGate';
 import { CoachAttendanceAlerts } from './src/today/CoachAttendanceAlerts';
 import { loadNeedsYouData } from './src/today/service';
 import type { Invoice } from './src/fees/model';
@@ -70,6 +76,7 @@ function Action({ label, onPress, secondary = false }: { label: string; onPress:
 function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
+  const [weekKey, setWeekKey] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
@@ -172,7 +179,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <View style={styles.brandIcon}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View>
-          <View><Text style={styles.brand}>Parent Plus Coach</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
+          <View><Text style={styles.brand}>Coach Plus</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={() => navigate('Support')} style={styles.supportIcon}><PrototypeIcon name="menu" size={20}/></Pressable>
       </View>
@@ -199,12 +206,15 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               feesError={needsYouFeesError}
             />
           </>}
+          {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
           {auth.academy && <CoachAttendanceAlerts academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} academyName={auth.academy.name} />}
           {auth.academy && <CoachSignals academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <CoachReactions academyId={auth.academy.id} />}
           {auth.academy && <CoachAnnounce academyId={auth.academy.id} />}
+          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} />}
+          {auth.academy && <UnwellCard key={auth.academy.id} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
           {auth.academy && <TodayClasses academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
           {auth.academy&&<ParentConnectionApprovals academy={auth.academy.id} disabled={formBusy} onWorking={setFormBusy} />}
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>
@@ -244,7 +254,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
           <FontLicense />
           {!!report && <View style={styles.card}><Text style={styles.sectionTitle}>Sanitized report</Text><Text selectable testID="diagnostic-report" style={styles.report}>{report}</Text></View>}
-        </> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+        </> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeePlanCard /><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
@@ -286,6 +296,8 @@ export default function App() {
     }
   }
   if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>;
+  const sharedToken = Platform.OS === 'web' ? tokenFromPath(globalThis.location.pathname) : null;
+  if (sharedToken) return <PrototypeFrame variant="parent"><PublicCoachPage token={sharedToken} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;
   return <PrototypeFrame variant="coach"><SafeAreaProvider><ErrorBoundary><FeedbackProvider><AuthProvider><AuthGate render={exitPreview => <AppContent exitPreview={exitPreview} />} /></AuthProvider></FeedbackProvider></ErrorBoundary></SafeAreaProvider></PrototypeFrame>;
 }

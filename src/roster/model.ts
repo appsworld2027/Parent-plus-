@@ -1,12 +1,14 @@
+import { INSTRUCTOR_MAX } from '../classes/instructor';
 export type Proficiency = 'unassessed' | 'new' | 'beginner' | 'intermediate' | 'advanced';
 export const proficiencyLabels: Record<Proficiency,string> = {unassessed:'Not assessed',new:'New learner',beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'};
 export type Student = { id: string; name: string; age_years: number | null; archived_at: string | null; proficiency_level?: Proficiency };
 export type Contact = { student_id: string; name: string; email: string | null; phone: string | null };
-export type Batch = { id: string; name: string; room: string; monthly_fee_paise: number; archived_at: string | null };
+export type Batch = { id: string; name: string; room: string; monthly_fee_paise: number; archived_at: string | null; instructor?: string };
 export type Enrolment = { id?: string; student_id: string; batch_id: string; starts_on: string; ends_on: string | null };
 export type Roster = { students: Student[]; contacts: Contact[]; batches: Batch[]; enrolments: Enrolment[] };
 export type StudentDraft = { id: string; name: string; age: string; guardian: string; email: string; phone: string; batches: string[]; proficiency?: Proficiency };
-export type BatchDraft = { id: string; name: string; room: string; fee: string };
+export type BatchDraft = { id: string; name: string; room: string; fee: string; instructor?: string; instructorWas?: boolean };
+export { INSTRUCTOR_MAX };
 
 // Parse decimal text directly into paise. Floating-point rupees (parseFloat * 100)
 // can round incorrectly; API/database amounts use integers. No currency conversion.
@@ -23,6 +25,7 @@ export function parseBatchFee(value: string): number | null { return parseFee(va
 export function validateBatch(draft: BatchDraft, batches: Batch[]): string | null {
   if (!draft.name.trim() || draft.name.trim().length > 100) return 'Enter a batch name, up to 100 characters.';
   if (parseBatchFee(draft.fee) === null) return 'Enter a monthly fee in rupees, with up to two decimal places.';
+  if ((draft.instructor ?? '').trim().length > INSTRUCTOR_MAX) return `Use up to ${INSTRUCTOR_MAX} characters for the instructor.`;
   const normalized = (value: string) => value.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase();
   const previous = batches.find(batch => batch.id === draft.id);
   if (previous?.archived_at) return 'Archived batches are read only.';

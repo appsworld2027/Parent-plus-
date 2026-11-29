@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Typography';
+import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { wallTime } from '../classes/model';
 import { whatsappLink } from '../observations/whatsapp';
-import { monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
+import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
 
 // Monthly progress report for one child (M2-23). Built only from attendance and recorded observations the coach already saved.
 // Facts are read for the chosen month only (range queries, paged) so long histories are never silently cut off.
@@ -34,25 +34,31 @@ async function loadFacts(academy: string, student: string, month: string, timezo
   }
   return { marks, notes };
 }
-export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, disabled }: { academy: string; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; report: Report } | null>(null);
+export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[] } | null>(null), [next, setNext] = useState('');
   const current = useRef(student); current.current = student;
   const thisMonth = monthKey(new Date().toISOString(), timezone);
   async function prepare(month: string) {
     if (busy || disabled) return; setBusy(true); setError(''); setView(null);
-    try { const f = await loadFacts(academy, student, month, timezone); if (current.current !== student) return; setView({ month, student, report: monthlyReport(academyName, name, month, timezone, f.marks, f.notes) }); }
+    try { const f = await loadFacts(academy, student, month, timezone); if (current.current !== student) return; setView({ month, student, marks: f.marks, notes: f.notes }); }
     catch { setError('The report could not be prepared. Check the connection and try again.'); }
     finally { if (current.current === student) setBusy(false); }
   }
-  const link = view && view.student === student && phone ? whatsappLink(phone, view.report.text) : null;
-  return <View style={s.card}><Text style={s.title}>Monthly progress report</Text>
-    <Text style={s.body}>A short summary of {name}'s attendance and your recorded notes. Only notes you wrote for this child alone are included; nothing is sent until you choose to share it. Read the text before sharing.</Text>
+  const shown = view && view.student === student ? view : null;
+  const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next) : null;
+  const link = report && phone ? whatsappLink(phone, report.text) : null;
+  return <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
+    <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. It goes only to this child's family, and only when you share it. Only notes you wrote for this child alone are included; nothing is sent until you choose to share it. Read the text before sharing.</Text>
     <View style={s.row}>{[thisMonth, previousMonth(thisMonth)].map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Prepare ${monthLabel(m)} report`} disabled={busy || disabled} onPress={() => { void prepare(m); }} style={s.btn}><Text style={s.btnText}>{monthLabel(m)}</Text></Pressable>)}</View>
+    <TextInput accessibilityLabel="What the class works on next (optional)" value={next} onChangeText={v => setNext(cutChars(v, 120))} placeholder="What the class works on next (optional)" style={s.input} />
+    {stages.length > 0 && <View style={s.row}>{stages.map(g => <Pressable key={g} accessibilityRole="button" accessibilityLabel={`Use stage ${g} as next`} onPress={() => setNext(cutChars(g, 120))} style={s.btn}><Text style={s.btnText}>{g}</Text></Pressable>)}</View>}
+    {!!report?.nextBlocked && <Text accessibilityRole="alert" style={s.err}>{report.nextBlocked}</Text>}
+    {!!report?.noteWarning && <Text accessibilityRole="alert" style={s.err}>One of the notes sounds like a deadline, rank or comparison. Read it and edit the note before sharing.</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
-    {view && <><Text style={s.report} selectable>{view.report.text}</Text>
-      {view.report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}
-      {!view.report.empty && (link ? <Pressable accessibilityRole="button" accessibilityLabel="Share report on WhatsApp" onPress={() => { void Linking.openURL(link); }} style={s.btn}><Text style={s.btnText}>Share on WhatsApp</Text></Pressable> : <Text style={s.body}>Add a guardian phone number with country code (for example +91…) to share on WhatsApp. You can also copy the text above.</Text>)}</>}
+    {report && <><Text style={s.report} selectable>{report.text}</Text>
+      {report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}
+      {!report.empty && (link ? <Pressable accessibilityRole="button" accessibilityLabel="Share report on WhatsApp" onPress={() => { void Linking.openURL(link); }} style={s.btn}><Text style={s.btnText}>Share on WhatsApp</Text></Pressable> : <Text style={s.body}>Add a guardian phone number with country code (for example +91…) to share on WhatsApp. You can also copy the text above.</Text>)}</>}
   </View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 10 }, title: { fontSize: 16, fontWeight: '800', color: c.text }, body: { fontSize: 13, color: c.muted ?? c.text },
-  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, btn: { borderWidth: 1, borderColor: c.border, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 }, btnText: { fontWeight: '800', color: c.text }, err: { color: c.rose ?? '#b00', fontSize: 13 }, report: { fontSize: 13, color: c.text } });
+  row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' }, btn: { borderWidth: 1, borderColor: c.border, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 14 }, btnText: { fontWeight: '800', color: c.text }, err: { color: c.rose ?? '#b00', fontSize: 13 }, report: { fontSize: 13, color: c.text }, input: { borderWidth: 1, borderColor: c.border, borderRadius: 10, padding: 10, color: c.text } });

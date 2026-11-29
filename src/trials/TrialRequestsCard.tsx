@@ -1,0 +1,70 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../ui/Typography';
+import { prototypeColors as c } from '../ui/prototypeTheme';
+import { supabase } from '../auth/client';
+import { whatsappLink } from '../observations/whatsapp';
+import { checkTrialInput, decideTrial, logTrial, replyText, waitlistPosition, type Decision, type RpcLike, type TrialRow } from './rules';
+
+// Trial requests and waitlist for one batch. Private to the coach. Accepting does NOT hold a seat or enrol anyone: the coach enrols by hand.
+const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
+const STATUS: Record<TrialRow['status'], string> = { requested: 'New request', waitlisted: 'Waitlisted', accepted: 'Accepted', declined: 'Declined' };
+export function TrialRequestsCard({ academy, academyName, batch, batchName, client = supabase as unknown as (RpcLike & { from: (t: string) => any }) | null }: { academy: string; academyName: string; batch: string; batchName: string; client?: (RpcLike & { from: (t: string) => any }) | null }) {
+  const [rows, setRows] = useState<TrialRow[] | null>(null), [loadFailed, setLoadFailed] = useState(false), [adding, setAdding] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState('');
+  const load = useCallback(async () => {
+    if (!client) { setLoadFailed(true); return; }
+    const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at').eq('academy_id', academy).eq('batch_id', batch);
+    try {
+      // Open requests oldest-first (waitlist positions need the whole line); finished ones newest-first, only a few are shown.
+      const [o, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted', 'declined']).order('created_at', { ascending: false }).limit(20)]);
+      if (o.error || d.error) throw o.error ?? d.error;
+      setRows([...((d.data ?? []) as TrialRow[]).slice().reverse(), ...((o.data ?? []) as TrialRow[])]); setLoadFailed(false);
+    }
+    catch { setLoadFailed(true); }
+  }, [academy, batch, client]);
+  useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); void load(); }, [load]);
+  const lock = useRef(false); // a ref, not state: two taps before a re-render must not both run
+  async function add() {
+    if (busy || lock.current) return; const bad = checkTrialInput({ name, phone, note }); if (bad) { setError(bad); return; }
+    lock.current = true; setBusy(true); setError(''); const r = await logTrial(client, batch, { name, phone, note });
+    if (r.ok) { setName(''); setPhone(''); setNote(''); setAdding(false); setNotice('Trial request saved. Nothing is held for this child yet.'); await load(); } else setError(r.reason);
+    lock.current = false; setBusy(false);
+  }
+  async function decide(row: TrialRow, d: Decision) {
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await decideTrial(client, row.id, d, reply);
+    if (!r.ok) { setError(r.reason); lock.current = false; setBusy(false); return; }
+    const fresh = rows!.map(x => x.id === row.id ? { ...x, status: d, decision_note: reply.trim() || null } : x); setRows(fresh);
+    setNotice(`${row.child_name}: ${STATUS[d].toLowerCase()}. No seat is held and nobody is enrolled automatically.`); setReply(''); lock.current = false; setBusy(false); void load();
+  }
+  const reachOut = (row: TrialRow) => { const t = replyText({ academy: academyName, batch: batchName, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); return row.guardian_phone ? whatsappLink(row.guardian_phone, t) : null; };
+  if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text accessibilityRole="alert" style={s.err}>Trial requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
+  if (!rows) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text style={s.small}>Loading…</Text></View>;
+  const open = rows.filter(r => r.status === 'requested' || r.status === 'waitlisted'), done = rows.filter(r => r.status === 'accepted' || r.status === 'declined').slice(-5);
+  return <View style={s.card}>
+    <Text accessibilityRole="header" style={s.title}>Trial requests</Text>
+    <Text style={s.small}>Private to you. Accepting a request does not hold a seat or enrol anyone.</Text>
+    {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
+    {!rows.length && <Text style={s.small}>No trial requests yet.</Text>}
+    {open.map(r => { const pos = waitlistPosition(rows, r.id); return <View key={r.id} style={s.row}>
+      <Text style={s.bold}>{r.child_name} · {STATUS[r.status]}{pos ? ` (number ${pos})` : ''}</Text>
+      {!!r.note && <Text style={s.small}>{r.note}</Text>}
+      <Btn label={`Accept ${r.child_name}`} onPress={() => { void decide(r, 'accepted'); }} disabled={busy} />
+      {r.status === 'requested' && <Btn label={`Waitlist ${r.child_name}`} soft onPress={() => { void decide(r, 'waitlisted'); }} disabled={busy} />}
+      <Btn label={`Decline ${r.child_name}`} soft onPress={() => { void decide(r, 'declined'); }} disabled={busy} />
+    </View>; })}
+    {open.length > 0 && <TextInput accessibilityLabel="Message to the family (optional)" value={reply} onChangeText={v => setReply(v.slice(0, 300))} placeholder="Message to the family (optional), used with the next decision" style={s.input} />}
+    {done.map(r => { const link = reachOut(r); return <View key={r.id} style={s.row}><Text style={s.bold}>{r.child_name} · {STATUS[r.status]}</Text>{link ? <Btn label={`Reply to ${r.child_name} on WhatsApp`} soft onPress={() => { void Linking.openURL(link); }} /> : <Text style={s.small}>No phone number saved, so no WhatsApp reply.</Text>}</View>; })}
+    {rows.filter(r => r.status === 'waitlisted').map(r => { const link = reachOut(r); return link ? <Btn key={r.id} label={`Tell ${r.child_name}'s family their waitlist place`} soft onPress={() => { void Linking.openURL(link); }} /> : null; })}
+    {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    {adding ? <View>
+      <TextInput accessibilityLabel="Trial child name" value={name} onChangeText={v => { setName(v); setError(''); }} placeholder="Child's name" style={s.input} />
+      <TextInput accessibilityLabel="Trial guardian phone" value={phone} onChangeText={setPhone} placeholder="Guardian phone with country code (optional)" style={s.input} />
+      <TextInput accessibilityLabel="Trial note" value={note} onChangeText={setNote} placeholder="Note (optional)" style={s.input} />
+      <Btn label="Save trial request" onPress={() => { void add(); }} disabled={busy} /><Btn label="Cancel" soft onPress={() => { setAdding(false); setError(''); }} disabled={busy} />
+    </View> : <Btn label="Add a trial request" soft onPress={() => { setAdding(true); setNotice(''); }} />}
+  </View>;
+}
+const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700' }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, row: { marginTop: 10 },
+  input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 12, marginTop: 8, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' }, soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' } });

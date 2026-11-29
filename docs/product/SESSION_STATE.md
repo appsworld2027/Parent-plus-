@@ -1,4 +1,6 @@
 # Session state
+**CURRENT (29 Nov 2026): read docs/product/coach-plus/START_HERE.md, then docs/product/checkpoints/2026-11-29-coach-plus-handover.md. Older notes follow.**
+
 **Latest checkpoint (read this first): docs/product/checkpoints/2026-11-28-coach-parent-backlog.md** (branch claude/zen-tesla-8avtnz). The notes below are an older running log.
 
 # Log — 2026-11-27 (branch claude/wizardly-ritchie-43u2va)
@@ -34,3 +36,20 @@ Hosted dev DB parentplus-dev has applied: provider C1.2/C1.3, parent_quick_signa
 Run browser specs: PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test <spec> --trace off
 Founder test script: docs/product/FOUNDER_TEST_SCRIPT.md (add Spotlight row when testing).
 Workbooks: testing/workbooks/needs-you-fees-overdue.xlsx, testing/workbooks/coach-spotlight.xlsx
+
+## 29 Nov 2026 (session 4)
+Current handover: docs/product/checkpoints/2026-11-29-coach-plus-handover.md (last Update). Coach Plus build items 0 and 1 done; slice A groundwork committed but paused and not wired in; Superpowers fix done. Cezar not run.
+
+
+## Session 5 end (29 Nov): SWITCH recommended
+Long session (many tool calls, two review rounds). State: see docs/product/checkpoints/2026-11-29-coach-plus-handover.md (updates session 5, 5b) and docs/product/coach-plus/LAUNCH_PLAN.md. Next step: founder chooses fan-out; first package P1 (teaching path B3) or P2.
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md and the last Update of docs/product/checkpoints/2026-11-29-coach-plus-handover.md. Work package <P1..P6> from LAUNCH_PLAN.md. Use the Superpowers skills and name them; independent review by a fresh agent that runs the tests; scenarios, workbook, founder row; no .github/workflows or .ai-org edits; do not claim Cezar ran."
+
+## Session 6 end (29 Nov): SWITCH
+Done: P1 teaching path B3 (reviewed, fixed), P3 child card + trial requests built. Checkpoints: docs/product/checkpoints/2026-11-29-p1-teaching-path-b3.md, 2026-11-29-p3-child-card-trials.md. Hosted parentplus-dev: 3 additive migrations (teaching_path, teaching_path_review_fixes, trial_requests).
+Next: (1) fresh independent review of P3 that runs tests; fix findings; (2) full browser suite + export:android (P6); (3) packages P2, P4, P5 from LAUNCH_PLAN.md.
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md, SESSION_STATE.md (Session 6) and docs/product/checkpoints/2026-11-29-p3-child-card-trials.md. First run an independent review of P3 (child card, trial requests), then continue with the next package. Name Superpowers skills used; no .github/workflows or .ai-org edits; do not claim Cezar ran."
+
+
+## 29 Nov (review session) — see docs/product/checkpoints/2026-11-29-coach-plus-review-session.md
+State: MM/development holds the reviewed fixes; hosted parentplus-dev has coach_page_text_screening and _2 (additive). Check 1113+73, e2e 408/1 skipped, exports 0. Next: round-2 independent review, tailor scenario rows, preview click-through, security apply only after founder go. Handover status: Saved + Synced; not yet Verified by a fresh session.

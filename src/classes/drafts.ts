@@ -1,5 +1,6 @@
 import type { StorageDriver } from '../auth/storage';
 import type { AttendanceDraft, Mark } from './model';
+import { MARKS } from './model';
 
 const key = 'parentplus.coach.attendance-draft.v1';
 const identifier = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(value);
@@ -12,7 +13,7 @@ export function parseAttendanceDraft(raw: string | null): AttendanceDraft | null
       || !Number.isInteger(value.revision) || value.revision < 0 || typeof value.savedAt !== 'string'
       || !Number.isFinite(Date.parse(value.savedAt)) || !value.marks || typeof value.marks !== 'object' || Array.isArray(value.marks)) return null;
     const entries = Object.entries(value.marks);
-    if (entries.length > 500 || entries.some(([id, mark]) => !identifier(id) || (typeof mark !== 'string' || !['present', 'late', 'absent'].includes(mark)))) return null;
+    if (entries.length > 500 || entries.some(([id, mark]) => !identifier(id) || (typeof mark !== 'string' || !MARKS.includes(mark as Mark)))) return null;
     // Rebuild fields; do not retain student names or arbitrary stored properties.
     return { version: 1, owner: value.owner, academy: value.academy, session: value.session,
       fingerprint: value.fingerprint, revision: value.revision, savedAt: value.savedAt, marks: Object.fromEntries(entries) as Record<string, Mark> };
