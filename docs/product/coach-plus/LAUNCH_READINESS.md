@@ -2,7 +2,7 @@
 
 Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on branch MM/coach-plus-p6. Skills used: using-superpowers, session-handover, verification-before-completion. Cezar: NOT run. Re-run at the end of P1–P5 merges is still PENDING (this is the first pass).
 
-**Verdict: NO-GO for real families. GO for a fictional-data pilot on the Vercel preview.** Checklist 7/13 ticked (evidence only).
+**Verdict: NO-GO for real families. GO for a fictional-data pilot on the Vercel preview.** Checklist 8/13 ticked (evidence only).
 
 ## Go / no-go checklist
 | # | Item | Status | Evidence |
@@ -15,13 +15,15 @@ Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on
 | 6 | Independent security review (fresh agent, static read) | ⚠️ done, findings open | see below; 0 Critical, 1 High, 3 Medium |
 | 7 | Vercel preview opens | ✅ | deployment for 5dd642a READY, HTTP 200, title "Coach Plus" |
 | 8 | Founder-script rows match UI | ⚠️ partial | rows are exercised by the passing browser suite (fixture backend); NOT clicked through manually on the preview |
-| 9 | Security High/Medium fixed | ❌ | none fixed in P6 (candidate SQL owned by P1–P5) |
+| 9 | Security High/Medium fixed | ✅ in candidate SQL + tests (not applied) | H1 in `202611270022_verified_email_gate.sql`; M1/M2/M3 + L1/L2/L8 in new `202611290040_security_hardening.sql`; `tests/security-hardening-candidate.test.ts` (12) and `login-verified-email-candidate` AI-09b; mutation check: weakening the host rule, link check or rate limit makes the tests fail; `npm run check` 826 passed. Hosted apply + notify-batch redeploy NOT done |
 | 10 | Real login / hosted parentplus-dev check | ❌ NOT RUN | |
 | 11 | Real device, native push, screen reader | ❌ NOT RUN | |
 | 12 | Independent review of B1/B2 fixes, P1–P5 slices | ❌ NOT RUN | |
 | 13 | Founder gates below | ❌ | founder only |
 
-## Security findings to fix before real data (static review, nothing applied)
+## Security findings (static review; fixes added as candidates, nothing applied or deployed)
+Status: H1, M1, M2, M3 fixed in candidate SQL and `supabase/functions/notify-batch/index.ts` (host allow-list, rate-limit claim, 10 s timeout). Order when applying to parentplus-dev (needs explicit apply step, validated on disposable DB first): 202611270022 (verified email gate; also re-test the app with an unconfirmed account), then 202611290040, then redeploy notify-batch (it calls `claim_push_broadcast`, so deploying it first would block pushes). Fixed-by-the-same-file lows: L1, L2, L8. Still open: L3–L7 and an independent re-review of the fixes (NOT RUN).
+Original findings:
 - **H1** `supabase/candidates/202611270022_verified_email_gate.sql:12-14`: the verified-email restriction sits only on `academies`; other tables go through SECURITY DEFINER `coach_private.owns_academy()`, which bypasses it. An unverified account that owns an academy could still read/write students, attendance, fees, safety notes. Fix: check `caller_email_verified()` inside `owns_academy()`; re-test on another table. Candidate is NOT applied, so no live exposure.
 - **M1** parent signals, announcements and push targets (`migrations/202611270023`, `candidates/…026`, `…280030`) check only `active` link + enrolment; they ignore enrolment start/end, archived students/batches and verified-email change, unlike the attendance read. Fix: one shared eligibility helper.
 - **M2** push endpoint allow-list accepts any `*.googleapis.com` (`candidates/202611280030:31`, `notify-batch/index.ts:14`). Restrict to named push hosts; validate keys.

@@ -11,7 +11,7 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
 const b64u = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 // Defence in depth: only ever POST to real browser push services, even if a stored row predates the SQL check.
-const PUSH_HOST = /(^|\.)(googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/i;
+const PUSH_HOST = /^(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)$/i;
 const safeEndpoint = (e: string) => { try { const u = new URL(e); return u.protocol === 'https:' && (u.port === '' || u.port === '443') && PUSH_HOST.test(u.hostname); } catch { return false; } };
 const unb64u = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 
@@ -49,6 +49,9 @@ Deno.serve(async (req: Request) => {
     // Only the coach who owns this batch (row-level security on batches) may push to its families.
     const batch = await caller.from('batches').select('id,name').eq('id', body.batch_id!).maybeSingle();
     if (batch.error || !batch.data) return json({ error: 'Not available' }, 403);
+    // Rate limit + audit (security review M3): refused when this batch was messaged too often. Needs candidate 202611290040.
+    const claim = await caller.rpc('claim_push_broadcast', { target_batch: body.batch_id });
+    if (claim.error) return json({ error: claim.error.code === '54000' ? 'Too many messages to this batch. Try again later.' : 'Not available' }, claim.error.code === '54000' ? 429 : 403);
     const targets = await admin.rpc('push_targets', { target_batch: body.batch_id });
     if (targets.error) throw targets.error;
     const list = ((targets.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]).filter(t => safeEndpoint(t.endpoint)).slice(0, 1000);
@@ -56,7 +59,7 @@ Deno.serve(async (req: Request) => {
     const payload = JSON.stringify({ title: String(batch.data.name ?? 'Your coach'), body: message, url: '/parent' });
     let sent = 0, failed = 0;
     await Promise.all(list.map(async t => {
-      try { await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { TTL: 86400 }); sent++; }
+      try { await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { TTL: 86400, timeout: 10000 }); sent++; }
       catch (e) { failed++; const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await admin.rpc('push_forget', { dead_endpoint: t.endpoint }); }
     }));
     return json({ sent, failed });
