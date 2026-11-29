@@ -125,3 +125,123 @@ begin
 end $$;
 revoke all on function public.correct_class_attendance(uuid,integer,jsonb,text) from public, anon;
 grant execute on function public.correct_class_attendance(uuid,integer,jsonb,text) to authenticated;
+
+-- 3. Restore a student or a batch ---------------------------------------------------------------------------
+-- Archiving never removed enrolments, marks, fees or active parent connections, so a restore only lifts the archive.
+-- Invitations revoked at archive time stay revoked: the coach issues a new one. Returns how many parent connections are active.
+create or replace function public.restore_student(target_student uuid)
+returns integer language plpgsql security definer set search_path = '' as $$
+declare target_academy uuid; linked integer;
+begin
+  select academy_id into target_academy from public.students where id = target_student and coach_private.owns_academy(academy_id);
+  if target_academy is null then raise exception 'Student unavailable' using errcode = '42501'; end if;
+  perform 1 from public.academies where id = target_academy for update;
+  update public.students set archived_at = null where id = target_student and academy_id = target_academy and archived_at is not null;
+  select count(*)::integer into linked from public.parent_coach_links where academy_id = target_academy and student_id = target_student and active;
+  return linked;
+end $$;
+revoke all on function public.restore_student(uuid) from public, anon;
+grant execute on function public.restore_student(uuid) to authenticated;
+
+-- An archived batch takes no new classes, so refuse to archive while a scheduled class is still ahead: families would still expect it.
+create or replace function public.archive_batch(target_batch uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare target_academy uuid;
+begin
+  select academy_id into target_academy from public.batches where id = target_batch and coach_private.owns_academy(academy_id);
+  if target_academy is null then raise exception 'Batch unavailable' using errcode = '42501'; end if;
+  perform 1 from public.academies where id = target_academy for update;
+  if exists(select 1 from public.class_sessions where batch_id = target_batch and academy_id = target_academy and status = 'scheduled' and starts_at > now()) then
+    raise exception 'Cancel or complete the upcoming classes of this batch first' using errcode = '22023';
+  end if;
+  update public.batches set archived_at = coalesce(archived_at, now()) where id = target_batch and academy_id = target_academy;
+  return true;
+end $$;
+revoke all on function public.archive_batch(uuid) from public, anon;
+grant execute on function public.archive_batch(uuid) to authenticated;
+
+create or replace function public.restore_batch(target_batch uuid)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare target public.batches;
+begin
+  select * into target from public.batches where id = target_batch and coach_private.owns_academy(academy_id);
+  if target.id is null then raise exception 'Batch unavailable' using errcode = '42501'; end if;
+  perform 1 from public.academies where id = target.academy_id for update;
+  if exists(select 1 from public.batches b where b.academy_id = target.academy_id and b.id <> target.id and b.archived_at is null
+    and pg_catalog.lower(pg_catalog.regexp_replace(pg_catalog.btrim(b.name), '\s+', ' ', 'g')) = pg_catalog.lower(pg_catalog.regexp_replace(pg_catalog.btrim(target.name), '\s+', ' ', 'g'))) then
+    raise exception 'An active batch with this name already exists' using errcode = '23505';
+  end if;
+  update public.batches set archived_at = null where id = target.id;
+  return true;
+end $$;
+revoke all on function public.restore_batch(uuid) from public, anon;
+grant execute on function public.restore_batch(uuid) to authenticated;
+
+-- 4. Leave one batch with an end date -------------------------------------------------------------------------
+-- end_date null undoes a FUTURE end date. Past marks are never rewritten: an end date before a marked class is refused.
+create or replace function public.end_enrolment(target_student uuid, target_batch uuid, end_date date)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare target_academy uuid; zone text; today date; enrol public.enrolments;
+begin
+  select s.academy_id, a.timezone into target_academy, zone from public.students s join public.academies a on a.id = s.academy_id
+    where s.id = target_student and coach_private.owns_academy(s.academy_id);
+  if target_academy is null then raise exception 'Student unavailable' using errcode = '42501'; end if;
+  today := (pg_catalog.now() at time zone zone)::date;
+  select * into enrol from public.enrolments where academy_id = target_academy and student_id = target_student and batch_id = target_batch for update;
+  if enrol.id is null then raise exception 'This student is not in that batch' using errcode = '22023'; end if;
+  if end_date is null then
+    if enrol.ends_on is not null and enrol.ends_on < today then raise exception 'A past end date cannot be undone' using errcode = '22023'; end if;
+    update public.enrolments set ends_on = null where id = enrol.id; return true;
+  end if;
+  if end_date < enrol.starts_on then raise exception 'The end date is before the start date' using errcode = '22023'; end if;
+  if exists(select 1 from public.attendance att join public.class_sessions cs on cs.id = att.session_id
+    where att.academy_id = target_academy and att.student_id = target_student and att.batch_id = target_batch
+    and (cs.starts_at at time zone zone)::date > end_date) then
+    raise exception 'This student has attendance recorded after that date' using errcode = '22023';
+  end if;
+  update public.enrolments set ends_on = end_date where id = enrol.id;
+  return true;
+end $$;
+revoke all on function public.end_enrolment(uuid,uuid,date) from public, anon;
+grant execute on function public.end_enrolment(uuid,uuid,date) to authenticated;
+
+-- 5. Instructor ------------------------------------------------------------------------------------------------
+alter table public.batches add column if not exists instructor text not null default '' check (char_length(instructor) <= 100);
+alter table public.class_sessions add column if not exists instructor text check (instructor is null or char_length(instructor) between 1 and 100);
+create or replace function public.set_class_instructor(target_session uuid, instructor_name text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare name text := nullif(pg_catalog.btrim(coalesce(instructor_name, '')), '');
+begin
+  if name is not null and char_length(name) > 100 then raise exception 'Use up to 100 characters for the instructor' using errcode = '22023'; end if;
+  update public.class_sessions set instructor = name where id = target_session and coach_private.owns_academy(academy_id);
+  if not found then raise exception 'Class unavailable' using errcode = '42501'; end if;
+  return true;
+end $$;
+revoke all on function public.set_class_instructor(uuid,text) from public, anon;
+grant execute on function public.set_class_instructor(uuid,text) to authenticated;
+
+-- 6. Cancel with a reason ------------------------------------------------------------------------------------------
+alter table public.class_sessions add column if not exists cancel_reason text check (cancel_reason is null or char_length(cancel_reason) between 3 and 300);
+create or replace function coach_private.clear_cancel_reason() returns trigger language plpgsql set search_path = '' as $$
+begin
+  if new.status is distinct from 'cancelled' then new.cancel_reason := null; end if;
+  return new;
+end $$;
+revoke all on function coach_private.clear_cancel_reason() from public, anon, authenticated;
+drop trigger if exists class_sessions_clear_cancel_reason on public.class_sessions;
+create trigger class_sessions_clear_cancel_reason before update of status on public.class_sessions for each row execute function coach_private.clear_cancel_reason();
+
+create or replace function public.cancel_class(target_session uuid, reason text)
+returns boolean language plpgsql security definer set search_path = '' as $$
+declare session public.class_sessions; why text := pg_catalog.btrim(coalesce(reason, ''));
+begin
+  select * into session from public.class_sessions where id = target_session and coach_private.owns_academy(academy_id) for update;
+  if session.id is null then raise exception 'Class unavailable' using errcode = '42501'; end if;
+  if session.status = 'cancelled' then raise exception 'This class is already cancelled' using errcode = '22023'; end if;
+  if char_length(why) < 3 or char_length(why) > 300 then raise exception 'Give a reason of 3 to 300 characters' using errcode = '22023'; end if;
+  update public.class_sessions set status = 'cancelled', cancel_reason = why where id = session.id;
+  return true;
+end $$;
+revoke all on function public.cancel_class(uuid,text) from public, anon;
+grant execute on function public.cancel_class(uuid,text) to authenticated;
+notify pgrst, 'reload schema';

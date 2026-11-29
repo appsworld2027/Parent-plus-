@@ -93,6 +93,34 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         const student = state.roster.students.find(s => s.id === payload.target_student);
         if (student) student.archived_at = new Date().toISOString();
         persistRoster(); data = true;
+      } else if (/\/rpc\/(restore_student|archive_batch|restore_batch|end_enrolment|cancel_class|set_class_instructor)$/.test(url.pathname)) {
+        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name);
+        const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase(); const respond = (code: string, message: string) => { status = 400; data = { code, message }; };
+        if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
+        else if (name === 'restore_student') { const st = state.roster.students.find(x => x.id === payload.target_student); if (!st) respond('42501', 'Student unavailable'); else { st.archived_at = null; persistRoster(); data = 0; } }
+        else if (name === 'archive_batch') {
+          const b = state.roster.batches.find(x => x.id === payload.target_batch);
+          if (!b) respond('42501', 'Batch unavailable');
+          else if (state.classes.some(c => c.batch_id === b.id && c.status === 'scheduled' && Date.parse(c.starts_at) > Date.now())) respond('22023', 'Upcoming classes');
+          else { b.archived_at = new Date().toISOString(); persistRoster(); data = true; }
+        } else if (name === 'restore_batch') {
+          const b = state.roster.batches.find(x => x.id === payload.target_batch);
+          if (!b) respond('42501', 'Batch unavailable');
+          else if (state.roster.batches.some(x => x.id !== b.id && !x.archived_at && norm(x.name) === norm(b.name))) respond('23505', 'Same name');
+          else { b.archived_at = null; persistRoster(); data = true; }
+        } else if (name === 'end_enrolment') {
+          const e = state.roster.enrolments.find(x => x.student_id === payload.target_student && x.batch_id === payload.target_batch);
+          const late = Object.entries(state.attendance).some(([sid, marks]) => payload.end_date && marks[payload.target_student] && state.classes.find(c => c.id === sid)?.batch_id === payload.target_batch && state.classes.find(c => c.id === sid)!.starts_at.slice(0, 10) > payload.end_date);
+          if (!e) respond('22023', 'Not in batch'); else if (payload.end_date && payload.end_date < e.starts_on) respond('22023', 'Before start'); else if (late) respond('22023', 'Attendance after that date');
+          else { e.ends_on = payload.end_date; persistRoster(); data = true; }
+        } else if (name === 'cancel_class') {
+          const c = state.classes.find(x => x.id === payload.target_session); const why = String(payload.reason ?? '').trim();
+          if (!c) respond('42501', 'Class unavailable'); else if (c.status === 'cancelled') respond('22023', 'Already cancelled'); else if (why.length < 3 || why.length > 300) respond('22023', 'Reason');
+          else { c.status = 'cancelled'; (c as unknown as { cancel_reason: string }).cancel_reason = why; persistClasses(); data = true; }
+        } else if (name === 'set_class_instructor') {
+          const c = state.classes.find(x => x.id === payload.target_session);
+          if (!c) respond('42501', 'Class unavailable'); else { (c as unknown as { instructor: string | null }).instructor = String(payload.instructor_name ?? '').trim() || null; persistClasses(); data = true; }
+        }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }

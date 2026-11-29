@@ -28,7 +28,7 @@ export async function loadRoster(academy: string): Promise<Roster> {
   }
   const [students, contacts, batches, enrolments] = await Promise.all([
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
-    rows('batches','id,name,room,monthly_fee_paise,archived_at'), rows('enrolments','student_id,batch_id,starts_on,ends_on'),
+    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','student_id,batch_id,starts_on,ends_on'),
   ]);
   return { students, contacts, batches, enrolments } as Roster;
 }
@@ -49,7 +49,9 @@ export async function saveBatch(academy: string, draft: BatchDraft) {
   if (!supabase) throw new Error('Client unavailable');
   const amount = parseBatchFee(draft.fee);
   if (amount === null) throw new Error('Invalid fee');
-  const result = await supabase.from('batches').upsert({ id: draft.id, academy_id: academy, name: draft.name.trim(), room: draft.room.trim(), monthly_fee_paise: amount }, { onConflict: 'id' });
+  const instructor = (draft.instructor ?? '').trim();
+  // The instructor column is sent only when it matters, so a database without the P5 update keeps working for everything else.
+  const result = await supabase.from('batches').upsert({ id: draft.id, academy_id: academy, name: draft.name.trim(), room: draft.room.trim(), monthly_fee_paise: amount, ...(instructor || draft.instructorWas ? { instructor } : {}) }, { onConflict: 'id' });
   if (result.error) throw result.error;
 }
 // Archive retains attendance/financial history; it is not account/privacy deletion.
@@ -62,5 +64,28 @@ export async function archiveStudent(id: string) {
 export async function addBatchStudents(academy: string, batch: string, students: string[]) {
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('add_batch_students', { target_academy: academy, target_batch: batch, student_ids: [...new Set(students)] });
+  if (result.error) throw result.error;
+}
+
+// P5-3 / P5-4: restore, archive and leave-one-batch (additive database functions; see supabase/candidates/202611290034_coach_plus_p5.sql).
+export async function restoreStudent(id: string): Promise<number> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('restore_student', { target_student: id });
+  if (result.error) throw result.error;
+  return Number(result.data ?? 0);
+}
+export async function archiveBatch(id: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('archive_batch', { target_batch: id });
+  if (result.error) throw result.error;
+}
+export async function restoreBatch(id: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('restore_batch', { target_batch: id });
+  if (result.error) throw result.error;
+}
+export async function endEnrolment(student: string, batch: string, endDate: string | null) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('end_enrolment', { target_student: student, target_batch: batch, end_date: endDate });
   if (result.error) throw result.error;
 }
