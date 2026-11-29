@@ -9,6 +9,8 @@ Written 29 Nov 2026. Coach Plus is the new name of the coach app. The parent app
 So: **interviews and the hand test are not gates.** They are optional and off the build path. Build all slices below without waiting for them. This replaces the staged route and its gates in the earlier plan. The old pilot list is not changed; put each new feature behind a flag so the pilot set can be chosen later.
 
 ## How to work without blocking
+- **Brainstorming does not wait for approval.** The founder's direction replaces its "user approves the design" step: record the design and the recommended choice (in the slice's `ACCEPTANCE.md` and `DECISIONS_LOG.md`), take it, and continue. The hard gates below stay.
+- Skills: use the Superpowers skills in `.claude/skills/` (the SessionStart hook loads `using-superpowers`). Name each skill used.
 - Write each slice's `docs/product/<slug>/ACCEPTANCE.md` yourself, take the recommended option, mark it "AI-drafted under founder direction of 29 Nov; not separately approved", then build. Do not wait.
 - Open decisions (D-xx): take the recommended option, log it in `docs/product/coach-plus/DECISIONS_LOG.md`, keep it reversible.
 - Missing key, account or paid service: do not stop. Build behind an interface with a safe stand-in, list it under "Needs founder" and continue.

@@ -2,6 +2,14 @@
 
 @AGENTS.md
 
+## Superpowers skills — required in Claude Code
+The skills live in `.claude/skills/` (copied from `.agents/skills/`); a SessionStart hook loads `using-superpowers` at startup, resume, clear and compact.
+- Before any action (reading code, asking a question, editing, running a command), invoke the relevant skill with the Skill tool. A 1% chance it applies is enough.
+- For every feature or enhancement: `superpowers:writing-plans` before code, and `superpowers:test-driven-development` while building (test first, shown failing, then passing).
+- Before saying anything is done, fixed or passing, or before a commit, push or PR: `superpowers:verification-before-completion` (run the checks, read the output).
+- Name each skill you used, in your reply or the checkpoint ("Used: writing-plans, test-driven-development, verification-before-completion"). If a skill was not used, say so and why.
+- `superpowers:brainstorming` does not wait for approval here: see AGENTS.md "Founder direction replaces brainstorming approval".
+
 ## AppsWorld AI Organization (v2)
 This product is run with the AppsWorld AI Organization: https://github.com/appsworld2027/parent-plus-ai-org
 - At session start read its `AGENTS.md` (§0 Native first, §1 Founder contract, §1A Operating standard); for any idea, feature, bug or test feedback also read `playbooks/ai-pm.md`. Fetch with `gh api repos/appsworld2027/parent-plus-ai-org/contents/AGENTS.md -H "Accept: application/vnd.github.raw"` or open the URL.

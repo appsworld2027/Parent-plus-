@@ -36,3 +36,6 @@ Hosted dev DB parentplus-dev has applied: provider C1.2/C1.3, parent_quick_signa
 Run browser specs: PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test <spec> --trace off
 Founder test script: docs/product/FOUNDER_TEST_SCRIPT.md (add Spotlight row when testing).
 Workbooks: testing/workbooks/needs-you-fees-overdue.xlsx, testing/workbooks/coach-spotlight.xlsx
+
+## 29 Nov 2026 (session 4)
+Current handover: docs/product/checkpoints/2026-11-29-coach-plus-handover.md (last Update). Coach Plus build items 0 and 1 done; slice A groundwork committed but paused and not wired in; Superpowers fix done. Cezar not run.
