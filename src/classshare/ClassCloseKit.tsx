@@ -63,10 +63,10 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     finally { setBusy(false); }
   }
   function share() {
-    if (busy) return; const message = validateUpdate(text, names, [academy.name, className]); const link = message ? null : shareLink(text);
+    if (busy || working.current) return; const message = validateUpdate(text, names, [academy.name, className]); const link = message ? null : shareLink(text);
     if (!link) { setShareMsg(message ?? 'Write the class update first.'); return; }
-    setBusy(true); setShareMsg('WhatsApp opened with your text. Choose the group there; the app sends nothing itself.');
-    try { open(link); } finally { setTimeout(() => setBusy(false), 800); }
+    working.current = true; setBusy(true); setShareMsg('WhatsApp opened with your text. Choose the group there; the app sends nothing itself.');
+    try { open(link); } finally { setTimeout(() => { working.current = false; setBusy(false); }, 800); }
   }
   return <View testID="class-close-kit" accessibilityLabel="One-minute class close" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>One-minute class close</Text>
@@ -77,7 +77,7 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     {rows !== null && !loadFailed && !rows.length && <Text style={s.muted}>No one to notice today.</Text>}
     {(rows ?? []).map(r => <View key={r.id} testID="notice-row" style={s.row}>
       <Text style={s.name}>{r.name}{done.has(r.id) ? ' · saved' : ''}</Text>
-      <View style={s.chips}>{QUICK_TAPS.map(t => { const on = taps[r.id]?.includes(t.id); return <Pressable key={t.id} accessibilityRole="checkbox" aria-checked={!!on} accessibilityLabel={`${r.name}: ${t.label}`} accessibilityState={{ checked: !!on, disabled: done.has(r.id) }} onPress={() => toggle(r.id, t.id)} style={[s.chip, on && s.chipOn]}><Text style={[s.chipText, on && s.chipTextOn]}>{t.label}</Text></Pressable>; })}</View>
+      <View style={s.chips}>{QUICK_TAPS.map(t => { const on = taps[r.id]?.includes(t.id); return <Pressable key={t.id} accessibilityRole="button" aria-pressed={!!on} accessibilityLabel={`${r.name}: ${t.label}`} accessibilityState={{ selected: !!on, disabled: done.has(r.id) }} onPress={() => toggle(r.id, t.id)} style={[s.chip, on && s.chipOn]}><Text style={[s.chipText, on && s.chipTextOn]}>{t.label}</Text></Pressable>; })}</View>
     </View>)}
     {!!(rows ?? []).length && <Btn title={busy ? 'Please wait…' : 'Save notes'} disabled={busy || !pending.length} onPress={() => { void saveNotes(); }} />}
     {!!notesMsg && <Text accessibilityRole={notesMsg.includes('could not') ? 'alert' : undefined} style={s.muted}>{notesMsg}</Text>}

@@ -79,3 +79,36 @@ describe('class share rules (slice C)', () => {
     const second = await saveTapNotes(rows.filter(r => first.failed.includes(r.student)), save); expect(second.failed).toEqual([]); expect(calls).toHaveLength(1);
   });
 });
+
+describe('class share rules: sub-feature edges', () => {
+  const tz = 'Asia/Kolkata', now = new Date('2026-12-05T10:00:00Z');
+  it('SPOT-01 exactly 3 of 5; 1 present gives 1; late counts as here; ties broken by name', () => {
+    const all = Object.fromEntries(roster.map(r => [r.id, 'present'])) as any;
+    expect(noticeCandidates(roster, all, new Map(), tz, now).map(r => r.name)).toEqual(['Fictional Dev', 'Fictional Mina', 'Fictional Ria']);
+    expect(noticeCandidates(roster, { a: 'late' }, new Map(), tz, now).map(r => r.id)).toEqual(['a']);
+    expect(noticeCandidates(roster, { a: 'present', b: 'absent' }, new Map(), tz, now)).toHaveLength(1);
+  });
+  it('SPOT-02 everyone already noted today: nobody offered (no repeat pestering)', () => {
+    const today = new Map(roster.map(r => [r.id, '2026-12-05T04:00:00Z']));
+    expect(noticeCandidates(roster, Object.fromEntries(roster.map(r => [r.id, 'present'])) as any, today, tz, now)).toEqual([]);
+  });
+  it('SPOT-03 performance: 500 present children are ranked in well under a second', () => {
+    const big = Array.from({ length: 500 }, (_, i) => ({ id: `c${i}`, name: `Child ${i}` })); const marks = Object.fromEntries(big.map(b => [b.id, 'present'])) as any;
+    const t0 = Date.now(); const rows = noticeCandidates(big, marks, new Map(), tz, now); expect(Date.now() - t0).toBeLessThan(1000); expect(rows).toHaveLength(3);
+  });
+  it('PRIV-01 template for 0, 1 and many children never contains a name, status or observation', () => {
+    for (const n of [0, 1, 40]) { const t = templateUpdate({ ...facts, presentCount: n }); expect(validateUpdate(t, names, [facts.academy, facts.className])).toBeNull(); expect(t).not.toMatch(/absent|late|Joined in|Needed a little help/i); }
+  });
+  it('PRIV-02 tap sentences never reach the group text or link', () => {
+    for (const tap of QUICK_TAPS) expect(templateUpdate(facts)).not.toContain(tap.text);
+  });
+  it('TIME-01 midnight edge: the date comes only from the supplied class date, not the clock', () => {
+    expect(templateUpdate({ ...facts, date: '2026-12-31' })).toContain('2026-12-31'); expect(templateUpdate({ ...facts, date: '2027-01-01' })).toContain('2027-01-01');
+  });
+  it('UNI-01 Unicode text (Hindi, Tamil, emoji) passes and is encoded, round-tripping through the link', () => {
+    for (const s of ['आज हमने मिट्टी से खेला', 'இன்று களிமண் செய்தோம்', 'Great class 🎨']) { const l = shareLink(s)!; expect(decodeURIComponent(l.split('text=')[1])).toBe(s); expect(validateUpdate(s, names)).toBeNull(); }
+  });
+  it('SEC-01 security probes are never interpreted: they only appear percent-encoded in the link', () => {
+    for (const p of ['<script>alert(1)</script>', "Robert'); DROP TABLE students;--", '<img src=x onerror=alert(1)>', '=1+1']) { const l = shareLink(p)!; expect(l).toMatch(/^https:\/\/wa\.me\/\?text=[A-Za-z0-9%._~!*()'-]*$/); }
+  });
+});
