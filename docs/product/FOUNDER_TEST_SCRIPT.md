@@ -10,47 +10,64 @@ Rules: use the Vercel preview link, a coach account with a verified email, and O
 | # | Do this | Expect | Feature |
 |---|---|---|---|
 | 1 | Open Today | Heading "Needs you" above the classes | M2-41 |
+
 <!-- feature:coach-needs-you -->
 | 2 | With no feedback written for Aarav | "N children need feedback" with "No update for over a week"; tap it, "Feedback for parents" opens | coach-needs-you |
 | 3 | Record feedback for every child, reopen Today | "All caught up" (if no fees overdue) | coach-needs-you |
+
 <!-- feature:needs-you-fees-overdue -->
 | 4 | Open Today with the invoices above | "2 fees overdue" with "₹3,750 pending" (Aarav ₹2,000 + Bela ₹1,750); Chirag not counted | needs-you-fees-overdue |
 | 5 | Tap it | Fees opens with an "Overdue" section on top: Aarav then Bela, batch and month, amount due | needs-you-fees-overdue |
 | 6 | Record Aarav's full ₹2,000; reopen Today | "1 fee overdue", "₹1,750 pending" | needs-you-fees-overdue |
 | 7 | Airplane mode, open Today | An error line with "Reference:", no crash (failure case) | needs-you-fees-overdue |
+
 <!-- feature:coach-spotlight -->
 | 8 | Record a note for Bela only; open Today | "Spotlight today" lists up to 3 others first (Aarav, Chirag, Dev, "No note yet"); Bela later with "Last note today"; Esha not listed if her class is cancelled; Old never listed | coach-spotlight |
 | 9 | Record notes for every child in today's classes | "Everyone in today's classes has a note today" (empty case) | coach-spotlight |
 | 10 | Tap a Spotlight row | "Feedback for parents" opens | coach-spotlight |
+
 <!-- feature:parent-quick-signals -->
 | 11 | In Parent view tap "running late" for Aarav | Coach Today shows "From parents today: Aarav · Running late" | parent-quick-signals |
+
 <!-- feature:class-announcements -->
 | 12 | Post an announcement to Clay only | Clay families see it; Art families do not | class-announcements |
 
 <!-- feature:attendance-patterns -->
 | 14 | Save attendance for Fictional Aarav as absent in 3 Clay classes in a row (create past classes on Schedule), then open Today | Alert 'Fictional Aarav · Clay · absent 3 classes in a row' with a WhatsApp button. Mark him present once: the alert disappears | attendance-patterns |
+
 <!-- feature:fee-receipts -->
 | 15 | Record a ₹1,000 payment on Bela's invoice, open the payment | A receipt with number, student, month, amount; Share opens WhatsApp. A test-mode or reversed payment shows no receipt | fee-receipts |
+
 <!-- feature:child-progress-timeline -->
 | 16 | As parent, open the child with 2 reviewed feedback notes in different months | Updates grouped by month, newest first. A child with none shows a friendly empty message | child-progress-timeline |
+
 <!-- feature:schedule-changes -->
 | 17 | Cancel today's Clay class, add note 'Diwali', then Restore it | Families see 'Class update … is cancelled. Diwali' then '…is on again'. Mark the day as a holiday: one notice per batch | schedule-changes |
+
 <!-- feature:end-of-day-queue -->
 | 18 | With today's class started and no attendance saved, open Today | Wrap-up shows '1 class needs attendance'; after saving attendance it disappears | end-of-day-queue |
+
 <!-- feature:coach-spotlight -->
 | 19 | See Spotlight on Today | Up to 3 least-recently-noted children; one noted today is skipped | coach-spotlight |
+
 <!-- feature:parent-notification-badge -->
 | 20 | As parent after the coach posts an announcement | '1 new update from your coach' banner; Mark as read hides it; an update older than 7 days does not show | parent-notification-badge |
+
 <!-- feature:fee-reminders -->
 | 21 | On Aarav's invoice (₹2,000, overdue) tap Remind on WhatsApp | Friendly message with amount and month. Chirag (due today) has no reminder button | fee-reminders |
+
 <!-- feature:class-reminders -->
 | 22 | Tap Remind families on today's Clay class | Clay families see 'Reminder: Fictional Clay Class class today at HH:MM'. A cancelled class has no button | class-reminders |
+
 <!-- feature:web-push -->
 | 23 | As parent in a desktop browser turn alerts on, then the coach posts to Clay | A browser notification appears (NOT yet verified live by AI). Block notifications: guidance shown, nothing saved | web-push |
+
 <!-- feature:smart-attendance-defaults -->
 | 24 | Give Fictional Aarav 'present' in 3 of the last 5 Clay classes, open today's unmarked class | 'Fill usual attendance (1)' appears; tapping marks him present as an unsent draft; nothing is saved until you Save. A child who was absent last time is not filled | smart-attendance-defaults |
+
 <!-- feature:holiday-calendar -->
 | 25 | On Schedule choose 2026-08-15 | Prompt 'Independence Day is a national holiday…'; nothing is cancelled until you tap Mark this day as a holiday. Diwali dates show no prompt (not covered) | holiday-calendar |
+
 <!-- feature:monthly-progress-report -->
 | 26 | Open Fictional Aarav's profile and tap this month under Monthly progress report | Text 'attended X of Y' for this month and up to 3 notes written for him alone. A month with nothing recorded says so and offers no share | monthly-progress-report |
 
@@ -59,6 +76,7 @@ Rules: use the Vercel preview link, a coach account with a verified email, and O
 
 <!-- feature:safety-notes -->
 | 28 | As coach, Students → open **Fictional Aarav** → in "Safety and health note" type `Peanut allergy. Inhaler in blue bag.` → Save safety note | "Safety note saved. Only you can see it."; reopen the profile and the text is still there. Then type 501+ characters and save: message "Keep the note to 500 characters or fewer", nothing saved. Clear the box and tap "Clear safety note": "Safety note cleared." | safety-notes |
+
 <!-- feature:parent-reactions -->
 | 29 | After the coach has shared a reviewed note about Aarav to a connected test parent: as parent, under the note tap **Helpful**, then **Thank you**; reload. As coach open Today | Parent sees "Thank you · sent to coach" even after reload; **Undo** returns "Let your coach know:". Coach Today shows "Parents reacted to your feedback (1)" with "Thank you ×1", no parent names. With no reactions the card is absent. | parent-reactions |
 
@@ -80,6 +98,24 @@ Rules: use the Vercel preview link, a coach account with a verified email, and O
 
 <!-- feature:coach-plus-week-fees-unwell -->
 | 81 | Coach Plus: (a) Today → "My week" lists today's **Fictional Clay Class** with the academy name; (b) Today → "I am unwell": keep today's date, tap "Review classes and notices", read the notice, tap "Cancel classes and notify families"; (c) Fees → "Fee plan helper": Monthly **1500**, sibling discount **10**; then Per class **200** | (a) a line like "16:00 · Fictional Clay Class · Fictional Test Academy". (b) Review shows "1 class will be cancelled" and the exact message ("your coach is unwell … We will share a make-up date soon. Reply to this message if you need anything."), nothing is sent yet; after the button: "1 class cancelled and every affected family was notified" and the class shows cancelled in Schedule. Empty case: a date with no classes shows "No classes that day." and no cancel button. (c) "First child: ₹1,500" and "Second child onward: ₹1,350"; per class 200 with 8 classes: ₹1,600; amount **-5** shows "Enter an amount above 0…". The helper saves nothing. Not yet possible on the preview: My week across two academies (one academy per sign-in today) | coach-plus-week-fees-unwell |
+
+<!-- feature:excused-attendance -->
+| 33 | Schedule → open **Attendance for Fictional Clay Class**. Tap **Mark all present**, then tap **excused** for **Fictional Ria**. Tap **Save attendance to class**. Failure case: remove one child's mark and tap Save | Message "Attendance saved to your class. Present: … · Excused: 1." Ria shows excused in blue. With a child unmarked: "Mark each enrolled student before saving" and nothing is saved |
+
+<!-- feature:attendance-correction -->
+| 34 | On the class from row 33, tap **absent** for Fictional Ria. A box "Correct saved attendance" says "1 saved mark will be corrected." Type **Ab**, then **Parent called: fever**, tap **Save correction with reason**. Then tap **View attendance history**. Empty case: open a class never saved | "Correction saved: 1 mark changed." History lists "Fictional Ria: Excused → Absent · Parent called: fever" above "marked …" first-mark lines. With **Ab** the button stays off and says at least 3 characters. A never-saved class has no history button |
+
+<!-- feature:restore-archived -->
+| 35 | Students → **Archive Fictional Ria** → Confirm. Tap **Show archived students** → **Restore Fictional Ria**. Batches → **Archive batch Fictional Clay Class** (first cancel its future classes, or use a batch with none) → confirm → **Load all saved batches** → **Restore batch …** | "Fictional Ria is back in your active list… create a new invite if a parent needs one." Batch: "archived… restore it any time", then "is active again". If the batch still has a future class: "still has upcoming classes" and it stays active |
+
+<!-- feature:leave-one-batch -->
+| 36 | Students → **View profile for Fictional Ria** → **Leave Fictional Clay Class**. Tap Confirm with the date empty; then type **2020-01-01**; then a date 5 days from today | Empty: "Enter the last class date as YYYY-MM-DD." 2020: "cannot be before the student joined". Valid: "Fictional Ria will leave Fictional Clay Class after <date>. Other batches are not affected." A date before a class already marked: "already has attendance after it" and nothing changes |
+
+<!-- feature:class-instructor -->
+| 37 | Students → Batches → **Edit Fictional Clay Class** → Instructor **Coach Meera** → Save batch. Schedule → Edit a class → Instructor for this class **Guest Ravi** → Save class. Edit again and clear it | Batch card and classes show "Instructor: Coach Meera". After the override the class shows "Instructor: Guest Ravi". After clearing it returns to Coach Meera. Empty case: a batch with no instructor shows no instructor line |
+
+<!-- feature:cancel-reason -->
+| 38 | Schedule → pick a future class date → **Cancel class Fictional Clay Class …**. Read the line about families. Tap **Confirm cancel class** with the reason empty; then type **Coach unwell** and confirm. Then tap **Restore class** | Empty: "Give a reason of at least 3 characters". Then "Class cancelled." and the class shows "Cancelled: Coach unwell"; the batch's families get "Class update: … is cancelled. Reason: Coach unwell". After Restore the reason disappears. **Keep class** changes nothing |
 
 Not tested by AI and needing you: real phone behaviour, real email delivery (parked), anything on the live database.
 | 33 | (After row 32.) Sign in to the Parent website as a parent linked to a child enrolled in **Fictional Clay Class**; open that child's card. Failure/empty case: a child in a batch whose coach has not approved a path, or an unlinked parent | Card "How your coach teaches" with **Fictional first month** and the line "A guide to how classes grow over time, not a deadline for your child." Never a draft. The empty case shows no such card | teaching-path |

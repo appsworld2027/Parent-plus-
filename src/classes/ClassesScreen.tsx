@@ -19,8 +19,12 @@ import { attendanceDrafts } from './localDrafts';
 import { ClassSafetyCard } from '../safety/ClassSafetyCard';
 import { ClassCloseKit } from '../classshare/ClassCloseKit';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
-import { classValues, completeMarks, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
-import { classFailure, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
+import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
+import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
+import { changedMarks, correctionProblem } from './history';
+import { cancelNote, cancelProblem, affectedFamiliesText, savedAttendanceWarning, CANCEL_REASON_MAX } from './cancel';
+import { instructorFor, instructorLine, instructorProblem } from './instructor';
+import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
 import { fillLabel, suggestedMarks } from './smartDefaults';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
@@ -58,6 +62,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [busy, setBusy] = useState(false);
   const [holidayAsk, setHolidayAsk] = useState(false);
   const [usual, setUsual] = useState<Marks>({});
+  const [correctionReason, setCorrectionReason] = useState('');
+  const [cancelling, setCancelling] = useState<{ session: ClassSession; reason: string } | null>(null);
   const [signalMarks, setSignalMarks] = useState<Marks>({});
   const openedSession = useRef('');
   const [familyNote, setFamilyNote] = useState('');
@@ -82,6 +88,20 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     const failed = await sendNotices([{ batchId: s.batch_id, message: classReminder(batchNames()[s.batch_id] ?? 'Class', s, academy.timezone, new Date()) }]);
     if (failed.length) setError('The reminder could not be sent. Use "Send notice to families" to retry.'); else setNotice('Families notified.', { kind: 'success', title: 'Reminder sent' });
     saving.current = false; setBusy(false);
+  }
+  // P5-6: cancel one class with a reason; tell the affected families, and keep the cancel if only the notice fails.
+  async function confirmCancel() {
+    if (!cancelling || saving.current) return;
+    const problem = cancelProblem(cancelling.reason); if (problem) { setError(problem); onViewChange(); return; }
+    const target = cancelling.session, reason = cancelling.reason.trim();
+    saving.current = true; setBusy(true); setError(''); setNotice('');
+    try {
+      await cancelClass(target.id, reason); setCancelling(null);
+      const names = batchNames(); const notice = changeNotice(target, withStatus(target, 'cancelled', academy.timezone), names[target.batch_id] ?? 'Class', target.starts_at, academy.timezone, new Date(), cancelNote(reason));
+      const failed = notice ? await sendNotices([notice]) : []; const told = notice ? noticeSummary(1 - failed.length, failed.length) : '';
+      setNotice(`Class cancelled. ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Class cancelled' });
+      saving.current = false; setBusy(false); await reload();
+    } catch (failure) { saving.current = false; setBusy(false); setError(classFailure(failure, 'The class was not cancelled. Your reason is kept on this screen; retry.')); onViewChange(); }
   }
   const batchNames = () => Object.fromEntries((context?.batches ?? []).map(b => [b.id, b.name]));
   async function setStatus(sessions: ClassSession[], status: ClassSession['status'], done: string, holiday = false) {
@@ -123,13 +143,13 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   useEffect(() => { onBusyChange(busy); return () => onBusyChange(false); }, [busy, onBusyChange]);
   useEffect(onViewChange, [draft?.id, active?.session.id, onViewChange]);
 
-  function close() { setBatchDraft(null); setDraft(null); setActive(null); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
+  function close() { setCancelling(null); setBatchDraft(null); setDraft(null); setActive(null); setCorrectionReason(''); setConflict(null); setDirty(false); setDiscard(false); setError(''); onViewChange(); }
   function back() { if (dirty || batchDraft) setDiscard(true); else { close(); void reload(); } }
   function edit(session?: ClassSession) {
     const start = session ? localParts(session.starts_at, academy.timezone) : { date: selectedDate, time: '16:00' };
     const end = session ? localParts(session.ends_at, academy.timezone) : { date: selectedDate, time: '17:00' };
     setDraft({ id: session?.id ?? randomUUID(), batch: session?.batch_id ?? initialBatch ?? (context?.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : ''), startDate: start.date, startTime: start.time,
-      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled' });
+      endDate: end.date, endTime: end.time, room: session?.room ?? context?.batches.find(b => b.id === (initialBatch ?? (context.batches.filter(b => !b.archived_at).length === 1 ? context.batches.find(b => !b.archived_at)!.id : '')))?.room ?? '', status: session?.status ?? 'scheduled', instructor: session?.instructor ?? '' });
     setAdvanced(!!session); setBatchDraft(null); setDirty(false); setNotice(''); setError('');
   }
   function update(field: keyof ClassDraft, value: string) { setDraft(current => current ? { ...current, [field]: value } : current); setDirty(true); }
@@ -149,11 +169,15 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   async function saveSession() {
     if (!draft || busy || saving.current) return;
     try { classValues(draft, academy.timezone); } catch (failure) { setError(failure instanceof Error ? failure.message : 'Check class details.'); onViewChange(); return; }
+    const instructorIssue = instructorProblem(draft.instructor ?? ''); if (instructorIssue) { setError(instructorIssue); onViewChange(); return; }
     saving.current = true; setBusy(true); setError(''); setNotice('');
     try { await saveClass(academy.id, draft, academy.timezone); const nextDate = draft.startDate; close();
+      // The instructor is saved only when it changed, so a database without the P5 update keeps saving classes as before.
+      const previousInstructor = (context?.sessions.find(s => s.id === draft.id)?.instructor ?? '').trim(); let instructorFailed = false;
+      if ((draft.instructor ?? '').trim() !== previousInstructor) { try { await setClassInstructor(draft.id, draft.instructor ?? ''); } catch { instructorFailed = true; } }
       const before = context?.sessions.find(s => s.id === draft.id); const notices = changeNotice(before, draft, batchNames()[draft.batch] ?? 'Class', classValues(draft, academy.timezone).starts, academy.timezone, new Date(), familyNote);
       const failed = notices ? await sendNotices([notices]) : []; const told = notices ? noticeSummary(1 - failed.length, failed.length) : '';
-      setNotice(`Class saved. ${draft.startDate} ${draft.startTime} – ${draft.endDate} ${draft.endTime} (${academy.timezone}). ${told}`.trim(), { kind: 'success', title: 'Class saved' }); setFamilyNote(''); setDate(nextDate); setSelectedDate(nextDate); await reload(); }
+      setNotice(`Class saved. ${draft.startDate} ${draft.startTime} – ${draft.endDate} ${draft.endTime} (${academy.timezone}). ${told}${instructorFailed ? ' The instructor name could not be saved; open Edit class to try again.' : ''}`.trim(), { kind: instructorFailed ? 'info' : 'success', title: 'Class saved' }); setFamilyNote(''); setDate(nextDate); setSelectedDate(nextDate); await reload(); }
     catch (failure) { setError(classFailure(failure, 'The class save could not be confirmed. Keep your entries and retry. Once attendance is recorded, class times are protected.')); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
@@ -185,7 +209,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
           setConflict(local);
         } else { value.marks = marks; value.local = true; setNotice('Unsent attendance draft restored from this device. Review and save to your class.'); }
       }
-      openedSession.current = loaded.session.id; setActive(value); setDirty(false); setUsual({}); setSignalMarks({});
+      openedSession.current = loaded.session.id; setActive(value); setDirty(false); setUsual({}); setSignalMarks({}); setCorrectionReason('');
       if (loaded.session.attendance_revision === 0) void loadSessionSignals(academy.id, loaded.session.id).then(rows => openedSession.current === loaded.session.id && setSignalMarks(marksFromSignals(rows, eligibleStudents(latest, loaded.session, academy.timezone).map(x => x.id), {}))).catch(() => setSignalMarks({}));
       if (loaded.session.attendance_revision === 0) void loadBatchHistory(academy.id, loaded.session.batch_id, loaded.session.starts_at).then(h => openedSession.current === loaded.session.id && setUsual(suggestedMarks(h.sessions, h.marks, eligibleStudents(latest, loaded.session, academy.timezone).map(x => x.id), {}))).catch(() => setUsual({}));
     } catch (failure) { setError(classFailure(failure, 'Attendance could not be opened. Check the connection and class status. Your device draft is retained.')); }
@@ -209,7 +233,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   async function finishSaved(value: Active, revision: number) {
     setActive({ ...value, session: { ...value.session, attendance_revision: revision }, saved: value.marks, local: false });
     const count = (mark: Mark) => Object.values(value.marks).filter(saved => saved === mark).length;
-    setDirty(false); setNotice(`Attendance saved to your class. Present: ${count('present')} · Late: ${count('late')} · Absent: ${count('absent')}.`, { kind: 'success', title: 'Attendance saved to class' });
+    setDirty(false); setNotice(`Attendance saved to your class. Present: ${count('present')} · Late: ${count('late')} · Absent: ${count('absent')}${count('excused') ? ` · Excused: ${count('excused')}` : ''}.`, { kind: 'success', title: 'Attendance saved to class' });
     // A cleanup failure must not misrepresent a confirmed server save as failed.
     try { await attendanceDrafts.clear(scope(value.session.id)); setDeviceDraft(null); }
     catch { setNotice('Attendance saved to your class. The old device draft could not be cleared; it will be compared when reopened.', { title: 'Attendance saved; device cleanup needs attention' }); }
@@ -234,6 +258,21 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       } catch { setError(classFailure(failure, 'Attendance was not confirmed. Your entries remain on this screen. Reconnect and reopen saved attendance.')); }
       onViewChange();
     } finally { setBusy(false); }
+  }
+  // A saved class is corrected with a reason; every change lands in the class history (P5-2).
+  async function submitCorrection() {
+    if (!active || busy || saving.current) return;
+    const changes = changedMarks(active.saved, active.marks), problem = correctionProblem(correctionReason);
+    if (!changes.length) return;
+    if (problem) { setError(problem); onViewChange(); return; }
+    saving.current = true; setBusy(true); setError(''); setNotice('');
+    try {
+      const revision = await correctAttendance(active.session, changes, correctionReason);
+      setActive({ ...active, session: { ...active.session, attendance_revision: revision }, saved: active.marks, local: false }); setCorrectionReason(''); setDirty(false);
+      setNotice(`Correction saved: ${changes.length} ${changes.length === 1 ? 'mark' : 'marks'} changed. The class history shows your reason.`, { kind: 'success', title: 'Correction saved' });
+      try { await attendanceDrafts.clear(scope(active.session.id)); setDeviceDraft(null); } catch { /* the draft is compared when the class is reopened */ }
+    } catch (failure) { setError(classFailure(failure, 'The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again.')); onViewChange(); }
+    finally { saving.current = false; setBusy(false); }
   }
   async function discardDeviceDraft() {
     setBusy(true); setError(''); setNotice('');
@@ -263,6 +302,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Field label="Start time (HH:MM, 24 hour)" value={draft.startTime} onChange={v => update('startTime', v)} disabled={busy} />
       <Field label="End time (HH:MM, 24 hour)" value={draft.endTime} onChange={v => update('endTime', v)} disabled={busy} />
       <Field label="Class room or location" value={draft.room} onChange={v => update('room', v)} disabled={busy} />
+      <Field label="Instructor for this class (optional, leave blank to use the batch's)" value={draft.instructor ?? ''} onChange={v => update('instructor', v)} disabled={busy} />
       <Button title={advanced ? 'Hide extra class settings' : 'More class settings'} disabled={busy} onPress={() => setAdvanced(value => !value)} />
       {advanced && <>
       <Field label="End date (YYYY-MM-DD)" value={draft.endDate} onChange={v => update('endDate', v)} disabled={busy} />
@@ -282,8 +322,10 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {(() => { const fresh = Object.fromEntries(Object.entries(usual).filter(([id]) => !active.marks[id] && !signalMarks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>Based on each child's last 5 classes. Nothing is saved until you tap Save.</Text><Button title={fillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       <Button title="Mark all present" disabled={busy || !students.length || students.length > 500 || !!conflict} onPress={() => { void changeMarks(Object.fromEntries(students.map(student => [student.id, 'present']))); }} />
       {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text>
-        <View style={s.row}>{(['present', 'late', 'absent'] as Mark[]).map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
+        <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
       </View>)}
+      {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
+      {active.session.attendance_revision > 0 && <HistoryPanel key={`${active.session.id}-${active.session.attendance_revision}`} academy={academy.id} session={active.session.id} names={Object.fromEntries((context?.students ?? []).map(student => [student.id, student.name]))} timezone={academy.timezone} />}
       <Button title={busy ? 'Please wait…' : 'Save attendance to class'} disabled={busy || !students.length || !!conflict} onPress={() => { void submitAttendance(); }} />
       {onWriteFeedback&&<Button title="Write feedback for this class" disabled={busy||active.local||!!conflict||active.session.attendance_revision<1} onPress={()=>onWriteFeedback(active.session,students.filter(student=>active.saved[student.id]==='present'||active.saved[student.id]==='late').map(student=>student.id))} />}
       {!active.local && !conflict && active.session.attendance_revision >= 1 && <ClassCloseKit key={active.session.id} academy={academy} session={active.session} className={batchName(active.session.batch_id)} date={localParts(active.session.starts_at, academy.timezone).date} roster={students} allNames={context?.students.map(x => x.name)} marks={active.saved} />}
@@ -308,9 +350,20 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {context && !loading && !context.sessions.length && <Text style={s.body}>No classes scheduled for {selectedDate}.</Text>}
       {context?.sessions.map(session => <View style={s.card} key={session.id}>
         <Text style={s.title}>{batchName(session.batch_id)}</Text><Text style={s.body}>{caption(session)} · {session.status}</Text><Text style={s.body}>{session.room || 'Location not set'}</Text>
+        {(() => { const line = instructorLine(instructorFor(session, context.batches.find(b => b.id === session.batch_id))); return line ? <Text style={s.body}>{line}</Text> : null; })()}
+        {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
         <Button title={`Attendance for ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading || session.status === 'cancelled'} onPress={() => { void openAttendance(session); }} />
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />
         {canRemindClass(session, new Date()) && <Button title={`Remind families about ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void remind(session); }} />}
+        {session.status === 'scheduled' && cancelling?.session.id !== session.id && <Button title={`Cancel class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { setCancelling({ session, reason: '' }); setError(''); setNotice(''); }} />}
+        {cancelling?.session.id === session.id && <View style={s.card}>
+          <Text style={s.title}>Cancel this class?</Text>
+          <Text style={s.body}>{affectedFamiliesText(eligibleStudents(context, session, academy.timezone).length)}</Text>
+          {session.attendance_revision > 0 && <Text style={s.body}>{savedAttendanceWarning}</Text>}
+          <Field label="Reason for cancelling (families will see it)" value={cancelling.reason} onChange={v => setCancelling(current => current ? { ...current, reason: v.slice(0, CANCEL_REASON_MAX) } : current)} disabled={busy} />
+          <Button title={busy ? 'Cancelling…' : 'Confirm cancel class'} disabled={busy} onPress={() => { void confirmCancel(); }} />
+          <Button title="Keep class" disabled={busy} onPress={() => { setCancelling(null); setError(''); }} />
+        </View>}
         {canRestore(session) && <Button title={`Restore class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void setStatus([session], 'scheduled', 'Class restored.'); }} />}
       </View>)}
     </>}
@@ -334,6 +387,6 @@ const s = StyleSheet.create({
   field:{gap:7},input:{paddingHorizontal:11,paddingVertical:10,minHeight:44,borderWidth:1,borderColor:c.border,borderRadius:12,color:c.text,fontSize:13,backgroundColor:c.raised},
   button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.white,alignItems:'center'},buttonText:{color:c.black,fontSize:13.5,fontWeight:'800'},
   disabled:{opacity:0.5},row:{flexDirection:'row',flexWrap:'wrap',gap:6},choice:{paddingHorizontal:11,paddingVertical:9,minHeight:44,borderRadius:11,borderWidth:1,borderColor:c.outline,backgroundColor:c.raised,justifyContent:'center'},
-  choiceText:{fontSize:11.5,fontWeight:'800',color:c.text},attendanceText:{fontSize:12,fontWeight:prototypeWeight(850),color:c.text},selected:{backgroundColor:c.white,borderColor:c.white},selectedText:{color:c.black},attendancePresent:{backgroundColor:c.mint,borderColor:c.mint},attendanceLate:{backgroundColor:c.sun,borderColor:c.sun},attendanceAbsent:{backgroundColor:c.rose,borderColor:c.rose},student:{paddingVertical:12,gap:10,borderTopWidth:1,borderTopColor:c.border},
+  choiceText:{fontSize:11.5,fontWeight:'800',color:c.text},attendanceText:{fontSize:12,fontWeight:prototypeWeight(850),color:c.text},selected:{backgroundColor:c.white,borderColor:c.white},selectedText:{color:c.black},attendancePresent:{backgroundColor:c.mint,borderColor:c.mint},attendanceLate:{backgroundColor:c.sun,borderColor:c.sun},attendanceExcused:{backgroundColor:c.sky,borderColor:c.sky},attendanceAbsent:{backgroundColor:c.rose,borderColor:c.rose},student:{paddingVertical:12,gap:10,borderTopWidth:1,borderTopColor:c.border},
   notice:{padding:12,color:c.sky,backgroundColor:c.raised,lineHeight:20,fontSize:13,borderRadius:12},error:{padding:12,color:c.rose,backgroundColor:c.raised,lineHeight:20,fontSize:13,borderRadius:12},
 });

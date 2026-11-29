@@ -70,6 +70,7 @@ FIELDS = {
  'class_count': [ok('Valid','8'), ok('Boundary','1'), no('Boundary','0','a per-class plan needs at least 1 class'), ok('Boundary','62'), no('Boundary','63'), no('Invalid','-1'), no('Invalid','2.5'), no('Invalid','eight'), no('Invalid','')],
  'term_months': [ok('Valid','3'), ok('Boundary','1'), ok('Boundary','24'), no('Boundary','0'), no('Boundary','25'), no('Invalid','1.5'), no('Invalid','three'), no('Invalid','')],
  'unwell_note': text_cases(200,'back on Monday', required=False),
+ 'reason': text_cases(300,'reason: coach unwell (fictional)', minlen=3), 'instructor': text_cases(100,'Coach Meera (fictional)', required=False),
 }
 
 # ---------------------------------------------------------------- feature catalogue
@@ -172,6 +173,16 @@ FEATURES = [
           E('Failure/Recovery','My Week: make one academy fail to load, or return more than 500 classes','That academy is named with Retry; the rest still show; never an empty or silently cut week','P0'),
           E('Localization/Time','My Week and unwell for a class at 23:30 and 00:30 academy time, device in another time zone','Class falls on the academy date, not the device date','P0'),
           E('Authorization/Security','Parent-only account and a coach of another academy open My Week, unwell and the fee helper','No data from this academy','P0')]),
+ F('excused-attendance','Excused attendance status','Coach Plus','Coach',B,'Open a class roster','mark a child excused and save','Excused is saved, shown to the parent as excused, and not counted as absent',[],write=True,shares=True,db='attendance.status',neigh='parent attendance, monthly report, absence alerts, smart defaults'),
+ F('attendance-correction','Attendance correction with reason and history','Coach Plus','Coach',B,'Open a saved class','change a saved mark with a reason, then view history','Change is saved as a new version with the reason; history lists every version',[('Reason','reason')],write=True,db='attendance_history, class_sessions.attendance_revision',neigh='attendance save, reports, parent attendance',
+   edges=[E('Concurrency','Two devices correct the same class at the same moment','One succeeds; the other is told the class changed; no mark is lost','P0'),E('Authorization/Security','As another academy owner, read or write this class history','Refused; nothing visible','P0')]),
+ F('restore-archived','Restore archived batch and student','Coach Plus','Coach',B,'Open archived students or all saved batches','restore an archived student or batch','Back in the active list with history kept; parent connection count stated',[],write=True,db='students.archived_at, batches.archived_at',neigh='parent links, fees, classes',
+   edges=[E('Validation','Restore a batch whose name is now used by an active batch','Refused with the same-name message','P0'),E('Validation','Archive a batch that has an upcoming scheduled class','Refused with the upcoming-classes message','P0')]),
+ F('leave-one-batch','Leave one batch with an end date','Coach Plus','Coach',B,'Open a student profile in two batches','end one batch with a last class date','Only that batch ends; earlier attendance is kept',[('Last class date','date')],write=True,db='enrolments.ends_on',neigh='fees, attendance, classes',
+   edges=[E('Validation','Choose an end date before a class the child already has a mark for','Refused with a plain reason; nothing changes','P0'),E('Functional','Undo a future end date, then try to undo a past one','Future undo works; past undo refused','P1')]),
+ F('class-instructor','Instructor on batch and class','Coach Plus','Coach',B,'Open the batch form and the class form','set a batch instructor and a class override','Class shows its own instructor, else the batch instructor',[('Instructor','instructor')],write=True,db='batches.instructor, class_sessions.instructor',neigh='Today, classes, batches'),
+ F('cancel-reason','Cancel class with reason and affected families','Coach Plus','Coach',B,'Open the class list for a future date','cancel a class with a reason','Class cancelled with the reason; families told; restore clears the reason',[('Reason','reason')],write=True,shares=True,db='class_sessions.cancel_reason',neigh='schedule notices, announcements, attendance',
+   edges=[E('Functional','Cancel through Edit class status or the holiday button','KNOWN GAP: no reason is asked; record as a defect-in-waiting, not a pass','P1'),E('Privacy','Read the family notice','Only the batch, date and the reason; no child names','P0')]),
 ]
 
 # ---------------------------------------------------------------- scenario generation
