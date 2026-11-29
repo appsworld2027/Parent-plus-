@@ -2,7 +2,7 @@
 
 Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on branch MM/coach-plus-p6. Skills used: using-superpowers, session-handover, verification-before-completion. Cezar: NOT run. Re-run at the end of P1–P5 merges is still PENDING (this is the first pass).
 
-**Verdict: NO-GO for real families. GO for a fictional-data pilot on the Vercel preview.** Checklist 7/13 ticked (evidence only).
+**Verdict: NO-GO for real families. GO for a fictional-data pilot on the Vercel preview.** Checklist 8/13 ticked (evidence only).
 
 ## Go / no-go checklist
 | # | Item | Status | Evidence |
@@ -15,13 +15,15 @@ Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on
 | 6 | Independent security review (fresh agent, static read) | ⚠️ done, findings open | see below; 0 Critical, 1 High, 3 Medium |
 | 7 | Vercel preview opens | ✅ | deployment for 5dd642a READY, HTTP 200, title "Coach Plus" |
 | 8 | Founder-script rows match UI | ⚠️ partial | rows are exercised by the passing browser suite (fixture backend); NOT clicked through manually on the preview |
-| 9 | Security High/Medium fixed | ❌ | none fixed in P6 (candidate SQL owned by P1–P5) |
+| 9 | Security High/Medium fixed | ✅ in candidate SQL + tests (not applied) | H1 in `202611270022_verified_email_gate.sql`; M1/M2/M3 + L1/L2/L8 in new `202611290040_security_hardening.sql`; `tests/security-hardening-candidate.test.ts` (12) and `login-verified-email-candidate` AI-09b; mutation check: weakening the host rule, link check or rate limit makes the tests fail; `npm run check` 826 passed. Hosted apply + notify-batch redeploy NOT done |
 | 10 | Real login / hosted parentplus-dev check | ❌ NOT RUN | |
 | 11 | Real device, native push, screen reader | ❌ NOT RUN | |
 | 12 | Independent review of B1/B2 fixes, P1–P5 slices | ❌ NOT RUN | |
 | 13 | Founder gates below | ❌ | founder only |
 
-## Security findings to fix before real data (static review, nothing applied)
+## Security findings (static review; fixes added as candidates, nothing applied or deployed)
+Status: H1, M1, M2, M3 fixed in candidate SQL and `supabase/functions/notify-batch/index.ts` (host allow-list, rate-limit claim, 10 s timeout). Order when applying to parentplus-dev (needs explicit apply step, validated on disposable DB first): 202611270022 (verified email gate; also re-test the app with an unconfirmed account), then 202611290040, then redeploy notify-batch (it calls `claim_push_broadcast`, so deploying it first would block pushes). Fixed-by-the-same-file lows: L1, L2, L8. Still open: L3–L7 and an independent re-review of the fixes (NOT RUN).
+Original findings:
 - **H1** `supabase/candidates/202611270022_verified_email_gate.sql:12-14`: the verified-email restriction sits only on `academies`; other tables go through SECURITY DEFINER `coach_private.owns_academy()`, which bypasses it. An unverified account that owns an academy could still read/write students, attendance, fees, safety notes. Fix: check `caller_email_verified()` inside `owns_academy()`; re-test on another table. Candidate is NOT applied, so no live exposure.
 - **M1** parent signals, announcements and push targets (`migrations/202611270023`, `candidates/…026`, `…280030`) check only `active` link + enrolment; they ignore enrolment start/end, archived students/batches and verified-email change, unlike the attendance read. Fix: one shared eligibility helper.
 - **M2** push endpoint allow-list accepts any `*.googleapis.com` (`candidates/202611280030:31`, `notify-batch/index.ts:14`). Restrict to named push hosts; validate keys.
@@ -37,3 +39,61 @@ Base: MM/development 5dd642a (Vercel preview READY, serves "Coach Plus"). Run on
 
 ## Still to do for P6 (next pass)
 Re-run items 1–5 after P1–P5 merge; fix H1/M1/M2 with tests once the owning sessions finish; hand-check founder rows 1–32 on the preview.
+
+## Test-pack coverage audit (29 Nov, `python3 scripts/audit-coach-plus-coverage.py`)
+Run after `python3 scripts/build-test-pack.py` and `python3 scripts/scenario-workbook.py` (testing/test-pack/* and every workbook rebuilt). PASS counts only rows already recorded PASS with evidence; nothing was upgraded. "Gaps" lists the 13 categories of `ai-workspace/test-plans/README.md` with no scenario (heuristic match on test type); the README allows excluding irrelevant categories **with a stated reason**, which is not yet written for these features. `child-card` is the built slice of planned `coach-plus-child-card` (alias, no separate test pack). Features still to land from P1–P5 are NOT in this table; re-run the audit when they merge.
+
+| Feature | Scenarios | PASS | NOT RUN | BLOCKED | Other | Gaps |
+|---|---|---|---|---|---|---|
+| attendance-patterns | 38 | 14 | 24 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| child-card | 10 | 9 | 1 | 0 | 0 | complete |
+| child-progress-timeline | 29 | 10 | 19 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| class-announcements | 45 | 12 | 33 | 0 | 0 | complete |
+| class-reminders | 34 | 6 | 28 | 0 | 0 | missing categories: negative, boundary |
+| coach-needs-you | 35 | 13 | 22 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| coach-plus-child-card | 26 | 0 | 26 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| coach-plus-class-share | 32 | 9 | 23 | 0 | 0 | complete |
+| coach-plus-coach-page | 51 | 14 | 37 | 0 | 0 | complete |
+| coach-plus-trial-waitlist | 36 | 0 | 36 | 0 | 0 | complete |
+| coach-plus-week-fees-unwell | 56 | 17 | 39 | 0 | 0 | complete |
+| coach-spotlight | 56 | 30 | 26 | 0 | 0 | complete |
+| core-academy-onboarding | 32 | 0 | 32 | 0 | 0 | complete |
+| core-class-media | 35 | 0 | 35 | 0 | 0 | complete |
+| core-classes-attendance | 41 | 0 | 41 | 0 | 0 | complete |
+| core-feedback-observations | 34 | 0 | 34 | 0 | 0 | complete |
+| core-fees | 45 | 0 | 45 | 0 | 0 | complete |
+| core-parent-identity | 35 | 0 | 35 | 0 | 0 | complete |
+| core-parent-workspace | 32 | 0 | 32 | 0 | 0 | complete |
+| core-profile-photos | 27 | 0 | 27 | 0 | 0 | complete |
+| core-roster-scan | 40 | 0 | 40 | 0 | 0 | complete |
+| core-roster | 53 | 0 | 53 | 0 | 0 | complete |
+| core-shell-diagnostics | 17 | 0 | 17 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| core-whatsapp-share | 29 | 0 | 29 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| end-of-day-queue | 28 | 7 | 21 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| fee-receipts | 35 | 11 | 24 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| fee-reminders | 34 | 7 | 27 | 0 | 0 | missing categories: concurrency |
+| holiday-calendar | 24 | 2 | 22 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| login-academy-isolation | 39 | 0 | 39 | 0 | 0 | complete |
+| login-recovery | 42 | 0 | 42 | 0 | 0 | complete |
+| login-session-stability | 31 | 0 | 31 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| login-signin-verification | 43 | 0 | 43 | 0 | 0 | complete |
+| login-signout-change-password | 38 | 0 | 38 | 0 | 0 | complete |
+| login-signup-password-rules | 44 | 0 | 44 | 0 | 0 | complete |
+| monthly-progress-report | 32 | 4 | 28 | 0 | 0 | missing categories: concurrency |
+| needs-you-fees-overdue | 72 | 44 | 28 | 0 | 0 | complete |
+| parent-attendance | 31 | 8 | 23 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| parent-notification-badge | 26 | 6 | 20 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| parent-quick-signals | 41 | 13 | 28 | 0 | 0 | missing categories: negative, boundary |
+| parent-reactions | 38 | 12 | 26 | 0 | 0 | missing categories: negative, boundary |
+| provider-listing-publish | 60 | 0 | 60 | 0 | 0 | complete |
+| provider-profile-verification | 51 | 0 | 51 | 0 | 0 | complete |
+| quick-start-safety-card | 59 | 18 | 41 | 0 | 0 | complete |
+| safety-notes | 41 | 10 | 31 | 0 | 0 | complete |
+| schedule-changes | 48 | 18 | 30 | 0 | 0 | missing categories: negative, boundary |
+| signal-attendance | 37 | 10 | 27 | 0 | 0 | missing categories: negative, boundary |
+| smart-attendance-defaults | 25 | 3 | 22 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| teaching-path | 80 | 43 | 37 | 0 | 0 | complete |
+| web-push | 37 | 8 | 29 | 0 | 0 | missing categories: negative, boundary |
+| **Total (49 features)** | 1904 | 358 | 1546 | 0 | 0 | 21 feature(s) with gaps |
+
+Build-script fixes made for this audit: `build-test-pack.py` no longer aborts on `child-card`, keeps already-recorded rows (PASS count before = after for every feature) and no longer drops hand-written rows that sit after its generated block. Before this fix, running it deleted recorded PASS rows of class-share, coach-page, week-fees-unwell and teaching-path.

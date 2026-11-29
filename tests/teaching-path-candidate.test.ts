@@ -84,4 +84,31 @@ describe('teaching path candidate', () => {
     const v = (await rows(`select version from public.batch_teaching_paths where batch_id='${otherBatch}' order by version`)).map(r => r.version);
     expect(v.length).toBe(20); expect(v[19]).toBe(21);
   });
+  it('TP-37 stages with missing keys are refused (review finding 1)', async () => {
+    await as(coach);
+    for (const bad of ['[{}]', '[{"name":"A"}]', '[{"when":"x","acts":[],"signs":[]}]', '[{"name":"A","when":"x","signs":[]}]', '[{"name":"A","when":"x","acts":[]}]'])
+      expect(await publish(otherBatch, bad), bad).toBe(false);
+  });
+  it('TP-38 extra keys are dropped before storing (review finding 6)', async () => {
+    await as(coach);
+    expect(await publish(batch, JSON.stringify([{ name: 'Kept', when: '', acts: [], signs: [], junk: 'x'.repeat(5000) }]))).toBe(true);
+    const r = await rows(`select stages from public.batch_teaching_paths where batch_id='${batch}' order by version desc limit 1`);
+    expect(Object.keys(r[0].stages[0]).sort()).toEqual(['acts', 'name', 'signs', 'when']);
+  });
+  it('TP-39 publishing identical stages again returns the same version (review finding 3)', async () => {
+    await as(coach);
+    const st = JSON.stringify([{ name: 'Same again', when: '', acts: [], signs: [] }]);
+    const a = (await rows(`select public.publish_teaching_path('${batch}', '${st}'::jsonb) v`))[0].v;
+    const b = (await rows(`select public.publish_teaching_path('${batch}', '${st}'::jsonb) v`))[0].v;
+    expect(b).toBe(a);
+  });
+  it('TP-40 an ended enrolment or archived batch no longer shows the path to the parent (review finding 2)', async () => {
+    await as(parent); expect((await rows('select * from public.get_parent_teaching_paths()')).length).toBe(1);
+    await db.exec(`reset role; update public.enrolments set starts_on = current_date - 10, ends_on = current_date - 1 where student_id='${student}'`);
+    await as(parent); expect((await rows('select * from public.get_parent_teaching_paths()')).length).toBe(0);
+    await db.exec(`reset role; update public.enrolments set ends_on = null where student_id='${student}'; update public.batches set archived_at = now() where id='${batch}'`);
+    await as(parent); expect((await rows('select * from public.get_parent_teaching_paths()')).length).toBe(0);
+    await db.exec(`reset role; update public.batches set archived_at = null where id='${batch}'`);
+    await as(parent); expect((await rows('select * from public.get_parent_teaching_paths()')).length).toBe(1);
+  });
 });

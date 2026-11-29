@@ -31,6 +31,7 @@ export function approvePath(p: TeachingPath, now: Date): TeachingPath {
 // B3: a version counts as shared only after the database accepted it; until then it is retried, never assumed.
 export const markShared = (p: TeachingPath, version: number): TeachingPath => ({ ...p, versions: p.versions.map(v => v.version === version ? { ...v, shared: true } : v) });
 export const latestUnshared = (p: TeachingPath): PathVersion | null => { const v = p.versions[p.versions.length - 1]; return v && !v.shared ? v : null; };
+export const stageNames = (p: TeachingPath): string[] => (p.versions[p.versions.length - 1]?.stages ?? []).map(g => g.name).filter(Boolean);
 // What a parent may see: only the latest approved version, never a draft.
 export function parentView(p: TeachingPath): PathVersion | null { const v = p.versions[p.versions.length - 1]; return v ? { ...v, stages: copy(v.stages) } : null; }
 

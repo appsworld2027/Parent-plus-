@@ -16,3 +16,4 @@
 | 29 Nov | D-C4: group text has class name, date, present count, optional topic; never a child's name; name-guard blocks Share if a roster name appears (whole words, 3+ letter name parts, whole academy; revised after independent review) | Safer than trusting the coach/AI; false positives are fixable by editing | slice C |
 | 29 Nov | D-C5: AI is an interface (`UpdateDrafter`) with a template stand-in; failure leaves a manual box | No key or paid service needed; matches rule "AI only drafts" | slice C |
 | 29 Nov | D-C6: share = `wa.me/?text=` link (no number), 500 character limit; app never sends | Reuses WhatsApp link pattern; coach chooses the group in WhatsApp | slice C |
+| 29 Nov | Skip Cezar for the Coach Plus build (founder chose option 1) | Default runner needs a paid Codex subscription; Superpowers + independent reviews already cover the need | docs/product/coach-plus/CEZAR_ASSESSMENT.md |
