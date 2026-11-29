@@ -22,9 +22,13 @@ test('creates, edits and cancels a dated class without deleting the occurrence',
   await page.getByRole('button', { name: 'Save class', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Class saved');
   await page.screenshot({ path: testInfo.outputPath('classes.png'), fullPage: true });
+  // Cancelling now always asks for a reason (P5-6): the old status radio on the edit form is gone.
   await page.getByRole('button', { name: 'Edit class Fictional Clay Class at 18:00', exact: true }).click();
-  await page.getByRole('radio', { name: 'Class status cancelled', exact: true }).click();
-  await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  await expect(page.getByRole('radio', { name: 'Class status cancelled', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Back to classes', exact: true }).click();
+  await page.getByRole('button', { name: 'Cancel class Fictional Clay Class at 18:00', exact: true }).click();
+  await page.getByLabel('Reason for cancelling (families will see it)').fill('Fictional hall booked');
+  await page.getByRole('button', { name: 'Confirm cancel class', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Attendance for Fictional Clay Class at 18:00', exact: true })).toBeDisabled();
   const sessions = await page.evaluate(() => window.__coachFixture.classes);
   expect(sessions).toHaveLength(2); expect(sessions.filter(s => s.status === 'cancelled')).toHaveLength(1);
