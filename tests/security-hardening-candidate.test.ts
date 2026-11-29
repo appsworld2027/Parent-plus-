@@ -94,6 +94,12 @@ describe('security hardening candidate', () => {
   it('M2b a long real-world Edge endpoint (path up to 700 characters) is accepted', async () => {
     await as(stranger); expect(await save('https://wns2-par02p.notify.windows.com/w/?token=' + 'x'.repeat(400))).toBe(true);
   });
+  it('M2c endpoint path boundary: exactly 700 characters accepted, 701 refused', async () => {
+    const base = 'https://wns2-par02p.notify.windows.com/w/?token=';
+    await as(stranger);
+    expect(await save(base + 'x'.repeat(700 - base.length))).toBe(true);
+    expect(await save(base + 'x'.repeat(701 - base.length))).toBe(false);
+  });
   it('M2 only the named push services are accepted', async () => {
     await as(stranger);
     for (const bad of ['https://storage.googleapis.com/attacker-bucket/' + 'x'.repeat(20), 'https://fcm.googleapis.com.evil.test/x/' + 'x'.repeat(20), 'https://evil.push.apple.com/x/' + 'x'.repeat(20), 'http://fcm.googleapis.com/fcm/' + 'x'.repeat(20), 'https://169.254.169.254/latest/' + 'x'.repeat(20), 'https://fcm.googleapis.com/' + 'x'.repeat(900)])

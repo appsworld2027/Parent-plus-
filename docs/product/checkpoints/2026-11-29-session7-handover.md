@@ -23,3 +23,11 @@ Review, verify and ship Coach Plus; independent review of the security SQL; tail
 
 ## Constraints
 No release to main without founder /approve on the green head; no real family/child data; only parentplus-dev (additive, recorded); no secrets in repo/chat; no edits to .github/workflows, .ai-org, CODEOWNERS; Cezar not run.
+
+## Update (session 7, after handover): "do all next steps"
+- DONE: step 4. Candidate 202611290063 (page_text_ok separator allowance 3 -> 6) written test-first (3 tests fail with the old allowance, 30/30 pass with it; endpoint 700/701 boundary test added; client regexes in src/coachpage/page.ts updated, tests/coach-page.test.ts 70 pass). Applied additively to parentplus-dev as migration page_text_wide_separators (function body replace only).
+- DONE: step 7. P2, P4, P5 already built and covered by checkpoints (coach-plus-p2-class-share, p4-coach-page-week-fees, coach-plus-p5); nothing left.
+- DONE (manual gaps): row 37 re-read after clearing override shows "Instructor: Coach Meera". Row 32 blank stage name: the real message is "Stage 1: give it a name." (path.ts validateStages); the founder row text "Give every stage a name" is stale. My scripted blank-name attempt did not display it, so the message is only confirmed by unit tests, NOT by the browser: still open.
+- OPEN: row 35 batch archive+restore success path. The 2026-11-30 class is now cancelled and the batch still reports "upcoming classes" (another scheduled class remains: check class_sessions status for the fictional academy, cancel it, then archive, "Load all saved batches", restore). Row 36 leave-before-marked-class; parent-side screens; real WhatsApp/push.
+- PENDING: second independent review of 062 and 063 (agent hit the account's 5-hour usage limit, resets 17:40 UTC; re-run the review prompt: see git history of this file or ask for 062/063/page.ts review). Not independent-verified yet.
+- NOT DONE on purpose: retire test data (still needed for the open gaps; do last, on founder word, already given as "do all next steps" so retire once gaps close). Step 6 (leaked-password protection) is a founder dashboard setting; step 5 (CSV flips) not done.
