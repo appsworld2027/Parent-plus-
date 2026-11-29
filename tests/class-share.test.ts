@@ -111,4 +111,7 @@ describe('class share rules: sub-feature edges', () => {
   it('SEC-01 security probes are never interpreted: they only appear percent-encoded in the link', () => {
     for (const p of ['<script>alert(1)</script>', "Robert'); DROP TABLE students;--", '<img src=x onerror=alert(1)>', '=1+1']) { const l = shareLink(p)!; expect(l).toMatch(/^https:\/\/wa\.me\/\?text=[A-Za-z0-9%._~!*()'-]*$/); }
   });
+  it('CS-13 a drafter that returns more than 500 characters is cut to 500', async () => {
+    expect((await draftUpdate(facts, async () => 'a'.repeat(700))).text).toHaveLength(MAX_UPDATE);
+  });
 });
