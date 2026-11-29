@@ -1,5 +1,6 @@
 -- CANDIDATE (Coach Plus P5, 29 Nov 2026). NOT applied to any hosted database. Additive only; safe to run twice.
 -- Validated on a disposable in-memory Postgres by tests/p5-database.test.ts. Requires migrations 001-014 (ledger).
+-- NOTE: supabase/candidates/202611170019_workspace_attendance.sql still allows only present/late/absent; update it to include 'excused' before it is ever applied after this file.
 -- Contents: 1 excused attendance status; 2 attendance history + correction with reason; 3 restore student/batch;
 --           4 leave one batch with end date; 5 instructor; 6 cancel reason.
 
@@ -21,6 +22,8 @@ begin
   if jsonb_array_length(marks) < 1 or jsonb_array_length(marks) > 500 then
     raise exception 'Choose between 1 and 500 students' using errcode = '22023';
   end if;
+  -- Shared academy lock: archive_batch / end_enrolment take it exclusively, so a mark cannot slip past a concurrent end date or archive.
+  perform 1 from public.academies where id = session.academy_id for share;
   select (session.starts_at at time zone timezone)::date into session_date from public.academies where id = session.academy_id;
   for item in select value from jsonb_array_elements(marks) loop
     child := (item->>'student_id')::uuid;
@@ -186,6 +189,7 @@ begin
   select s.academy_id, a.timezone into target_academy, zone from public.students s join public.academies a on a.id = s.academy_id
     where s.id = target_student and coach_private.owns_academy(s.academy_id);
   if target_academy is null then raise exception 'Student unavailable' using errcode = '42501'; end if;
+  perform 1 from public.academies where id = target_academy for update;
   today := (pg_catalog.now() at time zone zone)::date;
   select * into enrol from public.enrolments where academy_id = target_academy and student_id = target_student and batch_id = target_batch for update;
   if enrol.id is null then raise exception 'This student is not in that batch' using errcode = '22023'; end if;

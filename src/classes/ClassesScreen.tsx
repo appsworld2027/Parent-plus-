@@ -22,7 +22,7 @@ import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Mar
 import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
 import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
 import { changedMarks, correctionProblem } from './history';
-import { cancelNote, cancelProblem, affectedFamiliesText, CANCEL_REASON_MAX } from './cancel';
+import { cancelNote, cancelProblem, affectedFamiliesText, savedAttendanceWarning, CANCEL_REASON_MAX } from './cancel';
 import { instructorFor, instructorLine, instructorProblem } from './instructor';
 import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
 import { fillLabel, suggestedMarks } from './smartDefaults';
@@ -261,18 +261,18 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   }
   // A saved class is corrected with a reason; every change lands in the class history (P5-2).
   async function submitCorrection() {
-    if (!active || busy) return;
+    if (!active || busy || saving.current) return;
     const changes = changedMarks(active.saved, active.marks), problem = correctionProblem(correctionReason);
     if (!changes.length) return;
     if (problem) { setError(problem); onViewChange(); return; }
-    setBusy(true); setError(''); setNotice('');
+    saving.current = true; setBusy(true); setError(''); setNotice('');
     try {
       const revision = await correctAttendance(active.session, changes, correctionReason);
       setActive({ ...active, session: { ...active.session, attendance_revision: revision }, saved: active.marks, local: false }); setCorrectionReason(''); setDirty(false);
       setNotice(`Correction saved: ${changes.length} ${changes.length === 1 ? 'mark' : 'marks'} changed. The class history shows your reason.`, { kind: 'success', title: 'Correction saved' });
       try { await attendanceDrafts.clear(scope(active.session.id)); setDeviceDraft(null); } catch { /* the draft is compared when the class is reopened */ }
     } catch (failure) { setError(classFailure(failure, 'The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again.')); onViewChange(); }
-    finally { setBusy(false); }
+    finally { saving.current = false; setBusy(false); }
   }
   async function discardDeviceDraft() {
     setBusy(true); setError(''); setNotice('');
@@ -359,6 +359,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
         {cancelling?.session.id === session.id && <View style={s.card}>
           <Text style={s.title}>Cancel this class?</Text>
           <Text style={s.body}>{affectedFamiliesText(eligibleStudents(context, session, academy.timezone).length)}</Text>
+          {session.attendance_revision > 0 && <Text style={s.body}>{savedAttendanceWarning}</Text>}
           <Field label="Reason for cancelling (families will see it)" value={cancelling.reason} onChange={v => setCancelling(current => current ? { ...current, reason: v.slice(0, CANCEL_REASON_MAX) } : current)} disabled={busy} />
           <Button title={busy ? 'Cancelling…' : 'Confirm cancel class'} disabled={busy} onPress={() => { void confirmCancel(); }} />
           <Button title="Keep class" disabled={busy} onPress={() => { setCancelling(null); setError(''); }} />

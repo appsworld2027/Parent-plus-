@@ -8,6 +8,7 @@ export function cancelProblem(reason: string): string | null {
   if (text.length > CANCEL_REASON_MAX) return `Keep the reason to ${CANCEL_REASON_MAX} characters or fewer.`;
   return null;
 }
+export const savedAttendanceWarning = 'Attendance is already saved for this class. Those marks stay in your records and reports.';
 export function affectedFamiliesText(students: number): string {
   if (students === 0) return 'No students are enrolled for this class date, so no family will be told.';
   return `${students} enrolled ${students === 1 ? 'student' : 'students'}: families who are connected in the app will be told right away, with your reason. Other families will not see it until you message them.`;

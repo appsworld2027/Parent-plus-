@@ -36,7 +36,7 @@ export function HistoryPanel({ academy, session, names, timezone }: { academy: s
     <Btn label={state.open ? 'Hide attendance history' : 'View attendance history'} disabled={state.loading} onPress={() => { void toggle(); }} />
     {state.open && state.loading && <Text style={s.body}>Loading history…</Text>}
     {state.open && !!state.error && <Text accessibilityRole="alert" style={s.warn}>{state.error}</Text>}
-    {state.open && !state.loading && !state.error && !state.entries.length && <Text style={s.body}>No history yet. It starts when attendance is saved.</Text>}
+    {state.open && !state.loading && !state.error && !state.entries.length && <Text style={s.body}>No changes recorded yet. Classes saved before this feature show their first mark here only after a correction.</Text>}
     {state.open && state.entries.map(e => <View key={e.key} style={s.row}><Text style={s.title}>{e.title}</Text><Text style={s.body}>{e.detail} · {e.when}</Text></View>)}
   </View>;
 }

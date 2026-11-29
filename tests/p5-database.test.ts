@@ -91,7 +91,7 @@ describe('P5-2 attendance correction with reason and versioned history', () => {
     expect((await db.query('select 1 from public.attendance_history')).rows.length).toBe(2);
     await asUser(other); expect((await db.query('select 1 from public.attendance_history')).rows.length).toBe(0);
     await asUser(); await rejected("insert into public.attendance_history(academy_id,session_id,student_id,version,new_status) values($1,$2,$3,9,'present')", [academy, session, student]);
-    await rejected("update public.attendance_history set reason='edited'", []); await rejected('delete from public.attendance_history', []);
+    await rejected("update public.attendance_history set reason='edited'", []); await rejected("insert into public.attendance_history(academy_id,session_id,batch_id,student_id,version,new_status) values($1,$2,$3,$4,99,'present')", [academy, session, batch, student]); await rejected('delete from public.attendance_history', []);
   });
   it('HIST-09 the older full re-save still works and is recorded without a reason', async () => {
     await save(1, [{ student_id: student, status: 'late' }, { student_id: student2, status: 'absent' }]);

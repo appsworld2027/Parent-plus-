@@ -46,5 +46,7 @@ describe('excused status', () => {
     const m = (statuses: string[]) => statuses.map((status, i) => ({ session_id: sess[i], student_id: 's', status }));
     expect(suggestedMarks(sess, m(['present', 'present', 'present', 'absent', 'absent']), ['s'], {})).toEqual({ s: 'present' });
     expect(suggestedMarks(sess, m(['present', 'present', 'excused', 'excused', 'absent']), ['s'], {})).toEqual({});
+    // Decision (P5 review finding 6): an excused LAST class does not block the suggestion when the child attended 3 of the last 5.
+    expect(suggestedMarks(sess, m(['excused', 'present', 'present', 'present', 'absent']), ['s'], {})).toEqual({ s: 'present' });
   });
 });
