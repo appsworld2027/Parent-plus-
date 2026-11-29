@@ -13,12 +13,13 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
   const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
   const setMessage = (text: string, ok = false) => setNote({ text, ok }), message = note.text;
   useEffect(() => { if (initial) return; let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
+  const checked = useRef(false);
   useEffect(() => {
-    if (initial || !page || page.status !== 'shared') return; let alive = true;
+    if (initial || !page || page.status !== 'shared' || checked.current) return; checked.current = true; let alive = true;
     loadChildNames().then(roster => { if (alive && Object.keys(validatePage(page.values, roster)).length) setMessage("Your shared page now contains a child's name, an address, a phone number or an email. Edit it or stop sharing.", false); })
       .catch(() => { if (alive) setMessage('We could not re-check your shared page against your roster. Open this screen again to retry.', false); });
     return () => { alive = false; };
-  }, [page?.status, page?.token]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page?.status]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!page) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Coach page for parents</Text><Text style={s.hint}>{loadError || 'Loading your coach page…'}</Text></View>;
   const shared = page.status === 'shared', saved = PAGE_FIELDS.every(f => page.values[f.key].trim() === values[f.key].trim());
   async function guarded(work: () => Promise<void>, failure: string) {
