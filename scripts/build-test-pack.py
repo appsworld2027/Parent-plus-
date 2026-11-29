@@ -266,17 +266,15 @@ def test_data(f):
 
 # ---------------------------------------------------------------- write per-feature files
 def append_rows(p,rows,slug):
-    """Keep every existing line byte for byte; replace only this script's own -X- rows."""
+    """Keep every existing non-generated row (even ones sitting after the generated block); replace only this script's own -X- rows."""
+    own=re.compile(re.escape(slug)+r'-X-\d{3}')
     raw=open(p,'rb').read().decode('utf-8') if os.path.exists(p) else ''
-    cut=re.search(r'^"?'+re.escape(slug)+r'-X-\d{3}',raw,re.M)
-    if cut: raw=raw[:cut.start()]
     nl='\r\n' if '\r\n' in raw else '\n'
-    if raw and not raw.endswith('\n'): raw+=nl
     header=next(csv.reader([raw.splitlines()[0]])) if raw else COLS
+    keep=[r for r in csv.DictReader(raw.splitlines(True) and __import__('io').StringIO(raw,newline='')) if not own.fullmatch(r['test_id'])] if raw else []
     with open(p,'w',newline='',encoding='utf-8') as fh:
-        fh.write(raw); w=csv.DictWriter(fh,fieldnames=header,lineterminator=nl)
-        if not raw: w.writeheader()
-        w.writerows(rows)
+        w=csv.DictWriter(fh,fieldnames=header,lineterminator=nl,extrasaction='ignore'); w.writeheader()
+        w.writerows(keep); w.writerows(rows)
 def writecsv(p,cols,rows):
     with open(p,'w',newline='',encoding='utf-8') as fh:
         w=csv.DictWriter(fh,fieldnames=cols,lineterminator='\n'); w.writeheader(); w.writerows(rows)
@@ -291,13 +289,17 @@ for f in FEATURES:
             new.append(dict(type='Acceptance',pre=f'[P0] [Basis: Spec {cid}] Given {g}',steps=f'{cid}: {w}',input='—',exp=t,pr='P0',basis=f'Spec {cid}'))
     new+=scenarios(f)
     added=[dict(test_id=f"{f['slug']}-X-{i:03d}",feature_hierarchy=hier,test_type=s['type'],preconditions=s['pre'],steps=s['steps'],input=s['input'],expected_result=s['exp'],actual_result='',evidence='',status='NOT RUN',issue_id='',environment='',commit_sha='',date='') for i,s in enumerate(new,1)]
+    # Never discard recorded evidence: an -X- row that a feature session already moved off NOT RUN is kept as written.
+    prior={r['test_id']:r for r in (csv.DictReader(open(p,encoding='utf-8')) if os.path.exists(p) else [])
+           if re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id']) and (r.get('status') or '').strip().upper() not in ('','NOT RUN')}
+    added=[prior.get(a['test_id'],a) for a in added]
     append_rows(p,added,f['slug'])
     td=test_data(f); writecsv(f'{d}/TEST_DATA.csv',DCOLS,td); alld+=td
     for r in existing: master.append(dict(r,feature=f['slug'],area=f['area'],source='Existing scenario',pr='',basis='Existing'))
     for r,s in zip(added,new): master.append(dict(r,feature=f['slug'],area=f['area'],source='Added 29 Nov',pr=s['pr'],basis=s['basis']))
     f['_n']=(len(existing),len(added))
 
-missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}]
+missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card'}]  # child-card = built slice of coach-plus-child-card
 if missing: raise SystemExit(f'Features with scenarios but not in catalogue: {missing}')
 
 # ---------------------------------------------------------------- master workbook

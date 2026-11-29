@@ -39,3 +39,61 @@ Original findings:
 
 ## Still to do for P6 (next pass)
 Re-run items 1–5 after P1–P5 merge; fix H1/M1/M2 with tests once the owning sessions finish; hand-check founder rows 1–32 on the preview.
+
+## Test-pack coverage audit (29 Nov, `python3 scripts/audit-coach-plus-coverage.py`)
+Run after `python3 scripts/build-test-pack.py` and `python3 scripts/scenario-workbook.py` (testing/test-pack/* and every workbook rebuilt). PASS counts only rows already recorded PASS with evidence; nothing was upgraded. "Gaps" lists the 13 categories of `ai-workspace/test-plans/README.md` with no scenario (heuristic match on test type); the README allows excluding irrelevant categories **with a stated reason**, which is not yet written for these features. `child-card` is the built slice of planned `coach-plus-child-card` (alias, no separate test pack). Features still to land from P1–P5 are NOT in this table; re-run the audit when they merge.
+
+| Feature | Scenarios | PASS | NOT RUN | BLOCKED | Other | Gaps |
+|---|---|---|---|---|---|---|
+| attendance-patterns | 38 | 14 | 24 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| child-card | 10 | 9 | 1 | 0 | 0 | complete |
+| child-progress-timeline | 29 | 10 | 19 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| class-announcements | 45 | 12 | 33 | 0 | 0 | complete |
+| class-reminders | 34 | 6 | 28 | 0 | 0 | missing categories: negative, boundary |
+| coach-needs-you | 35 | 13 | 22 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| coach-plus-child-card | 26 | 0 | 26 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| coach-plus-class-share | 32 | 9 | 23 | 0 | 0 | complete |
+| coach-plus-coach-page | 51 | 14 | 37 | 0 | 0 | complete |
+| coach-plus-trial-waitlist | 36 | 0 | 36 | 0 | 0 | complete |
+| coach-plus-week-fees-unwell | 56 | 17 | 39 | 0 | 0 | complete |
+| coach-spotlight | 56 | 30 | 26 | 0 | 0 | complete |
+| core-academy-onboarding | 32 | 0 | 32 | 0 | 0 | complete |
+| core-class-media | 35 | 0 | 35 | 0 | 0 | complete |
+| core-classes-attendance | 41 | 0 | 41 | 0 | 0 | complete |
+| core-feedback-observations | 34 | 0 | 34 | 0 | 0 | complete |
+| core-fees | 45 | 0 | 45 | 0 | 0 | complete |
+| core-parent-identity | 35 | 0 | 35 | 0 | 0 | complete |
+| core-parent-workspace | 32 | 0 | 32 | 0 | 0 | complete |
+| core-profile-photos | 27 | 0 | 27 | 0 | 0 | complete |
+| core-roster-scan | 40 | 0 | 40 | 0 | 0 | complete |
+| core-roster | 53 | 0 | 53 | 0 | 0 | complete |
+| core-shell-diagnostics | 17 | 0 | 17 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| core-whatsapp-share | 29 | 0 | 29 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| end-of-day-queue | 28 | 7 | 21 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| fee-receipts | 35 | 11 | 24 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| fee-reminders | 34 | 7 | 27 | 0 | 0 | missing categories: concurrency |
+| holiday-calendar | 24 | 2 | 22 | 0 | 0 | missing categories: integration, data integrity, concurrency |
+| login-academy-isolation | 39 | 0 | 39 | 0 | 0 | complete |
+| login-recovery | 42 | 0 | 42 | 0 | 0 | complete |
+| login-session-stability | 31 | 0 | 31 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| login-signin-verification | 43 | 0 | 43 | 0 | 0 | complete |
+| login-signout-change-password | 38 | 0 | 38 | 0 | 0 | complete |
+| login-signup-password-rules | 44 | 0 | 44 | 0 | 0 | complete |
+| monthly-progress-report | 32 | 4 | 28 | 0 | 0 | missing categories: concurrency |
+| needs-you-fees-overdue | 72 | 44 | 28 | 0 | 0 | complete |
+| parent-attendance | 31 | 8 | 23 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| parent-notification-badge | 26 | 6 | 20 | 0 | 0 | missing categories: negative, boundary, integration, data integrity, concurrency |
+| parent-quick-signals | 41 | 13 | 28 | 0 | 0 | missing categories: negative, boundary |
+| parent-reactions | 38 | 12 | 26 | 0 | 0 | missing categories: negative, boundary |
+| provider-listing-publish | 60 | 0 | 60 | 0 | 0 | complete |
+| provider-profile-verification | 51 | 0 | 51 | 0 | 0 | complete |
+| quick-start-safety-card | 59 | 18 | 41 | 0 | 0 | complete |
+| safety-notes | 41 | 10 | 31 | 0 | 0 | complete |
+| schedule-changes | 48 | 18 | 30 | 0 | 0 | missing categories: negative, boundary |
+| signal-attendance | 37 | 10 | 27 | 0 | 0 | missing categories: negative, boundary |
+| smart-attendance-defaults | 25 | 3 | 22 | 0 | 0 | missing categories: negative, boundary, concurrency |
+| teaching-path | 80 | 43 | 37 | 0 | 0 | complete |
+| web-push | 37 | 8 | 29 | 0 | 0 | missing categories: negative, boundary |
+| **Total (49 features)** | 1904 | 358 | 1546 | 0 | 0 | 21 feature(s) with gaps |
+
+Build-script fixes made for this audit: `build-test-pack.py` no longer aborts on `child-card`, keeps already-recorded rows (PASS count before = after for every feature) and no longer drops hand-written rows that sit after its generated block. Before this fix, running it deleted recorded PASS rows of class-share, coach-page, week-fees-unwell and teaching-path.

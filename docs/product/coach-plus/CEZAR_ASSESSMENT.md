@@ -16,3 +16,8 @@
 
 ## Recommendation
 Do not wait for it. If the founder wants it evaluated: (1) the founder or the earlier operator names the Cezar source; (2) in a disposable directory, install it and run its mock step; (3) run the isolation canary in this Claude cloud container; (4) record pass or fail. No spending, no repository change beyond a note. Until then, "Cezar not installed; Superpowers used" stays the accurate statement.
+
+## Update 29 Nov (founder decision: option 1, skip Cezar)
+- Source found: npm package `@open-mercato/cezar` 0.20.0 (alias `cezar-cli`, published 2026-11-15); the earlier search for the name `cezar` missed it. The AI Org repo pins 0.20.0 (`.ai/cezar/config.json`, default runner `codex`, which would need a separate paid subscription).
+- An install in a throwaway directory was blocked by the session's safety check and not retried.
+- Decision (founder, in chat, "1"): skip Cezar; continue with Superpowers, parallel sessions and independent reviews. Say "Cezar not run" in reports. Revisit only if the founder asks.
