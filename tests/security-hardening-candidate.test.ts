@@ -91,6 +91,9 @@ describe('security hardening candidate', () => {
     const t = (await rows(`select endpoint from public.push_targets('${batch}')`)).map(r => String(r.endpoint));
     expect(t).toEqual(['https://fcm.googleapis.com/fcm/send/' + 'a'.repeat(30)]);
   });
+  it('M2b a long real-world Edge endpoint (path up to 700 characters) is accepted', async () => {
+    await as(stranger); expect(await save('https://wns2-par02p.notify.windows.com/w/?token=' + 'x'.repeat(400))).toBe(true);
+  });
   it('M2 only the named push services are accepted', async () => {
     await as(stranger);
     for (const bad of ['https://storage.googleapis.com/attacker-bucket/' + 'x'.repeat(20), 'https://fcm.googleapis.com.evil.test/x/' + 'x'.repeat(20), 'https://evil.push.apple.com/x/' + 'x'.repeat(20), 'http://fcm.googleapis.com/fcm/' + 'x'.repeat(20), 'https://169.254.169.254/latest/' + 'x'.repeat(20), 'https://fcm.googleapis.com/' + 'x'.repeat(900)])
@@ -157,6 +160,9 @@ describe('security hardening candidate: teaching path and coach page', () => {
     let lastErr = '';
     const check = async (a: string[]) => { try { await db2.query(`insert into public.coach_pages(user_id,activity,about,age_group,area,price_note) values ($1,$2,$3,$4,$5,$6) on conflict (user_id) do update set activity=excluded.activity, about=excluded.about, age_group=excluded.age_group, area=excluded.area, price_note=excluded.price_note`, [coach, ...a]); return true; } catch (e) { lastErr = String((e as Error).message); return false; } };
     expect(await check(base), lastErr).toBe(true);
+    for (const [i, v] of [[2, 'Ages 10 - 15 years'], [4, 'Rs 1000 - 1500 per month'], [1, 'Classes 4.30 - 6.30 pm on Saturdays'], [1, 'Term starts 2026-12-01 for young children']] as const) {
+      const a = [...base]; a[i] = v; expect(await check(a), `honest ${i}:${v}`).toBe(true);
+    }
     for (const [i, v] of [[3, 'bob@gmail.com'], [2, 'ages 5 to 8 mail me@x'], [3, 'call ९८७६५४३२१०'], [1, 'ring 98765.43210 after class'], [1, 'ping wa.me/919876543210'], [4, 'see www.myclay.in'], [3, 'my insta handle instagram'], [1, 'Call 98765/43210'], [2, '٠٩٨٧٦٥٤٣٢١']] as [number, string][]) {
       const a = [...base]; a[i] = v; expect(await check(a), `${i}:${v}`).toBe(false);
     }

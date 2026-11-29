@@ -88,7 +88,7 @@ returns void language plpgsql security definer set search_path = '' as $$
 declare owner uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
-  if push_endpoint !~* '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[A-Za-z0-9._~:/?#@!$&''()*+,;=%-]{1,250}$' then
+  if push_endpoint !~* '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)/[A-Za-z0-9._~:/?#@!$&''()*+,;=%-]+$' or char_length(push_endpoint) > 700 then
     raise exception 'Unsupported push service' using errcode = '22023';
   end if;
   if push_p256dh !~ '^[A-Za-z0-9_-]{80,100}={0,2}$' or push_auth !~ '^[A-Za-z0-9_-]{16,40}={0,2}$' then
@@ -174,12 +174,11 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- B-M2: the public coach page must not carry contact details. The existing rule skipped age_group and area for the
--- @ and phone checks, only knew ASCII digits and only space/hyphen separators. Applies to ALL five text fields.
+-- @ and phone checks, only knew ASCII digits and only space/hyphen separators. Applies to ALL five text fields. (Digit/phone screening stays in page_text_ok; see 060/061.)
 -- Screening aid, not a guarantee (words like "DM me" cannot be detected). NOT VALID: checks every new or changed row.
 alter table public.coach_pages drop constraint if exists coach_pages_no_contact_all;
 alter table public.coach_pages add constraint coach_pages_no_contact_all check (
   (activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note) !~ '@'
   and (activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note) !~* '(https?:|www\.|wa\.me|\.com|\.in\y|\.org|t\.me|instagram|whatsapp)'
-  and translate(activity || ' ' || about || ' ' || age_group || ' ' || area || ' ' || price_note,
-        '०१२३४५६७८९٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹０１２３４５６７８９', '0123456789012345678901234567890123456789') !~ '[0-9][0-9 ./()-]{5,}[0-9]'
+  -- Phone numbers and street addresses are screened by coach_private.page_text_ok (constraint coach_pages_no_contact); a blunt digit-run rule here blocked honest text like 'Ages 10 - 15 years'.
 ) not valid;
