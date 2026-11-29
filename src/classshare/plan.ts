@@ -27,22 +27,29 @@ export function templateUpdate(f: ClassFacts): string {
   const topic = f.topic.trim() ? ` Today ${f.topic.trim().replace(/\.$/, '')}.` : '';
   return `${f.academy} · ${f.className} (${f.date}). ${count} joined today.${topic} See you next class!`.slice(0, MAX_UPDATE);
 }
+// Compare in a normal form: accents and combining marks removed, case folded, hyphens/apostrophes as spaces.
+const norm = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-'\u2019._]/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const whole = (text: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(word)}($|[^\\p{L}\\p{N}])`, 'iu').test(text);
-// `allowed` = words that are fine even if they match a name part (the academy and class name).
+const whole = (text: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(word)}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+const BLOCKED = 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
+// `childNames` = every child in the academy. `allowed` = the exact academy and class names: those phrases are removed before
+// checking, so they never exempt a child who happens to share a word with them.
 export function validateUpdate(text: string, childNames: string[], allowed: string[] = []): string | null {
   if (!text.trim()) return 'Write the class update first.';
   if (text.length > MAX_UPDATE) return `Use up to ${MAX_UPDATE} characters.`;
-  const ok = new Set(allowed.flatMap(a => a.toLowerCase().split(/\s+/)));
-  const parts = new Map<string, number>();
-  for (const n of childNames) for (const p of new Set(n.toLowerCase().split(/\s+/))) parts.set(p, (parts.get(p) ?? 0) + 1);
+  let checked = norm(text);
+  for (const phrase of allowed.map(norm).filter(Boolean).sort((x, y) => y.length - x.length)) checked = checked.split(phrase).join(' ');
   for (const n of childNames) {
-    const name = n.trim();
-    if (name.length >= 2 && whole(text, name)) return 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
-    for (const p of name.split(/\s+/)) if ([...p].length >= 4 && parts.get(p.toLowerCase()) === 1 && !ok.has(p.toLowerCase()) && whole(text, p))
-      return 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
+    const name = norm(n);
+    if (name.length >= 2 && whole(checked, name)) return BLOCKED;
+    for (const part of name.split(' ')) if ([...part].length >= 3 && whole(checked, part)) return BLOCKED;
   }
   return null;
+}
+export function observationIdFor(ids: Map<string, { id: string; note: string }>, student: string, note: string, make: () => string): string {
+  const known = ids.get(student);
+  if (known && known.note === note) return known.id;
+  const id = make(); ids.set(student, { id, note }); return id;
 }
 export function shareLink(text: string): string | null {
   if (!text.trim() || text.length > MAX_UPDATE) return null;

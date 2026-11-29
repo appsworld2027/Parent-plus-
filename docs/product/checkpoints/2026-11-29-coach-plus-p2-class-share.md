@@ -1,5 +1,5 @@
 # Checkpoint: Coach Plus P2 — one-minute class close and share kit (slice C)
-Product: Coach Plus · Feature: coach-plus-class-share · Stage: built, awaiting independent review · Agent: Dev (Claude) · Branch MM/coach-plus-p2 → MM/development · Status: Saved locally (see git log for sync)
+Product: Coach Plus · Feature: coach-plus-class-share · Stage: independent review done (CONDITIONAL), findings fixed, awaiting re-check · Agent: Dev (Claude) · Branch MM/coach-plus-p2 → MM/development · Status: Saved locally (see git log for sync)
 ## Objective
 START_HERE item 4: after attendance is saved, notice up to 3 children (Spotlight rule), quick observation taps, class update preview, WhatsApp link share, no individual child detail in group text, AI only drafts, manual path on failure, nobody present without coach save.
 ## Decisions
@@ -17,3 +17,8 @@ Independent review (pending); full e2e suite; export:web/android; real device; s
 - Name guard ignores name parts under 4 letters and parts shared by 2+ children.
 ## Next
 Independent review by fresh agent; fix findings; merge to MM/development.
+
+## Independent review (Quinn, fresh agent, CONDITIONAL) and fixes
+Ran npm run check and 13 e2e: all passed. Findings fixed: name guard now covers the whole academy, shared first names, 3-letter parts, accents/hyphens/Unicode, and exempts only exact academy/class names; lost-response retry with changed taps uses a fresh observation id (a lost-response retry with changed taps could duplicate that child's note); double-tap guard via ref; success messages no longer role=alert.
+After fixes: npm run check 810 unit pass + 2 expected fail, 30 component pass; 14 e2e pass (incl. double-tap).
+Not fixed / NOT RUN: AC-12 (academy scoping) and AC-13 (parents never see kit) have no dedicated test here; re-review of the fixes; Share only throttled 800 ms (nothing recorded, harmless).

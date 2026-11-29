@@ -74,3 +74,10 @@ test('AC-10 unsafe characters are encoded in the link, not interpreted', async (
   const opened = await page.evaluate(() => (window as any).__opened as string[]);
   expect(opened[0]).not.toContain('<'); expect(decodeURIComponent(opened[0].split('text=')[1])).toBe('<script>alert(1)</script> & 100% fun');
 });
+test('AC-11 a rapid double tap on Save notes records one observation', async ({ page }) => {
+  await open(page); await saveAttendance(page);
+  await page.getByRole('checkbox', { name: 'Fictional Ria: Helped a friend' }).click();
+  await page.getByRole('button', { name: 'Save notes', exact: true }).dblclick();
+  await expect(page.getByText(/Saved 1 private note/)).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__coachFixture.observations.length)).toBe(1);
+});

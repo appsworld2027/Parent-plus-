@@ -7,12 +7,12 @@ import { diagnostics } from '../diagnostics';
 import { saveObservation } from '../observations/service';
 import { loadLastNotes } from '../today/spotlightService';
 import type { Marks } from '../classes/model';
-import { MAX_UPDATE, QUICK_TAPS, draftUpdate, noticeCandidates, saveTapNotes, shareLink, templateDrafter, templateUpdate, validateUpdate, type UpdateDrafter } from './plan';
+import { MAX_UPDATE, QUICK_TAPS, observationIdFor, tapNote, draftUpdate, noticeCandidates, saveTapNotes, shareLink, templateDrafter, templateUpdate, validateUpdate, type UpdateDrafter } from './plan';
 
 type Child = { id: string; name: string };
 export type KitProps = {
   academy: { id: string; name: string; timezone: string }; session: { id: string; batch_id: string }; className: string; date: string;
-  roster: Child[]; marks: Marks;
+  roster: Child[]; marks: Marks; allNames?: string[];
   loadNotes?: (academy: string, ids: Set<string>) => Promise<Map<string, string>>;
   saveNote?: (observation: string, student: string, note: string) => Promise<void>;
   drafter?: UpdateDrafter; open?: (url: string) => void;
@@ -21,7 +21,7 @@ function Btn({ title, onPress, disabled = false }: { title: string; onPress: () 
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[s.btn, disabled && s.off]}><Text style={s.btnText}>{title}</Text></Pressable>;
 }
 // Shown only after the coach has saved attendance. It never writes attendance; AI/template only drafts; nothing is sent by the app.
-export function ClassCloseKit({ academy, session, className, date, roster, marks, loadNotes = loadLastNotes, saveNote, drafter = templateDrafter, open = url => { void Linking.openURL(url); } }: KitProps) {
+export function ClassCloseKit({ academy, session, className, date, roster, marks, allNames, loadNotes = loadLastNotes, saveNote, drafter = templateDrafter, open = url => { void Linking.openURL(url); } }: KitProps) {
   const present = roster.filter(r => marks[r.id] === 'present' || marks[r.id] === 'late');
   const presentKey = present.map(p => p.id).join(',');
   const [rows, setRows] = useState<{ id: string; name: string }[] | null>(present.length ? null : []);
@@ -31,7 +31,7 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
   const [notesMsg, setNotesMsg] = useState('');
   const [text, setText] = useState(''); const [draftMsg, setDraftMsg] = useState('');
   const [preview, setPreview] = useState(false); const [busy, setBusy] = useState(false); const [shareMsg, setShareMsg] = useState('');
-  const ids = useRef(new Map<string, string>());
+  const ids = useRef(new Map<string, { id: string; note: string }>()); const working = useRef(false);
   const save = saveNote ?? (async (observation: string, student: string, note: string) => {
     await saveObservation(academy.id, { id: observation, batch: session.batch_id, session: session.id, audience: 'student', recipients: [student], note, revision: 0, status: 'recorded' }, 'recorded');
   });
@@ -43,19 +43,19 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
       .catch(() => { if (active) { setLoadFailed(true); setRows([]); } });
     return () => { active = false; };
   }, [academy.id, session.id, presentKey]);
-  const names = useMemo(() => roster.map(r => r.name), [roster]);
+  const names = useMemo(() => [...new Set([...(allNames ?? []), ...roster.map(r => r.name)])], [allNames, roster]);
   const facts = { academy: academy.name, className, date, presentCount: present.length, topic: '' };
   const problem = text ? validateUpdate(text, names, [academy.name, className]) : null;
   const toggle = (child: string, tap: string) => { if (done.has(child)) return; setTaps(t => { const cur = t[child] ?? []; return { ...t, [child]: cur.includes(tap) ? cur.filter(x => x !== tap) : [...cur, tap] }; }); };
   const pending = (rows ?? []).filter(r => !done.has(r.id) && (taps[r.id]?.length ?? 0) > 0);
   async function saveNotes() {
-    if (busy || !pending.length) return; setBusy(true); setNotesMsg('');
+    if (working.current || !pending.length) return; working.current = true; setBusy(true); setNotesMsg('');
     try {
-      const batch = pending.map(r => { if (!ids.current.has(r.id)) ids.current.set(r.id, randomUUID()); return { student: r.id, observation: ids.current.get(r.id)!, taps: taps[r.id] }; });
+      const batch = pending.map(r => ({ student: r.id, observation: observationIdFor(ids.current, r.id, tapNote(taps[r.id]), randomUUID), taps: taps[r.id] }));
       const out = await saveTapNotes(batch, save);
       setDone(d => new Set([...d, ...out.saved]));
       setNotesMsg(out.failed.length ? `Saved ${out.saved.length}. ${out.failed.length} could not be saved; your taps are kept. Tap Save notes to retry. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}` : `Saved ${out.saved.length} private ${out.saved.length === 1 ? 'note' : 'notes'}. Only you can see them.`);
-    } finally { setBusy(false); }
+    } finally { working.current = false; setBusy(false); }
   }
   async function draft() {
     if (busy) return; setBusy(true); setDraftMsg('');
@@ -80,11 +80,11 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
       <View style={s.chips}>{QUICK_TAPS.map(t => { const on = taps[r.id]?.includes(t.id); return <Pressable key={t.id} accessibilityRole="checkbox" aria-checked={!!on} accessibilityLabel={`${r.name}: ${t.label}`} accessibilityState={{ checked: !!on, disabled: done.has(r.id) }} onPress={() => toggle(r.id, t.id)} style={[s.chip, on && s.chipOn]}><Text style={[s.chipText, on && s.chipTextOn]}>{t.label}</Text></Pressable>; })}</View>
     </View>)}
     {!!(rows ?? []).length && <Btn title={busy ? 'Please wait…' : 'Save notes'} disabled={busy || !pending.length} onPress={() => { void saveNotes(); }} />}
-    {!!notesMsg && <Text accessibilityRole="alert" style={s.muted}>{notesMsg}</Text>}
+    {!!notesMsg && <Text accessibilityRole={notesMsg.includes('could not') ? 'alert' : undefined} style={s.muted}>{notesMsg}</Text>}
     <Text style={s.sub}>Class update for the group</Text>
     <Text style={s.muted}>Group text never names a child. The draft is a suggestion; you decide what is shared.</Text>
     <Btn title="Draft update" disabled={busy} onPress={() => { void draft(); }} />
-    {!!draftMsg && <Text accessibilityRole="alert" style={s.muted}>{draftMsg}</Text>}
+    {!!draftMsg && <Text accessibilityRole={draftMsg.startsWith('Drafting did not') ? 'alert' : undefined} style={s.muted}>{draftMsg}</Text>}
     <TextInput accessibilityLabel="Class update text" value={text} multiline onChangeText={v => { setText(v); setPreview(false); setShareMsg(''); }} placeholder="What did the class do today?" style={s.input} />
     <Text style={s.muted}>{text.length}/{MAX_UPDATE}</Text>
     {!!problem && <Text accessibilityRole="alert" style={s.err}>{problem}</Text>}

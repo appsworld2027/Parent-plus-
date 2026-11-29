@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { QUICK_TAPS, MAX_UPDATE, MAX_NOTICE, tapNote, noticeCandidates, templateUpdate, validateUpdate, shareLink, draftUpdate, saveTapNotes, type ClassFacts } from '../src/classshare/plan';
+import { observationIdFor, QUICK_TAPS, MAX_UPDATE, MAX_NOTICE, tapNote, noticeCandidates, templateUpdate, validateUpdate, shareLink, draftUpdate, saveTapNotes, type ClassFacts } from '../src/classshare/plan';
 
 const facts: ClassFacts = { academy: 'Fictional Art Studio', className: 'Fictional Clay Class', date: '2026-12-05', presentCount: 4, topic: 'we rolled clay snakes' };
 const roster = [{ id: 'a', name: 'Fictional Ria' }, { id: 'b', name: 'Fictional Dev' }, { id: 'c', name: 'Fictional Mina' }, { id: 'd', name: 'Fictional Sam' }, { id: 'e', name: 'Fictional Zoe' }];
@@ -30,14 +30,32 @@ describe('class share rules (slice C)', () => {
     expect(validateUpdate('', names)).toMatch(/Write/); expect(validateUpdate('   ', names)).toMatch(/Write/);
     expect(validateUpdate('a'.repeat(500), names)).toBeNull(); expect(validateUpdate('a'.repeat(501), names)).toMatch(/500/);
   });
-  it('CS-06 name guard: whole names, name parts of 4+ letters, case-insensitive; not inside other words', () => {
+  it('CS-06 name guard: whole names and name parts of 3+ letters, case-insensitive, shared first names too', () => {
     expect(validateUpdate('Great work fictional ria today', names)).toMatch(/name/i);
     expect(validateUpdate('Well done Mina and friends', names)).toMatch(/name/i);
-    expect(validateUpdate('Sam did well', names)).toBeNull();           // 3-letter part is not matched alone
-    expect(validateUpdate('Fictional Samuel? no', names)).toBeNull();   // "Sam" is not a whole word here; "Fictional" is shared, handled below
+    expect(validateUpdate('Ria did well', ['Fictional Ria', 'Fictional Dev'])).toMatch(/name/i);
+    expect(validateUpdate('Aarav was great', ['Aarav Shah', 'Aarav Mehta'])).toMatch(/name/i);
+    expect(validateUpdate('Samuel did well', ['Sam Rao'])).toBeNull();      // not a whole word
   });
-  it('CS-07 shared surname/prefix words never block a class update that names no child', () => {
-    expect(validateUpdate('Fictional Clay Class: we made pots', names)).toBeNull();
+  it('CS-07 only the exact academy/class names are exempt; a child sharing a word with them is still blocked', () => {
+    const allowed = ['Fictional Art Studio', 'Fictional Clay Class'];
+    expect(validateUpdate('Fictional Clay Class: we made pots', names, allowed)).toBeNull();
+    expect(validateUpdate('Maya Dance: Maya did great', ['Maya Rao'], ['Maya Dance'])).toMatch(/name/i);
+    expect(validateUpdate('Maya Dance: we danced', ['Maya Rao'], ['Maya Dance'])).toBeNull();
+  });
+  it('CS-07b hyphen, accents and decomposed Unicode do not slip through', () => {
+    expect(validateUpdate('Anne Marie smiled', ['Anne-Marie Das'])).toMatch(/name/i);
+    expect(validateUpdate('Jose smiled', ['José Rao'])).toMatch(/name/i);
+    expect(validateUpdate('Jose\u0301 smiled', ['Jos\u00e9 Rao'])).toMatch(/name/i);
+  });
+  it('CS-07c names from the whole academy count, not only this class (caller passes all names)', () => {
+    expect(validateUpdate('Thanks Zoe', ['Fictional Ria', 'Zoe Other Class'])).toMatch(/name/i);
+  });
+  it('CS-12 one observation id per child and note: reused for an identical retry, fresh when the taps changed', () => {
+    const ids = new Map<string, { id: string; note: string }>(); let n = 0; const make = () => `id${++n}`;
+    expect(observationIdFor(ids, 'a', 'Joined in today.', make)).toBe('id1');
+    expect(observationIdFor(ids, 'a', 'Joined in today.', make)).toBe('id1');
+    expect(observationIdFor(ids, 'a', 'Joined in today. Focused well.', make)).toBe('id2');
   });
   it('CS-08 share link is wa.me with no number and encoded text; refused when invalid', () => {
     const link = shareLink('Hello & <b>bye</b> 100%')!; expect(link.startsWith('https://wa.me/?text=')).toBe(true);

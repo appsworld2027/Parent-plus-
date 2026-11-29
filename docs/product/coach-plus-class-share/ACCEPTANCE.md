@@ -22,7 +22,7 @@ After class a coach wants to (1) jot a quick note on the few children who most n
 | AC-05 | Save notes records one private (coach-only) observation per child with chips, linked to the class; a failure for one child keeps that child's taps for retry and does not repeat children already saved. |
 | AC-06 | The group update contains no child's name and no per-child observation or attendance status. It may contain the class name, date, how many children came (a count) and an optional topic line. |
 | AC-07 | Update text is 1 to 500 characters; empty or 501 is refused with a plain message and no link is produced. |
-| AC-08 | If the text contains a child's name (whole word, case-insensitive; name parts of 4+ letters) from this academy's roster, Share is refused and the message says to remove it. |
+| AC-08 | If the text contains any academy child's name (whole word; accents, hyphens and case ignored; name parts of 3+ letters, including shared first names; only the exact academy and class names are exempt), Share is refused and the message says to remove it. |
 | AC-09 | AI/template only drafts. Text is never shared until the coach taps Share on the preview. A drafter failure shows a message and keeps the coach's own text/empty box; manual typing still works. |
 | AC-10 | The WhatsApp link is `https://wa.me/?text=` plus the URL-encoded preview text (no phone number, no child data in the URL beyond the text). Unsafe characters are encoded, not interpreted. |
 | AC-11 | Double tapping Share or Save notes does not record twice (button disabled while working; stable observation ids). |
