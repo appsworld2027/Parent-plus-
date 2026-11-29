@@ -3,7 +3,9 @@ import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { deviceStorage } from '../deviceStorage';
-import { addStage, removeStage, approvePath, draftWithFallback, linesToList, listToLines, parentView, saveDraft, templateDrafter, validateStages, type PathDrafter, type Stage, type TeachingPath } from './path';
+import { supabase } from '../auth/client';
+import { sharePath, type RpcClient } from './sync';
+import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, type PathDrafter, type Stage, type TeachingPath } from './path';
 import { loadPath, savePathLocal, type KV } from './store';
 
 const Btn = ({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) =>
@@ -11,14 +13,17 @@ const Btn = ({ label, onPress, disabled, secondary }: { label: string; onPress: 
 const StageList = ({ stages }: { stages: Stage[] }) => <>{stages.map((g, i) => <View key={i} style={s.stage}><Text style={s.bold}>{i + 1}. {g.name}</Text>{!!g.when && <Text style={s.small}>{g.when}</Text>}
   {g.acts.map((a, k) => <Text key={k} style={s.line}>• {a}</Text>)}{g.signs.length > 0 && <Text style={s.small}>Signs I look for:</Text>}{g.signs.map((a, k) => <Text key={k} style={s.line}>○ {a}</Text>)}</View>)}</>;
 
-export function PathView({ path, onDescribe, onEditDraft }: { path: TeachingPath; onDescribe: () => void; onEditDraft: () => void }) {
-  const live = parentView(path);
+export function PathView({ path, onDescribe, onEditDraft, onShare, sharing }: { path: TeachingPath; onDescribe: () => void; onEditDraft: () => void; onShare?: () => void; sharing?: boolean }) {
+  const live = parentView(path); const pending = latestUnshared(path); const lastShared = [...path.versions].reverse().find(v => v.shared);
   return <View>
-    <Text style={s.small}>Only you can see this for now. Parents do not see it yet.</Text>
+    {!lastShared && <Text style={s.small}>Only you can see this for now. Parents do not see it yet.</Text>}
+    {lastShared && !pending && <Text style={s.small}>Parents of children in this batch can see version {lastShared.version}. Drafts are never shown.</Text>}
+    {lastShared && pending && <Text style={s.small}>Parents still see version {lastShared.version}. Version {pending.version} is not shared yet.</Text>}
     {Platform.OS === 'web' && <Text style={s.small}>In this web preview it is kept in this browser only; closing this browser tab clears it.</Text>}
     {!live && !path.draft && <Text style={s.line}>No teaching path yet</Text>}
     {live && <><Text style={s.bold}>Approved version {live.version}</Text><StageList stages={live.stages} /></>}
     {path.draft && <><Text style={s.bold}>Draft (not approved)</Text><Text style={s.small}>{path.draft.source}</Text></>}
+    {pending && onShare && <Btn label={sharing ? 'Sharing…' : 'Share with parents'} onPress={onShare} disabled={sharing} />}
     {path.draft && <Btn label="Continue editing draft" onPress={onEditDraft} secondary />}
     <Btn label={live ? 'Describe changes to how you teach' : 'Describe how you teach'} onPress={onDescribe} secondary={!!path.draft} />
   </View>;
@@ -43,15 +48,15 @@ export function StageEditor({ initial, source, busy, error, onChange, onApprove,
 }
 type Mode = 'view' | 'talk' | 'edit';
 // Teaching path card for one batch (device storage only; B3 adds the database and parent view).
-export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV, drafter = templateDrafter, now = () => new Date() }: { academy: string; batch: string; storage?: KV; drafter?: PathDrafter; now?: () => Date }) {
+export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV, drafter = templateDrafter, now = () => new Date(), client = supabase as unknown as RpcClient | null }: { academy: string; batch: string; storage?: KV; drafter?: PathDrafter; now?: () => Date; client?: RpcClient | null }) {
   const [path, setPath] = useState<TeachingPath | null>(null); const [loadFailed, setLoadFailed] = useState(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const [mode, setMode] = useState<Mode>('view'); const [talk, setTalk] = useState('');
-  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
-  useEffect(() => { let on = true; setPath(null); setLoadFailed(false); setMode('view'); setError(''); setNotice(''); void loadPath(storage, academy, batch).then(p => { if (on) setPath(p); }).catch(() => { if (on) setLoadFailed(true); }); return () => { on = false; if (timer.current) clearTimeout(timer.current); }; }, [academy, batch]);
+  const [busy, setBusy] = useState(false); const [sharing, setSharing] = useState(false); const latest = useRef<TeachingPath | null>(null); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
+  useEffect(() => { let on = true; setPath(null); setLoadFailed(false); setMode('view'); setError(''); setNotice(''); void loadPath(storage, academy, batch).then(p => { if (on) { latest.current = p; setPath(p); } }).catch(() => { if (on) setLoadFailed(true); }); return () => { on = false; if (timer.current) clearTimeout(timer.current); }; }, [academy, batch]);
   if (loadFailed) return <View style={s.card}><Text style={s.title}>Teaching path</Text><Text accessibilityRole="alert" style={s.error}>Your teaching path could not be loaded, so nothing was changed. Leave this batch and open it again.</Text></View>;
   if (!path) return <View style={s.card}><Text style={s.title}>Teaching path</Text><Text style={s.small}>Loading…</Text></View>;
-  async function persist(next: TeachingPath) { setPath(next); try { await savePathLocal(storage, academy, next); setError(''); return true; } catch { setError('Could not save on this device. Your edits are still on screen; try again.'); return false; } }
+  async function persist(next: TeachingPath) { latest.current = next; setPath(next); try { await savePathLocal(storage, academy, next); setError(''); return true; } catch { setError('Could not save on this device. Your edits are still on screen; try again.'); return false; } }
   // Keystroke autosave waits for a pause so a phone is not rewritten on every letter.
-  function autosave(next: TeachingPath) { setPath(next); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { void persist(next); }, 600); }
+  function autosave(next: TeachingPath) { latest.current = next; setPath(next); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { void persist(next); }, 600); }
   async function makeDraft() {
     if (busy) return; if (!talk.trim()) { setError('Describe how you teach, in a few sentences.'); return; }
     setBusy(true); setError(''); const r = await draftWithFallback(drafter, talk); const ok = await persist(saveDraft(path!, r.stages, r.source)); setBusy(false);
@@ -62,15 +67,27 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
     if (busy) return; const problem = validateStages(stages); if (problem) { setError(problem); return; }
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
     setBusy(true); setError('');
-    try { const ok = await persist(approvePath(saveDraft(path!, stages, path!.draft?.source ?? 'Written by you'), now())); if (ok) { setMode('view'); setNotice('Path approved. Earlier versions are kept.'); } }
+    try {
+      const approved = approvePath(saveDraft(path!, stages, path!.draft?.source ?? 'Written by you'), now());
+      const ok = await persist(approved);
+      if (ok) { setMode('view'); setNotice('Path approved. Earlier versions are kept.'); setBusy(false); await share(approved, true); return; }
+    }
     catch (e) { setError(e instanceof Error ? e.message : 'Could not approve.'); }
     setBusy(false);
+  }
+  // Safe fallback: the approved path always stays on this device; if sharing fails the coach is told and can retry.
+  async function share(p: TeachingPath, afterApprove = false) {
+    if (sharing) return; setSharing(true);
+    const r = await sharePath(client, p);
+    if (r.ok) { const v = p.versions[p.versions.length - 1]; if (v && !v.shared) await persist(markShared(latest.current ?? p, v.version)); setNotice(afterApprove ? 'Path approved and shared with parents of this batch.' : 'Shared with parents of this batch.'); }
+    else setNotice(`${afterApprove ? 'Path approved and kept on this device. ' : ''}${r.reason} Tap Share with parents to try again.`);
+    setSharing(false);
   }
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Teaching path</Text>
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {mode === 'view' && !!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-    {mode === 'view' && <PathView path={path} onDescribe={() => { setTalk(''); setError(''); setNotice(''); setMode('talk'); }} onEditDraft={() => { setError(''); setMode('edit'); }} />}
+    {mode === 'view' && <PathView path={path} sharing={sharing} onShare={() => { void share(path); }} onDescribe={() => { setTalk(''); setError(''); setNotice(''); setMode('talk'); }} onEditDraft={() => { setError(''); setMode('edit'); }} />}
     {mode === 'talk' && <View>
       <Text style={s.line}>How do you teach a new child? What tells you they are ready for the next thing?</Text>
       <TextInput accessibilityLabel="Describe how you teach" value={talk} onChangeText={v => { setTalk(v); setError(''); }} multiline placeholder="Type a few sentences in your own words" style={[s.input, { minHeight: 100 }]} editable={!busy} />
