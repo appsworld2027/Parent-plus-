@@ -21,3 +21,9 @@ Cezar not run. Browser suite and exports not re-run this session (no app code ch
 - F2 (push endpoint host allow-list, 700-char cap): good, no bypass found (userinfo, port, trailing dot, subdomain tricks all rejected; 700 accepted, 701 rejected). 061 `page_text_ok`: pure, immutable, empty search_path, no ReDoS.
 - MEDIUM finding: F1 left the `area` field without non-ASCII digit screening (fullwidth, Thai, circled, mathematical digits accepted on the public page). FIXED test-first: new candidate `202611290062_area_text_screening.sql` (constraint `coach_pages_area_text`, NOT VALID); 4 new block tests fail without it (4 failed / 19 passed with an empty file) and pass with it (38 passed across the two candidate test files). Applied additively to parentplus-dev (zcgcnycnanqkbdlwojln) as migration `area_text_screening`; coach_pages has 0 rows, no data change. Not re-verified by a second independent reviewer.
 - LOW, accepted screening limits (logged): wide-separator phone (4+ spaces) passes in `about`; date ranges like "01/12/2026 to 31/03/2027" blocked (fails closed); spelled digits, letter-for-digit swaps, short-link TLDs (.xyz, .app, bit.ly), "abc dot com", fullwidth ＠ not detected. Suggested cheap follow-up: allow up to 6 separators; add 700/701 boundary test for the push endpoint.
+
+## Full end-to-end run on the merged tip (main 0009771, 29 Nov 2026)
+- `npm run check` (before merge, same content): 1114 unit + 73 component passed.
+- `npm run test:e2e` (Playwright, mocked backend, Chromium): 408 passed, 1 skipped, 0 failed (5.4 min).
+- `npm run export:web` exit 0; `npm run export:android` exit 0.
+- Founder test rows 31-38 and 80-81 and the signed-in hosted checks: NOT marked done. The browser suite exercises these journeys against a mock backend, not the hosted app or the Vercel preview with a real sign-in; scenario rows stay NOT RUN until a signed-in run exists.
