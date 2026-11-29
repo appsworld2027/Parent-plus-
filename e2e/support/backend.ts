@@ -94,7 +94,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         if (student) student.archived_at = new Date().toISOString();
         persistRoster(); data = true;
       } else if (/\/rpc\/(restore_student|archive_batch|restore_batch|end_enrolment|cancel_class|set_class_instructor)$/.test(url.pathname)) {
-        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name);
+        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name) || (name === 'cancel_class' && !!state.failClass);
         const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase(); const respond = (code: string, message: string) => { status = 400; data = { code, message }; };
         if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
         else if (name === 'restore_student') { const st = state.roster.students.find(x => x.id === payload.target_student); if (!st) respond('42501', 'Student unavailable'); else { st.archived_at = null; persistRoster(); data = 0; } }
