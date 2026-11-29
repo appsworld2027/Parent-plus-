@@ -8,10 +8,10 @@ import { loadChildNames, loadMyPage, publishPage, savePage, sharedUrl, unpublish
 function Button({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[s.button, secondary && s.secondary, disabled && s.disabled]}><Text style={[s.buttonLabel, secondary && s.secondaryLabel]}>{label}</Text></Pressable>;
 }
-export function CoachPageCard({ onOpenProfile }: { onOpenProfile: () => void }) {
-  const [page, setPage] = useState<MyPage | null>(null), [values, setValues] = useState<PageValues>(emptyValues()), [errors, setErrors] = useState<Partial<Record<keyof PageValues, string>>>({});
+export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () => void; initial?: MyPage }) {
+  const [page, setPage] = useState<MyPage | null>(initial ?? null), [values, setValues] = useState<PageValues>(initial?.values ?? emptyValues()), [errors, setErrors] = useState<Partial<Record<keyof PageValues, string>>>({});
   const [loadError, setLoadError] = useState(''), [message, setMessage] = useState(''), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
-  useEffect(() => { let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
+  useEffect(() => { if (initial) return; let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
   if (!page) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Coach page for parents</Text><Text style={s.hint}>{loadError || 'Loading your coach page…'}</Text></View>;
   const shared = page.status === 'shared', saved = PAGE_FIELDS.every(f => page.values[f.key].trim() === values[f.key].trim());
   async function guarded(work: () => Promise<void>, failure: string) {

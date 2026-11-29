@@ -24,9 +24,12 @@ export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timez
 export function MyWeekCard({ source, start, reloadKey = 0 }: { source: WeekSource; start: string; reloadKey?: number }) {
   const [week, setWeek] = useState<Week | null>(null), [tries, setTries] = useState(0);
   useEffect(() => { let alive = true; source.load().then(a => { if (alive) setWeek(buildWeek(a, start)); }).catch(() => { if (alive) setWeek({ days: [], failed: ['your academies'], empty: false, message: '' }); }); return () => { alive = false; }; }, [source, start, tries, reloadKey]);
+  return <WeekView week={week} onRetry={() => setTries(n => n + 1)} />;
+}
+export function WeekView({ week, onRetry }: { week: Week | null; onRetry: () => void }) {
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>My week</Text>
     {!week ? <Text style={s.hint}>Loading your week…</Text> : <>
-      {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={() => setTries(n => n + 1)} style={s.link}>Retry</Text></View>}
+      {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={onRetry} style={s.link}>Retry</Text></View>}
       {week.empty && <Text style={s.hint}>{week.message}</Text>}
       {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{d.date}</Text>
         {d.items.map(i => <Text key={i.id} testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>)}</View>)}

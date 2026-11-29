@@ -27,6 +27,7 @@ export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) 
   const [, publish] = useFeedbackMessage('success', 'Listing');
   const apply = useCallback((next: ListingView) => { setView(next); setValues(next.listing); }, []);
   useEffect(() => { let alive = true; loadListing().then(next => { if (alive) apply(next); }).catch(() => { if (alive) setLoadError('Your listing could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [apply]);
+  const [section, setSection] = useState<'listing' | 'page'>('listing');
   if (!view) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Provider listing</Text><Text style={s.hint}>{loadError || 'Loading your listing…'}</Text></View>;
   async function guarded(work: () => Promise<void>, failure: string) {
     if (lock.current) return; lock.current = true; setBusy(true);
@@ -40,6 +41,7 @@ export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) 
     if (!sameListing(values, view.listing)) { setMissing('Save your draft first, then publish.'); return; } setMissing('');
     void guarded(async () => { apply(await publishListing()); publish('Listing published privately.', { kind: 'success', title: 'Published' }); }, 'Your listing was not published. Try again.'); };
   const unpublishNow = () => void guarded(async () => { apply(await unpublishListing()); publish('Listing moved back to draft.', { kind: 'success', title: 'Unpublished' }); }, 'Your listing was not changed. Try again.');
+  if (section === 'page') return <View style={{ gap: 16 }}><Button label="Back to listing" secondary onPress={() => setSection('listing')} /><CoachPageCard onOpenProfile={onOpenProfile} /></View>;
   return <View style={{ gap: 16 }}>
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Provider listing</Text>
@@ -58,7 +60,7 @@ export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) 
         {!!missing && <Text testID="publish-missing" style={s.error}>{missing}</Text>}
       </>}
     </View>
-    <CoachPageCard onOpenProfile={onOpenProfile} />
+    <Button label="Open coach page for parents" secondary onPress={() => setSection('page')} />
     {view.is_admin && <AllListings />}
   </View>;
 }

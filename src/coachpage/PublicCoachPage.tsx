@@ -9,6 +9,9 @@ export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exe
 export function PublicCoachPage({ token }: { token: string }) {
   const [state, setState] = useState<{ page: PublicPage | null } | 'loading' | 'error'>('loading');
   useEffect(() => { let alive = true; loadSharedPage(token).then(p => { if (alive) setState({ page: p }); }).catch(() => { if (alive) setState('error'); }); return () => { alive = false; }; }, [token]);
+  return <PublicView state={state} />;
+}
+export function PublicView({ state }: { state: { page: PublicPage | null } | 'loading' | 'error' }) {
   return <ScrollView contentContainerStyle={s.wrap}><View style={s.card}>
     {state === 'loading' ? <Text style={s.body}>Loading…</Text> : state === 'error' ? <Text style={s.body}>This page could not load. Check your connection and try again.</Text>
       : !state.page ? <Text testID="public-unavailable" style={s.body}>This page is not available. Ask the coach for a new link.</Text>

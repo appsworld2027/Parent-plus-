@@ -7,8 +7,8 @@ import { planAmount, type FeePlan } from './plans';
 const kinds: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
 // Helper only (FP-06): shows a proposed amount. Nothing is saved; the coach enters it as the batch fee in Students.
-export function FeePlanCard() {
-  const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(''), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0'), [open, setOpen] = useState(false);
+export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defaultOpen?: boolean; defaultAmount?: string }) {
+  const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0'), [open, setOpen] = useState(defaultOpen);
   const plan = { kind, rupees: amount, months: Number(months), siblingPercent: Number(sibling) } as FeePlan;
   const second = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 2 }), first = planAmount(plan, { classesInMonth: Number(classes), monthIndex: Number(month) - 1, siblingNumber: 1 });
   const field = (label: string, value: string, set: (t: string) => void) => <View style={s.field}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} keyboardType="numeric" value={value} onChangeText={set} style={s.input} /></View>;
