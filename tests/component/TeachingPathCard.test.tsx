@@ -2,6 +2,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 import { PathView, StageEditor } from '../../src/teachingpath/TeachingPathCard';
 import { approvePath, emptyPath, saveDraft } from '../../src/teachingpath/path';

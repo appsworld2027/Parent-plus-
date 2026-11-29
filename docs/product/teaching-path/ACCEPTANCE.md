@@ -31,7 +31,14 @@ The coach's own method is what parents should see. The coach describes teaching 
 | TP-14 | a batch detail screen | coach opens it | "Teaching path" card; says parents do not see it yet; Describe → Draft → edit → Approve; reload keeps it |
 | TP-15 | the editor | shown | every stage field, template-draft notice, Approve path |
 Known limits (B2): on the web preview "device storage" is the browser tab's session storage, so reload keeps the path but closing the tab clears it (the card says so); native uses SecureStore (NOT RUN). Only the latest 20 approved versions are kept (TP-17). Autosave waits 600 ms after typing. These tests are not in the locked `e2e/acceptance/` folder (founder direction of 29 Nov: no blockers).
-## B3 criteria (NOT built): database table with row-level security; parent reads only the approved version; other academy and unrelated parent refused.
+## B3 criteria (built)
+Only approved versions are stored; drafts stay on the device. Migration `supabase/candidates/202611290034_teaching_path.sql` (applied to parentplus-dev 29 Nov, additive; see checkpoint).
+| ID | Then |
+|---|---|
+| TP-20..29 | database rules above (see SCENARIOS.csv): parent reads only the latest approved version of their child's batch, via a function, never the table; other academy, unrelated parent, stranger refused; direct writes refused; invalid stages refused; 20 versions kept |
+| TP-30..35 | coach card shares on approve; failure keeps the device copy, tells the coach, offers Share with parents; never duplicated |
+| TP-36 | parent app card "How your coach teaches" for that child only; says it is a guide, not a deadline |
+Tests: tests/teaching-path-candidate.test.ts (10), tests/teaching-path-sync.test.ts (7), e2e/teaching-path.spec.ts (7), e2e/teaching-path-parent.spec.ts (2). NOT RUN: live signed-in run on the hosted database; real device.
 
 ## Agents may decide alone
 Wording, stage limits, sample templates. Must ask the founder before choosing a paid AI provider or sending any child data to a model.
