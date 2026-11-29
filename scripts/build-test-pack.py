@@ -343,7 +343,7 @@ for f in FEATURES:
     for r,s in zip(added,new): master.append(dict(r,feature=f['slug'],area=f['area'],source='Added 29 Nov',pr=s['pr'],basis=s['basis']))
     f['_n']=(len(existing),len(added))
 
-missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card'}]  # child-card = built slice of coach-plus-child-card
+missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card','trial-requests'}]  # built slices of coach-plus-child-card and coach-plus-trial-waitlist
 if missing: raise SystemExit(f'Features with scenarios but not in catalogue: {missing}')
 
 # ---------------------------------------------------------------- master workbook

@@ -49,7 +49,7 @@ Deno.serve(async (req: Request) => {
     // Only the coach who owns this batch (row-level security on batches) may push to its families.
     const batch = await caller.from('batches').select('id,name').eq('id', body.batch_id!).maybeSingle();
     if (batch.error || !batch.data) return json({ error: 'Not available' }, 403);
-    // Rate limit + audit (security review M3): refused when this batch was messaged too often. Needs candidate 202611290040.
+    // Rate limit + audit (security review M3): refused when this batch was messaged too often. Needs candidate 202611290050.
     const claim = await caller.rpc('claim_push_broadcast', { target_batch: body.batch_id });
     if (claim.error) return json({ error: claim.error.code === '54000' ? 'Too many messages to this batch. Try again later.' : 'Not available' }, claim.error.code === '54000' ? 429 : 403);
     const targets = await admin.rpc('push_targets', { target_batch: body.batch_id });
