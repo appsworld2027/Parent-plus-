@@ -6,3 +6,8 @@ Migration "trial_requests" (= supabase/candidates/202611290035_trial_requests.sq
 Child card: tests/child-card.test.ts 9 pass; e2e/monthly-report.spec.ts 5 pass. Trials: candidate 9, rules 7, e2e 6 pass.
 ## NOT RUN
 Independent review of P3 (pending); live signed-in run; real WhatsApp; device; export:android; full browser suite.
+## Update (session end)
+- trial-requests registered in scripts/build-test-pack.py FEATURES; pack rebuilt (49 features, 1,945 scenarios, all NOT RUN unless evidenced); workbook testing/workbooks/trial-requests.xlsx rebuilt (PASS 8, NOT RUN 43).
+- Independent review of P3: the fresh agent FAILED with a usage-limit error (resets 11:30 UTC) before reporting. Status: PENDING, not done. Resume it with a new reviewer; first job of the next session.
+- The founder's all-13-categories scenario instruction (relayed by another session) is applied via the test-pack generator for trial-requests; teaching-path and child-card already exist in the pack (child-card via coach-plus-child-card). Hand-written rows for every sub-feature in all 13 categories are NOT done for P1 sub-features.
+- A "pending Supabase permission prompt" mentioned by the relaying session did not exist here: all three hosted migrations succeeded and were verified above.
