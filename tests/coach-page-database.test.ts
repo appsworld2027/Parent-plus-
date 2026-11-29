@@ -39,6 +39,12 @@ describe('coach-shared page candidate (disposable database)', () => {
     await as(coach);
     for (const area of ['Flat 4B, MG Road', '560001', 'House Lane', 'Near my home']) expect(await save([good[0], good[1], good[2], area, ''])).toBe('22023');
   });
+  it('CP-04 review: the database also refuses phone, email and address text in the free fields, and more address words in Area', async () => {
+    await as(coach);
+    for (const bad of [[good[0], 'Classes at home, call 9876543210 for details please.', good[2], good[3], ''], [good[0], good[1], good[2], good[3], 'Mail coach@example.test'], ['Clay at flat 4B', good[1], good[2], good[3], ''], [good[0], good[1], good[2], 'Sunrise Apartments', ''], [good[0], good[1], good[2], 'Green Park Society', '']])
+      expect(await save(bad)).toBe('22023');
+    expect(await save([good[0], 'Weekend clay classes for 8 to 12 children, 4 times a month.', good[2], good[3], good[4]])).toBe('');
+  });
   it('CP-14 publishing without a saved page is refused and creates no public record', async () => { await as(rival); expect(await commit('select public.publish_coach_page()')).toBe('22023'); });
   it('CP-06/07 publish gives a 64-character token; the public read returns only the whitelist, signed out', async () => {
     await as(coach); expect(await save()).toBe(''); expect(await commit('select public.publish_coach_page()')).toBe('');

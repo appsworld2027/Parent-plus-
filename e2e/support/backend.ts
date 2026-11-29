@@ -41,6 +41,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       const state = window.__coachFixture;
       const payload = init?.body ? JSON.parse(String(init.body)) : {};
       const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+      type HistoryRow = { session_id: string; student_id: string; version: number; previous_status: string | null; new_status: string; reason: string | null; changed_at: string };
+      const fixtureHistory = (): HistoryRow[] => { const w = window as unknown as { __fixtureHistory?: HistoryRow[] }; return w.__fixtureHistory ??= []; };
       const persistRoster = () => sessionStorage.setItem('__fictional_roster', JSON.stringify(state.roster));
       const persistClasses = () => sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: state.classes, attendance: state.attendance }));
       state.calls.push(url.pathname);
@@ -91,6 +93,34 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         const student = state.roster.students.find(s => s.id === payload.target_student);
         if (student) student.archived_at = new Date().toISOString();
         persistRoster(); data = true;
+      } else if (/\/rpc\/(restore_student|archive_batch|restore_batch|end_enrolment|cancel_class|set_class_instructor)$/.test(url.pathname)) {
+        const name = url.pathname.split('/').pop()!; const fail = ((window as unknown as { __failRpc?: string[] }).__failRpc ?? []).includes(name);
+        const norm = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase(); const respond = (code: string, message: string) => { status = 400; data = { code, message }; };
+        if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
+        else if (name === 'restore_student') { const st = state.roster.students.find(x => x.id === payload.target_student); if (!st) respond('42501', 'Student unavailable'); else { st.archived_at = null; persistRoster(); data = 0; } }
+        else if (name === 'archive_batch') {
+          const b = state.roster.batches.find(x => x.id === payload.target_batch);
+          if (!b) respond('42501', 'Batch unavailable');
+          else if (state.classes.some(c => c.batch_id === b.id && c.status === 'scheduled' && Date.parse(c.starts_at) > Date.now())) respond('22023', 'Upcoming classes');
+          else { b.archived_at = new Date().toISOString(); persistRoster(); data = true; }
+        } else if (name === 'restore_batch') {
+          const b = state.roster.batches.find(x => x.id === payload.target_batch);
+          if (!b) respond('42501', 'Batch unavailable');
+          else if (state.roster.batches.some(x => x.id !== b.id && !x.archived_at && norm(x.name) === norm(b.name))) respond('23505', 'Same name');
+          else { b.archived_at = null; persistRoster(); data = true; }
+        } else if (name === 'end_enrolment') {
+          const e = state.roster.enrolments.find(x => x.student_id === payload.target_student && x.batch_id === payload.target_batch);
+          const late = Object.entries(state.attendance).some(([sid, marks]) => payload.end_date && marks[payload.target_student] && state.classes.find(c => c.id === sid)?.batch_id === payload.target_batch && state.classes.find(c => c.id === sid)!.starts_at.slice(0, 10) > payload.end_date);
+          if (!e) respond('22023', 'Not in batch'); else if (payload.end_date && payload.end_date < e.starts_on) respond('22023', 'Before start'); else if (late) respond('22023', 'Attendance after that date');
+          else { e.ends_on = payload.end_date; persistRoster(); data = true; }
+        } else if (name === 'cancel_class') {
+          const c = state.classes.find(x => x.id === payload.target_session); const why = String(payload.reason ?? '').trim();
+          if (!c) respond('42501', 'Class unavailable'); else if (c.status === 'cancelled') respond('22023', 'Already cancelled'); else if (why.length < 3 || why.length > 300) respond('22023', 'Reason');
+          else { c.status = 'cancelled'; (c as unknown as { cancel_reason: string }).cancel_reason = why; persistClasses(); data = true; }
+        } else if (name === 'set_class_instructor') {
+          const c = state.classes.find(x => x.id === payload.target_session);
+          if (!c) respond('42501', 'Class unavailable'); else { (c as unknown as { instructor: string | null }).instructor = String(payload.instructor_name ?? '').trim() || null; persistClasses(); data = true; }
+        }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }
@@ -108,7 +138,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         else if (index >= 0 && state.classes[index].attendance_revision > 0 && (state.classes[index].starts_at !== payload.begins_at || state.classes[index].ends_at !== payload.finishes_at || state.classes[index].batch_id !== payload.target_batch)) {
           status = 400; data = { code: '22023', message: 'Attendance protects class timing' };
         } else {
-          const value = { id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision };
+          const value = { id: payload.target_session, batch_id: payload.target_batch, starts_at: payload.begins_at, ends_at: payload.finishes_at, room: payload.class_room, status: payload.class_status, attendance_revision: index < 0 ? 0 : state.classes[index].attendance_revision, instructor: index < 0 ? null : (state.classes[index] as { instructor?: string | null }).instructor ?? null, cancel_reason: payload.class_status === 'cancelled' && index >= 0 ? (state.classes[index] as { cancel_reason?: string | null }).cancel_reason ?? null : null };
           if (index < 0) state.classes.push(value); else state.classes[index] = value;
           persistClasses(); data = value.id;
         }
@@ -120,10 +150,31 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         else if ([session.batch_id, new Date(session.starts_at).toISOString(), new Date(session.ends_at).toISOString(), session.status].join('|') !== payload.expected_context || session.attendance_revision !== payload.expected_revision) { status = 400; data = { code: '40001', message: 'Changed attendance' }; }
         else if (payload.marks.length !== state.roster.students.filter(student => !student.archived_at && state.roster.enrolments.some(e => e.student_id === student.id && e.batch_id === session.batch_id)).length) { status = 400; data = { code: '40001', message: 'Changed roster' }; }
         else {
+          for (const m of payload.marks as { student_id: string; status: string }[]) {
+            const before = state.attendance[session.id]?.[m.student_id]; const history = fixtureHistory(); const mine = history.filter(h => h.session_id === session.id && h.student_id === m.student_id);
+            if (before !== m.status) history.push({ session_id: session.id, student_id: m.student_id, version: mine.length + 1, previous_status: before ?? null, new_status: m.status, reason: null, changed_at: new Date().toISOString() });
+          }
           state.attendance[session.id] = Object.fromEntries(payload.marks.map((m: { student_id: string; status: string }) => [m.student_id, m.status]));
           session.attendance_revision++; data = session.attendance_revision; persistClasses();
           if (state.loseAttendanceResponse) { state.loseAttendanceResponse = false; throw new TypeError('Simulated lost response after attendance commit'); }
         }
+      } else if (url.pathname.endsWith('/rpc/correct_class_attendance')) {
+        const session = state.classes.find(c => c.id === payload.target_session); const reason = String(payload.change_reason ?? '').trim();
+        const changes = payload.changes as { student_id: string; status: string }[];
+        if ((window as unknown as { __failCorrection?: boolean }).__failCorrection) { status = 500; data = { message: 'Private correction failure' }; }
+        else if (!session || session.status === 'cancelled') { status = 400; data = { code: '22023', message: 'Unavailable class' }; }
+        else if (session.attendance_revision !== payload.expected_revision) { status = 400; data = { code: '40001', message: 'Changed attendance' }; }
+        else if (reason.length < 3 || reason.length > 300 || !changes.length || changes.some(c => !state.attendance[session.id]?.[c.student_id] || state.attendance[session.id][c.student_id] === c.status)) { status = 400; data = { code: '22023', message: 'Check the correction' }; }
+        else {
+          for (const c of changes) {
+            const history = fixtureHistory(); const mine = history.filter(h => h.session_id === session.id && h.student_id === c.student_id);
+            history.push({ session_id: session.id, student_id: c.student_id, version: mine.length + 1, previous_status: state.attendance[session.id][c.student_id], new_status: c.status, reason, changed_at: new Date().toISOString() });
+            state.attendance[session.id][c.student_id] = c.status as never;
+          }
+          session.attendance_revision++; data = session.attendance_revision; persistClasses();
+        }
+      } else if (url.pathname.endsWith('/attendance_history')) {
+        const sid = (url.searchParams.get('session_id') ?? '').replace(/^eq\./, ''); data = fixtureHistory().filter(h => h.session_id === sid);
       } else if (url.pathname.endsWith('/rpc/save_observation')) {
         while (state.holdObservation) await new Promise(resolve => setTimeout(resolve, 20));
         const existing = state.observations.find(row => row.id === payload.target_observation);

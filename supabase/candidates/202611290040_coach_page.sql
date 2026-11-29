@@ -7,10 +7,11 @@ create table public.coach_pages (
   user_id uuid primary key references public.provider_profiles(user_id) on delete cascade,
   activity text not null check (char_length(activity) between 1 and 60), about text not null check (char_length(about) between 20 and 600),
   age_group text not null check (char_length(age_group) between 1 and 60),
-  area text not null check (char_length(area) between 2 and 80 and area !~ '[0-9]' and area !~* '\y(flat|house|plot|door|street|st|road|rd|lane|apartment|apt|cross|floor|block|sector|my home|my house|my place)\y'),
+  area text not null check (char_length(area) between 2 and 80 and area !~ '[0-9]' and area !~* '\y(flats?|houses?|plots?|doors?|streets?|st|roads?|rd|lanes?|apartments?|apt|cross|floors?|blocks?|sector|avenues?|ave|villas?|towers?|colony|society|residency|marg|my home|my house|my place)\y'),
   price_note text not null default '' check (char_length(price_note) <= 120),
   status text not null default 'off' check (status in ('off', 'shared')), token text unique, shared_at timestamptz, updated_at timestamptz not null default now(),
-  check ((status = 'shared') = (token is not null)));
+  check ((status = 'shared') = (token is not null)),
+  constraint coach_pages_no_contact check (activity || ' ' || about || ' ' || price_note !~ '@' and activity || ' ' || about || ' ' || price_note !~ '[0-9][0-9 -]{5,}[0-9]' and activity || ' ' || about || ' ' || price_note !~* '\y(flat|house|plot|door)\s*(no\.?|number)?\s*[0-9]'));
 alter table public.coach_pages enable row level security;
 revoke all on public.coach_pages from public, anon, authenticated; grant select on public.coach_pages to authenticated;
 create policy own_only on public.coach_pages for select to authenticated using (coach_private.caller_email_verified() and user_id = auth.uid());

@@ -14,11 +14,13 @@ export const PAGE_FIELDS: { key: keyof PageValues; label: string; hint: string; 
 const limits: Record<keyof PageValues, [number, number]> = { activity: [1, 60], about: [20, 600], age_group: [1, 60], area: [2, 80], price_note: [0, 120] };
 export const emptyValues = (): PageValues => ({ activity: '', about: '', age_group: '', area: '', price_note: '' });
 export const emptyPage = (): PageState => ({ status: 'off', token: null, values: emptyValues() });
-const ADDRESS = /\d|\b(flat|house|plot|door|street|st|road|rd|lane|apartment|apt|cross|floor|block|sector|my home|my house|my place)\b/i;
+const ADDRESS = /\d|\b(flats?|houses?|plots?|doors?|streets?|st|roads?|rd|lanes?|apartments?|apt|cross|floors?|blocks?|sector|avenues?|ave|villas?|towers?|colony|society|residency|marg|my home|my house|my place)\b/i;
+// Free-text fields: a street address, a phone number or an email must not appear anywhere on the page.
+const CONTACT = /@|\d[\d\s-]{5,}\d|\b(?:flat|house|plot|door)\s*(?:no\.?|number)?\s*\d|\b\d+[a-z]?,?\s+(?:[\p{L}.]+\s+){0,3}(?:roads?|rd|streets?|st|lanes?|avenues?|marg)\b/iu;
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 function namesChild(text: string, children: string[]) {
   const t = text.toLowerCase();
-  return children.some(full => [full.trim(), ...full.trim().split(/\s+/).filter(p => p.length >= 3)].filter(Boolean)
+  return children.some(full => [full.trim(), ...full.trim().split(/\s+/).filter(p => p.length >= 2)].filter(Boolean)
     .some(n => new RegExp(`(^|[^\\p{L}\\p{N}])${escape(n.toLowerCase())}($|[^\\p{L}\\p{N}])`, 'u').test(t)));
 }
 export function validatePage(v: PageValues, childNames: string[]): Partial<Record<keyof PageValues, string>> {
@@ -27,6 +29,7 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
     const text = v[f.key].trim(), [min, max] = limits[f.key];
     if (text.length < min || text.length > max) errors[f.key] = min === 0 ? `Keep ${f.label.toLowerCase()} to ${max} characters.` : `${f.label}: enter ${min} to ${max} characters.`;
     else if (f.key === 'area' && ADDRESS.test(text)) errors.area = 'Use your area or city only, not a street address.';
+    else if (f.key !== 'area' && CONTACT.test(text)) errors[f.key] = 'Do not put an address, phone number or email on this page.';
     else if (namesChild(text, childNames)) errors[f.key] = 'Do not name children on this page.';
   }
   return errors;
