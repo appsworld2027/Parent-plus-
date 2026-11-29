@@ -49,3 +49,7 @@ Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/pro
 Done: P1 teaching path B3 (reviewed, fixed), P3 child card + trial requests built. Checkpoints: docs/product/checkpoints/2026-11-29-p1-teaching-path-b3.md, 2026-11-29-p3-child-card-trials.md. Hosted parentplus-dev: 3 additive migrations (teaching_path, teaching_path_review_fixes, trial_requests).
 Next: (1) fresh independent review of P3 that runs tests; fix findings; (2) full browser suite + export:android (P6); (3) packages P2, P4, P5 from LAUNCH_PLAN.md.
 Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/coach-plus/START_HERE.md, LAUNCH_PLAN.md, SESSION_STATE.md (Session 6) and docs/product/checkpoints/2026-11-29-p3-child-card-trials.md. First run an independent review of P3 (child card, trial requests), then continue with the next package. Name Superpowers skills used; no .github/workflows or .ai-org edits; do not claim Cezar ran."
+
+
+## 29 Nov (review session) — see docs/product/checkpoints/2026-11-29-coach-plus-review-session.md
+State: MM/development holds the reviewed fixes; hosted parentplus-dev has coach_page_text_screening and _2 (additive). Check 1113+73, e2e 408/1 skipped, exports 0. Next: round-2 independent review, tailor scenario rows, preview click-through, security apply only after founder go. Handover status: Saved + Synced; not yet Verified by a fresh session.
