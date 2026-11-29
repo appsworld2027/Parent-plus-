@@ -24,8 +24,6 @@ T = {  # slug: (where to open, fictional sample data, automated specs that cover
 'login-signup-password-rules': ('Sign up', 'coach3@example.test with passwords: 7 chars, 8 chars, common word, 72+ chars, spaces', 'e2e/auth.spec.ts, tests/auth.test.ts'),
 'provider-listing-publish': ('Coach Plus, Listing tab, publish', 'listing "Fictional Clay Modelling", Sample Area, ages 4 to 7, verified coach; then an unverified coach', 'tests/provider-listing-database.test.ts, e2e/coach-page.spec.ts, tests/coach-page.test.ts'),
 'provider-profile-verification': ('Coach Plus profile, request verification', 'coach profile "Fictional Meera", fictional ID number placeholder, then a revoke by the owner', 'tests/provider-verification-database.test.ts, e2e/provider-revoke.spec.ts'),
-'coach-plus-child-card': ('Students, child profile, monthly report card', 'Fictional Ria, month 2026-11, next focus "Fictional pinch pots"; empty month', 'tests/child-card.test.ts, tests/monthly-report.test.ts, e2e/monthly-report.spec.ts'),
-'coach-plus-trial-waitlist': ('Batch, Trial requests', 'Fictional Trial Tara +910000000001, Fictional Trial Ben; waitlist, accept with "Saturday 4 pm", decline', 'tests/trial-requests.test.ts, tests/trial-requests-candidate.test.ts, tests/component/TrialRequestsCard.interact.test.tsx, e2e/trial-requests.spec.ts'),
 }
 GENERIC = ('Smoke','Functional','Authorization/Security','Database/Integration','Concurrency','Failure/Recovery','UI state','Localization/Time','Performance','Accessibility','Compatibility','Usability','Observability','Regression')
 done = 0

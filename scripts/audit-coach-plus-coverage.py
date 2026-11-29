@@ -10,7 +10,7 @@ CATS = {  # category -> test_type keywords (lowercase substrings)
  'regression': ['regression'], 'performance': ['performance'], 'reliability': ['reliability','observability'],
  'accessibility': ['accessibility','usability','ui state'], 'failure/recovery': ['failure'],
  'data integrity': ['data integrity','database'], 'concurrency': ['concurrency'], 'device': ['compatibility','device','localization']}
-ALIAS = {'child-card': 'coach-plus-child-card', 'trial-requests': 'coach-plus-trial-waitlist'}  # built slice (evidence) of the planned test-pack feature
+ALIAS = {}  # child-card and trial-requests now hold the former coach-plus-child-card and coach-plus-trial-waitlist rows (merged 30 Nov 2026)
 feat = open('scripts/build-test-pack.py', encoding='utf-8').read()
 in_feat = set(re.findall(r"F\('([a-z0-9-]+)'", feat))
 rows_out, bad = [], []

@@ -23,3 +23,13 @@ npm run test:e2e, export:web, export:android, hosted database checks, CI.
 
 ## 6. Next
 Task 2 step 1 (correct facts) using ParentPlus_File_Verdicts.xlsx and the report https://claude.ai/artifact/XkJHz6HazisFS4bAsgtoxB; then master pages; then moves on branch docs/rearrange.
+
+## Update: Task 2 steps 1-5 done (30 Nov 2026)
+- Step 1 facts corrected: BACKLOG (6 Coach Plus lines ticked with evidence; slugs unified with feature folders), SESSION_STATE reduced to one pointer (old log moved to checkpoints/2026-11-27-to-29-session-state-log.md), README pause line, database statement (AGENTS.md, README), class-share SC-047 (false pass: code blocks 2-letter parts, test RV-2), parent-quick-signals contract (was "draft, no code"), founder test script (duplicate row numbers fixed; stale row dropped; rows 82-85), START_HERE gates line.
+- Step 2 master pages: founders/01-product.md, 02-status.md, 03-decisions.md; docs/engineering/DATABASE_CHANGES.md (29 hosted changes, read from Supabase 30 Nov); docs/product/OPEN_ISSUES.md.
+- Step 3 moves (branch docs/rearrange, merged 06bb98c): 142 files moved to docs/engineering, quality, records, archive; map in docs/records/docs-rearrangement-moves.csv. Before: check green, 2 broken links, 6 feature gaps. After: check green (1128+73), 1 broken link (pre-existing, missing workflow file, now in archive), 3 feature gaps.
+- Step 4: 23 pointer files removed after every link was repointed; rule in docs/DOCUMENTATION_OPERATING_SYSTEM.md updated.
+- Step 5: all 54 workbooks regenerated and match their CSVs (19 had missed 48 rows); child-card/trial-requests absorbed the coach-plus-child-card/coach-plus-trial-waitlist rows (scripts updated); every PASS row names an existing test file except 6 citing a checkpoint, CI or hosted check; 2 PASS rows with session-only evidence set to NOT RUN. 454 PASS / 1,920 NOT RUN / 0 FAIL of 2,374.
+- Not moved on purpose (kept per instruction or referenced by protected files): feature folders, checkpoints, founders/prototypes, ai-workspace/validation/evidence images, ai-workspace/pilots (a workflow references it), docs/consolidation snapshots, ai-workspace/organization, protected paths.
+- Not done: the 14 verdict MERGE-INTO text merges other than the two folder pairs (originals kept in place); the prototype name anonymisation (founder said not to block; comment unverified); history rewrite; app e2e, export:web, export:android and hosted checks NOT RUN.
+- Skills used: using-superpowers, session-handover, verification-before-completion (checks run and read). Not used: writing-plans/TDD (documentation task, one test-fixture fix verified at four clock times). Cezar not run. Independent review: pending.
