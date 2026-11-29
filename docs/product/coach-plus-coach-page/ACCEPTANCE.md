@@ -33,7 +33,7 @@ In: page draft, rules, publish/unpublish, share link, public read of whitelisted
 | CP-10 | coach's verification is revoked or rejected | next read | page becomes Off automatically; public read returns nothing |
 | CP-11 | another coach or another academy | reads or changes this page by screen or direct call | refused; no function takes a user id |
 | CP-12 | save or publish fails (offline/server) | tap | plain retry message; entries kept; success never shown early; double tap creates one result |
-| CP-13 | Listing screen (C1.3) | opened | the label reads "Activity", not "Sport"; behaviour unchanged |
+| CP-13 | Coach page | opened | the field reads "Activity", not "Sport". The C1.3 Listing label is NOT changed here: its locked acceptance test names "Sport"; renaming needs a contract-branch change |
 | CP-14 | Preview | opened | creates no public record |
 
 ## Agents may decide alone
