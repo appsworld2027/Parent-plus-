@@ -20,10 +20,20 @@ The coach's own method is what parents should see. The coach describes teaching 
 | TP-06 | an approved path is edited | coach has not re-approved | parents still see the last approved version; approving again adds version 2; earlier versions kept |
 | TP-07 | no draft or an invalid draft | coach approves | refused; nothing changes |
 | TP-08 | stages passed in | later mutated by the caller | stored draft and versions are unaffected |
-## B2/B3 criteria (NOT built yet): coach screen reachable from a batch; device draft survives restart; parent sees approved path only; other academy and unrelated parent refused at the database.
+## B2 criteria (built, device storage only)
+| ID | Given | When | Then |
+|---|---|---|---|
+| TP-09 | a saved draft and approved version | app restarts | both come back |
+| TP-10 | two batches or academies | each is opened | paths never mix |
+| TP-11 | damaged or mismatched stored text | opened | ignored, empty path |
+| TP-12 | device storage fails on save | saving | the coach is told; edits stay on screen |
+| TP-13 | activity and sign boxes | typed | one item per line |
+| TP-14 | a batch detail screen | coach opens it | "Teaching path" card; says parents do not see it yet; Describe → Draft → edit → Approve; reload keeps it |
+| TP-15 | the editor | shown | every stage field, template-draft notice, Approve path |
+## B3 criteria (NOT built): database table with row-level security; parent reads only the approved version; other academy and unrelated parent refused.
 
 ## Agents may decide alone
 Wording, stage limits, sample templates. Must ask the founder before choosing a paid AI provider or sending any child data to a model.
 
 ## Tests
-tests/teaching-path.test.ts (9). Browser, database, device: NOT RUN (not built).
+tests/teaching-path.test.ts (9), tests/teaching-path-store.test.ts (6), tests/component/TeachingPathCard.test.tsx (3), e2e/teaching-path.spec.ts (4). Database, device, real AI: NOT RUN.

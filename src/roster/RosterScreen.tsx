@@ -10,6 +10,7 @@ import { ParentLinkCard } from './ParentLinkCard';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
+import { TeachingPathCard } from '../teachingpath/TeachingPathCard';
 import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRosterScreen';
 import { PhotoControl } from '../photos/PhotoControl';
 import { localParts } from '../classes/model';
@@ -266,6 +267,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={working} onPress={() => onScheduleBatch(selectedBatch.id)} />}
           <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
         </View>
+        <TeachingPathCard academy={academy} batch={selectedBatch.id} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />

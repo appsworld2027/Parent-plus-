@@ -58,3 +58,6 @@ export async function draftWithFallback(d: PathDrafter, talk: string): Promise<D
   try { return { ...(await d.draft({ talk })), failed: false }; }
   catch { return { stages: [{ name: '', when: '', acts: [], signs: [] }], source: 'Written by you', failed: true }; }
 }
+
+export const linesToList = (t: string): string[] => t.split('\n').map(x => x.trim()).filter(Boolean);
+export const listToLines = (l: string[]): string => l.join('\n');
