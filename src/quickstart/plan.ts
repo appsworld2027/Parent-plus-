@@ -1,0 +1,45 @@
+// Coach Plus slice A: quick start. One short form creates a batch, its children and today's class, then opens attendance.
+// Pure rules + a resumable runner (stable ids make a retry safe: nothing is created twice).
+export const MAX_QUICK_CHILDREN = 12;
+export type QuickInput = { batchName: string; startTime: string; childText: string };
+export type Parsed = { names: string[]; error: string | null };
+export function parseChildNames(text: string): Parsed {
+  const seen = new Set<string>(); const names: string[] = [];
+  for (const raw of text.split(/[\n,]/)) {
+    const n = raw.trim().replace(/\s+/g, ' '); if (!n) continue;
+    if (n.length > 100) return { names: [], error: 'Each child name must be 100 characters or fewer.' };
+    const key = n.normalize('NFKC').toLowerCase(); if (seen.has(key)) continue; seen.add(key); names.push(n);
+  }
+  if (names.length > MAX_QUICK_CHILDREN) return { names: [], error: `Add up to ${MAX_QUICK_CHILDREN} children now; you can add more later.` };
+  return { names, error: null };
+}
+export function validateQuickStart(i: QuickInput): string | null {
+  if (!i.batchName.trim() || i.batchName.trim().length > 100) return 'Enter a class name, up to 100 characters.';
+  const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(i.startTime.trim());
+  if (!m) return 'Enter the start time as hours and minutes, for example 16:30.';
+  if (Number(m[1]) > 22) return 'Start the class before 23:00 so it ends the same day.';
+  const p = parseChildNames(i.childText); if (p.error) return p.error;
+  if (!p.names.length) return 'Add at least one child so you can mark attendance.';
+  return null;
+}
+export function endTime(start: string) { const [h, m] = start.trim().split(':').map(Number); return `${String(h + 1).padStart(2, '0')}:${String(m).padStart(2, '0')}`; }
+export const padTime = (t: string) => { const [h, m] = t.trim().split(':'); return `${h.padStart(2, '0')}:${m}`; };
+
+export type Deps = {
+  saveBatch: (id: string, name: string) => Promise<void>;
+  saveChild: (id: string, name: string, batchId: string) => Promise<void>;
+  saveClass: (id: string, batchId: string, startTime: string, endTime: string) => Promise<void>;
+};
+export type Plan = { batchId: string; classId: string; childIds: string[]; names: string[]; batchName: string; startTime: string };
+export type RunResult = { done: Set<string>; failed: string | null };
+// Runs in order batch -> children -> class. `done` carries over so a retry continues where it stopped.
+export async function runQuickStart(plan: Plan, deps: Deps, done: Set<string> = new Set()): Promise<RunResult> {
+  const step = async (key: string, fn: () => Promise<void>) => { if (done.has(key)) return true; try { await fn(); done.add(key); return true; } catch { return false; } };
+  if (!await step('batch', () => deps.saveBatch(plan.batchId, plan.batchName))) return { done, failed: 'batch' };
+  for (let i = 0; i < plan.names.length; i++) if (!await step(`child:${i}`, () => deps.saveChild(plan.childIds[i], plan.names[i], plan.batchId))) return { done, failed: `child:${i}` };
+  if (!await step('class', () => deps.saveClass(plan.classId, plan.batchId, padTime(plan.startTime), endTime(padTime(plan.startTime))))) return { done, failed: 'class' };
+  return { done, failed: null };
+}
+export const failureMessage = (failed: string) => failed === 'batch' ? 'The class could not be created.' : failed === 'class' ? 'Your children were added, but today’s class could not be scheduled.' : 'Some children could not be added.';
+// Quick start shows only for a coach with no children and no batches, once loading has finished without an error.
+export const shouldOfferQuickStart = (s: { loading: boolean; error: boolean; students: number; batches: number }) => !s.loading && !s.error && s.students === 0 && s.batches === 0;
