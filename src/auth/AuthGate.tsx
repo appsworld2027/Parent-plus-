@@ -45,7 +45,7 @@ function Page({ children, signup = false, disabled = false }: React.PropsWithChi
   const parent = useAuth().module === 'parent';
   return <SafeAreaView style={[s.safe,parent&&s.parentSafe]}><WorkspaceSwitcher current={parent?'parent':'coach'} signup={signup} disabled={disabled} /><ActionFeedback /><KeyboardAvoidingView style={s.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.page}>
-      <View style={s.logoRow}><View style={s.logoMark}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View><Text style={s.logo}>{parent ? 'Parent Plus' : 'Parent Plus Coach'}</Text></View>{children}<Text style={s.footer}>A little more connected.</Text>
+      <View style={s.logoRow}><View style={s.logoMark}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View><Text style={s.logo}>{parent ? 'Parent Plus' : 'Coach Plus'}</Text></View>{children}<Text style={s.footer}>A little more connected.</Text>
     </ScrollView></KeyboardAvoidingView></SafeAreaView>;
 }
 

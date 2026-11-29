@@ -1,4 +1,6 @@
 # Session state
+**CURRENT (29 Nov 2026): read docs/product/coach-plus/START_HERE.md, then docs/product/checkpoints/2026-11-29-coach-plus-handover.md. Older notes follow.**
+
 **Latest checkpoint (read this first): docs/product/checkpoints/2026-11-28-coach-parent-backlog.md** (branch claude/zen-tesla-8avtnz). The notes below are an older running log.
 
 # Log — 2026-11-27 (branch claude/wizardly-ritchie-43u2va)

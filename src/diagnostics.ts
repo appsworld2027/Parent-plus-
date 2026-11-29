@@ -110,7 +110,7 @@ export function createDiagnostics(limit = 30, now = () => new Date()) {
     },
     list: () => [...records],
     clear: () => { epoch++; records = []; persist(); },
-    export: () => JSON.stringify({ application: 'Parent Plus Coach', build: diagnosticBuild,
+    export: () => JSON.stringify({ application: 'Coach Plus', build: diagnosticBuild,
       localStorage: status, events: records }, null, 2),
   };
 }

@@ -172,7 +172,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       <View style={styles.header}>
         <View style={styles.brandRow}>
           <View style={styles.brandIcon}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View>
-          <View><Text style={styles.brand}>Parent Plus Coach</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
+          <View><Text style={styles.brand}>Coach Plus</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={() => navigate('Support')} style={styles.supportIcon}><PrototypeIcon name="menu" size={20}/></Pressable>
       </View>

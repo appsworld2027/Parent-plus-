@@ -25,3 +25,13 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] safety-notes — Coach keeps a private safety/health note per student (never shown to parents) — M2-43
 - [x] parent-reactions — Parent reacts with one tap to reviewed feedback; coach sees counts — M2-24
 - [x] signal-attendance — Coach can apply parents' running-late/missing/dropped-off signals to attendance in one tap, then save — M2-10
+
+## Coach Plus (founder direction 29 Nov; read docs/product/coach-plus/START_HERE.md; no approval wait)
+- [ ] coach-plus-baseline — Verify the Coach Plus rename and current checks, then write the gap table — Coach Plus
+- [ ] coach-plus-quick-start-safety — Quick start and safety card at attendance — Coach Plus
+- [ ] coach-plus-teaching-path — Coach-approved teaching path with manual and stand-in drafting — Coach Plus
+- [ ] coach-plus-class-share — One-minute class close and WhatsApp share kit — Coach Plus
+- [ ] coach-plus-child-card — Monthly child card — Coach Plus
+- [ ] coach-plus-coach-page — Parent info sheet and coach-shared page (off by default) — Coach Plus
+- [ ] coach-plus-trial-waitlist — Trial request and waitlist — Coach Plus
+- [ ] coach-plus-week-fees-unwell — Flexible fees, coach-unwell notice, My Week — Coach Plus

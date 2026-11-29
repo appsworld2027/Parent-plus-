@@ -95,3 +95,8 @@ This product is run with the AppsWorld AI Organization handbook at https://githu
 - Unchanged hard gates (founder's earlier rules): release to `main` needs founder `/approve`; no real family or child data and no production settings or database changes; no new paid service without the founder; never put secrets in chat or the repository; no destructive change to existing data.
 - Write or update a session checkpoint (`docs/product/checkpoints/`) at every milestone and before any hosted change.
   
+
+## Founder direction — recorded 29 Nov 2026 (founder, in chat): Coach Plus
+- The coach app is named Coach Plus. Build instructions: `docs/product/coach-plus/START_HERE.md`.
+- "Lets not get into any blockers or stages that blocks development such as interviews and all." For Coach Plus slices, interviews, hand tests and waiting for contract approval do not block building: AI drafts the contract, takes the recommended option and labels it as not separately approved.
+- This does not remove the hard gates above (release, real data, hosted production, paid services, secrets, destructive changes).
