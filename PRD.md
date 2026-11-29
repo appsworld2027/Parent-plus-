@@ -1,3 +1,5 @@
+> **Status 30 Nov 2026:** this is the 19 Nov draft PRD. It is still the reference for the Parent app. For the coach app (now **Coach Plus**) it is superseded by [docs/product/coach-plus/START_HERE.md](docs/product/coach-plus/START_HERE.md) and its requirements; where they disagree, Coach Plus wins.
+
 # Parent Plus Full Product PRD
 
 Parent App and Coach/Tutor App requirements, shared platform and launch criteria
