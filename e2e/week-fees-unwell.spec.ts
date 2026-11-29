@@ -70,6 +70,33 @@ test('UN-03 review: a class-cancel failure cancels nothing and tells no family, 
   await expect(page.getByTestId('unwell-message')).toContainText('No class was cancelled and no family was told');
   expect(await page.evaluate(() => (window as any).__announceFixture.posts.length)).toBe(0);
 });
+test('UN-10 a class-cancel failure midway: the cancelled class family is told, the other class stays scheduled, and the message says so', async ({ page }) => {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  await page.clock.setFixedTime(new Date(`${day}T00:30:00+05:30`));
+  await page.addInitScript(() => {
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date()), batch = '00000000-0000-0000-0000-000000000031';
+    const mk = (id: string, at: string, end: string) => ({ id, batch_id: batch, starts_at: `${today}T${at}:00.000Z`, ends_at: `${today}T${end}:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 });
+    sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: [mk('00000000-0000-0000-0000-000000000051', '10:30', '11:30'), mk('00000000-0000-0000-0000-000000000052', '12:30', '13:30')], attendance: {} }));
+  });
+  await page.addInitScript(() => { (window as any).__announceFixture = { posts: [], fails: 0 }; });
+  await backend(page, { academy: true, readyClass: true });
+  await page.addInitScript(() => {   // installed after the fixture so it wraps it: the 2nd class cancel fails
+    let saves = 0; const original = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (raw.includes('/rpc/cancel_class') && ++saves === 2) return new Response(JSON.stringify({ message: 'Fictional failure' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+      return original(input, init);
+    };
+  });
+  await login(page);
+  await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
+  await page.getByRole('button', { name: 'Review classes and notices' }).click();
+  await expect(page.getByTestId('unwell-preview')).toContainText('2 classes will be cancelled');
+  await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
+  await expect(page.getByTestId('unwell-message')).toContainText('1 of 2 classes were cancelled');
+  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(1);
+  expect(await page.evaluate(() => (window as any).__coachFixture.classes.map((c: any) => c.status).sort())).toEqual(['cancelled', 'scheduled']);
+});
 test('UN-04 a date with no classes says so and offers nothing to cancel', async ({ page }) => {
   await openToday(page);
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
