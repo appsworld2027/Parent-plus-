@@ -23,3 +23,10 @@
 - NOT RUN: SC-04 database refusal re-run (reviewer read the policy only); hosted real login; real device; screen reader; export:android; full browser suite after this change; whether safety_notes table (migration 202611280031) exists on parentplus-dev (ledger note says 014).
 - Slice B1 (teaching path rules core) pushed: src/teachingpath/path.ts, tests/teaching-path.test.ts (9 pass), docs/product/teaching-path/ACCEPTANCE.md. B2 (screen + device storage) and B3 (table + RLS + parent read, disposable DB first) NOT built. No independent review of B1 yet.
 - Next: B2 coach screen reachable from a batch (device draft, template drafter, approve), then B3; then slice C (item 4).
+
+## Update — session 5b (29 Nov): teaching path B1+B2 built and independently reviewed
+- B2 on MM/development: TeachingPathCard on batch detail (src/teachingpath/*, RosterScreen.tsx), device storage only; parents see nothing. Scenarios/workbook/founder row 32 done. Merged another session's test-pack commit 9825bf8 (kept both scenario sets in docs/product/teaching-path/SCENARIOS.csv).
+- Independent review (quinn-qa, 1eb1d13): CONDITIONAL PASS. Fixed: load failure no longer reads as empty and cannot overwrite (read error blocks the card; damaged text copied to :damaged key), version numbers validated, 20-version cap, add/remove stages, errors visible in view mode and edits kept on Back, key per batch, 600 ms autosave debounce, stage-numbered validation messages, web "closing the tab clears it" notice.
+- Evidence: npm run check 796 unit pass + 2 expected fail, 27 component pass; teaching-path + roster e2e 12/12 pass (fixture backend); export:web OK before these fixes.
+- NOT RUN: B3 (table, RLS, parent read) not built; real AI; native SecureStore; screen reader; UI tests for save-failure, Back-after-failed-save, batch switch, non-English near the storage cap; independent re-review of the fixes; hosted/real login.
+- Next: B3 (additive migration validated on a disposable database first, record any hosted change), then slice C (item 4). Another session is producing test packs under docs/product/coach-plus-*; check before creating the same slugs.

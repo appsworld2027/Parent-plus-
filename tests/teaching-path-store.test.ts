@@ -18,6 +18,15 @@ describe('teaching path device store (slice B2)', () => {
     kv.data.set(pathKey('a', 'b'), JSON.stringify({ batchId: 'b', draft: { stages: [{ name: 5 }], source: 's' }, versions: [] })); expect(await loadPath(kv, 'a', 'b')).toEqual(emptyPath('b'));
     kv.data.set(pathKey('a', 'b'), JSON.stringify({ batchId: 'OTHER', draft: null, versions: [] })); expect(await loadPath(kv, 'a', 'b')).toEqual(emptyPath('b'));
   });
+  it('TP-11 a storage read failure is reported and never read as an empty path', async () => {
+    const down: KV = { getItem: async () => { throw new Error('Session storage incomplete'); }, setItem: async () => {}, removeItem: async () => {} };
+    await expect(loadPath(down, 'a', 'b')).rejects.toThrow(/unreadable/i);
+  });
+  it('TP-11 damaged text is kept aside before it can be overwritten; repeated or out-of-order version numbers are refused', async () => {
+    const kv = mem(); kv.data.set(pathKey('a', 'b'), '{bad'); await loadPath(kv, 'a', 'b'); expect(kv.data.get(pathKey('a', 'b') + ':damaged')).toBe('{bad');
+    const v = (n: number) => ({ version: n, stages: st, approvedAt: '2026-11-29T10:00:00Z' });
+    kv.data.set(pathKey('a', 'c'), JSON.stringify({ batchId: 'c', draft: null, versions: [v(2), v(2)] })); expect((await loadPath(kv, 'a', 'c')).versions).toEqual([]);
+  });
   it('TP-12 a storage failure on save is reported, not swallowed', async () => {
     const bad: KV = { getItem: async () => null, setItem: async () => { throw new Error('full'); }, removeItem: async () => {} };
     await expect(savePathLocal(bad, 'a', emptyPath('b'))).rejects.toThrow();

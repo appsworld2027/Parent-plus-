@@ -1,4 +1,4 @@
-// Browser tests for docs/product/teaching-path/ACCEPTANCE.md (B2: TP-01..03, 05..07, 09). Fictional data; device storage only.
+// Browser tests for docs/product/teaching-path/ACCEPTANCE.md (B2: TP-02, 06, 07, 14). Fictional data; device storage only.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
@@ -36,7 +36,7 @@ test('TP-07 approving with an empty stage name is refused and nothing is approve
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await page.getByLabel('Stage 1 name', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
-  await expect(page.getByText('Give every stage a name.')).toBeVisible(); await expect(page.getByText('Approved version 1')).toHaveCount(0);
+  await expect(page.getByText('Stage 1: give it a name.')).toBeVisible(); await expect(page.getByText('Approved version 1')).toHaveCount(0);
 });
 test('TP-06 editing after approval keeps version 1 in view until approved again, then shows version 2', async ({ page }) => {
   await openBatch(page);
@@ -48,4 +48,15 @@ test('TP-06 editing after approval keeps version 1 in view until approved again,
   await expect(page.getByText('Draft (not approved)')).toBeVisible(); await expect(page.getByText(/Fictional v1/)).toBeVisible();
   await page.getByRole('button', { name: 'Continue editing draft', exact: true }).click(); await page.getByRole('button', { name: 'Approve path', exact: true }).click();
   await expect(page.getByText('Approved version 2')).toBeVisible();
+});
+
+test('TP-16 the coach adds a second stage by hand, names it, and approves two stages', async ({ page }) => {
+  await openBatch(page);
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.');
+  await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
+  await page.getByRole('button', { name: 'Add stage', exact: true }).click();
+  await page.getByLabel('Stage 4 name', { exact: true }).fill('Fictional extra stage');
+  await page.getByRole('button', { name: 'Approve path', exact: true }).click();
+  await expect(page.getByText('Approved version 1')).toBeVisible(); await expect(page.getByText(/4\. Fictional extra stage/)).toBeVisible();
 });

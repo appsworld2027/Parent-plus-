@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { approvePath, emptyPath, parentView, saveDraft, templateDrafter, validateStages, draftWithFallback, type Stage, type PathDrafter } from '../src/teachingpath/path';
+import { addStage, removeStage, MAX_VERSIONS, approvePath, emptyPath, parentView, saveDraft, templateDrafter, validateStages, draftWithFallback, type Stage, type PathDrafter } from '../src/teachingpath/path';
 const good: Stage[] = [{ name: 'Making friends with clay', when: 'First 1–3 months', acts: ['Roll and press'], signs: ['Touches clay without hesitation'] }];
 describe('teaching path rules (slice B1)', () => {
   it('TP-01 a typed talk about clay gives an editable 3–4 stage draft labelled as a template draft', async () => {
@@ -17,7 +17,7 @@ describe('teaching path rules (slice B1)', () => {
     const r = await draftWithFallback(broken, 'We roll clay'); expect(r.failed).toBe(true); expect(r.stages.length).toBe(1); expect(r.stages[0].name).toBe('');
   });
   it('TP-04 validation: names required, up to 6 stages, 6 items each, 120 characters', () => {
-    expect(validateStages([])).toMatch(/at least one stage/); expect(validateStages([{ ...good[0], name: ' ' }])).toMatch(/name/);
+    expect(validateStages([])).toMatch(/at least one stage/); expect(validateStages([good[0], { ...good[0], name: ' ' }])).toMatch(/Stage 2: .*name/);
     expect(validateStages(Array(7).fill(good[0]))).toMatch(/up to 6/); expect(validateStages([{ ...good[0], acts: Array(7).fill('x') }])).toMatch(/up to 6/);
     expect(validateStages([{ ...good[0], signs: ['x'.repeat(121)] }])).toMatch(/120/); expect(validateStages(good)).toBeNull();
   });
@@ -37,5 +37,13 @@ describe('teaching path rules (slice B1)', () => {
   it('TP-08 the stored path is a copy: later edits to the input do not change an approved version', () => {
     const input = structuredClone(good); const drafted = saveDraft(emptyPath('b1'), input, 's'); input[0].name = 'mutated'; const p = approvePath(drafted, new Date());
     expect(parentView(p)?.stages[0].name).toBe('Making friends with clay');
+  });
+  it('TP-16 the coach can add stages up to 6 and remove them down to 1', () => {
+    let st = [...good]; for (let i = 0; i < 9; i++) st = addStage(st); expect(st).toHaveLength(6); expect(st[5]).toEqual({ name: '', when: '', acts: [], signs: [] });
+    expect(removeStage(st, 0)).toHaveLength(5); expect(removeStage([good[0]], 0)).toHaveLength(1);
+  });
+  it('TP-17 only the latest versions are kept, and version numbers keep counting', () => {
+    let p = emptyPath('b1'); for (let i = 0; i < MAX_VERSIONS + 3; i++) p = approvePath(saveDraft(p, good, 's'), new Date());
+    expect(p.versions).toHaveLength(MAX_VERSIONS); expect(parentView(p)?.version).toBe(MAX_VERSIONS + 3); expect(p.versions[0].version).toBe(4);
   });
 });

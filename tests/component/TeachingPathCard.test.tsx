@@ -23,4 +23,9 @@ describe('teaching path card', () => {
     const h = renderToStaticMarkup(<StageEditor initial={st} source="Template draft (sample for clay)" busy={false} error="" onChange={noop} onApprove={noop} onCancel={noop} />);
     expect(h).toContain('Making friends with clay'); expect(text(h)).toContain('Template draft'); expect(text(h)).toContain('Approve path'); expect(h).toContain('Stage 1 name');
   });
+  it('TP-16 editor offers Add stage and Remove stage; web view warns that closing the tab clears the path', () => {
+    const h = renderToStaticMarkup(<StageEditor initial={[...st, ...st]} source="s" busy={false} error="" onChange={noop} onApprove={noop} onCancel={noop} />);
+    expect(h).toContain('Add stage'); expect(h).toContain('Remove stage 1');
+    expect(text(renderToStaticMarkup(<PathView path={emptyPath('b')} onDescribe={noop} onEditDraft={noop} />))).toContain('closing this browser tab clears it');
+  });
 });

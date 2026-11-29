@@ -267,7 +267,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={working} onPress={() => onScheduleBatch(selectedBatch.id)} />}
           <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
         </View>
-        <TeachingPathCard academy={academy} batch={selectedBatch.id} />
+        <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />

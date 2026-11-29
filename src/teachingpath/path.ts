@@ -6,24 +6,27 @@ export type DraftResult = { stages: Stage[]; source: string };
 // A real model is plugged in behind this interface (server function only, never a key in the app).
 export interface PathDrafter { draft(input: { talk: string }): Promise<DraftResult> }
 
-export const MAX_STAGES = 6, MAX_ITEMS = 6, MAX_TEXT = 120;
+export const MAX_STAGES = 6, MAX_ITEMS = 6, MAX_TEXT = 120, MAX_VERSIONS = 20;
 const copy = (s: Stage[]): Stage[] => s.map(x => ({ name: x.name, when: x.when, acts: [...x.acts], signs: [...x.signs] }));
 export function validateStages(stages: Stage[]): string | null {
   if (!stages.length) return 'Add at least one stage.';
   if (stages.length > MAX_STAGES) return `Use up to ${MAX_STAGES} stages.`;
-  for (const s of stages) {
-    if (!s.name.trim()) return 'Give every stage a name.';
-    if (s.acts.length > MAX_ITEMS || s.signs.length > MAX_ITEMS) return `Use up to ${MAX_ITEMS} activities and signs per stage.`;
-    for (const t of [s.name, s.when, ...s.acts, ...s.signs]) if (t.length > MAX_TEXT) return `Keep each line to ${MAX_TEXT} characters or fewer.`;
+  for (const [i, s] of stages.entries()) {
+    const at = `Stage ${i + 1}: `;
+    if (!s.name.trim()) return `${at}give it a name.`;
+    if (s.acts.length > MAX_ITEMS || s.signs.length > MAX_ITEMS) return `${at}use up to ${MAX_ITEMS} activities and ${MAX_ITEMS} signs.`;
+    for (const t of [s.name, s.when, ...s.acts, ...s.signs]) if (t.length > MAX_TEXT) return `${at}keep each line to ${MAX_TEXT} characters or fewer.`;
   }
   return null;
 }
+export const addStage = (st: Stage[]): Stage[] => st.length >= MAX_STAGES ? st : [...st, { name: '', when: '', acts: [], signs: [] }];
+export const removeStage = (st: Stage[], i: number): Stage[] => st.length <= 1 ? st : st.filter((_, k) => k !== i);
 export const emptyPath = (batchId: string): TeachingPath => ({ batchId, draft: null, versions: [] });
 export const saveDraft = (p: TeachingPath, stages: Stage[], source: string): TeachingPath => ({ ...p, draft: { stages: copy(stages), source } });
 export function approvePath(p: TeachingPath, now: Date): TeachingPath {
   if (!p.draft) throw new Error('There is no draft to approve.');
   const problem = validateStages(p.draft.stages); if (problem) throw new Error(problem);
-  return { ...p, draft: null, versions: [...p.versions, { version: p.versions.length + 1, stages: copy(p.draft.stages), approvedAt: now.toISOString() }] };
+  return { ...p, draft: null, versions: [...p.versions, { version: (p.versions[p.versions.length - 1]?.version ?? 0) + 1, stages: copy(p.draft.stages), approvedAt: now.toISOString() }].slice(-MAX_VERSIONS) };
 }
 // What a parent may see: only the latest approved version, never a draft.
 export function parentView(p: TeachingPath): PathVersion | null { const v = p.versions[p.versions.length - 1]; return v ? { ...v, stages: copy(v.stages) } : null; }
