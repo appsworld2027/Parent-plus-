@@ -30,7 +30,7 @@ beforeAll(async () => {
   await db.exec(readFileSync('supabase/migrations/202611270023_parent_quick_signals.sql', 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202611270026_class_announcements.sql', 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202611280030_web_push.sql', 'utf8'));
-  await db.exec(readFileSync('supabase/candidates/202611290050_security_hardening.sql', 'utf8'));
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290034_teaching_path', '202611290040_coach_page', '202611290050_security_hardening']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [parent, 'p'], [stranger, 's'], [otherCoach, 'o'], [parent2, 'p2'], [parent3, 'p3']]) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, coach, otherAcademy, otherCoach]);
@@ -132,5 +132,56 @@ describe('security hardening candidate', () => {
   it('M3 anonymous callers cannot claim a broadcast', async () => {
     await db.exec('reset role; set role anon');
     expect(await ok(`select public.claim_push_broadcast('${batch}')`)).toBe(false);
+  });
+});
+
+// Second review (Part B): teaching path parent rule and coach page contact screening.
+describe('security hardening candidate: teaching path and coach page', () => {
+  let db2: PGlite;
+  const as2 = (u: string | null) => db2.exec(`reset role; ${u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : 'reset request.jwt.claim.sub; set role anon;'}`);
+  const run = async (sql: string) => { try { return (await db2.query(sql)).rows as Record<string, unknown>[]; } catch { return null; } };
+  beforeAll(async () => {
+    db2 = await supabaseDatabase();
+    await db2.exec(readFileSync('supabase/migrations/202611270023_parent_quick_signals.sql', 'utf8'));
+    for (const f of ['202611270026_class_announcements', '202611280030_web_push']) await db2.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+    for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290034_teaching_path', '202611290040_coach_page']) await db2.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+    await db2.exec(readFileSync('supabase/candidates/202611290050_security_hardening.sql', 'utf8'));
+  });
+  it('B-M2 the coach page contact screen covers every field, other digits and separators and link words', async () => {
+    await db2.exec('reset role');
+    await db2.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'c@example.test',now())`, [coach]);
+    await db2.query(`insert into public.provider_profiles(user_id,name,phone,bio,sports,experience_years,status) values ($1,'Fictional Coach','9876543210','Fictional bio of a coach with real experience.','{Clay}',3,'verified')`, [coach]);
+    const vals = (over: string[]) => over.map(v => `'${v}'`).join(',');
+    const base = ['Clay modelling', 'Weekend clay classes for children.', '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
+    const probe = async (i: number, v: string) => { const a = [...base]; a[i] = v; return db2.query(`select 1 where (${a.map(x => `'${x.replace(/'/g, "''")}'`).join(` || ' ' || `)}) is not null`).then(() => a); };
+    let lastErr = '';
+    const check = async (a: string[]) => { try { await db2.query(`insert into public.coach_pages(user_id,activity,about,age_group,area,price_note) values ($1,$2,$3,$4,$5,$6) on conflict (user_id) do update set activity=excluded.activity, about=excluded.about, age_group=excluded.age_group, area=excluded.area, price_note=excluded.price_note`, [coach, ...a]); return true; } catch (e) { lastErr = String((e as Error).message); return false; } };
+    expect(await check(base), lastErr).toBe(true);
+    for (const [i, v] of [[3, 'bob@gmail.com'], [2, 'ages 5 to 8 mail me@x'], [3, 'call ९८७६५४३२१०'], [1, 'ring 98765.43210 after class'], [1, 'ping wa.me/919876543210'], [4, 'see www.myclay.in'], [3, 'my insta handle instagram'], [1, 'Call 98765/43210'], [2, '٠٩٨٧٦٥٤٣٢١']] as [number, string][]) {
+      const a = [...base]; a[i] = v; expect(await check(a), `${i}:${v}`).toBe(false);
+    }
+    void vals; void probe;
+  });
+  it('B-M1 the teaching path reaches only approved, current, verified-email parents of enrolled children', async () => {
+    await db2.exec('reset role');
+    for (const [u, e] of [[parent, 'p'], [stranger, 's']]) await db2.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now()) on conflict do nothing`, [u, `${e}@example.test`]);
+    await db2.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A')`, [academy, coach]);
+    await db2.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Fictional Child')`, [student, academy]);
+    await db2.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Batch')`, [batch, academy]);
+    await db2.query(`insert into public.enrolments(academy_id,student_id,batch_id) values ($1,$2,$3)`, [academy, student, batch]);
+    await db2.query(`insert into public.parent_families(id,owner_id,parent_name,name) values ($1,$2,'Fictional Parent','Fictional Family')`, [family, parent]);
+    await db2.query(`insert into public.family_children(id,family_id,name) values ($1,$2,'Fictional Kid')`, [child, family]);
+    await db2.exec('set session_replication_role = replica');
+    await db2.query(`insert into public.parent_coach_links(academy_id,student_id,family_id,child_id,parent_user_id,guardian_email,coach_approved_at,coach_approved_by,approval_request_id) values ($1,$2,$3,$4,$5,'p@example.test',now(),$6,$7)`, [academy, student, family, child, parent, coach, id(901)]);
+    await db2.exec('set session_replication_role = origin');
+    await as2(coach);
+    expect(await run(`select public.publish_teaching_path('${batch}', '[{"name":"Fictional first month","when":"Month 1","acts":["pinch"],"signs":["shapes"]}]'::jsonb)`)).not.toBeNull();
+    await as2(parent); expect((await run('select * from public.get_parent_teaching_paths()'))?.length).toBe(1);
+    await as2(stranger); expect((await run('select * from public.get_parent_teaching_paths()'))?.length).toBe(0);
+    await db2.exec(`reset role; update auth.users set email='moved@example.test' where id='${parent}'`);
+    await as2(parent); expect((await run('select * from public.get_parent_teaching_paths()'))?.length).toBe(0);
+    await db2.exec(`reset role; update auth.users set email='p@example.test' where id='${parent}'`);
+    await db2.exec(`reset role; update public.students set archived_at = now() where id='${student}'`);
+    await as2(parent); expect((await run('select * from public.get_parent_teaching_paths()'))?.length).toBe(0);
   });
 });
