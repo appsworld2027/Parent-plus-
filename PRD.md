@@ -6,7 +6,7 @@ Parent App and Coach/Tutor App requirements, shared platform and launch criteria
 
 This is the repository’s full-product requirements draft. It sets the direction for both apps and the shared platform. See [current implementation and validation status](PROGRESS.md) and the [revised prototypes](founders/prototypes/README.md).
 
-The [earlier Coach PRD](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md) and the [Parent first-slice requirements](founders/product/PARENT_PRD.md) retain detailed requirements for the existing application. The [original Word document](founders/product/Parent_Plus_Full_Product_PRD.docx) preserves the supplied draft.
+The [earlier Coach PRD](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md) and the [Parent first-slice requirements](founders/product/PARENT_PRD.md) retain detailed requirements for the existing application. The [original Word document](docs/archive/founders/product/Parent_Plus_Full_Product_PRD.docx) preserves the supplied draft.
 
 ## Product review and relationship to the current app
 
@@ -14,7 +14,7 @@ This is a proposed full-product direction for founder review. It does not by its
 
 The revised prototypes are interactive design references. Their local state, sample records, previews, simulated sends, and success messages do not prove persistent or connected behavior. The prototype feature map itself marks identity, provider verification, shared APIs, permissions, media, messaging, payments, support, and marketplace functions as requiring backend or operational services. Treat prototype interactions as design intent until their acceptance criteria pass against the real app and authorized service.
 
-The owner's19November visual instruction makes the latest saved Coach/Tutor upload3 and Aurora Parent upload1 authoritative for existing screens' colors, typography, icons and control treatment. Apply their final CSS cascade, including late Aurora overrides and Coach's inline pastel accents; do not substitute a new theme. The [visual reference and acceptance criteria](ai-workspace/validation/PROTOTYPE_VISUAL_REFERENCE.md) record the exact source hashes and measurements. This visual requirement does not authorize prototype-only functionality or changes to identity, consent, approval or data access.
+The owner's19November visual instruction makes the latest saved Coach/Tutor upload3 and Aurora Parent upload1 authoritative for existing screens' colors, typography, icons and control treatment. Apply their final CSS cascade, including late Aurora overrides and Coach's inline pastel accents; do not substitute a new theme. The [visual reference and acceptance criteria](docs/engineering/design/PROTOTYPE_VISUAL_REFERENCE.md) record the exact source hashes and measurements. This visual requirement does not authorize prototype-only functionality or changes to identity, consent, approval or data access.
 
 ### Changes that need product reconciliation
 
@@ -1303,7 +1303,7 @@ Report activation, supply, value, retention, commercial reliability and operatio
 
 ### 10.1 Deployment readiness status
 
-**Current assessment on 19 November 2026: tested development candidate; deployment readiness is unverified.** The full-product scope and P0/P1/P2 sequencing remain draft recommendations. Passing automated checks, producing a preview, or merging documentation does not establish that the product is safe or complete to deploy. Current evidence is recorded in [PROGRESS.md](PROGRESS.md), [validation](ai-workspace/validation/VALIDATION.md), [hosted verification](ai-workspace/validation/VERCEL_QA.md), [roster and Parent flow review](ai-workspace/validation/BROKEN_FLOW_QA.md), and the [Parent first-slice requirements](founders/product/PARENT_PRD.md).
+**Current assessment on 19 November 2026: tested development candidate; deployment readiness is unverified.** The full-product scope and P0/P1/P2 sequencing remain draft recommendations. Passing automated checks, producing a preview, or merging documentation does not establish that the product is safe or complete to deploy. Current evidence is recorded in [PROGRESS.md](PROGRESS.md), [validation](docs/archive/ai-workspace/validation/VALIDATION.md), [hosted verification](docs/records/qa/VERCEL_QA.md), [roster and Parent flow review](docs/archive/ai-workspace/validation/BROKEN_FLOW_QA.md), and the [Parent first-slice requirements](founders/product/PARENT_PRD.md).
 
 Earlier MM commits have strong test evidence: commit `9e2a534` passed full CI, and commit `a401e1a` records 13 passing disposable Supabase service journeys. Those results do not verify the current `MM/Consolidated` head or current production. Independent QA found no CI runs for that exact branch tip, and main contains different runtime files. The current repairs are recorded on `MM/development`, while this product-documentation update is on `MM/Consolidated`. Several deployment-critical journeys and operational controls remain unverified. Current branch policy permits MM development on `MM/development` and requires a separate explicit owner instruction for main promotion or release.
 

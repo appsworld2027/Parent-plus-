@@ -1,3 +1,3 @@
 # Developer guide moved
 
-See the [canonical developer guide](../ai-workspace/development/DEVELOPER_GUIDE.md).
+See the [canonical developer guide](engineering/development/DEVELOPER_GUIDE.md).

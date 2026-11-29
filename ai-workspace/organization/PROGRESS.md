@@ -4,7 +4,7 @@ Branch: MM/ai-organization-setup, based on current main (74de4bbb105641fb0ea3872
 
 ## Verified
 - Inspected open draft PR #19. Its head is f74f7981deabecc2fe0a5eeaadc2189484d6ad9, based on older main f858aad85577c1e49ae24f06ba260778ecb83ddd, and its latest diff reports 163 files.
-- Inspected current root AGENTS.md, ai-workspace/README.md, ai-workspace/development/DEVELOPER_GUIDE.md, consolidated product roadmap, and current GitHub Actions workflow.
+- Inspected current root AGENTS.md, ai-workspace/README.md, docs/engineering/development/DEVELOPER_GUIDE.md, consolidated product roadmap, and current GitHub Actions workflow.
 - Existing repository already has extensive operating guidance, quality workflows and product requirements. Reuse those rather than installing duplicate systems.
 - Local cloud checkout is AM/consolidated, clean. GitHub connector was used for remote inspection and setup branch content.
 

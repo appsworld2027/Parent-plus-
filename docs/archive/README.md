@@ -1,0 +1,2 @@
+# Archive
+Replaced or historical documents, moved here on 30 Nov 2026 with their original folder path preserved (`docs/archive/<original path>`). Each Markdown file carries a banner naming its original location. Nothing here is current guidance. The full list of moves: [docs/records/docs-rearrangement-moves.csv](../records/docs-rearrangement-moves.csv). Database-change records, decisions and evidence were not deleted.

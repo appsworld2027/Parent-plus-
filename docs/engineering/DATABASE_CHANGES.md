@@ -5,7 +5,7 @@ Master list (created 30 Nov 2026). One database matters: Supabase project `paren
 How this was checked: the "Applied" table is the Supabase migration list read from the hosted project on 30 Nov 2026 (29 entries). The "Source" column links the file in this repository. Applied dates are the version prefix (UTC). Nothing was changed on the database by this page. Row contents were not inspected.
 
 ## Two ledgers
-1. **Updates 001-014** (coach foundation to verified parent connections): files in [supabase/migrations/](../../supabase/migrations/), recorded in the in-database table `coach_private.schema_migrations` ([AGENTS.md](../../AGENTS.md), [docs/SUPABASE_SETUP.md](../SUPABASE_SETUP.md)). Not re-listed by the hosted migration list below; not re-verified on 30 Nov.
+1. **Updates 001-014** (coach foundation to verified parent connections): files in [supabase/migrations/](../../supabase/migrations/), recorded in the in-database table `coach_private.schema_migrations` ([AGENTS.md](../../AGENTS.md), [docs/archive/docs/SUPABASE_SETUP.md](../archive/docs/SUPABASE_SETUP.md)). Not re-listed by the hosted migration list below; not re-verified on 30 Nov.
 2. **Supabase migrations after 014**: the table below. The earlier statement "installed list stops at 014" was wrong.
 
 ## Applied after 014 (hosted migration list, 30 Nov 2026)

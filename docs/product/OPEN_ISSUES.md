@@ -26,4 +26,4 @@ Created 30 Nov 2026 from the [review report](https://claude.ai/artifact/XkJHz6Ha
 | I-13 | Not independently reviewed: all self-built features before 29 Nov; Cezar not installed | [SESSION_STATE log](checkpoints/2026-11-27-to-29-session-state-log.md) | AI: fresh reviewer where useful |
 
 ## Public repository
-The repository is public. The review reported security notes, test-account addresses and a GitHub no-reply email in docs ([DEVELOPER_GUIDE.md line 171](../../ai-workspace/development/DEVELOPER_GUIDE.md)). Per AGENTS.md Part 1 this is not a gate. Tidy-ups are in plan step 4; making the repository private or rewriting history is a separate founder choice, not started.
+The repository is public. The review reported security notes, test-account addresses and a GitHub no-reply email in docs ([DEVELOPER_GUIDE.md line 171](../engineering/development/DEVELOPER_GUIDE.md)). Per AGENTS.md Part 1 this is not a gate. Tidy-ups are in plan step 4; making the repository private or rewriting history is a separate founder choice, not started.
