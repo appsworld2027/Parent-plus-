@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from './support/supabaseDatabase';
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [coach, parent, otherParent, otherCoach] = [1, 2, 3, 4].map(id);
-const [academy, otherAcademy, stuA, stuB, famA, famB, childA, childB, linkA, linkB] = [11, 12, 21, 22, 51, 52, 61, 62, 71, 72].map(id);
+const [academy, otherAcademy, stuA, stuB, stuC, famA, famB, childA, childB, childC, linkA, linkB, linkC] = [11, 12, 21, 22, 23, 51, 52, 61, 62, 63, 71, 72, 73].map(id);
 let db: PGlite;
 const as = (u: string) => db.exec(`reset role; set request.jwt.claim.sub = '${u}'; set role authenticated;`);
 async function ok(sql: string) { try { await db.query(sql); return true; } catch { return false; } }
@@ -15,11 +15,13 @@ beforeAll(async () => {
   db = await supabaseDatabase(); await db.exec(readFileSync('supabase/candidates/202611300074_parent_messages.sql', 'utf8')); await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [parent, 'p'], [otherParent, 'q'], [otherCoach, 'o']]) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, coach, otherAcademy, otherCoach]);
-  for (const [s, n] of [[stuA, 'A'], [stuB, 'B']]) await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,$3)`, [s, academy, `Fictional ${n}`]);
+  for (const [s, n] of [[stuA, 'A'], [stuB, 'B'], [stuC, 'C']]) await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,$3)`, [s, academy, `Fictional ${n}`]);
   await db.query(`insert into public.parent_families(id,owner_id,parent_name,name) values ($1,$2,'Fictional Parent','Fam A'),($3,$4,'Other Parent','Fam B')`, [famA, parent, famB, otherParent]);
-  await db.query(`insert into public.family_children(id,family_id,name) values ($1,$2,'Child A'),($3,$4,'Child B')`, [childA, famA, childB, famB]);
+  await db.query(`insert into public.family_children(id,family_id,name) values ($1,$2,'Child A'),($3,$4,'Child B'),($5,$4,'Child C')`, [childA, famA, childB, famB, childC]);
   await db.exec('alter table public.parent_coach_links drop constraint if exists parent_link_approval_required'); // disposable fixture only
   await db.query(`insert into public.parent_coach_links(id,academy_id,student_id,family_id,child_id,parent_user_id) values ($1,$2,$3,$4,$5,$6),($7,$2,$8,$9,$10,$11)`, [linkA, academy, stuA, famA, childA, parent, linkB, stuB, famB, childB, otherParent]);
+  // a mismatched link: the parent_user_id is `parent` but the family belongs to `otherParent`; neither may use it
+  await db.query(`insert into public.parent_coach_links(id,academy_id,student_id,family_id,child_id,parent_user_id) values ($1,$2,$3,$4,$5,$6)`, [linkC, academy, stuC, famB, childC, parent]);
 });
 describe('parent messages candidate', () => {
   it('MS-01/03 coach and parent send; the server sets the sender; order is by time', async () => {
@@ -55,5 +57,17 @@ describe('parent messages candidate', () => {
   it('MS-09 the 61st message in an hour from one side is refused', async () => {
     await db.exec(`reset role; delete from public.family_messages where link_id='${linkB}'`); await db.exec(`insert into public.family_messages(link_id,academy_id,sender,sender_user,body) select '${linkB}','${academy}','parent','${otherParent}','m'||g from generate_series(1,60) g`);
     await as(otherParent); expect(await send(linkB, 'sixty-one')).toBe(false); await as(coach); expect(await send(linkB, 'coach still can')).toBe(true);
+  });
+  it('MS-03 review fix: a link whose parent_user_id and family owner differ is usable by neither parent', async () => {
+    for (const u of [parent, otherParent]) { await as(u); expect(await send(linkC)).toBe(false); }
+    await as(coach); expect(await send(linkC)).toBe(true);
+  });
+  it('MS-05 review fix: blocking a thread the other side already blocked is refused, not silently ignored; blocking again by the same side is fine', async () => {
+    await as(otherParent); expect(await ok(`select public.block_family_thread('${linkB}')`)).toBe(true); expect(await ok(`select public.block_family_thread('${linkB}')`)).toBe(true);
+    await as(coach); expect(await ok(`select public.block_family_thread('${linkB}')`)).toBe(false);
+    await as(otherParent); expect(await ok(`select public.unblock_family_thread('${linkB}')`)).toBe(true);
+  });
+  it('MS-06 review fix: at most 10 reports per hour per side per thread', async () => {
+    await as(coach); let okCount = 0; for (let i = 0; i < 12; i++) if (await ok(`select public.report_family_thread('${linkB}','spam ${i}')`)) okCount++; expect(okCount).toBe(10);
   });
 });

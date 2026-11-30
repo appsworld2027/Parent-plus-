@@ -31,7 +31,7 @@ describe('followups candidate', () => {
     expect(await add('after closing room')).toBe(true);
   });
   it('FU-06 parent, other coach, anon refused; direct writes refused', async () => {
-    await db.exec('reset role'); const fid = (await rows(`select id from public.coach_followups where status='open' limit 1`))[0].id;
+    await db.exec('reset role'); await db.exec(`delete from public.coach_followups where title like 'bulk %'`); const fid = (await rows(`select id from public.coach_followups where status='open' limit 1`))[0].id; // below the 200 limit, so a refusal can only come from the owner check
     for (const u of [parent, otherCoach]) { await as(u); expect((await rows('select * from public.coach_followups')).length).toBe(0); expect(await add('x')).toBe(false); expect(await ok(`select public.close_followup('${fid}','Done')`)).toBe(false); }
     await as(coach); expect(await ok(`update public.coach_followups set status='closed'`)).toBe(false); expect(await ok(`insert into public.coach_followups(academy_id,title,created_by) values ('${academy}','x','${coach}')`)).toBe(false);
     await db.exec(`reset role; set request.jwt.claim.sub = ''; set role anon;`); expect(await add('x')).toBe(false);

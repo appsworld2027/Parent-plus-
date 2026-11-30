@@ -43,6 +43,7 @@ How this was checked: the "Applied" table is the Supabase migration list read fr
 | 20261130 (applied via Supabase MCP, 30 Nov 2026) | makeup_classes | [candidates/202611300071_makeup_classes.sql](../../supabase/candidates/202611300071_makeup_classes.sql); table makeup_offers, functions offer_makeup, log_makeup_reply, complete_makeup |
 | 20261130 (applied via Supabase MCP, 30 Nov 2026) | venue_reschedule | [candidates/202611300072_venue_reschedule.sql](../../supabase/candidates/202611300072_venue_reschedule.sql); tables batch_venue_notes, class_reschedules, function save_venue_note, trigger on class_sessions |
 | 20261130 (applied via Supabase MCP, 30 Nov 2026) | followups | [candidates/202611300073_followups.sql](../../supabase/candidates/202611300073_followups.sql); table coach_followups, functions add_followup, close_followup |
+| 20261130 (applied via Supabase MCP, 30 Nov 2026) | parent_messages | [candidates/202611300074_parent_messages.sql](../../supabase/candidates/202611300074_parent_messages.sql); tables family_messages, family_thread_states, family_thread_reports (no app access), helper coach_private.message_side, functions send/block/unblock/report |
 
 "No matching file name found" means the repository holds that change inside another file or only in a checkpoint; it is a gap in the record, not evidence it is missing from the database. Edge Function `notify-batch` (source [supabase/functions/notify-batch/index.ts](../../supabase/functions/notify-batch/index.ts)) is deployed separately and is not in this list.
 

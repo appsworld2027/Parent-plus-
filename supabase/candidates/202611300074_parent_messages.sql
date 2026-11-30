@@ -59,6 +59,7 @@ declare side text;
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   side := coach_private.message_side(target_link); if side is null then raise exception 'Not available' using errcode = '42501'; end if;
+  if exists (select 1 from public.family_thread_states where link_id = target_link and blocked_by <> side) then raise exception 'The other side already blocked this conversation' using errcode = '22023'; end if;
   insert into public.family_thread_states(link_id, blocked_by) values (target_link, side) on conflict (link_id) do nothing;
   return true;
 end $$;
@@ -81,6 +82,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   side := coach_private.message_side(target_link); if side is null then raise exception 'Not available' using errcode = '42501'; end if;
   if char_length(r) not between 1 and 300 then raise exception 'Reason must be 1 to 300 characters' using errcode = '22023'; end if;
+  if (select count(*) from public.family_thread_reports where link_id = target_link and reporter = side and created_at > now() - interval '1 hour') >= 10 then raise exception 'Too many reports this hour' using errcode = '22023'; end if;
   insert into public.family_thread_reports(link_id, reporter, reporter_user, reason) values (target_link, side, auth.uid(), r);
   return true;
 end $$;

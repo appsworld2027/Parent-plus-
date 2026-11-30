@@ -17,9 +17,9 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 | MS-01 | The coach (student profile) and the linked parent (Parent home) each send text (1 to 1000 characters) in the child's thread; messages show in time order, newest 50 loaded; empty state "No messages yet." |
 | MS-02 | Blank or over-long text is refused with a message and nothing is saved |
 | MS-03 | The sender is set by the server from the signed-in user; anyone who is neither the academy's coach nor the linked parent cannot read or send; threads of two children never mix |
-| MS-04 | When the link is no longer active, new messages are refused; earlier messages stay readable |
+| MS-04 | When the link is no longer active, new messages are refused; earlier messages stay readable to the coach (the coach screen shows the thread read-only). The Parent app lists only active connections, so a parent cannot open an ended thread: NOT covered, needs a parent-side history function |
 | MS-05 | Either side can block; while blocked neither side can send; only the side that blocked can unblock; the screen says who blocked |
-| MS-06 | Either side can report a conversation with a reason (1 to 300 characters); the other side is not told and cannot read reports |
+| MS-06 | Either side can report a conversation with a reason (1 to 300 characters, at most 10 per hour per side); the other side is not told and cannot read reports |
 | MS-07 | The screen shows only that a message is saved (time), never delivered or read |
 | MS-08 | A failed send keeps the typed text with a readable message; two quick taps send once; a load failure shows Try again |
 | MS-09 | At most 60 messages per hour per sender per thread; the 61st is refused with a plain message |

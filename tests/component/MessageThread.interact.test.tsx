@@ -17,7 +17,7 @@ function client(data: { messages: any[]; blockedBy: string | null }, rpc: (n: st
   const mk = (t: string) => { const c: any = { select: () => c, eq: () => c, order: () => c, limit: () => c, maybeSingle: () => c, then: (f: any) => Promise.resolve(failLoad ? { data: null, error: { message: 'x' } } : { data: t === 'family_messages' ? data.messages : data.blockedBy ? { blocked_by: data.blockedBy } : null, error: null }).then(f) }; return c; };
   return { from: (t: string) => mk(t), rpc: async (n: string, a: any) => rpc(n, a) } as any;
 }
-const mount = async (c: any, role: 'coach' | 'parent' = 'coach') => { await act(async () => { root.render(<MessageThread link="l1" role={role} otherName="Fictional Parent" timezone="Asia/Kolkata" client={c} />); }); await tick(); };
+const mount = async (c: any, role: 'coach' | 'parent' = 'coach', ended = false) => { await act(async () => { root.render(<MessageThread link="l1" role={role} otherName="Fictional Parent" timezone="Asia/Kolkata" client={c} ended={ended} />); }); await tick(); };
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('MessageThread', () => {
@@ -52,5 +52,10 @@ describe('MessageThread', () => {
   });
   it('MS-08 load failure shows Try again and changes nothing', async () => {
     await mount(client({ messages: [], blockedBy: null }, () => ({ data: null, error: null }), true)); expect(text()).toContain('Messages could not be loaded.'); expect(el('Try again')).toBeTruthy();
+  });
+  it('MS-04/07 review fix: an ended connection keeps history readable with no composer or block; and the screen says new messages are seen when the other side opens the app', async () => {
+    await mount(client({ messages: [m('1', 'parent', 'Old note', '2026-11-30T10:30:00Z')], blockedBy: null }, () => ({ data: null, error: null })), 'coach', true);
+    expect(text()).toContain('Old note'); expect(text()).toContain('This connection has ended. Earlier messages stay readable.'); expect(el('Send message')).toBeNull(); expect(el('Block conversation')).toBeNull();
+    await mount(client({ messages: [], blockedBy: null }, () => ({ data: null, error: null }))); expect(text()).toContain('find a new message when they open the app');
   });
 });

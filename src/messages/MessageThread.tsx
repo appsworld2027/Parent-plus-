@@ -9,7 +9,7 @@ import { blockThread, checkBody, checkReason, reportThread, sendMessage, stateLi
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null }) {
+export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null, ended = false }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
   const lock = useRef(false);
@@ -30,21 +30,22 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
   const line = stateLine(blockedBy, role);
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text>
-    <Text style={s.small}>Saved in the app. Nothing is sent by WhatsApp or SMS.</Text>
+    <Text style={s.small}>Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app.</Text>
     {!msgs.length && <Text style={s.small}>No messages yet.</Text>}
     {msgs.map(x => <View key={x.id} style={s.msg}><Text style={s.bold}>{x.sender === role ? 'You' : otherName} · {timeLabel(x.created_at, timezone)}</Text><Text style={s.body}>{x.body}</Text></View>)}
     {!!line && <Text accessibilityRole="alert" style={s.err}>{line}</Text>}
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}{!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
-    {!blockedBy && <View>
+    {ended && <Text style={s.small}>This connection has ended. Earlier messages stay readable.</Text>}
+    {!blockedBy && !ended && <View>
       <TextInput accessibilityLabel="Message" value={text} onChangeText={v => { setText(v.slice(0, 1000)); setError(''); }} placeholder="Write a message" multiline style={s.input} />
       <Btn label="Send message" disabled={busy} onPress={() => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); }} />
     </View>}
-    {blockedBy === role && <Btn label="Unblock conversation" soft disabled={busy} onPress={() => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); }} />}
+    {blockedBy === role && !ended && <Btn label="Unblock conversation" soft disabled={busy} onPress={() => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); }} />}
     {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it.</Text><Btn label="Confirm block" disabled={busy} onPress={() => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
     {asking === 'report' && <View><Text style={s.small}>Tell us what happened. The other person is not told who reported.</Text>
       <TextInput accessibilityLabel="Reason for report" value={reason} onChangeText={v => setReason(v.slice(0, 300))} placeholder="What happened?" style={s.input} />
       <Btn label="Send report" disabled={busy} onPress={() => { const bad = checkReason(reason); if (bad) { setError(bad); return; } void run(() => reportThread(client, link, reason), 'Report sent. The other person is not told.', () => { setAsking(null); setReason(''); }); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
-    {!asking && <View style={s.wrap}>{!blockedBy && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}<Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} /></View>}
+    {!asking && <View style={s.wrap}>{!blockedBy && !ended && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}<Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} /></View>}
   </View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', fontSize: 12 }, body: { color: c.text, marginTop: 2 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, msg: { marginTop: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

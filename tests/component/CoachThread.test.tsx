@@ -24,4 +24,8 @@ describe('CoachThread', () => {
     await act(async () => { root.render(<CoachThread academy="a" student="s" name="Fictional Ria" timezone="Asia/Kolkata" client={{ rpc: async () => ({}), from: () => q(null, true) } as any} />); }); await tick();
     expect(host.textContent).toContain('Messages could not be loaded.'); expect(host.querySelector('[aria-label="Try again"]')).toBeTruthy();
   });
+  it('MS-04 review fix: the latest link is used even when it has ended, and it is shown read-only', async () => {
+    await act(async () => { root.render(<CoachThread academy="a" student="s" name="Fictional Ria" timezone="Asia/Kolkata" client={{ rpc: async () => ({}), from: (t: string) => q(t === 'parent_coach_links' ? { id: 'l1', active: false } : t === 'family_messages' ? [{ id: '1', sender: 'parent', body: 'Earlier note', created_at: '2026-11-30T10:30:00Z' }] : null) } as any} />); }); await tick();
+    expect(host.textContent).toContain('Earlier note'); expect(host.textContent).toContain('This connection has ended.'); expect(host.querySelector('[aria-label="Send message"]')).toBeNull();
+  });
 });
