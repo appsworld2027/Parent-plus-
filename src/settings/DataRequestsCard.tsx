@@ -32,7 +32,7 @@ export function DataRequestsCard({ academy, academyName, timezone, today, client
     catch { setErr('Your data could not be loaded. Nothing was changed.'); return; }
     const f = buildDataFile(academyName, day, d);
     if (!(await deliver(f.name, f.content, 'application/json'))) { setErr('Sharing is not available here. Nothing was changed.'); return; }
-    setMsg('Your data file is ready.'); void requestAction(client, academy, 'export').then(() => refresh());
+    const rec = await requestAction(client, academy, 'export'); setMsg(rec.ok ? 'Your data file is ready.' : 'Your data file is ready. The request could not be recorded.'); if (rec.ok) await refresh();
   });
   const close = () => guarded(async () => {
     const r = await requestAction(client, academy, 'closure'); setConfirm(false);
@@ -41,7 +41,7 @@ export function DataRequestsCard({ academy, academyName, timezone, today, client
   const closing = open?.includes('closure');
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Your data</Text>
-    <Text style={s.small}>Download your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap.</Text>
+    <Text style={s.small}>Download your roster: students, enrolments and batches (not attendance, notes, messages or payments yet). Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap.</Text>
     {!!msg && <Text accessibilityRole="alert" style={s.small}>{msg}</Text>}{!!err && <Text accessibilityRole="alert" style={s.err}>{err}</Text>}
     <Btn label="Download my data" disabled={busy} onPress={() => { void download(); }} />
     {closing ? <Text style={s.bold}>Account closure request: {statusLabel('received')}</Text>

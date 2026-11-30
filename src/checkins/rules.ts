@@ -20,7 +20,7 @@ export function checkinCandidates(sessions: PatternSession[], marks: PatternMark
       if (mark.get(`${x.id}|${e.student_id}`) !== 'absent') break;
       if (!streak) last = x.id; streak++;
     }
-    if (streak >= CHECKIN_STREAK) out.push({ studentId: e.student_id, name: student.name, batchId: e.batch_id, streak, lastSessionId: last });
+    if (streak === CHECKIN_STREAK) out.push({ studentId: e.student_id, name: student.name, batchId: e.batch_id, streak, lastSessionId: last });
   }
   return out.sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name));
 }

@@ -15,7 +15,7 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 ## Criteria
 | ID | Then |
 |---|---|
-| CK-01 | A child whose last 2 recorded, non-cancelled, past classes in a batch were both "absent" appears in "Worth a kind check-in"; 1 absence, a present/late/excused latest mark, or an unmarked class in the run does not |
+| CK-01 | A child whose last 2 recorded, non-cancelled, past classes in a batch were both "absent" (exactly 2: a 3rd absence belongs to the Attendance alerts card only, so the cards never overlap) appears in "Worth a kind check-in"; 1 absence, a present/late/excused latest mark, or an unmarked class in the run does not |
 | CK-02 | The message is fixed fact-only text naming the child and batch, with "No reply needed if you are busy"; it never contains a guess about why, leaving, scores or comparison |
 | CK-03 | The coach reviews the message; nothing opens or sends until she taps "Open in WhatsApp"; with no valid phone, the card says so and offers Share message only |
 | CK-04 | "Dismiss" hides that child for that latest missed class on this device; a newer absence brings the card back; corrupt storage is ignored |
@@ -29,5 +29,5 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 | ST-02 | A request is recorded once per kind while open ("Received · awaiting verification"); a second tap shows the existing request; nothing is deleted |
 | ST-03 | Only the academy owner can create or read requests; parents, other coaches, anon and direct table writes are refused |
 | ST-04 | Failure keeps the screen usable and says nothing was changed; double tap acts once |
-Out: server-side verification of requests, real deletion, Communication report, scheduled exports, push notifications.
+Known limits (review 30 Nov): the data file is the roster only (students, enrolments, batches), not attendance, notes, messages or payments; a closure request cannot be withdrawn yet; phone is the first valid contact, not the primary guardian; 45-day window. Out: server-side verification of requests, real deletion, Communication report, scheduled exports, push notifications.
 Tests: tests/checkins.test.ts, tests/reports-export.test.ts, tests/data-requests.test.ts, tests/data-requests-candidate.test.ts (disposable DB), tests/component/CheckinsCard.interact.test.tsx, tests/component/ReportsCard.interact.test.tsx, tests/component/DataRequestsCard.interact.test.tsx. NOT RUN: live preview run; device; real WhatsApp; Cezar.
