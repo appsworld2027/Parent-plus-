@@ -21,4 +21,4 @@ const rows = (trace.match(/^\| \d+\. /gm) || []).length;
 if (rows !== views.length) problems.push(`trace has ${rows} step rows, prototype has ${views.length} steps`);
 console.log(`prototype steps: ${views.length}, trace rows: ${rows}, problems: ${problems.length}`);
 for (const p of problems) console.log('PROBLEM ' + p);
-process.exit(0);
+process.exit(process.argv.includes('--strict') && problems.length ? 1 : 0);

@@ -32,7 +32,7 @@ Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; r
 - A capability missing from the prototype is not removed for that reason: judge infrastructure, security, accessibility, error handling and backend needs on their own.
 - Simulated parts of the mock (AI, voice, WhatsApp, payments) set the intended experience, not the technical method. Platform rules (pull request into main, no secrets, no new paid service) still apply.
 
-## Product rules
+## Product rules (tier 2 unless a line quotes the founder)
 - Free for coaches. Never make a coach type things only to feed the parent app.
 - No rankings, comparisons, child deadlines, scores or diagnoses (ages about 3 to 7).
 - AI only drafts. The coach reviews before anything reaches a parent. A failed AI call must leave a manual path.
@@ -41,16 +41,18 @@ Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; r
 - Nobody is marked present without the coach's action and save.
 
 ## Build order
+This table records the 29 Nov slice plan. Where a slice is narrower than the prototype, the prototype is the target (DECISIONS_LOG, baseline v2). A built slice is not parity.
+
 | # | Work | Done when |
 |---|---|---|
 | 0 | Sync `MM/development`; run `npm run check`, `npm run test:e2e`, `npm run export:web`; confirm the Coach Plus rename (display names only; keep slug, package ID, scheme) | Results recorded; failures fixed; no user-visible "Parent Plus Coach" left |
 | 1 | `GAP_TABLE.md`: 30 pilot features and the ideas below as works / partly / missing / not tested, with file or test evidence. Same session, not a gate | Table saved; carry on to 2 |
 | 2 | Slice A: quick start + safety card | New coach reaches a first marked class from a short setup; existing safety note is visible to that coach at attendance, and to no parent or other academy |
 | 3 | Slice B: teaching path | Coach describes teaching by typing (voice optional later); gets editable draft of 3-4 stages; approves; versions kept; unapproved content invisible to parents |
-| 4 | Slice C: one-minute class + share kit | Reuse Spotlight (up to 3 children) and smart attendance; quick observation taps; class update preview; coach shares by WhatsApp link; no individual child detail in group text |
-| 5 | Child card (extend monthly progress report) | Attendance, up to 3 dated observations, what the class works on next; only to that child's family; says so when there is too little to report |
+| 4 | Slice C: one-minute class + share kit | Reuse Spotlight (up to 3 children) and smart attendance; class topics, then up to 3 children with a sign and Tried / With help / On own; class update preview; coach shares by WhatsApp link; no individual child detail in group text |
+| 5 | Child card (extend monthly progress report) | The month's attendance, topics and dated observations, one optional home idea, coach approval; only to that child's family; says so when there is too little to report |
 | 6 | Parent info sheet + coach-shared page | Page off by default; needs a checked coach profile (1.3-F2); no children, no exact home address; coach can unpublish. Needs its own contract: today's C1.3 "publish" is private. Replace the "Sport" label with a general activity field |
-| 7 | Trial request and waitlist | Coach accepts or declines; no automatic seat hold unless built and tested |
+| 7 | Trial request and waitlist | Accepting holds a place and is refused when full; until that is built the app must say no place is held |
 | 8 | Flexible fee plans, coach-unwell notice, My Week across academies | Academy data stays separate. My Week changes 2.1-F1: log it. Check workspace candidates 015-021 before designing |
 | Later | Public directory | Not now |
 

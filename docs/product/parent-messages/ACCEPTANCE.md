@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G5b — parent messages (one thread per connected child)
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Closes trace step "Parent messages" (REQUIREMENTS 9.1-F1, 9.1-F2).
 
 ## Options and recommendation (reversible)

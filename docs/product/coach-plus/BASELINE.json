@@ -26,7 +26,8 @@
   "evidence": [
     "docs/product/coach-plus/reconciliation/FEATURE_RECONCILIATION.md",
     "docs/product/coach-plus/reconciliation/TEST_AND_DATABASE.md",
-    "docs/product/coach-plus/reconciliation/CI_AND_CONTEXT.md"
+    "docs/product/coach-plus/reconciliation/CI_AND_CONTEXT.md",
+    "docs/product/coach-plus/reconciliation/v2/README.md"
   ],
   "trace": "docs/product/coach-plus/PROTOTYPE_TRACE.md",
   "agentEntryPoints": [

@@ -54,10 +54,11 @@
     "prepare:identity-sql": "node scripts/prepare-identity-sql.mjs",
     "qa:lab:db": "vitest run -c qa/lab/vitest.lab.config.mts",
     "qa:lab:ui": "playwright test -c qa/lab/playwright.lab.config.ts --workers=1",
-    "qa:lab": "npm run qa:lab:db; npm run qa:lab:ui",
+    "qa:lab": "npm run qa:lab:db; a=$?; npm run qa:lab:ui; b=$?; exit $((a || b))",
     "test:component": "vitest run -c vitest.component.config.mts",
     "test:report": "node scripts/test-report.mjs",
     "check:features": "node scripts/check-feature-docs.mjs",
+    "check:baseline": "node scripts/check-coach-baseline.mjs",
     "check:prototype": "node scripts/check-prototype-trace.mjs",
     "check:links": "node scripts/check-doc-links.mjs"
   },

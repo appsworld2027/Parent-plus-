@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus slice B — teaching path
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction of 29 Nov 2026; not separately approved. Flag-ready: nothing shows until the screen is wired. Built in parts: **B1 rules core (this commit)**, B2 coach screen + device storage, B3 database table with row-level security + parent read of the approved version only (validated on a disposable database first).
 
 ## Why
