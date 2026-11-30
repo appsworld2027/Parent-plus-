@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { checkVisitor, submitVisitor, type RpcLike } from './rules';
 

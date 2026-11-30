@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
 import { whatsappLink } from '../observations/whatsapp';

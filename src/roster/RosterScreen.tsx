@@ -1,4 +1,5 @@
-import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
+import { prototypeWeight } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';

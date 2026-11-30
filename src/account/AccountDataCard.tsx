@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { paged } from '../reports/AcademyReportCard';
 import { EXPORT_ORDER, EXPORT_TABLES, buildExport, cancelClosure, requestClosure, type RpcLike } from './rules';

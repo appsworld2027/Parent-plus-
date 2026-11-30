@@ -1,4 +1,5 @@
-import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
+import { prototypeWeight } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
@@ -47,7 +48,7 @@ export function TodayClasses({ academy, onOpen, onOpenSession }: { academy: Acad
   </View>;
 }
 const s = StyleSheet.create({
-  stack:{gap:12},stats:{flexDirection:'row',gap:8},stat:{flex:1,minWidth:0,borderRadius:14,paddingTop:9,paddingHorizontal:10,paddingBottom:10,gap:2},statMint:{backgroundColor:'#AEDEC6'},statSky:{backgroundColor:'#AFD5F0'},statSun:{backgroundColor:'#F2D58A'},statValue:{fontSize:19,lineHeight:20.9,fontWeight:'700',letterSpacing:-0.6,color:c.black},statLabel:{fontSize:10.5,fontWeight:prototypeWeight(750),color:c.black},
+  stack:{gap:12},stats:{flexDirection:'row',gap:8},stat:{flex:1,minWidth:0,borderRadius:14,paddingTop:9,paddingHorizontal:10,paddingBottom:10,gap:2},statMint:{backgroundColor:c.mint},statSky:{backgroundColor:c.blue},statSun:{backgroundColor:c.sun},statValue:{fontSize:19,lineHeight:20.9,fontWeight:'700',letterSpacing:-0.6,color:c.black},statLabel:{fontSize:10.5,fontWeight:prototypeWeight(750),color:c.black},
   session:{flexDirection:'row',gap:11,paddingVertical:11,borderTopWidth:1,borderTopColor:c.border},time:{width:58,fontSize:12,fontWeight:'400',color:c.muted},stripe:{width:4,alignSelf:'stretch',borderRadius:4,backgroundColor:c.sky},sessionBody:{flex:1,gap:4},sessionName:{fontSize:13.5,fontWeight:'700',color:c.text},
   card:{padding:14,gap:10,borderWidth:1,borderColor:c.border,borderRadius:18,backgroundColor:c.surface},title:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text},body:{fontSize:12.5,lineHeight:19,color:c.muted},caption:{fontSize:11.5,lineHeight:17,color:c.muted},
   button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.white,alignItems:'center'},buttonText:{color:c.black,fontSize:13.5,fontWeight:'800'},smallButton:{paddingVertical:8,paddingHorizontal:11,minHeight:44,alignSelf:'flex-start',justifyContent:'center',borderRadius:11,backgroundColor:c.white},smallButtonText:{color:c.black,fontSize:11.5,fontWeight:'800'},

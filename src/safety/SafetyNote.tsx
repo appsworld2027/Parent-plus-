@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { checkSafetyNote, safetyFailure, safetyNoteCounter, SAFETY_NOTE_MAX } from './rules';
 import { loadSafetyNote, saveSafetyNote } from './service';
 
