@@ -1,0 +1,32 @@
+// G8 support cases (coach-private) and the no-database "Report a problem" text. A case closes only with a recorded outcome.
+export const CATEGORIES = ['fee', 'attendance', 'safety', 'conduct', 'other'] as const;
+export const OUTCOMES = ['Resolved', 'Family informed', 'Referred on', 'No action needed'] as const;
+export type Category = (typeof CATEGORIES)[number];
+export type Outcome = (typeof OUTCOMES)[number];
+export type SupportCase = { id: string; category: Category; urgency: 'normal' | 'urgent'; summary: string; status: 'open' | 'closed'; outcome: Outcome | null; created_at: string };
+export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
+export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if (n.length > 300) return 'Keep the summary to 300 characters or fewer.'; return null; };
+export function sortOpen(rows: SupportCase[]): SupportCase[] {
+  return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
+}
+const fail = (reason: string) => ({ ok: false as const, reason });
+export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }): Promise<{ ok: true; id: string | null } | { ok: false; reason: string }> {
+  if (!CATEGORIES.includes(i.category)) return fail('Choose a category.'); if (i.urgency !== 'normal' && i.urgency !== 'urgent') return fail('Choose how urgent it is.');
+  const bad = checkSummary(i.summary); if (bad) return fail(bad); if (!c) return fail('Not available right now. Nothing was saved.');
+  try { const r = await c.rpc('open_support_case', { target_academy: academy, category_in: i.category, urgency_in: i.urgency, summary_in: i.summary.trim() }); return r.error ? fail('Could not save the case. You may have 100 open already. Nothing was saved.') : { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
+  catch { return fail('Could not save the case. Check the connection and try again.'); }
+}
+export async function closeCase(c: RpcLike | null | undefined, id: string, outcome: Outcome): Promise<{ ok: true } | { ok: false; reason: string }> {
+  if (!OUTCOMES.includes(outcome)) return fail('Choose an outcome to close this case.'); if (!c) return fail('Not available right now.');
+  try { const r = await c.rpc('close_support_case', { target_case: id, outcome_in: outcome }); return r.error ? fail('Could not close the case. It may already be closed.') : { ok: true }; }
+  catch { return fail('Could not close the case. Check the connection and try again.'); }
+}
+// "Report a problem": text only, nothing is stored. Personal contact details and keys are refused so they are never shared by accident.
+export function checkProblemText(t: string): string | null {
+  const n = t.trim(); if (!n) return 'Describe what went wrong.'; if (n.length > 500) return 'Keep it to 500 characters or fewer.';
+  const digits = n.replace(/[^\d]/g, '');
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(n) || /(?:\+?\d[\s-]?){10,}/.test(n) || digits.length >= 10 && /\d[\s-]?\d{4,}/.test(n) && /\d{5}[\s-]?\d{5}/.test(n)) return 'Remove emails and phone numbers before sharing.';
+  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(n) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(n) || /[A-Za-z0-9_-]{32,}/.test(n)) return 'Remove keys and tokens before sharing.';
+  return null;
+}
+export const buildProblemReport = (note: string, build: string) => `Coach Plus problem report\nBuild: ${build}\n\n${note.trim()}`;

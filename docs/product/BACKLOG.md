@@ -42,3 +42,4 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] followups — Follow-up queue (closes only with an outcome) — Coach Plus G5a (tests/followups*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] parent-messages — In-app parent messages with block and report — Coach Plus G5b (tests/parent-messages*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] checkins-reports-settings — Kind check-in, reports with CSV export, own-data download and tracked closure request — Coach Plus G6 (tests/checkins.test.ts, reports-export.test.ts, data-requests*.test.ts; evidence 2026-11-30-g6-checkins-reports-settings.md)
+- [x] support-cases — Private support and safety case list (closes only with an outcome) and a no-storage Report a problem — Coach Plus G8 (tests/support-cases*.test.ts; evidence 2026-11-30-g8-support-cases.md)

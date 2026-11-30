@@ -59,14 +59,14 @@
 | 13. Grow | Staff and roles (`staff`) | **Not built** | no staff roles in src; workspace candidates 015-021 not applied | - | C2 | F04,F27 | - |
 | 13. Grow | Reports (`reports`) | **Built** (Communication report not built) | src/reports/{reportRules.ts,reportService.ts,ReportsCard.tsx}; Attendance, Enrolment, Collection with definitions, 40-row preview and CSV share (formula text neutralised); monthly progress report unchanged; tests/reports-export.test.ts, tests/component/ReportsCard.interact.test.tsx | checkins-reports-settings | C11 | F14 | 92 |
 | 13. Grow | All batches (`batches`) | **Built** | src/roster batches create/edit/archive/restore | restore-archived, class-instructor | C3 | F05 | 35, 37 |
-| 14. Trust and account | Support and safety cases (`support`) | **Not built** | no support or safeguarding cases | - | C11 / 11.3-F1 | F20 | - |
-| 14. Trust and account | Report a problem (`problem`) | **Not built** | no report-a-problem screen | - | C11 | F20 | - |
+| 14. Trust and account | Support and safety cases (`support`) | **Built** (private list; no family notification) | src/support/{rules.ts,SupportCasesCard.tsx}; supabase/candidates/202611300076_support_cases.sql; tests/support-cases*.test.ts, tests/component/SupportCasesCard.interact.test.tsx | support-cases | C11 / 11.3-F1 | F20 | 94 |
+| 14. Trust and account | Report a problem (`problem`) | **Built** (text shared by the coach; nothing stored) | same card; refuses emails, phones, keys; adds app version | support-cases | C11 | F20 | 94 |
 | 14. Trust and account | Settings, export, closure (`settings`) | **Built** (closure is a recorded request; no server-side verification or deletion yet) | src/settings/{dataRequests.ts,DataRequestsCard.tsx,deliver.ts}; supabase/candidates/202611300075_account_requests.sql; sign out and change password unchanged; tests/data-requests*.test.ts, tests/component/DataRequestsCard.interact.test.tsx | checkins-reports-settings | C11 | F21 | 93 |
 
-**Totals (54 steps): Built 39, Partly built 12, Not built 3.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages, G6 kind check-in, reports and settings export and closure built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
+**Totals (54 steps): Built 41, Partly built 12, Not built 1.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages, G6 kind check-in, reports and settings export and closure, G8 support cases and report a problem built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
-Not built: staff and roles, support and safeguarding cases, report a problem. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+Not built: staff and roles. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
 
 ## Older PRD (PP-F) to Coach Plus crosswalk
 | PP-F | PRD title | Coach Plus phase / status |
