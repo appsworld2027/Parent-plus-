@@ -1,6 +1,6 @@
 > **30 Nov 2026:** requirement IDs map to prototype steps in [PROTOTYPE_TRACE.md](PROTOTYPE_TRACE.md). The prototype v3 adds ideas marked New; the "Now" column below is older than the code, use the trace and [GAP_TABLE.md](GAP_TABLE.md).
 
-> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use PROTOTYPE_TRACE.md and reconciliation/FEATURE_RECONCILIATION.md. Where it disagrees with START_HERE.md, START_HERE.md wins. For Coach Plus slices, the founder direction of 29 Nov (START_HERE.md) replaces the waits for approval written below: take the recommended option, label it as not separately approved and log it.
+> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use PROTOTYPE_TRACE.md and reconciliation/FEATURE_RECONCILIATION.md. Where it disagrees with START_HERE.md, START_HERE.md wins. For Coach Plus slices, interviews, hand tests and waiting for contract approval do not block building (founder direction of 29 Nov, AGENTS.md): AI drafts the contract, takes the recommended option and labels it as not separately approved. Platform gates and items marked Parked are unchanged.
 
 COMPLETE True False
 # Coach Plus App: Detailed Requirements

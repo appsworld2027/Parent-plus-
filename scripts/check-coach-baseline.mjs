@@ -17,7 +17,7 @@ else {
   const proto = read(m.prototype.path);
   if (proto === null) problems.push(`approved prototype ${m.prototype.path} is missing`);
   else {
-    const sha = createHash('sha256').update(proto).digest('hex');
+    const sha = createHash('sha256').update(proto.replace(/\r\n/g, '\n')).digest('hex');
     if (sha !== m.prototype.sha256) problems.push(`prototype changed: sha256 is ${sha}. Run the impact assessment in ${manifestPath} "onChange", then update the manifest`);
   }
   for (const p of [...m.readInOrder, ...m.evidence]) if (read(p) === null) problems.push(`listed document ${p} is missing`);
