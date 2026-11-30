@@ -1,6 +1,6 @@
 # Coach Plus baseline audit, remediation plan and governance
 
-> **Baseline v2 addendum (30 Nov 2026):** the authority order changed after this audit, and tests, scenarios and the database were reviewed in depth: see [v2/README.md](v2/README.md). Step totals are now 10 / 40 / 4. New finding **DEF-B12** (from reading hosted definitions, not reproduced): a disconnected parent who still owns the family appears able to read old messages.
+> **Baseline v2 addendum (30 Nov 2026):** the authority order changed after this audit, and tests, scenarios and the database were reviewed in depth: see [v2/README.md](v2/README.md). Step totals are now 8 / 42 / 4 (unwell notice, polite reminder and report-a-problem moved to Partly). New finding **DEF-B12** (from reading hosted definitions, not reproduced): a disconnected parent who still owns the family appears able to read old messages.
 30 Nov 2026. Code: `MM/development` at `f09a898`, compared with `11f2e73` (87 commits, 514 files). Method: four parallel code-reading audits plus lead checks. No app test, Playwright run or export was executed locally (no installed packages; installs blocked). Hosted Supabase and Vercel were not inspected.
 
 Detail: [feature matrix](FEATURE_RECONCILIATION.md), [tests and database](TEST_AND_DATABASE.md), [CI, branches and agent files](CI_AND_CONTEXT.md). This one set replaces the five reports and summary in the brief (consolidation allowed by section 13).

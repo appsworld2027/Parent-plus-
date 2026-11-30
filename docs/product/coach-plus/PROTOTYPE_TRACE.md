@@ -47,7 +47,7 @@
 | 10. Get paid | Monthly fees (`fees`) | **Built** | src/fees; e2e/fees.spec.ts | core-fees | C10 | F13 | - |
 | 10. Get paid | Record a part payment (`inv`) | **Partly built** | part payment recorded in src/fees | core-fees, fee-receipts | C10 | F13 | 15 |
 | 10. Get paid | Packs, terms, camps (`feetypes`) | **Not built** | fee plan calculator only; packs/terms/camps counting and renewals not built | coach-plus-week-fees-unwell | C10 | F13 | 81 |
-| 10. Get paid | Polite reminder (`remind`) | **Built** | fee reminder ladder on WhatsApp; no automatic sending | fee-reminders | C10 | F13 | 21 |
+| 10. Get paid | Polite reminder (`remind`) | **Partly built** (no tone choice or pre-due reminder) | fee reminder ladder on WhatsApp; no automatic sending | fee-reminders | C10 | F13 | 21 |
 | 10. Get paid | Fee plan versions (`plan`) | **Not built** | calculator only, no plan versions table ("old invoices never change" not built) | coach-plus-week-fees-unwell | C10 | F13 | 81 |
 | 11. When things change | I cannot teach today (`unwell`) · new idea | **Partly built** (family message states a health reason; the prototype shares none) | src/classes/unwell.ts; tests/unwell-notice.test.ts | coach-plus-week-fees-unwell | New (8) | F12 | 81 |
 | 11. When things change | Cancel one class (`class`) · new idea | **Partly built** | cancel with reason and honest notice; tests/cancel-reason.test.ts | cancel-reason, schedule-changes | C5 | F08 | 17, 38 |
@@ -62,10 +62,10 @@
 | 13. Grow | Reports (`reports`) | **Partly built** | monthly progress report per child plus academy attendance report with definitions (src/reports/academyReport.ts, AcademyReportCard.tsx); fee and per-batch reports NOT built | monthly-progress-report, academy-reports | C11 | F14 | 26, 92
 | 13. Grow | All batches (`batches`) | **Partly built** | src/roster batches create/edit/archive/restore | restore-archived, class-instructor | C3 | F05 | 35, 37 |
 | 14. Trust and account | Support and safety cases (`support`) | **Partly built** | src/support/{rules.ts,SupportCasesCard.tsx}; applied migration support_cases; tests/support-cases*.test.ts, tests/component/SupportCasesCard.interact.test.tsx | support-cases | C11 / 11.3-F1 | F20 | 94 |
-| 14. Trust and account | Report a problem (`problem`) | **Built** | same card; refuses emails, phones, keys; adds app version | support-cases | C11 | F20 | 94 |
+| 14. Trust and account | Report a problem (`problem`) | **Partly built** (refuses private details where the prototype redacts them; two cards) | same card; refuses emails, phones, keys; adds app version | support-cases | C11 | F20 | 94 |
 | 14. Trust and account | Settings, export, closure (`settings`) | **Partly built** | sign out, change password, data export file and closure request (src/account/*, supabase/candidates/202611300075_account_closure.sql); closure records a request only, nothing is deleted | login-signout-change-password, account-export-closure | C11 | F21 | 93
 
-**Totals (54 steps): Built 10, Partly built 40, Not built 4.** Statuses are parity with the whole prototype step (baseline v2), from reading code; see [the matrix](reconciliation/FEATURE_RECONCILIATION.md). A built narrower slice shows as Partly built.
+**Totals (54 steps): Built 8, Partly built 42, Not built 4.** Statuses are parity with the whole prototype step (baseline v2), from reading code; see [the matrix](reconciliation/FEATURE_RECONCILIATION.md). A built narrower slice shows as Partly built.
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
 Not built: staff invites by link and role editing (G7 steps 2-3). Partly: staff and roles (assistant, attendance only), venue notes (rent approvals not built), voice capture (typed only), visitor requests (a form exists; requests are not linked to trial requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.

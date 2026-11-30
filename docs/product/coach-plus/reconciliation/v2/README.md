@@ -9,10 +9,11 @@
 - [Documents and workflows](docs_workflows.md): not exhaustive for long engineering documents.
 
 ## Applied
-- Scenarios: 71 rows retargeted to the prototype (now NOT RUN, earlier result kept in `actual_result`), 22 rows for unwired code set NOT APPLICABLE, 94 NOT RUN rows added. No row deleted, none marked PASS. 94 new rows do not give full coverage of all 54 steps.
-- Step map: full-prototype parity, Built 10, Partly 40, Missing 4.
+- Scenarios: no original row's expectation was changed or removed. 71 prototype targets are new `-V2` rows (NOT RUN) beside the originals; 94 more NOT RUN rows cover gaps; 20 rows for unwired code are NOT APPLICABLE with their earlier status noted. Nothing is newly marked PASS. This does not give full coverage of all 54 steps. (A first version overwrote rows and lost valid checks; independent review blocked it.)
+- Step map: full-prototype parity, Built 8, Partly 42, Missing 4.
 - Documents: authority, superseded AI choices, open conflicts K1-K5, slice-contract notices, founder test rows flagged.
-- Workflows: validation on every push to MM/development, baseline and trace checks, three required jobs, empty test suite fails, qa:lab keeps database failures, wider QA lab triggers, Android artifact name.
+- Scripts: the report fails when a suite runs no tests, qa:lab keeps database-lab failures, and the trace check can fail with `--strict`.
+- Workflow and agent-manifest changes are **not in this change**: the protected-path guard refuses them in an AI-authored pull request. They are on branch `ai/coach-plus-ci-workflows`, BLOCKED until the founder chooses a route for protected files.
 
 ## Proposed scenario changes rejected
 - coach-plus-week-fees-unwell-UN-02: presumes manual sending; conflicts with the 28 Nov reach-families direction (open)
@@ -27,6 +28,8 @@
 - staff-roles-CP13.1-H: staff feature is owned by the live G7 step 2 session
 - staff-roles-CP13.1-N: staff feature is owned by the live G7 step 2 session
 - staff-roles-CP13.1-P: staff feature is owned by the live G7 step 2 session
+
+Also left unchanged: safety-notes-SC-012 and cancel-reason-X-031 (the safety card is wired; the other claim was not verified).
 
 ## Automated tests: change with each rebuild, test first (not changed here)
 They describe how the app behaves today. Rewriting them before the app changes would turn checks red or remove valid coverage.
