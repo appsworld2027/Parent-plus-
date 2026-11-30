@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { deviceStorage } from '../deviceStorage';
 import { supabase } from '../auth/client';
 import { sharePath, type RpcClient } from './sync';

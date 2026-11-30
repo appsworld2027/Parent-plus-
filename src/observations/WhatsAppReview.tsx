@@ -1,4 +1,5 @@
-import { prototypeColors as c, prototypeFontFamily, prototypeWeight } from '../ui/prototypeTheme';
+import { prototypeFontFamily, prototypeWeight } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';

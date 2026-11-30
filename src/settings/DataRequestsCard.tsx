@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { localParts } from '../classes/model';
 import { pagedRows } from '../reports/data';
@@ -32,7 +32,7 @@ export function DataRequestsCard({ academy, academyName, timezone, today, client
     catch { setErr('Your data could not be loaded. Nothing was changed.'); return; }
     const f = buildDataFile(academyName, day, d);
     if (!(await deliver(f.name, f.content, 'application/json'))) { setErr('Sharing is not available here. Nothing was changed.'); return; }
-    setMsg('Your data file is ready. It holds your students, enrolments and batches; it does not include contacts, fees or attendance.');
+    const rec = await requestAction(client, academy, 'export'); setMsg(`Your data file is ready. It holds your students, enrolments and batches; it does not include contacts, fees or attendance.${rec.ok ? '' : ' The request could not be recorded.'}`); if (rec.ok) await refresh();
   });
   const close = () => guarded(async () => {
     const r = await requestAction(client, academy, 'closure'); setConfirm(false);

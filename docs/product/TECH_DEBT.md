@@ -1,0 +1,18 @@
+# Technical and product debt (Parent Plus)
+
+Items parked on purpose. Each has an owner, a trigger for when it must be done, and a status.
+
+| ID | Item | Why parked | Trigger to act | Status |
+|---|---|---|---|---|
+| DEBT-01 | Retire fictional test data on `parentplus-dev` (auth users fictional.coach / coach2 / parent@example.test, cascaded academies, verified provider row) | Still needed for open manual checks (row 35 and others). Fictional data only, low risk | After row 35 and remaining manual checks close, on founder word | Parked |
+| DEBT-02 | Second independent review of migrations 062 (area screening, applied to dev) and 063 (separator allowance, not applied) | Founder chose to wait | Must close before any real family or child data | Waiting |
+| DEBT-03 | Row 35: batch archive and restore success path (class 2026-11-30 cancelled; batch still reports upcoming classes) | Founder chose to wait | Must close before real coaches run batches | Waiting |
+| DEBT-04 | Enable leaked-password protection in Supabase dashboard for `parentplus-dev` | Founder-only dashboard setting | Must be on before any real login | Founder action |
+| DEBT-05 | Native Android push (needs Firebase key from founder) | Parked | Founder supplies key | Parked |
+| DEBT-06 | Lunar holiday calendar (holiday prompts cover fixed-date holidays only) | Known limit | Product decision | Parked |
+| DEBT-07 | Retry of coach-unwell notice can leave one family untold (no idempotency key) | Open review finding | Before unwell notice is used with real families | Open |
+| DEBT-08 | Trial list and shared Accept/Decline reply field without confirm (low) | Open review finding | Next Coach Plus pass | Open |
+| DEBT-09 | Fix stale backlog lines for Coach Plus (teaching path, others still unticked) | Docs drift | Next backlog update | Open |
+| DEBT-10 | Gap-table fixes list (excused status, attendance correction history, instructor field, cancel reason, retention rules) | Verify whether already covered by P5 before acting | Before pilot | To verify |
+
+Quick fixes done in this record: none. DEBT-04 is a founder-only switch; no code change can do it.

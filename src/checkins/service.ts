@@ -2,7 +2,7 @@ import { localParts } from '../classes/model';
 import type { Enrolment, Student } from '../roster/model';
 import { whatsappNumber } from '../observations/whatsapp';
 import { loadAttendanceData, pagedRows, type ReadClient } from '../reports/data';
-import { checkinCandidates, type Checkin } from './rules';
+import { checkinCandidates, type Checkin } from './streakRules';
 
 export type CheckinRow = Checkin & { batch: string; phone: string | null };
 const WINDOW_DAYS = 45;

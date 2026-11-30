@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 
 import { safetyLines, type SafetyLine } from './lines';

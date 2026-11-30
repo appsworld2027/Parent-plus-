@@ -44,6 +44,8 @@ async function parentHome(page:Page){
   await page.goto('/parent');await expect(page.getByRole('tab',{name:'Choose child Fictional Tara',exact:true})).toBeVisible();
 }
 
+// Coach Plus (G10): tokens read from the Coach Plus prototype, the oracle for the Coach palette.
+function coachPlusTokens(){const css=readFileSync('docs/product/coach-plus/prototype/src/0.css','utf8');const root=css.match(/:root\{([^}]*)\}/)![1];return Object.fromEntries([...root.matchAll(/--(\w+):(#[0-9a-fA-F]{6})/g)].map(m=>[m[1],m[2].toUpperCase()]));}
 const pageErrors=new WeakMap<Page,string[]>();
 test.beforeEach(async({page})=>{const errors:string[]=[];pageErrors.set(page,errors);page.on('pageerror',error=>errors.push(error.message));});
 test.afterEach(async({page},info)=>{expect(pageErrors.get(page)).toEqual([]);if(info.status!==info.expectedStatus)await page.screenshot({path:info.outputPath('visual-failure.png'),fullPage:true,animations:'disabled'});});
@@ -57,6 +59,9 @@ test('VIS-01 Coach auth and controls match the final prototype palette and loade
   await same(page.getByRole('button',{name:'Sign in',exact:true}),ref.locator('#visual-probes .btn'),['background-color','border-radius']);
   await same(page.getByRole('button',{name:'Sign in',exact:true}).locator('div').first(),ref.locator('#visual-probes .btn'),['color','font-size','font-weight']);
   await same(page.getByLabel('Email address',{exact:true}),ref.locator('#visual-probes .in'),['background-color','color','border-color','border-radius','font-size']);
+  const tokens=coachPlusTokens();
+  expect({sun:tokens.sun,rose:tokens.rose,mint:tokens.mint,grape:tokens.grape,tang:tokens.tang,blue:tokens.blue}).toEqual({sun:'#F2D58A',rose:'#F1B9C7',mint:'#AEDFC8',grape:'#CDBBEB',tang:'#F5C6A2',blue:'#B2D4F0'});
+  expect(await css(page.getByTestId('prototype-phone'),'background-color')).toBe('rgb(12, 23, 34)');expect(tokens.paper).toBe('#0C1722');
   expect(await css(page.getByLabel('Email address',{exact:true}),'font-family')).toContain('Bricolage');
   expect(await page.evaluate(()=>Array.from(document.fonts).some(face=>face.family.includes('Bricolage')&&face.status==='loaded'&&face.weight==='200 800'))).toBe(true);
   await page.screenshot({path:info.outputPath('coach-auth.png'),fullPage:true,animations:'disabled'});await ref.close();
@@ -71,7 +76,11 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await same(heading,ref.locator('.title h2'),['color','font-size','font-weight','line-height','letter-spacing']);
   await same(page.getByRole('tablist'),ref.locator('.nav'),['height','border-radius','background-color','border-color','bottom','left','right']);
   expect(await page.getByRole('tab',{name:'Today',exact:true}).locator('svg path').first().getAttribute('d')).toBe(await ref.locator('.nb.on svg path').first().getAttribute('d'));
-  for(const [label,index] of [["View today's active classes",0],["View today's cancelled classes",1],['View saved attendance',2]] as const) await same(page.getByRole('button',{name:label,exact:true}),ref.locator('.stat').nth(index),['background-color','border-radius']);
+  // Coach Plus (G10): stat backgrounds are the Coach Plus pastels; geometry still matches the reference.
+  for(const [label,index,rgb] of [["View today's active classes",0,'rgb(174, 223, 200)'],["View today's cancelled classes",1,'rgb(178, 212, 240)'],['View saved attendance',2,'rgb(242, 213, 138)']] as const) {
+    await same(page.getByRole('button',{name:label,exact:true}),ref.locator('.stat').nth(index),['border-radius']);
+    await expect.poll(()=>css(page.getByRole('button',{name:label,exact:true}),'background-color'),{message:'Coach Plus pastel'}).toBe(rgb);
+  }
   const dismiss=page.getByRole('button',{name:'Dismiss notification',exact:true});if(await dismiss.isVisible())await dismiss.click();
   await page.screenshot({path:info.outputPath('coach-today.png'),fullPage:true,animations:'disabled'});
   await page.getByRole('button',{name:'Create a batch',exact:true}).click();
@@ -117,6 +126,7 @@ test('VIS-04 desktop phone dimensions and modal containment preserve prototype g
   await page.setViewportSize({width:1280,height:1024});await backend(page,{academy:true});await page.goto('/');
   let ref=await reference(page,'coach');
   for(const property of ['width','height','border-radius'])await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),[property]);
+  expect(await css(page.getByTestId('prototype-phone'),'background-color')).toBe('rgb(12, 23, 34)');expect(coachPlusTokens().paper).toBe('#0C1722');
   await page.screenshot({path:info.outputPath('coach-desktop.png'),fullPage:true,animations:'disabled'});await ref.close();
   await page.unrouteAll();await parentHome(page);ref=await reference(page,'parent');
   await same(page.getByTestId('prototype-phone'),ref.locator('.phone'),['width','height','border-radius']);

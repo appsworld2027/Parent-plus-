@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { PAGE_FIELDS, emptyValues, publishBlockers, shareMessage, validatePage, type PageValues } from './page';
 import { loadChildNames, loadMyPage, publishPage, savePage, sharedUrl, unpublishPage, type MyPage } from './service';
 

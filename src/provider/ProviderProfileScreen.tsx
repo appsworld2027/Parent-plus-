@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { approvalDate, missingForSubmit, statusLabel, toValues, validateDocument, validateProfile, type DocumentKind, type ProviderErrors, type ProviderValues, type ProviderView } from './model';
 import { decide, loadProfile, loadReviewQueue, loadVerifiedProviders, type VerifiedProvider, pickDocument, saveProfile, signedDocumentUrl, submitProfile, uploadDocument, type ReviewItem } from './service';

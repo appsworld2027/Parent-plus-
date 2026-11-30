@@ -1,6 +1,6 @@
 // Pure rules for docs/product/checkins-reports-settings CK-01..04. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { checkinCandidates, checkinMessage, dismissKey, parseDismissed, addDismissed, visibleCheckins } from '../src/checkins/rules';
+import { checkinCandidates, checkinMessage, dismissKey, parseDismissed, addDismissed, visibleCheckins } from '../src/checkins/streakRules';
 
 const now = new Date('2026-11-27T12:00:00Z'), today = '2026-11-27';
 const student = (id: string, archived = false) => ({ id, name: `Fictional ${id}`, age_years: 8, archived_at: archived ? '2026-01-01T00:00:00Z' : null });

@@ -41,3 +41,10 @@ Verification (30 Nov, branch `ccr-aa6f11ff-6xbrab`): `tsc` clean; `npx vitest ru
 - Trap: the e2e fixture backend (`e2e/support/backend.ts`) must list every new table a card reads, or the roster/Today screens show a second alert and strict-mode e2e checks fail.
 - Trap: `scripts/build-test-pack.py` still re-quotes SCENARIOS.csv; do not regenerate the test pack.
 - Handover status: Saved and pushed; Verified only after a fresh session reads it back.
+
+## Branch integration register (BRANCH_MANAGEMENT.md, 30 Nov 2026)
+| Branch | Parent | Purpose / start SHA | Tests before merge | Integration |
+|---|---|---|---|---|
+| `ccr-aa6f11ff-6xbrab` | `MM/development` | G1-G5 Coach Plus gaps / started at `50eb878` | After syncing `MM/development` into the branch: tsc clean; unit 107 files, 1213 passed (+2 expected fail); component 19 files, 118 passed; Playwright 408 passed, 1 skipped, 0 failed | **MERGED** by fast-forward, `MM/development` = `4623194` (read back: branch tip contained; contract, SQL and the six workbooks present). No conflicts. Founder authorised the merge in chat (option 1). |
+No other branches were created. The reviewers' temporary worktree branch was deleted (it held no changes). Post-merge CI on `MM/development`: NOT checked (no GitHub Actions run read back in this session).
+Handover status: Saved, Synced to `MM/development`. Verified only after a fresh session reads it back.

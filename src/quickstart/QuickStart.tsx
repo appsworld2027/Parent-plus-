@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { failureMessage, nextPlan, parseChildNames, pendingStore, runQuickStart, validateQuickStart, type Deps, type Plan } from './plan';
 
 // Shown on Today for a brand-new coach. Nothing is marked present here: it only creates the class and opens attendance.

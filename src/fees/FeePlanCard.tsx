@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { planAmount, type FeePlan } from './plans';
 
 const kinds: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];

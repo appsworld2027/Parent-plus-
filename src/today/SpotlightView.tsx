@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { noteLabel, type Spotlight as SpotlightData } from './spotlight';
 

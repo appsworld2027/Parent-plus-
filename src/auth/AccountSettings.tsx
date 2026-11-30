@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
-import { prototypeColors as c } from '../ui/prototypeTheme';
+import { coachColors as c } from '../ui/coachTheme';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
@@ -17,7 +17,7 @@ function Row({ label, value, onChange }: { label: string; value: string; onChang
       autoCapitalize="none" autoCorrect={false} value={value} onChangeText={onChange} maxLength={1024} style={s.input} /></View>;
 }
 
-export function AccountSettings({ onBack }: { onBack: () => void }) {
+export function AccountSettings({ onBack, children }: { onBack: () => void; children?: React.ReactNode }) {
   const auth = useAuth();
   const [confirmAll, setConfirmAll] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -85,6 +85,7 @@ export function AccountSettings({ onBack }: { onBack: () => void }) {
       {!!signOutError && <Text style={s.error}>{signOutError}</Text>}
       <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => setConfirmAll(true)} style={[s.button, s.soft, signingOut && { opacity: 0.5 }]}><Text style={s.softLabel}>Sign out of all devices</Text></Pressable>
     </View>
+    {children}
     <Pressable accessibilityRole="button" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back to support</Text></Pressable>
     <ConfirmDialog visible={confirmAll} title="Sign out of all devices?"
       message="You will need to sign in again everywhere. Unsent drafts on this device will be removed."
