@@ -69,6 +69,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         status = options.failAcademy ? 500 : 200;
         data = options.failAcademy ? { message: 'private schema failure' } : state.academy
           ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR' }] : [];
+      } else if (url.pathname.endsWith('/rpc/assistant_my_access')) {
+        data = null; // G7: this fixture user is not an assistant
       } else if (url.pathname.endsWith('/rpc/create_academy')) {
         if (state.failCreate) { status = 500; data = { message: 'Internal private database text' }; }
         else { state.academy = true; data = { id: 'academy-test' }; }
