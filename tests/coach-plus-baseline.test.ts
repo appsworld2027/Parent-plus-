@@ -12,7 +12,7 @@ let tmp = '';
 function copy(): string {
   const m = JSON.parse(readFileSync('docs/product/coach-plus/BASELINE.json', 'utf8'));
   tmp = mkdtempSync(join(tmpdir(), 'baseline-'));
-  const files = ['docs/product/coach-plus/BASELINE.json', m.prototype.path, m.trace, ...m.readInOrder, ...m.evidence, ...m.agentEntryPoints, ...m.historyForCoach];
+  const files = ['docs/product/coach-plus/BASELINE.json', m.prototype.path, m.trace, ...m.readInOrder, ...m.evidence, ...m.agentEntryPoints, ...m.historyForCoach, ...(m.authorityDocs ?? [])];
   for (const f of new Set<string>(files)) { mkdirSync(dirname(join(tmp, f)), { recursive: true }); cpSync(f, join(tmp, f)); }
   return tmp;
 }
@@ -32,5 +32,16 @@ describe('Coach Plus product baseline', () => {
   it('BL-04 an agent entry point that stops pointing to the baseline fails', () => {
     const root = copy(); writeFileSync(join(root, 'AGENTS.md'), '# nothing here\n');
     const r = run(root); expect(r.status).toBe(1); expect(r.stdout).toContain('AGENTS.md does not point to BASELINE.json');
+  });
+  it('BL-05 the approved prototype and founder decisions share the top of the authority order', () => {
+    const root = copy(); const p = join(root, 'docs/product/coach-plus/BASELINE.json');
+    const m = JSON.parse(readFileSync(p, 'utf8')); [m.precedence[0], m.precedence[1]] = [m.precedence[1], m.precedence[0]];
+    writeFileSync(p, JSON.stringify(m));
+    const r = run(root); expect(r.status).toBe(1); expect(r.stdout).toContain('authority order');
+  });
+  it('BL-06 a document that drops the shared authority statement fails', () => {
+    const root = copy(); const p = join(root, 'docs/product/coach-plus/START_HERE.md');
+    writeFileSync(p, readFileSync(p, 'utf8').replace(/\*\*Order of authority:\*\*.*\n/, ''));
+    const r = run(root); expect(r.status).toBe(1); expect(r.stdout).toContain('START_HERE.md does not state the authority order');
   });
 });

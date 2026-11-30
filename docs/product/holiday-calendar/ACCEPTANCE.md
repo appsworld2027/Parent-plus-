@@ -1,4 +1,6 @@
 # Feature Contract: Holiday calendar prompt (M2-07)
+
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
 Status: DRAFT — founder standing permission. Scope kept honest: fixed-date national holidays only.
 | ID | Given | When | Then |
 |---|---|---|---|

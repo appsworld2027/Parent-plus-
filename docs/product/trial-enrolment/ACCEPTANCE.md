@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G1 — trial enrolment (propose a time, seat offer, enrol)
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026, "yes" to the prototype gaps); not separately approved. Builds on [trial-requests](../trial-requests/ACCEPTANCE.md). Closes trace steps: Enrol after the trial, Answer a trial (propose a time), Waitlist (seat offer).
 
 ## Options and recommendation (reversible)

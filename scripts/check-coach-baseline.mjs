@@ -20,6 +20,12 @@ else {
     const sha = createHash('sha256').update(proto.replace(/\r\n/g, '\n')).digest('hex');
     if (sha !== m.prototype.sha256) problems.push(`prototype changed: sha256 is ${sha}. Run the impact assessment in ${manifestPath} "onChange", then update the manifest`);
   }
+  // The top tier must be the approved prototype together with explicit founder decisions.
+  const top = String(m.precedence?.[0] ?? '');
+  if (!/approved Coach Plus prototype/i.test(top) || !/explicit founder decisions/i.test(top))
+    problems.push('authority order: the first tier must be the approved Coach Plus prototype and explicit founder decisions');
+  if (!m.authorityStatement || !(m.authorityDocs?.length)) problems.push('authority order: manifest has no authorityStatement or authorityDocs');
+  else for (const p of m.authorityDocs) if (!(read(p) ?? '').includes(m.authorityStatement)) problems.push(`${p} does not state the authority order`);
   for (const p of [...m.readInOrder, ...m.evidence]) if (read(p) === null) problems.push(`listed document ${p} is missing`);
   for (const p of m.agentEntryPoints) if (!(read(p) ?? '').includes('BASELINE.json')) problems.push(`agent entry point ${p} does not point to BASELINE.json`);
   for (const h of m.historyForCoach) {

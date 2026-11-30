@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G6b — academy attendance report
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Closes the trace gap "Reports: definitions page or other reports" for attendance.
 
 ## Options and recommendation (reversible)

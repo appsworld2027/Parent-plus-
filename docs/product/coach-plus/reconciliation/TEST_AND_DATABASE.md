@@ -1,4 +1,6 @@
 # Coach Plus test and database reconciliation
+
+> Superseded for test verdicts and database findings by the [v2 deep review](v2/README.md). Its "inventory only" rows are no longer the latest view.
 30 Nov 2026, `f09a898`. Static audit: nothing was executed, no hosted database was contacted. Rows marked "inventory only" are not reviewed verdicts.
 
 ## Lead correction: prototype-visuals

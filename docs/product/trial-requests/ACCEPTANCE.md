@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus item 7 — trial request and waitlist
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction of 29 Nov 2026; not separately approved. Recommended option taken: the **coach logs** a trial request (a family asked by WhatsApp or in person) on the batch screen. A parent-facing request form needs the coach-shared page (item 6, not built) and is out of scope. Reversible.
 ## Criteria
 | ID | Then |
