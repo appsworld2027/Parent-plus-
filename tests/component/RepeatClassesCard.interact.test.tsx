@@ -52,4 +52,13 @@ describe('RepeatClassesCard', () => {
     const save = vi.fn(async () => {}); await mount({ save }); await type('First class date', '2026-12-05'); await type('Start time', '16:00'); await type('End time', '17:00'); await click('Preview repeating classes');
     expect(el('Create 8 classes')).toBeTruthy(); await type('Number of weeks', '3'); expect(el('Create 8 classes')).toBeNull(); expect(text()).not.toContain('8 classes will be created');
   });
+  it('HD-04 an own holiday date inside the weeks is skipped and not created', async () => {
+    const save = vi.fn(async () => {}); await mount({ save, loadHolidays: async () => ['2026-12-12'] });
+    await type('First class date', '2026-12-05'); await click('Preview repeating classes');
+    expect(text()).toContain('7 classes will be created'); expect(text()).toContain('Skipped: 2026-12-12'); expect(save).not.toHaveBeenCalled();
+  });
+  it('HD-05 when own holidays cannot be loaded the preview still works and says so', async () => {
+    await mount({ loadHolidays: async () => { throw new Error('x'); } }); await type('First class date', '2026-12-05'); await click('Preview repeating classes');
+    expect(text()).toContain('8 classes will be created'); expect(text()).toContain('Your own holidays could not be checked');
+  });
 });

@@ -31,4 +31,12 @@ describe('account requests candidate', () => {
     for (const sql of [`update public.account_requests set status='received'`, `delete from public.account_requests`, `insert into public.account_requests(academy_id,kind,created_by) values ('${academy}','export','${coach}')`]) { let failed = false; try { await db.query(sql); } catch { failed = true; } expect(failed).toBe(true); }
     await db.exec(`reset role; set request.jwt.claim.sub = ''; set role anon;`); expect(await call('export')).toBeNull();
   });
+  it('ST-02 the database itself refuses a second open request of the same kind, even from a superuser insert', async () => {
+    await db.exec('reset role'); let failed = false; try { await db.query(`insert into public.account_requests(academy_id,kind,created_by) values ('${academy}','export','${coach}')`); } catch { failed = true; } expect(failed).toBe(true);
+  });
+  it('ST-03 each denied role is refused for the right reason, and anon has no execute right', async () => {
+    const why = async (u: string) => { await as(u); try { await db.query(`select public.request_account_action('${academy}','export')`); return ''; } catch (e) { return String((e as Error).message); } };
+    expect(await why(parent)).toContain('Not available'); expect(await why(otherCoach)).toContain('Not available');
+    await db.exec('reset role'); expect((await rows(`select has_function_privilege('anon','public.request_account_action(uuid,text)','execute') a, has_function_privilege('public','public.request_account_action(uuid,text)','execute') p`))[0]).toEqual({ a: false, p: false });
+  });
 });

@@ -6,6 +6,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { localParts, wallTime, type ClassDraft } from './model';
 import { saveClass } from './service';
+import { loadHolidayDates } from '../holidays/rules';
 import { DEFAULT_WEEKS, createRepeats, planRepeats, type RepeatItem, type RepeatSkip } from './repeat';
 
 // Repeating classes for one batch (G2). Preview first; nothing is created until Create is tapped. New classes appear in the Parent schedule like any class; no message is sent.
@@ -17,8 +18,8 @@ async function defaultLoadExisting(academy: string, batch: string, from: string)
   const r = await supabase.from('class_sessions').select('batch_id,starts_at').eq('academy_id', academy).eq('batch_id', batch).gte('starts_at', from).limit(1000);
   if (r.error) throw r.error; return (r.data ?? []) as Existing[];
 }
-export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
-  loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string }) {
+export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]) }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
+  loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string; loadHolidays?: (academy: string) => Promise<string[]> }) {
   const [open, setOpen] = useState(false), [date, setDate] = useState(() => localParts(new Date().toISOString(), timezone).date), [start, setStart] = useState('16:00'), [end, setEnd] = useState('17:00'), [weeks, setWeeks] = useState(String(DEFAULT_WEEKS));
   const [items, setItems] = useState<RepeatItem[] | null>(null), [skipped, setSkipped] = useState<RepeatSkip[]>([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
   const lock = useRef(false);
@@ -28,10 +29,11 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
       let existing: Existing[] = [];
       try { existing = await loadExisting(academy, batch, (() => { try { return wallTime(date, '00:00', timezone); } catch { return new Date(0).toISOString(); } })()); }
       catch { setError('Could not check existing classes. Nothing was created.'); return; }
+      let holidayDates: string[] = [], missed = false; try { holidayDates = await loadHolidays(academy); } catch { missed = true; }
       const w = /^\d+$/.test(weeks.trim()) ? Number(weeks.trim()) : NaN;
-      const plan = planRepeats({ batch, startDate: date.trim(), startTime: start.trim(), endTime: end.trim(), room, weeks: w }, { timezone, existing, newId });
+      const plan = planRepeats({ batch, startDate: date.trim(), startTime: start.trim(), endTime: end.trim(), room, weeks: w }, { timezone, existing, holidayDates, newId });
       if (!plan.ok) { setError(plan.reason); return; }
-      setItems(plan.items); setSkipped(plan.skipped);
+      setItems(plan.items); setSkipped(plan.skipped); if (missed) setNotice('Your own holidays could not be checked, so none were skipped.');
     } finally { lock.current = false; setBusy(false); }
   }
   async function create() {

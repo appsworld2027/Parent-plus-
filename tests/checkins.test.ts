@@ -11,6 +11,10 @@ const sess = [cls(10), cls(12), cls(14), cls(16)];
 const run = (marks: ReturnType<typeof m>[], sessions = sess, students = [student('a')], enrolments = [enrol('a')]) => checkinCandidates(sessions, marks, students, enrolments, today, now);
 
 describe('kind check-in rules', () => {
+  it('CK-01 three or more absences belong to the Attendance alert only, so the two cards never overlap', () => {
+    expect(run([m(12, 'a', 'absent'), m(14, 'a', 'absent'), m(16, 'a', 'absent')])).toEqual([]);
+    expect(run([m(10, 'a', 'present'), m(12, 'a', 'absent'), m(14, 'a', 'absent'), m(16, 'a', 'absent')])).toEqual([]);
+  });
   it('CK-01 two latest absences qualify, with the latest missed class id', () => {
     const r = run([m(14, 'a', 'absent'), m(16, 'a', 'absent'), m(12, 'a', 'present')]);
     expect(r).toEqual([{ studentId: 'a', name: 'Fictional a', batchId: 'b', streak: 2, lastSessionId: 'c16' }]);
