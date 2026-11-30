@@ -50,7 +50,7 @@
 | 11. When things change | I cannot teach today (`unwell`) · new idea | **Built** | src/classes/unwell.ts; tests/unwell-notice.test.ts | coach-plus-week-fees-unwell | New (8) | F12 | 81 |
 | 11. When things change | Cancel one class (`class`) · new idea | **Built** | cancel with reason and honest notice; tests/cancel-reason.test.ts | cancel-reason, schedule-changes | C5 | F08 | 17, 38 |
 | 11. When things change | Reschedule (`resched`) · new idea | **Partly built** | class edit exists; keeping old and new times not verified | schedule-changes | C5 | F08 | 17 |
-| 11. When things change | Make-up classes (`makeups`) · new idea | **Not built** | no make-up offer flow (REQUIREMENTS 5.3-F1 marked N); parent view only labels a make_up status | - | C5 / 5.3-F1 | F08 | - |
+| 11. When things change | Make-up classes (`makeups`) · new idea | **Built** | src/classes/makeup.ts, MakeupCard.tsx; supabase/candidates/202611300071_makeup_classes.sql; offer record only (attendance never changed); in-app parent view NOT built; tests/makeup-classes*.test.ts, tests/component/MakeupCard.interact.test.tsx | makeup-classes | C5 / 5.3-F1 | F08 | 87 |
 | 12. Keep families | Kind check-in (`checkins`) · new idea | **Partly built** | attendance-pattern alerts exist (3 absences); kind check-in message not built | attendance-patterns | C11 | F14 | 14 |
 | 12. Keep families | Parent messages (`messages`) · new idea | **Not built** | no two-way parent messages, block or report | - | C9 | F12 | - |
 | 12. Keep families | Announcement (`announce`) · new idea | **Built** | class announcements with recipient preview, reminders, push | class-announcements, class-reminders, web-push | C9 | F12 | 12 |

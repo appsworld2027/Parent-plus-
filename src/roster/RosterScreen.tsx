@@ -10,6 +10,7 @@ import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure,
 import { ParentLinkCard } from './ParentLinkCard';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
+import { MakeupCard } from '../classes/MakeupCard';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
@@ -329,6 +330,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
         </View>
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
+        <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }))} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
         <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
         {addingMembers ? <View style={s.card}>
