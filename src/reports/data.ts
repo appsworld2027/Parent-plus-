@@ -1,0 +1,20 @@
+// Shared read helpers for G6 cards. Every read is scoped to the academy, paged past the 1000-row default, and rejects on any error.
+type Q = { select: (c: string) => Q; eq: (c: string, v: unknown) => Q; gte: (c: string, v: unknown) => Q; in: (c: string, v: unknown[]) => Q; order: (c: string) => Q; range: (a: number, b: number) => PromiseLike<{ data: unknown[] | null; error: unknown }> };
+export type ReadClient = { from: (t: string) => unknown };
+const q = (c: ReadClient, t: string) => c.from(t) as Q;
+export async function pagedRows<T = Record<string, unknown>>(c: ReadClient, table: string, columns: string, academy: string, extra?: (b: Q) => Q): Promise<T[]> {
+  const all: T[] = [];
+  for (let offset = 0; ; offset += 500) {
+    let b = q(c, table).select(columns).eq('academy_id', academy); if (extra) b = extra(b);
+    const r = await b.order('id').range(offset, offset + 499);
+    if (r.error) throw r.error; all.push(...((r.data ?? []) as T[])); if ((r.data?.length ?? 0) < 500) return all;
+  }
+}
+export type SessionRow = { id: string; batch_id: string; starts_at: string; status: string };
+export type MarkRow = { session_id: string; student_id: string; status: string };
+export async function loadAttendanceData(c: ReadClient, academy: string, sinceIso: string) {
+  const sessions = await pagedRows<SessionRow>(c, 'class_sessions', 'id,batch_id,starts_at,status', academy, b => b.gte('starts_at', sinceIso));
+  const marks: MarkRow[] = [];
+  for (let i = 0; i < sessions.length; i += 100) marks.push(...await pagedRows<MarkRow>(c, 'attendance', 'id,session_id,student_id,status', academy, b => b.in('session_id', sessions.slice(i, i + 100).map(s => s.id))));
+  return { sessions, marks };
+}
