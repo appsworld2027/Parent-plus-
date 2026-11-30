@@ -10,6 +10,8 @@ import { markSeen, sortRequests, type RpcLike, type VisitorRequest } from './rul
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
+// A 10-digit Indian mobile number gets +91 so WhatsApp can open it; anything else keeps only the Call button.
+const intl = (p: string) => p.startsWith('+') ? p : /^[6-9]\d{9}$/.test(p) ? `+91${p}` : p;
 export function VisitorRequestsCard({ client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u) }: { client?: Client | null; openLink?: (u: string) => unknown }) {
   const [rows, setRows] = useState<VisitorRequest[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const lock = useRef(false);
@@ -25,8 +27,9 @@ export function VisitorRequestsCard({ client = supabase as unknown as Client | n
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Trial requests from your page</Text>
     {!list.length && <Text style={s.small}>No requests yet. They appear here when a family uses the form on your shared page.</Text>}
-    {list.map(r => { const link = whatsappLink(r.guardian_phone, `Hello, thank you for asking about a trial class for ${r.child_name}. When would suit you?`); return <View key={r.id} style={s.row}>
+    {list.map(r => { const link = whatsappLink(intl(r.guardian_phone), `Hello, thank you for asking about a trial class for ${r.child_name}. When would suit you?`); return <View key={r.id} style={s.row}>
       <Text style={s.bold}>{r.status === 'new' ? 'New · ' : ''}{r.child_name} · {r.guardian_phone}</Text>{!!r.note && <Text style={s.small}>{r.note}</Text>}
+      <Btn label={`Call ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(`tel:${intl(r.guardian_phone)}`)).catch(() => setError('Could not start the call. Dial the number shown.')); }} />
       {link && <Btn label={`Reply on WhatsApp to ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(link)).catch(() => setError('Could not open WhatsApp. Call the number instead.')); }} />}
       {r.status === 'new' && <Btn label={`Mark ${r.child_name} as seen`} disabled={busy} onPress={() => { void seen(r.id); }} />}
     </View>; })}

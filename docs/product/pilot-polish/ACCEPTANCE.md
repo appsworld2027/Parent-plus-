@@ -20,5 +20,18 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Slice
 | HD-05 | If own holidays cannot be loaded the planner still works and says own holidays could not be checked |
 | HD-06 | Only the academy owner can read or change holidays; parents, other coaches, anon and direct table writes are refused |
 | HD-07 | Failure or double tap changes nothing or acts once; load failure shows Try again |
-Not built in this slice: visitor trial form (needs an anon-safe function with spam caps), fee packs and plan versions, My Week for several academies (needs unapplied candidates 015-021), real voice capture (needs a provider key), automatic cancellation, parent-visible holidays.
+Not built in this slice: fee packs and plan versions, My Week for several academies (needs unapplied candidates 015-021), real voice capture (needs a provider key), automatic cancellation, parent-visible holidays.
 Tests: tests/holidays.test.ts, tests/holidays-candidate.test.ts (disposable DB), tests/component/HolidaysCard.interact.test.tsx, plus the planner case in tests/repeat-classes.test.ts if present. NOT RUN: live preview, device, hosted RLS check until applied, Cezar.
+
+## Slice 2: visitor trial form (VT)
+Options: (a) visitor writes straight into trial_requests; (b) separate table `visitor_requests` that only an anon-safe function can fill and only the owning coach can read. Taken: (b), because trial_requests needs a batch and a signed-in creator. Limits taken: 20 unseen per coach, 5 per coach per hour, 3 per phone per day; every refusal returns the same generic "could not be sent".
+| ID | Then |
+|---|---|
+| VT-01 | On a shared coach page, a visitor can send child first name, a phone number and an optional note without signing in; the family is told the coach will contact them |
+| VT-02 | Missing name, a phone not of 10 to 13 digits, a note over 200 characters, or an email, link or second phone number in name or note is refused before and inside the database; nothing is stored |
+| VT-03 | The coach sees requests, new first then oldest, with Call and WhatsApp (10-digit Indian mobile gets +91) as the next action; WhatsApp opens only after a tap |
+| VT-04 | The coach marks a request seen once; only the owner can read or mark; direct table writes are refused |
+| VT-05 | An unshared, unknown or unverified-coach page accepts nothing |
+| VT-06 | Anon can execute only the submit function |
+| VT-07 | A refusal shows one generic message and keeps what the visitor typed; failure to load the list offers Try again; double tap sends once |
+Tests: tests/visitor-requests.test.ts, tests/visitor-requests-candidate.test.ts (disposable DB), tests/component/VisitorRequests.interact.test.tsx. NOT RUN: hosted RLS and anon limits until 078 is applied, live preview, device, Cezar. Known: spam limits are per coach, not per visitor (no IP is available to the database); a determined attacker can fill a coach's 20 unseen slots until the coach marks them seen.
