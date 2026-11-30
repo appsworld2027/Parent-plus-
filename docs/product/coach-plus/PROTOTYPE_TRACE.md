@@ -52,7 +52,7 @@
 | 11. When things change | Reschedule (`resched`) · new idea | **Built** | old and new times kept by a database trigger; history list in the batch screen (VenueCards.tsx); tests/venue-reschedule-candidate.test.ts; family notice as before (schedule-changes) | schedule-changes, venue-reschedule-history | C5 | F08 | 17, 88 |
 | 11. When things change | Make-up classes (`makeups`) · new idea | **Built** | src/classes/makeup.ts, MakeupCard.tsx; supabase/candidates/202611300071_makeup_classes.sql; offer record only (attendance never changed); in-app parent view NOT built; tests/makeup-classes*.test.ts, tests/component/MakeupCard.interact.test.tsx | makeup-classes | C5 / 5.3-F1 | F08 | 87 |
 | 12. Keep families | Kind check-in (`checkins`) · new idea | **Partly built** | attendance-pattern alerts exist (3 absences); kind check-in message not built | attendance-patterns | C11 | F14 | 14 |
-| 12. Keep families | Parent messages (`messages`) · new idea | **Not built** | no two-way parent messages, block or report | - | C9 | F12 | - |
+| 12. Keep families | Parent messages (`messages`) · new idea | **Built** | src/messages/{rules.ts,MessageThread.tsx,CoachThread.tsx}; supabase/candidates/202611300074_parent_messages.sql; in-app thread per connected child with block and report; no push, delivery or read receipts; tests/parent-messages*.test.ts, tests/component/MessageThread.interact.test.tsx | parent-messages | C9 | F12 | 90 |
 | 12. Keep families | Announcement (`announce`) · new idea | **Built** | class announcements with recipient preview, reminders, push | class-announcements, class-reminders, web-push | C9 | F12 | 12 |
 | 12. Keep families | Follow-ups (`followups`) · new idea | **Built** | src/followups/{rules.ts,FollowupsCard.tsx}; supabase/candidates/202611300073_followups.sql; closes only with a recorded outcome; manual creation only (automatic items from fees/trials/make-ups not built); tests/followups*.test.ts | followups | C9/C11 | F14 | 89 |
 | 12. Keep families | Pause or leave (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
@@ -63,10 +63,10 @@
 | 14. Trust and account | Report a problem (`problem`) | **Not built** | no report-a-problem screen | - | C11 | F20 | - |
 | 14. Trust and account | Settings, export, closure (`settings`) | **Partly built** | sign out and change password built; data export and account closure not built | login-signout-change-password | C11 | F21 | - |
 
-**Totals (54 steps): Built 34, Partly built 15, Not built 5.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
+**Totals (54 steps): Built 36, Partly built 15, Not built 3.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
-Not built: two-way parent messages, follow-ups, staff and roles, support and safeguarding cases, report a problem. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+Not built: staff and roles, support and safeguarding cases, report a problem. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
 
 ## Older PRD (PP-F) to Coach Plus crosswalk
 | PP-F | PRD title | Coach Plus phase / status |

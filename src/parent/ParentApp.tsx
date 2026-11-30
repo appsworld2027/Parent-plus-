@@ -14,6 +14,7 @@ import { supabase } from '../auth/client';
 import { SignOutButton } from '../auth/SignOutButton';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { FeedbackReactions } from './FeedbackReactions';
+import { MessageThread } from '../messages/MessageThread';
 import { FeedbackProvider } from '../ui/ActionFeedback';
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { FontLicense } from '../ui/FontLicense';
@@ -241,6 +242,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
         {!child?<View style={s.card}><Text style={s.cardTitle}>Start with your child</Text><Text style={s.muted}>Add a name, optional birthday and a colour. Then your week and coach updates have a place to belong.</Text><Button title="Add my first child" disabled={busy} action={()=>open('child')} /></View>:<>
           {tab==='Home'&&<>
             {appConfig.environment!=='production'&&process.env.EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE==='true'&&!!owner&&!!child&&data.identityReady&&links.length>0&&<ParentAttendance key={`${owner}:${child.id}:${links.map(l=>l.id).sort().join(',')}`} owner={owner} child={child.id} initialDay={today}/>}
+            {!!owner&&!!child&&data.identityReady&&links.map(l=><MessageThread key={`msg-${l.id}`} link={l.id} role="parent" otherName={l.academy_name} timezone={family.timezone} />)}
             <Pressable accessibilityRole="button" accessibilityLabel={nextEvent?'View next family plan':'Add a family plan'} disabled={busy} onPress={()=>nextEvent?setTab('Week'):open('event')} style={[s.nextBand,{backgroundColor:nextBandColor}]}><View style={s.grow}><Text style={s.nextKicker}>{nextEvent?'Next family plan':'Make a little time together'}</Text><Text style={s.nextTitle}>{nextEvent?.title??'Add your next family plan'}</Text></View>{nextEvent&&<Text style={s.nextTime}>{localParts(nextEvent.starts_at,family.timezone).time}</Text>}<View style={s.chevronBubble}><PrototypeIcon name="chev" source="parent" size={17} color={c.white} /></View></Pressable>
             {section('This week',()=>setTab('Week'),'See week →')}
             <View style={s.metrics}>{[

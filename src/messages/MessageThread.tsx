@@ -1,0 +1,51 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../ui/Typography';
+import { prototypeColors as c } from '../ui/prototypeTheme';
+import { supabase } from '../auth/client';
+import { blockThread, checkBody, checkReason, reportThread, sendMessage, stateLine, timeLabel, unblockThread, type Msg, type RpcLike, type Side } from './rules';
+
+// One in-app thread for one connected child. Used by the coach (student profile) and the parent (Parent home). Messages are only "saved": no delivered or read claims.
+type Client = RpcLike & { from: (t: string) => any };
+const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
+export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null }) {
+  const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
+  const lock = useRef(false);
+  const load = useCallback(async () => {
+    if (!client) { setFailed(true); return; }
+    try {
+      const [m, st] = await Promise.all([client.from('family_messages').select('id,sender,body,created_at').eq('link_id', link).order('created_at', { ascending: false }).limit(50), client.from('family_thread_states').select('blocked_by').eq('link_id', link).maybeSingle()]);
+      if (m.error || st.error) throw m.error ?? st.error; setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false);
+    } catch { setFailed(true); }
+  }, [client, link]);
+  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); void load(); }, [load]);
+  async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await fn();
+    if (r.ok) { setNotice(done); after?.(); await load(); } else setError(r.reason); lock.current = false; setBusy(false);
+  }
+  if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text accessibilityRole="alert" style={s.err}>Messages could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
+  if (!msgs) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text style={s.small}>Loading…</Text></View>;
+  const line = stateLine(blockedBy, role);
+  return <View style={s.card}>
+    <Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text>
+    <Text style={s.small}>Saved in the app. Nothing is sent by WhatsApp or SMS.</Text>
+    {!msgs.length && <Text style={s.small}>No messages yet.</Text>}
+    {msgs.map(x => <View key={x.id} style={s.msg}><Text style={s.bold}>{x.sender === role ? 'You' : otherName} · {timeLabel(x.created_at, timezone)}</Text><Text style={s.body}>{x.body}</Text></View>)}
+    {!!line && <Text accessibilityRole="alert" style={s.err}>{line}</Text>}
+    {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}{!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    {!blockedBy && <View>
+      <TextInput accessibilityLabel="Message" value={text} onChangeText={v => { setText(v.slice(0, 1000)); setError(''); }} placeholder="Write a message" multiline style={s.input} />
+      <Btn label="Send message" disabled={busy} onPress={() => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); }} />
+    </View>}
+    {blockedBy === role && <Btn label="Unblock conversation" soft disabled={busy} onPress={() => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); }} />}
+    {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it.</Text><Btn label="Confirm block" disabled={busy} onPress={() => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
+    {asking === 'report' && <View><Text style={s.small}>Tell us what happened. The other person is not told who reported.</Text>
+      <TextInput accessibilityLabel="Reason for report" value={reason} onChangeText={v => setReason(v.slice(0, 300))} placeholder="What happened?" style={s.input} />
+      <Btn label="Send report" disabled={busy} onPress={() => { const bad = checkReason(reason); if (bad) { setError(bad); return; } void run(() => reportThread(client, link, reason), 'Report sent. The other person is not told.', () => { setAsking(null); setReason(''); }); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
+    {!asking && <View style={s.wrap}>{!blockedBy && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}<Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} /></View>}
+  </View>;
+}
+const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', fontSize: 12 }, body: { color: c.text, marginTop: 2 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, msg: { marginTop: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 10, marginTop: 8, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' }, soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' } });

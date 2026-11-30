@@ -1,0 +1,56 @@
+// @vitest-environment happy-dom
+// Browserless interaction test for G5b (MS-01, 05, 06, 07, 08): thread list, send, block state, report, failure, double tap.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+import { MessageThread } from '../../src/messages/MessageThread';
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+let root: Root, host: HTMLElement;
+const tick = async () => { for (let i = 0; i < 8; i++) await act(async () => { await Promise.resolve(); }); };
+const el = (l: string) => host.querySelector(`[aria-label="${l}"]`) as HTMLElement | null;
+const text = () => host.textContent ?? '';
+async function type(l: string, v: string) { const e = el(l) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(e.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); }
+const click = async (l: string) => { await act(async () => { el(l)!.click(); }); await tick(); };
+const m = (id: string, sender: string, body: string, at: string) => ({ id, sender, body, created_at: at });
+function client(data: { messages: any[]; blockedBy: string | null }, rpc: (n: string, a: any) => any, failLoad = false) {
+  const mk = (t: string) => { const c: any = { select: () => c, eq: () => c, order: () => c, limit: () => c, maybeSingle: () => c, then: (f: any) => Promise.resolve(failLoad ? { data: null, error: { message: 'x' } } : { data: t === 'family_messages' ? data.messages : data.blockedBy ? { blocked_by: data.blockedBy } : null, error: null }).then(f) }; return c; };
+  return { from: (t: string) => mk(t), rpc: async (n: string, a: any) => rpc(n, a) } as any;
+}
+const mount = async (c: any, role: 'coach' | 'parent' = 'coach') => { await act(async () => { root.render(<MessageThread link="l1" role={role} otherName="Fictional Parent" timezone="Asia/Kolkata" client={c} />); }); await tick(); };
+beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(async () => { await act(async () => { root.unmount(); }); });
+describe('MessageThread', () => {
+  it('MS-01 empty state; messages show oldest first with who sent them; only the saved time, never delivered or read', async () => {
+    await mount(client({ messages: [], blockedBy: null }, () => ({ data: null, error: null }))); expect(text()).toContain('No messages yet.');
+    await mount(client({ messages: [m('2', 'parent', 'Second', '2026-11-30T11:00:00Z'), m('1', 'coach', 'First', '2026-11-30T10:30:00Z')], blockedBy: null }, () => ({ data: null, error: null })));
+    const t = text(); expect(t.indexOf('First')).toBeLessThan(t.indexOf('Second')); expect(t).toContain('You'); expect(t).toContain('Fictional Parent'); expect(t.toLowerCase()).not.toMatch(/delivered|seen|read at/);
+  });
+  it('MS-02 blank refused with no call; valid send calls once on a double tap and clears the box', async () => {
+    let n = 0; let release!: () => void; const gate = new Promise<void>(r => { release = r; });
+    await mount(client({ messages: [], blockedBy: null }, async () => { n++; await gate; return { data: 'x', error: null }; }));
+    await click('Send message'); expect(text()).toContain('Write a message first.'); expect(n).toBe(0);
+    await type('Message', 'Hello there'); const b = el('Send message')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
+    expect(n).toBe(1); expect((el('Message') as HTMLInputElement).value).toBe('');
+  });
+  it('MS-08 a failed send keeps the text with a readable message', async () => {
+    await mount(client({ messages: [], blockedBy: null }, () => ({ data: null, error: { message: 'x' } }))); await type('Message', 'Keep me'); await click('Send message'); expect(text()).toContain('Could not send'); expect((el('Message') as HTMLInputElement).value).toBe('Keep me');
+  });
+  it('MS-05 blocked by me: says so, no composer, Unblock works; blocked by them: says blocked, no Unblock', async () => {
+    const calls: string[] = []; await mount(client({ messages: [], blockedBy: 'coach' }, (n) => { calls.push(n); return { data: true, error: null }; }));
+    expect(text()).toContain('You blocked this conversation.'); expect(el('Send message')).toBeNull(); await click('Unblock conversation'); expect(calls).toEqual(['unblock_family_thread']);
+    await mount(client({ messages: [], blockedBy: 'parent' }, () => ({ data: true, error: null }))); expect(text()).toContain('This conversation is blocked.'); expect(el('Unblock conversation')).toBeNull(); expect(el('Send message')).toBeNull();
+  });
+  it('MS-05 blocking asks first; Block then confirm calls the function', async () => {
+    const calls: string[] = []; await mount(client({ messages: [], blockedBy: null }, (n) => { calls.push(n); return { data: true, error: null }; }));
+    await click('Block conversation'); expect(calls).toEqual([]); expect(text()).toContain('Block this conversation?'); await click('Confirm block'); expect(calls).toEqual(['block_family_thread']);
+  });
+  it('MS-06 report needs a reason, sends once, and confirms without saying who is told', async () => {
+    const calls: [string, any][] = []; await mount(client({ messages: [], blockedBy: null }, (n, a) => { calls.push([n, a]); return { data: true, error: null }; }), 'parent');
+    await click('Report conversation'); await click('Send report'); expect(text()).toContain('Tell us what happened.'); expect(calls).toEqual([]);
+    await type('Reason for report', 'Pressure to pay'); await click('Send report'); expect(calls).toEqual([['report_family_thread', { target_link: 'l1', reason_in: 'Pressure to pay' }]]); expect(text()).toContain('Report sent. The other person is not told.');
+  });
+  it('MS-08 load failure shows Try again and changes nothing', async () => {
+    await mount(client({ messages: [], blockedBy: null }, () => ({ data: null, error: null }), true)); expect(text()).toContain('Messages could not be loaded.'); expect(el('Try again')).toBeTruthy();
+  });
+});

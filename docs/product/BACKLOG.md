@@ -40,3 +40,4 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] makeup-classes — Make-up classes — Coach Plus G3 (tests/makeup-classes*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] venue-reschedule-history — Venue notes and reschedule history — Coach Plus G4 (tests/venue-reschedule*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] followups — Follow-up queue (closes only with an outcome) — Coach Plus G5a (tests/followups*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
+- [x] parent-messages — In-app parent messages with block and report — Coach Plus G5b (tests/parent-messages*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
