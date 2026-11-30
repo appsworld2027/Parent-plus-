@@ -10,7 +10,7 @@
 
 ## Applied
 - Scenarios: no original row's expectation was changed or removed. 71 prototype targets are new `-V2` rows (NOT RUN) beside the originals; 94 more NOT RUN rows cover gaps; 20 rows for unwired code are NOT APPLICABLE with their earlier status noted. Nothing is newly marked PASS. This does not give full coverage of all 54 steps. (A first version overwrote rows and lost valid checks; independent review blocked it.)
-- Step map: full-prototype parity, Built 8, Partly 42, Missing 4.
+- Step map: full-prototype parity, Built 7, Partly 43, Missing 4.
 - Documents: authority, superseded AI choices, open conflicts K1-K5, slice-contract notices, founder test rows flagged.
 - Scripts: the report fails when a suite runs no tests, qa:lab keeps database-lab failures, and the trace check can fail with `--strict`.
 - Workflow and agent-manifest changes are **not in this change**: the protected-path guard refuses them in an AI-authored pull request. They are on branch `ai/coach-plus-ci-workflows`, BLOCKED until the founder chooses a route for protected files.
