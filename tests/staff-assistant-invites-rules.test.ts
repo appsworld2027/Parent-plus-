@@ -1,7 +1,7 @@
 // G7 step 2 client rules (IN-2, IN-4, IN-6): link building, token capture from the address bar, RPC wrappers. No browser, no database.
 import { describe, expect, it, vi } from 'vitest';
 import { createInvite, inviteLink, listInvites, parseInviteToken, redeemInvite, revokeInvite, type RpcLike } from '../src/staff/rules';
-import { captureInvite, takeInvite } from '../src/staff/inviteLink';
+import { captureInvite, forgetInvite, takeInvite } from '../src/staff/inviteLink';
 
 const T = 'a1'.repeat(32), A = 'acad', B1 = 'b1';
 const ok = (data: unknown = null) => ({ data, error: null }); const err = () => ({ data: null, error: { message: 'x' } });
@@ -45,4 +45,9 @@ describe('invite RPC wrappers', () => {
     const a = await redeemInvite(rpc(() => err()), T), b = await redeemInvite({ rpc: async () => { throw new Error('x'); } }, T), c = await redeemInvite(rpc(() => ok('weird')), T);
     expect(a).toEqual(b); expect(b).toEqual(c); expect(a).toEqual({ ok: false, reason: 'This invite link cannot be used. It may have expired or been used already. Ask the academy owner for a new one.' });
   });
+});
+
+describe('forgetInvite (review MED-2)', () => {
+  it('clears a stored token so a user who already has an academy leaves nothing behind', () => { const st = store(); st.setItem('parentplus.assistant-invite', T); forgetInvite(st); expect(st.m.size).toBe(0); expect(takeInvite(st)).toBeNull(); });
+  it('never throws on a broken storage', () => { expect(() => forgetInvite({ getItem: () => null, setItem: () => undefined, removeItem: () => { throw new Error('x'); } })).not.toThrow(); });
 });

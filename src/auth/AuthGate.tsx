@@ -1,5 +1,6 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
+import { forgetInvite } from '../staff/inviteLink';
 import { SignOutButton } from './SignOutButton';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -223,6 +224,8 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const [, showAuthError] = useFeedbackMessage('error', 'Account needs attention');
   // M18 already shows inline on the sign-in screen; a second toast would repeat it.
   useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
+  // An academy owner never uses an assistant invite: do not leave its token in this tab for the next sign-in.
+  useEffect(() => { if (auth.session && auth.academy) forgetInvite(); }, [auth.session, auth.academy]);
   if (preview && appConfig.environment !== 'production') return <ErrorBoundary>{render(() => setPreview(false))}</ErrorBoundary>;
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading workspace" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your workspace…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;

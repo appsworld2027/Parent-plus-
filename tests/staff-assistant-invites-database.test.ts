@@ -122,6 +122,18 @@ describe('IN-4 every failure is generic and creates nothing', () => {
   });
 });
 
+describe('review fix MED-1: an expired, unremoved grant does not block a fresh invite', () => {
+  it('redeem replaces the expired grant (marked removed, logged) and creates the new one', async () => {
+    await asUser(owner); await db.query('select public.grant_assistant($1,$2,$3::uuid[],90)', [academy, 'invitee@example.test', [batchB]]);
+    await asAdmin(() => db.query("update public.academy_assistants set expires_at=now()-interval '1 second'"));
+    const r = await create([batchA], 30); await asUser(invitee); await redeem(r.token);
+    const g = (await asAdmin(() => db.query<{ revoked_at: string | null }>('select revoked_at from public.academy_assistants order by granted_at'))).rows; expect(g).toHaveLength(2); expect(g.filter(x => x.revoked_at === null)).toHaveLength(1);
+    const a = (await db.query<{ a: any }>('select public.assistant_my_access() as a')).rows[0].a; expect(a.batches.map((b: any) => b.name)).toEqual(['Art Basics']);
+    expect((await asAdmin(() => db.query<{ action: string }>('select action from public.academy_assistant_log order by id'))).rows.map(x => x.action)).toEqual(['granted', 'revoked', 'granted']);
+  });
+  it('an ACTIVE grant still blocks (unchanged)', async () => { const r = await create(); await asUser(owner); await db.query('select public.grant_assistant($1,$2,$3::uuid[],90)', [academy, 'invitee@example.test', [batchB]]); await asUser(invitee); await rejected('select public.redeem_assistant_invite($1)', [r.token], '42501'); });
+});
+
 describe('IN-3 concurrency-safe single use (row lock)', () => {
   it('revoke is idempotent-safe: revoking a redeemed or revoked invite is refused', async () => {
     const r = await create(); await db.query('select public.revoke_assistant_invite($1)', [r.id]); await rejected('select public.revoke_assistant_invite($1)', [r.id], '22023');

@@ -298,10 +298,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 
 // AuthProvider owns identity/data readiness; AuthGate decides which screen is safe to show.
 // This React error boundary cannot catch every Android native crash.
+captureInvite(); // G7 step 2: keep an assistant invite token across sign-in, off the address bar (module load, before any gate mounts)
 export default function App() {
   const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]}]);
   useEffect(() => { void diagnostics.connect(deviceStorage); }, []);
-  useEffect(() => { captureInvite(); }, []); // G7 step 2: keep an assistant invite token across sign-in, off the address bar
   let parentRoute = process.env.EXPO_PUBLIC_APP_MODULE === 'parent';
   if (Platform.OS === 'web') {
     parentRoute = parentRoute || globalThis.location.pathname.startsWith('/parent');

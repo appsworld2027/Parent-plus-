@@ -89,9 +89,12 @@ begin
     raise exception 'Invite unavailable' using errcode = '42501';
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(i.academy_id::text, 79));
-  if coach_private.owns_academy(i.academy_id) or exists(select 1 from public.academy_assistants a where a.academy_id = i.academy_id and a.user_id = me and a.revoked_at is null) then
+  if coach_private.owns_academy(i.academy_id) or exists(select 1 from public.academy_assistants a where a.academy_id = i.academy_id and a.user_id = me and a.revoked_at is null and a.expires_at > now()) then
     raise exception 'Invite unavailable' using errcode = '42501';
   end if;
+  -- An expired grant that was never removed would block the unique active index: close it so the fresh invite can replace it.
+  with closed as (update public.academy_assistants a set revoked_at = now() where a.academy_id = i.academy_id and a.user_id = me and a.revoked_at is null and a.expires_at <= now() returning a.id)
+    insert into public.academy_assistant_log(academy_id, assistant_id, actor, action, detail) select i.academy_id, closed.id, me, 'revoked', pg_catalog.jsonb_build_object('why', 'expired grant replaced by invite') from closed;
   if (select count(*) from public.academy_assistants a where a.academy_id = i.academy_id and a.revoked_at is null and a.expires_at > now()) >= 20 then raise exception 'Invite unavailable' using errcode = '42501'; end if;
   select pg_catalog.array_agg(b.id) into kept from public.academy_assistant_invite_batches ib join public.batches b on b.id = ib.batch_id and b.academy_id = ib.academy_id and b.archived_at is null where ib.invite_id = i.id;
   if kept is null then raise exception 'Invite unavailable' using errcode = '42501'; end if;
