@@ -18,6 +18,7 @@ beforeAll(async () => {
 describe('support cases candidate', () => {
   it('SC-01 opens a case, starts open', async () => { await as(coach); expect(await open()).toBe(true); expect(await open('Child hurt', 'safety', 'urgent')).toBe(true); expect((await rows(`select status, outcome from public.support_cases`)).every(r => r.status === 'open' && r.outcome === null)).toBe(true); });
   it('SC-02 blank, over-long, unknown category or urgency refused; 300 ok', async () => { await as(coach); expect(await open('   ')).toBe(false); expect(await open('x'.repeat(301))).toBe(false); expect(await open('x'.repeat(300))).toBe(true); expect(await open('x', 'bogus')).toBe(false); expect(await open('x', 'fee', 'now')).toBe(false); });
+  it('SC-02 whitespace-only summaries (tab, newline, no-break space) are refused inside the database (review M1)', async () => { await as(coach); for (const s of ["E'\\n\\t'", "E'\\u00a0'", "E'  \\n '"]) expect(await ok(`select public.open_support_case('${academy}','fee','normal',${s})`), s).toBe(false); });
   it('SC-04 a 101st open case is refused', async () => {
     await db.exec('reset role'); await db.query(`insert into public.support_cases(academy_id,category,summary,created_by) select '${academy}','other','bulk '||g,'${coach}' from generate_series(1,97) g`); await as(coach);
     expect((await rows(`select count(*)::int n from public.support_cases where status='open'`))[0].n).toBe(100); expect(await open('one too many')).toBe(false);

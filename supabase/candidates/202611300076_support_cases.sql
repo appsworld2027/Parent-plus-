@@ -4,7 +4,7 @@ create table if not exists public.support_cases (
   academy_id uuid not null references public.academies(id),
   category text not null check (category in ('fee','attendance','safety','conduct','other')),
   urgency text not null default 'normal' check (urgency in ('normal','urgent')),
-  summary text not null check (char_length(btrim(summary)) between 1 and 300),
+  summary text not null check (char_length(btrim(summary)) between 1 and 300 and summary ~ '[^\s\u00a0\u2000-\u200b\u202f\u205f\u3000\ufeff]'),
   status text not null default 'open' check (status in ('open','closed')),
   outcome text check (outcome is null or outcome in ('Resolved','Family informed','Referred on','No action needed')),
   created_by uuid not null references auth.users(id),
@@ -26,10 +26,10 @@ begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   if not coach_private.owns_academy(target_academy) then raise exception 'Not available' using errcode = '42501'; end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(target_academy::text, 8));
-  if char_length(t) not between 1 and 300 then raise exception 'Summary must be 1 to 300 characters' using errcode = '22023'; end if;
+  if t !~ '[^\s\u00a0\u2000-\u200b\u202f\u205f\u3000\ufeff]' or char_length(t) not between 1 and 300 then raise exception 'Summary must be 1 to 300 characters' using errcode = '22023'; end if;
   if category_in is null or category_in not in ('fee','attendance','safety','conduct','other') then raise exception 'Unknown category' using errcode = '22023'; end if;
   if urgency_in is null or urgency_in not in ('normal','urgent') then raise exception 'Unknown urgency' using errcode = '22023'; end if;
-  if (select count(*) from public.support_cases where academy_id = target_academy and status = 'open') >= 101 then raise exception 'Too many open cases; close some first' using errcode = '22023'; end if;
+  if (select count(*) from public.support_cases where academy_id = target_academy and status = 'open') >= 100 then raise exception 'Too many open cases; close some first' using errcode = '22023'; end if;
   insert into public.support_cases(academy_id, category, urgency, summary, created_by) values (target_academy, category_in, urgency_in, t, auth.uid()) returning id into new_id;
   return new_id;
 end $$;

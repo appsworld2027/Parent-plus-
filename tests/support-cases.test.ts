@@ -19,4 +19,11 @@ describe('support case rules', () => {
     expect(checkProblemText('   ')).toContain('Describe'); expect(checkProblemText('x'.repeat(501))).toContain('500'); expect(checkProblemText('The fee screen froze after I tapped Save')).toBeNull();
   });
   it('SC-06 report text carries the app version and the trimmed note only', () => { const r = buildProblemReport(' Save froze ', '1.0.0+abc1234'); expect(r).toContain('Save froze'); expect(r).toContain('1.0.0+abc1234'); expect(r).not.toContain('  Save'); });
+  it('SC-05 more phone formats are refused (review I1)', () => {
+    for (const x of ['98765  43210', '98765 - 43210', '98765 – 43210', '(987) 654-3210', '+91 (987) 654-3210', '987.654.3210', '98765/43210', '９８７６５４３２１０', '098765 43210']) expect(checkProblemText(`call ${x}`), x).toContain('Remove');
+  });
+  it('SC-05 ordinary text with dates, times, amounts and identifiers is allowed (review I2)', () => {
+    for (const x of ['froze on 2026-11-30 10:30', 'at 2026-11-30 1030 it froze', 'fees 1500 2000 2500 were wrong', 'coach-photos-private-bucket-upload-failed-on-save', 'some_long_snake_case_identifier_name_here_ok', 'class at 4:30 on 12 Dec']) expect(checkProblemText(x), x).toBeNull();
+  });
+  it('SC-02 summary length counts characters, not UTF-16 units (review M2)', () => { expect(checkSummary('😀'.repeat(300))).toBeNull(); expect(checkSummary('😀'.repeat(301))).toContain('300'); });
 });

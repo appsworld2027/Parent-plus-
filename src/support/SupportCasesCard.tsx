@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { diagnosticBuild } from '../version';
 import { deliverFile } from '../settings/deliver';
-import { CATEGORIES, OUTCOMES, buildProblemReport, checkProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
+import { CATEGORIES, OUTCOMES, buildProblemReport, cutChars, checkProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
 
 // Support cases (G8). Private to the coach; a case closes only with an outcome. "Report a problem" stores nothing.
 type Client = RpcLike & { from: (t: string) => any };
@@ -14,28 +14,31 @@ const Btn = ({ label, text, onPress, disabled, soft }: { label: string; text?: s
 export function SupportCasesCard({ academy, client = supabase as unknown as Client | null, deliver = (n: string, t: string) => deliverFile(n, t, 'text/plain'), build = diagnosticBuild }: { academy: string; client?: Client | null; deliver?: (n: string, t: string) => Promise<boolean>; build?: string }) {
   const [rows, setRows] = useState<SupportCase[] | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [cat, setCat] = useState<Category>('other'), [urgent, setUrgent] = useState(false);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [problem, setProblem] = useState(''), [pErr, setPErr] = useState(''), [pMsg, setPMsg] = useState('');
-  const lock = useRef(false);
-  const load = useCallback(async () => {
-    if (!client) { setFailed(true); return; }
+  const lock = useRef(false), shareLock = useRef(false), hasRows = useRef(false);
+  const load = useCallback(async (): Promise<boolean> => {
+    if (!client) { setFailed(true); return false; }
     try {
       const base = () => client.from('support_cases').select('id,category,urgency,summary,status,outcome,created_at').eq('academy_id', academy);
       const [o, d] = await Promise.all([base().in('status', ['open']).order('created_at', { ascending: true }).limit(100), base().in('status', ['closed']).order('closed_at', { ascending: false }).limit(5)]);
-      if (o.error || d.error) throw o.error ?? d.error; setRows([...(o.data ?? []), ...(d.data ?? [])] as SupportCase[]); setFailed(false);
-    } catch { setFailed(true); }
+      if (o.error || d.error) throw o.error ?? d.error; setRows([...(o.data ?? []), ...(d.data ?? [])] as SupportCase[]); hasRows.current = true; setFailed(false); return true;
+    } catch { if (!hasRows.current) setFailed(true); return false; }
   }, [academy, client]);
-  useEffect(() => { setRows(null); void load(); }, [load]);
+  useEffect(() => { setRows(null); hasRows.current = false; void load(); }, [load]);
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
-    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await fn();
-    if (r.ok) { setNotice(done); after?.(); await load(); } else setError(r.reason); lock.current = false; setBusy(false);
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); const r = await fn();
+    if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again below.`); } else setError(r.reason); lock.current = false; setBusy(false);
   }
   async function share() {
+    if (shareLock.current) return; shareLock.current = true; try { await shareInner(); } finally { shareLock.current = false; }
+  }
+  async function shareInner() {
     const bad = checkProblemText(problem); if (bad) { setPErr(bad); setPMsg(''); return; }
     setPErr(''); const ok = await deliver('coach-plus-problem.txt', buildProblemReport(problem, build)); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); } else setPErr('Could not open sharing. Nothing was sent.');
   }
   const report = <View style={s.sub}>
     <Text accessibilityRole="header" style={s.bold}>Report a problem</Text>
     <Text style={s.small}>Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.</Text>
-    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(v.slice(0, 500)); setPErr(''); }} placeholder="What went wrong?" multiline style={s.input} />
+    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(cutChars(v, 500)); setPErr(''); }} placeholder="What went wrong?" multiline style={s.input} />
     {!!pErr && <Text accessibilityRole="alert" style={s.err}>{pErr}</Text>}{!!pMsg && <Text accessibilityRole="alert" style={s.small}>{pMsg}</Text>}
     <Btn label="Share problem report" onPress={() => { void share(); }} />
   </View>;
@@ -53,9 +56,10 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
     </View>)}
     {closed.map(k => <View key={k.id} style={s.row}><Text style={s.bold}>{k.summary}</Text><Text style={s.small}>Closed: {k.outcome}</Text></View>)}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    <Btn label="Try again" soft onPress={() => { void load(); }} />
     <View style={s.wrap}>{CATEGORIES.map(x => <Btn key={x} label={`Category ${x}`} text={cat === x ? `✓ ${x}` : x} soft onPress={() => setCat(x)} />)}</View>
     <Btn label={urgent ? 'Urgency: urgent (tap for normal)' : 'Urgency: normal (tap for urgent)'} soft onPress={() => setUrgent(v => !v)} />
-    <TextInput accessibilityLabel="Case summary" value={text} onChangeText={v => { setText(v.slice(0, 300)); setError(''); }} placeholder="What happened? (no phone numbers)" style={s.input} />
+    <TextInput accessibilityLabel="Case summary" value={text} onChangeText={v => { setText(cutChars(v, 300)); setError(''); }} placeholder="What happened? (no phone numbers)" style={s.input} />
     <Btn label="Add case" disabled={busy} onPress={() => { const bad = checkSummary(text); if (bad) { setError(bad); return; } void run(() => openCase(client, academy, { category: cat, urgency: urgent ? 'urgent' : 'normal', summary: text }), 'Case added.', () => { setText(''); setUrgent(false); }); }} />
     {report}
   </View>;

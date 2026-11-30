@@ -5,7 +5,7 @@ export type Category = (typeof CATEGORIES)[number];
 export type Outcome = (typeof OUTCOMES)[number];
 export type SupportCase = { id: string; category: Category; urgency: 'normal' | 'urgent'; summary: string; status: 'open' | 'closed'; outcome: Outcome | null; created_at: string };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
-export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if (n.length > 300) return 'Keep the summary to 300 characters or fewer.'; return null; };
+export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if ([...n].length > 300) return 'Keep the summary to 300 characters or fewer.'; return null; };
 export function sortOpen(rows: SupportCase[]): SupportCase[] {
   return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
 }
@@ -22,11 +22,18 @@ export async function closeCase(c: RpcLike | null | undefined, id: string, outco
   catch { return fail('Could not close the case. Check the connection and try again.'); }
 }
 // "Report a problem": text only, nothing is stored. Personal contact details and keys are refused so they are never shared by accident.
+export const cutChars = (s: string, n: number) => [...s].slice(0, n).join('');
+// Phone-like: a run of 10 to 13 digits (any separators, even full-width digits) that starts like a phone number. Dates, times and amounts are not phones.
+const phoneLike = (raw: string) => {
+  const n = raw.normalize('NFKC').replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ').replace(/\b\d{1,2}:\d{2}\b/g, ' ');
+  for (const m of n.matchAll(/\+?\d(?:[\s().,/_\u2010-\u2015-]{0,3}\d){9,}/g)) { const d = m[0].replace(/\D/g, ''); if (d.length >= 10 && d.length <= 13 && (m[0].startsWith('+') || /^(?:91|0)?[6-9]/.test(d) || /^0/.test(d))) return true; }
+  return false;
+};
 export function checkProblemText(t: string): string | null {
-  const n = t.trim(); if (!n) return 'Describe what went wrong.'; if (n.length > 500) return 'Keep it to 500 characters or fewer.';
-  const digits = n.replace(/[^\d]/g, '');
-  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(n) || /(?:\+?\d[\s-]?){10,}/.test(n) || digits.length >= 10 && /\d[\s-]?\d{4,}/.test(n) && /\d{5}[\s-]?\d{5}/.test(n)) return 'Remove emails and phone numbers before sharing.';
-  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(n) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(n) || /[A-Za-z0-9_-]{32,}/.test(n)) return 'Remove keys and tokens before sharing.';
+  const n = t.trim(); if (!n) return 'Describe what went wrong.'; if ([...n].length > 500) return 'Keep it to 500 characters or fewer.';
+  const w = n.normalize('NFKC');
+  if (/[^\s@]+@[^\s@]+/.test(w) || /https?:|www\./i.test(w) || phoneLike(n)) return 'Remove emails and phone numbers before sharing.';
+  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(w) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(w) || /[A-Za-z0-9]{32,}/.test(w)) return 'Remove keys and tokens before sharing.';
   return null;
 }
 export const buildProblemReport = (note: string, build: string) => `Coach Plus problem report\nBuild: ${build}\n\n${note.trim()}`;

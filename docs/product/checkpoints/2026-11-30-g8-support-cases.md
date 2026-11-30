@@ -19,3 +19,7 @@ G9 pilot-polish, G7 staff-roles (needs workspace candidates 015-021 validated on
 1. Fresh agent reviews G8 (rules, SQL 076, card, problem-text screening; the phone regex in checkProblemText has a redundant clause). Fix, then apply 076 to parentplus-dev and add a DATABASE_CHANGES row.
 2. G9 slices (visitor trial form needs an anon-safe function with spam caps; custom holidays; fee plan versions; voice stays simulated), then G7, then G10, each with contract, tests first, scenarios, workbook, founder row, review.
 3. Rebuild check: `git clone` the branch fresh and run `npm ci && npm run check`.
+
+## Update: G8 independent review closed (fresh agent, ran tests and mutations)
+No critical findings. Fixed: phone and token screening rewritten (more formats refused, dates/times/amounts/identifiers allowed), list kept with an honest message when a reload fails after a successful save, share double tap guarded, stale notice cleared, whitespace-only summaries refused in the database, character counting by code point. Tests: support rules 14, candidate 6, component 11 passing. Migration 076 applied to parentplus-dev and recorded. Known: case summary text is not screened for phone numbers; closed list shows the latest 5.
+G9 slice 1 (own holidays) built, 077 not applied. G9 slice 2 (visitor trial form) in progress, 078 not applied (anon-writable: needs independent review first).

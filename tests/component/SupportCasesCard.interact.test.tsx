@@ -47,4 +47,13 @@ describe('SupportCasesCard', () => {
   });
   it('SC-07 load failure says nothing changed, offers Try again, still allows reporting', async () => { await mount(client([], () => ({}), true)); expect(text()).toContain('could not be loaded'); expect(el('Try again')).not.toBeNull(); expect(el('Problem description')).not.toBeNull(); });
   it('SC-07 close failure is readable and keeps the case', async () => { await mount(client([sc('a', 'Chase')], () => ({ data: null, error: { message: 'x' } }))); await click('Close Chase as Resolved'); expect(text()).toContain('Could not close the case'); expect(text()).toContain('Chase'); });
+  it('SC-07 a close that worked but whose list reload failed says so and keeps the list (review I3)', async () => {
+    let fail = false; const rows = [sc('a', 'Chase')]; const mk = () => { const c: any = { select: () => c, eq: () => c, in: (_: string, st: string[]) => { c._st = st; return c; }, order: () => c, limit: () => c, then: (f: any) => Promise.resolve(fail ? { data: null, error: { message: 'x' } } : { data: rows.filter(r => !c._st || c._st.includes(r.status)), error: null }).then(f) }; return c; };
+    await mount({ from: () => mk(), rpc: async () => { fail = true; return { data: true, error: null }; } }); await click('Close Chase as Resolved');
+    expect(text()).toContain('could not refresh'); expect(text()).not.toContain('Nothing was changed'); expect(text()).toContain('Chase');
+  });
+  it('SC-06 a double tap on Share opens one share; a dismissed or failed share keeps the typed text', async () => {
+    let release!: () => void; const gate = new Promise<void>(r => { release = r; }); const d = vi.fn(async () => { await gate; return true; }); await mount(client([], () => ({ data: null, error: null })), d);
+    await type('Problem description', 'Save froze'); const b = el('Share problem report')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick(); expect(d).toHaveBeenCalledTimes(1);
+  });
 });
