@@ -18,7 +18,7 @@ Branch prefixes are a team convention; available GitHub metadata did not establi
 
 The18November cleanup covers only inventoried MM refs. All10old local names/8remote names were already ancestors of main`f858aad`; the canonical branch preserves that full history without artificial merges or content changes. [Inventory, backup and verification gates](../../records/MM_BRANCH_CONSOLIDATION.md) record the concrete evidence. Preserve main, AM, codex and build-status refs. Verify the current remote tip before deletion and use a lease so concurrent work cannot be removed. Keep the workspace and application files. The 18 November feature pause ended on 26 November 2026.
 
-Existing checks now also run for code/workflow pushes to `MM/development`; Markdown-only changes retain the existing path-ignore behavior. This adds no new test gate and changes no deployment/provider setting. Branch previews may be built automatically by the existing Git integration; they are not a production promotion.
+Pushes to `MM/development` do not run the app checks (`checks.yml` runs on pull requests, pushes to `main` and manual runs): open a pull request or run the checks yourself. This adds no new test gate and changes no deployment/provider setting. Branch previews may be built automatically by the existing Git integration; they are not a production promotion.
 
 ## Database changes
 

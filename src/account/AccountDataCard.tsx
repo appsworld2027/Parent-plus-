@@ -21,7 +21,7 @@ export function AccountDataCard({ academy, academyName, save = download, client 
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
     try {
       const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); });
-      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Parent Plus in your browser to save the file.');
+      const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Coach Plus in your browser to save the file.');
     } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
   }
   async function closure(fn: typeof requestClosure) {

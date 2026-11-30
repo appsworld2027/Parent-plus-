@@ -173,7 +173,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       setNotice('Your sanitized report is displayed below. You can select and copy it.');
       return;
     }
-    try { await Share.share({ message: payload, title: 'Parent Plus diagnostic report' }); setNotice('Your diagnostic report is prepared. The share sheet does not confirm delivery.', { title: 'Report prepared' }); }
+    try { await Share.share({ message: payload, title: 'Coach Plus diagnostic report' }); setNotice('Your diagnostic report is prepared. The share sheet does not confirm delivery.', { title: 'Report prepared' }); }
     catch {
       const event = diagnostics.record('REPORT_SHARE_FAILED');
       setNotice(`Sharing could not open. Your report is still available below. Reference: ${event.reference}`, { kind: 'error', title: 'Sharing could not open' });
@@ -311,7 +311,7 @@ export default function App() {
       else try { parentRoute = parentRoute || globalThis.sessionStorage.getItem('parentplus.auth.return-module') === 'parent'; } catch { /* A normal sign-in remains available. */ }
     }
   }
-  if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>Loading Parent Plus…</Text></View>;
+  if (!fontsLoaded && !fontError) return <View style={{flex:1,backgroundColor:c.background,alignItems:'center',justifyContent:'center'}}><Text style={{color:c.text}}>{parentRoute ? 'Loading Parent Plus…' : 'Loading Coach Plus…'}</Text></View>;
   const sharedToken = Platform.OS === 'web' ? tokenFromPath(globalThis.location.pathname) : null;
   if (sharedToken) return <PrototypeFrame variant="parent"><PublicCoachPage token={sharedToken} /></PrototypeFrame>;
   if (parentRoute) return <PrototypeFrame variant="parent"><ParentApp /></PrototypeFrame>;

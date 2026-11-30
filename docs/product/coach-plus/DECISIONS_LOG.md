@@ -17,3 +17,11 @@
 | 29 Nov | D-C5: AI is an interface (`UpdateDrafter`) with a template stand-in; failure leaves a manual box | No key or paid service needed; matches rule "AI only drafts" | slice C |
 | 29 Nov | D-C6: share = `wa.me/?text=` link (no number), 500 character limit; app never sends | Reuses WhatsApp link pattern; coach chooses the group in WhatsApp | slice C |
 | 29 Nov | Skip Cezar for the Coach Plus build (founder chose option 1) | Default runner needs a paid Codex subscription; Superpowers + independent reviews already cover the need | docs/product/coach-plus/CEZAR_ASSESSMENT.md |
+
+## Open conflicts found by the 30 Nov audit (not decisions)
+| Item | Conflict | Recommendation (not yet decided or built) |
+|---|---|---|
+| D-15 and the attendance assistant | D-15 (founder, 26 Nov): only the coach corrects attendance, with a reason. `assistant_save_attendance` can change saved marks with no reason | Treat as a defect: the assistant saves first marks only |
+| D-15 and the owner | In the app the owner is the only coach identity, so owner correction fits today | Define "coach" before more staff roles are added |
+| D-30 pilot scope | Open. START_HERE asks for new features behind flags; the audit found no flags | Choose the pilot set before real users |
+| 4.2-F1 and rotation | The 7-day "needs feedback" queue can outpace noticing 2 or 3 children per class | Count a child as due only after their turn in the rotation |

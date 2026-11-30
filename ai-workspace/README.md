@@ -8,4 +8,4 @@ Use existing technical documents as authoritative sources rather than copying th
 - [Scenario and independent-review rules](../docs/quality/test-plans/README.md)
 - [Adoption and branch synchronization](agent-instructions/adoption.md)
 
-Store new feature-specific specifications here only when no existing authoritative document fits. Link the feature ID back to the roadmap, relevant requirements, tests, and evidence. Keep current status in PROGRESS.md; founder pages are navigation and short summaries.
+Store new feature-specific specifications here only when no existing authoritative document fits. Link the feature ID back to the roadmap, relevant requirements, tests, and evidence. Keep current status in docs/product/SESSION_STATE.md; founder pages are navigation and short summaries.
