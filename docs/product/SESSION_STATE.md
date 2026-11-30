@@ -1,10 +1,12 @@
 # Session state: one pointer
-**Current (30 Nov 2026):** the docs re-arrangement is under way. Read, in order:
+**Current (30 Nov 2026):** docs re-arrangement and prototype audit are DONE and pushed. Next work: close the Coach Plus prototype gaps.
+Read, in order:
 1. `AGENTS.md` (Part 1 founder master instruction, then the repository rules).
-2. `docs/product/checkpoints/2026-11-30-docs-rearrangement.md` (latest checkpoint: what is done, what is next).
-3. `docs/product/checkpoints/2026-11-29-session7-handover.md` for product and Coach Plus state (open items listed there).
-4. `docs/product/BACKLOG.md` for what is built; `docs/engineering/DATABASE_CHANGES.md` for what is installed on `parentplus-dev`.
+2. `docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md` (next work, packages G1-G10, order, decisions).
+3. `docs/product/coach-plus/PROTOTYPE_TRACE.md` (what is built, per prototype step).
+4. `docs/product/checkpoints/2026-11-30-docs-rearrangement.md` (what was done and checked, traps).
+5. `docs/product/checkpoints/2026-11-29-session7-handover.md` for earlier Coach Plus state. Founder skipped test-account retirement and password-protection reminders until launch-ready (`docs/product/OPEN_ISSUES.md`).
 
-Older running notes (27-29 Nov, including three superseded "current" pointers) are kept as history in `docs/product/checkpoints/2026-11-27-to-29-session-state-log.md`. Do not resume from them.
+Older running notes are history: `docs/product/checkpoints/2026-11-27-to-29-session-state-log.md`.
 
-Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the checkpoint it names. Continue the next step listed there. Name Superpowers skills used; no .github/workflows, .ai-org or CODEOWNERS edits; do not claim Cezar ran."
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the files it lists. Start package G1 (trial-enrolment) from docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md, then G2, G3, G4 in order. Use Superpowers (writing-plans, test-driven-development, verification-before-completion) and name them; independent review by a fresh agent that runs the tests; update PROTOTYPE_TRACE.md, scenarios, workbook and founder test row per package; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
