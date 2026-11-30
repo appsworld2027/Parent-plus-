@@ -57,7 +57,9 @@
     "qa:lab": "npm run qa:lab:db; npm run qa:lab:ui",
     "test:component": "vitest run -c vitest.component.config.mts",
     "test:report": "node scripts/test-report.mjs",
-    "check:features": "node scripts/check-feature-docs.mjs"
+    "check:features": "node scripts/check-feature-docs.mjs",
+    "check:prototype": "node scripts/check-prototype-trace.mjs",
+    "check:links": "node scripts/check-doc-links.mjs"
   },
   "private": true,
   "overrides": {

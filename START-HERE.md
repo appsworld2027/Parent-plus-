@@ -10,6 +10,7 @@ One shared product, two founders, versioned AI working rules.
 - [How do I test it?](docs/product/FOUNDER_TEST_SCRIPT.md)
 - [What gets built next? What is built?](docs/product/BACKLOG.md)
 - [Open issues and decisions](docs/product/OPEN_ISSUES.md)
+- [Coach Plus prototype, step by step: what is built](docs/product/coach-plus/PROTOTYPE_TRACE.md)
 - [What is in the database?](docs/engineering/DATABASE_CHANGES.md)
 - [Where does a new session start?](docs/product/SESSION_STATE.md)
 - [Full product requirements](PRD.md) and [prototypes](founders/prototypes/README.md) (visual references)

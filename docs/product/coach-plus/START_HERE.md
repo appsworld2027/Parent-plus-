@@ -23,7 +23,7 @@ Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; r
 ## Read in this order
 1. This file.
 2. `prototype/coach-plus-prototype.html` (the intended experience: 14 journey phases; "Coach journeys" button). Sources in `prototype/src/`; rebuild with `bash build.sh`. It is a mock: nothing persists for real, AI/voice/WhatsApp are simulated, and the AI draft is always a clay-art sample. Do not copy its code into the app.
-3. `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).
+3. `PROTOTYPE_TRACE.md` (every prototype step: built / partly / not built, tests, requirement, older PRD id), then `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).
 4. `COACH_NEEDS_ANALYSIS.md` (why; research input).
 Precedence: founder direction > this file > requirements > prototype > analysis. Safety and privacy rules always apply.
 

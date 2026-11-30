@@ -1,5 +1,8 @@
 # Saved prototype visual reference
 
+> **30 Nov 2026 note:** the visual tokens and prototype named here are the 19 Nov Coach/Tutor and Aurora references. The coach app is now Coach Plus; its prototype is `docs/product/coach-plus/prototype/coach-plus-prototype.html` (pastel accents). See `docs/product/coach-plus/PROTOTYPE_TRACE.md`, section "Where the app and the prototype visibly differ in design".
+
+
 19 November 2026. Scope: reproduce the saved Parent and Coach visual treatment on existing application flows. Do not invent a new design or build the prototype-only product features. This is an independent reference audit, not implementation or a claim of finished visual parity.
 
 ## Authoritative files and cascade

@@ -1,4 +1,4 @@
-# Parent Plus Coach — development checkpoint
+# Coach Plus (formerly Parent Plus Coach) — development checkpoint
 
 ## Saved-prototype UI alignment candidate —19November2026
 

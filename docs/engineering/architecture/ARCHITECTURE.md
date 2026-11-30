@@ -1,4 +1,4 @@
-# How Parent Plus Coach works today
+# How Coach Plus (formerly Parent Plus Coach) works today
 
 Current deployed0.13 architecture remains a single-owner academy model with separate private Parent families, shared verified Auth, email-bound guardian invitations and explicit Coach match approval (installed001–014). The multi-workspace replacement is [specified here](MULTI_WORKSPACE_FOUNDATION.md). Private F1storage and F2permission-kernel candidates are tested in disposable databases, including real PostgreSQL transaction races; [kernel QA](../../records/qa/WORKSPACE_AUTHORIZATION_QA.md) explains scope and remaining work. They are outside active migrations and have no live APIs or app UI. Do not describe the proposed memberships/workspace picker as deployed. Earlier dated sections below describe historical versions; PROGRESS.md is the current evidence checkpoint.
 
