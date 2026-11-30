@@ -1,5 +1,7 @@
 # Product decisions and assumptions
 
+> **History for Coach Plus** (12 November). Current coach decisions: [Coach Plus decisions log](../../docs/product/coach-plus/DECISIONS_LOG.md).
+
 Recorded/reviewed: 12 November 2026. This captures existing choices and their consequences, not new feature authorization. Requirements remain in [PRD.md](../../PRD.md); implementation evidence remains in [PROGRESS.md](../../PROGRESS.md).
 
 | ID | Current decision | Reason and consequence | State / evidence |

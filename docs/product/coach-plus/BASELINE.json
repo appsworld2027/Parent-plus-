@@ -1,0 +1,36 @@
+{
+  "product": "Coach Plus",
+  "baselineVersion": "1",
+  "recorded": "2026-11-30",
+  "precedence": ["founder direction (AGENTS.md)", "START_HERE.md", "REQUIREMENTS*.md", "prototype", "existing code and tests"],
+  "prototype": {
+    "path": "docs/product/coach-plus/prototype/coach-plus-prototype.html",
+    "sha256": "fb35c0386c02253446bbe61505f88cb47216dc48e951b2b86cf16328227dfb3a",
+    "addedInCommit": "138b3ef",
+    "approval": "Founder direction of 29 Nov 2026 (START_HERE.md). On 30 Nov 2026 the founder supplied a byte-identical file as the latest v3.",
+    "limits": "A mock. AI, voice, WhatsApp and payments are simulated. A capability missing from it is not thereby obsolete."
+  },
+  "readInOrder": [
+    "docs/product/coach-plus/START_HERE.md",
+    "docs/product/coach-plus/DECISIONS_LOG.md",
+    "docs/product/coach-plus/reconciliation/AUDIT.md",
+    "docs/product/coach-plus/PROTOTYPE_TRACE.md",
+    "docs/product/coach-plus/REQUIREMENTS.md",
+    "docs/product/coach-plus/REQUIREMENTS_LOGIN.md"
+  ],
+  "evidence": [
+    "docs/product/coach-plus/reconciliation/FEATURE_RECONCILIATION.md",
+    "docs/product/coach-plus/reconciliation/TEST_AND_DATABASE.md",
+    "docs/product/coach-plus/reconciliation/CI_AND_CONTEXT.md"
+  ],
+  "trace": "docs/product/coach-plus/PROTOTYPE_TRACE.md",
+  "agentEntryPoints": ["AGENTS.md", "docs/product/coach-plus/START_HERE.md"],
+  "historyForCoach": ["PRD.md", "PROGRESS.md", "founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md", "founders/product/PRODUCT_DECISIONS.md"],
+  "onChange": [
+    "List the changed journey steps and give each a stable ID (CP-<phase>.<step>; never reuse an ID).",
+    "Update those rows in reconciliation/FEATURE_RECONCILIATION.md: requirement, code, data, tests, action.",
+    "Update PROTOTYPE_TRACE.md, affected acceptance criteria, tests and the backlog; log decisions in DECISIONS_LOG.md.",
+    "Add a history notice to any document that is now superseded; do not delete it.",
+    "Then update sha256 and baselineVersion here. tests/coach-plus-baseline.test.ts fails until this file matches."
+  ]
+}
