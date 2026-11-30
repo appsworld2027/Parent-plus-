@@ -1,5 +1,7 @@
 # Coach Plus (formerly Parent Plus Coach) — development checkpoint
 
+> **History for the coach app.** This log is earlier than Coach Plus. Current status: [docs/product/SESSION_STATE.md](docs/product/SESSION_STATE.md). References below to the Coach/Tutor prototype are superseded.
+
 ## Saved-prototype UI alignment candidate —19November2026
 
 Owner requests the latest saved Coach and Parent prototypes' exact colors, theme and fonts. Candidate Coach0.14.0/Parent0.4.0/Android22 on MM/development now applies their final Aurora/Borealis Night cascade, local Bricolage variable font, original SVG paths, literal colors and control/navigation treatment across existing screens. Coach retains inline pastel tiles; Parent web uses the original responsive gradients/stars/curve. Actual records and existing authentication, explicit child connection/separate Coach approval, consent, review and retry behavior remain. No mock counts or prototype-only functionality is imported. The original HTML files are unchanged. [Reference](docs/engineering/design/PROTOTYPE_VISUAL_REFERENCE.md), [plan](docs/archive/ai-workspace/plans/2026-11-19-prototype-visual-parity.md), [QA/evidence and screenshots](docs/archive/ai-workspace/validation/PROTOTYPE_UI_QA.md).

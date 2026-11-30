@@ -1,5 +1,7 @@
 # Coach Plus: prototype trace (30 Nov 2026)
 
+> **Read this first (audit of 30 Nov 2026).** "Built" below means code and a test file exist, sometimes for a narrower slice contract. Measured against the full prototype, [the reconciliation matrix](reconciliation/FEATURE_RECONCILIATION.md) rates the 54 steps **Built 11, Partly 39, Missing 4** (from reading code; not executed).
+
 **What this is.** The single map from the Coach Plus prototype ([coach-plus-prototype.html](prototype/coach-plus-prototype.html), v3 "All Journeys", sources in [prototype/src/](prototype/src/)) to what is built, what tests and scenarios cover it, and which requirement and older PRD item it corresponds to. The prototype's own journey list is `prototype/src/n4.journey.js` (14 phases, 54 steps). The prototype is the intended experience; where the app differs, this table says so.
 
 **Authority.** Founder direction > [START_HERE.md](START_HERE.md) > [REQUIREMENTS.md](REQUIREMENTS.md) > this prototype > [COACH_NEEDS_ANALYSIS.md](COACH_NEEDS_ANALYSIS.md). The older [PRD.md](../../../PRD.md) (PP-F01-F27, 19 Nov) is crosswalked below and is superseded for the coach app. Regenerate/check with `npm run check:prototype`.
@@ -63,10 +65,10 @@
 | 14. Trust and account | Report a problem (`problem`) | **Built** (text shared by the coach; nothing stored) | same card; refuses emails, phones, keys; adds app version | support-cases | C11 | F20 | 94 |
 | 14. Trust and account | Settings, export, closure (`settings`) | **Built** | sign out, change password, data export file and closure request (src/account/*, supabase/candidates/202611300075_account_closure.sql); closure records a request only, nothing is deleted | login-signout-change-password, account-export-closure | C11 | F21 | 93
 
-**Totals (54 steps): Built 40, Partly built 13, Not built 1.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages built, G6 kind check-in, academy attendance report and settings export/closure built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
+**Totals (54 steps): Built 40, Partly built 14, Not built 0.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages built, G6 kind check-in, academy attendance report and settings export/closure built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
-Not built: staff invites by link and role editing (G7 steps 2-3). Partly: staff and roles (assistant, attendance only), venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+Not built: staff invites by link and role editing (G7 steps 2-3). Partly: staff and roles (assistant, attendance only), venue notes (rent approvals not built), voice capture (typed only), visitor requests (a form exists; requests are not linked to trial requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
 
 ## Older PRD (PP-F) to Coach Plus crosswalk
 | PP-F | PRD title | Coach Plus phase / status |
@@ -74,19 +76,19 @@ Not built: staff invites by link and role editing (G7 steps 2-3). Partly: staff 
 | F01 | Identity and sign-in | 1 Join: built (email and password, not OTP: PRD says OTP, the app does not) |
 | F02 | Parent household and child profile | Parent app (not coach scope) |
 | F03 | Provider setup and verification | 2 Profile, 4 Listing: built |
-| F04 | One identity with parent and provider roles | 13 Staff: not built |
+| F04 | One identity with parent and provider roles | 13 Staff: partly (read-only attendance assistant) |
 | F05 | Enrolment relationship and guardian access | 5 Connect a parent, 13 Batches: built |
-| F07 | Trial request, capacity, response | 5 Trial: partly (coach logs; no seat hold) |
-| F08 | Dated schedules, recurrence, exceptions | 6, 11: partly (no recurrence) |
+| F07 | Trial request, capacity, response | 5 Trial: partly (visitor form not linked to trials; no seat hold) |
+| F08 | Dated schedules, recurrence, exceptions | 6, 11: partly (weekly repeat only) |
 | F09 | Attendance with correction history | 7 Attendance: built |
 | F10 | Feedback, skills, home activities | 3, 7, 9: built |
 | F11 | Media and recipient controls | 8 Post: partly |
-| F12 | Messages, announcements, delivery state | 8, 11, 12: announcements built; messages not built |
+| F12 | Messages, announcements, delivery state | 8, 11, 12: partly (messages exist; no coach inbox or alert) |
 | F13 | Invoices, payments, receipts | 10 Get paid: built except packs and plan versions |
 | F14 | Metrics and actionable queues | 4 Today, 13 Reports: partly |
 | F17 | Marketplace and public profile | 4 Get found: coach page and private listing built; marketplace search not built |
 | F18, F19 | Privacy, consent, audit history | Per AGENTS.md Part 1 privacy is not a gate before launch; consent for photos and attendance history are built |
-| F20 | Support, disputes, complaints | 14: not built |
+| F20 | Support, disputes, complaints | 14: partly (private case list) |
 | F21 | Account settings, export, deletion | 14: partly |
 | F22 | Validate or defer AI, gamification | AI is a template stand-in; no gamification (rules ban scores, stars, streaks) |
 | F23 | Provider subscription and transaction fee | **Conflicts:** Coach Plus rule is "free for coaches". Coach Plus wins |

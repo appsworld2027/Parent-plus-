@@ -21,6 +21,7 @@ So: **interviews and the hand test are not gates.** They are optional and off th
 Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; real child data is not used before launch. Still in force because tools or platforms need them: `main` only through a pull request; no secrets in the repository; no new paid service without the founder's payment; only Supabase `parentplus-dev` (zcgcnycnanqkbdlwojln), never APVerse; `.github/workflows/`, `.ai-org/`, CODEOWNERS and `e2e/acceptance/` change only through a human-requested PR. `founders/prototypes/` stays in place (a visual test reads it).
 
 ## Read in this order
+0. `BASELINE.json` (approved prototype, reading order, what to do when the product changes) and `reconciliation/AUDIT.md` (what the app really matches, open defects).
 1. This file.
 2. `prototype/coach-plus-prototype.html` (the intended experience: 14 journey phases; "Coach journeys" button). Sources in `prototype/src/`; rebuild with `bash build.sh`. It is a mock: nothing persists for real, AI/voice/WhatsApp are simulated, and the AI draft is always a clay-art sample. Do not copy its code into the app.
 3. `PROTOTYPE_TRACE.md` (every prototype step: built / partly / not built, tests, requirement, older PRD id), then `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).

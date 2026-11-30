@@ -1,6 +1,6 @@
 > **30 Nov 2026:** requirement IDs map to prototype steps in [PROTOTYPE_TRACE.md](PROTOTYPE_TRACE.md). The prototype v3 adds ideas marked New; the "Now" column below is older than the code, use the trace and [GAP_TABLE.md](GAP_TABLE.md).
 
-> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use GAP_TABLE.md once created. Where it disagrees with START_HERE.md, START_HERE.md wins.
+> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use PROTOTYPE_TRACE.md and reconciliation/FEATURE_RECONCILIATION.md. Where it disagrees with START_HERE.md, START_HERE.md wins. For Coach Plus slices, interviews, hand tests and waiting for contract approval do not block building (founder direction of 29 Nov, AGENTS.md): AI drafts the contract, takes the recommended option and labels it as not separately approved. Platform gates and items marked Parked are unchanged.
 
 COMPLETE True False
 # Coach Plus App: Detailed Requirements
@@ -59,7 +59,7 @@ Test data: one provider in each verification status; fictional evidence files. L
 Open decisions: D-02 who verifies providers and what evidence is needed. D-03 whether public listing is in scope. D-01 is decided: see the decision log.
 ## C2 Staff and roles
 | ID | Feature and required behaviour | Now | Checks
-| 2.1-F1 | Memberships and switching. One identity can belong to several academies; each screen shows only the chosen one. | G | X2 X5 X6 X8
+| 2.1-F1 | Memberships and switching. One identity can belong to several academies; each screen shows only the chosen one. (Changed for My Week on 29 Nov: see DECISIONS_LOG.md.) | G | X2 X5 X6 X8
 | 2.1-F2 | Actor record. Every change stores acting user and academy. | G | X5 X9
 | 2.2-F1 | Invite staff. Individual invitation: pending, accepted, expired, revoked. | G | X1 X2 X3 X5 X6 X9
 | 2.2-F2 | Roles and assignment. Owner, admin, coach; coach sees only assigned batches and permitted actions. | G | X3 X4 X5 X9

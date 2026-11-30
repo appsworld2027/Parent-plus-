@@ -1,5 +1,7 @@
 # Consolidated product roadmap and source inventory
 
+> **History for Coach Plus** (17 November). For the coach app, [Coach Plus START_HERE](../../docs/product/coach-plus/START_HERE.md) wins.
+
 Status: integration planning, 17 November 2026. This inventory preserves all 58 source catalogue requirements; inclusion does not mean implemented, approved for release, or tested in MM. Canonical destination acceptance remains in `PRD.md`, `founders/product/PARENT_PRD.md`, and the multi-workspace contracts. Source snapshot: `380adba9f73b3021a787dff72074df57f2a53634`; destination baseline: `d3b1d68244e4678fd0aeb71280806428c2c656a0`.
 
 ## Recommended sequence
