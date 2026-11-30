@@ -41,7 +41,7 @@ export function RescheduleHistoryCard({ academy, batch, timezone, client = supab
   const [moves, setMoves] = useState<Move[] | null>(null), [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     if (!client) { setFailed(true); return; }
-    try { const r = await client.from('class_reschedules').select('id,old_starts_at,new_starts_at,created_at').eq('academy_id', academy).eq('batch_id', batch).order('created_at', { ascending: false }).limit(10); if (r.error) throw r.error; setMoves((r.data ?? []) as Move[]); setFailed(false); }
+    try { const r = await client.from('class_reschedules').select('id,old_starts_at,new_starts_at,created_at').eq('academy_id', academy).eq('batch_id', batch).order('created_at', { ascending: false }).limit(10); if (r.error) throw r.error; const rows = r.data ?? []; if (!Array.isArray(rows)) throw new Error('unexpected reply'); setMoves(rows as Move[]); setFailed(false); }
     catch { setFailed(true); }
   }, [academy, batch, client]);
   useEffect(() => { setMoves(null); void load(); }, [load]);
