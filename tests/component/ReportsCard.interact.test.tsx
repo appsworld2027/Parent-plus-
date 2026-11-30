@@ -24,7 +24,7 @@ describe('ReportsCard', () => {
   it('RP-04 preview shows 40 rows, the file has all rows', async () => {
     const deliver = vi.fn(async () => true); await mount({ load: async () => mk(60), deliver });
     expect(text()).toContain('Kid39'); expect(text()).not.toContain('Kid40'); expect(text()).toContain('Showing the first 40');
-    await click('Share Attendance file'); expect(deliver).toHaveBeenCalledTimes(1); const [name, csv] = deliver.mock.calls[0] as unknown as [string, string]; expect(name).toBe('coach-plus-attendance-2026-11-30.csv'); expect(csv.split('\r\n').length).toBe(62); expect(text()).toContain('File ready.');
+    await click('Share Attendance file'); expect(deliver).toHaveBeenCalledTimes(1); const [name, csv] = deliver.mock.calls[0] as unknown as [string, string]; expect(name).toBe('coach-plus-attendance-2026-11-30.csv'); expect(csv.charCodeAt(0)).toBe(0xFEFF); expect(csv.split('\r\n').length).toBe(62); expect(text()).toContain('File ready.');
   });
   it('RP-05 a refused share says nothing was changed; a failed load recovers with Try again', async () => {
     await mount({ load: async () => mk(1), deliver: async () => false }); await click('Share Attendance file'); expect(text()).toContain('Sharing is not available here. Nothing was changed.');
