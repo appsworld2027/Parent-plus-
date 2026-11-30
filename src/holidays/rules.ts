@@ -2,7 +2,7 @@
 import { pagedRows, type ReadClient } from '../reports/data';
 export type Holiday = { id: string; on_date: string; name: string };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
-const realDate = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = Date.parse(`${d}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d; };
+const realDate = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false; const t = Date.parse(`${d}T12:00:00Z`); return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === d && Number(d.slice(0, 4)) >= 2000 && Number(d.slice(0, 4)) <= 2100; };
 export function checkHoliday(date: string, name: string): string | null {
   if (!realDate(date.trim())) return 'Enter the date as YYYY-MM-DD, for example 2026-12-24.';
   const n = name.trim(); if (!n) return 'Enter a name for the holiday.'; if ([...n].length > 60) return 'Keep the name to 60 characters or fewer.'; return null;

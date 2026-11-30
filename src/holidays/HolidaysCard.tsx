@@ -28,7 +28,7 @@ export function HolidaysCard({ academy, client = supabase as unknown as Client |
     {rows.map(h => <View key={h.id} style={s.row}><Text style={s.bold}>{h.on_date} · {h.name}</Text><Btn label={`Remove ${h.name} ${h.on_date}`} soft disabled={busy} onPress={() => { void run(() => removeHoliday(client, h.id), `Removed ${h.name}.`); }} /></View>)}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     <TextInput accessibilityLabel="Holiday date" value={date} onChangeText={v => { setDate(v); setError(''); }} placeholder="Date (YYYY-MM-DD)" style={s.input} />
-    <TextInput accessibilityLabel="Holiday name" value={name} onChangeText={v => { setName(v.slice(0, 60)); setError(''); }} placeholder="Name, for example Diwali break" style={s.input} />
+    <TextInput accessibilityLabel="Holiday name" value={name} onChangeText={v => { setName([...v].slice(0, 60).join('')); setError(''); }} placeholder="Name, for example Diwali break" style={s.input} />
     <Btn label="Add holiday" disabled={busy} onPress={() => { const bad = checkHoliday(date, name); if (bad) { setError(bad); return; } void run(() => addHoliday(client, academy, { date, name }), 'Holiday added.', () => { setDate(''); setName(''); }); }} />
   </View>;
 }

@@ -6,8 +6,8 @@ const rpc = (r: { data?: unknown; error?: unknown } | 'throw') => { const calls:
 describe('own holiday rules', () => {
   it('HD-02 name 1..60 and a real calendar date', () => {
     expect(checkHoliday('2026-12-24', 'School trip')).toBeNull(); expect(checkHoliday('2026-12-24', 'x'.repeat(60))).toBeNull();
-    expect(checkHoliday('2026-12-24', '  ')).toContain('name'); expect(checkHoliday('2026-12-24', 'x'.repeat(61))).toContain('60');
-    for (const d of ['2026-02-30', '2026-13-01', '24-12-2026', '', '2026-12-24T10:00']) expect(checkHoliday(d, 'ok')).toContain('YYYY-MM-DD');
+    expect(checkHoliday('2026-12-24', '  ')).toContain('name'); expect(checkHoliday('2026-12-24', 'x'.repeat(61))).toContain('60'); expect(checkHoliday('2026-12-24', '😀'.repeat(60))).toBeNull();
+    for (const d of ['0000-01-01', '1999-12-31', '2101-01-01', '2026-02-30', '2026-13-01', '24-12-2026', '', '2026-12-24T10:00']) expect(checkHoliday(d, 'ok')).toContain('YYYY-MM-DD');
   });
   it('HD-01 list is in date order', () => { expect(sortHolidays([{ id: 'b', on_date: '2026-12-30', name: 'B' }, { id: 'a', on_date: '2026-12-02', name: 'A' }]).map(r => r.id)).toEqual(['a', 'b']); });
   it('HD-01 add sends trimmed fields; invalid never reaches the database', async () => {

@@ -20,8 +20,9 @@ describe('academy holidays candidate', () => {
   it('HD-02 duplicate date, blank, 61-char name, null date refused; 60 ok', async () => {
     await as(coach); expect(await add()).toBe(false); expect(await add('2026-12-25', '   ')).toBe(false); expect(await add('2026-12-26', 'x'.repeat(61))).toBe(false); expect(await ok(`select public.add_academy_holiday('${academy}',null,'x')`)).toBe(false); expect(await add('2026-12-27', 'x'.repeat(60))).toBe(true);
   });
+  it('HD-02 dates outside 2000..2100, infinity and null are refused', async () => { await as(coach); for (const d of ['0001-01-01', '1999-12-31', '2101-01-01', '9999-12-31', 'infinity', '-infinity']) expect(await add(d, 'x'), d).toBe(false); expect(await add('2100-12-31', 'edge ok')).toBe(true); });
   it('HD-02 the 101st holiday is refused', async () => {
-    await db.exec('reset role'); await db.query(`insert into public.academy_holidays(academy_id,on_date,name,created_by) select '${academy}', date '2030-01-01' + g, 'bulk', '${coach}' from generate_series(1,98) g`); await as(coach);
+    await db.exec('reset role'); await db.query(`insert into public.academy_holidays(academy_id,on_date,name,created_by) select '${academy}', date '2030-01-01' + g, 'bulk', '${coach}' from generate_series(1,97) g`); await as(coach);
     expect((await rows(`select count(*)::int n from public.academy_holidays`))[0].n).toBe(100); expect(await add('2031-06-01')).toBe(false);
   });
   it('HD-03 removes once; a second removal is refused', async () => {

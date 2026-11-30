@@ -18,9 +18,9 @@ export function VisitorForm({ token, client = supabase as unknown as RpcLike | n
   return <View style={s.box}>
     <Text accessibilityRole="header" style={s.bold}>Ask for a trial class</Text>
     <Text style={s.small}>Only the coach sees this. Please do not add emails or links.</Text>
-    <TextInput accessibilityLabel="Child first name" value={child} onChangeText={v => { setChild(v.slice(0, 80)); setError(''); }} placeholder="Child's first name" style={s.input} />
+    <TextInput accessibilityLabel="Child first name" value={child} onChangeText={v => { setChild([...v].slice(0, 80).join('')); setError(''); }} placeholder="Child's first name" style={s.input} />
     <TextInput accessibilityLabel="Your phone number" value={phone} onChangeText={v => { setPhone(v); setError(''); }} placeholder="Your phone number" keyboardType="phone-pad" style={s.input} />
-    <TextInput accessibilityLabel="Note for the coach" value={note} onChangeText={v => { setNote(v.slice(0, 200)); setError(''); }} placeholder="Anything the coach should know (optional)" style={s.input} />
+    <TextInput accessibilityLabel="Note for the coach" value={note} onChangeText={v => { setNote([...v].slice(0, 200).join('')); setError(''); }} placeholder="Anything the coach should know (optional)" style={s.input} />
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Send trial request" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void send(); }} style={[s.btn, busy && { opacity: 0.6 }]}><Text style={s.btnText}>Send request</Text></Pressable>
   </View>;

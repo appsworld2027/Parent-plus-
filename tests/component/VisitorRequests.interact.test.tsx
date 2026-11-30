@@ -35,7 +35,7 @@ describe('VisitorForm', () => {
   });
 });
 const req = (id: string, name: string, status = 'new', at = '2026-11-01T00:00:00Z', phone = '9876543210', note: string | null = null) => ({ id, child_name: name, guardian_phone: phone, note, status, created_at: at });
-const lc = (rows: any[], rpc: (n: string, a: any) => any, fail = false) => { const c: any = { select: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve(fail ? { data: null, error: { message: 'x' } } : { data: rows, error: null }).then(f) }; return { from: () => c, rpc: async (n: string, a: any) => rpc(n, a) } as any; };
+const lc = (rows: any[], rpc: (n: string, a: any) => any, fail = false) => { const mk = () => { const c: any = { _st: null as string | null, select: () => c, eq: (_: string, v: string) => { c._st = v; return c; }, order: () => c, limit: () => c, then: (f: any) => Promise.resolve(fail ? { data: null, error: { message: 'x' } } : { data: rows.filter(r => !c._st || r.status === c._st), error: null }).then(f) }; return c; }; return { from: () => mk(), rpc: async (n: string, a: any) => rpc(n, a) } as any; };
 describe('VisitorRequestsCard', () => {
   it('VT-03 empty state explains where requests come from', async () => { await render(<VisitorRequestsCard client={lc([], () => ({}))} />); expect(text()).toContain('No requests yet'); });
   it('VT-03 new requests first, with WhatsApp and Mark as seen; seen ones have no mark button', async () => {
@@ -49,4 +49,9 @@ describe('VisitorRequestsCard', () => {
     const open = vi.fn(async () => { throw new Error('x'); }); await render(<VisitorRequestsCard client={lc([req('n', 'New Kid')], () => ({}))} openLink={open} />); expect(open).not.toHaveBeenCalled(); await click('Reply on WhatsApp to New Kid'); expect(open).toHaveBeenCalledTimes(1); expect(text()).toContain('Could not open WhatsApp');
   });
   it('VT-07 load failure offers Try again', async () => { await render(<VisitorRequestsCard client={lc([], () => ({}), true)} />); expect(text()).toContain('could not be loaded'); expect(el('Try again')).not.toBeNull(); });
+  it('VT-07 with more than 100 requests the newest unseen ones are still shown (review C1)', async () => {
+    const seenOld = Array.from({ length: 120 }, (_, i) => req(`s${i}`, `Seen${i}`, 'seen', `2026-10-${String(1 + (i % 28)).padStart(2, '0')}T00:00:00Z`)); const fresh = req('fresh', 'Fresh Kid', 'new', '2026-11-30T00:00:00Z');
+    const mk = () => { const c: any = { _st: null as string | null, select: () => c, eq: (_: string, v: string) => { c._st = v; return c; }, order: () => c, limit: (n: number) => { c._n = n; return c; }, then: (f: any) => Promise.resolve({ data: (c._st === 'new' ? [fresh] : seenOld).slice(0, c._n), error: null }).then(f) }; return c; };
+    await render(<VisitorRequestsCard client={{ from: () => mk(), rpc: async () => ({ data: true, error: null }) } as any} />); expect(text()).toContain('Fresh Kid'); expect(el('Mark Fresh Kid as seen')).not.toBeNull();
+  });
 });

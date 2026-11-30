@@ -2,7 +2,7 @@
 create table if not exists public.academy_holidays (
   id uuid primary key default gen_random_uuid(),
   academy_id uuid not null references public.academies(id),
-  on_date date not null,
+  on_date date not null check (on_date between date '2000-01-01' and date '2100-12-31'),
   name text not null check (char_length(btrim(name)) between 1 and 60),
   created_by uuid not null references auth.users(id),
   created_at timestamptz not null default now(),
@@ -21,7 +21,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   if not coach_private.owns_academy(target_academy) then raise exception 'Not available' using errcode = '42501'; end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(target_academy::text, 10));
-  if on_in is null then raise exception 'Choose a date' using errcode = '22023'; end if;
+  if on_in is null or on_in not between date '2000-01-01' and date '2100-12-31' then raise exception 'Choose a date between 2000 and 2100' using errcode = '22023'; end if;
   if char_length(n) not between 1 and 60 then raise exception 'Name must be 1 to 60 characters' using errcode = '22023'; end if;
   if exists (select 1 from public.academy_holidays where academy_id = target_academy and on_date = on_in) then raise exception 'Already a holiday' using errcode = '22023'; end if;
   if (select count(*) from public.academy_holidays where academy_id = target_academy) >= 100 then raise exception 'Too many holidays' using errcode = '22023'; end if;

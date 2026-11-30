@@ -28,13 +28,20 @@ describe('visitor requests candidate', () => {
     await db.exec('reset role'); expect((await rows('select count(*)::int n from public.visitor_requests'))[0].n).toBe(before);
   });
   it('VT-03 an unshared page accepts nothing', async () => { await as(rival); await db.query('select public.unpublish_coach_page()'); await as(null); expect(await send('Ria', '9876543210', '', offToken)).toBe(false); });
-  it('VT-04 limits: 3 per phone per day, 5 per coach per hour, 20 unseen', async () => {
-    await as(null); expect(await send('Kid2', '9876543210')).toBe(true); expect(await send('Kid3', '9876543210')).toBe(true); expect(await send('Kid4', '9876543210')).toBe(false);
-    expect(await send('Kid5', '9111111111')).toBe(true); expect(await send('Kid6', '9222222222')).toBe(true); expect(await send('Kid7', '9333333333')).toBe(false); // 5 in the last hour
-    await db.exec('reset role'); await db.exec(`update public.visitor_requests set created_at = now() - interval '2 days'`); await as(null);
-    expect(await send('Kid8', '9444444444')).toBe(true); // hour and phone windows are clear again; 6 unseen
-    await db.exec('reset role'); await db.exec(`insert into public.visitor_requests(coach_user_id,child_name,guardian_phone,created_at) select '${coach}','bulk'||g,'9555555555', now() - interval '2 days' from generate_series(1,14) g`); await as(null);
-    expect(await send('Kid9', '9666666666')).toBe(false); // 20 unseen
+  it('VT-04 limits: 3 per phone per day however it is written, 10 unseen per hour (seen ones free the window), 20 unseen in total', async () => {
+    await as(null); expect(await send('Kid2', '09876543210')).toBe(true); expect(await send('Kid3', '+919876543210')).toBe(true); expect(await send('Kid4', '919876543210')).toBe(false); // same number, 4th
+    for (let i = 1; i <= 7; i++) expect(await send(`Kid${i + 4}`, `91111111${String(i).padStart(2, '0')}`)).toBe(true); // 10 new in the hour
+    expect(await send('Kid12', '9222222222')).toBe(false);
+    await as(coach); const rid = (await rows(`select id from public.visitor_requests order by created_at limit 1`))[0].id; await db.query(`select public.mark_visitor_request_seen('${rid}')`); await as(null);
+    expect(await send('Kid13', '9222222222')).toBe(true); // marking one seen opened the window
+    await db.exec('reset role'); await db.exec(`update public.visitor_requests set created_at = now() - interval '2 days'`); await db.exec(`insert into public.visitor_requests(coach_user_id,child_name,guardian_phone,created_at) select '${coach}','bulk'||g,'9555555555', now() - interval '2 days' from generate_series(1,10) g`); await db.exec('reset role'); expect((await rows(`select count(*)::int n from public.visitor_requests where status='new'`))[0].n).toBe(20); await as(null); expect(await send('Kid14', '9666666666')).toBe(false); // 20 unseen
+  });
+  it('VT-02 blank-looking names (tab, newline, zero-width space) are refused by the database itself', async () => {
+    await as(null); for (const n of ["E'\\t'", "E'\\n'", "E'\\u200b'", "E'\\u00a0'"]) expect((await rows(`select public.submit_visitor_request('${token}',${n},'9876543210',null) r`))[0].r, n).toBe(false);
+  });
+  it('VT-05 a coach who is no longer verified accepts nothing', async () => {
+    await db.exec('reset role'); await db.exec(`delete from public.visitor_requests where child_name like 'bulk%'`); await db.exec(`update public.provider_profiles set status='pending' where user_id='${coach}'`); await as(null);
+    expect(await send('AfterUnverify', '9777777777')).toBe(false); await db.exec('reset role'); await db.exec(`update public.provider_profiles set status='verified' where user_id='${coach}'`);
   });
   it('VT-05 only the owner reads and marks seen, once; direct writes refused', async () => {
     await db.exec('reset role'); const rid = (await rows(`select id from public.visitor_requests order by created_at limit 1`))[0].id;

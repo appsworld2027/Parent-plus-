@@ -3,7 +3,7 @@ export type VisitorRequest = { id: string; child_name: string; guardian_phone: s
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export const cleanPhone = (v: string): string | null => { const t = v.trim(), d = t.replace(/[^\d]/g, ''); if (/[^\d\s+()\-.]/.test(t)) return null; const p = (t.startsWith('+') ? '+' : '') + d; return d.length >= 10 && d.length <= 13 ? p : null; };
 // Same idea as the database screening: no email, no second phone number, no link in free text.
-const contactInText = (t: string) => /@|https?:|www\./i.test(t) || /\d(?:[^\d]{0,6}\d){6,}/.test(t);
+const contactInText = (t: string) => /@|https?:|www\./i.test(t) || /\d(?:[^\d]{0,3}\d){9,}/.test(t);
 export function checkVisitor(i: { child: string; phone: string; note: string }): string | null {
   const n = i.child.trim(); if (!n) return 'Enter the child\'s name.'; if ([...n].length > 80) return 'Keep the name to 80 characters or fewer.'; if (contactInText(n)) return 'Use the child\'s first name only.';
   if (!cleanPhone(i.phone)) return 'Enter a phone number the coach can call, 10 to 13 digits.';

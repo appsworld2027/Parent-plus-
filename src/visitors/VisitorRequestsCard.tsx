@@ -17,7 +17,11 @@ export function VisitorRequestsCard({ client = supabase as unknown as Client | n
   const lock = useRef(false);
   const load = useCallback(async () => {
     if (!client) { setFailed(true); return; }
-    try { const r = await client.from('visitor_requests').select('id,child_name,guardian_phone,note,status,created_at').order('created_at', { ascending: true }).limit(100); if (r.error) throw r.error; setRows((r.data ?? []) as VisitorRequest[]); setFailed(false); } catch { setFailed(true); }
+    try { // unseen first so a pile of old seen rows can never hide a new request
+      const base = (st: string) => client.from('visitor_requests').select('id,child_name,guardian_phone,note,status,created_at').eq('status', st);
+      const [n, o] = await Promise.all([base('new').order('created_at', { ascending: true }).limit(100), base('seen').order('created_at', { ascending: false }).limit(20)]);
+      if (n.error || o.error) throw n.error ?? o.error; setRows([...(n.data ?? []), ...(o.data ?? [])] as VisitorRequest[]); setFailed(false);
+    } catch { setFailed(true); }
   }, [client]);
   useEffect(() => { void load(); }, [load]);
   async function seen(id: string) { if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await markSeen(client, id); if (r.ok) await load(); else setError(r.reason); lock.current = false; setBusy(false); }
