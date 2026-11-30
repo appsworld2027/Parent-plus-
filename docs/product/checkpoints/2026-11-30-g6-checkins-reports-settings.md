@@ -1,5 +1,5 @@
 # Checkpoint: G6 checkins-reports-settings (30 Nov 2026)
-Product: Parent Plus / Coach Plus. Branch `work/g6-g10`, parent `MM/development`, started at `a894daa`. Checkpoint status: Saved; Synced and Verified are filled in at the end.
+Product: Parent Plus / Coach Plus. Branch `work/g6-g10`, parent `MM/development`, started at `a894daa`. Checkpoint status: Saved; Synced to MM/development at e9e5593; Verified only after a fresh session reads it back.
 Skills used: anuman-operating-system, session-handover, writing-plans (ACCEPTANCE.md per slice), test-driven-development (tests first, shown failing; 8 mutations shown to fail tests), verification-before-completion. Cezar NOT run (not installed).
 
 ## Done (evidence)
@@ -25,4 +25,4 @@ G8 support-cases, G9 pilot-polish, G7 staff-roles, G10 coach-plus-restyle per BU
 ## Branch register (BRANCH_MANAGEMENT.md)
 | Branch | Parent | Purpose / start | Tests before merge | Integration |
 |---|---|---|---|---|
-| `work/g6-g10` | `MM/development` | G6-G10 / `a894daa` | see Verification | filled in after merge |
+| `work/g6-g10` | `MM/development` | G6-G10 / `a894daa` | see Verification | **MERGED** by fast-forward, `MM/development` = `e9e5593` (read back: G6 commit contained, migration, workbooks and tests present). Post-merge CI: NOT checked. |
