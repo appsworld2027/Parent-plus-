@@ -14,3 +14,6 @@ Fee packs and plan versions, My Week for several academies, real voice capture (
 1. Fresh-clone `npm ci && npm run check`, then Playwright suite with PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test --trace off.
 2. G10 option B (coachColors + migration in batches) and G7 option B step 1, each its own session-sized package.
 3. Fee plan versions slice.
+
+## Verification run (after all fixes, commit 80f0fc2)
+`npx tsc --noEmit` clean; vitest node 119 files, 1288 passed (+2 expected fail); component 25 files, 162 passed. Playwright, `export:web/android` and fresh-clone `npm run check` NOT run.
