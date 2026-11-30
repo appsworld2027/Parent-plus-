@@ -1,0 +1,61 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../ui/Typography';
+import { coachColors as c } from '../ui/coachTheme';
+import { supabase } from '../auth/client';
+import { grantAssistant, listAssistants, removeAssistant, statusLabel, type AssistantRow, type RpcLike } from './rules';
+
+// Assistants (G7 step 1, ST-R3, ST-R5, ST-R7, ST-R8): the owner adds a read-only attendance assistant by email for chosen batches, and removes them.
+type Client = RpcLike & { from: (t: string) => any };
+type Batch = { id: string; name: string };
+const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
+const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+export function AssistantsCard({ academy, client = supabase as unknown as Client | null, loadBatches }: { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> }) {
+  const [rows, setRows] = useState<AssistantRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
+  const [email, setEmail] = useState(''), [picked, setPicked] = useState<string[]>([]), [days, setDays] = useState('90'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
+  const lock = useRef(false);
+  const load = useCallback(async (): Promise<boolean> => {
+    const r = await listAssistants(client, academy); if (!r.ok) { setFailed(true); return false; }
+    try {
+      const b = loadBatches ? await loadBatches() : client ? await (async () => { const q = await client.from('batches').select('id,name').eq('academy_id', academy).is('archived_at', null).order('name'); if (q.error) throw q.error; return (q.data ?? []) as Batch[]; })() : [];
+      setBatches(b);
+    } catch { setFailed(true); return false; }
+    setRows(r.rows); setFailed(false); return true;
+  }, [academy, client, loadBatches]);
+  useEffect(() => { setRows(null); setFailed(false); void load(); }, [load]);
+  async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
+    try { const r = await fn(); if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again.`); } else setError(r.reason); } finally { lock.current = false; setBusy(false); }
+  }
+  const add = () => run(() => grantAssistant(client, academy, { email, batches: picked, days: Number(days) }), 'Assistant added. They can mark attendance for the chosen batches only.', () => { setEmail(''); setPicked([]); });
+  const remove = (id: string) => { setConfirm(null); return run(() => removeAssistant(client, id), 'Assistant removed. Their access ended.'); };
+  const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
+  return <View style={s.card}>
+    <Text accessibilityRole="header" style={s.title}>Assistants</Text>
+    <Text style={s.small}>An assistant can see and mark attendance for the batches you choose, and nothing else: no fees, messages, cases or other batches. Access ends on the date shown, or when you remove them.</Text>
+    {failed ? <><Text style={s.err} accessibilityRole="alert">Assistants could not be loaded.</Text><Btn label="Try again" soft onPress={() => { setFailed(false); void load(); }} /></> : rows === null ? <Text style={s.small}>Loading…</Text> : <>
+      {rows.length === 0 ? <Text style={s.small}>No assistants yet.</Text> : rows.map(r => <View key={r.id} style={s.row}>
+        <Text style={s.bold}>{r.email} · {statusLabel(r.status)}</Text>
+        <Text style={s.small}>{r.batches.map(b => b.name).join(', ') || 'No batches'} · {r.status === 'removed' ? `removed ${day(r.revoked_at ?? r.expires_at)}` : `access until ${day(r.expires_at)}`}</Text>
+        {r.status !== 'removed' && (confirm === r.id ? <View style={s.line}><Btn label={`Yes, remove ${r.email}`} disabled={busy} onPress={() => remove(r.id)} /><Btn label="Keep" soft onPress={() => setConfirm(null)} /></View> : <Btn label={`Remove ${r.email}`} soft disabled={busy} onPress={() => setConfirm(r.id)} />)}
+      </View>)}
+      <Text style={s.bold}>Add an assistant</Text>
+      <TextInput accessibilityLabel="Assistant email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Their verified account email" placeholderTextColor={c.muted} style={s.input} />
+      {batches.length === 0 ? <Text style={s.small}>Add a batch first; an assistant needs at least one.</Text> : <View style={s.line}>{batches.map(b => <Pressable key={b.id} accessibilityRole="checkbox" accessibilityLabel={`Batch ${b.name}`} accessibilityState={{ checked: picked.includes(b.id) }} aria-checked={picked.includes(b.id)} onPress={() => toggle(b.id)} style={[s.chip, picked.includes(b.id) && s.chipOn]}><Text style={picked.includes(b.id) ? s.chipOnText : s.softText}>{b.name}</Text></Pressable>)}</View>}
+      <TextInput accessibilityLabel="Access days" value={days} onChangeText={setDays} keyboardType="number-pad" style={s.input} />
+      {!!error && <Text style={s.err} accessibilityRole="alert">{error}</Text>}
+      {!!notice && <Text style={s.ok} accessibilityLiveRegion="polite">{notice}</Text>}
+      <Btn label="Add assistant" disabled={busy} onPress={add} />
+    </>}
+  </View>;
+}
+const s = StyleSheet.create({
+  card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 10 }, title: { fontSize: 15.5, fontWeight: '700', color: c.white },
+  small: { fontSize: 13, lineHeight: 20, color: c.muted }, bold: { fontSize: 13.5, fontWeight: '700', color: c.white }, err: { color: c.rose, fontSize: 13, lineHeight: 19 }, ok: { color: c.mint, fontSize: 13, lineHeight: 19 },
+  row: { gap: 6, borderTopWidth: 1, borderTopColor: c.border, paddingTop: 8 }, line: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  input: { backgroundColor: c.raised, color: c.white, borderRadius: 12, paddingHorizontal: 12, minHeight: 44, borderWidth: 1, borderColor: c.border },
+  btn: { backgroundColor: c.white, minHeight: 44, borderRadius: 14, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center' }, btnText: { color: c.black, fontWeight: '800', fontSize: 13.5 },
+  soft: { backgroundColor: c.raised }, softText: { color: c.white, fontWeight: '700', fontSize: 13 },
+  chip: { minHeight: 40, borderRadius: 12, paddingHorizontal: 12, justifyContent: 'center', backgroundColor: c.raised, borderWidth: 1, borderColor: c.border }, chipOn: { backgroundColor: c.white }, chipOnText: { color: c.black, fontWeight: '800', fontSize: 13 },
+});
