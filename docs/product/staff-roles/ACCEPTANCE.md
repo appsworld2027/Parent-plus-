@@ -1,18 +1,33 @@
-# Feature Contract (DRAFT, not built): Coach Plus G7 — staff and roles
+# Feature Contract: Coach Plus G7 step 1 — read-only assistant (attendance only)
 
-AI-drafted 30 Nov 2026 under founder direction; not separately approved. Trace step "Staff and roles" (REQUIREMENTS C2, F04, F27). Status: **NOT BUILT**. This file records why and the recommended path, so the next session does not rediscover it.
+AI-drafted 30 Nov 2026 under founder direction (AGENTS.md Part 1 and "Founder direction replaces brainstorming approval"); **not separately approved by the founder**. Option B, step 1 of 3. Trace step "Staff and roles" (REQUIREMENTS C2, F04, F27). Used: writing-plans, test-driven-development, verification-before-completion.
+Status: step 1 BUILT as candidate `supabase/candidates/202611300079_staff_assistant_attendance.sql` (see Evidence at the bottom for what ran). Steps 2 (invite by link) and 3 (role editing) are NOT built.
 
-## Finding (evidence)
-- The staff lifecycle exists only as private candidates `202611170015..020` under `supabase/candidates/` (workspace_memberships, role grants, invites, staff offers). They define NO public function and NO client grant ("No public RPC/grants" in 018), and the README says scoped API/storage conversion and the onboarding/picker remain.
-- Every application table today is guarded by `coach_private.owns_academy(academy)` (owner only). Letting an assistant in means replacing that one helper with a role-aware check across ~25 tables and ~40 functions, and re-proving family/academy isolation. That is an access-control rewrite, not a feature slice.
+## Finding (evidence, unchanged)
+- The staff lifecycle exists only as private candidates `202611170015..021` (workspace tables, grants, invites, offers). They expose no public function and no client grant.
+- Every application table is guarded by `coach_private.owns_academy` (owner only). Replacing it with a role-aware check across ~25 tables and ~40 functions is an access-control rewrite.
 
-## Options and recommendation (reversible)
-| Option | What it gives | Risk |
-|---|---|---|
-| A. Apply 015-020 to parentplus-dev and wire public RPCs now | Real invites and roles | High: changes isolation for the whole app on the shared dev database the preview uses |
-| B. Recommended: keep owner-only access; validate 015-021 on a disposable database first (existing `tests/workspace-*.test.ts`), then ship staff in three steps: (1) read-only "assistant" role limited to attendance marking for assigned batches, (2) invites by link, (3) role editing and revocation | Each step independently testable and reversible | Medium; needs a full isolation regression per step |
-| C. Staff list with names and roles but no login | Cosmetic only; does not close the prototype step | Low, but misleading |
+## Decision (recommended option taken)
+Option B step 1, built so the owner-only rules are **not touched**: an assistant gets no table access at all, only four narrow functions that each re-check an active, unexpired, unrevoked grant for the exact batch. Isolation of the existing app is therefore unchanged. Reversible: drop the 3 new tables and 8 functions.
+Rejected: A (rewrite owns_academy now: high blast radius on the shared dev database), C (cosmetic list, misleading).
+Choices taken inside step 1: the owner adds an assistant by the email of an existing, verified, non-anonymous account (invite links are step 2); a grant lasts 1 to 365 days (default 90) and then fails closed; marking is allowed only for classes starting between 3 days ago and 1 day ahead; an assistant can mark or re-mark attendance but cannot use the owner's "correct with reason" path; at most 20 active assistants per academy and 50 batches per grant.
 
-## Criteria (for step 1 of option B, to be mapped to tests before building)
-ST-R1 an assistant sees and marks attendance only for batches assigned to them; ST-R2 an assistant cannot read fees, parent messages, support cases or other batches; ST-R3 the owner can remove an assistant and access ends on the next request; ST-R4 every grant and revoke is logged and the log cannot be edited; ST-R5 a parent, another academy's coach or anon can never obtain a role; ST-R6 failure and expiry fail closed.
-Not run / not built: everything above. Disposable-database validation status is recorded in the G7 checkpoint section of `docs/product/checkpoints/2026-11-30-g8-support-cases.md`.
+## What the assistant can do
+Sign in, see only the classes of assigned batches in a short window, open a class roster (student first names as stored, current marks), and save attendance (present, late, absent, excused). Nothing else: no fees, parent messages, support cases, contacts, reports, other batches, student ages or safety notes.
+
+## Acceptance criteria (stable IDs; tests in the Evidence list)
+| ID | Criterion |
+|---|---|
+| ST-R1 | An assistant lists, opens and marks attendance only for classes in batches assigned to them. |
+| ST-R2 | An assistant has no read or write access to any application table (fees, messages, support cases, students, other batches) and cannot call owner functions; a class of an unassigned batch or another academy is "unavailable". |
+| ST-R3 | The owner can remove an assistant; the very next request from the assistant fails (list, roster, save). |
+| ST-R4 | Every grant, removal and attendance save by an assistant is logged with actor and time; the log cannot be updated or deleted by anyone (including the owner and service role). Attendance history already records the assistant as the changer. |
+| ST-R5 | Only the academy owner can grant or remove. A parent, another academy's coach, a stranger or anon gets "Not available". Targets must be an existing verified non-anonymous account other than the owner; an unknown email gives the same generic answer. |
+| ST-R6 | Fail closed: an expired grant, revoked grant, cancelled class, stale revision or changed class context, class outside the marking window, student not enrolled, repeated or invalid mark, or a partial roster each save nothing. |
+| ST-R7 | Boundaries: 1 to 50 distinct batches, none archived, all of this academy; 1 to 365 days; at most 20 active assistants; one active grant per person per academy; 1 to 500 marks. |
+| ST-R8 | App: the owner sees an "Assistants" card (add by email with batch picks, list with expiry, remove with confirm, error and empty states). A signed-in assistant with no academy sees an attendance-only screen (loading, empty, error, saved states), never the academy setup or owner screens. |
+
+## Risks and traps
+- Not run: the preview walk on Vercel, real email-confirmed accounts, Android. Candidate 079 is validated on a disposable PGlite database; applying it to `parentplus-dev` is recorded in `docs/engineering/DATABASE_CHANGES.md`.
+- `owns_academy` is deliberately unchanged, so an assistant cannot be shown any existing owner screen; adding more assistant powers later means new narrow functions, not widening this one.
+- Cezar was not run (not installed here).
