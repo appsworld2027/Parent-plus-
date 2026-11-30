@@ -1,5 +1,5 @@
 # Session state: one pointer
-**Current (30 Nov 2026):** G1-G6 are built and pushed (G1-G5 reviewed and applied to parentplus-dev; **G6 checkins-reports-settings built, `npm run check` green, but independent review NOT done and migration 075 NOT applied**). Branch `claude/modest-bardeen-kij990` (contains G1-G5). Next work: review G6, then G8, G9, G7, G10.
+**Current (30 Nov 2026):** G1-G6 are on `main` (PRs #67, #68). G8 (support cases, Report a problem) and G9 slices (own holidays, visitor trial form) were built and independently reviewed on another session's branch `ccr-063802b9-gii6mc`; migrations 076-078 are applied to parentplus-dev. This branch `ccr-cde5673c-yc6sdr` = that branch + `main` merged (G6 sources from main; WhatsApp open-failure message kept). `npm run check` on this branch: node 119 files, 1292 passed (+2 expected fail); component 25 files, 162 passed; tsc clean. NOT done: PR to main (needs founder /approve), Playwright, preview walk, G7 staff-roles, G10 restyle, fee packs/plan versions, My Week for several academies, real voice. Checkpoint: `docs/product/checkpoints/2026-11-30-g8-g9-consolidation.md`.
 Read, in order:
 1. `AGENTS.md` (Part 1 founder master instruction, then the repository rules).
 2. `docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md` (next work, packages G1-G10, order, decisions).
