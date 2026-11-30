@@ -25,6 +25,8 @@ import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage'
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
 import { AccountSettings } from './src/auth/AccountSettings';
+import { AccountDataCard } from './src/account/AccountDataCard';
+import { AcademyReportCard } from './src/reports/AcademyReportCard';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
@@ -38,12 +40,9 @@ import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/A
 import { NeedsYou } from './src/today/NeedsYou';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
 import { FollowupsCard } from './src/followups/FollowupsCard';
-import { CheckinsCard } from './src/checkins/CheckinsCard';
-import { ReportsCard } from './src/reports/ReportsCard';
 import { SupportCasesCard } from './src/support/SupportCasesCard';
 import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
-import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { QuickStartGate } from './src/quickstart/QuickStartGate';
 import { CoachAttendanceAlerts } from './src/today/CoachAttendanceAlerts';
@@ -216,7 +215,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
-          {auth.academy && <CheckinsCard academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
           {auth.academy && <CoachAttendanceAlerts academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} academyName={auth.academy.name} />}
           {auth.academy && <CoachSignals academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -234,7 +232,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)} /> : screen === 'Support' ? <>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
           <Text style={styles.eyebrow}>HERE TO HELP</Text>
           <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
           <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>
@@ -247,11 +245,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
-          {auth.academy && <ReportsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <VisitorRequestsCard />}
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
           {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
-          {auth.academy && <DataRequestsCard academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
+          {auth.academy && <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Report a problem</Text>
             <Text style={styles.small}>Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials.</Text>

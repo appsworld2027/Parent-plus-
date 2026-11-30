@@ -41,6 +41,9 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] venue-reschedule-history — Venue notes and reschedule history — Coach Plus G4 (tests/venue-reschedule*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] followups — Follow-up queue (closes only with an outcome) — Coach Plus G5a (tests/followups*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
 - [x] parent-messages — In-app parent messages with block and report — Coach Plus G5b (tests/parent-messages*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
-- [x] checkins-reports-settings — Kind check-in, reports with CSV export, own-data download and tracked closure request — Coach Plus G6 (tests/checkins.test.ts, reports-export.test.ts, data-requests*.test.ts; evidence 2026-11-30-g6-checkins-reports-settings.md)
+- [x] checkins-reports-settings (ALTERNATIVE build, code kept and tested but NOT wired in the app; the wired G6 is kind-checkins, academy-reports, account-export-closure) — Kind check-in, reports with CSV export, own-data download and tracked closure request — Coach Plus G6 (tests/checkins.test.ts, reports-export.test.ts, data-requests*.test.ts; evidence 2026-11-30-g6-checkins-reports-settings.md)
 - [x] support-cases — Private support and safety case list (closes only with an outcome) and a no-storage Report a problem — Coach Plus G8 (tests/support-cases*.test.ts; evidence 2026-11-30-g8-support-cases.md)
 - [ ] pilot-polish — Pilot polish: slice 1 own holidays built (tests/holidays*.test.ts); visitor trial form, fee plan versions, My Week for several academies and voice NOT built — Coach Plus G9
+- [x] kind-checkins — Kind check-in (coach-approved, fact-only) — Coach Plus G6a (tests/g6-rules.test.ts, tests/component/G6.interact.test.tsx)
+- [x] academy-reports — Academy attendance report with definitions — Coach Plus G6b
+- [x] account-export-closure — Settings data export and closure request — Coach Plus G6c (tests/account-closure-candidate.test.ts)

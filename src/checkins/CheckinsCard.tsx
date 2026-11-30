@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
 import { whatsappLink } from '../observations/whatsapp';
-import { addDismissed, checkinMessage, dismissKey, parseDismissed, visibleCheckins } from './rules';
+import { addDismissed, checkinMessage, dismissKey, parseDismissed, visibleCheckins } from './streakRules';
 import { loadCheckins, type CheckinRow } from './service';
 
 // Kind check-in (G6, CK-01..05). A fact, never a prediction. Nothing is sent until the coach taps; only the coach sees this.
