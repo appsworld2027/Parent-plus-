@@ -1,5 +1,5 @@
 # Session state: one pointer
-**Current (30 Nov 2026):** G1-G6 are built and pushed (G1-G5 reviewed and applied to parentplus-dev; **G6 checkins-reports-settings built, `npm run check` green, but independent review NOT done and migration 075 NOT applied**). Branch `claude/modest-bardeen-kij990` (contains G1-G5). Next work: review G6, then G8, G9, G7, G10.
+**Current (30 Nov 2026):** G1-G6 are MERGED to `main` via PR #67 (merge fff63e7, founder /approve, all CI green). Built (G1-G5 reviewed and applied to parentplus-dev; **G6 checkins-reports-settings built, `npm run check` green, but independent review NOT done and migration 075 NOT applied**). Working branch `claude/modest-bardeen-kij990` (parent main; resync main first). Branch register: PR #67 MERGED fff63e7; G6 still needs independent review and migration 075. Next work: review G6, then G8, G9, G7, G10.
 Read, in order:
 1. `AGENTS.md` (Part 1 founder master instruction, then the repository rules).
 2. `docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md` (next work, packages G1-G10, order, decisions).
