@@ -37,7 +37,7 @@ beforeAll(async () => {
   await db.query(`insert into public.students(id,academy_id,name,archived_at) values ($1,$4,'Fictional Child',null),($2,$4,'Fictional Ended',null),($3,$4,'Fictional Archived',now())`, [student, endedStudent, archivedStudent, academy]);
   await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Batch')`, [batch, academy]);
   await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on,ends_on) values ($1,$2,$3,current_date-30,null),($1,$4,$3,current_date-60,current_date-10),($1,$5,$3,current_date-30,null)`, [academy, student, batch, endedStudent, archivedStudent]);
-  await db.query(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values ($1,$2,$3,now(),now()+interval '1 hour'),($4,$2,$3,now()-interval '3 hours',now()-interval '2 hours')`, [session, academy, batch, endedSession]);
+  await db.query(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values ($1,$2,$3,now(),now()+interval '1 hour'),($4,$2,$3,(date_trunc('day',now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'),(date_trunc('day',now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata')+(now()-(date_trunc('day',now() at time zone 'Asia/Kolkata') at time zone 'Asia/Kolkata'))/2)`, [session, academy, batch, endedSession]);
   await link(family, child, parent, student, 'p@example.test');
   await link(family2, child2, parent2, endedStudent, 'p2@example.test');
   await link(family3, child3, parent3, archivedStudent, 'p3@example.test');
@@ -93,6 +93,12 @@ describe('security hardening candidate', () => {
   });
   it('M2b a long real-world Edge endpoint (path up to 700 characters) is accepted', async () => {
     await as(stranger); expect(await save('https://wns2-par02p.notify.windows.com/w/?token=' + 'x'.repeat(400))).toBe(true);
+  });
+  it('M2c endpoint path boundary: exactly 700 characters accepted, 701 refused', async () => {
+    const base = 'https://wns2-par02p.notify.windows.com/w/?token=';
+    await as(stranger);
+    expect(await save(base + 'x'.repeat(700 - base.length))).toBe(true);
+    expect(await save(base + 'x'.repeat(701 - base.length))).toBe(false);
   });
   it('M2 only the named push services are accepted', async () => {
     await as(stranger);

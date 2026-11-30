@@ -1,6 +1,6 @@
 # Feature Contract: Parent quick signals (M2-06)
 
-Status: DRAFT — awaiting founder approval. No tests or code exist. Source: docs/product/BACKLOG.md line "parent-quick-signals". Roadmap: M2-06
+Status: BUILT (corrected 30 Nov 2026; earlier text said draft with no code). Applied to parentplus-dev (migration parent_quick_signals). Tests: tests/parent-quick-signals-candidate.test.ts, e2e/parent-quick-signals.spec.ts. Approved under the founder's blanket approval of 27 Nov. Source: docs/product/BACKLOG.md line "parent-quick-signals". Roadmap: M2-06
 
 ## Why
 A parent running late or unable to attend should tell the coach in one tap, without a WhatsApp message the coach may miss. The coach then knows who is coming before class starts.
@@ -32,4 +32,4 @@ Button layout and icons, exact wording of the confirmation, how signals are stor
 It needs a hosted database change, a paid notification service, or free-text from parents.
 
 ## Tests
-Locked tests: e2e/acceptance/parent-quick-signals.spec.ts, plus a disposable-database test for QS-10/QS-11. Hosted database changes are founder-gated and reported NOT RUN.
+Tests (correction 30 Nov 2026: no spec exists under e2e/acceptance for this feature; the browser spec is e2e/parent-quick-signals.spec.ts and is not contract-locked): e2e/parent-quick-signals.spec.ts, plus a disposable-database test for QS-10/QS-11. Hosted database changes are founder-gated and reported NOT RUN.

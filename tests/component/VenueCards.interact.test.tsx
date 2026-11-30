@@ -1,0 +1,51 @@
+// @vitest-environment happy-dom
+// Browserless interaction test for G4 (VR-01, 05, 07): venue note save/clear/failure; history list and empty state.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
+import { VenueNoteCard, RescheduleHistoryCard } from '../../src/classes/VenueCards';
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+let root: Root, host: HTMLElement;
+const tick = async () => { for (let i = 0; i < 8; i++) await act(async () => { await Promise.resolve(); }); };
+const el = (l: string) => host.querySelector(`[aria-label="${l}"]`) as HTMLElement | null;
+const text = () => host.textContent ?? '';
+async function type(l: string, v: string) { const e = el(l) as HTMLInputElement; await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); }
+const click = async (l: string) => { await act(async () => { el(l)!.click(); }); await tick(); };
+const q = (data: any, failLoad = false) => { const c: any = { select: () => c, eq: () => c, order: () => c, limit: () => c, maybeSingle: () => c, then: (f: any) => Promise.resolve(failLoad ? { data: null, error: { message: 'x' } } : { data, error: null }).then(f) }; return c; };
+beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(async () => { await act(async () => { root.unmount(); }); });
+describe('VenueNoteCard', () => {
+  it('VR-01 loads the saved note, saves changes once on double tap, and shows a saved message', async () => {
+    let n = 0; let release!: () => void; const gate = new Promise<void>(r => { release = r; });
+    const client: any = { from: () => q({ venue: 'Fictional Hall', rent_note: 'Paid monthly' }), rpc: async (name: string, a: any) => { n++; await gate; return { data: true, error: null }; } };
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick();
+    expect((el('Venue') as HTMLInputElement).value).toBe('Fictional Hall'); expect((el('Rent or booking note') as HTMLInputElement).value).toBe('Paid monthly');
+    await type('Venue', 'Fictional Hall 2'); const b = el('Save venue note')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
+    expect(n).toBe(1); expect(text()).toContain('Venue note saved.');
+  });
+  it('VR-07 an over-long venue is refused with no call; a failed save keeps the text and shows a message', async () => {
+    let n = 0; const client: any = { from: () => q(null), rpc: async () => { n++; return { data: null, error: { message: 'x' } }; } };
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick();
+    await type('Venue', 'x'.repeat(201)); await click('Save venue note'); expect(text()).toContain('200'); expect(n).toBe(0);
+    await type('Venue', 'Fictional Hall'); await click('Save venue note'); expect(n).toBe(1); expect(text()).toContain('Could not save the venue note'); expect((el('Venue') as HTMLInputElement).value).toBe('Fictional Hall');
+  });
+  it('VR-07 load failure shows Try again', async () => {
+    const client: any = { from: () => q(null, true), rpc: async () => ({ data: null, error: null }) };
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick(); expect(text()).toContain('Venue note could not be loaded.'); expect(el('Try again')).toBeTruthy();
+  });
+});
+describe('RescheduleHistoryCard', () => {
+  it('VR-05 lists moves; empty state', async () => {
+    await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => q([{ id: 'm1', old_starts_at: '2026-12-05T10:30:00Z', new_starts_at: '2026-12-06T10:30:00Z', created_at: '2026-12-01T00:00:00Z' }]) } as any} />); }); await tick();
+    expect(text()).toContain('2026-12-05 16:00'); expect(text()).toContain('2026-12-06 16:00');
+    await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b2" timezone="Asia/Kolkata" client={{ from: () => q([]) } as any} />); }); await tick(); expect(text()).toContain('No rescheduled classes.');
+  });
+  it('VR-07 load failure shows a message and Try again', async () => {
+    await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => q(null, true) } as any} />); }); await tick(); expect(text()).toContain('could not be loaded'); expect(el('Try again')).toBeTruthy();
+  });
+  it('VR-05 review fix: the history asks for at most 10 moves, newest first', async () => {
+    let limit = 0; let order: any[] = []; const c: any = { select: () => c, eq: () => c, order: (...a: any[]) => { order = a; return c; }, limit: (n: number) => { limit = n; return c; }, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+    await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => c } as any} />); }); await tick(); expect(limit).toBe(10); expect(order).toEqual(['created_at', { ascending: false }]);
+  });
+});

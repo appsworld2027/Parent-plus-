@@ -1,0 +1,96 @@
+# Coach Plus: prototype trace (30 Nov 2026)
+
+**What this is.** The single map from the Coach Plus prototype ([coach-plus-prototype.html](prototype/coach-plus-prototype.html), v3 "All Journeys", sources in [prototype/src/](prototype/src/)) to what is built, what tests and scenarios cover it, and which requirement and older PRD item it corresponds to. The prototype's own journey list is `prototype/src/n4.journey.js` (14 phases, 54 steps). The prototype is the intended experience; where the app differs, this table says so.
+
+**Authority.** Founder direction > [START_HERE.md](START_HERE.md) > [REQUIREMENTS.md](REQUIREMENTS.md) > this prototype > [COACH_NEEDS_ANALYSIS.md](COACH_NEEDS_ANALYSIS.md). The older [PRD.md](../../../PRD.md) (PP-F01-F27, 19 Nov) is crosswalked below and is superseded for the coach app. Regenerate/check with `npm run check:prototype`.
+
+**How "Built" was decided.** Matching code under `src/` plus a test or contract exists and `npm run check` passed on 30 Nov 2026. It does not mean a person saw it work on a device. "New" in the Requirement column means the idea comes from the Coach Plus build order, not the 28 Nov requirements export.
+
+| Phase | Step (prototype view) | Status | Evidence | Scenario folders (docs/product/) | Requirement | PP-F | Founder test row |
+|---|---|---|---|---|---|---|---|
+| 1. Join | Create account (`signup`) | **Built** | src/auth; e2e/auth.spec.ts | login-signup-password-rules | C1 / 1.1-F1 | F01 | - |
+| 1. Join | Verify email (`checkmail`) | **Partly built** | verified-email gate applied to parentplus-dev (migration verified_email_gate); real email delivery NOT RUN | login-signin-verification | C1 / 1.1-F5 | F01 | - |
+| 1. Join | Create workspace (`academy`) | **Built** | src/onboarding; tests/login-academy-isolation-database.test.ts | login-academy-isolation | C1 / 1.1-F4 | F01,F04 | - |
+| 1. Join | Sign in later (`welcome`) | **Built** | src/auth; e2e/auth.spec.ts (sign-in, recovery, sign-out) | login-recovery, login-session-stability | C1 / 1.1-F2,F3,F6,F7 | F01 | - |
+| 2. First 10 minutes | Quick start (`quick`) · new idea | **Built** | src/quickstart; tests/quick-start*.test.ts; e2e/quick-start.spec.ts | quick-start-safety-card | New (Coach Plus A) | - | 31 |
+| 2. First 10 minutes | Safety cards (`safety`) · new idea | **Built** | src/safety; src/classes safety card; e2e/class-safety.spec.ts | safety-notes, quick-start-safety-card | New / C11 | F18 | 31 |
+| 2. First 10 minutes | Provider profile (`profile`) · new idea | **Built** | src/provider; C1.2 verification (locked e2e/acceptance/provider-*.spec.ts) | provider-profile-verification | C1 | F03 | - |
+| 2. First 10 minutes | Add or import children (`students`) · new idea | **Built** | src/roster; roster scan; e2e/roster*.spec.ts | core-roster, core-roster-scan | C3 | F05 | - |
+| 3. Capture my way of teaching | Talk through four questions (`talk`) · new idea | **Partly built** | src/teachingpath: typed answers + template stand-in drafter; NO voice recording, NO real AI | teaching-path | New (Coach Plus B) | F10 | 32 |
+| 3. Capture my way of teaching | Edit and approve (`path`) · new idea | **Built** | src/teachingpath approve/versions; tests/teaching-path*.test.ts; e2e/teaching-path.spec.ts | teaching-path | New (B) | F10 | 32 |
+| 3. Capture my way of teaching | What parents see (`pathparent`) · new idea | **Built** | parent sees latest approved version only; e2e/teaching-path-parent.spec.ts | teaching-path | New (B3) | F10,F16 | 32 |
+| 4. Get found | Build my Class Page (`classpage`) · new idea | **Built** | src/coachpage; tests/coach-page*.test.ts; e2e/coach-page.spec.ts | coach-plus-coach-page | New (6) | F17 | 80 |
+| 4. Get found | See it as a parent (`visitor`) · new idea | **Partly built** | src/coachpage/PublicCoachPage.tsx exists; trial request FORM for visitors not built (coach logs requests) | coach-plus-coach-page, trial-requests | New / C6 | F07,F17 | 80, 84 |
+| 4. Get found | Public listing rules (`listing`) · new idea | **Built** | src/provider/ListingScreen; locked e2e/acceptance/provider-listing-publish.spec.ts (label "Sport" vs "Activity" mismatch noted) | provider-listing-publish | C1.3 | F17 | - |
+| 5. Trial, join, waitlist | Trial requests (`trials`) · new idea | **Built** | src/trials; tests/trial-requests*.test.ts; e2e/trial-requests.spec.ts | trial-requests | C6 | F07 | 84 |
+| 5. Trial, join, waitlist | Answer a trial (`trial`) · new idea | **Built** | propose a time: src/trials/rules.ts proposeTrialTime, TrialRequestsCard; tests/trial-enrolment*.test.ts; accept/decline/waitlist as before | trial-requests, trial-enrolment | C6 | F07 | 84, 85 |
+| 5. Trial, join, waitlist | Enrol after the trial (`convert`) · new idea | **Built** | src/trials enrolTrialChild; supabase/candidates/202611300070_trial_enrolment.sql (enrol_trial_child); tests/trial-enrolment-candidate.test.ts, tests/component/TrialEnrolment.interact.test.tsx | trial-enrolment | C6 | F05,F07 | 85 |
+| 5. Trial, join, waitlist | Waitlist (`waitlist`) · new idea | **Built** | seat offer and family reply: offer_trial_seat, log_seat_reply; tests/trial-enrolment*.test.ts | trial-requests, trial-enrolment | C6 | F07 | 84, 85 |
+| 5. Trial, join, waitlist | Connect a parent (optional) (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
+| 6. Plan my week | My Week (`myweek`) · new idea | **Partly built** | src/today/MyWeekCard.tsx; one academy only (multi-academy needs unapplied candidates 015-021); venue clashes not built | coach-plus-week-fees-unwell | C5 / 2.1-F1 | F08 | 81 |
+| 6. Plan my week | Venue notes (`venues`) · new idea | **Partly built** | venue and rent note (coach-only): src/classes/VenueCards.tsx, supabase/candidates/202611300072_venue_reschedule.sql; rent approvals NOT built; tests/venue-reschedule*.test.ts | venue-reschedule-history | C5 | F08 | 88 |
+| 6. Plan my week | Repeating classes (`repeat`) · new idea | **Built** | src/classes/repeat.ts, RepeatClassesCard.tsx (weekly plan, preview, skips holidays and duplicates); tests/repeating-classes.test.ts, tests/component/RepeatClassesCard.interact.test.tsx | repeating-classes | C5 / 5.1-F2 | F08 | 86 |
+| 6. Plan my week | Holidays (`holidays`) · new idea | **Partly built** | fixed-date national holidays only; lunar festivals manual | holiday-calendar | C5 | F08 | 25 |
+| 7. Run the class | Today (`today`) · new idea | **Built** | src/today (Needs you, Spotlight, End of day, My Week) | coach-needs-you, coach-spotlight, end-of-day-queue | C4 | F14 | 2 |
+| 7. Run the class | Safety at a glance (`safety`) · new idea | **Built** | src/safety; src/classes safety card; e2e/class-safety.spec.ts | safety-notes, quick-start-safety-card | New / C11 | F18 | 31 |
+| 7. Run the class | Attendance (`attend`) · new idea | **Built** | src/classes; excused, correction with history; e2e/classes.spec.ts | core-classes-attendance, excused-attendance, attendance-correction | C7 | F09,F19 | 33, 34 |
+| 7. Run the class | Topics and notice 2–3 children (`wrap`) · new idea | **Built** | src/classshare/ClassCloseKit.tsx; tests/class-share.test.ts | coach-plus-class-share | New (C) | F10 | 85 |
+| 8. Share on WhatsApp | Share kit (`sharekit`) · new idea | **Built** | group recap without names via WhatsApp hand-off; real WhatsApp open NOT RUN | coach-plus-class-share | New (C) | F12 | 85 |
+| 8. Share on WhatsApp | Class info sheet (`infosheet`) · new idea | **Partly built** | covered by the coach page (src/coachpage); no separate class info sheet screen found | coach-plus-coach-page | New (6) | F17 | 80 |
+| 8. Share on WhatsApp | Longer update, with photo consent (`post`) · new idea | **Partly built** | class media + consent exist (src/class-media); a longer class update with photos is out of scope of the class-share slice | core-class-media | C8 | F11 | - |
+| 8. Share on WhatsApp | Parent app view (optional) (`parent`) · new idea | **Built** | src/parent (Parent app: teaching path, announcements, attendance, reactions) | parent-attendance, child-progress-timeline | Parent PRD | F15 | 27 |
+| 9. Show progress | Month at a glance (`cards`) · new idea | **Built** | src/reports + child card; tests/child-card.test.ts | child-card, monthly-progress-report | C8 / New (5) | F16 | 26, 83 |
+| 9. Show progress | Check and approve a card (`card`) · new idea | **Built** | same; "add one home idea, approve, share" per child-card contract | child-card | New (5) | F10,F16 | 83 |
+| 9. Show progress | When there is little to show (`card`) · new idea | **Built** | same; "add one home idea, approve, share" per child-card contract | child-card | New (5) | F10,F16 | 83 |
+| 10. Get paid | Monthly fees (`fees`) | **Built** | src/fees; e2e/fees.spec.ts | core-fees | C10 | F13 | - |
+| 10. Get paid | Record a part payment (`inv`) | **Built** | part payment recorded in src/fees | core-fees, fee-receipts | C10 | F13 | 15 |
+| 10. Get paid | Packs, terms, camps (`feetypes`) | **Partly built** | fee plan calculator only; packs/terms/camps counting and renewals not built | coach-plus-week-fees-unwell | C10 | F13 | 81 |
+| 10. Get paid | Polite reminder (`remind`) | **Built** | fee reminder ladder on WhatsApp; no automatic sending | fee-reminders | C10 | F13 | 21 |
+| 10. Get paid | Fee plan versions (`plan`) | **Partly built** | calculator only, no plan versions table ("old invoices never change" not built) | coach-plus-week-fees-unwell | C10 | F13 | 81 |
+| 11. When things change | I cannot teach today (`unwell`) · new idea | **Built** | src/classes/unwell.ts; tests/unwell-notice.test.ts | coach-plus-week-fees-unwell | New (8) | F12 | 81 |
+| 11. When things change | Cancel one class (`class`) · new idea | **Built** | cancel with reason and honest notice; tests/cancel-reason.test.ts | cancel-reason, schedule-changes | C5 | F08 | 17, 38 |
+| 11. When things change | Reschedule (`resched`) · new idea | **Built** | old and new times kept by a database trigger; history list in the batch screen (VenueCards.tsx); tests/venue-reschedule-candidate.test.ts; family notice as before (schedule-changes) | schedule-changes, venue-reschedule-history | C5 | F08 | 17, 88 |
+| 11. When things change | Make-up classes (`makeups`) · new idea | **Built** | src/classes/makeup.ts, MakeupCard.tsx; supabase/candidates/202611300071_makeup_classes.sql; offer record only (attendance never changed); in-app parent view NOT built; tests/makeup-classes*.test.ts, tests/component/MakeupCard.interact.test.tsx | makeup-classes | C5 / 5.3-F1 | F08 | 87 |
+| 12. Keep families | Kind check-in (`checkins`) · new idea | **Built** | src/checkins/{rules.ts,service.ts,CheckinsCard.tsx}; card on Today after 2 absences in a row, fixed fact-only message, coach taps to open WhatsApp or share, dismiss on this device; the 3-absence alert card is unchanged; tests/checkins.test.ts, tests/component/CheckinsCard.interact.test.tsx | checkins-reports-settings | C11 | F14 | 91 |
+| 12. Keep families | Parent messages (`messages`) · new idea | **Built** | src/messages/{rules.ts,MessageThread.tsx,CoachThread.tsx}; supabase/candidates/202611300074_parent_messages.sql; in-app thread per connected child with block and report; no push, delivery or read receipts; tests/parent-messages*.test.ts, tests/component/MessageThread.interact.test.tsx | parent-messages | C9 | F12 | 90 |
+| 12. Keep families | Announcement (`announce`) · new idea | **Built** | class announcements with recipient preview, reminders, push | class-announcements, class-reminders, web-push | C9 | F12 | 12 |
+| 12. Keep families | Follow-ups (`followups`) · new idea | **Built** | src/followups/{rules.ts,FollowupsCard.tsx}; supabase/candidates/202611300073_followups.sql; closes only with a recorded outcome; manual creation only (automatic items from fees/trials/make-ups not built); tests/followups*.test.ts | followups | C9/C11 | F14 | 89 |
+| 12. Keep families | Pause or leave (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
+| 13. Grow | Staff and roles (`staff`) | **Not built** | no staff roles in src; workspace candidates 015-021 not applied | - | C2 | F04,F27 | - |
+| 13. Grow | Reports (`reports`) | **Built** (Communication report not built) | src/reports/{reportRules.ts,reportService.ts,ReportsCard.tsx}; Attendance, Enrolment, Collection with definitions, 40-row preview and CSV share (formula text neutralised); monthly progress report unchanged; tests/reports-export.test.ts, tests/component/ReportsCard.interact.test.tsx | checkins-reports-settings | C11 | F14 | 92 |
+| 13. Grow | All batches (`batches`) | **Built** | src/roster batches create/edit/archive/restore | restore-archived, class-instructor | C3 | F05 | 35, 37 |
+| 14. Trust and account | Support and safety cases (`support`) | **Not built** | no support or safeguarding cases | - | C11 / 11.3-F1 | F20 | - |
+| 14. Trust and account | Report a problem (`problem`) | **Not built** | no report-a-problem screen | - | C11 | F20 | - |
+| 14. Trust and account | Settings, export, closure (`settings`) | **Built** (closure is a recorded request; no server-side verification or deletion yet) | src/settings/{dataRequests.ts,DataRequestsCard.tsx,deliver.ts}; supabase/candidates/202611300075_account_requests.sql; sign out and change password unchanged; tests/data-requests*.test.ts, tests/component/DataRequestsCard.interact.test.tsx | checkins-reports-settings | C11 | F21 | 93 |
+
+**Totals (54 steps): Built 39, Partly built 12, Not built 3.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history, G5 follow-ups and parent messages, G6 kind check-in, reports and settings export and closure built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
+
+## Not built or partly built: what the prototype promises that the app does not yet do
+Not built: staff and roles, support and safeguarding cases, report a problem. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+
+## Older PRD (PP-F) to Coach Plus crosswalk
+| PP-F | PRD title | Coach Plus phase / status |
+|---|---|---|
+| F01 | Identity and sign-in | 1 Join: built (email and password, not OTP: PRD says OTP, the app does not) |
+| F02 | Parent household and child profile | Parent app (not coach scope) |
+| F03 | Provider setup and verification | 2 Profile, 4 Listing: built |
+| F04 | One identity with parent and provider roles | 13 Staff: not built |
+| F05 | Enrolment relationship and guardian access | 5 Connect a parent, 13 Batches: built |
+| F07 | Trial request, capacity, response | 5 Trial: partly (coach logs; no seat hold) |
+| F08 | Dated schedules, recurrence, exceptions | 6, 11: partly (no recurrence) |
+| F09 | Attendance with correction history | 7 Attendance: built |
+| F10 | Feedback, skills, home activities | 3, 7, 9: built |
+| F11 | Media and recipient controls | 8 Post: partly |
+| F12 | Messages, announcements, delivery state | 8, 11, 12: announcements built; messages not built |
+| F13 | Invoices, payments, receipts | 10 Get paid: built except packs and plan versions |
+| F14 | Metrics and actionable queues | 4 Today, 13 Reports: partly |
+| F17 | Marketplace and public profile | 4 Get found: coach page and private listing built; marketplace search not built |
+| F18, F19 | Privacy, consent, audit history | Per AGENTS.md Part 1 privacy is not a gate before launch; consent for photos and attendance history are built |
+| F20 | Support, disputes, complaints | 14: not built |
+| F21 | Account settings, export, deletion | 14: partly |
+| F22 | Validate or defer AI, gamification | AI is a template stand-in; no gamification (rules ban scores, stars, streaks) |
+| F23 | Provider subscription and transaction fee | **Conflicts:** Coach Plus rule is "free for coaches". Coach Plus wins |
+| F15, F16, F24-F27 | Parent next action, progress sharing, governance, metrics, acceptance, lifecycle | Parent app, governance or later scope |
+
+## Where the app and the prototype visibly differ in design
+The app's theme (`src/ui/prototypeTheme.ts`) copies the 19 Nov Coach/Tutor and Aurora palette (saturated sun #FFD23F, rose #FF5D8F, mint #2EE6A6). The Coach Plus prototype uses the same dark base with pastel accents (sun #F2D58A, rose #F1B9C7, mint #AEDFC8, grape #CDBBEB). `e2e/prototype-visuals.spec.ts` (VIS-01 to VIS-04) pins the old values. Decision recorded 30 Nov: keep the current look until the missing journeys above are built, then restyle the Coach workspace to the Coach Plus palette in one dedicated change and replace the VIS coach checks with Coach Plus ones. Reversible; not a gate for building.

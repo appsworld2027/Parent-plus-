@@ -4,13 +4,42 @@
 
 **Read [BRANCH_MANAGEMENT.md](BRANCH_MANAGEMENT.md) before creating, using, or completing work on any branch.** The Zero Unmerged Branch Policy is mandatory for all agents, tools, human contributors and scheduled workers. Record immediate parent, purpose, starting SHA and intended destination; review/sync/test; merge INTO the correct parent; verify the remote merge and post-merge checks; reconcile every branch in a durable register before reporting COMPLETED. If a branch or required verification remains outstanding, report IN PROGRESS or BLOCKED. Never delete branches without explicit founder authorization. This later, explicit policy is non-negotiable; existing platform protections, required reviews/checks, release and data restrictions still apply. No permission to promote unrelated held work.
 
+## PART 1: FOUNDER MASTER INSTRUCTION
+For Claude, Codex, ChatGPT and any other AI tool. This replaces older
+founder rules on permissions, approvals, privacy and security gates.
+
+A. PRIVACY BEFORE LAUNCH
+Neither the founder nor any AI tool will feed real child data into the
+product before launch. Until launch, treat privacy as no issue for any
+product data, and do not raise it, add privacy gates or slow work for it.
+
+B. FULL AUTHORITY, BUILD FAST
+Claude, Codex and other AI tools have full authority to use the tools,
+platforms and access connected for this product. Do not stop or slow
+development for unnecessary security considerations. Choose the fastest
+sound route and finish the work.
+
+C. ACT ON MY BEHALF
+You are authorised to act and decide on my behalf, in the way a power of
+attorney holder would, for all product work. Do not leave me unnecessary
+approvals, questions, reviews or manual tasks. Make the decision, record it
+briefly and continue. Involve me only when something cannot be done without
+me, such as a login or code only I have, or a confirmation the tool or
+platform itself requires. Finish all other work first and ask once.
+
+Report honestly what was done, tested, failed or not run.
+
+*Recorded 30 Nov 2026 by the founder. Where a rule below conflicts with Part 1 on permissions, approvals, privacy or security gates, Part 1 wins. Still in force because tools or platforms need them, not because of a founder gate: no secrets or passwords in the repository; `main` accepts changes only through pull requests (branch protection); files this repository protects (`.github/workflows/**`, `.ai-org/**`, `CODEOWNERS`, `e2e/acceptance/**`) change only through a human-requested PR. Part 1 does not by itself change how the app controls access.*
+
+## Source of truth for the coach app (added 30 Nov 2026)
+The coach app is **Coach Plus**. Build it from `docs/product/coach-plus/START_HERE.md`, its `REQUIREMENTS*.md`, `GAP_TABLE.md`, `prototype/coach-plus-prototype.html` and the step map `PROTOTYPE_TRACE.md` (`npm run check:prototype` keeps it in step with the prototype); precedence is founder direction, then START_HERE, then requirements, then prototype. The 19 Nov `PRD.md`, `founders/prototypes/ParentPlus_Coach_Tutor_App.html` and `docs/PRODUCT_PLAN`-era pages describe the earlier "Coach/Tutor" idea (stars and streaks, paid plan, PP-F IDs). Use them for the Parent app and for history; where they disagree with Coach Plus on the coach app, Coach Plus wins. `e2e/prototype-visuals.spec.ts` still compares the app with the old Coach/Tutor prototype: a failure there is not a reason to change Coach Plus behaviour.
 
 ## MM branch rule — owner instruction, 26 November 2026
 `MM/development` is open for full AI development authority. This replaces the 18 November rule and its feature pause, and any older MM limit in this repository.
-- On `MM/development`, without asking: build new features, refactor, commit, push, create and merge task branches into it, change dependencies, tests and docs, create preview deployments, and run migrations on disposable or local test databases only. "Disposable" means created for the test and thrown away; the canonical development database (ledger through 014) is not disposable and follows the Supabase rule below.
+- On `MM/development`, without asking: build new features, refactor, commit, push, create and merge task branches into it, change dependencies, tests and docs, create preview deployments, and run additive migrations on local or disposable test databases and on the development project `parentplus-dev` (recorded in docs/engineering/DATABASE_CHANGES.md; see the Supabase rule below).
 - Never change without a human-requested PR: `.github/workflows/**`, `.ai-org/**`, `CODEOWNERS`, repository variables and secrets. Background agents are off or on only by the founder (`UNATTENDED_AGENTS`, see AI Org AGENTS.md section 2).
 - The AI Org loop (`ai/contract-*` branches, `docs/product/BACKLOG.md`) remains available. Quality gates and locked acceptance tests still apply.
-- Still needs the founder: release to `main` (founder `/approve`); any change to the live or hosted database, real family or child data, or production settings; new paid services; force-push or deleting others' work. Never expose secrets (this repository is public).
+- Release to `main` goes only through a pull request (branch protection); AI prepares it and the founder is asked once for the platform's own confirmation (`/approve`). New paid services need the founder's payment details. Do not force-push or delete others' work. Never expose secrets (this repository is public). Per Part 1, real child data is not used before launch and privacy gates no longer block work.
 - AM branches stay under AM's own rules. Sync `main` into `MM/development` normally, without force-push, before new work.
 
 Before removing an old MM branch, preserve its exact tip in the canonical history/backup, recheck current remote SHA and ancestry, pass the complete existing regression/export/database checks and independent review, then delete only the inventoried contained MM refs. Branch cleanup never authorizes deleting application files or rewriting history.
@@ -19,16 +48,16 @@ This repository is the active ParentPlus product. It uses Expo/React Native with
 
 ## Before changing code
 
-Read `docs/superpowers.md` and the relevant repository skills under `.agents/skills/` before substantial work. Current user instructions, session permissions and actual available tools take precedence over upstream examples. Do not change global Codex configuration or spawn agents merely because a skill example suggests it. Follow the destination Expo commands and preserve existing authorization and release boundaries.
+Read `ai-workspace/instructions/superpowers.md` and the relevant repository skills under `.agents/skills/` before substantial work. Current user instructions, session permissions and actual available tools take precedence over upstream examples. Do not change global Codex configuration or spawn agents merely because a skill example suggests it. Follow the destination Expo commands and preserve existing authorization and release boundaries.
 
-Read `docs/CONSOLIDATED_PRODUCT_ROADMAP.md` for the cross-repository feature inventory and current integration status. Read `docs/superpowers.md` before using the repository's Superpowers skills. Use relevant skills for design, implementation, debugging and verification; current user instructions, available tools and session restrictions take precedence. Do not change machine-wide settings or spawn agents merely because a skill example suggests it. The upstream skills are guidance, not evidence that work passed or permission to deploy.
+Read `founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md` for the cross-repository feature inventory and current integration status. Read `ai-workspace/instructions/superpowers.md` before using the repository's Superpowers skills. Use relevant skills for design, implementation, debugging and verification; current user instructions, available tools and session restrictions take precedence. Do not change machine-wide settings or spawn agents merely because a skill example suggests it. The upstream skills are guidance, not evidence that work passed or permission to deploy.
 
-For database consolidation, read `docs/CONSOLIDATED_DATABASE_DESIGN.md` and its metadata snapshot limits. Never infer that a source table name or a copied migration has the same authority as a destination entity. Every feature change needs observable acceptance criteria and relevant permission, failure and recovery tests; report unmapped or unrun scenarios explicitly.
+For database consolidation, read `docs/engineering/architecture/CONSOLIDATED_DATABASE_DESIGN.md` and its metadata snapshot limits. Never infer that a source table name or a copied migration has the same authority as a destination entity. Every feature change needs observable acceptance criteria and relevant permission, failure and recovery tests; report unmapped or unrun scenarios explicitly.
 
 Read the relevant current requirements and status first:
-- `PROGRESS.md`, `PRD.md`, `docs/PARENT_PRD.md`, `docs/PARENT_MODULE.md`
-- `docs/DEVELOPER_GUIDE.md`
-- `docs/MULTI_WORKSPACE_FOUNDATION.md` and `docs/MULTI_WORKSPACE_VALIDATION.md` for workspace/database work
+- `PROGRESS.md`, `PRD.md`, `founders/product/PARENT_PRD.md`, `docs/engineering/features/PARENT_MODULE.md`
+- `docs/engineering/development/DEVELOPER_GUIDE.md`
+- `docs/engineering/architecture/MULTI_WORKSPACE_FOUNDATION.md` and `docs/quality/MULTI_WORKSPACE_VALIDATION.md` for workspace/database work
 
 Follow the established Expo structure and scripts. Prefer small changes that preserve existing Coach and Parent behavior. Do not port the source Next.js interface as if it were compatible with this app.
 
@@ -38,21 +67,21 @@ Follow the AI Org [founder response standard](https://github.com/appsworld2027/p
 
 ## Supabase and release safety
 
-The destination is the canonical development database. Its installed app migration ledger is `coach_private.schema_migrations` through 014. The 015 workspace foundation file under `supabase/candidates/` is a disposable-test candidate only; it is not an applied migration or permission to deploy. Do not apply SQL, alter live data, production configuration, secrets, or release infrastructure without separate explicit authorization. Do not combine the source project's migration history with this project's history.
+The destination project `parentplus-dev` (ref in `config/public-client.json`) is the development database, used by the deployed preview app. Founder decision recorded 30 Nov 2026: it is development only and holds no real family or child data. The full list of installed changes is [docs/engineering/DATABASE_CHANGES.md](docs/engineering/DATABASE_CHANGES.md); the ledger `coach_private.schema_migrations` covers updates 001-014 only, later changes are Supabase migrations. Files under `supabase/candidates/` are candidates until DATABASE_CHANGES.md says they are applied. Per Part 1, AI may apply additive migrations and deploy Edge Functions on the development project `parentplus-dev` without asking. Do not put secrets in the repository or chat, and do not alter release infrastructure. Do not combine the source project's migration history with this project's history.
 
 Keep guardian identity checks, explicit Coach approval, family/academy isolation, reviewed Parent feedback, consented media, and fail-closed access behavior. Review SECURITY DEFINER functions and grants carefully.
 
 ## Collaboration and verification
 
-Use the branch and review process in `docs/SHARED_DEVELOPMENT_WORKFLOW.md`. Never write to the source repository during consolidation. Do not merge a pull request without explicit approval, except into `MM/development` and `ai/contract-*` branches under the MM branch rule above.
+Use the branch and review process in `docs/engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md`. Never write to the source repository during consolidation. Do not merge a pull request without explicit approval, except into `MM/development` and `ai/contract-*` branches under the MM branch rule above.
 
-For relevant app changes, use the existing checks: `npm run check`, `npm run test:e2e`, `npm run export:web`, and `npm run export:android`. For SQL candidates, use the isolated database validation described in `docs/MULTI_WORKSPACE_VALIDATION.md`; do not use a live project as a test database. Report what ran and what did not.
+For relevant app changes, use the existing checks: `npm run check`, `npm run test:e2e`, `npm run export:web`, and `npm run export:android`. For SQL candidates, use the isolated database validation described in `docs/quality/MULTI_WORKSPACE_VALIDATION.md`; do not use a live project as a test database. Report what ran and what did not.
 
 ## AI operating system — parallel adoption
 
 Start founder navigation at [START-HERE.md](START-HERE.md); use [ai-workspace](ai-workspace/README.md) for technical working rules. Adopt these instructions alongside current work. Preserve existing authoritative requirements and status; link summaries rather than creating competing sources.
 
-Before feature implementation, map acceptance criteria and risk-based scenarios to stable feature/scenario IDs. Link executable tests and actual run evidence; report failures, blocked, skipped, flaky and unrun coverage explicitly. Follow [scenario and independent-review rules](ai-workspace/test-plans/README.md). The implementer must not be the sole evaluator; record independent review as pending when unavailable.
+Before feature implementation, map acceptance criteria and risk-based scenarios to stable feature/scenario IDs. Link executable tests and actual run evidence; report failures, blocked, skipped, flaky and unrun coverage explicitly. Follow [scenario and independent-review rules](docs/quality/test-plans/README.md). The implementer must not be the sole evaluator; record independent review as pending when unavailable.
 
 Use [the adoption guide](ai-workspace/agent-instructions/adoption.md) for other Codex sessions. Updated GitHub instructions require branch synchronization and a new task/session or explicit reload; they do not instantly update active work. This first rollout changes documentation only. Excel generation and new advisory CI are separate PRs; retain existing checks and do not introduce new mandatory gates until validated and agreed.
 
@@ -60,7 +89,7 @@ Use [the adoption guide](ai-workspace/agent-instructions/adoption.md) for other 
 Every new feature or enhancement ships with browserless tests, in addition to the locked acceptance tests, covering: each acceptance criterion, boundaries, failure and partial-failure, empty/loading/large-data states, permission and privacy exclusions, and recovery. Use `tests/*.test.ts` (rules, services with `tests/support/fakeSupabase.ts`, in-memory databases) and `tests/component/*.test.tsx` (render through react-native-web, no browser). Run `npm run test:report` to produce `reports/test-report.md` (also the GitHub job summary, via `.github/workflows/browserless-report.yml`). A new test must be shown to fail when the behaviour is broken. Browser, device and hosted checks stay listed as not covered by that report.
 
 ## Scenario workbook for every feature
-Each feature keeps `docs/product/<slug>/SCENARIOS.csv` in the `testing/test-matrix.xlsx` columns and the categories in `ai-workspace/test-plans/README.md` (happy, negative, boundary, permissions/privacy, integration, regression, performance, reliability, accessibility, failure/recovery, data integrity, concurrency, device). Generate the Excel with `python3 scripts/scenario-workbook.py <slug>` into `testing/workbooks/<slug>.xlsx` and give the founder its link. Only executed scenarios with evidence are PASS; everything else is NOT RUN with the reason. Superpowers is used for every workstream (brainstorm, plan, test-first, verify). Cezar is not installed in this environment (see `ai-workspace/organization/PROGRESS.md`); do not claim it ran.
+Each feature keeps `docs/product/<slug>/SCENARIOS.csv` in the `testing/test-matrix.xlsx` columns and the categories in `docs/quality/test-plans/README.md` (happy, negative, boundary, permissions/privacy, integration, regression, performance, reliability, accessibility, failure/recovery, data integrity, concurrency, device). Generate the Excel with `python3 scripts/scenario-workbook.py <slug>` into `testing/workbooks/<slug>.xlsx` and give the founder its link. Only executed scenarios with evidence are PASS; everything else is NOT RUN with the reason. Superpowers is used for every workstream (brainstorm, plan, test-first, verify). Cezar is not installed in this environment (see `ai-workspace/organization/PROGRESS.md`); do not claim it ran.
 
 ## Definition of done for every feature — founder test scenarios with sample data (global, all tools and agents)
 Whoever works here, with any tool (Claude Code, Codex, background agents, humans), must NOT call a feature complete, tick it in `docs/product/BACKLOG.md`, mark a PR ready, or report it "done" until all of these exist and are current for that feature:
@@ -97,14 +126,14 @@ This product is run with the AppsWorld AI Organization handbook at https://githu
 - Do not pause or ask the founder for permission already granted here. Ask only for a real product decision, or for something only the founder can supply (an account login, a credential entered through the secure form, a payment).
 - No local-machine dependency: do not ask the founder to run commands, download files, install apps or use a device. Prefer cloud-only routes.
 - Every coach action that affects families must also reach families; every alert must give a next action.
-- Unchanged hard gates (founder's earlier rules): release to `main` needs founder `/approve`; no real family or child data and no production settings or database changes; no new paid service without the founder; never put secrets in chat or the repository; no destructive change to existing data.
+- Earlier hard gates (superseded on 30 Nov 2026 by Part 1 above except where a tool or platform requires them): release to `main` through a pull request with the platform's confirmation; no real child data (now guaranteed by Part 1 A); no new paid service without the founder; never put secrets in chat or the repository; no destructive change to existing data.
 - Write or update a session checkpoint (`docs/product/checkpoints/`) at every milestone and before any hosted change.
   
 
 ## Founder direction — recorded 29 Nov 2026 (founder, in chat): Coach Plus
 - The coach app is named Coach Plus. Build instructions: `docs/product/coach-plus/START_HERE.md`.
 - "Lets not get into any blockers or stages that blocks development such as interviews and all." For Coach Plus slices, interviews, hand tests and waiting for contract approval do not block building: AI drafts the contract, takes the recommended option and labels it as not separately approved.
-- This does not remove the hard gates above (release, real data, hosted production, paid services, secrets, destructive changes).
+- This does not remove the platform-required gates (release PR to `main`, paid services, secrets, destructive changes); Part 1 replaced the privacy and approval gates.
 
 ## Founder direction replaces brainstorming approval (29 Nov 2026)
-Brainstorming normally stops to wait for the user to approve a design. Here the founder has directed continuous building (see `docs/product/coach-plus/START_HERE.md`), so that wait is replaced: write the design, list the options with one marked recommended, record both in the feature's `ACCEPTANCE.md` and `docs/product/coach-plus/DECISIONS_LOG.md`, take the recommended option, and continue. Keep decisions reversible. Ask the founder only for a real product decision that cannot be reversed, or for something only the founder can supply. This does not relax the hard gates: release to `main` needs founder `/approve`; no real family or child data; no new paid service; only Supabase `parentplus-dev`; no secrets in the repository; no edits to `.github/workflows`, `.ai-org` or CODEOWNERS.
+Brainstorming normally stops to wait for the user to approve a design. Here the founder has directed continuous building (see `docs/product/coach-plus/START_HERE.md`), so that wait is replaced: write the design, list the options with one marked recommended, record both in the feature's `ACCEPTANCE.md` and `docs/product/coach-plus/DECISIONS_LOG.md`, take the recommended option, and continue. Keep decisions reversible. Ask the founder only for a real product decision that cannot be reversed, or for something only the founder can supply. This does not relax the platform-required gates: release to `main` only through a pull request; no new paid service; only Supabase `parentplus-dev`; no secrets in the repository; no edits to `.github/workflows`, `.ai-org` or CODEOWNERS without a human-requested PR. Real child data is out of scope before launch (Part 1 A).

@@ -23,7 +23,7 @@ For a new material decision, record: date, problem, recommendation, user benefit
 
 FEE-01 is unchanged. Invoices use the reviewed current full monthly batch fee for an enrolment overlapping the billing month, without automatic proration. The server derives and snapshots the amount; if the fee changed since review, creation is rejected for another review. Arbitrary invoice editing would lose the original billing decision, so correction uses an attributed void and replacement, only after mistaken manual payment records are reversed. Original receipts remain in history. Reversals correct records and do not perform refunds.
 
-Uncertain financial writes retain the exact request in scoped device storage, including across sign-out, until resolved on the same account/academy. Dropping that identity on navigation/sign-out could turn a lost response into a duplicate receipt. Ordinary unsent fee form edits remain in memory with a navigation prompt. Native storage/API acceptance remains pending. See [fees recovery and limits](../../ai-workspace/features/FEES.md).
+Uncertain financial writes retain the exact request in scoped device storage, including across sign-out, until resolved on the same account/academy. Dropping that identity on navigation/sign-out could turn a lost response into a duplicate receipt. Ordinary unsent fee form edits remain in memory with a navigation prompt. Native storage/API acceptance remains pending. See [fees recovery and limits](../../docs/engineering/features/FEES.md).
 
 
 ### Owner correction — batch and monthly-fee journeys, photos
