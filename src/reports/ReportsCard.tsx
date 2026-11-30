@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { localParts } from '../classes/model';
 import { deliverFile } from '../settings/deliver';
-import { PREVIEW_ROWS, REPORTS, toCsv, type Report, type ReportKey } from './reportRules';
+import { PREVIEW_ROWS, REPORTS, csvForFile, toCsv, type Report, type ReportKey } from './reportRules';
 import { loadReport } from './reportService';
 
 // Reports (G6, RP-01..05): three reports, each with its definition, a preview, and a CSV the coach shares herself.
@@ -33,7 +33,7 @@ export function ReportsCard({ academy, timezone, today, load, deliver = deliverF
       {data.slice(0, PREVIEW_ROWS).map((r, i) => <Text key={i} style={s.row}>{r.join(' · ')}</Text>)}
       {data.length > PREVIEW_ROWS && <Text style={s.small}>Showing the first {PREVIEW_ROWS}. The file has every row.</Text>}
       {!!note && <Text accessibilityRole="alert" style={s.small}>{note}</Text>}
-      {data.length > 0 && <Btn label={`Share ${key} file`} onPress={() => { void deliver(`coach-plus-${key.toLowerCase()}-${day}.csv`, toCsv(rep.rows)).then(ok => setNote(ok ? 'File ready.' : 'Sharing is not available here. Nothing was changed.')); }} />}
+      {data.length > 0 && <Btn label={`Share ${key} file`} onPress={() => { void deliver(`coach-plus-${key.toLowerCase()}-${day}.csv`, csvForFile(toCsv(rep.rows))).then(ok => setNote(ok ? 'File ready.' : 'Sharing is not available here. Nothing was changed.')); }} />}
     </>}
   </View>;
 }
