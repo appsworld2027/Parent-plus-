@@ -27,6 +27,7 @@ import { SignOutButton } from './src/auth/SignOutButton';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
+import { captureInvite } from './src/staff/inviteLink';
 import { AssistantsCard } from './src/staff/AssistantsCard';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
@@ -300,6 +301,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
 export default function App() {
   const [fontsLoaded,fontError] = useFonts([{fontFamily:'Bricolage',fontDefinitions:[{path:require('./assets/fonts/BricolageGrotesque.ttf'),weight:'200 800'}]}]);
   useEffect(() => { void diagnostics.connect(deviceStorage); }, []);
+  useEffect(() => { captureInvite(); }, []); // G7 step 2: keep an assistant invite token across sign-in, off the address bar
   let parentRoute = process.env.EXPO_PUBLIC_APP_MODULE === 'parent';
   if (Platform.OS === 'web') {
     parentRoute = parentRoute || globalThis.location.pathname.startsWith('/parent');

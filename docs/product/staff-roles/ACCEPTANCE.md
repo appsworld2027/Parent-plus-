@@ -34,3 +34,15 @@ Sign in, see only the classes of assigned batches in a short window, open a clas
 
 ## Independent review (fresh agent, 30 Nov 2026) and fixes
 Verdict APPROVE WITH FIXES; no way found for an assistant to reach data outside assigned batches. Fixed with tests: F1 (assistant in two academies failed on save), F3 (roster now has the same -3/+1 day window as save), banned account test added. Accepted/deferred: F2 owner can probe whether an email is a verified account (same as any invite; client shows one generic message), F4 an expired but not removed grant must be removed before re-granting, and the access screen shows one academy (the first active grant) though classes of all grants are listed (single-academy UI is a step 2 item).
+
+# Step 2 contract: invite by link (AI-drafted 30 Nov 2026; not separately approved)
+Option B step 2. Owner creates a single-use invite link for chosen batches; the invitee signs in (or signs up and verifies), opens the link, and becomes the same read-only attendance assistant as in step 1. Step 1 grant-by-email stays. Founder row 101 (step 1 preview walk) is DEFERRED by the founder (30 Nov); it stays NOT RUN.
+Candidate: `supabase/candidates/202611300080_staff_assistant_invites.sql`. Decisions: token is 64 hex characters made on the server, only its SHA-256 is stored, shown to the owner once; an invite is valid 7 days and single-use; at most 20 pending invites; assistant access length (1-365 days, default 90) starts when the invite is redeemed; an invitee who already owns an academy cannot redeem in the app yet (the no-academy screen is the only redeem path); every redeem failure is one generic "Invite unavailable".
+| ID | Criterion |
+|---|---|
+| IN-1 | Only the academy owner can create, list or revoke invites; parent, other coach and anon get "Not available". |
+| IN-2 | The token is returned once at creation; the database stores only its hash; the list never shows it. |
+| IN-3 | A valid token redeemed by a verified, non-anonymous account creates the same grant as step 1 (same batches, expiry from redemption) and logs `granted` with the actor; the invite becomes redeemed and cannot be used again (second use, or concurrent use, gives one winner). |
+| IN-4 | Fail closed, one generic message, nothing created: unknown or malformed token, expired, revoked, already redeemed, unverified/anonymous/banned/deleted caller, caller is the owner of that academy, caller already an active assistant there, all chosen batches archived, signed-out caller. |
+| IN-5 | Boundaries: 1-50 distinct active batches of this academy, 1-365 days, 20 pending invites max. |
+| IN-6 | App: owner can create a link (shown once, copy), see pending invites with expiry, and revoke; invitee opening `?assistant_invite=<token>` while signed in without an academy is joined and sees the attendance screen; the token is removed from the address bar and storage after use or failure; an invite pending while signed out survives sign-in (device storage only, same tab). |
