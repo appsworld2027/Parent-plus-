@@ -29,7 +29,7 @@ begin
   if char_length(t) not between 1 and 300 then raise exception 'Summary must be 1 to 300 characters' using errcode = '22023'; end if;
   if category_in is null or category_in not in ('fee','attendance','safety','conduct','other') then raise exception 'Unknown category' using errcode = '22023'; end if;
   if urgency_in is null or urgency_in not in ('normal','urgent') then raise exception 'Unknown urgency' using errcode = '22023'; end if;
-  if (select count(*) from public.support_cases where academy_id = target_academy and status = 'open') >= 100 then raise exception 'Too many open cases; close some first' using errcode = '22023'; end if;
+  if (select count(*) from public.support_cases where academy_id = target_academy and status = 'open') >= 101 then raise exception 'Too many open cases; close some first' using errcode = '22023'; end if;
   insert into public.support_cases(academy_id, category, urgency, summary, created_by) values (target_academy, category_in, urgency_in, t, auth.uid()) returning id into new_id;
   return new_id;
 end $$;

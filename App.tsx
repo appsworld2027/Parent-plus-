@@ -41,6 +41,7 @@ import { FollowupsCard } from './src/followups/FollowupsCard';
 import { CheckinsCard } from './src/checkins/CheckinsCard';
 import { ReportsCard } from './src/reports/ReportsCard';
 import { SupportCasesCard } from './src/support/SupportCasesCard';
+import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { QuickStartGate } from './src/quickstart/QuickStartGate';
@@ -246,6 +247,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <ReportsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
+          {auth.academy && <HolidaysCard academy={auth.academy.id} />}
           {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
           {auth.academy && <DataRequestsCard academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
