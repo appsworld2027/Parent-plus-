@@ -5,7 +5,7 @@ Sources: [AGENTS.md](../AGENTS.md), [PRD.md](../PRD.md), [docs/product/coach-plu
 
 ## Principles (from the Coach Plus direction of 29 Nov)
 - Free for coaches. AI only drafts; the coach reviews before anything reaches a parent, and a failed AI call leaves a manual path. ([START_HERE](../docs/product/coach-plus/START_HERE.md), "Product rules")
-- No rankings, comparisons, child deadlines, scores or diagnoses (ages about 3 to 7). The same file bans stars and streaks; the older prototype shows them, so the prototype is a visual reference only.
+- No rankings, comparisons, child deadlines, scores or diagnoses (ages about 3 to 7). The same file bans stars and streaks; the older Coach/Tutor mock shows them and is history. The Coach Plus prototype, with explicit founder decisions, is the top of the authority order ([baseline](../docs/product/coach-plus/BASELINE.json)).
 - Every coach action that affects families reaches families, and every alert has a next action. ([AGENTS.md](../AGENTS.md), 28 Nov founder direction)
 - Nobody is marked present without the coach's save. A private note about one child never reaches another family or academy.
 

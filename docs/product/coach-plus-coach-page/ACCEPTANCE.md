@@ -1,5 +1,7 @@
 # Feature Contract: Parent info sheet and coach-shared page (Coach Plus item 6)
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 Status: AI-drafted under founder direction of 29 Nov 2026; recommended options taken; not separately approved. Slug `coach-plus-coach-page`. Roadmap: START_HERE build order item 6; requirement 1.3-F2.
 Why this needs its own contract: C1.3 (`provider-listing-publish`) "Published" is PRIVATE (founder D-03: owner and admins only). This feature is a different thing: a page a coach chooses to share by link with parents. C1.3 is not changed.
 

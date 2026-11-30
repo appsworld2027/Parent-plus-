@@ -1,5 +1,7 @@
 # Product backlog — what the AI Org builds next
 
+> A ticked line means that slice was built, not that it matches the whole Coach Plus prototype. See coach-plus/PROTOTYPE_TRACE.md.
+
 The loop controller (`ai-loop`, mode `next`) takes the **first unchecked line** whenever nothing else is in flight,
 and Maya turns it into a Feature Contract for founder approval (Coach Plus slices do not wait: see the founder direction of 29 Nov in AGENTS.md). Reorder lines to change priority. Format:
 `- [ ] <slug> — <one-line outcome> — <roadmap id>`. Tick `[x]` when built with evidence (a test file or checkpoint named on the line). Corrected 30 Nov 2026: six Coach Plus lines were unticked although built.

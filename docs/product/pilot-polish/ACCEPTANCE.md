@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G9 — pilot polish (slice 1: your own holidays)
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Slice 1 of G9 closes "holidays beyond fixed dates" (REQUIREMENTS 2.x). Later slices (visitor trial form, fee plan versions, My Week for several academies, voice) are listed under "Not built in this slice".
 
 ## Options and recommendation (reversible)

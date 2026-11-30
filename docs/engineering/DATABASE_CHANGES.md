@@ -1,5 +1,7 @@
 # Database changes: what is installed on `parentplus-dev`
 
+> **Drift check, 30 Nov 2026 (read-only, parentplus-dev):** the hosted migration list had 42 entries; this document describes fewer. Hosted objects with no source on `MM/development`: staff invite objects (migration `staff_assistant_invites`; source is on the unmerged branch `ai/g7-staff-roles-b2`, owned by that session), `push_allow` and `push_sends`, `rls_auto_enable` with trigger `ensure_rls`, and an undocumented Edge Function `clever-processor` (appears to copy `scan-roster`). `scan-roster` is not listed here either. Details: [v2 database review](../product/coach-plus/reconciliation/v2/database.md). Nothing was changed on the database.
+
 Master list (created 30 Nov 2026). One database matters: Supabase project `parentplus-dev`, ref `zcgcnycnanqkbdlwojln` (source: [config/public-client.json](../../config/public-client.json), the same ref the deployed preview app uses). **Founder decision (30 Nov 2026, AGENTS.md Part 1 A): it is a development database and holds no real family or child data.**
 
 How this was checked: the "Applied" table is the Supabase migration list read from the hosted project on 30 Nov 2026 (29 entries). The "Source" column links the file in this repository. Applied dates are the version prefix (UTC). Nothing was changed on the database by this page. Row contents were not inspected.
