@@ -4,7 +4,7 @@
 
 **What this is.** The single map from the Coach Plus prototype ([coach-plus-prototype.html](prototype/coach-plus-prototype.html), v3 "All Journeys", sources in [prototype/src/](prototype/src/)) to what is built, what tests and scenarios cover it, and which requirement and older PRD item it corresponds to. The prototype's own journey list is `prototype/src/n4.journey.js` (14 phases, 54 steps). The prototype is the intended experience; where the app differs, this table says so.
 
-**Authority.** Founder direction > [START_HERE.md](START_HERE.md) > [REQUIREMENTS.md](REQUIREMENTS.md) > this prototype > [COACH_NEEDS_ANALYSIS.md](COACH_NEEDS_ANALYSIS.md). The older [PRD.md](../../../PRD.md) (PP-F01-F27, 19 Nov) is crosswalked below and is superseded for the coach app. Regenerate/check with `npm run check:prototype`.
+**Order of authority:** (1) the latest founder-approved Coach Plus prototype and explicit founder decisions; (2) product requirements reconciled with that prototype; (3) business rules, architecture and technical specifications that stay compatible with it; (4) existing code, tests and workflows. The older [PRD.md](../../../PRD.md) (PP-F01-F27, 19 Nov) is crosswalked below and is superseded for the coach app. Regenerate/check with `npm run check:prototype`.
 
 **How "Built" was decided.** Matching code under `src/` plus a test or contract exists and `npm run check` passed on 30 Nov 2026. It does not mean a person saw it work on a device. "New" in the Requirement column means the idea comes from the Coach Plus build order, not the 28 Nov requirements export.
 

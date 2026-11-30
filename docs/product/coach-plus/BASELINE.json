@@ -1,8 +1,13 @@
 {
   "product": "Coach Plus",
-  "baselineVersion": "1",
+  "baselineVersion": "2",
   "recorded": "2026-11-30",
-  "precedence": ["founder direction (AGENTS.md)", "START_HERE.md", "REQUIREMENTS*.md", "prototype", "existing code and tests"],
+  "precedence": [
+    "latest founder-approved Coach Plus prototype and explicit founder decisions",
+    "product requirements reconciled with the prototype",
+    "compatible business rules, architecture and technical specifications",
+    "existing implementation, test cases and workflows"
+  ],
   "prototype": {
     "path": "docs/product/coach-plus/prototype/coach-plus-prototype.html",
     "sha256": "fb35c0386c02253446bbe61505f88cb47216dc48e951b2b86cf16328227dfb3a",
@@ -24,13 +29,35 @@
     "docs/product/coach-plus/reconciliation/CI_AND_CONTEXT.md"
   ],
   "trace": "docs/product/coach-plus/PROTOTYPE_TRACE.md",
-  "agentEntryPoints": ["AGENTS.md", "docs/product/coach-plus/START_HERE.md"],
-  "historyForCoach": ["PRD.md", "PROGRESS.md", "founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md", "founders/product/PRODUCT_DECISIONS.md"],
+  "agentEntryPoints": [
+    "AGENTS.md",
+    "docs/product/coach-plus/START_HERE.md"
+  ],
+  "historyForCoach": [
+    "PRD.md",
+    "PROGRESS.md",
+    "founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md",
+    "founders/product/PRODUCT_DECISIONS.md"
+  ],
   "onChange": [
     "List the changed journey steps and give each a stable ID (CP-<phase>.<step>; never reuse an ID).",
     "Update those rows in reconciliation/FEATURE_RECONCILIATION.md: requirement, code, data, tests, action.",
     "Update PROTOTYPE_TRACE.md, affected acceptance criteria, tests and the backlog; log decisions in DECISIONS_LOG.md.",
     "Add a history notice to any document that is now superseded; do not delete it.",
     "Then update sha256 and baselineVersion here. tests/coach-plus-baseline.test.ts fails until this file matches."
+  ],
+  "authorityStatement": "**Order of authority:** (1) the latest founder-approved Coach Plus prototype and explicit founder decisions; (2) product requirements reconciled with that prototype; (3) business rules, architecture and technical specifications that stay compatible with it; (4) existing code, tests and workflows.",
+  "authorityDocs": [
+    "AGENTS.md",
+    "docs/product/coach-plus/START_HERE.md",
+    "docs/product/coach-plus/PROTOTYPE_TRACE.md",
+    "docs/product/coach-plus/REQUIREMENTS.md",
+    "docs/product/coach-plus/REQUIREMENTS_LOGIN.md"
+  ],
+  "authorityRules": [
+    "An explicit founder decision is one the founder stated. Entries marked AI-drafted or not separately approved are tier 2 or 3 and never override the prototype.",
+    "Where the prototype is ambiguous or conflicts with an explicit founder decision, record the conflict in DECISIONS_LOG.md; do not invent a requirement.",
+    "A capability missing from the prototype is not removed for that reason: judge infrastructure, security, accessibility, error handling and backend needs on their own.",
+    "Simulated parts of the mock (AI, voice, WhatsApp, payments) set the intended experience, not the technical method. Platform rules (pull request into main, no secrets, no new paid service) still apply."
   ]
 }

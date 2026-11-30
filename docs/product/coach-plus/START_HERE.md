@@ -26,7 +26,11 @@ Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; r
 2. `prototype/coach-plus-prototype.html` (the intended experience: 14 journey phases; "Coach journeys" button). Sources in `prototype/src/`; rebuild with `bash build.sh`. It is a mock: nothing persists for real, AI/voice/WhatsApp are simulated, and the AI draft is always a clay-art sample. Do not copy its code into the app.
 3. `PROTOTYPE_TRACE.md` (every prototype step: built / partly / not built, tests, requirement, older PRD id), then `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).
 4. `COACH_NEEDS_ANALYSIS.md` (why; research input).
-Precedence: founder direction > this file > requirements > prototype > analysis. Safety and privacy rules always apply.
+**Order of authority:** (1) the latest founder-approved Coach Plus prototype and explicit founder decisions; (2) product requirements reconciled with that prototype; (3) business rules, architecture and technical specifications that stay compatible with it; (4) existing code, tests and workflows. Research analysis is input only. In this file, the founder directions and quoted instructions are tier 1; the rest is tier 2 or 3.
+- An explicit founder decision is one the founder stated. Entries marked AI-drafted or not separately approved are tier 2 or 3 and never override the prototype.
+- Where the prototype is ambiguous or conflicts with an explicit founder decision, record the conflict in DECISIONS_LOG.md; do not invent a requirement.
+- A capability missing from the prototype is not removed for that reason: judge infrastructure, security, accessibility, error handling and backend needs on their own.
+- Simulated parts of the mock (AI, voice, WhatsApp, payments) set the intended experience, not the technical method. Platform rules (pull request into main, no secrets, no new paid service) still apply.
 
 ## Product rules
 - Free for coaches. Never make a coach type things only to feed the parent app.
