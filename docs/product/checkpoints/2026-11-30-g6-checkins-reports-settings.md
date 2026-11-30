@@ -56,3 +56,10 @@ Skills used: anuman-operating-system, session-handover, writing-plans (ACCEPTANC
 
 ## Next (in order)
 1. Resume the reviewer (or a fresh agent) for G6; fix findings with tests. 2. Apply 075 to parentplus-dev, record it. 3. G8, G9, G7 (validate workspace candidates 015-021 on a disposable DB first), G10, each with contract, tests first, scenarios, workbook, founder row, review, checkpoint.
+
+
+## Update (same day, after merge of PR #67)
+- Independent review DONE by a fresh agent (ran 29/29 node, 16/16 component tests, tsc clean). It found a real HIGH: the attendance read selected a column that does not exist; fixed with tests (commit 816b1f7) plus byte-order mark, 90-day wording, cancelled classes, own-data message. Remaining accepted limits are in ACCEPTANCE.md.
+- Migration 075 APPLIED to parentplus-dev (30 Nov) and checked: RLS on, anon cannot execute, no direct insert.
+- Not run: live preview walk (rows 91-93), Playwright after the fixes (CI will run it on the PR), device, real WhatsApp.
+- Lesson: .gitignore ignores any `reports/` folder; new files there need `git add -f`. Fake clients do not check column names; check real schema.

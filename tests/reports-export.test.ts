@@ -1,6 +1,6 @@
 // Pure rules for RP-01..04. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { REPORTS, attendanceReport, enrolmentReport, collectionReport, neutralise, toCsv, EXPORT_CAP } from '../src/reports/reportRules';
+import { csvForFile, REPORTS, attendanceReport, enrolmentReport, collectionReport, neutralise, toCsv, EXPORT_CAP } from '../src/reports/reportRules';
 
 describe('reports', () => {
   it('RP-01 three reports each with a one-line definition', () => {
@@ -42,5 +42,14 @@ describe('csv export', () => {
   it('RP-04 an export is capped at 5000 data rows and says so', () => {
     const rows: (string | number)[][] = [['H']]; for (let i = 0; i < EXPORT_CAP + 10; i++) rows.push([String(i)]);
     const out = toCsv(rows); expect(out.split('\r\n').length).toBe(EXPORT_CAP + 1 + 1 + 1); expect(out).toContain('Export limited to');
+  });
+});
+
+describe('review fixes', () => {
+  it('MED-2 file CSV starts with a UTF-8 byte-order mark so Excel shows ₹ and non-English names', () => { expect(csvForFile('a\r\n').charCodeAt(0)).toBe(0xFEFF); expect(csvForFile('a\r\n').slice(1)).toBe('a\r\n'); });
+  it('MED-3 attendance definition says it covers the last 90 days', () => expect(REPORTS[0].definition).toContain('last 90 days'));
+  it('LOW-7 marks on cancelled sessions are left out of the attendance report', () => {
+    const r = attendanceReport([{ id: 's1', batch_id: 'b', starts_at: '2026-11-10T10:00:00Z', status: 'cancelled' }, { id: 's2', batch_id: 'b', starts_at: '2026-11-12T10:00:00Z', status: 'completed' }], [{ session_id: 's1', student_id: 'a', status: 'present' }, { session_id: 's2', student_id: 'a', status: 'present' }], [{ id: 'a', name: 'Fictional Ria' }], [{ id: 'b', name: 'Clay' }], 'Asia/Kolkata');
+    expect(r.rows.length).toBe(2);
   });
 });
