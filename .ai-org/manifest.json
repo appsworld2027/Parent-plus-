@@ -10,7 +10,8 @@
   "product": {
     "name": "Parent Plus",
     "testUrl": "https://parent-plus-varcel.vercel.app",
-    "docsFolder": "docs/product"
+    "docsFolder": "docs/product",
+    "coachSourceOfTruth": "docs/product/coach-plus/BASELINE.json"
   },
   "commands": {
     "check": "npm run check",
@@ -62,7 +63,9 @@
     "checksWorkflow": "checks.yml",
     "qaWorkflow": "qa-lab.yml",
     "requiredChecks": [
-      "foundation"
+      "foundation",
+      "browserless-report",
+      "workspace-concurrency"
     ],
     "lockedPaths": "e2e/acceptance/"
   },
