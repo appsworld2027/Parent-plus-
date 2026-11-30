@@ -29,7 +29,7 @@
 | 5. Trial, join, waitlist | Connect a parent (optional) (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
 | 6. Plan my week | My Week (`myweek`) · new idea | **Partly built** | src/today/MyWeekCard.tsx; one academy only (multi-academy needs unapplied candidates 015-021); venue clashes not built | coach-plus-week-fees-unwell | C5 / 2.1-F1 | F08 | 81 |
 | 6. Plan my week | Venue notes (`venues`) · new idea | **Not built** | no venue notes, rent or approvals in src | - | C5 | F08 | - |
-| 6. Plan my week | Repeating classes (`repeat`) · new idea | **Not built** | no repeating-schedule generator (REQUIREMENTS 5.1-F2 marked N) | - | C5 / 5.1-F2 | F08 | - |
+| 6. Plan my week | Repeating classes (`repeat`) · new idea | **Built** | src/classes/repeat.ts, RepeatClassesCard.tsx (weekly plan, preview, skips holidays and duplicates); tests/repeating-classes.test.ts, tests/component/RepeatClassesCard.interact.test.tsx | repeating-classes | C5 / 5.1-F2 | F08 | 86 |
 | 6. Plan my week | Holidays (`holidays`) · new idea | **Partly built** | fixed-date national holidays only; lunar festivals manual | holiday-calendar | C5 | F08 | 25 |
 | 7. Run the class | Today (`today`) · new idea | **Built** | src/today (Needs you, Spotlight, End of day, My Week) | coach-needs-you, coach-spotlight, end-of-day-queue | C4 | F14 | 2 |
 | 7. Run the class | Safety at a glance (`safety`) · new idea | **Built** | src/safety; src/classes safety card; e2e/class-safety.spec.ts | safety-notes, quick-start-safety-card | New / C11 | F18 | 31 |

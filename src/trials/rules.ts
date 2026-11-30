@@ -37,7 +37,7 @@ export async function decideTrial(c: RpcLike | null | undefined, id: string, dec
 // G1: propose a time, seat offer, enrol. Nothing is held until the coach sends a seat offer; enrolling is a separate confirm step.
 export function checkProposal(t: string): string | null { const n = t.trim(); if (!n) return 'Enter a day and time to propose.'; if (n.length > 120) return 'Keep the proposed time to 120 characters or fewer.'; return null; }
 export function proposeText(o: { academy: string; batch: string; child: string; time: string }): string { return `Hello from ${o.academy}. We can offer ${o.child} a trial class in ${o.batch} at: ${o.time.trim()}.\nPlease reply to confirm. We do not hold a place until we have heard from you.`; }
-export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch}.\nPlease reply yes or no so we can confirm it.`; }
+export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch} and we are holding it for you.\nPlease reply yes or no to confirm it.`; }
 export function welcomeText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. ${o.child} is now enrolled in ${o.batch}. We look forward to seeing you in class.`; }
 export function canEnrol(r: TrialRow): boolean { return r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at && r.family_reply === 'accepted'); }
 type Done = { ok: true } | { ok: false; reason: string };

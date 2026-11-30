@@ -27,9 +27,10 @@ returns text language plpgsql security definer set search_path = '' as $$
 declare r record; p text := btrim(coalesce(proposal_in, ''));
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
-  select id, status into r from public.trial_requests where id = target_request and coach_private.owns_academy(academy_id) for update;
+  select id, status, academy_id, batch_id into r from public.trial_requests where id = target_request and coach_private.owns_academy(academy_id) for update;
   if r.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   if r.status in ('declined','enrolled') then raise exception 'Request is closed' using errcode = '22023'; end if;
+  if not exists (select 1 from public.batches b where b.id = r.batch_id and b.academy_id = r.academy_id and b.archived_at is null) then raise exception 'Batch unavailable' using errcode = '22023'; end if;
   if char_length(p) not between 1 and 120 then raise exception 'Proposal must be 1 to 120 characters' using errcode = '22023'; end if;
   update public.trial_requests set proposed_time = p where id = r.id;
   return p;
@@ -40,9 +41,10 @@ returns boolean language plpgsql security definer set search_path = '' as $$
 declare r record;
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
-  select id, status, seat_offered_at into r from public.trial_requests where id = target_request and coach_private.owns_academy(academy_id) for update;
+  select id, status, seat_offered_at, academy_id, batch_id into r from public.trial_requests where id = target_request and coach_private.owns_academy(academy_id) for update;
   if r.id is null then raise exception 'Not available' using errcode = '42501'; end if;
-  if r.status <> 'waitlisted' then raise exception 'Only waitlisted requests can have a seat offer' using errcode = '22023'; end if;
+  if r.status <> 'waitlisted' or r.seat_offered_at is not null then raise exception 'Only a waitlisted request without an offer can be offered a seat' using errcode = '22023'; end if;
+  if not exists (select 1 from public.batches b where b.id = r.batch_id and b.academy_id = r.academy_id and b.archived_at is null) then raise exception 'Batch unavailable' using errcode = '22023'; end if;
   update public.trial_requests set seat_offered_at = now(), family_reply = null where id = r.id;
   return true;
 end $$;

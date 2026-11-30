@@ -49,6 +49,15 @@ describe('trial enrolment candidate', () => {
     expect(await ok(`select public.log_seat_reply('${rid}','declined')`)).toBe(false);
     expect((await status(rid)).family_reply).toBe('accepted');
   });
+  it('TE-03 review fix: a second offer is refused and cannot wipe an accepted reply; propose/offer refused on an archived batch', async () => {
+    const rid = await mk('Fictional Reoffer', batch, 'waitlisted'); await as(coach);
+    await ok(`select public.offer_trial_seat('${rid}')`); await ok(`select public.log_seat_reply('${rid}','accepted')`);
+    expect(await ok(`select public.offer_trial_seat('${rid}')`)).toBe(false); expect((await status(rid)).family_reply).toBe('accepted');
+    await db.exec('reset role'); await db.exec(`update public.batches set archived_at=now() where id='${batch2}'`);
+    const a = await mk('Fictional Archived', batch2, 'waitlisted'); await as(coach);
+    expect(await ok(`select public.propose_trial_time('${a}','Sat')`)).toBe(false); expect(await ok(`select public.offer_trial_seat('${a}')`)).toBe(false);
+    await db.exec('reset role'); await db.exec(`update public.batches set archived_at=null where id='${batch2}'`);
+  });
   it('TE-04 a declined seat offer closes the request as declined', async () => {
     const rid = await mk('Fictional Four', batch, 'waitlisted'); await as(coach);
     await ok(`select public.offer_trial_seat('${rid}')`); expect(await ok(`select public.log_seat_reply('${rid}','declined')`)).toBe(true);

@@ -13,7 +13,7 @@ describe('trial enrolment', () => {
   });
   it('TE-03 seat offer text says the place is held for the family to confirm', () => {
     const t = seatOfferText({ academy: 'A', batch: 'Clay', child: 'Ria' });
-    expect(t.toLowerCase()).toContain('a place has opened'); expect(t.toLowerCase()).toContain('reply');
+    expect(t.toLowerCase()).toContain('a place has opened'); expect(t.toLowerCase()).toContain('holding it for you'); expect(t.toLowerCase()).toContain('reply');
   });
   it('TE-05 welcome text confirms enrolment in the batch', () => {
     const t = welcomeText({ academy: 'A', batch: 'Clay', child: 'Ria' }); expect(t).toContain('enrolled'); expect(t).toContain('Clay');
