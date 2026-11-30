@@ -17,13 +17,13 @@ So: **interviews and the hand test are not gates.** They are optional and off th
 - Work on `MM/development` (or task branches merged into it). Fetch first; other sessions build here.
 - Repository rules in `AGENTS.md` still apply: tests, scenarios, workbook, founder test row, checkpoint, review by someone other than the builder (record "pending" if unavailable and continue).
 
-## Gates that still apply (they stop release or real data, not development)
-No release to `main` without founder `/approve`. No real family or child data. Before real data: privacy and legal review and independent security review. No new paid service without the founder. Public repository: no secrets. Only Supabase `parentplus-dev` (zcgcnycnanqkbdlwojln), never APVerse. Do not edit `founders/prototypes/`, `.github/workflows/`, `.ai-org/` or CODEOWNERS.
+## Rules that still apply (updated 30 Nov 2026 to match AGENTS.md Part 1)
+Part 1 of AGENTS.md outranks this file: privacy and approval gates are lifted; real child data is not used before launch. Still in force because tools or platforms need them: `main` only through a pull request; no secrets in the repository; no new paid service without the founder's payment; only Supabase `parentplus-dev` (zcgcnycnanqkbdlwojln), never APVerse; `.github/workflows/`, `.ai-org/`, CODEOWNERS and `e2e/acceptance/` change only through a human-requested PR. `founders/prototypes/` stays in place (a visual test reads it).
 
 ## Read in this order
 1. This file.
 2. `prototype/coach-plus-prototype.html` (the intended experience: 14 journey phases; "Coach journeys" button). Sources in `prototype/src/`; rebuild with `bash build.sh`. It is a mock: nothing persists for real, AI/voice/WhatsApp are simulated, and the AI draft is always a clay-art sample. Do not copy its code into the app.
-3. `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).
+3. `PROTOTYPE_TRACE.md` (every prototype step: built / partly / not built, tests, requirement, older PRD id), then `REQUIREMENTS.md`, `REQUIREMENTS_LOGIN.md` (feature IDs).
 4. `COACH_NEEDS_ANALYSIS.md` (why; research input).
 Precedence: founder direction > this file > requirements > prototype > analysis. Safety and privacy rules always apply.
 

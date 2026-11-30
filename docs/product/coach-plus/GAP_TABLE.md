@@ -38,16 +38,17 @@ AI-drafted 29 Nov 2026 under the founder's direction of that day. Evidence = a f
 | 8.3-F1 | Media consent | Works | tests/class-media.test.ts, e2e/parent-feedback.spec.ts |
 | 8.3-F2 | Upload and attach | Partly | private storage tested; retention rules not established (M2-30) |
 
-## Ideas from the needs analysis and build order
-| Idea | Status | Evidence / what is missing |
+## Ideas from the needs analysis and build order (updated 30 Nov 2026)
+The statuses below replace the 29 Nov morning snapshot, which said "Missing" for slices built later that day. Step-by-step status against the prototype is in [PROTOTYPE_TRACE.md](PROTOTYPE_TRACE.md).
+| Idea | Status | Evidence |
 |---|---|---|
-| Quick start for a new coach | Missing | no setup flow beyond academy name |
-| Safety card visible at attendance | Partly | safety note on profile only (src/safety); not shown at attendance |
-| Teaching path (typed, 3-4 stage draft, versions) | Missing | nothing built |
-| One-minute class (Spotlight + quick taps) | Partly | src/today/spotlight.ts, smart attendance, signals; no quick observation taps |
-| Class update preview + WhatsApp share kit (no child detail in group text) | Partly | class announcements; no group share kit |
-| Child card | Partly | src/reports monthly report; lacks "what the class works on next" |
-| Parent info sheet / coach-shared page | Missing | provider listing is private |
-| Trial request and waitlist | Missing | |
-| Flexible fee plans, coach-unwell notice, My Week | Missing | fees manual only |
-| Rename to Coach Plus | Works | no "Parent Plus Coach" in app code (grep, 29 Nov) |
+| Quick start for a new coach | Built | src/quickstart; docs/product/quick-start-safety-card |
+| Safety card visible at attendance | Built | src/safety, class safety card; e2e/class-safety.spec.ts |
+| Teaching path (typed, 3-4 stage draft, versions) | Built; template stand-in, no voice, no real AI | src/teachingpath; docs/product/teaching-path |
+| One-minute class (Spotlight + quick taps) | Built | src/classshare, src/today |
+| Class update preview + WhatsApp share kit (no child detail in group text) | Built; real WhatsApp open NOT RUN | src/classshare; docs/product/coach-plus-class-share |
+| Child card | Built | src/reports; docs/product/child-card |
+| Parent info sheet / coach-shared page | Built (off by default); no separate info-sheet screen | src/coachpage; docs/product/coach-plus-coach-page |
+| Trial request and waitlist | Partly: coach logs requests; no visitor form, no seat hold, no enrol-after-trial | src/trials; docs/product/trial-requests |
+| Flexible fee plans, coach-unwell notice, My Week | Partly: calculator only, no plan versions or packs; unwell built; My Week for one academy | src/fees/plans.ts, src/classes/unwell.ts, src/today/MyWeekCard.tsx |
+| Rename to Coach Plus | Works | app.json name "Coach Plus"; no "Parent Plus Coach" in app code |

@@ -41,7 +41,7 @@ Original findings:
 Re-run items 1–5 after P1–P5 merge; fix H1/M1/M2 with tests once the owning sessions finish; hand-check founder rows 1–32 on the preview.
 
 ## Test-pack coverage audit (29 Nov, `python3 scripts/audit-coach-plus-coverage.py`)
-Run after `python3 scripts/build-test-pack.py` and `python3 scripts/scenario-workbook.py` (testing/test-pack/* and every workbook rebuilt). PASS counts only rows already recorded PASS with evidence; nothing was upgraded. "Gaps" lists the 13 categories of `ai-workspace/test-plans/README.md` with no scenario (heuristic match on test type); the README allows excluding irrelevant categories **with a stated reason**, which is not yet written for these features. `child-card` is the built slice of planned `coach-plus-child-card` (alias, no separate test pack). Features still to land from P1–P5 are NOT in this table; re-run the audit when they merge.
+Run after `python3 scripts/build-test-pack.py` and `python3 scripts/scenario-workbook.py` (testing/test-pack/* and every workbook rebuilt). PASS counts only rows already recorded PASS with evidence; nothing was upgraded. "Gaps" lists the 13 categories of `docs/quality/test-plans/README.md` with no scenario (heuristic match on test type); the README allows excluding irrelevant categories **with a stated reason**, which is not yet written for these features. `child-card` is the built slice of planned `coach-plus-child-card` (alias, no separate test pack). Features still to land from P1–P5 are NOT in this table; re-run the audit when they merge.
 
 | Feature | Scenarios | PASS | NOT RUN | BLOCKED | Other | Gaps |
 |---|---|---|---|---|---|---|

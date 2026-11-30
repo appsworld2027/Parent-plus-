@@ -1,5 +1,7 @@
 # Coach Plus launch plan (29 Nov 2026, AI-drafted)
 
+> **Superseded 30 Nov 2026:** packages P1-P5 are built (see docs/product/BACKLOG.md and docs/product/checkpoints/). The "Honest state" below is the 29 Nov morning snapshot, kept as history.
+
 ## Honest state
 Built and independently reviewed on MM/development: quick start + safety card (slice A); teaching path rules + coach card, device-only (B1, B2). Everything else in START_HERE.md build order is NOT built: B3 (database + parent read), C one-minute class + share kit, 5 child card, 6 coach page, 7 trial/waitlist, 8 fee plans/unwell/My Week. Gap-table fixes NOT done: excused status, attendance correction + history, restore batch/student, leave one batch, instructor field, cancel reason, retention rules.
 Another session added test packs (docs/product/coach-plus-*/SCENARIOS.csv, TEST_DATA.csv); all rows NOT RUN. No code exists for those slices.

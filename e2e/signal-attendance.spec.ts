@@ -1,10 +1,11 @@
 // Browser tests for docs/product/signal-attendance/ACCEPTANCE.md (SA-07..10). Rules: tests/signal-attendance.test.ts. All data fictional.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
+import { soonToday } from './support/time';
 
 const BATCH = '00000000-0000-0000-0000-000000000031', STUDENT = '00000000-0000-0000-0000-000000000021', SESSION = '00000000-0000-0000-0000-000000000901';
 async function open(page: Page, signals: { kind: string }[], revision = 0, failTables: string[] = []) {
-  const start = new Date(Date.now() + 3_600_000);
+  const start = soonToday(3_600_000);
   const cls = { id: SESSION, batch_id: BATCH, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: revision };
   await page.addInitScript(([c, s, f, sid, stu]) => {
     if (!sessionStorage.getItem('__fictional_classes')) { sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: [c], attendance: {} })); }

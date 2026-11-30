@@ -1,6 +1,6 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 export type Decision = 'accepted' | 'declined' | 'waitlisted';
-export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | Decision; decision_note: string | null; created_at: string };
+export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | Decision | 'enrolled'; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type TrialInput = { name: string; phone: string; note: string };
 export function checkTrialInput(i: TrialInput): string | null {
@@ -32,4 +32,23 @@ export async function decideTrial(c: RpcLike | null | undefined, id: string, dec
   if (!c) return fail('Not available right now.');
   try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) return fail('Could not save the decision. It may already be decided.'); return { ok: true }; }
   catch { return fail('Could not save the decision. Check the connection and try again.'); }
+}
+
+// G1: propose a time, seat offer, enrol. Nothing is held until the coach sends a seat offer; enrolling is a separate confirm step.
+export function checkProposal(t: string): string | null { const n = t.trim(); if (!n) return 'Enter a day and time to propose.'; if (n.length > 120) return 'Keep the proposed time to 120 characters or fewer.'; return null; }
+export function proposeText(o: { academy: string; batch: string; child: string; time: string }): string { return `Hello from ${o.academy}. We can offer ${o.child} a trial class in ${o.batch} at: ${o.time.trim()}.\nPlease reply to confirm. We do not hold a place until we have heard from you.`; }
+export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch} and we are holding it for you.\nPlease reply yes or no to confirm it.`; }
+export function welcomeText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. ${o.child} is now enrolled in ${o.batch}. We look forward to seeing you in class.`; }
+export function canEnrol(r: TrialRow): boolean { return r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at && r.family_reply === 'accepted'); }
+type Done = { ok: true } | { ok: false; reason: string };
+async function call(c: RpcLike | null | undefined, fn: string, args: Record<string, unknown>, failMsg: string): Promise<{ ok: true; data: unknown } | { ok: false; reason: string }> {
+  if (!c) return fail('Not available right now.');
+  try { const r = await c.rpc(fn, args); if (r.error) return fail(failMsg); return { ok: true, data: r.data }; } catch { return fail(`${failMsg} Check the connection.`); }
+}
+export async function proposeTrialTime(c: RpcLike | null | undefined, id: string, time: string): Promise<Done> { const bad = checkProposal(time); if (bad) return fail(bad); const r = await call(c, 'propose_trial_time', { target_request: id, proposal_in: time.trim() }, 'Could not save the proposed time. Try again.'); return r.ok ? { ok: true } : r; }
+export async function offerTrialSeat(c: RpcLike | null | undefined, id: string): Promise<Done> { const r = await call(c, 'offer_trial_seat', { target_request: id }, 'Could not send the seat offer. Only waitlisted requests can have one.'); return r.ok ? { ok: true } : r; }
+export async function logSeatReply(c: RpcLike | null | undefined, id: string, reply: 'accepted' | 'declined'): Promise<Done> { const r = await call(c, 'log_seat_reply', { target_request: id, reply_in: reply }, 'Could not save the family reply. It may already be logged.'); return r.ok ? { ok: true } : r; }
+export async function enrolTrialChild(c: RpcLike | null | undefined, id: string, guardian: string): Promise<{ ok: true; studentId: string | null } | { ok: false; reason: string }> {
+  if (guardian.trim().length > 100) return fail('Keep the guardian name to 100 characters or fewer.');
+  const r = await call(c, 'enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim() }, 'Could not enrol. It may already be enrolled or the batch is archived.'); return r.ok ? { ok: true, studentId: typeof r.data === 'string' ? r.data : null } : r;
 }

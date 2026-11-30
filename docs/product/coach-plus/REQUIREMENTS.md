@@ -1,3 +1,5 @@
+> **30 Nov 2026:** requirement IDs map to prototype steps in [PROTOTYPE_TRACE.md](PROTOTYPE_TRACE.md). The prototype v3 adds ideas marked New; the "Now" column below is older than the code, use the trace and [GAP_TABLE.md](GAP_TABLE.md).
+
 > Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use GAP_TABLE.md once created. Where it disagrees with START_HERE.md, START_HERE.md wins.
 
 COMPLETE True False

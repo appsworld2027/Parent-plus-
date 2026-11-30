@@ -1,5 +1,8 @@
 # Coach feedback-first reset —16November2026
 
+> **30 Nov 2026 note:** the visual tokens and prototype named here are the 19 Nov Coach/Tutor and Aurora references. The coach app is now Coach Plus; its prototype is `docs/product/coach-plus/prototype/coach-plus-prototype.html` (pastel accents). See `docs/product/coach-plus/PROTOTYPE_TRACE.md`, section "Where the app and the prototype visibly differ in design".
+
+
 17November follow-up: candidate0.13.1 removes the separate save-confirmation modal, keeps selected students/context visible with inline guidance, and retains reviewed Parent/WhatsApp sharing. See PRD1.8 and PROGRESS.md for current implementation and verification; older dated candidate/status statements below are historical.
 
 Coach reset started as candidate0.10.0; current combined candidate0.11.0 / PRD1.7. This dated decision overrides the old invoice/gateway-first pilot gate. The owner clarified that batch/class operations are cumbersome, not producing errors. Automated tests did not establish that this was a usable product. Fee collection is shelved; retain the existing financial records and access controls.
@@ -47,4 +50,4 @@ Use a fictional child and the owner's own test number. Create batch→class→sa
 
 ## Parent build now active
 
-The owner subsequently authorised the actual Parent module and re-supplied both references. [Parent architecture](../../ai-workspace/features/PARENT_MODULE.md) supersedes the earlier future-only handoff description: after012, an approved handoff with an active invitation link becomes available_to_parent and can be read in the separate Parent workspace. Others remain held. Parent account choices are authoritative for media refusal; they start false on connection. New activation is one combined011/012 transaction. No external notification is implied.
+The owner subsequently authorised the actual Parent module and re-supplied both references. [Parent architecture](../../docs/engineering/features/PARENT_MODULE.md) supersedes the earlier future-only handoff description: after012, an approved handoff with an active invitation link becomes available_to_parent and can be read in the separate Parent workspace. Others remain held. Parent account choices are authoritative for media refusal; they start false on connection. New activation is one combined011/012 transaction. No external notification is implied.

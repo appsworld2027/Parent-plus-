@@ -1,12 +1,13 @@
 // Browser tests for docs/product/schedule-changes (SC-01, 02, 04, 07). Rules: tests/schedule-changes.test.ts. SC-08 NOT RUN.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
+import { soonToday } from './support/time';
 
 const BATCH = '00000000-0000-0000-0000-000000000031';
 const posts = (page: Page) => page.evaluate(() => (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? []);
 async function open(page: Page, failPosts = 0) {
   // One class starting 2 hours from now so it is upcoming (families are only told about classes that have not started).
-  const starts = new Date(Date.now() + 2 * 3_600_000);
+  const starts = soonToday();
   await page.addInitScript(([c, fails]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: {} })); (window as unknown as { __announceFixture: unknown }).__announceFixture = { posts: [], fails }; },
     [[{ id: '00000000-0000-0000-0000-000000000901', batch_id: BATCH, starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: 0 }], failPosts] as const);
   await backend(page, { academy: true, readyClass: true }); await login(page);

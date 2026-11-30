@@ -31,4 +31,4 @@ Test-fixture design on a disposable database.
 A fix needs a change to the hosted database or real data. Database checks run only on disposable or local databases.
 
 ## Tests
-Locked tests: e2e/acceptance/login-academy-isolation.spec.ts plus database tests per docs/MULTI_WORKSPACE_VALIDATION.md.
+Locked tests: e2e/acceptance/login-academy-isolation.spec.ts plus database tests per docs/quality/MULTI_WORKSPACE_VALIDATION.md.
