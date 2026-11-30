@@ -164,6 +164,7 @@ begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   s := coach_private.assistant_session(target_session);
   if s.id is null then raise exception 'Class unavailable' using errcode = '42501'; end if;
+  if s.starts_at < now() - interval '3 days' or s.starts_at > now() + interval '1 day' then raise exception 'Outside the attendance window' using errcode = '22023'; end if;
   select (s.starts_at at time zone a.timezone)::date into day from public.academies a where a.id = s.academy_id;
   return pg_catalog.jsonb_build_object('id', s.id, 'status', s.status, 'revision', s.attendance_revision,
     'context', s.batch_id::text || '|' || pg_catalog.to_char(s.starts_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') || '|' || pg_catalog.to_char(s.ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') || '|' || s.status,
@@ -181,7 +182,7 @@ begin
   s := coach_private.assistant_session(target_session);
   if s.id is null then raise exception 'Class unavailable' using errcode = '42501'; end if;
   select * into s from public.class_sessions where id = s.id for update;
-  select ag.id into g from coach_private.active_assistant(auth.uid()) ag limit 1;
+  select ag.id into g from coach_private.active_assistant(auth.uid()) ag where ag.academy_id = s.academy_id;
   if s.status = 'cancelled' then raise exception 'Class is cancelled' using errcode = '22023'; end if;
   if s.starts_at < now() - interval '3 days' or s.starts_at > now() + interval '1 day' then raise exception 'Outside the attendance window' using errcode = '22023'; end if;
   actual := s.batch_id::text || '|' || pg_catalog.to_char(s.starts_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') || '|' || pg_catalog.to_char(s.ends_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') || '|' || s.status;

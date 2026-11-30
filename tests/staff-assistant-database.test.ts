@@ -159,6 +159,27 @@ describe('ST-R8 assistant_my_access tells the app which screen to show', () => {
   it('anon cannot call it', async () => { await asUser(null); await rejected('select public.assistant_my_access()', []); });
 });
 
+describe('review fixes (F1 two academies, F3 roster window, banned)', () => {
+  it('F1 an assistant of two academies can save in each; the log names the right grant', async () => {
+    await asUser(owner); await grant(); await asUser(other);
+    await db.query('select public.grant_assistant($1,$2,$3::uuid[],90)', [foreign, 'assistant@example.test', [batchF]]);
+    await db.exec('reset role'); await db.query('insert into public.students(id,academy_id,name) values($1,$2,$3)', [id(25), foreign, 'Fy']);
+    await db.query("insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,current_date-30)", [foreign, id(25), batchF]);
+    await asUser(assistant);
+    for (let i = 0; i < 3; i++) { expect((await save(sessA, i, both)).rows[0].r).toBe(i + 1); expect((await save(sessF, i, [mark(id(25))])).rows[0].r).toBe(i + 1); }
+    await db.exec('reset role'); const l = await db.query<{ academy_id: string; assistant_id: string }>("select l.academy_id,l.assistant_id from public.academy_assistant_log l where action='attendance_saved'");
+    for (const r of l.rows) expect((await db.query('select 1 from public.academy_assistants where id=$1 and academy_id=$2', [r.assistant_id, r.academy_id])).rows).toHaveLength(1);
+  });
+  it('F3 a roster outside the -3 day / +1 day window is unavailable', async () => {
+    await asUser(owner); await grant(); await asUser(assistant);
+    await rejected('select public.assistant_class_roster($1)', [sessOld], '22023'); await rejected('select public.assistant_class_roster($1)', [sessFar], '22023');
+  });
+  it('a banned account cannot be granted', async () => {
+    await db.query("update auth.users set banned_until=now()+interval '1 day' where id=$1", [assistant]); await asUser(owner);
+    await rejected('select public.grant_assistant($1,$2,$3::uuid[],90)', [academy, 'assistant@example.test', [batchA]]);
+  });
+});
+
 describe('ST-R3 removal ends access on the next request', () => {
   it('owner removes; list, roster and save all fail on the next call; a second removal and a stranger removal are refused', async () => {
     await asUser(owner); await grant(); const g = await grantId();

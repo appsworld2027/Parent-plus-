@@ -8,7 +8,7 @@ Status: step 1 BUILT as candidate `supabase/candidates/202611300079_staff_assist
 - Every application table is guarded by `coach_private.owns_academy` (owner only). Replacing it with a role-aware check across ~25 tables and ~40 functions is an access-control rewrite.
 
 ## Decision (recommended option taken)
-Option B step 1, built so the owner-only rules are **not touched**: an assistant gets no table access at all, only four narrow functions that each re-check an active, unexpired, unrevoked grant for the exact batch. Isolation of the existing app is therefore unchanged. Reversible: drop the 3 new tables and 8 functions.
+Option B step 1, built so the owner-only rules are **not touched**: an assistant gets no table access at all, only a few narrow functions (assistant_my_access, assistant_classes, assistant_class_roster, assistant_save_attendance) plus the owner's grant/revoke/list that each re-check an active, unexpired, unrevoked grant for the exact batch. Isolation of the existing app is therefore unchanged. Reversible: drop the 3 new tables and the 7 public functions.
 Rejected: A (rewrite owns_academy now: high blast radius on the shared dev database), C (cosmetic list, misleading).
 Choices taken inside step 1: the owner adds an assistant by the email of an existing, verified, non-anonymous account (invite links are step 2); a grant lasts 1 to 365 days (default 90) and then fails closed; marking is allowed only for classes starting between 3 days ago and 1 day ahead; an assistant can mark or re-mark attendance but cannot use the owner's "correct with reason" path; at most 20 active assistants per academy and 50 batches per grant.
 
@@ -31,3 +31,6 @@ Sign in, see only the classes of assigned batches in a short window, open a clas
 - Not run: the preview walk on Vercel, real email-confirmed accounts, Android. Candidate 079 is validated on a disposable PGlite database; applying it to `parentplus-dev` is recorded in `docs/engineering/DATABASE_CHANGES.md`.
 - `owns_academy` is deliberately unchanged, so an assistant cannot be shown any existing owner screen; adding more assistant powers later means new narrow functions, not widening this one.
 - Cezar was not run (not installed here).
+
+## Independent review (fresh agent, 30 Nov 2026) and fixes
+Verdict APPROVE WITH FIXES; no way found for an assistant to reach data outside assigned batches. Fixed with tests: F1 (assistant in two academies failed on save), F3 (roster now has the same -3/+1 day window as save), banned account test added. Accepted/deferred: F2 owner can probe whether an email is a verified account (same as any invite; client shows one generic message), F4 an expired but not removed grant must be removed before re-granting, and the access screen shows one academy (the first active grant) though classes of all grants are listed (single-academy UI is a step 2 item).
