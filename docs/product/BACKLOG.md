@@ -35,3 +35,7 @@ and Maya turns it into a Feature Contract for founder approval. Reorder lines to
 - [x] coach-plus-coach-page — Parent info sheet and coach-shared page (off by default) — Coach Plus (tests/coach-page*.test.ts, candidates 202611290040-063; evidence 2026-11-29-p4-coach-page-week-fees.md)
 - [x] trial-requests — Trial request and waitlist — Coach Plus (tests/trial-requests*.test.ts; evidence 2026-11-29-p3-child-card-trials.md; accepting a trial does not hold a seat, see docs/product/OPEN_ISSUES.md)
 - [x] coach-plus-week-fees-unwell — Flexible fees, coach-unwell notice, My Week — Coach Plus (tests/fee-plans.test.ts, unwell-notice.test.ts, my-week.test.ts; evidence 2026-11-29-p4-coach-page-week-fees.md and coach-plus-p5.md)
+- [x] trial-enrolment — Propose a time, seat offer, enrol after a trial — Coach Plus G1 (tests/trial-enrolment*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
+- [x] repeating-classes — Weekly repeating classes with preview — Coach Plus G2 (tests/repeating-classes.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
+- [x] makeup-classes — Make-up classes — Coach Plus G3 (tests/makeup-classes*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)
+- [x] venue-reschedule-history — Venue notes and reschedule history — Coach Plus G4 (tests/venue-reschedule*.test.ts; evidence 2026-11-30-g1-g4-prototype-gaps.md)

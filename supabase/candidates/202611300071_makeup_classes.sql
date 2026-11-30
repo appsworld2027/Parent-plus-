@@ -26,13 +26,14 @@ create policy makeup_offers_read on public.makeup_offers for select to authentic
 
 create or replace function public.offer_makeup(target_session uuid, target_student uuid, proposed_in text)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare s record; why text; t text := btrim(coalesce(proposed_in, '')); new_id uuid;
+declare s record; why text; class_day date; t text := btrim(coalesce(proposed_in, '')); new_id uuid;
 begin
   if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
   select id, academy_id, batch_id, status into s from public.class_sessions where id = target_session and coach_private.owns_academy(academy_id);
   if s.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   if char_length(t) not between 1 and 120 then raise exception 'Time must be 1 to 120 characters' using errcode = '22023'; end if;
-  if not exists (select 1 from public.enrolments e join public.students st on st.id = e.student_id where e.student_id = target_student and e.batch_id = s.batch_id and e.academy_id = s.academy_id and st.archived_at is null) then
+  select (cs.starts_at at time zone a.timezone)::date into class_day from public.class_sessions cs join public.academies a on a.id = cs.academy_id where cs.id = s.id;
+  if not exists (select 1 from public.enrolments e join public.students st on st.id = e.student_id where e.student_id = target_student and e.batch_id = s.batch_id and e.academy_id = s.academy_id and st.archived_at is null and e.starts_on <= class_day and (e.ends_on is null or e.ends_on >= class_day)) then
     raise exception 'Student is not in this batch' using errcode = '22023'; end if;
   if s.status = 'cancelled' then why := 'cancelled';
   elsif exists (select 1 from public.attendance a where a.session_id = s.id and a.student_id = target_student and a.status = 'excused') then why := 'excused';

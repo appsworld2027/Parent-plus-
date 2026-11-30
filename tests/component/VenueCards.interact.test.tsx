@@ -44,4 +44,8 @@ describe('RescheduleHistoryCard', () => {
   it('VR-07 load failure shows a message and Try again', async () => {
     await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => q(null, true) } as any} />); }); await tick(); expect(text()).toContain('could not be loaded'); expect(el('Try again')).toBeTruthy();
   });
+  it('VR-05 review fix: the history asks for at most 10 moves, newest first', async () => {
+    let limit = 0; let order: any[] = []; const c: any = { select: () => c, eq: () => c, order: (...a: any[]) => { order = a; return c; }, limit: (n: number) => { limit = n; return c; }, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+    await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => c } as any} />); }); await tick(); expect(limit).toBe(10); expect(order).toEqual(['created_at', { ascending: false }]);
+  });
 });

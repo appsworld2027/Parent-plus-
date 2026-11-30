@@ -5,7 +5,7 @@ import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../observations/whatsapp';
 import { localParts } from './model';
-import { WINDOW_DAYS, checkMakeupTime, completeMakeupOffer, makeupCandidates, makeupText, offerMakeup, replyMakeup, type Member, type MakeupOffer, type RpcLike } from './makeup';
+import { MAX_CANDIDATES, WINDOW_DAYS, checkMakeupTime, completeMakeupOffer, makeupCandidates, makeupText, offerMakeup, replyMakeup, type Member, type MakeupOffer, type RpcLike } from './makeup';
 
 // Make-up classes for one batch (G3). Private to the coach. A make-up never changes attendance or the original class.
 type Client = RpcLike & { from: (t: string) => any };
@@ -20,7 +20,7 @@ export function MakeupCard({ academy, academyName, batch, batchName, timezone, m
     if (!client) { setLoadFailed(true); return; }
     try {
       const from = new Date(Date.now() - WINDOW_DAYS * 86_400_000).toISOString();
-      const ses = await client.from('class_sessions').select('id,starts_at,status').eq('academy_id', academy).eq('batch_id', batch).gte('starts_at', from).limit(300); if (ses.error) throw ses.error;
+      const ses = await client.from('class_sessions').select('id,starts_at,status').eq('academy_id', academy).eq('batch_id', batch).gte('starts_at', from).order('starts_at', { ascending: false }).limit(300); if (ses.error) throw ses.error;
       const ids = ((ses.data ?? []) as { id: string }[]).map(x => x.id);
       const [att, off] = await Promise.all([ids.length ? client.from('attendance').select('session_id,student_id,status').eq('academy_id', academy).eq('batch_id', batch).eq('status', 'excused').in('session_id', ids).limit(2000) : Promise.resolve({ data: [], error: null }), client.from('makeup_offers').select('id,student_id,original_session_id,reason,proposed_time,status').eq('academy_id', academy).eq('batch_id', batch).order('created_at', { ascending: false }).limit(200)]);
       if (att.error || off.error) throw att.error ?? off.error;
@@ -38,13 +38,14 @@ export function MakeupCard({ academy, academyName, batch, batchName, timezone, m
   const wa = (phone: string | null, label: string, t: string) => { const l = phone ? whatsappLink(phone, t) : null; return l ? <Btn label={label} soft onPress={() => { void Linking.openURL(l); }} /> : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up classes</Text><Text accessibilityRole="alert" style={s.err}>Make-up classes could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!data) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up classes</Text><Text style={s.small}>Loading…</Text></View>;
-  const cands = makeupCandidates(data.sessions, data.attendance, members, data.offers, new Date()), sessionDate = (id: string) => { const x = data.sessions.find(q => q.id === id); return x ? day(x.starts_at) : ''; };
+  const all = makeupCandidates(data.sessions, data.attendance, members, data.offers, new Date(), timezone, MAX_CANDIDATES + 1), cands = all.slice(0, MAX_CANDIDATES), sessionDate = (id: string) => { const x = data.sessions.find(q => q.id === id); return x ? day(x.starts_at) : ''; };
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Make-up classes</Text>
     <Text style={s.small}>Private to you. A make-up does not change attendance or the class that was missed.</Text>
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {!cands.length && !data.offers.length && <Text style={s.small}>No missed classes to make up.</Text>}
+    {all.length > MAX_CANDIDATES && <Text style={s.small}>Showing the newest {MAX_CANDIDATES} missed classes. Offer some, then the rest will appear.</Text>}
     {cands.map(k => { const d = day(k.startsAt), key = `${k.sessionId}|${k.student.id}`; return <View key={key} style={s.row}>
       <Text style={s.bold}>{k.student.name} · {k.reason === 'excused' ? 'excused' : 'class cancelled'} · {d}</Text>
       <TextInput accessibilityLabel={`Make-up time for ${k.student.name} on ${d}`} value={timeBy[key] ?? ''} onChangeText={v => setTimeBy(m => ({ ...m, [key]: v.slice(0, 120) }))} placeholder="Make-up day and time, e.g. Saturday 4 pm" style={s.input} />

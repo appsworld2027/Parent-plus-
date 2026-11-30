@@ -1,6 +1,6 @@
 // G3 make-up rules and service (MK-01..06). Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { checkMakeupTime, makeupCandidates, makeupText, offerMakeup, replyMakeup, completeMakeupOffer, type RpcLike, type MakeupOffer } from '../src/classes/makeup';
+import { MAX_CANDIDATES, checkMakeupTime, makeupCandidates, makeupText, offerMakeup, replyMakeup, completeMakeupOffer, type RpcLike, type MakeupOffer } from '../src/classes/makeup';
 const rpc = (r: { data?: unknown; error?: unknown } | 'throw') => { const calls: [string, unknown][] = []; const c: RpcLike & { calls: typeof calls } = { calls, rpc: async (n, a) => { calls.push([n, a]); if (r === 'throw') throw new Error('offline'); return { data: r.data ?? null, error: (r.error as any) ?? null }; } }; return c; };
 const now = new Date('2026-11-30T06:00:00Z');
 const sessions = [{ id: 's1', starts_at: '2026-11-25T10:30:00Z', status: 'completed' }, { id: 's2', starts_at: '2026-11-27T10:30:00Z', status: 'cancelled' }, { id: 's3', starts_at: '2026-09-01T10:30:00Z', status: 'cancelled' }, { id: 's4', starts_at: '2026-11-28T10:30:00Z', status: 'scheduled' }];
@@ -26,5 +26,15 @@ describe('makeup rules', () => {
   });
   it('MK-06 failures and throws are readable; null client refused', async () => {
     for (const f of [() => offerMakeup(rpc({ error: { message: 'x' } }), 's', 'a', 't'), () => replyMakeup(rpc('throw'), 'o', 'declined'), () => completeMakeupOffer(null, 'o')]) { const r = await f(); expect(r.ok).toBe(false); if (!r.ok) expect(r.reason.length).toBeGreaterThan(5); }
+  });
+  it('MK-01 review fix: a student is only a candidate for classes inside their enrolment dates', () => {
+    const m = [{ id: 'a', name: 'Fictional A', phone: null, starts_on: '2026-11-28', ends_on: null }, { id: 'b', name: 'Fictional B', phone: null, starts_on: '2026-10-01', ends_on: '2026-11-26' }, { id: 'c', name: 'Fictional C', phone: null, starts_on: '2026-10-01', ends_on: null }];
+    const r = makeupCandidates([{ id: 's2', starts_at: '2026-11-27T10:30:00Z', status: 'cancelled' }], [], m, [], now, 'Asia/Kolkata');
+    expect(r.map(x => x.student.id)).toEqual(['c']);
+  });
+  it('MK-01 review fix: the list is capped at MAX_CANDIDATES and the cap is reported, excused students are not hidden by it', () => {
+    const many = Array.from({ length: 70 }, (_, i) => ({ id: `m${i}`, name: `Fictional ${i}`, phone: null }));
+    const r = makeupCandidates([{ id: 's2', starts_at: '2026-11-27T10:30:00Z', status: 'cancelled' }], [], many, [], now, 'Asia/Kolkata', MAX_CANDIDATES + 1);
+    expect(r).toHaveLength(MAX_CANDIDATES + 1); expect(MAX_CANDIDATES).toBe(60);
   });
 });

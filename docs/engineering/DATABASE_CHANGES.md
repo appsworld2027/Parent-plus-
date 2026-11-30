@@ -39,6 +39,9 @@ How this was checked: the "Applied" table is the Supabase migration list read fr
 | 20261129145305 | security_hardening | [candidates/202611290050_security_hardening.sql](../../supabase/candidates/202611290050_security_hardening.sql); [security apply checkpoint](../product/checkpoints/2026-11-29-coach-plus-security-apply.md) |
 | 20261129152227 | area_text_screening | [candidates/202611290062_area_text_screening.sql](../../supabase/candidates/202611290062_area_text_screening.sql) |
 | 20261129172943 | page_text_wide_separators | [candidates/202611290063_page_text_wide_separators.sql](../../supabase/candidates/202611290063_page_text_wide_separators.sql) |
+| 20261130 (applied via Supabase MCP, 30 Nov 2026) | trial_enrolment | [candidates/202611300070_trial_enrolment.sql](../../supabase/candidates/202611300070_trial_enrolment.sql); adds columns to trial_requests, status `enrolled`, functions propose_trial_time, offer_trial_seat, log_seat_reply, enrol_trial_child, replaces decide_trial_request |
+| 20261130 (applied via Supabase MCP, 30 Nov 2026) | makeup_classes | [candidates/202611300071_makeup_classes.sql](../../supabase/candidates/202611300071_makeup_classes.sql); table makeup_offers, functions offer_makeup, log_makeup_reply, complete_makeup |
+| 20261130 (applied via Supabase MCP, 30 Nov 2026) | venue_reschedule | [candidates/202611300072_venue_reschedule.sql](../../supabase/candidates/202611300072_venue_reschedule.sql); tables batch_venue_notes, class_reschedules, function save_venue_note, trigger on class_sessions |
 
 "No matching file name found" means the repository holds that change inside another file or only in a checkpoint; it is a gap in the record, not evidence it is missing from the database. Edge Function `notify-batch` (source [supabase/functions/notify-batch/index.ts](../../supabase/functions/notify-batch/index.ts)) is deployed separately and is not in this list.
 

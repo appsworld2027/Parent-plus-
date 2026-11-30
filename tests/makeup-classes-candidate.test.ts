@@ -22,7 +22,7 @@ beforeAll(async () => {
   for (const [u, e] of [[coach, 'c'], [parent, 'p'], [otherCoach, 'o']]) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, coach, otherAcademy, otherCoach]);
   await db.query(`insert into public.batches(id,academy_id,name) values ($1,$2,'Fictional Batch'),($3,$2,'Fictional Other Batch')`, [batch, academy, otherBatch]);
-  for (const [s, n] of [[stuA, 'A'], [stuB, 'B'], [stuC, 'C']]) { await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,$3)`, [s, academy, `Fictional ${n}`]); await db.query(`insert into public.enrolments(academy_id,student_id,batch_id) values ($1,$2,$3)`, [academy, s, batch]); }
+  for (const [s, n] of [[stuA, 'A'], [stuB, 'B'], [stuC, 'C']]) { await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,$3)`, [s, academy, `Fictional ${n}`]); await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,current_date-30)`, [academy, s, batch]); }
   await db.query(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at,status) values ($1,$2,$3,now()-interval '3 days',now()-interval '3 days'+interval '1 hour','completed'),($4,$2,$3,now()-interval '2 days',now()-interval '2 days'+interval '1 hour','cancelled')`, [held, academy, batch, cancelled]);
   await db.query(`insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values ($1,$2,$3,$4,'excused'),($1,$2,$5,$4,'absent'),($1,$2,$6,$4,'present')`, [academy, held, stuA, batch, stuB, stuC]);
 });
@@ -65,5 +65,12 @@ describe('makeup classes candidate', () => {
     for (const u of [parent, otherCoach]) { await as(u); expect((await rows('select * from public.makeup_offers')).length).toBe(0); for (const sql of [`select public.offer_makeup('${cancelled}','${stuB}','x')`, `select public.log_makeup_reply('${o}','accepted')`, `select public.complete_makeup('${o}')`]) expect(await ok(sql)).toBe(false); }
     await as(coach); expect(await ok(`update public.makeup_offers set status='completed'`)).toBe(false); expect(await ok(`insert into public.makeup_offers(academy_id,batch_id,student_id,original_session_id,reason,proposed_time,created_by) values ('${academy}','${batch}','${stuB}','${cancelled}','cancelled','x','${coach}')`)).toBe(false);
     await db.exec(`reset role; set request.jwt.claim.sub = ''; set role anon;`); expect(await ok(`select public.offer_makeup('${cancelled}','${stuB}','x')`)).toBe(false);
+  });
+  it('MK-01 review fix: not enrolled on the class date (joined later or left earlier) is refused', async () => {
+    await db.exec('reset role'); const late = id(25), gone = id(26);
+    for (const s of [late, gone]) { await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Fictional Dated')`, [s, academy]); }
+    await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,current_date)`, [academy, late, batch]);
+    await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on,ends_on) values ($1,$2,$3,current_date-20,current_date-10)`, [academy, gone, batch]);
+    await as(coach); expect(await offer(cancelled, late)).toBe(false); expect(await offer(cancelled, gone)).toBe(false);
   });
 });

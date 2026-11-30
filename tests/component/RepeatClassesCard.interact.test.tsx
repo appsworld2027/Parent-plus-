@@ -48,4 +48,8 @@ describe('RepeatClassesCard', () => {
     await mount({ loadExisting: async () => [{ batch_id: 'b1', starts_at: '2026-12-05T10:30:00.000Z' }] }); await type('First class date', '2026-12-05'); await type('Start time', '16:00'); await type('End time', '17:00'); await type('Number of weeks', '1');
     await click('Preview repeating classes'); expect(text()).toContain('Skipped: 2026-12-05'); expect(text()).toContain('No classes to create'); expect(el('Create 0 classes')).toBeNull();
   });
+  it('RC-07 review fix: editing an input after Preview hides the old list and Create until previewed again', async () => {
+    const save = vi.fn(async () => {}); await mount({ save }); await type('First class date', '2026-12-05'); await type('Start time', '16:00'); await type('End time', '17:00'); await click('Preview repeating classes');
+    expect(el('Create 8 classes')).toBeTruthy(); await type('Number of weeks', '3'); expect(el('Create 8 classes')).toBeNull(); expect(text()).not.toContain('8 classes will be created');
+  });
 });

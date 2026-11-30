@@ -47,10 +47,10 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Repeat a class weekly</Text>
     <Text style={s.small}>Pick the first date, the times and how many weeks. You see the list before anything is created.</Text>
-    <TextInput accessibilityLabel="First class date" value={date} onChangeText={setDate} placeholder="First class date (YYYY-MM-DD)" style={s.input} />
-    <TextInput accessibilityLabel="Start time" value={start} onChangeText={setStart} placeholder="Start time (HH:MM)" style={s.input} />
-    <TextInput accessibilityLabel="End time" value={end} onChangeText={setEnd} placeholder="End time (HH:MM)" style={s.input} />
-    <TextInput accessibilityLabel="Number of weeks" value={weeks} onChangeText={setWeeks} placeholder="Number of weeks (1 to 12)" style={s.input} />
+    <TextInput accessibilityLabel="First class date" value={date} onChangeText={v => { setDate(v); setItems(null); }} placeholder="First class date (YYYY-MM-DD)" style={s.input} />
+    <TextInput accessibilityLabel="Start time" value={start} onChangeText={v => { setStart(v); setItems(null); }} placeholder="Start time (HH:MM)" style={s.input} />
+    <TextInput accessibilityLabel="End time" value={end} onChangeText={v => { setEnd(v); setItems(null); }} placeholder="End time (HH:MM)" style={s.input} />
+    <TextInput accessibilityLabel="Number of weeks" value={weeks} onChangeText={v => { setWeeks(v); setItems(null); }} placeholder="Number of weeks (1 to 12)" style={s.input} />
     <Btn label="Preview repeating classes" disabled={busy} onPress={() => { void preview(); }} />
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
