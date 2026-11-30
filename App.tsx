@@ -229,7 +229,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
           <Text style={styles.eyebrow}>HERE TO HELP</Text>
           <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
           <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>

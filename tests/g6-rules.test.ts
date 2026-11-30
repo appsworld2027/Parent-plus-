@@ -19,9 +19,10 @@ describe('kind check-in', () => {
     expect(d).toContain('Fictional Ria'); expect(d).toContain('3'); expect(d).toContain('Is everything okay'); expect(checkCheckIn(d)).toBeNull();
   });
   it('KC-03 a prediction, deadline, comparison, blank or over-long text is refused', () => {
-    for (const t of ['She will drop out soon', 'Ria is at risk of leaving', 'She is behind the others', 'Pay by Friday', '   ', 'x'.repeat(1001)]) expect(checkCheckIn(t)).not.toBeNull();
+    for (const t of ['She will drop out soon', 'Ria is at risk of leaving', 'She is behind the others', 'Pay by Friday', 'She dropped out', "She'll stop coming", 'She might quit', 'at-risk of leaving', 'falling behind', 'Ria will\u200B leave', 'gonna quit', 'We will see her soon', '   ', 'x'.repeat(1001)]) expect(checkCheckIn(t)).not.toBeNull();
     expect(checkCheckIn('We missed Ria on 10 Nov. Is everything okay?')).toBeNull();
   });
+  it('KC-03b the academy name is not judged, only the message', () => { expect(checkCheckIn('Best Chess Academy\nRia was marked absent. Is everything okay?', 'Best Chess Academy')).toBeNull(); expect(checkCheckIn('Best Chess Academy\nRia is falling behind', 'Best Chess Academy')).not.toBeNull(); });
   it('KC-04 sending needs the coach-approved text and uses the family message function', async () => {
     const c = rpc({}); expect((await sendCheckIn(c, 'l1', 'She will drop out')).ok).toBe(false); expect(c.calls).toHaveLength(0);
     expect((await sendCheckIn(c, 'l1', 'We missed Ria. Is everything okay?')).ok).toBe(true); expect(c.calls[0]).toEqual(['send_family_message', { target_link: 'l1', body_in: 'We missed Ria. Is everything okay?' }]);

@@ -1,5 +1,7 @@
 // G6 settings: data export (a file the coach keeps) and account closure request. Closure never deletes anything by itself.
 export const EXPORT_TABLES = ['students', 'student_contacts', 'batches', 'enrolments', 'class_sessions', 'attendance', 'observations'] as const;
+// attendance has no id column: its key is (session_id, student_id). Stable order is needed for paging.
+export const EXPORT_ORDER: Record<(typeof EXPORT_TABLES)[number], string[]> = { students: ['id'], student_contacts: ['id'], batches: ['id'], enrolments: ['id'], class_sessions: ['id'], attendance: ['session_id', 'student_id'], observations: ['id'] };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export function buildExport(tables: Record<string, unknown[]>, academy: string, now: Date) {
   const day = now.toISOString().slice(0, 10), slug = academy.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'academy';

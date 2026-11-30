@@ -17,5 +17,8 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 | KC-03 | Text with a prediction, deadline, comparison or diagnosis word, blank text, or over 1000 characters is refused with a reason and nothing is sent |
 | KC-04 | "Approve and send check-in" sends once (double tap acts once) through the existing family message function; without an active parent connection there is no send button |
 | KC-05 | A failed send or load shows a readable message and keeps the text; load failure shows Try again |
-Out: automatic sending, reminders, push.
+| KC-06 | An unmarked class ends the run; the academy name in the draft is not judged by the guard | 
+| KC-07 | Dates in the message use the academy time zone |
+Known limit: a child in several batches is judged on the latest 12 classes of all their batches together.
+Out: automatic sending, reminders, push. The guard is client-side only (the message function checks length).
 Tests: tests/g6-rules.test.ts, tests/component/G6.interact.test.tsx. NOT RUN: live preview; device; Cezar.

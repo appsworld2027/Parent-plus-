@@ -4,7 +4,7 @@ import { Text } from '../ui/Typography';
 import { prototypeColors as c } from '../ui/prototypeTheme';
 import { supabase } from '../auth/client';
 import { paged } from '../reports/AcademyReportCard';
-import { EXPORT_TABLES, buildExport, cancelClosure, requestClosure, type RpcLike } from './rules';
+import { EXPORT_ORDER, EXPORT_TABLES, buildExport, cancelClosure, requestClosure, type RpcLike } from './rules';
 
 // Settings: download your records, and ask to close the account. Closing is a request that deletes nothing and can be cancelled.
 type Client = RpcLike & { from: (t: string) => any };
@@ -20,7 +20,7 @@ export function AccountDataCard({ academy, academyName, save = download, client 
   async function exportData() {
     if (busy || !client) return; setBusy(true); setErr(''); setMsg('');
     try {
-      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await paged<any>((f, to) => client.from(k).select('*').eq('academy_id', academy).order('id').range(f, to));
+      const t: Record<string, unknown[]> = {}; for (const k of EXPORT_TABLES) t[k] = await paged<any>((f, to) => { let q = client.from(k).select('*').eq('academy_id', academy); for (const col of EXPORT_ORDER[k]) q = q.order(col); return q.range(f, to); });
       const file = buildExport(t, academyName, new Date()); setMsg(save(file.filename, file.json) ? `Saved ${file.filename}.` : 'Download works in the web app. Open Parent Plus in your browser to save the file.');
     } catch { setErr('The export could not be built. Nothing was changed. Try again.'); } finally { setBusy(false); }
   }
@@ -36,7 +36,7 @@ export function AccountDataCard({ academy, academyName, save = download, client 
     <Text style={s.small}>This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time.</Text>
     {open ? <><Text style={s.bold}>Closure requested.</Text><Btn label="Cancel closure request" soft disabled={busy} onPress={() => { void closure(cancelClosure); }} /></>
       : asking ? <><Text style={s.small}>Request closure of {academyName}?</Text><Btn label="Yes, request closure" disabled={busy} onPress={() => { void closure(requestClosure); }} /><Btn label="Keep my account" soft onPress={() => setAsking(false)} /></>
-      : <Btn label="Request account closure" soft disabled={busy || open === null && !client} onPress={() => setAsking(true)} />}
+      : <Btn label="Request account closure" soft disabled={busy} onPress={() => setAsking(true)} />}
     {!!msg && <Text accessibilityRole="alert" style={s.small}>{msg}</Text>}{!!err && <Text accessibilityRole="alert" style={s.err}>{err}</Text>}
   </View>;
 }

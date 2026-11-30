@@ -1,5 +1,5 @@
 # Session state: one pointer
-**Current (30 Nov 2026):** G1-G5 (trial enrolment, repeating classes, make-up classes, venue notes and reschedule history, follow-ups, parent messages) are DONE, independently reviewed, applied to parentplus-dev and merged into `MM/development` at `4623194`. Next work: G6, G8, G9, G7, G10.
+**Current (30 Nov 2026):** G1-G6 are DONE, independently reviewed, applied to parentplus-dev and on `MM/development` (G6 see `docs/product/checkpoints/2026-11-30-g6-checkins-reports-settings.md`). Next work: G8, G9, G7, G10.
 Read, in order:
 1. `AGENTS.md` (Part 1 founder master instruction, then the repository rules).
 2. `docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md` (next work, packages G1-G10, order, decisions).
@@ -9,4 +9,4 @@ Read, in order:
 
 Older running notes are history: `docs/product/checkpoints/2026-11-27-to-29-session-state-log.md`.
 
-Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the files it lists. Start package G6 (checkins-reports-settings) from docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md, then G8, G9, G7, G10 in order (G1-G5 are done and on MM/development). Use Superpowers (writing-plans, test-driven-development, verification-before-completion) and name them; independent review by a fresh agent that runs the tests; update PROTOTYPE_TRACE.md, scenarios, workbook and founder test row per package; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
+Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the files it lists. Start package G8 (support-cases) from docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md, then G9, G7, G10 in order (G1-G6 are done and on MM/development). Use Superpowers (writing-plans, test-driven-development, verification-before-completion) and name them; independent review by a fresh agent that runs the tests; update PROTOTYPE_TRACE.md, scenarios, workbook and founder test row per package; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
