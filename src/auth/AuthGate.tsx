@@ -1,4 +1,5 @@
 import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
+import { AssistantGate } from '../staff/AssistantGate';
 import { SignOutButton } from './SignOutButton';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -228,7 +229,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
   if (auth.error) return <Page><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Let’s reconnect.</Text><Text style={s.error}>{auth.error}</Text>
     <Button title="Retry connection" onPress={auth.reload} /><SignOutButton /></Page>;
-  if (auth.module === 'coach' && !auth.academy) return <AcademySetup />;
+  if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
 

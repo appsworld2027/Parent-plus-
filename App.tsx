@@ -27,6 +27,7 @@ import { SignOutButton } from './src/auth/SignOutButton';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
+import { AssistantsCard } from './src/staff/AssistantsCard';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
@@ -248,6 +249,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>
           {auth.academy && <VisitorRequestsCard />}
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
+          {auth.academy && <AssistantsCard academy={auth.academy.id} />}
           {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
           {auth.academy && <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
