@@ -54,7 +54,7 @@
 | 12. Keep families | Kind check-in (`checkins`) · new idea | **Partly built** | attendance-pattern alerts exist (3 absences); kind check-in message not built | attendance-patterns | C11 | F14 | 14 |
 | 12. Keep families | Parent messages (`messages`) · new idea | **Not built** | no two-way parent messages, block or report | - | C9 | F12 | - |
 | 12. Keep families | Announcement (`announce`) · new idea | **Built** | class announcements with recipient preview, reminders, push | class-announcements, class-reminders, web-push | C9 | F12 | 12 |
-| 12. Keep families | Follow-ups (`followups`) · new idea | **Not built** | no follow-ups list | - | C9/C11 | F14 | - |
+| 12. Keep families | Follow-ups (`followups`) · new idea | **Built** | src/followups/{rules.ts,FollowupsCard.tsx}; supabase/candidates/202611300073_followups.sql; closes only with a recorded outcome; manual creation only (automatic items from fees/trials/make-ups not built); tests/followups*.test.ts | followups | C9/C11 | F14 | 89 |
 | 12. Keep families | Pause or leave (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
 | 13. Grow | Staff and roles (`staff`) | **Not built** | no staff roles in src; workspace candidates 015-021 not applied | - | C2 | F04,F27 | - |
 | 13. Grow | Reports (`reports`) | **Partly built** | monthly progress report only; no definitions page or other reports | monthly-progress-report | C11 | F14 | 26 |
