@@ -3,17 +3,17 @@ export const EXPORT_CAP = 5000;
 export const PREVIEW_ROWS = 40;
 export type ReportKey = 'Attendance' | 'Enrolment' | 'Collection';
 export const REPORTS: { key: ReportKey; definition: string }[] = [
-  { key: 'Attendance', definition: 'One row per saved mark, each child counted once per class. Excused is shown as excused, never as absent.' },
+  { key: 'Attendance', definition: 'One row per saved mark in the last 90 days, each child counted once per class. Excused is shown as excused, never as absent. Cancelled classes are left out.' },
   { key: 'Enrolment', definition: 'Current enrolments, one row per child per batch. Archived children and ended enrolments are left out.' },
   { key: 'Collection', definition: 'Each invoice with the payments recorded against it. The balance is never below zero.' },
 ];
 export type Report = { rows: (string | number)[][]; tally: Record<string, number> };
 const day = (iso: string, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
-export function attendanceReport(sessions: { id: string; batch_id: string; starts_at: string }[], marks: { session_id: string; student_id: string; status: string }[], students: { id: string; name: string }[], batches: { id: string; name: string }[], tz: string): Report {
+export function attendanceReport(sessions: { id: string; batch_id: string; starts_at: string; status?: string }[], marks: { session_id: string; student_id: string; status: string }[], students: { id: string; name: string }[], batches: { id: string; name: string }[], tz: string): Report {
   const ses = new Map(sessions.map(s => [s.id, s])), stu = new Map(students.map(s => [s.id, s.name])), bat = new Map(batches.map(b => [b.id, b.name]));
   const data: (string | number)[][] = []; const tally: Record<string, number> = {};
   for (const m of marks) {
-    const s = ses.get(m.session_id), name = stu.get(m.student_id); if (!s || !name) continue;
+    const s = ses.get(m.session_id), name = stu.get(m.student_id); if (!s || !name || s.status === 'cancelled') continue;
     data.push([day(s.starts_at, tz), bat.get(s.batch_id) ?? 'Batch', name, m.status]); tally[m.status] = (tally[m.status] ?? 0) + 1;
   }
   data.sort((a, b) => String(a[0]).localeCompare(String(b[0])) || String(a[2]).localeCompare(String(b[2])));
@@ -48,3 +48,5 @@ export function toCsv(rows: (string | number)[][]): string {
   const all = [...(head ? [head] : []), ...kept, ...(rest.length > EXPORT_CAP ? [[`Export limited to the first ${EXPORT_CAP} rows`]] : [])];
   return all.map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
 }
+// Excel reads a CSV without a byte-order mark as ANSI, which garbles ₹ and non-English names. Files get the mark; previews do not.
+export const csvForFile = (csv: string) => `\uFEFF${csv}`;

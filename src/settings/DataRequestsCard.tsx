@@ -32,7 +32,7 @@ export function DataRequestsCard({ academy, academyName, timezone, today, client
     catch { setErr('Your data could not be loaded. Nothing was changed.'); return; }
     const f = buildDataFile(academyName, day, d);
     if (!(await deliver(f.name, f.content, 'application/json'))) { setErr('Sharing is not available here. Nothing was changed.'); return; }
-    setMsg('Your data file is ready.'); void requestAction(client, academy, 'export').then(() => refresh());
+    setMsg('Your data file is ready. It holds your students, enrolments and batches; it does not include contacts, fees or attendance.');
   });
   const close = () => guarded(async () => {
     const r = await requestAction(client, academy, 'closure'); setConfirm(false);
