@@ -25,6 +25,8 @@ import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage'
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
 import { AccountSettings } from './src/auth/AccountSettings';
+import { AccountDataCard } from './src/account/AccountDataCard';
+import { AcademyReportCard } from './src/reports/AcademyReportCard';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
@@ -227,7 +229,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)} /> : screen === 'Support' ? <>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
           <Text style={styles.eyebrow}>HERE TO HELP</Text>
           <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
           <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>
@@ -240,6 +242,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
+          {auth.academy && <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Report a problem</Text>
             <Text style={styles.small}>Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials.</Text>
