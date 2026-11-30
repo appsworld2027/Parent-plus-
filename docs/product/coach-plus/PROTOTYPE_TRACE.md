@@ -28,7 +28,7 @@
 | 5. Trial, join, waitlist | Waitlist (`waitlist`) · new idea | **Built** | seat offer and family reply: offer_trial_seat, log_seat_reply; tests/trial-enrolment*.test.ts | trial-requests, trial-enrolment | C6 | F07 | 84, 85 |
 | 5. Trial, join, waitlist | Connect a parent (optional) (`student`) · new idea | **Partly built** | parent connection built (e2e/parent-connections.spec.ts); pause not built; leave one batch built | core-parent-identity, leave-one-batch | C3 / C9 | F05,F27 | 36 |
 | 6. Plan my week | My Week (`myweek`) · new idea | **Partly built** | src/today/MyWeekCard.tsx; one academy only (multi-academy needs unapplied candidates 015-021); venue clashes not built | coach-plus-week-fees-unwell | C5 / 2.1-F1 | F08 | 81 |
-| 6. Plan my week | Venue notes (`venues`) · new idea | **Not built** | no venue notes, rent or approvals in src | - | C5 | F08 | - |
+| 6. Plan my week | Venue notes (`venues`) · new idea | **Partly built** | venue and rent note (coach-only): src/classes/VenueCards.tsx, supabase/candidates/202611300072_venue_reschedule.sql; rent approvals NOT built; tests/venue-reschedule*.test.ts | venue-reschedule-history | C5 | F08 | 88 |
 | 6. Plan my week | Repeating classes (`repeat`) · new idea | **Built** | src/classes/repeat.ts, RepeatClassesCard.tsx (weekly plan, preview, skips holidays and duplicates); tests/repeating-classes.test.ts, tests/component/RepeatClassesCard.interact.test.tsx | repeating-classes | C5 / 5.1-F2 | F08 | 86 |
 | 6. Plan my week | Holidays (`holidays`) · new idea | **Partly built** | fixed-date national holidays only; lunar festivals manual | holiday-calendar | C5 | F08 | 25 |
 | 7. Run the class | Today (`today`) · new idea | **Built** | src/today (Needs you, Spotlight, End of day, My Week) | coach-needs-you, coach-spotlight, end-of-day-queue | C4 | F14 | 2 |
@@ -49,7 +49,7 @@
 | 10. Get paid | Fee plan versions (`plan`) | **Partly built** | calculator only, no plan versions table ("old invoices never change" not built) | coach-plus-week-fees-unwell | C10 | F13 | 81 |
 | 11. When things change | I cannot teach today (`unwell`) · new idea | **Built** | src/classes/unwell.ts; tests/unwell-notice.test.ts | coach-plus-week-fees-unwell | New (8) | F12 | 81 |
 | 11. When things change | Cancel one class (`class`) · new idea | **Built** | cancel with reason and honest notice; tests/cancel-reason.test.ts | cancel-reason, schedule-changes | C5 | F08 | 17, 38 |
-| 11. When things change | Reschedule (`resched`) · new idea | **Partly built** | class edit exists; keeping old and new times not verified | schedule-changes | C5 | F08 | 17 |
+| 11. When things change | Reschedule (`resched`) · new idea | **Built** | old and new times kept by a database trigger; history list in the batch screen (VenueCards.tsx); tests/venue-reschedule-candidate.test.ts; family notice as before (schedule-changes) | schedule-changes, venue-reschedule-history | C5 | F08 | 17, 88 |
 | 11. When things change | Make-up classes (`makeups`) · new idea | **Built** | src/classes/makeup.ts, MakeupCard.tsx; supabase/candidates/202611300071_makeup_classes.sql; offer record only (attendance never changed); in-app parent view NOT built; tests/makeup-classes*.test.ts, tests/component/MakeupCard.interact.test.tsx | makeup-classes | C5 / 5.3-F1 | F08 | 87 |
 | 12. Keep families | Kind check-in (`checkins`) · new idea | **Partly built** | attendance-pattern alerts exist (3 absences); kind check-in message not built | attendance-patterns | C11 | F14 | 14 |
 | 12. Keep families | Parent messages (`messages`) · new idea | **Not built** | no two-way parent messages, block or report | - | C9 | F12 | - |
@@ -63,10 +63,10 @@
 | 14. Trust and account | Report a problem (`problem`) | **Not built** | no report-a-problem screen | - | C11 | F20 | - |
 | 14. Trust and account | Settings, export, closure (`settings`) | **Partly built** | sign out and change password built; data export and account closure not built | login-signout-change-password | C11 | F21 | - |
 
-**Totals (54 steps): Built 28, Partly built 17, Not built 9.**
+**Totals (54 steps): Built 34, Partly built 15, Not built 5.** (30 Nov: G1 trial enrolment, G2 repeating classes, G3 make-up classes, G4 venue notes and reschedule history built; see [BUILD_PLAN_PROTOTYPE_GAPS.md](BUILD_PLAN_PROTOTYPE_GAPS.md).)
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
-Not built: enrol after a trial, venue notes, repeating classes, make-up classes, two-way parent messages, follow-ups, staff and roles, support and safeguarding cases, report a problem. Partly: voice capture (typed only), visitor trial form (coach logs requests), propose-a-time and seat offers, My Week for several academies, holidays (fixed dates only), fee packs and plan versions, reschedule history, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+Not built: two-way parent messages, follow-ups, staff and roles, support and safeguarding cases, report a problem. Partly: venue notes (rent approvals not built), voice capture (typed only), visitor trial form (coach logs requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
 
 ## Older PRD (PP-F) to Coach Plus crosswalk
 | PP-F | PRD title | Coach Plus phase / status |

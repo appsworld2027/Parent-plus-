@@ -11,6 +11,7 @@ import { ParentLinkCard } from './ParentLinkCard';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
 import { MakeupCard } from '../classes/MakeupCard';
+import { RescheduleHistoryCard, VenueNoteCard } from '../classes/VenueCards';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
@@ -331,6 +332,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         </View>
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }))} />
+        <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
+        <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
         <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
         {addingMembers ? <View style={s.card}>
