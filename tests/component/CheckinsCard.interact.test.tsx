@@ -26,7 +26,7 @@ describe('CheckinsCard', () => {
   });
   it('CK-03 no phone: says so and offers Share; a share failure is readable', async () => {
     const share = vi.fn(async () => { throw new Error('no'); }); await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, shareText: share });
-    expect(text()).toContain('No phone number on file'); expect(el('Open in WhatsApp for Fictional Ria')).toBeNull();
+    expect(text()).toContain('no WhatsApp number saved'); expect(el('Open in WhatsApp for Fictional Ria')).toBeNull();
     await click('Share message for Fictional Ria'); expect(share).toHaveBeenCalledTimes(1); expect(text()).toContain('Sharing is not available here.');
   });
   it('CK-04 dismiss hides on this device and persists; a newer absence returns; corrupt storage is ignored', async () => {

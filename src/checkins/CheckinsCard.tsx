@@ -37,7 +37,7 @@ export function CheckinsCard({ academy, academyName, timezone, load, store, open
       return <View key={dismissKey(r)} style={s.row}>
         <Text style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
         <View style={s.wrap}>
-          {link ? <Btn label={`Open in WhatsApp for ${r.name}`} onPress={() => { void openLink(link); }} /> : <><Text style={s.small}>No phone number on file. You can share the message instead.</Text><Btn label={`Share message for ${r.name}`} onPress={() => { Promise.resolve(shareText(msg)).catch(() => setNote('Sharing is not available here.')); }} /></>}
+          {link ? <Btn label={`Open in WhatsApp for ${r.name}`} onPress={() => { void openLink(link); }} /> : <><Text style={s.small}>We have no WhatsApp number saved for this family. You can share the message instead.</Text><Btn label={`Share message for ${r.name}`} onPress={() => { Promise.resolve(shareText(msg)).catch(() => setNote('Sharing is not available here.')); }} /></>}
           <Btn label={`Dismiss for ${r.name}`} soft onPress={() => { void dismiss(r); }} />
         </View>
       </View>; })}
