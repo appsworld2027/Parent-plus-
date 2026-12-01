@@ -21,8 +21,9 @@ const shot=async(page:Page,name:string)=>{if(process.env.UI_PARITY){await page.w
 test('TOP-01 top bar shows Coach Plus, academy and role, bell with count and menu; no back on Today',async({page})=>{
   await open(page);
   await expect(page.getByText('Coach Plus',{exact:true})).toBeVisible();
-  await expect(page.getByText('Fictional Test Academy · Owner')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
+  await expect(page.getByText('Fictional Test Academy',{exact:true})).toBeVisible();
+  await expect(page.getByText('· Owner')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Go back',exact:true})).toHaveCount(0);
   await expect(page.getByRole('button',{name:'Open support and diagnostics',exact:true})).toBeVisible();
   // 1 child needs feedback + 1 student with overdue fees
   await expect(page.getByRole('button',{name:'2 items need you',exact:true})).toBeVisible();
@@ -32,7 +33,7 @@ test('TOP-01 top bar shows Coach Plus, academy and role, bell with count and men
 test('TOP-02 back arrow returns to Today from another tab; bell opens Today from anywhere',async({page})=>{
   await open(page);
   await page.getByRole('tab',{name:'Students',exact:true}).click();
-  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('button',{name:'Go back',exact:true}).click();
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toHaveAttribute('aria-current','page');
   await page.getByRole('tab',{name:'Fees',exact:true}).click();
   await page.getByRole('button',{name:/items need you/}).click();
@@ -42,7 +43,7 @@ test('TOP-03 menu still opens Setup and support (every existing function reachab
   await open(page);
   await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
   await expect(page.getByText('Setup & support')).toBeVisible();
-  await expect(page.getByRole('button',{name:'Back',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Go back',exact:true})).toBeVisible();
   await shot(page,'topbar-menu');
 });
 test('TILE-01 Today shows Fees collected, Attendance and Children updated tiles with honest values',async({page})=>{
@@ -61,7 +62,7 @@ test('TILE-02 a tile opens its Definition view with source records; back returns
   await expect(page.getByText('0 of 1 children')).toBeVisible();
   await expect(page.getByText(/does not measure parent reading/)).toBeVisible();
   await shot(page,'owner-metric-upd');
-  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await page.getByRole('button',{name:'Go back',exact:true}).click();
   await expect(page.getByRole('button',{name:/^Children updated/})).toBeVisible();
   await page.getByRole('button',{name:/^Fees collected/}).click();
   await expect(page.getByText(/₹1,000 of ₹2,500 · 1 invoice/)).toBeVisible();

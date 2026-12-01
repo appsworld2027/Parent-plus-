@@ -8,10 +8,10 @@ type Props = { academy: string; role: string; count: number; showBack?: boolean;
 
 export function CoachTopBar({ academy, role, count, showBack = false, onBack, onBell, onMenu }: Props) {
   return <View style={s.bar}>
-    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={onBack} style={s.ib}><Text style={[s.glyph, s.back]}>‹</Text></Pressable>}
+    {showBack && <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack} style={s.ib}><Text style={[s.glyph, s.back]}>‹</Text></Pressable>}
     <View style={s.who}>
       <Text style={s.brand} numberOfLines={1}>Coach Plus</Text>
-      <Text style={s.sub} numberOfLines={1}>{`${academy} · ${role}`}</Text>
+      <View style={s.subRow}><Text style={s.sub} numberOfLines={1}>{academy}</Text><Text style={s.sub}>{` · ${role}`}</Text></View>
     </View>
     <Pressable accessibilityRole="button" accessibilityLabel={count > 0 ? `${count} items need you` : 'Nothing needs you'} onPress={onBell} style={s.ib}>
       <Text style={s.glyph}>🔔</Text>
@@ -25,6 +25,7 @@ const s = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 },
   who: { flex: 1, minWidth: 0 },
   brand: { color: c.white, fontSize: 15, fontWeight: '800' },
+  subRow: { flexDirection: 'row' },
   sub: { color: '#9eb2c4', fontSize: 11 },
   ib: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#17232f', borderWidth: 1, borderColor: '#24384a', alignItems: 'center', justifyContent: 'center' },
   glyph: { color: c.white, fontSize: 18 },
