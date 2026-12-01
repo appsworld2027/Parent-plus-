@@ -34,7 +34,7 @@ test('private note autosaves locally, survives restart, records and retains immu
   await expect(page.getByRole('textbox', { name: 'Observation text' })).toHaveValue('Fictional child practised shaping a clay bowl.');
   await record(page);
   await expect(page.getByTestId('action-feedback')).toContainText('Observation recorded in your workspace. No parent message was sent.');
-  await expect(page.getByRole('button', { name: 'Batch students', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Whole batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('Recent saved versions (up to 5)', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Fictional corrected note about the same child.');
   await page.getByRole('button', { name: 'Save feedback changes', exact: true }).click();
@@ -47,10 +47,10 @@ test('private note autosaves locally, survives restart, records and retains immu
 });
 test('draft save is distinct from recording and widening an individual note needs confirmation', async ({ page }) => {
   await compose(page);
-  await page.getByRole('button', { name: 'Batch students', exact: true }).click();
+  await page.getByRole('button', { name: 'Whole batch', exact: true }).click();
   await expect(page.getByText('Change to a batch observation?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Individual student · selected', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'One child · selected', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
   expect(await page.evaluate(() => window.__coachFixture.observations[0].status)).toBe('draft');

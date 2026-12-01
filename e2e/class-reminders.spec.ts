@@ -11,6 +11,7 @@ async function open(page: Page, o: { status?: string; fails?: number } = {}) {
     [[{ id: '00000000-0000-0000-0000-000000000901', batch_id: BATCH, starts_at: starts.toISOString(), ends_at: new Date(starts.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: o.status ?? 'scheduled', attendance_revision: 0 }], o.fails ?? 0] as const);
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('button', { name: 'Holidays', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Mark this day as a holiday', exact: true })).toBeEnabled();
 }
 const remind = (page: Page) => page.getByRole('button', { name: /^Remind families about Fictional Clay Class/ });

@@ -18,6 +18,7 @@ test('Today creates a no-fee batch and schedules a class directly from its roste
   expect(await page.evaluate(() => window.__coachFixture.roster.batches[0].monthly_fee_paise)).toBe(0);
   await page.reload();
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to a date', exact: true }).click();
   await page.getByLabel('Class date (YYYY-MM-DD)', { exact: true }).fill(date);
   await page.getByRole('button', { name: 'Show date', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Edit class Fictional Beginners at 16:00', exact: true })).toBeVisible();

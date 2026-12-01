@@ -105,3 +105,13 @@ export async function cancelClass(session: string, reason: string) {
   const result = await supabase.rpc('cancel_class', { target_session: session, reason: reason.trim() });
   if (result.error) throw result.error;
 }
+
+// Read-only window around today for the Schedule screen's Weekly rhythm and Missing attendance lists (30 days either way, up to 500 rows). A failure is thrown so the lists never show a made-up "all clear".
+export async function loadScheduleOverview(academy: string, nowIso: string): Promise<ClassSession[]> {
+  if (!supabase) throw new Error('Client unavailable');
+  const now = Date.parse(nowIso), day = 86_400_000;
+  const result = await supabase.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy)
+    .gte('starts_at', new Date(now - 30 * day).toISOString()).lt('starts_at', new Date(now + 30 * day).toISOString()).order('starts_at').range(0, 499);
+  if (result.error) throw result.error;
+  return (result.data ?? []) as ClassSession[];
+}
