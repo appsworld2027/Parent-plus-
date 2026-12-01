@@ -40,6 +40,12 @@ import { coachColors as c } from './src/ui/coachTheme';
 import { PrototypeIcon } from './src/ui/PrototypeIcon';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { CoachBottomNav } from './src/ui/CoachBottomNav';
+import { CoachTopBar } from './src/ui/CoachTopBar';
+import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
+import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
+import { useTodayHeader } from './src/today/useTodayHeader';
+import { getStudentsNeedingFeedback } from './src/today/needsYou';
+import { overdueRows } from './src/today/overdueFees';
 import { CoachMessagesToday } from './src/messages/inboxToday';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
 import { NeedsYou } from './src/today/NeedsYou';
@@ -113,7 +119,16 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
   const [needsYouLoading, setNeedsYouLoading] = useState(false);
+  const [needsYouLoadedFor, setNeedsYouLoadedFor] = useState<string | null>(null); // academy the lists below belong to
+  const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
+  const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
+  // K4: the app has one owner identity and no Coach role yet; tiles and nav share this role.
+  const role = 'Owner' as const;
 
+  useEffect(() => { // lists belong to one academy: drop them when it changes
+    setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
+    setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
+  }, [auth.academy?.id]);
   useEffect(() => {
     if (screen !== 'Today' || !auth.academy) return;
     let active = true;
@@ -128,6 +143,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         setNeedsYouObservations(data.observations);
         setNeedsYouRecipients(data.recipients);
         setNeedsYouInvoices(data.invoices);
+        setNeedsYouLoadedFor(auth.academy!.id);
         if (data.feedbackFailed) setNeedsYouFeedbackError(`Feedback could not load. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}`);
         if (data.feesFailed) setNeedsYouFeesError(`Fees could not load. Reference: ${diagnostics.record('FEE_FAILURE').reference}`);
       } catch (error) {
@@ -152,7 +168,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen) {
-    setSettingsOpen(false); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
     if (next !== 'Schedule') setClassLaunch(null);
@@ -184,20 +200,30 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     <StatusBar style="light" />
     <View style={styles.shell}>
       <ActionFeedback />
+      {(() => {
+        const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
+        const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
+          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
+        return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
+          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else navigate('Today'); }}
+          onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
+      })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
-      <View style={styles.header}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandIcon}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View>
-          <View><Text style={styles.brand}>Coach Plus</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={() => navigate('Support')} style={styles.supportIcon}><PrototypeIcon name="menu" size={20}/></Pressable>
-      </View>
       <View style={styles.content}>
         {exitPreview&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
-        {screen === 'Today' ? <>
+        {screen === 'Today' && metricOpen ? (() => {
+          const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
+          const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
+          return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
+        })() : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{coachGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
+          {auth.academy && !needsYouLoading && header && <TodayTiles
+            metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
+            next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>
             <NeedsYou
@@ -290,7 +316,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
-      <CoachBottomNav role="Owner" /* K4: the app has one owner identity and no Coach role yet */ current={screen} onSelect={navigate} />
+      <CoachBottomNav role={role} current={screen} onSelect={navigate} />
       <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. Any earlier device draft is retained.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); setScreen(pendingNavigation); setPendingNavigation(null); } }} />
