@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { MARKS, assistantClasses, assistantRoster, assistantSave, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
+import { ALREADY_SAVED, MARKS, assistantClasses, isSaved, assistantRoster, assistantSave, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
 
 // The whole app for a read-only assistant (G7 step 1, ST-R1, ST-R6, ST-R8): their classes, a roster, attendance. Nothing else is reachable from here.
 const time = (iso: string) => new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -29,7 +29,11 @@ export function AssistantAttendance({ access, client = supabase as unknown as Rp
     <Text style={s.small}>You can mark attendance for: {access.batches.map(b => b.name).join(', ') || 'no batches'}. Access ends {new Date(access.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}.</Text>
     {!!notice && <Text style={s.ok} accessibilityLiveRegion="polite">{notice}</Text>}
     {!!error && <Text style={s.err} accessibilityRole="alert">{error}</Text>}
-    {roster ? <>
+    {roster && isSaved(roster) ? <>
+      <Text style={s.bold}>{ALREADY_SAVED}</Text>
+      {roster.students.map(st => <View key={st.id} style={s.row}><Text style={s.bold}>{st.name}</Text><Text style={s.small}>{st.mark ?? 'not marked'}</Text></View>)}
+      <Btn label="Back to classes" soft onPress={() => { setRoster(null); setError(''); }} />
+    </> : roster ? <>
       <Text style={s.bold}>Mark each student</Text>
       {roster.status === 'cancelled' && <Text style={s.err}>This class is cancelled.</Text>}
       {roster.students.length === 0 && <Text style={s.small}>No students are enrolled in this class.</Text>}

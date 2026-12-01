@@ -49,13 +49,16 @@ describe('assistant calls (ST-R1, ST-R6)', () => {
   });
   const roster: Roster = { id: 's1', status: 'scheduled', revision: 2, context: 'ctx', students: [{ id: 'a', name: 'Tara', mark: null }, { id: 'b', name: 'Ravi', mark: 'late' }] };
   it('roster parses; a malformed roster is a failure', async () => { expect(await assistantRoster(rpc(() => ok(roster)), 's1')).toEqual({ ok: true, roster }); expect((await assistantRoster(rpc(() => ok({ students: 'x' })), 's1')).ok).toBe(false); expect((await assistantRoster(rpc(() => err()), 's1')).ok).toBe(false); });
+  const fresh: Roster = { ...roster, revision: 0, students: roster.students.map(x => ({ ...x, mark: null })) };
   it('save needs every student marked; sends revision and context; reports conflict clearly', async () => {
-    const fn = vi.fn(() => ok(3)); expect(await assistantSave(rpc(fn), roster, { a: 'present', b: 'late' })).toEqual({ ok: true, revision: 3 });
-    expect(fn).toHaveBeenCalledWith('assistant_save_attendance', { target_session: 's1', expected_revision: 2, expected_context: 'ctx', marks: [{ student_id: 'a', status: 'present' }, { student_id: 'b', status: 'late' }] });
-    const none = vi.fn(() => ok(1)); expect(await assistantSave(rpc(none), roster, { a: 'present' })).toEqual({ ok: false, reason: 'Mark every student before saving.' }); expect(none).not.toHaveBeenCalled();
-    const stale = await assistantSave(rpc(() => ({ data: null, error: { message: 'Attendance changed; reload before saving', code: '40001' } })), roster, { a: 'present', b: 'late' }); expect(stale).toEqual({ ok: false, reason: 'This class changed while you were marking. Reopen it and mark again. Nothing was saved.' });
-    const gone = await assistantSave(rpc(() => ({ data: null, error: { message: 'Class unavailable', code: '42501' } })), roster, { a: 'present', b: 'late' }); expect(gone).toEqual({ ok: false, reason: 'Your access to this class has ended. Nothing was saved.' });
-    const other = await assistantSave(rpc(() => err()), roster, { a: 'present', b: 'late' }); expect(other.ok).toBe(false);
+    const fn = vi.fn(() => ok(3)); expect(await assistantSave(rpc(fn), fresh, { a: 'present', b: 'late' })).toEqual({ ok: true, revision: 3 });
+    expect(await assistantSave(rpc(fn), roster, { a: 'present', b: 'late' })).toEqual({ ok: false, reason: 'Attendance is already saved. Ask the coach to correct it.' });
+    expect(fn).toHaveBeenCalledWith('assistant_save_attendance', { target_session: 's1', expected_revision: 0, expected_context: 'ctx', marks: [{ student_id: 'a', status: 'present' }, { student_id: 'b', status: 'late' }] });
+    const none = vi.fn(() => ok(1)); expect(await assistantSave(rpc(none), fresh, { a: 'present' })).toEqual({ ok: false, reason: 'Mark every student before saving.' }); expect(none).not.toHaveBeenCalled();
+    const stale = await assistantSave(rpc(() => ({ data: null, error: { message: 'Attendance changed; reload before saving', code: '40001' } })), fresh, { a: 'present', b: 'late' }); expect(stale).toEqual({ ok: false, reason: 'This class changed while you were marking. Reopen it and mark again. Nothing was saved.' });
+    const gone = await assistantSave(rpc(() => ({ data: null, error: { message: 'Class unavailable', code: '42501' } })), fresh, { a: 'present', b: 'late' }); expect(gone).toEqual({ ok: false, reason: 'Your access to this class has ended. Nothing was saved.' });
+    const saved = await assistantSave(rpc(() => ({ data: null, error: { message: 'Attendance is already saved; ask the coach to correct it', code: '22023' } })), fresh, { a: 'present', b: 'late' }); expect(saved).toEqual({ ok: false, reason: 'Attendance is already saved. Ask the coach to correct it.' });
+    const other = await assistantSave(rpc(() => err()), fresh, { a: 'present', b: 'late' }); expect(other.ok).toBe(false);
   });
   it('save refuses an unknown mark and a cancelled class without a call', async () => {
     const fn = vi.fn(() => ok(1)); expect((await assistantSave(rpc(fn), roster, { a: 'present', b: 'sick' as never })).ok).toBe(false); expect((await assistantSave(rpc(fn), { ...roster, status: 'cancelled' }, { a: 'present', b: 'late' })).ok).toBe(false); expect(fn).not.toHaveBeenCalled();
@@ -71,5 +74,13 @@ describe('assistantAccess (ST-R8)', () => {
     expect(await assistantAccess(rpc(() => ok(acc)))).toEqual({ ok: true, access: { ...acc, batches: [{ id: B1, name: 'Art' }] } });
     expect((await assistantAccess(rpc(() => err()))).ok).toBe(false); expect((await assistantAccess(rpc(() => ok('x')))).ok).toBe(false); expect((await assistantAccess(null)).ok).toBe(false);
     expect((await assistantAccess({ rpc: async () => { throw new Error('x'); } })).ok).toBe(false);
+  });
+});
+
+describe('isSaved (DEF-B1)', () => {
+  it('a class counts as saved when its revision is above 0 or any student has a mark', async () => {
+    const { isSaved } = await import('../src/staff/rules');
+    const r: Roster = { id: 's', status: 'scheduled', revision: 0, context: 'c', students: [{ id: 'a', name: 'A', mark: null }] };
+    expect(isSaved(r)).toBe(false); expect(isSaved({ ...r, revision: 1 })).toBe(true); expect(isSaved({ ...r, students: [{ id: 'a', name: 'A', mark: 'late' }] })).toBe(true);
   });
 });
