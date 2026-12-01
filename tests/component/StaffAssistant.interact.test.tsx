@@ -75,9 +75,20 @@ describe('AssistantAttendance (assistant)', () => {
     const saves = calls.filter(c => c[0] === 'assistant_save_attendance'); expect(saves).toHaveLength(1); expect(saves[0][1].marks).toEqual([{ student_id: 'st1', status: 'present' }, { student_id: 'st2', status: 'late' }]);
     expect(text()).toContain('Attendance saved.'); expect(openLabel()).toBeTruthy();
   });
-  it('Mark everyone present fills all; existing marks are shown selected', async () => {
-    await mountAssistant(n => n === 'assistant_classes' ? { data: [cls], error: null } : n === 'assistant_class_roster' ? { data: roster({ st2: 'absent' }), error: null } : { data: 2, error: null });
-    await click(openLabel()); expect(el('Ravi absent')!.getAttribute('aria-checked')).toBe('true'); await click('Mark everyone present'); expect(el('Ravi present')!.getAttribute('aria-checked')).toBe('true');
+  it('DEF-B1 a class with saved marks is read-only: marks shown as text, no buttons to change them, no Save, a plain reason', async () => {
+    const calls: string[] = [];
+    await mountAssistant((n) => { calls.push(n); return n === 'assistant_classes' ? { data: [{ ...cls, attendance_revision: 1 }], error: null } : n === 'assistant_class_roster' ? { data: { ...roster({ st1: 'present', st2: 'absent' }), revision: 1 }, error: null } : { data: 2, error: null }; });
+    await click(openLabel()); expect(text()).toContain('Attendance is already saved. Ask the coach to correct it.'); expect(text()).toContain('Tara'); expect(text()).toContain('present'); expect(text()).toContain('absent');
+    expect(el('Tara present')).toBeNull(); expect(el('Save attendance')).toBeNull(); expect(el('Mark everyone present')).toBeNull(); expect(el('Back to classes')).toBeTruthy();
+    expect(calls).not.toContain('assistant_save_attendance');
+  });
+  it('Mark everyone present fills all students of an unmarked class', async () => {
+    await mountAssistant(n => n === 'assistant_classes' ? { data: [cls], error: null } : n === 'assistant_class_roster' ? { data: roster(), error: null } : { data: 2, error: null });
+    await click(openLabel()); await click('Mark everyone present'); expect(el('Ravi present')!.getAttribute('aria-checked')).toBe('true'); expect(el('Tara present')!.getAttribute('aria-checked')).toBe('true');
+  });
+  it('a save refused as already saved (marks arrived meanwhile) says so and saves nothing', async () => {
+    await mountAssistant(n => n === 'assistant_classes' ? { data: [cls], error: null } : n === 'assistant_class_roster' ? { data: roster(), error: null } : { data: null, error: { message: 'Attendance is already saved; ask the coach to correct it', code: '22023' } });
+    await click(openLabel()); await click('Mark everyone present'); await click('Save attendance'); expect(text()).toContain('Attendance is already saved. Ask the coach to correct it.'); expect(text()).not.toContain('Attendance saved.');
   });
   it('a conflict or ended access keeps the roster, saves nothing and says why', async () => {
     for (const [code, msg] of [['40001', 'changed while you were marking'], ['42501', 'access to this class has ended']] as const) {

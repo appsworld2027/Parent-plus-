@@ -35,6 +35,7 @@ Sign in, see only the classes of assigned batches in a short window, open a clas
 ## Independent review (fresh agent, 30 Nov 2026) and fixes
 Verdict APPROVE WITH FIXES; no way found for an assistant to reach data outside assigned batches. Fixed with tests: F1 (assistant in two academies failed on save), F3 (roster now has the same -3/+1 day window as save), banned account test added. Accepted/deferred: F2 owner can probe whether an email is a verified account (same as any invite; client shows one generic message), F4 an expired but not removed grant must be removed before re-granting, and the access screen shows one academy (the first active grant) though classes of all grants are listed (single-academy UI is a step 2 item).
 
+<<<<<<< HEAD
 # Step 2 contract: invite by link (AI-drafted 30 Nov 2026; not separately approved)
 Option B step 2. Owner creates a single-use invite link for chosen batches; the invitee signs in (or signs up and verifies), opens the link, and becomes the same read-only attendance assistant as in step 1. Step 1 grant-by-email stays. Founder row 101 (step 1 preview walk) is DEFERRED by the founder (30 Nov); it stays NOT RUN.
 Candidate: `supabase/candidates/202611300080_staff_assistant_invites.sql`. Decisions: token is 64 hex characters made on the server, only its SHA-256 is stored, shown to the owner once; an invite is valid 7 days and single-use; at most 20 pending invites; assistant access length (1-365 days, default 90) starts when the invite is redeemed; an invitee who already owns an academy cannot redeem in the app yet (the no-academy screen is the only redeem path); every redeem failure is one generic "Invite unavailable".
@@ -49,3 +50,7 @@ Candidate: `supabase/candidates/202611300080_staff_assistant_invites.sql`. Decis
 
 ## Step 2 independent review (fresh agent, 30 Nov 2026)
 APPROVE WITH FIXES, no HIGH. Fixed with tests: MED-1 (an expired, never-removed grant blocked a fresh invite; redeem now closes it and logs it), MED-2 (a user who already has an academy no longer leaves an invite token in the tab), LOW-4 (capture now runs at module load, before any gate). Accepted: LOW-1 (no storage: invitee asks for a new link), LOW-2 (the database lets an owner or assistant of another academy redeem; the app only offers redeem on the no-academy screen, so this is a UI rule, documented), LOW-3 (the link stays in the owner's card until Hide), step 1's `grant_assistant` still says "remove first" for an expired grant.
+=======
+## Remediation DEF-B1 (decision D-15), 1 Dec 2026
+The audit (`docs/product/coach-plus/reconciliation/AUDIT.md`) found the assistant could overwrite saved marks with no reason. Fixed by candidate `supabase/candidates/202611300081_assistant_first_marks_only.sql` (new version of `assistant_save_attendance`: refused once any mark exists or the revision is above 0) and a read-only roster in the app. Criterion ST-R1 now reads: an assistant sees and saves FIRST marks only for assigned batches; corrections stay with the owner (`correct_class_attendance`, reason required). The earlier tests that expected re-marking to work were changed deliberately.
+>>>>>>> origin/MM/development

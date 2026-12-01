@@ -3,8 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
 const BATCH = '00000000-0000-0000-0000-000000000031', STUDENT = '00000000-0000-0000-0000-000000000021', PAST = '00000000-0000-0000-0000-000000000902';
+const IST = 5.5 * 3_600_000;
+function classStart(now: number) {
+  const local = new Date(now + IST);
+  return new Date(Math.max(now - 2 * 3_600_000, Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - IST));
+}
 async function open(page: Page, withClass: boolean) {
-  const start = new Date(Date.now() - 2 * 3_600_000);
+  // Two hours ago, but never before this month began in the academy's time zone (IST, +05:30):
+  // otherwise, just after midnight on the 1st, the class belongs to last month.
+  const start = classStart(Date.now());
   const classes = withClass ? [{ id: PAST, batch_id: BATCH, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: 1 }] : [];
   await page.addInitScript(([c, a]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: a })); }, [classes, { [PAST]: { [STUDENT]: 'present' } }] as const);
   await backend(page, { academy: true, readyClass: true }); await login(page);

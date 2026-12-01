@@ -1,4 +1,6 @@
-> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use GAP_TABLE.md once created. Where it disagrees with START_HERE.md, START_HERE.md wins.
+> Copy exported on 28 Nov 2026 from the requirements document; app renamed to Coach Plus on 29 Nov 2026. Its "Now" column is older than the code: use GAP_TABLE.md once created. Where it disagrees with a higher tier, the higher tier wins.
+>
+> **Order of authority:** (1) the latest founder-approved Coach Plus prototype and explicit founder decisions; (2) product requirements reconciled with that prototype; (3) business rules, architecture and technical specifications that stay compatible with it; (4) existing code, tests and workflows.
 
 COMPLETE True False
 # Login module: final specification

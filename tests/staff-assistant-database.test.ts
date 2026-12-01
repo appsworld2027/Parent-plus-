@@ -26,6 +26,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL('../supabase/candidates/202611290034_coach_plus_p5.sql', import.meta.url), 'utf8'));
   await db.exec(readFileSync(new URL('../supabase/candidates/202611300079_staff_assistant_attendance.sql', import.meta.url), 'utf8'));
   await db.exec(readFileSync(new URL('../supabase/candidates/202611300079_staff_assistant_attendance.sql', import.meta.url), 'utf8')); // safe to run twice
+  await db.exec(readFileSync(new URL('../supabase/candidates/202611300081_assistant_first_marks_only.sql', import.meta.url), 'utf8'));
 }, 60_000);
 beforeEach(async () => {
   await db.exec('begin');
@@ -106,9 +107,19 @@ describe('ST-R1 assistant sees and marks only assigned batches', () => {
     await db.exec('reset role'); const h = await db.query<{ changed_by: string; new_status: string }>('select changed_by,new_status from public.attendance_history where session_id=$1 order by student_id', [sessA]);
     expect(h.rows.map(x => [x.changed_by, x.new_status])).toEqual([[assistant, 'present'], [assistant, 'late']]);
   });
-  it('re-marking with the new revision works; a stale revision saves nothing', async () => {
-    await save(sessA, 0, both); await rejected('select public.assistant_save_attendance($1,0,$2,$3::jsonb)', [sessA, await ctxOf(sessA), JSON.stringify(both)], '40001');
-    expect((await save(sessA, 1, [mark(stu1, 'excused'), mark(stu2, 'absent')])).rows[0].r).toBe(2);
+  it('DEF-B1 (D-15) the assistant saves FIRST marks only: any later save, even with the right revision, is refused and changes nothing', async () => {
+    await save(sessA, 0, both);
+    await rejected('select public.assistant_save_attendance($1,1,$2,$3::jsonb)', [sessA, await ctxOf(sessA), JSON.stringify([mark(stu1, 'absent'), mark(stu2, 'absent')])], '22023');
+    await rejected('select public.assistant_save_attendance($1,0,$2,$3::jsonb)', [sessA, await ctxOf(sessA), JSON.stringify(both)], '22023');
+    await db.exec('reset role'); const m = await db.query<{ status: string }>('select status from public.attendance where session_id=$1 order by student_id', [sessA]); expect(m.rows.map(x => x.status)).toEqual(['present', 'late']);
+    expect((await db.query<{ n: number }>('select attendance_revision n from public.class_sessions where id=$1', [sessA])).rows[0].n).toBe(1);
+  });
+  it('DEF-B1 marks saved earlier by the coach also block the assistant', async () => {
+    await db.exec('reset role'); await db.query("insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values($1,$2,$3,$4,'absent')", [academy, sessA, stu1, batchA]); await asUser(assistant);
+    await rejected('select public.assistant_save_attendance($1,0,$2,$3::jsonb)', [sessA, await ctxOf(sessA), JSON.stringify(both)], '22023');
+  });
+  it('a stale revision saves nothing', async () => {
+    await rejected('select public.assistant_save_attendance($1,5,$2,$3::jsonb)', [sessA, await ctxOf(sessA), JSON.stringify(both)], '40001');
   });
   it.each([['unassigned batch', sessB], ['foreign academy', sessF]])('saving for %s is unavailable and writes nothing', async (_n, s) => {
     await rejected('select public.assistant_save_attendance($1,0,$2,$3::jsonb)', [s, 'x', JSON.stringify(both)], '42501');
@@ -166,7 +177,7 @@ describe('review fixes (F1 two academies, F3 roster window, banned)', () => {
     await db.exec('reset role'); await db.query('insert into public.students(id,academy_id,name) values($1,$2,$3)', [id(25), foreign, 'Fy']);
     await db.query("insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,current_date-30)", [foreign, id(25), batchF]);
     await asUser(assistant);
-    for (let i = 0; i < 3; i++) { expect((await save(sessA, i, both)).rows[0].r).toBe(i + 1); expect((await save(sessF, i, [mark(id(25))])).rows[0].r).toBe(i + 1); }
+    expect((await save(sessA, 0, both)).rows[0].r).toBe(1); expect((await save(sessF, 0, [mark(id(25))])).rows[0].r).toBe(1);
     await db.exec('reset role'); const l = await db.query<{ academy_id: string; assistant_id: string }>("select l.academy_id,l.assistant_id from public.academy_assistant_log l where action='attendance_saved'");
     for (const r of l.rows) expect((await db.query('select 1 from public.academy_assistants where id=$1 and academy_id=$2', [r.assistant_id, r.academy_id])).rows).toHaveLength(1);
   });

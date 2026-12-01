@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G6 — kind check-in, reports, settings export and closure
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Closes trace steps "Kind check-in", "Reports", "Settings, export, closure" (REQUIREMENTS 11.1-F1, 11.1-F2, 11.2-F2, 12 "kind check-in").
 
 ## Options and recommendation (reversible)

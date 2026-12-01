@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G2 — repeating classes (weekly pattern with preview)
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Closes trace step "Repeating classes" (REQUIREMENTS 5.1-F2).
 
 ## Options and recommendation (reversible)
