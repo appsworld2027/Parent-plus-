@@ -18,6 +18,8 @@ import { RescheduleHistoryCard, VenueNoteCard } from '../classes/VenueCards';
 import { MonthlyReportCard } from '../reports/MonthlyReportCard';
 import { studentPhotoThumbnails } from '../photos/service';
 import { SafetyNote } from '../safety/SafetyNote';
+import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
+import { SafetyCardForm } from '../safety/SafetyCardForm';
 import { TeachingPathCard } from '../teachingpath/TeachingPathCard';
 import { loadPath, type KV } from '../teachingpath/store';
 import type { TeachingPath } from '../teachingpath/path';
@@ -41,6 +43,7 @@ function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: {
 }
 
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
+  const safety = useSafetyFlags(academy);
   const openedDirectly = useRef(startWithBatch);
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
@@ -278,6 +281,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <PhotoControl key={profile.id} academy={academy} kind="student" id={profile.id} exists disabled={busy} locked={!!profile.archived_at} onWorking={setPhotoBusy}/>
       </View>
       <SafetyNote key={profile.id} studentId={profile.id} readOnly={!!profile.archived_at} />
+      <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
       <View style={s.card}>
         <Text style={s.title}>Guardian</Text>
         <Text style={s.body}>{data?.contacts.find(c=>c.student_id===profile.id)?.name??'No guardian details yet'}</Text>
@@ -313,6 +317,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       {loading && <ActivityIndicator accessibilityLabel="Loading roster" color={c.sky} />}
       <Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
       {tab === 'students' ? <>
+        {!!data && !error && <SafetyFlagsNotice state={safety} />}
         <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
         <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
         {data && <><Field label="Search students" value={search} disabled={working} onChange={setSearch} />
@@ -320,7 +325,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label={showArchived ? 'Show active students' : 'Show archived students'} soft onPress={() => setShowArchived(x => !x)} />
           {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : 'No students yet. Add your first student.'}</Text>}
           {list.map(student => <View key={student.id} style={s.card}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable><Text style={s.body}>{student.age_years === null ? 'Age not provided' : `${student.age_years} years old`} · {proficiencyLabels[student.proficiency_level??'unassessed']}{student.archived_at ? ' · Archived' : ''}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable><SafetyBadge state={safety} studentId={student.id} /><Text style={s.body}>{student.age_years === null ? 'Age not provided' : `${student.age_years} years old`} · {proficiencyLabels[student.proficiency_level??'unassessed']}{student.archived_at ? ' · Archived' : ''}</Text>
             <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
             {data.contacts.find(c => c.student_id === student.id) && <Text style={s.body}>Guardian: {data.contacts.find(c => c.student_id === student.id)?.name}</Text>}
             {!student.archived_at && <><Button label={`Edit ${student.name}`} soft onPress={() => editStudent(student)} />
@@ -360,9 +365,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label="Scan student list into this batch" soft disabled={working||loading} onPress={()=>{setScanOpen(true);onViewChange();}}/>
           <Button label="Add new student to this batch" soft disabled={working || loading} onPress={() => editStudent(undefined, selectedBatch.id)} />
           <Text style={s.title}>Students in this batch</Text>
+          {!error && <SafetyFlagsNotice state={safety} />}
           {!members.length && <Text style={s.body}>This batch has no students yet. Add an existing student or create a new student here.</Text>}
           {members.map(student => <View key={student.id} style={s.card}>
             <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable>
+            <SafetyBadge state={safety} studentId={student.id} />
             <Text style={s.body}>{data?.contacts.find(c => c.student_id === student.id)?.name ? `Guardian: ${data.contacts.find(c => c.student_id === student.id)!.name}` : 'Guardian not provided'}</Text>
             <Button label={`Edit ${student.name}`} soft disabled={working} onPress={() => editStudent(student)} />
           </View>)}
