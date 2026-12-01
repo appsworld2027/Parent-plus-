@@ -237,7 +237,11 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         }
       } else if (url.pathname.endsWith('/fee_invoice_balances')) {
         data = (window as unknown as { __coachInvoices?: unknown[] }).__coachInvoices ?? [];
-      } else if (url.pathname.endsWith('/student_safety_notes') || url.pathname.endsWith('/rpc/save_student_safety_note')) {
+      } else if (url.pathname.endsWith('/rpc/student_safety_flags')) {
+        data = []; // Track E: list indicator; nobody flagged in unrelated specs
+      } else if (url.pathname.endsWith('/rpc/get_student_safety_card')) {
+        data = null; // Track E: no saved card
+      } else if (url.pathname.endsWith('/student_safety_notes') ||url.pathname.endsWith('/rpc/save_student_safety_note')) {
         const fx = (window as unknown as { __safetyFixture?: { note: string; saves: string[]; failLoad?: boolean; failSave?: boolean } }).__safetyFixture ?? { note: '', saves: [] };
         if (url.pathname.endsWith('/student_safety_notes')) { if (fx.failLoad) { status = 500; data = { code: '500' }; } else data = fx.note ? [{ student_id: '00000000-0000-0000-0000-000000000021', note: fx.note }] : []; }
         else if (fx.failSave) { status = 500; data = { code: '500' }; }
