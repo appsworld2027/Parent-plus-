@@ -103,3 +103,11 @@ test('TOP-04 a failed Needs you load never says nothing needs you and shows no c
   await expect(page.getByRole('button',{name:'Nothing needs you',exact:true})).toHaveCount(0);
   await shot(page,'topbar-bell-error');
 });
+test('TOP-05 while Needs you is still loading the bell says Checking, never Nothing needs you; then shows the count',async({page})=>{
+  await open(page);
+  await page.addInitScript(()=>{const f=window.fetch;window.fetch=async(i:any,o:any)=>{if(String(i?.url??i).includes('/observations'))await new Promise(r=>setTimeout(r,2500));return f(i,o);};});
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Checking what needs you',exact:true})).toBeVisible({timeout:15000});
+  await expect(page.getByRole('button',{name:'Nothing needs you',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'2 items need you',exact:true})).toBeVisible({timeout:15000});
+});

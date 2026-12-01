@@ -11,7 +11,7 @@ const tick = async () => { for (let i = 0; i < 8; i++) await act(async () => { a
 const data = (name: string) => ({ invoices: [], next: { id: name, batchName: name, label: 'x' }, nextFailed: false });
 function Probe({ academy, load, active = true }: { academy: string; load: any; active?: boolean }) {
   const h = useTodayHeader(academy, 'Asia/Kolkata', active, load);
-  return <div id="out">{h ? h.next?.batchName : 'none'}</div>;
+  return <div id="out" data-failed={h ? String(h.nextFailed) : 'none'} data-fees={h ? (h.invoices === null ? 'null' : 'list') : 'none'}>{h ? h.next?.batchName : 'none'}</div>;
 }
 const out = () => host.querySelector('#out')!.textContent;
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
@@ -36,6 +36,9 @@ describe('useTodayHeader', () => {
   });
   it('HDR-04 a failed load gives an explicit failed state, not empty data', async () => {
     await act(async () => { root.render(<Probe academy="a" load={async () => { throw new Error('x'); }} />); }); await tick();
-    expect(out()).toBe(''); // header exists (not "none") but carries no next class: fees are null and nextFailed is set
+    const el = host.querySelector('#out')!;
+    expect(el.getAttribute('data-failed')).toBe('true');
+    expect(el.getAttribute('data-fees')).toBe('null');
+    expect(out()).toBe('');
   });
 });

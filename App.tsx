@@ -42,7 +42,7 @@ import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { CoachTopBar } from './src/ui/CoachTopBar';
 import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
-import { attendanceMetric, bellCount, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
+import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
 import { useTodayHeader } from './src/today/useTodayHeader';
 import { getStudentsNeedingFeedback } from './src/today/needsYou';
 import { overdueRows } from './src/today/overdueFees';
@@ -119,11 +119,16 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
   const [needsYouLoading, setNeedsYouLoading] = useState(false);
+  const [needsYouLoadedFor, setNeedsYouLoadedFor] = useState<string | null>(null); // academy the lists below belong to
   const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
   const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
   // K4: the app has one owner identity and no Coach role yet; tiles and nav share this role.
   const role = 'Owner' as const;
 
+  useEffect(() => { // lists belong to one academy: drop them when it changes
+    setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
+    setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
+  }, [auth.academy?.id]);
   useEffect(() => {
     if (screen !== 'Today' || !auth.academy) return;
     let active = true;
@@ -138,6 +143,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         setNeedsYouObservations(data.observations);
         setNeedsYouRecipients(data.recipients);
         setNeedsYouInvoices(data.invoices);
+        setNeedsYouLoadedFor(auth.academy!.id);
         if (data.feedbackFailed) setNeedsYouFeedbackError(`Feedback could not load. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}`);
         if (data.feesFailed) setNeedsYouFeesError(`Fees could not load. Reference: ${diagnostics.record('FEE_FAILURE').reference}`);
       } catch (error) {
@@ -197,9 +203,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       {(() => {
         const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-        // Never 0 or "nothing needs you" unless the lists really loaded: a failure in any part has no number.
-        const count: number | 'loading' | 'error' = !auth.academy ? 0 : needsYouError || needsYouFeedbackError || needsYouFeesError ? 'error' : needsYouLoading ? 'loading'
-          : bellCount(getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length);
+        // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
+        const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
+          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
           onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;

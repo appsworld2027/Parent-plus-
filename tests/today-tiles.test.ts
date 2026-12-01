@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attendanceMetric, bellCount, childrenUpdatedMetric, feesMetric, nextClass, tileKeysFor } from '../src/today/todayTiles';
+import { attendanceMetric, bellCount, bellState, childrenUpdatedMetric, feesMetric, nextClass, tileKeysFor } from '../src/today/todayTiles';
 import type { Invoice } from '../src/fees/model';
 
 const now = new Date('2026-12-01T06:00:00Z');
@@ -47,5 +47,27 @@ describe('Today stat tiles', () => {
   it('bell count sums the Needs you items and is 0 when nothing waits', () => {
     expect(bellCount(4, 2)).toBe(6);
     expect(bellCount(0, 0)).toBe(0);
+  });
+});
+
+describe('bell state', () => {
+  const base = { academyId: 'a' as string | undefined, loadedFor: 'a' as string | null, error: false, feedbackError: false, feesError: false, feedbackChildren: 4, overdueStudents: 2 };
+  it('first frame (nothing loaded yet) is loading, never zero', () => {
+    expect(bellState({ ...base, loadedFor: null, feedbackChildren: 0, overdueStudents: 0 })).toBe('loading');
+  });
+  it('lists loaded for another academy are not trusted: loading again', () => {
+    expect(bellState({ ...base, loadedFor: 'other', feedbackChildren: 0, overdueStudents: 0 })).toBe('loading');
+  });
+  it('loaded lists give the sum, and a true zero is 0', () => {
+    expect(bellState(base)).toBe(6);
+    expect(bellState({ ...base, feedbackChildren: 0, overdueStudents: 0 })).toBe(0);
+  });
+  it('any failure is error, even before loaded', () => {
+    expect(bellState({ ...base, error: true })).toBe('error');
+    expect(bellState({ ...base, feedbackError: true })).toBe('error');
+    expect(bellState({ ...base, loadedFor: null, feesError: true })).toBe('error');
+  });
+  it('no academy is 0 (nothing to check)', () => {
+    expect(bellState({ ...base, academyId: undefined })).toBe(0);
   });
 });

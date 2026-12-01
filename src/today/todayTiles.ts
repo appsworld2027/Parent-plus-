@@ -52,3 +52,11 @@ export function nextClass(sessions: ClassSession[], batches: Pick<Batch, 'id' | 
   return { id: upcoming.id, batchName: batches.find(b => b.id === upcoming.batch_id)?.name ?? 'Class', label: `${day} ${localParts(upcoming.starts_at, timezone).time}` };
 }
 export const bellCount = (feedbackChildren: number, overdueStudents: number) => feedbackChildren + overdueStudents;
+
+// Bell state: a number only when the Needs-you lists were loaded for THIS academy without failure.
+export function bellState(i: { academyId: string | undefined; loadedFor: string | null; error: boolean; feedbackError: boolean; feesError: boolean; feedbackChildren: number; overdueStudents: number }): number | 'loading' | 'error' {
+  if (!i.academyId) return 0;
+  if (i.error || i.feedbackError || i.feesError) return 'error';
+  if (i.loadedFor !== i.academyId) return 'loading';
+  return bellCount(i.feedbackChildren, i.overdueStudents);
+}
