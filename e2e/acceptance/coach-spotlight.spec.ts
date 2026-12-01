@@ -133,10 +133,10 @@ test('SP-08 a draft note does not count', async ({ page }) => {
   await expect(rows(page).first()).toContainText('No note yet');
 });
 
-test('SP-09 tapping a row opens "Feedback for parents"', async ({ page }) => {
+test('SP-09 tapping a row opens "Post update"', async ({ page }) => {
   await openToday(page);
   await rows(page).first().click();
-  await expect(page.getByRole('heading', { name: 'Feedback for parents', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
 });
 
 test('SP-10 with no class today there is no Spotlight card', async ({ page }) => {

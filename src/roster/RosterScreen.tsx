@@ -215,7 +215,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const selectedBatch = data?.batches.find(batch => batch.id === activeBatch && !batch.archived_at);
   const members = data && activeBatch ? batchStudents(data, activeBatch, today) : [];
   const heading = batchDraft ? (studentDraft ? 'Create a batch for this student' : data?.batches.some(x => x.id === batchDraft.id) ? 'Edit batch' : 'Create a batch') : studentDraft ? (data?.students.some(x => x.id === studentDraft.id) ? 'Edit student' : 'Add a student')
-    : profile ? profile.name : selectedBatch ? selectedBatch.name : tab === 'students' ? 'Your students' : 'Your batches';
+    : profile ? profile.name : selectedBatch ? selectedBatch.name : tab === 'students' ? 'Students' : 'Your batches';
   const list = data?.students.filter(student => (!!student.archived_at === showArchived) && student.name.toLowerCase().includes(search.toLowerCase())
     && (batchFilter === 'all' || data.enrolments.some(e => e.student_id === student.id && e.batch_id === batchFilter))) ?? [];
   async function refreshImported(result:SavedRosterImport){
@@ -229,6 +229,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     onOpenStudent={id=>{setScanOpen(false);setStudentDraft(null);setTab('students');setProfileId(id);setProfileAddBatch(false);setDirty(false);onViewChange();}}/>;
   return <View style={s.root} pointerEvents={photoBusy ? 'none' : 'auto'}>
     <Text style={s.kicker}>THE PEOPLE BEHIND YOUR TEACHING</Text><Text accessibilityRole="header" style={s.heading}>{heading}</Text>
+    {tab==='students'&&!profile&&!selectedBatch&&!studentDraft&&!batchDraft&&!!data&&<Text style={s.body}>{(n=>`${n} ${n===1?'child':'children'}`)(data.students.filter(x=>!x.archived_at).length)} · {(n=>`${n} ${n===1?'batch':'batches'}`)(data.batches.filter(x=>!x.archived_at).length)}</Text>}
     {/* Inline context stays available; ActionFeedback announces the result outside scrolling. */}
     {!!notice && <Text style={s.notice}>{notice}</Text>}
     {!!error && <Text style={s.error}>{error}</Text>}

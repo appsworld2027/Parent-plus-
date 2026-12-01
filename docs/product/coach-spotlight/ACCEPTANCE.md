@@ -26,7 +26,7 @@ A coach cannot watch every child every class. Today should quietly suggest the f
 | SP-06 | Today's only class is cancelled | Opens Today | No Spotlight card |
 | SP-07 | Archived child, or child whose enrolment ended | Opens Today | Not listed |
 | SP-08 | Child has only a draft note | Opens Today | Treated as "No note yet" |
-| SP-09 | Spotlight row showing | Taps it | The "Feedback for parents" screen opens |
+| SP-09 | Spotlight row showing | Taps it | The "Post update" screen opens |
 | SP-10 | No class today | Opens Today | No Spotlight card |
 | SP-11 | Every candidate has a recorded note today | Opens Today | A muted line "Everyone in today's classes has a note today"; no rows |
 | SP-12 | Notes cannot be read | Opens Today | One line "Spotlight could not load. Reference: <ref>"; the rest of Today still works |
