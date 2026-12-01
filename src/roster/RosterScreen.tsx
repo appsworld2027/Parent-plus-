@@ -6,7 +6,8 @@ import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
 import { formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
-import { addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
+import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
+import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
 import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
@@ -49,6 +50,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
   const [photoUrls,setPhotoUrls]=useState<Record<string,string>>({});
   const [data, setData] = useState<Roster | null>(null);
+  const [signals, setSignals] = useState<Record<string, StudentSummary>>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
@@ -85,6 +87,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
     finally { if (loadVersion.current === version) setLoading(false); }
   }, [academy]);
+  // Optional row signals; a failed read leaves plain rows (never blocks the roster).
+  useEffect(()=>{let on=true;if(data)void loadStudentSignals(academy,today).then(r=>{if(on)setSignals(summariseStudents({...r,enrolmentStudent:Object.fromEntries(data.enrolments.flatMap(e=>e.id?[[e.id,e.student_id]]:[]))}));}).catch(()=>{if(on)setSignals({});});return()=>{on=false;};},[academy,data,today]);
   useEffect(()=>{if(startWithBatch) onLaunchHandled?.();},[startWithBatch,onLaunchHandled]);
   useEffect(()=>{if(openStudentId){setTab('students');setProfileId(openStudentId);setProfileAddBatch(false);onStudentOpened?.();}},[openStudentId,onStudentOpened]);
   useEffect(()=>{if(startWithScan){setScanOpen(true);onLaunchHandled?.();}},[startWithScan,onLaunchHandled]);
@@ -328,6 +332,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           {list.map(student => <View key={student.id} style={s.card}>
             <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable><SafetyBadge state={safety} studentId={student.id} /><Text style={s.body}>{student.age_years === null ? 'Age not provided' : `${student.age_years} years old`} · {proficiencyLabels[student.proficiency_level??'unassessed']}{student.archived_at ? ' · Archived' : ''}</Text>
             <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
+            {!student.archived_at && <Text style={s.body}>{attendanceLine(signals[student.id], timezone)}</Text>}
+            {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={[s.body,{fontWeight:'700'}]}>Fee overdue</Text>}
             {data.contacts.find(c => c.student_id === student.id) && <Text style={s.body}>Guardian: {data.contacts.find(c => c.student_id === student.id)?.name}</Text>}
             {!student.archived_at && <><Button label={`Edit ${student.name}`} soft onPress={() => editStudent(student)} />
               <Button label={`Archive ${student.name}`} soft onPress={() => setArchiveTarget(student)} disabled={working} /></>}
