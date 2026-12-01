@@ -45,3 +45,14 @@ export async function openFees(page: Page, rows: Seed[] = SEED) {
 }
 export const rowOf = (page: Page, name: string) => page.getByRole('button', { name: `Open invoice for ${name}`, exact: true });
 
+
+// The V3 way to issue Fictional Ria's invoice for this month, then open it.
+export async function createViaMonthly(page: Page, open = true) {
+  await page.getByRole('button', { name: 'Create monthly invoices', exact: true }).click();
+  await page.getByRole('button', { name: CUR.label, exact: true }).click();
+  await page.getByRole('button', { name: 'Create these invoices', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Invoice created.');
+  await expect(page.getByRole('button', { name: 'Confirm fee save', exact: true })).toHaveCount(0);
+  if (open) { await page.getByRole('button', { name: 'Open invoice for Fictional Ria', exact: true }).click(); await expect(page.getByRole('button', { name: 'Refresh invoice', exact: true })).toBeVisible(); }
+}
