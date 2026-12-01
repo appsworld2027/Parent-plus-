@@ -53,7 +53,7 @@ test('fees starts with complete unbilled totals; batch/student payment needs no 
 async function choosePhoto(page:Page,label:string){const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:label,exact:true}).click();await(await chooser).setFiles({name:'fictional.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
 test('student photo saves privately and reopens; upload failure retains existing photo',async({page})=>{
   await photosBackend(page);await login(page);await page.getByRole('tab',{name:'Students',exact:true}).click();
-  await page.getByRole('button',{name:'Edit Fictional Ria',exact:true}).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click(); await page.getByRole('button', { name: 'Edit student details', exact: true }).click();
   await choosePhoto(page,'Add photo');await expect(page.getByTestId('action-feedback')).toContainText('Photo saved privately');
   await expect(page.getByRole('img',{name:'Student profile photo',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__photoFixture.failUpload=true;});
@@ -99,8 +99,8 @@ test('student profile shows age and proficiency, joins another batch, and retain
   await page.getByRole('checkbox',{name:'Fictional Clay Class',exact:true}).check();
   await page.getByRole('button',{name:'Save student',exact:true}).click();
   await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
-  await expect(page.getByText('9 years old',{exact:true})).toBeVisible();
-  await expect(page.getByText('Intermediate',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Age 9 · /)).toBeVisible();
+  await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__coachFixture.roster.batches.push({id:'00000000-0000-0000-0000-000000000032',name:'Fictional Drawing',room:'Room 2',monthly_fee_paise:120000,archived_at:null});sessionStorage.setItem('__fictional_roster',JSON.stringify(window.__coachFixture.roster));});
   await page.reload();await page.getByRole('tab',{name:'Students',exact:true}).click();
@@ -109,8 +109,8 @@ test('student profile shows age and proficiency, joins another batch, and retain
   await page.getByRole('button',{name:'Join Fictional Drawing',exact:true}).click();
   await expect(page.getByRole('button',{name:'Open batch Fictional Drawing',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
-  await expect(page.getByText('9 years old',{exact:true})).toBeVisible();
-  await expect(page.getByText('Intermediate',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Age 9 · /)).toBeVisible();
+  await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
   await page.getByRole('button',{name:'Dismiss notification',exact:true}).click();
   await page.getByRole('button',{name:'Edit student details',exact:true}).evaluate(el=>el.scrollIntoView({block:'end'}));
   await page.getByRole('heading',{name:'Fictional Tara',exact:true}).evaluate(el=>el.scrollIntoView({block:'start'}));
