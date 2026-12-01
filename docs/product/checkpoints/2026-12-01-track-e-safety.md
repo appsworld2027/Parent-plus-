@@ -31,3 +31,6 @@ Needs 202611280031 and 202611300079 (and 81 in tests). No existing object is alt
 
 ## Review fixes (controller, after merge of MM/development e222af4)
 parseFlags(null) is now unknown; assistants no longer see archived students; SafetyCardForm loads the existing card (get_student_safety_card). Founder row renumbered to 105. Each red first (6 database/rules and 2 component tests failed), then green.
+
+## CI fix (PR #86 foundation Playwright)
+Cause: the flags notice added a second alert. The notice now shows only when the roster loaded and no action error is showing; the e2e backend fixture answers student_safety_flags with [] and get_student_safety_card with null; card Save is disabled when the existing-card load failed (SI-C11, mutation-checked). SN-09 assertions unchanged. SI-C3 (flags-only failure keeps the loud alert) still passes.

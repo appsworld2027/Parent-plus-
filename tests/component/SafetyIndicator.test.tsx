@@ -69,7 +69,13 @@ describe('structured safety card form', () => {
     await render(<SafetyCardForm studentId="s" save={vi.fn()} load={() => Promise.reject(new Error('x'))} />);
     expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(html()).not.toMatch(/no safety card/i);
   });
-  it('SI-C8read-only (archived) child hides the save button', async () => {
+  it('SI-C11 Save is disabled when the existing card could not load (no overwrite of an unseen card)', async () => {
+    const save = vi.fn().mockResolvedValue(undefined);
+    await render(<SafetyCardForm studentId="s" save={save} load={() => Promise.reject(new Error('x'))} />);
+    const b = host.querySelector('[aria-label="Save safety card"]') as HTMLElement;
+    await act(async () => { b.click(); }); await tick(); expect(save).not.toHaveBeenCalled(); expect(b.getAttribute('aria-disabled')).toBe('true');
+  });
+  it('SI-C8 read-only (archived) child hides the save button', async () => {
     await render(<SafetyCardForm studentId="s" readOnly save={vi.fn()} load={async () => null} />); expect(host.querySelector('[aria-label="Save safety card"]')).toBeNull();
   });
 });

@@ -317,7 +317,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       {loading && <ActivityIndicator accessibilityLabel="Loading roster" color={c.sky} />}
       <Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
       {tab === 'students' ? <>
-        <SafetyFlagsNotice state={safety} />
+        {!!data && !error && <SafetyFlagsNotice state={safety} />}
         <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
         <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
         {data && <><Field label="Search students" value={search} disabled={working} onChange={setSearch} />
@@ -365,7 +365,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label="Scan student list into this batch" soft disabled={working||loading} onPress={()=>{setScanOpen(true);onViewChange();}}/>
           <Button label="Add new student to this batch" soft disabled={working || loading} onPress={() => editStudent(undefined, selectedBatch.id)} />
           <Text style={s.title}>Students in this batch</Text>
-          <SafetyFlagsNotice state={safety} />
+          {!error && <SafetyFlagsNotice state={safety} />}
           {!members.length && <Text style={s.body}>This batch has no students yet. Add an existing student or create a new student here.</Text>}
           {members.map(student => <View key={student.id} style={s.card}>
             <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable>

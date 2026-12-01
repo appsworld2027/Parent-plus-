@@ -32,7 +32,7 @@ export function SafetyCardForm({ studentId, readOnly = false, save = saveSafetyC
     {loadFailed && <Text accessibilityRole="alert" style={s.error}>The safety card could not load. Do not assume there is none: try again later.</Text>}
     {!exists && <Pressable accessibilityRole="checkbox" accessibilityLabel="Parent agreed to this being recorded" accessibilityState={{ checked: consent, disabled: readOnly }} disabled={readOnly || busy} onPress={() => { setConsent(v => !v); setMessage(''); }}>
       <Text style={s.hint}>{consent ? '☑' : '☐'} The parent agreed to this being recorded</Text></Pressable>}
-    {!readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Save safety card" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void onSave(); }} style={[s.button, busy && { opacity: 0.5 }]}><Text style={s.buttonText}>Save safety card</Text></Pressable>}
+    {!readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Save safety card" accessibilityState={{ disabled: busy || loadFailed }} disabled={busy || loadFailed} onPress={() => { void onSave(); }} style={[s.button, (busy || loadFailed) && { opacity: 0.5 }]}><Text style={s.buttonText}>Save safety card</Text></Pressable>}
     {!!message && <Text accessibilityRole={bad ? 'alert' : undefined} accessibilityLiveRegion="polite" style={bad ? s.error : s.ok}>{message}</Text>}
   </View>;
 }
