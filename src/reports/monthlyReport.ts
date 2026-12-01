@@ -8,13 +8,14 @@ export const monthLabel = (month: string) => new Date(`${month}-15T12:00:00Z`).t
 // Cut by whole characters (never leaves half an emoji, which would make the WhatsApp link throw) and drop stray surrogates.
 export const cutChars = (v: string, n: number) => [...v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')].slice(0, n).join('');
 // Words that sound like a deadline, rank, comparison, score or diagnosis. Such a line never goes into a family message.
-const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging|guarantee[ds]?|promise[ds]?|will (master|be able|become|pass|win|learn)|by (the )?age|(fluent|ready|perfect|proficient) (in|by) (just )?\d+ (weeks?|months?|years?))\b/i;
+const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging|guarantee[ds]?|promise[ds]?|will (master|be able|become|pass|win)|by (the )?age|(fluent|ready|perfect|proficient) (in|by) (just )?\d+ (weeks?|months?|years?))\b/i;
 export const flagged = (v: string) => FLAG.test(v);
 // DEF-B5: another child's name must never reach a family message. Matches whole words, any case, on the full name and on each name part of 3+ letters, except parts the child itself has.
-const words = (v: string) => v.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+// Text is NFC-normalised and split on anything that is not a letter, combining mark or digit (so Devanagari vowel signs stay inside the word and a curly or straight apostrophe both split). A one-word name of 2+ letters (Om, Jo, Ai) must match exactly; parts of longer names match from 3 letters. Known limit: a surname shared with the child is never matched, so "Tara Shah" noted for "Ria Shah" is caught by "Tara" only.
+const words = (v: string) => v.normalize('NFC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u).filter(Boolean);
 export function mentionsOtherChild(text: string, others: string[], self: string): boolean {
   const mine = new Set(words(self)); const found = new Set(words(text));
-  return others.some(o => words(o).some(w => w.length >= 3 && !mine.has(w) && found.has(w)));
+  return others.some(o => { const parts = words(o); return parts.some(w => (parts.length === 1 ? w.length >= 2 : w.length >= 3) && !mine.has(w) && found.has(w)); });
 }
 export const stagesForChild = (paths: TeachingPath[]): string[] => [...new Set(paths.flatMap(stageNames))];
 export type Report = { namedNotes: number; nextBlocked: string | null; noteWarning: boolean; held: number; attended: number; late: number; absent: number; excused: number; notes: string[]; text: string; empty: boolean; thin: boolean };
