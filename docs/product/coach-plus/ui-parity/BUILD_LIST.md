@@ -8,7 +8,7 @@ Authority: V3 prototype. Each item is one test-first slice (acceptance test or c
 3. Fees list: per-student rows (initial avatar, name, "batch · month · amount", balance if part paid, status chip Paid / Overdue / Due) opening the invoice (V3 Fees, 10.2-F2).
 4. Fees list: All / Overdue · all months / Due / Paid / Voided filter chips (V3 Fees, 10.2-F3). Overdue wording stays per K3.
 5. Fees list: "Review all overdue follow-ups" button on the summary card (V3 Fees, 10.2-F4).
-6. Fees list: remove the My week and Fee plan helper cards from the top of Fees; move "Fee plan" to a bottom action row with "Create monthly invoices" (V3 Fees, bottom row).
+6. Fees list: remove the My week and Fee plan helper cards from the top of Fees; move "Fee plan" to a bottom action row with "Create monthly invoices" (V3 Fees, bottom row; from the prototype source, not seen in the PNG).
 7. Fees list: subtitle "A record of money received outside the app. Coach Plus takes no payment." (V3 Fees).
 8. Invoice: title "Student · YYYY-MM", chips Paid / Balance, "batch · amount fixed at X · due date" line (V3 Invoice, 10.2-F1..F4, 9.3-F1).
 9. Invoice: Receipts list with amount, date and "UPI (outside app)" style method, and a Reverse action in place of Correct manual record (V3 Invoice, 10.2-F3).

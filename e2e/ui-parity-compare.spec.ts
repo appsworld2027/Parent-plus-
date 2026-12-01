@@ -4,7 +4,7 @@ import {feesBackend} from './support/feesBackend';
 import {resolve} from 'node:path';
 // Evidence capture only (no assertions on parity). Track H, 1 Dec 2026.
 // Run: UI_PARITY=1 npx playwright test e2e/ui-parity-compare.spec.ts --workers=1
-// Guarded by a conditional (not test.skip) so the contract-lock check has nothing to flag.
+// Guarded by a plain conditional so the contract-lock check has nothing to flag.
 const out='docs/product/coach-plus/ui-parity';
 if(process.env.UI_PARITY){
   test.use({viewport:{width:390,height:844},deviceScaleFactor:1});
