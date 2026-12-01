@@ -77,7 +77,7 @@ PR #91 ran the existing `.github/workflows/checks.yml` validation on head `7754f
 
 These are CI assertion results, not one-to-one PASS results for the 2,358 workbook scenarios. The Playwright job reports three skipped tests without identifying their names in the captured summary; they remain unverified. No workbook scenario status was changed to PASS based solely on suite totals.
 
-PR #91 was merged into `MM/development` as `4c35bfc8579d3f3c29e700b3cb7c257cff94d2c8`. The temporary task branch's changes are integrated.
+PR #91 was merged into `MM/development` as `4c35bfc8579d3f3c29e700b3cb7c257cff94d2c8`. The temporary task branch's changes are integrated. `CI-SUITE-RESULTS.csv` and this folder's `README.md` were also committed to `MM/development`.
 
 ## Why manual/live execution is still blocked in this session
 
@@ -113,4 +113,4 @@ Run commands in the documented order and retain their raw exit codes and generat
 
 ## Current outcome
 
-This is an environment-recovery checkpoint, not a test execution report. It records the actual inventory, safety constraints, verified development environment, deployment identity, infrastructure limits and exact next commands. No application code, test expectation, workflow, database row or test account was modified.
+A five-sheet Excel evidence summary was generated as `Parent-Plus-QA-Unblocking-Report_2026-12-01.xlsx` for download. The available GitHub text-file action did not support binary upload; the machine-readable `CI-SUITE-RESULTS.csv` and Markdown evidence are committed, and the Excel upload to GitHub remains incomplete. This is an environment-recovery and CI evidence checkpoint, not a per-scenario test execution report. It records the actual inventory, safety constraints, verified development environment, deployment identity, infrastructure limits and exact next commands. No application code, test expectation, workflow, database row or test account was modified.
