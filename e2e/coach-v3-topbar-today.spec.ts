@@ -1,0 +1,102 @@
+import {expect,test,type Page} from '@playwright/test';
+import {resolve} from 'node:path';
+import {backend,login} from './support/backend';
+// Coach Plus V3 top bar and Today header (tiles, Next class hero). Oracle: docs/product/coach-plus/prototype (#top, V.today, V.metric).
+// UI_PARITY=1 also saves screenshots beside the V3 captures: docs/product/coach-plus/ui-parity/current/.
+test.use({viewport:{width:390,height:844}});
+const out='docs/product/coach-plus/ui-parity';
+async function open(page:Page,withData=true){
+  await backend(page,{academy:true,readyClass:true});
+  if(withData)await page.addInitScript(()=>{
+    const fx=(window as any).__coachFixture, day=(n:number)=>new Date(Date.now()+n*864e5);
+    fx.classes.push({id:'00000000-0000-0000-0000-000000000099',batch_id:fx.roster.batches[0]?.id??'x',starts_at:day(2).toISOString(),ends_at:day(2).toISOString(),room:'Room 1',status:'scheduled',attendance_revision:0});
+    const iso=(d:Date)=>d.toISOString().slice(0,10),month=iso(day(0)).slice(0,7)+'-01';
+    (window as any).__coachInvoices=[
+      {id:'i1',academy_id:'a',enrolment_id:'00000000-0000-0000-0000-000000000041',billing_month:month,due_on:iso(day(-3)),amount_paise:250000,paid_paise:100000,balance_paise:150000,excess_paise:0,test_paise:0,student_name:'Fictional Ria',batch_name:'Fictional Clay Class',created_at:day(-5).toISOString(),created_by:null,voided_at:null,voided_by:null,void_reason:null}];
+  });
+  await login(page);await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
+}
+const shot=async(page:Page,name:string)=>{if(process.env.UI_PARITY){await page.waitForTimeout(500);await page.screenshot({path:`${out}/current/${name}.png`});}};
+
+test('TOP-01 top bar shows Coach Plus, academy and role, bell with count and menu; no back on Today',async({page})=>{
+  await open(page);
+  await expect(page.getByText('Coach Plus',{exact:true})).toBeVisible();
+  await expect(page.getByText('Fictional Test Academy · Owner')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Back',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Open support and diagnostics',exact:true})).toBeVisible();
+  // 1 child needs feedback + 1 student with overdue fees
+  await expect(page.getByRole('button',{name:'2 items need you',exact:true})).toBeVisible();
+  await expect(page.getByTestId('bell-count')).toHaveText('2');
+  await shot(page,'topbar-today');
+});
+test('TOP-02 back arrow returns to Today from another tab; bell opens Today from anywhere',async({page})=>{
+  await open(page);
+  await page.getByRole('tab',{name:'Students',exact:true}).click();
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(page.getByRole('tab',{name:'Today',exact:true})).toHaveAttribute('aria-current','page');
+  await page.getByRole('tab',{name:'Fees',exact:true}).click();
+  await page.getByRole('button',{name:/items need you/}).click();
+  await expect(page.getByRole('tab',{name:'Today',exact:true})).toHaveAttribute('aria-current','page');
+});
+test('TOP-03 menu still opens Setup and support (every existing function reachable)',async({page})=>{
+  await open(page);
+  await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
+  await expect(page.getByText('Setup & support')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Back',exact:true})).toBeVisible();
+  await shot(page,'topbar-menu');
+});
+test('TILE-01 Today shows Fees collected, Attendance and Children updated tiles with honest values',async({page})=>{
+  await open(page);
+  await expect(page.getByRole('button',{name:/^Fees collected: 40%/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/^Attendance: Not available/})).toBeVisible();
+  await expect(page.getByRole('button',{name:/^Children updated: 0%/})).toBeVisible();
+  await expect(page.getByText('Needs you',{exact:true})).toBeVisible(); // existing wording kept (K2/K3)
+  await expect(page.getByTestId('parent-messages-slot')).toHaveCount(1);
+  await shot(page,'owner-today-tiles');
+});
+test('TILE-02 a tile opens its Definition view with source records; back returns to Today',async({page})=>{
+  await open(page);
+  await page.getByRole('button',{name:/^Children updated/}).click();
+  await expect(page.getByText('Definition',{exact:true})).toBeVisible();
+  await expect(page.getByText('0 of 1 children')).toBeVisible();
+  await expect(page.getByText(/does not measure parent reading/)).toBeVisible();
+  await shot(page,'owner-metric-upd');
+  await page.getByRole('button',{name:'Back',exact:true}).click();
+  await expect(page.getByRole('button',{name:/^Children updated/})).toBeVisible();
+  await page.getByRole('button',{name:/^Fees collected/}).click();
+  await expect(page.getByText(/₹1,000 of ₹2,500 · 1 invoice/)).toBeVisible();
+  await page.getByRole('button',{name:'Open source records',exact:true}).click();
+  await expect(page.getByRole('tab',{name:'Fees',exact:true})).toHaveAttribute('aria-current','page');
+});
+test('TILE-03 Attendance tile says plainly that the figure is not available yet (failure/empty case)',async({page})=>{
+  await open(page);
+  await page.getByRole('button',{name:/^Attendance/}).click();
+  await expect(page.getByText('not available yet').first()).toBeVisible();
+  await expect(page.getByText(/not available yet. It needs a summary/)).toBeVisible();
+  await shot(page,'owner-metric-att');
+});
+test('TILE-04 a failed fees load shows Not available, never 0%',async({page})=>{
+  await open(page,false);
+  await page.addInitScript(()=>{const f=window.fetch;window.fetch=async(i:any,o:any)=>String(i?.url??i).includes('/fee_invoice_balances')?new Response('{}',{status:500}):f(i,o);});
+  await page.reload();
+  await expect(page.getByRole('button',{name:/^Fees collected: Not available/})).toBeVisible({timeout:15000});
+});
+test('HERO-01 Next class hero shows the next scheduled class and Open goes to Schedule',async({page})=>{
+  await open(page);
+  await expect(page.getByText(/^Next class · /)).toBeVisible();
+  await expect(page.getByText('Fictional Clay Class').first()).toBeVisible();
+  await shot(page,'owner-today-hero');
+  await page.getByRole('button',{name:/^Open Fictional Clay Class/}).click();
+  await expect(page.getByRole('tab',{name:'Schedule',exact:true})).toHaveAttribute('aria-current','page');
+});
+test('HERO-02 no upcoming class means no hero (empty case)',async({page})=>{
+  await backend(page,{academy:true});await login(page);
+  await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
+  await expect(page.getByText(/^Next class · /)).toHaveCount(0);
+});
+test('capture V3 metric view',async({page})=>{
+  test.skip(!process.env.UI_PARITY,'capture only on request');
+  await page.goto('file://'+resolve('docs/product/coach-plus/prototype/coach-plus-prototype.html'));
+  await page.evaluate(`(()=>{const b=document.createElement('button');b.dataset.cov='metric:upd';document.body.appendChild(b);b.click();b.remove()})()`);
+  await page.locator('#phone').screenshot({path:`${out}/v3/owner-metric-upd.png`});
+});
