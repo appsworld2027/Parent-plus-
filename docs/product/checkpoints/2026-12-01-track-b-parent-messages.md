@@ -31,3 +31,8 @@ Parent-side unread badge in the Parent app; where a coach's report about a paren
 ## Review round 1 (APPROVE WITH FIXES), fixed in the next commit
 F1 grants now sit directly after each function. F2 closed only when the child has enrolments and none is current or future, or the student is archived (tests added, red first). F3 report key resets on reason change and on cancel (test added, mutation-checked). F5 test: same key on a different link raises 42501 (mutation-checked).
 Known follow-ups, not done: F4, F6, F7 (as listed in the review, not re-stated here), F8 the old `report_family_thread` is still granted to authenticated and stores reports without a key; revoke it once the controller confirms nothing calls it.
+
+## Hosted database change record (controller, 1 Dec 2026) - written BEFORE applying
+Founder said "ok go ahead" to applying the dependency chain in order. Target: `parentplus-dev` (zcgcnycnanqkbdlwojln) only.
+Pre-checks (read-only): hosted `message_side` and `send_family_message` are identical to candidate 074; `family_messages` and `family_thread_reports` hold 0 rows; `caller_email_verified`, `academy_assistants`, `academies.timezone`, `enrolments`, `students.archived_at` exist; `list_parent_support_reports` and `family_thread_reads` do not. `coach_private.schema_migrations` stops at 20261117090944 although later objects exist (ledger is stale, not authoritative).
+Order: (1) 202612010001 independent support triage (additive: 3 tables, 4 functions, no operator enrolled); (2) 202612010002 parent messages inbox (reviewed, fixes ec2aa81). Both additive; rollback notes in the files. Results are recorded below after apply.
