@@ -39,6 +39,7 @@ import { prototypeWeight } from './src/ui/prototypeTheme';
 import { coachColors as c } from './src/ui/coachTheme';
 import { PrototypeIcon } from './src/ui/PrototypeIcon';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
+import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
 import { NeedsYou } from './src/today/NeedsYou';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
@@ -63,10 +64,7 @@ import type { Recipient } from './src/observations/model';
 function coachGreeting(timezone:string) { const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:timezone}).format(new Date())); return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening'; }
 
 type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Support';
-const tabs: { name: Screen; glyph: string }[] = [
-  { name: 'Today', glyph: 'home' }, { name: 'Schedule', glyph: 'cal' },
-  { name: 'Post', glyph: 'plus' }, { name: 'Students', glyph: 'users' }, { name: 'Fees', glyph: 'wallet' }, { name: 'Profile', glyph: 'users' }, { name: 'Listing', glyph: 'star' },
-];
+const glyphs: Record<string, string> = { Today: 'home', Schedule: 'cal', Post: 'plus', Students: 'users', Fees: 'wallet', Profile: 'users', Listing: 'star' };
 const stages: Record<string, { title: string; body: string; detail: string }> = {
   Schedule: { title: 'A little structure. More room to teach.', body: 'Your batches and dated class sessions will live here.', detail: 'Scheduling follows account and academy setup. No classes have been loaded.' },
   Post: { title: 'Small observations. Meaningful progress.', body: 'Write an update for a child or your whole batch.', detail: 'Open a class, write feedback, review it and share the child’s update to Parent.' },
@@ -215,6 +213,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               feesError={needsYouFeesError}
             />
           </>}
+          {/* Parent messages inbox item: Track B supplies src/messages/inboxToday.tsx (CoachMessagesToday); the controller wires it here. */}
+          <View testID="parent-messages-slot" />
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -239,6 +239,11 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text style={styles.eyebrow}>HERE TO HELP</Text>
           <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
           <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Your account</Text>
+            <Action label="Profile" secondary onPress={() => navigate('Profile')} />
+            <Action label="Listing" secondary onPress={() => navigate('Listing')} />
+          </View>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Public configuration</Text><Text style={styles.statusValue}>{appConfig.configured ? 'Provided' : 'Not configured'}</Text></View>
@@ -274,7 +279,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
           <View style={styles.empty}>
-            <PrototypeIcon name={tabs.find(tab => tab.name === screen)?.glyph??'star'} size={38} color={c.sky}/>
+            <PrototypeIcon name={glyphs[screen]??'star'} size={38} color={c.sky}/>
             <Text style={styles.sectionTitle}>Coming in the next modules</Text>
             <Text style={styles.emptyBody}>{stages[screen].detail}</Text>
             <Action label="View setup status" secondary onPress={() => navigate('Support')} />
@@ -283,12 +288,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
-      <View accessibilityRole="tablist" style={styles.nav}>
-        {tabs.map(tab => <Pressable key={tab.name} accessibilityRole="tab" accessibilityLabel={tab.name === 'Post' ? 'Feedback' : tab.name} accessibilityState={{ selected: screen === tab.name }} aria-selected={screen===tab.name} onPress={() => navigate(tab.name)} style={[styles.navItem,tab.name==='Post'&&styles.postItem]}>
-          <View style={[styles.navGlyph, tab.name === 'Post' && styles.postGlyph]}><PrototypeIcon name={tab.glyph} size={tab.name==='Post'?26:22} strokeWidth={tab.name==='Post'?2.4:1.9} color={tab.name==='Post'?c.black:screen===tab.name?c.white:'#8a8a96'}/></View>
-          <Text style={[styles.navLabel, screen === tab.name && styles.navLabelActive]}>{tab.name === 'Post' ? 'Feedback' : tab.name}</Text>
-        </Pressable>)}
-      </View>
+      <CoachBottomNav current={screen} onSelect={navigate} />
       <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. Any earlier device draft is retained.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); setScreen(pendingNavigation); setPendingNavigation(null); } }} />
@@ -324,7 +324,7 @@ const styles = StyleSheet.create({
   brandRow:{flexDirection:'row',alignItems:'center',gap:9},brandIcon:{width:30,height:30,borderRadius:10,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
-  scrollContent:{paddingBottom:118},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
   subtitle:{fontSize:13,lineHeight:18.2,color:c.muted},needsYouHeading:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.white,marginTop:10},needsYouError:{fontSize:12.5,lineHeight:19,color:c.rose,marginTop:6},
@@ -336,7 +336,4 @@ const styles = StyleSheet.create({
   devCard:{backgroundColor:c.surface,padding:14,borderRadius:18,gap:12,borderWidth:1,borderColor:c.border},notice:{padding:12,color:c.sky,backgroundColor:c.raised,lineHeight:20,borderRadius:14},
   report:{fontFamily:Platform.OS==='ios'?'Menlo':'monospace',fontSize:11,lineHeight:18,color:c.white},empty:{backgroundColor:c.surface,padding:18,borderRadius:18,gap:14,borderWidth:1,borderColor:c.border,marginTop:12},
   emptyBody:{color:c.muted,fontSize:13,lineHeight:20},footer:{color:c.dim,fontSize:10,textAlign:'center',paddingVertical:12},
-  nav:{position:'absolute',left:12,right:12,bottom:14,height:70,borderRadius:24,backgroundColor:Platform.OS==='web'?'var(--parentplus-coach-nav)':'#141417ef',borderWidth:1,borderColor:'#2c2c33',flexDirection:'row',alignItems:'center',shadowColor:c.black,shadowOpacity:.5,shadowRadius:28,shadowOffset:{width:0,height:12},elevation:8},
-  navItem:{flex:1,alignItems:'center',justifyContent:'center',minHeight:52,gap:3},navGlyph:{height:26,alignItems:'center',justifyContent:'center'},postItem:{marginTop:-24},
-  postGlyph:{width:56,height:56,borderRadius:19,backgroundColor:c.white,shadowColor:c.black,shadowOpacity:.5,shadowRadius:22,shadowOffset:{width:0,height:8},elevation:4},navLabel:{color:'#8a8a96',fontSize:10.5,fontWeight:prototypeWeight(750)},navLabelActive:{color:c.white},
 });
