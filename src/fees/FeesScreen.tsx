@@ -17,6 +17,9 @@ import { billingOptions, invoiceStatus, operationSummary, paymentAmount, validDa
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
+import { Chip, FeeRow, ProgressBar } from './FeeV3';
+import { FeePlanCard } from './FeePlanCard';
+import { FEE_FILTERS, filterFeeRows, invoiceChip, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOverdueInvoices } from './service';
 import { monthLabel, overdueRows } from '../today/overdueFees';
 
@@ -41,14 +44,12 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [overdueInvoices, setOverdueInvoices] = useState<Invoice[]>([]);
   const [list, setList] = useState<Awaited<ReturnType<typeof listInvoices>> | null>(null);
   const [detail, setDetail] = useState<FeeDetail | null>(null);
-  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect'>('list');
+  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan'>('list');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
   const [enrolment, setEnrolment] = useState(''), [due, setDue] = useState(`${month}-10`);
-  const [batchView, setBatchView] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
-  const [feeSearch, setFeeSearch] = useState('');
-  const [feeFilter, setFeeFilter] = useState<'all'|'pending'|'paid'>('all');
+  const [feeFilter, setFeeFilter] = useState<FeeFilter>('All');
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
   const [form, setForm] = useState<'payment' | 'void' | 'reverse' | null>(null);
   const [amount, setAmount] = useState(''), [date, setDate] = useState(today);
@@ -89,7 +90,9 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const choices = context ? billingOptions(context, month) : [];
   const selected = choices.find(item => item.id === enrolment);
   const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
-  const selectedBatch = overview?.batches.find(batch => batch.id === batchView);
+  const headline = monthHeadline(list?.invoices ?? [], today);
+  const rows = filterFeeRows(feeFilter, list?.invoices ?? [], overdueInvoices, today);
+  const unbilled = overview ? overview.rows.filter(row => !row.invoice && !row.voided && row.expected > 0) : [];
   const overdue = context ? overdueRows(overdueInvoices, context.students, context.enrolments, today) : [];
 
   const reload = useCallback(async (targetMonth: string) => {
@@ -211,9 +214,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   }
   const invoice = detail?.invoice;
   return <View style={s.root}>
-    <Text style={s.kicker}>FEES, WITH A CLEAR RECORD</Text>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? 'Fee details' : view === 'collect' ? 'Record fee received' : selectedBatch ? selectedBatch.name : 'Fees'}</Text>
-    <Text style={s.body}>Your monthly fees at a glance. Open a batch to see each student’s fee and record payments received.</Text>
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? 'Fee details' : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
+    {(view === 'list' || view === 'plan') && <Text style={s.body}>{view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}
     {pending && <View style={s.pending}>
@@ -233,13 +235,10 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
       confirmLabel="Discard fee entries" cancelLabel="Keep editing" onConfirm={closeForm} onCancel={() => setDiscard(false)} />
     {view === 'list' ? <>
       <View style={s.monthRow}>
-        <Field label="Billing month (YYYY-MM)" value={month} max={7} disabled={disabled} onChange={setMonth} />
-        <Button label="Show month" soft disabled={disabled} onPress={() => {
-          if (!validMonth(month)) { error('Enter a valid billing month as YYYY-MM.'); return; }
-          setFilterMonth(month); setBatchView(null); void reload(month);
-        }} />
+        {monthChips(today).map(chip => <Chip key={chip.month} label={chip.label} selected={filterMonth === chip.month} disabled={disabled}
+          onPress={() => { setFilterMonth(chip.month); setMonth(chip.month); void reload(chip.month); }} />)}
       </View>
-      {overview && !selectedBatch && overdue.length > 0 && <View testID="fees-overdue-section" style={s.card}>
+      {overview && overdue.length > 0 && <View testID="fees-overdue-section" style={s.card}>
         <Text accessibilityRole="header" style={s.title}>Overdue</Text>
         {overdue.map(row => <View key={row.studentId} testID="fees-overdue-row" style={{ gap: 2 }}>
           <Text style={s.title}>{row.name}</Text>
@@ -247,59 +246,36 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
           <Text style={s.badge}>{formatFee(row.paise)} due</Text>
         </View>)}
       </View>}
-      {overview && <>
-        <View style={s.summaryHero}>
-          <Text style={s.heroLabel}>{filterMonth} · {selectedBatch ? selectedBatch.name : 'ALL BATCHES'}</Text>
-          <Text style={s.heroAmount}>{formatFee((selectedBatch ?? overview).collected)}</Text><Text style={s.heroLabel}>Collected for this month</Text>
-          <View style={s.metricRow}>
-            <View><Text style={s.metricValue}>{(selectedBatch ?? overview).students}</Text><Text style={s.heroLabel}>Students</Text></View>
-            <View><Text style={s.metricValue}>{formatFee((selectedBatch ?? overview).pending)}</Text><Text style={s.heroLabel}>Pending</Text></View>
-          </View>
-          <Text style={s.heroLabel}>Monthly fees: {formatFee((selectedBatch ?? overview).expected)}</Text>
-        </View>
-        <Text style={s.caption}>Received against {filterMonth} fees, including partial payments. Students are counted once overall; each batch has its own fee. Test payments are excluded.</Text>
-        {selectedBatch ? <>
-          <Button label="Back to fee overview" soft disabled={busy} onPress={() => {setBatchView(null);setFeeSearch('');setFeeFilter('all');}} />
-          <Field label="Find student in fees" max={100} value={feeSearch} disabled={busy} onChange={setFeeSearch} />
-          <View style={s.monthRow}>{(['all','pending','paid'] as const).map(filter => <Button key={filter} label={filter==='all'?'All students':filter==='pending'?'Pending fees':'Paid fees'} soft={feeFilter!==filter} disabled={busy} onPress={()=>setFeeFilter(filter)} />)}</View>
-          {selectedBatch.rows.filter(row=>row.student.toLowerCase().includes(feeSearch.toLowerCase()) && (feeFilter==='all'||(feeFilter==='pending'?row.pending>0:row.expected>0&&row.pending===0))).map(row => <View key={row.enrolment} style={s.card}>
-            <Text style={s.title}>{row.student}{row.archived?' · Archived':''}</Text>
-            <Text style={s.body}>Monthly fee {formatFee(row.expected)} · Collected {formatFee(row.collected)}</Text>
-            <Text style={s.badge}>{row.voided?'Cancelled fee':row.expected===0?'No fee due':row.pending===0?'Paid':`Pending ${formatFee(row.pending)}`}</Text>
-            {row.pending>0 && <Button label={`Record fee for ${row.student}`} disabled={disabled} onPress={()=>{
-              setCollectTarget(row);setView('collect');setAmount('');setDate(today);setMethod('cash');setReference('');setDirty(false);error('');notice('');
-            }} />}
-            {row.invoice && <Button label={`View fee history for ${row.student}`} soft disabled={busy} onPress={()=>{void openInvoice(row.invoice!.id);}} />}
-          </View>)}
-        </> : <>
-          <Text style={s.title}>Batch-wise fees</Text>
-          {!overview.batches.length && <Text style={s.body}>No students enrolled for this month. Add students to batches in Students to start tracking fees.</Text>}
-          {overview.batches.map(batch=><View key={batch.id} style={s.card}>
-            <View style={s.batchHeading}><Text style={s.title}>{batch.name}</Text><Text style={s.badge}>{batch.students} students</Text></View>
-            <View style={s.metricRow}><View><Text style={s.moneyValue}>{formatFee(batch.collected)}</Text><Text style={s.caption}>Collected</Text></View>
-              <View><Text style={s.moneyValue}>{formatFee(batch.pending)}</Text><Text style={s.caption}>Pending</Text></View></View>
-            <Text style={s.body}>Monthly total {formatFee(batch.expected)}</Text>
-            <Button label={`View fees for ${batch.name}`} soft disabled={busy} onPress={()=>{setBatchView(batch.id);setFeeSearch('');setFeeFilter('all');onViewChange();}} />
-          </View>)}
-        </>}
-      </>}
+      {list && <View style={s.card}>
+        <View style={s.headline}><Text testID="fee-collected" style={s.heroAmount}>{formatFee(headline.collected)}</Text><Text testID="fee-total" style={s.body}>of {formatFee(headline.total)}</Text></View>
+        <ProgressBar percent={headline.percent} />
+        <Text testID="fee-due-overdue" style={s.body}>Due {formatFee(headline.due)} · Overdue (this month) {formatFee(headline.overdue)}</Text>
+        <Text style={s.caption}>Collected for this month</Text>
+        <Button label="Review all overdue follow-ups" soft disabled={busy} onPress={() => setFeeFilter('Overdue')} />
+      </View>}
+      <View style={s.monthRow}>{FEE_FILTERS.map(f => <Chip key={f.key} label={f.label} selected={feeFilter === f.key} disabled={busy} onPress={() => setFeeFilter(f.key)} />)}</View>
+      {list && <View style={s.card}>
+        {!rows.length && <Text style={s.body}>No invoices here.</Text>}
+        {rows.map((row, index) => <FeeRow key={row.id} index={index} name={row.student_name} subtitle={rowSubtitle(row)} chip={invoiceChip(row, today)}
+          label={`Open invoice for ${row.student_name}`} disabled={busy} onPress={() => { void openInvoice(row.id); }} />)}
+        {list.more && <Button label="Load more invoices" soft disabled={loading || busy} onPress={() => { void more(); }} />}
+      </View>}
+      {overview && unbilled.length > 0 && <View style={s.card}>
+        <Text style={s.title}>Not invoiced yet</Text>
+        <Text style={s.caption}>Record a fee received for these students without creating an invoice first.</Text>
+        {unbilled.map((row, index) => <FeeRow testID="fee-unbilled-row" key={row.enrolment} index={index} name={row.student} subtitle={`${row.batch} · ${filterMonth} · ${formatFee(row.expected)}`} chip="Due"
+          label={`Record fee for ${row.student}`} disabled={disabled} onPress={() => {
+            setCollectTarget(row); setView('collect'); setAmount(''); setDate(today); setMethod('cash'); setReference(''); setDirty(false); error(''); notice('');
+          }} />)}
+      </View>}
+      <View style={s.monthRow}>
+        <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setMonth(filterMonth); setEnrolment(''); setDue(`${filterMonth}-10`); setDirty(false); error(''); notice(''); }} />
+        <Button label="Fee plan" soft disabled={busy} onPress={() => setView('plan')} />
+      </View>
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
-      <Button label={advanced?'Hide invoice history':'Invoice history and corrections'} soft disabled={busy} onPress={()=>setAdvanced(value=>!value)} />
-      {advanced && <>
-      <Button label="Create invoice" disabled={disabled || !list || month !== filterMonth} onPress={() => {
-        setView('create'); setEnrolment(''); setDue(`${filterMonth}-10`); setDirty(false); error(''); notice('');
-      }} />
-      {month !== filterMonth && <Text style={s.body}>Select Show month to update the list. Currently showing {filterMonth}.</Text>}
-      {list && <Text style={s.caption}>Billing month: {filterMonth}. Includes voided invoices so corrections remain visible.</Text>}
-      {list && !list.invoices.length && <Text style={s.body}>No invoices for this billing month.</Text>}
-      {list?.invoices.map(row => <View key={row.id} style={s.card}>
-        <Text style={s.title}>{row.student_name}</Text><Text style={s.body}>{row.batch_name} · {row.billing_month.slice(0, 7)}</Text>
-        <Text style={s.badge}>{invoiceStatus(row, today)}</Text>
-        <Text style={s.body}>Invoice {formatFee(row.amount_paise)} · {row.voided_at ? 'Voided' : `Outstanding ${formatFee(row.balance_paise)}`}</Text>
-        <Button label={`Open invoice for ${row.student_name}`} soft disabled={busy} onPress={() => { void openInvoice(row.id); }} />
-      </View>)}
-      {list?.more && <Button label="Load more invoices" soft disabled={loading || busy} onPress={() => { void more(); }} />}
-      </>}
+    </> : view === 'plan' ? <>
+      <FeePlanCard defaultOpen />
+      <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'create' ? <View style={s.card}>
       <Text style={s.title}>Billing month: {month}</Text>
       <Text style={s.body}>Choose one enrolment active during this month. The full current monthly batch fee is used; there is no automatic proration.</Text>
@@ -381,7 +357,7 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
   </View>;
 }
 const s = StyleSheet.create({
-  summaryHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:12},heroLabel:{color:c.muted,fontSize:12,lineHeight:18},heroAmount:{color:c.text,fontSize:24,letterSpacing:-0.8,fontWeight:'700'},metricRow:{flexDirection:'row',justifyContent:'space-between',gap:12,flexWrap:'wrap'},metricValue:{color:c.text,fontSize:19,letterSpacing:-0.6,fontWeight:'700'},moneyValue:{color:c.text,fontSize:19,fontWeight:'700'},monthRow:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},batchHeading:{gap:6},
+  headline:{flexDirection:'row',alignItems:'baseline',gap:8},summaryHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:12},heroLabel:{color:c.muted,fontSize:12,lineHeight:18},heroAmount:{color:c.text,fontSize:24,letterSpacing:-0.8,fontWeight:'700'},metricRow:{flexDirection:'row',justifyContent:'space-between',gap:12,flexWrap:'wrap'},metricValue:{color:c.text,fontSize:19,letterSpacing:-0.6,fontWeight:'700'},moneyValue:{color:c.text,fontSize:19,fontWeight:'700'},monthRow:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},batchHeading:{gap:6},
   root:{gap:16},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},heading:{color:c.text,fontSize:30,lineHeight:31.5,letterSpacing:-1.2,fontWeight:'700'},title:{color:c.text,fontSize:15.5,fontWeight:'700',letterSpacing:-0.2},
   body:{color:c.muted,fontSize:13,lineHeight:20},caption:{color:c.muted,fontSize:11.5,lineHeight:17},card:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:14},
   pending:{backgroundColor:c.raised,padding:14,borderRadius:18,gap:12,borderWidth:1,borderColor:c.sun},warning:{color:c.sun,fontSize:13,lineHeight:20},badge:{color:c.sky,fontWeight:'800',fontSize:13},field:{gap:7},label:{color:c.muted,fontSize:12,fontWeight:prototypeWeight(750)},

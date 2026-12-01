@@ -51,10 +51,10 @@ test('FV3-01 month chips replace the billing-month field; choosing one loads tha
   await expect(page.getByRole('textbox', { name: 'Billing month (YYYY-MM)' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Show month', exact: true })).toHaveCount(0);
   for (const chip of [PREV, CUR, NEXT]) await expect(page.getByRole('button', { name: chip.label, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: CUR.label, exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: CUR.label, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(rowOf(page, 'Fictional Aarav')).toBeVisible();
   await page.getByRole('button', { name: NEXT.label, exact: true }).click();
-  await expect(page.getByRole('button', { name: NEXT.label, exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: NEXT.label, exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(rowOf(page, 'Fictional Aarav')).toHaveCount(0);
   await expect(page.getByText('No invoices here.', { exact: true })).toBeVisible();
 });
@@ -83,7 +83,7 @@ test('FV3-03 each student row shows avatar initial, "batch · month · amount", 
 test('FV3-04 filter chips All / Overdue · all months / Due / Paid / Voided; Overdue spans months (K3)', async ({ page }) => {
   await openFees(page);
   for (const label of ['All', 'Overdue · all months', 'Due', 'Paid', 'Voided']) await expect(page.getByRole('button', { name: label, exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'All', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('fee-row')).toHaveCount(5); // five this month, last month's debt is not in All
   await page.getByRole('button', { name: 'Paid', exact: true }).click();
   await expect(page.getByTestId('fee-row')).toHaveCount(1); await expect(rowOf(page, 'Fictional Ria')).toBeVisible();
@@ -99,7 +99,7 @@ test('FV3-04 filter chips All / Overdue · all months / Due / Paid / Voided; Ove
 test('FV3-05 "Review all overdue follow-ups" applies the Overdue filter', async ({ page }) => {
   await openFees(page);
   await page.getByRole('button', { name: 'Review all overdue follow-ups', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Overdue · all months', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: 'Overdue · all months', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('fee-row')).toHaveCount(3);
 });
 
