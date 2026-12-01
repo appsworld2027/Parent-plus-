@@ -17,6 +17,15 @@ describe('Coach Plus V3 top bar', () => {
     expect(html({ showBack: true })).toContain('aria-label="Go back"');
     expect(html({ showBack: false })).not.toContain('aria-label="Go back"');
   });
+  it('never shows a count or says nothing needs you while loading or after a failed load', () => {
+    for (const state of ['loading', 'error'] as const) {
+      const h = html({ count: state });
+      expect(h).not.toContain('data-testid="bell-count"');
+      expect(h).not.toContain('Nothing needs you');
+    }
+    expect(html({ count: 'error' })).toContain('aria-label="Needs you could not be loaded"');
+    expect(html({ count: 'loading' })).toContain('aria-label="Checking what needs you"');
+  });
   it('omits the count badge at zero and labels the bell accordingly', () => {
     const h = html({ count: 0 });
     expect(h).toContain('aria-label="Nothing needs you"');

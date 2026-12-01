@@ -4,7 +4,7 @@ import { Text } from './Typography';
 import { coachColors as c } from './coachTheme';
 
 // Coach Plus V3 top bar (prototype #top): back arrow, Coach Plus + academy and role, bell with count (opens Today), menu.
-type Props = { academy: string; role: string; count: number; showBack?: boolean; onBack: () => void; onBell: () => void; onMenu: () => void };
+type Props = { academy: string; role: string; count: number | 'loading' | 'error'; showBack?: boolean; onBack: () => void; onBell: () => void; onMenu: () => void };
 
 export function CoachTopBar({ academy, role, count, showBack = false, onBack, onBell, onMenu }: Props) {
   return <View style={s.bar}>
@@ -13,9 +13,9 @@ export function CoachTopBar({ academy, role, count, showBack = false, onBack, on
       <Text style={s.brand} numberOfLines={1}>Coach Plus</Text>
       <View style={s.subRow}><Text style={s.sub} numberOfLines={1}>{academy}</Text><Text style={s.sub}>{` · ${role}`}</Text></View>
     </View>
-    <Pressable accessibilityRole="button" accessibilityLabel={count > 0 ? `${count} items need you` : 'Nothing needs you'} onPress={onBell} style={s.ib}>
+    <Pressable accessibilityRole="button" accessibilityLabel={count === 'error' ? 'Needs you could not be loaded' : count === 'loading' ? 'Checking what needs you' : count > 0 ? `${count} items need you` : 'Nothing needs you'} onPress={onBell} style={s.ib}>
       <Text style={s.glyph}>🔔</Text>
-      {count > 0 && <View testID="bell-count" style={s.badge}><Text style={s.badgeText}>{count > 99 ? '99+' : count}</Text></View>}
+      {typeof count === 'number' && count > 0 && <View testID="bell-count" style={s.badge}><Text style={s.badgeText}>{count > 99 ? '99+' : count}</Text></View>}
     </Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={onMenu} style={s.ib}><Text style={s.glyph}>☰</Text></Pressable>
   </View>;

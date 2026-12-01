@@ -43,7 +43,7 @@ import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { CoachTopBar } from './src/ui/CoachTopBar';
 import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
 import { attendanceMetric, bellCount, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
-import { loadTodayHeader, type TodayHeaderData } from './src/today/todayTilesService';
+import { useTodayHeader } from './src/today/useTodayHeader';
 import { getStudentsNeedingFeedback } from './src/today/needsYou';
 import { overdueRows } from './src/today/overdueFees';
 import { CoachMessagesToday } from './src/messages/inboxToday';
@@ -119,7 +119,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
   const [needsYouLoading, setNeedsYouLoading] = useState(false);
-  const [header, setHeader] = useState<TodayHeaderData | null>(null);
+  const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
   const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
   // K4: the app has one owner identity and no Coach role yet; tiles and nav share this role.
   const role = 'Owner' as const;
@@ -150,9 +150,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       }
     }
     void load();
-    const tz = auth.academy.timezone ?? 'Asia/Kolkata';
-    const month = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
-    loadTodayHeader(auth.academy.id, tz, month).then(h => { if (active) setHeader(h); }).catch(() => { if (active) setHeader({ invoices: null, next: null, nextFailed: true }); });
     return () => { active = false; };
   }, [screen, auth.academy?.id]);
   useEffect(() => {
@@ -200,8 +197,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
       {(() => {
         const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
         const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-        const settled = !needsYouLoading && !needsYouError;
-        const count = settled && auth.academy ? bellCount(needsYouFeedbackError ? 0 : getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, needsYouFeesError ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length) : 0;
+        // Never 0 or "nothing needs you" unless the lists really loaded: a failure in any part has no number.
+        const count: number | 'loading' | 'error' = !auth.academy ? 0 : needsYouError || needsYouFeedbackError || needsYouFeesError ? 'error' : needsYouLoading ? 'loading'
+          : bellCount(getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length);
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
           onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;

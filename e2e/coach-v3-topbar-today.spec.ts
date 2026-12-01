@@ -1,5 +1,4 @@
 import {expect,test,type Page} from '@playwright/test';
-import {resolve} from 'node:path';
 import {backend,login} from './support/backend';
 // Coach Plus V3 top bar and Today header (tiles, Next class hero). Oracle: docs/product/coach-plus/prototype (#top, V.today, V.metric).
 // UI_PARITY=1 also saves screenshots beside the V3 captures: docs/product/coach-plus/ui-parity/current/.
@@ -95,9 +94,12 @@ test('HERO-02 no upcoming class means no hero (empty case)',async({page})=>{
   await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
   await expect(page.getByText(/^Next class · /)).toHaveCount(0);
 });
-test('capture V3 metric view',async({page})=>{
-  test.skip(!process.env.UI_PARITY,'capture only on request');
-  await page.goto('file://'+resolve('docs/product/coach-plus/prototype/coach-plus-prototype.html'));
-  await page.evaluate(`(()=>{const b=document.createElement('button');b.dataset.cov='metric:upd';document.body.appendChild(b);b.click();b.remove()})()`);
-  await page.locator('#phone').screenshot({path:`${out}/v3/owner-metric-upd.png`});
+test('TOP-04 a failed Needs you load never says nothing needs you and shows no count',async({page})=>{
+  await open(page,false);
+  await page.addInitScript(()=>{const f=window.fetch;window.fetch=async(i:any,o:any)=>String(i?.url??i).includes('/observations')?new Response('{}',{status:500}):f(i,o);});
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Needs you could not be loaded',exact:true})).toBeVisible({timeout:15000});
+  await expect(page.getByTestId('bell-count')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Nothing needs you',exact:true})).toHaveCount(0);
+  await shot(page,'topbar-bell-error');
 });
