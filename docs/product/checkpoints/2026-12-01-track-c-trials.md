@@ -14,3 +14,4 @@ Database change list (candidate only, NOT applied to any hosted database)
 
 Older tests (tests/trial-enrolment-candidate.test.ts) still validate the earlier file only and are intentionally unchanged.
 Not run: hosted DB, preview/device walk, Playwright.
+Founder test script row: 108 (renumbered from 106 by the controller).

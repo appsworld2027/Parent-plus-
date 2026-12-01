@@ -9,3 +9,4 @@ Decisions (recommended option taken, reversible):
 
 Acceptance: see SCENARIOS.csv (TG-01..10 database, TG-C1..C7 component, TG-U1..U3 unit).
 Rollback: re-run 202611300070_trial_enrolment.sql. No table or column changes.
+Founder test script row: 108.

@@ -22,7 +22,7 @@ async function selectSubjects(page:Page) {
   await page.getByRole('checkbox',{name:'Everyone pictured is selected above',exact:true}).check();
 }
 async function feedback(page:Page,linked=false) {
-  await page.getByRole('tab',{name:'Feedback',exact:true}).click();
+  await page.getByRole('tab',{name:'Post',exact:true}).click();
   await page.getByRole('button',{name:'Write feedback',exact:true}).click();
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
   if(linked)await page.getByRole('combobox',{name:'Linked class (optional)',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.classes[0].id));
@@ -75,7 +75,7 @@ test('parent approval saves a held per-child feedback snapshot with consented vi
   expect(snapshot.state).toBe('awaiting_parent_link');expect(snapshot.media_ids).toHaveLength(1);expect(snapshot.snapshot.note).toContain('shaped a bowl');
   expect(JSON.stringify(snapshot)).not.toContain('signedUrl');
   await page.screenshot({path:info.outputPath('reviewed-parent-handoff.png'),fullPage:true});
-  await page.reload();await page.getByRole('tab',{name:'Feedback',exact:true}).click();
+  await page.reload();await page.getByRole('tab',{name:'Post',exact:true}).click();
   await page.getByRole('button',{name:'Open recorded observation',exact:true}).click();await prepare(page);
   await expect(page.getByText(/Fictional Ria · revision 1 · Awaiting verified parent connection/)).toBeVisible();
   await page.getByRole('button',{name:'Cancel Parent handoff for Fictional Ria',exact:true}).click();

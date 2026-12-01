@@ -240,7 +240,7 @@ async function signOutHere(page: Page) {
 }
 async function makeDrafts(page: Page) {
   // Feedback draft with a selected child, then an attendance draft (same steps as SS-05..SS-08).
-  await page.getByRole('tab', { name: 'Feedback', exact: true }).click();
+  await page.getByRole('tab', { name: 'Post', exact: true }).click();
   await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
   await page.getByRole('combobox', { name: 'Student for this feedback', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.students[0].id));
@@ -454,7 +454,7 @@ test('SO-07 coach B signing in after coach A on one device sees none of A’s da
   const requestsBefore = server.requests.length;
   await signedIn(page, B_EMAIL, B_PASSWORD);
   await expect(page.getByText(B_ACADEMY).first()).toBeVisible();
-  for (const tab of ['Today', 'Schedule', 'Feedback', 'Students', 'Fees']) {
+  for (const tab of ['Today', 'Schedule', 'Post', 'Students', 'Fees']) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await page.waitForTimeout(500);
     const text = await pageText(page);
