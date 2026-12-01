@@ -27,3 +27,15 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 | MS-09 | At most 60 messages per hour per sender per thread; the 61st is refused with a plain message |
 Out: attachments, push or email notification of new messages, delivery or read receipts, a moderation console, group threads, deleting messages.
 Tests: tests/parent-messages.test.ts, tests/parent-messages-candidate.test.ts (disposable DB), tests/component/MessageThread.interact.test.tsx. NOT RUN: live run on the preview with a real coach and parent login; device; Cezar.
+
+## Founder-approved independent support triage (DEF-B2)
+
+Source: [Coach Plus decision log](../coach-plus/DECISIONS_LOG.md#founder-approved-decision--independent-triage-for-parent-reports), 1 Dec 2026. The [database candidate](../../../supabase/candidates/202612010001_independent_support_triage.sql) has isolated coverage for restricted queue access and audited state transitions. No operator is provisioned by the migration. The case-review interface, scoped investigation, parent receipt and duplicate-safe submission remain open. The candidate has not been applied to a hosted database.
+
+| ID | Acceptance |
+|---|---|
+| MS-10 | An authenticated parent can submit a report for their own linked conversation. The report enters the independent Parent Plus support queue with a reference and a recorded submission time. |
+| MS-11 | Only explicitly authorized independent Parent Plus support can read and act on a parent’s report about academy staff. The reported academy, its owner and staff, unrelated users, and signed-out users cannot read or update reports or infer their status through app or API responses. |
+| MS-12 | Support can record triage and resolution with actor and time. The queue exposes only data needed to review the report. Access is revocable and state changes are auditable. |
+| MS-13 | A failed submission preserves the parent’s draft and offers a safe retry. The app confirms independent receipt only after the report is stored in the support queue. |
+| MS-14 | Verify handling of existing private parent reports and duplicate retries in an isolated environment with fictional accounts before enabling the workflow. |
