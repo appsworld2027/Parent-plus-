@@ -1,6 +1,6 @@
 -- CANDIDATE (audit DEF-A4, DEF-A11: trials). Additive only: replaces three functions from 202611300070_trial_enrolment.sql, no table or column changes.
 -- DEF-A4: accepting needs a proposed time; enrolling needs a proposed time AND a family "yes"; a family reply can be logged on an accepted request.
--- DEF-A11: enrolling reuses an existing active child (same academy, same name ignoring case/spaces, same guardian phone by digits) instead of creating a duplicate.
+-- DEF-A11: enrolling reuses an existing active child only on same name AND same guardian phone (digits, both non-empty); same name with a missing phone is refused with a clear message; a different non-empty phone is a different child.
 -- ROLLBACK: re-run supabase/candidates/202611300070_trial_enrolment.sql (create or replace restores the earlier function bodies). No data is changed by this file.
 create or replace function public.decide_trial_request(target_request uuid, decision text, note_in text)
 returns text language plpgsql security definer set search_path = '' as $$
@@ -43,12 +43,17 @@ begin
   if char_length(g) > 100 then raise exception 'Guardian name too long' using errcode = '22023'; end if;
   if not exists (select 1 from public.batches where id = r.batch_id and academy_id = r.academy_id and archived_at is null) then raise exception 'Batch unavailable' using errcode = '22023'; end if;
   digits := regexp_replace(coalesce(r.guardian_phone, ''), '\D', '', 'g');
-  -- Same active child: same name (ignoring case and spaces) and, when both sides have a phone, the same digits.
+  -- Same active child only on name (ignoring case and spaces) AND a positive phone match (digits equal, both sides non-empty).
   select count(*), min(s.id::text)::uuid into n, sid from public.students s
-    where s.academy_id = r.academy_id and s.archived_at is null and lower(btrim(s.name)) = lower(btrim(r.child_name))
-      and (digits = '' or not exists (select 1 from public.student_contacts c where c.student_id = s.id and c.academy_id = s.academy_id and regexp_replace(coalesce(c.phone, ''), '\D', '', 'g') <> '')
-           or exists (select 1 from public.student_contacts c where c.student_id = s.id and c.academy_id = s.academy_id and regexp_replace(coalesce(c.phone, ''), '\D', '', 'g') = digits));
+    where s.academy_id = r.academy_id and s.archived_at is null and lower(btrim(s.name)) = lower(btrim(r.child_name)) and digits <> ''
+      and exists (select 1 from public.student_contacts c where c.student_id = s.id and c.academy_id = s.academy_id and regexp_replace(coalesce(c.phone, ''), '\D', '', 'g') = digits);
   if n > 1 then raise exception 'More than one child matches this name; resolve it in the roster first' using errcode = '22023'; end if;
+  -- Same name but a phone is missing on either side: neither guess nor duplicate.
+  if n = 0 and exists (select 1 from public.students s
+    where s.academy_id = r.academy_id and s.archived_at is null and lower(btrim(s.name)) = lower(btrim(r.child_name))
+      and (digits = '' or not exists (select 1 from public.student_contacts c where c.student_id = s.id and c.academy_id = s.academy_id and regexp_replace(coalesce(c.phone, ''), '\D', '', 'g') <> ''))) then
+    raise exception 'A child with this name already exists without a matching phone. Add the phone in the roster or confirm the child first' using errcode = '22023';
+  end if;
   if n = 0 then
     sid := gen_random_uuid();
     insert into public.students(id, academy_id, name) values (sid, r.academy_id, btrim(r.child_name));

@@ -15,3 +15,8 @@ Database change list (candidate only, NOT applied to any hosted database)
 Older tests (tests/trial-enrolment-candidate.test.ts) still validate the earlier file only and are intentionally unchanged.
 Not run: hosted DB, preview/device walk, Playwright.
 Founder test script row: 108 (renumbered from 106 by the controller).
+
+## Review fixes (independent review: approve with fixes)
+- Name+phone-only reuse, clear refusal when a phone is missing (TG-11..13), ended-enrolment test (TG-15), no duplicate contact (TG-14), canEnrol-without-time test (TG-U4), refusal text shown in card (TG-U5, TG-C8). Mutation checks re-run: all four new mutations killed.
+- Deliberate e2e flow change: e2e/trial-requests.spec.ts TR-03 now proposes a time before Accept (expectations unchanged; asserts Accept is absent first); fixture e2e/support/backend.ts gained the propose_trial_time rpc and refuses accept without a time. The original TR-03 was reproduced red locally (timeout clicking Accept), green after.
+- DB change list unchanged: only 202612010003_trial_guards.sql (create or replace of 3 functions), updated matching rule. Not applied anywhere.

@@ -71,8 +71,8 @@ describe('trial guards candidate', () => {
     expect(await ok(`select public.enrol_trial_child('${r}','G')`)).toBe(false); expect(await students('Fictional Amb')).toBe(2); expect((await st(r)).status).toBe('accepted');
   });
   it('TG-09 DEF-A11 a child already enrolled in the batch is not enrolled twice and the request still closes', async () => {
-    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(905)}','${academy}','Fictional Already'); insert into public.enrolments(academy_id,student_id,batch_id) values ('${academy}','${id(905)}','${batch}')`);
-    const r = await ready('Fictional Already', ''); await as(coach);
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(905)}','${academy}','Fictional Already'); insert into public.student_contacts(academy_id,student_id,name,phone) values ('${academy}','${id(905)}','Mum','+910000000001'); insert into public.enrolments(academy_id,student_id,batch_id) values ('${academy}','${id(905)}','${batch}')`);
+    const r = await ready('Fictional Already'); await as(coach);
     expect(await ok(`select public.enrol_trial_child('${r}','G')`)).toBe(true);
     expect((await rows(`select count(*)::int n from public.enrolments where student_id='${id(905)}'`))[0].n).toBe(1); expect(await students('Fictional Already')).toBe(1);
   });
@@ -80,5 +80,32 @@ describe('trial guards candidate', () => {
     await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name,archived_at) values ('${id(906)}','${academy}','Fictional Gone',now())`);
     const r = await ready('Fictional Gone'); await as(coach);
     expect(await ok(`select public.enrol_trial_child('${r}','G')`)).toBe(true); expect((await st(r)).enrolled_student_id).not.toBe(id(906));
+  });
+  it('TG-11 review: same name, existing child has no contact phone, request has a phone: refused, nothing created', async () => {
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(907)}','${academy}','Fictional Nophone')`);
+    const r = await ready('Fictional Nophone'); await as(coach);
+    expect(await ok(`select public.enrol_trial_child('${r}','G')`)).toBe(false); expect(await students('Fictional Nophone')).toBe(1); expect((await st(r)).status).toBe('accepted');
+  });
+  it('TG-12 review: same name, request has no phone, existing child has a phone: refused', async () => {
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(908)}','${academy}','Fictional Reqnophone'); insert into public.student_contacts(academy_id,student_id,name,phone) values ('${academy}','${id(908)}','Mum','+910000000001')`);
+    const r = await ready('Fictional Reqnophone', ''); await as(coach);
+    expect(await ok(`select public.enrol_trial_child('${r}','G')`)).toBe(false); expect(await students('Fictional Reqnophone')).toBe(1);
+  });
+  it('TG-13 review: the refusal says what to do', async () => {
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(909)}','${academy}','Fictional Msg')`);
+    const r = await ready('Fictional Msg'); await as(coach);
+    await expect(db.query(`select public.enrol_trial_child('${r}','G')`)).rejects.toThrow(/already exists without a matching phone/);
+  });
+  it('TG-14 review: reusing a child with no contact attaches the typed guardian and phone; an existing contact is not duplicated', async () => {
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(910)}','${academy}','Fictional Contactless'); insert into public.student_contacts(academy_id,student_id,name,phone) values ('${academy}','${id(910)}','Mum','+910000000001')`);
+    const r = await ready('Fictional Contactless'); await as(coach);
+    expect(await ok(`select public.enrol_trial_child('${r}','Mum')`)).toBe(true);
+    expect((await rows(`select count(*)::int n from public.student_contacts where student_id='${id(910)}'`))[0].n).toBe(1);
+  });
+  it('TG-15 review: an ended enrolment in the batch refuses with a clear message and creates nothing', async () => {
+    await db.exec('reset role'); await db.exec(`insert into public.students(id,academy_id,name) values ('${id(911)}','${academy}','Fictional Ended'); insert into public.student_contacts(academy_id,student_id,name,phone) values ('${academy}','${id(911)}','Mum','+910000000001'); insert into public.enrolments(academy_id,student_id,batch_id,starts_on,ends_on) values ('${academy}','${id(911)}','${batch}','2026-01-01','2026-02-01')`);
+    const r = await ready('Fictional Ended'); await as(coach);
+    await expect(db.query(`select public.enrol_trial_child('${r}','G')`)).rejects.toThrow(/Review the ended enrolment before rejoining/);
+    expect((await st(r)).status).toBe('accepted');
   });
 });

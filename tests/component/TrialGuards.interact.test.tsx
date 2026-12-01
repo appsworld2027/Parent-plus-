@@ -57,4 +57,9 @@ describe('trial guards card', () => {
     await mount(client([row('r1', 'Fictional Tara', 'accepted', { proposed_time: 'Sat' })], () => ({ data: null, error: { message: 'No open offer' } })));
     await click('Family said yes for Fictional Tara'); expect(text()).toContain('Could not save the family reply'); expect(el('Enrol Fictional Tara')).toBeNull();
   });
+  it('TG-C8 review: a refused enrol shows the database reason to the coach', async () => {
+    const msg = 'A child with this name already exists without a matching phone. Add the phone in the roster or confirm the child first';
+    await mount(client([row('r1', 'Fictional Tara', 'accepted', { proposed_time: 'Sat', family_reply: 'accepted' })], () => ({ data: null, error: { message: msg } })));
+    await click('Enrol Fictional Tara'); expect(text()).toContain(msg);
+  });
 });
