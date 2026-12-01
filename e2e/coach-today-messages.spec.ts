@@ -32,7 +32,11 @@ test('MSG-T02 tapping a message opens that student profile',async({page})=>{
   await open(page,'rows');
   await page.getByRole('button',{name:"Open messages from Fictional Ria's family"}).click();
   await expect(page.getByRole('button',{name:'Back to students'})).toBeVisible();
+  // The profile of the tapped student, not the student list: profile-only control, her name, and no list-only button.
+  await expect(page.getByRole('button',{name:'Add batch to this student'})).toBeVisible();
   await expect(page.getByText('Fictional Ria',{exact:true}).first()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Add a student',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('tab',{name:'Students',exact:true})).toHaveAttribute('aria-current','page');
 });
 test('MSG-T03 no messages is an honest empty state',async({page})=>{
   await open(page,'empty');await expect(page.getByTestId('parent-messages-slot').getByText('No new messages from families.')).toBeVisible();

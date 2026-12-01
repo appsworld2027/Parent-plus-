@@ -54,7 +54,7 @@ test('draft save is distinct from recording and widening an individual note need
   await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
   expect(await page.evaluate(() => window.__coachFixture.observations[0].status)).toBe('draft');
-  expect(await page.evaluate(() => window.__coachFixture.calls.filter(value => (value.includes('notification') || value.includes('message')) && !value.includes('list_message_inbox')))).toEqual([]);
+  expect(await page.evaluate(() => window.__coachFixture.calls.filter(value => (value.includes('notification') || value.includes('message')) && !/\/rpc\/list_/.test(value)))).toEqual([]);
 });
 test('lost record response restores the confirmed server copy without duplicate history', async ({ page }) => {
   await compose(page);

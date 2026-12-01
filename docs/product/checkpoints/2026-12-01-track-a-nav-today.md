@@ -31,3 +31,11 @@ K2/K3 Needs-you and overdue wording stay. Locked acceptance specs name tabs Feed
 - observations.spec.ts line 57: the "no notification/message call" check now ignores the read-only list_message_inbox call (intent unchanged: nothing is sent).
 - Screenshots re-captured after the nav change (current/, before-nav/ holds the old ones); GAPS.md nav and Today rows updated.
 - Results: npm run check 1482 unit + 303 component pass. Non-acceptance Playwright 251 pass, 2 skipped, 1 fail (observations.spec.ts:48, fixed afterwards; file re-run 10/10 pass). Locked acceptance not re-run (36 expected failures unchanged).
+
+## Review fixes and contract change (founder-requested, 1 Dec 2026)
+- K4 plainly: the app has one owner identity and no Coach role yet. CoachBottomNav receives role="Owner" explicitly; the Coach-role tab set (no Fees) is covered by unit tests only, not by any app screen.
+- Founder script: rows ordered 103 (parent messages) then 104 (this feature), with sample data, empty case and failure case.
+- observations.spec.ts:48 exclusion now ignores only read RPCs (`/rpc/list_*`); any other notification/message call still fails the test.
+- MSG-T02 asserts the opened student's profile (profile-only control, name, no list button, Students tab current). Today error text colour changed to #FFB4AB for contrast on the dark card.
+- Contract edit: only the 17 tab-navigation lines in 4 locked files, listed in docs/product/coach-v3-nav-today/CONTRACT_CHANGE.md.
+- Results: e2e/acceptance 166 passed, 1 skipped, 0 failed (167); non-acceptance 252 passed, 2 skipped, 0 failed; npm run check 1482 unit (2 expected fail) + 303 component passed. Earlier 36/37 locked failures are gone. NOT RUN: device, export builds.

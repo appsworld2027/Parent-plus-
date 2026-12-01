@@ -290,7 +290,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
-      <CoachBottomNav current={screen} onSelect={navigate} />
+      <CoachBottomNav role="Owner" /* K4: the app has one owner identity and no Coach role yet */ current={screen} onSelect={navigate} />
       <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. Any earlier device draft is retained.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); setScreen(pendingNavigation); setPendingNavigation(null); } }} />
