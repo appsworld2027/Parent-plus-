@@ -68,6 +68,18 @@ describe('save_student_safety_card', () => {
     await db.query('select public.save_student_safety_card($1,$2,$3)', [s1, 'New Asha', '']);
     expect((await db.query<{ emergency_contact: string }>('select emergency_contact from public.student_safety_cards')).rows[0].emergency_contact).toBe('New Asha');
   });
+  it('SC-02e K5 new cards store consent_recorded=false (never a fake true); a pre-K5 row stays true; named args as supabase-js sends them', async () => {
+    const flag = async (st: string) => (await db.query<{ c: boolean }>('select consent_recorded as c from public.student_safety_cards where student_id=$1', [st])).rows[0].c;
+    await db.exec('reset role'); await db.query("insert into public.student_safety_cards(student_id,academy_id,emergency_contact,consent_recorded,updated_by) values($1,$2,'Old',true,$3)", [sOld, academy, owner]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.exec('reset role'); await db.query('delete from public.student_safety_cards where student_id=$1', [s1]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3,false)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.exec('reset role'); await db.query('delete from public.student_safety_cards where student_id=$1', [s1]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3,null)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.query('select public.save_student_safety_card(target_student => $1, contact_text => $2, pickup_text => $3)', [s2, 'Named', 'x']); expect(await flag(s2)).toBe(false);
+    expect(await flag(sOld)).toBe(true);
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [sOld, 'Old updated', '']); expect(await flag(sOld)).toBe(true);
+  });
   it('SC-02d non-owner is still refused without an agreement argument', async () => { await as(assistant); await refused('select public.save_student_safety_card($1,$2,$3)', [s1, 'Asha', 'x'], '42501'); });
   it.each([['assistant', assistant], ['parent', parent], ['other coach', other]])('SC-03 %s cannot save or read', async (_n, u) => {
     await as(u); await refused('select public.save_student_safety_card($1,$2,$3,true)', [s1, 'Asha', 'x'], '42501');

@@ -1,5 +1,6 @@
 -- CANDIDATE (Track G, DEBT-12 / founder decision K5, 1 Dec 2026). NOT applied to any hosted database; the controller applies it after independent review.
 -- Needs: 202612010061_safety_indicator_and_card.sql. Safe to run twice.
+-- ORDER: apply 202612010062 BEFORE the new client is deployed or previewed. Roll-forward only: rolling it back after the new client ships breaks saves.
 -- Decision: the safety card no longer requires the parent-agreement tick. consent_recorded stays as a column
 -- (existing rows keep true) but is no longer required; new rows without an agreement store false (never a fake true).
 
