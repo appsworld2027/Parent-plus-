@@ -30,6 +30,7 @@ Each row maps to a Coach Plus prototype step in docs/product/coach-plus/PROTOTYP
 
 <!-- feature:parent-quick-signals -->
 | 11 | In Parent view tap "running late" for Aarav | Coach Today shows "From parents today: Aarav · Running late" | parent-quick-signals |
+| 11a | In the synthetic QA fixture, interrupt the Parent Home class lookup, restore service, then tap Retry today’s classes | Failure offers a retry without a false empty schedule. After retry the class and signal actions return | parent-quick-signals QS-13 |
 
 <!-- feature:class-announcements -->
 | 12 | Post an announcement to Clay only | Clay families see it; Art families do not | class-announcements |

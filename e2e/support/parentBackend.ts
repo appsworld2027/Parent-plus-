@@ -54,7 +54,10 @@ export async function parentBackend(page:Page){
       if(endpoint==='get_parent_announcements'){const child=state.children[0];return reply(child?((window as any).__announcements??[]).map((a:any)=>({...a,child_id:child.id})):[]);}
       if(['get_parent_today_signals','send_parent_signal','withdraw_parent_signal'].includes(endpoint)){
         const sig=(window as any).__signalFixture??((window as any).__signalFixture={classToday:false,kind:null,changed_at:null,sends:[],fails:0});
-        if(endpoint==='get_parent_today_signals'){const child=state.children[0];return reply(sig.classToday&&child?[{session_id:'s1',student_id:'st1',child_id:child.id,batch_name:'Fictional Pottery Batch',starts_at:new Date().toISOString(),kind:sig.kind,changed_at:sig.changed_at}]:[]);}
+        if(endpoint==='get_parent_today_signals'){
+          if(sig.failReads)return reply({code:'XX000',message:'Fictional failure'},500);
+          const child=state.children[0];return reply(sig.classToday&&child?[{session_id:'s1',student_id:'st1',child_id:child.id,batch_name:'Fictional Pottery Batch',starts_at:new Date().toISOString(),kind:sig.kind,changed_at:sig.changed_at}]:[]);
+        }
         if(endpoint==='send_parent_signal'){if(sig.fails>0){sig.fails--;return reply({code:'XX000',message:'Fictional failure'},500);}const p=JSON.parse(String(init?.body));sig.kind=p.signal;sig.changed_at=new Date().toISOString();sig.sends.push(p.signal);sessionStorage.setItem('__sig',JSON.stringify(sig));return new Response(null,{status:204});}
         sig.kind=null;sig.changed_at=null;sessionStorage.setItem('__sig',JSON.stringify(sig));return new Response(null,{status:204});
       }

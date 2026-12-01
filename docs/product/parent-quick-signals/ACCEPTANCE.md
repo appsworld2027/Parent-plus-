@@ -24,6 +24,7 @@ A parent running late or unable to attend should tell the coach in one tap, with
 | QS-10 | a parent not linked to the child, or linked in another academy | tries to send or read a signal (screen or direct API call) | refused; nothing saved; no data revealed |
 | QS-11 | a coach not in that academy | tries to read signals (screen or direct API call) | refused; fail closed |
 | QS-12 | a signal for a past day | the next day starts | it is no longer shown as current to the coach or the parent buttons, and a new day starts clean |
+| QS-13 | today’s class lookup cannot complete | Parent opens Home or refreshes the lookup | show a retry action and report an empty schedule only after a successful response returns no matching classes |
 
 ## Agents may decide alone
 Button layout and icons, exact wording of the confirmation, how signals are stored.

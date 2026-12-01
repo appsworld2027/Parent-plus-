@@ -8,8 +8,8 @@ async function family(page:Page){await page.getByLabel('Your parent name',{exact
 
 type Fixture = { classToday: boolean; kind: string | null; sends: string[]; fails: number };
 // The three signal functions are simulated inside the page by e2e/support/parentBackend.ts; this sets the starting state.
-async function signalServer(page: Page, options: { classToday: boolean; failSends?: number }) {
-  await page.addInitScript(o => { (window as any).__signalFixture = JSON.parse(sessionStorage.getItem('__sig') ?? 'null') ?? { classToday: o.classToday, kind: null, changed_at: null, sends: [], fails: o.failSends ?? 0 }; }, options);
+async function signalServer(page: Page, options: { classToday: boolean; failSends?: number; failReads?: boolean }) {
+  await page.addInitScript(o => { (window as any).__signalFixture = JSON.parse(sessionStorage.getItem('__sig') ?? 'null') ?? { classToday: o.classToday, kind: null, changed_at: null, sends: [], fails: o.failSends ?? 0, failReads: o.failReads ?? false }; }, options);
   return { sends: () => page.evaluate(() => ((window as any).__signalFixture as Fixture).sends) };
 }
 const btn = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -34,6 +34,20 @@ test('QS-02 no class today shows a note and no buttons', async ({ page }) => {
   await loginParent(page); await family(page);
   await expect(page.getByText('No class today', { exact: true })).toBeVisible();
   await expect(btn(page, 'Running late')).toHaveCount(0);
+});
+
+test('QS-13 a failed class lookup offers retry and never reports an empty schedule', async ({ page }) => {
+  await parentBackend(page);
+  await signalServer(page, { classToday: true, failReads: true });
+  await loginParent(page);
+  await family(page);
+  await expect(page.getByText('Could not load today’s classes.')).toBeVisible();
+  await expect(page.getByText('No class today', { exact: true })).toHaveCount(0);
+  await page.evaluate(() => { (window as any).__signalFixture.failReads = false; });
+  await btn(page, 'Retry today’s classes').click();
+  await expect(page.getByText('Fictional Pottery Batch', { exact: true })).toBeVisible();
+  await expect(btn(page, 'Running late')).toBeVisible();
+  await expect(btn(page, 'Retry today’s classes')).toHaveCount(0);
 });
 
 test('QS-09 a failed send shows a retry message, is not marked sent, and retry creates one signal', async ({ page }) => {
