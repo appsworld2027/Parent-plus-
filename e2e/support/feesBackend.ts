@@ -6,7 +6,7 @@ declare global {
   interface Window {
     __feeFixture: { invoices: Invoice[]; payments: (FeePayment & { invoice_id: string; request_id: string })[];
       failWrite: boolean; failRead: boolean; loseResponse: boolean; hold: boolean; writes: number; missing: boolean;
-      disputes: Record<string, { state: string; reason: string }>; disputeMissing: boolean };
+      disputes: Record<string, { state: string; reason: string }>; disputeMissing: boolean; disputeFail: boolean };
   }
 }
 export async function feesBackend(page: Page, options: { missing?: boolean } = {}) {
@@ -15,7 +15,7 @@ export async function feesBackend(page: Page, options: { missing?: boolean } = {
     const stored = JSON.parse(sessionStorage.getItem('__fictional_fees') ?? 'null');
     const state: Window['__feeFixture'] = window.__feeFixture = { invoices: stored?.invoices ?? [], payments: stored?.payments ?? [],
       failWrite: false, failRead: false, loseResponse: false, hold: false, writes: 0, missing: options.missing ?? false,
-      disputes: stored?.disputes ?? {}, disputeMissing: false };
+      disputes: stored?.disputes ?? {}, disputeMissing: false, disputeFail: false };
     const original = window.fetch.bind(window);
     window.fetch = async (input, init) => {
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.origin);
@@ -26,6 +26,7 @@ export async function feesBackend(page: Page, options: { missing?: boolean } = {
       if (state.missing) return response({ code: 'PGRST205', message: 'Private missing schema detail' },404);
       if (path.endsWith('/fee_invoice_disputes') || path.endsWith('/set_fee_invoice_dispute')) {
         if (state.disputeMissing) return response({ code: 'PGRST205', message: 'Missing dispute table' },404);
+        if (state.disputeFail && path.endsWith('/fee_invoice_disputes')) return response({ message: 'Private dispute read failure' },500);
         if (path.endsWith('/fee_invoice_disputes')) return response(Object.entries(state.disputes).filter(([, d]) => d.state === 'Open').map(([invoice_id]) => ({ invoice_id })));
         if (!payload.dispute_reason?.trim()) return response({ code: '22023', message: 'Reason required' },400);
         state.disputes[payload.target_invoice] = { state: payload.new_state, reason: payload.dispute_reason };

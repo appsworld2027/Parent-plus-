@@ -73,3 +73,16 @@ test('FV3-10v void with a reason; dispute shows an honest "not available yet" wh
   await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
   await expect(page.getByText('Voided invoice', { exact: true })).toBeVisible();
 });
+
+test('FV3-10r a failed dispute read is NOT "not available yet": it says it could not load, offers Retry, keeps dispute buttons hidden, and Retry recovers', async ({ page }) => {
+  await openFees(page);
+  await page.evaluate(() => { window.__feeFixture.disputeFail = true; });
+  await page.getByRole('button', { name: 'Refresh fees', exact: true }).click();
+  await openInvoice(page, 'Fictional Aarav');
+  await expect(page.getByText('Disputes could not be loaded. Retry.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/not available yet/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open dispute', exact: true })).toHaveCount(0);
+  await page.evaluate(() => { window.__feeFixture.disputeFail = false; });
+  await page.getByRole('button', { name: 'Retry loading disputes', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Open dispute', exact: true })).toBeVisible();
+});

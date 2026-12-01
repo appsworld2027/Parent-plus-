@@ -52,7 +52,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [feeFilter, setFeeFilter] = useState<FeeFilter>('All');
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
   const [form, setForm] = useState<'payment' | 'reverse' | null>(null);
-  const [disputes, setDisputes] = useState<Set<string>>(new Set()), [disputeAvailable, setDisputeAvailable] = useState(true);
+  const [disputes, setDisputes] = useState<Set<string>>(new Set()), [disputeAvailable, setDisputeAvailable] = useState(true), [disputeFailed, setDisputeFailed] = useState(false);
   const [amount, setAmount] = useState(''), [date, setDate] = useState(today);
   const [method, setMethod] = useState<'cash' | 'bank' | 'upi' | 'other'>('cash');
   const [receiptOpen, setReceiptOpen] = useState(''), [receiptNote, setReceiptNote] = useState(''), [receiptPhone, setReceiptPhone] = useState<string | null>(null);
@@ -99,8 +99,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     const generation = ++version.current;
     setLoading(true); setList(null);
     try {
-      const [data, invoices, overdue, disputed] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: false }))]);
-      if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
+      const [data, invoices, overdue, disputed] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: true, failed: true as const }))]);
+      if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setDisputeFailed('failed' in disputed); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
     } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, 'Fees could not be loaded. Check your connection and retry.')); }
     finally { if (alive.current && generation === version.current) setLoading(false); }
     return false;
@@ -229,6 +229,10 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (live) error(feeFailure(failure, 'Invoices for this month could not be loaded. Go back and retry.')); });
     return () => { live = false; };
   }, [view, invMonth, academy.id]);
+  async function retryDisputes() {
+    try { const d = await loadOpenDisputes(academy.id); if (alive.current) { setDisputes(new Set(d.ids)); setDisputeAvailable(d.available); setDisputeFailed(false); } }
+    catch { if (alive.current) { setDisputeFailed(true); error('Disputes could not be loaded. Retry.'); } }
+  }
   function reviewVoid() {
     error(''); Keyboard.dismiss();
     if (!detail) return;
@@ -410,7 +414,10 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
         <View style={s.monthRow}>
           <Button label="Void invoice" disabled={disabled} onPress={reviewVoid} />
-          {disputeAvailable
+          {disputeFailed
+            ? <><Text testID="fee-dispute-failed" style={s.caption}>Disputes could not be loaded. Retry.</Text>
+              <Button label="Retry loading disputes" soft disabled={busy} onPress={() => { void retryDisputes(); }} /></>
+            : disputeAvailable
             ? <Button label={disputes.has(invoice.id) ? 'Resolve dispute' : 'Open dispute'} soft disabled={disabled} onPress={() => { void changeDispute(invoice.id, disputes.has(invoice.id) ? 'Resolved' : 'Open'); }} />
             : <Text testID="fee-dispute-unavailable" style={s.caption}>Disputes are not available yet. The fees database update is pending.</Text>}
           {detail.payments.some(canReceipt) && <Button label="Preview receipt to this family" soft disabled={busy} onPress={() => {

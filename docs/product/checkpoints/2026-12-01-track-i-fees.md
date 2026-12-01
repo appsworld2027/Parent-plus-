@@ -15,3 +15,12 @@
 
 ## Slices
 See the final report and the Fees rows of `docs/product/coach-plus/ui-parity/GAPS.md` for evidence.
+
+## Review fixes (independent review of PR #108: approve with fixes)
+- F1 fixed test-first: only missing-table/function codes (42P01, 42883, PGRST202, PGRST205) mean "Disputes are not available yet"; any other read error shows "Disputes could not be loaded. Retry." with a "Retry loading disputes" button and keeps the dispute buttons hidden (e2e FV3-10r red first, then green; FV3-10v covers the missing case).
+
+## Known limits (accepted follow-ups)
+- F2: an interrupted bulk "Create these invoices" retry finishes one invoice only (the pending save holds one request); reopen Monthly invoices to create the rest.
+- F3: the older Overdue card (per student, active enrolments only, K3 locked test) and the headline Overdue figure (this month's invoices) can show different overdue amounts.
+- F4: the Disputed chip persists after the invoice is fully paid until the dispute is resolved.
+- F5: credit note and payment matching are not built (no database function; matching parked 10.3-F1).
