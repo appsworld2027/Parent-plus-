@@ -9,7 +9,7 @@
 2. `src/ui/CoachBottomNav.tsx`: in-flow V3 bar, glyph tabs, `aria-current` (also `aria-selected`), `navTabsFor(role)`.
 3. `App.tsx`: Profile and Listing are no longer tabs; both open from the menu screen ("Your account"). `data-testid parent-messages-slot` placeholder on Today for `CoachMessagesToday` (Track B, `src/messages/inboxToday.tsx`, wired by the controller).
 4. Tests first, shown failing (5 of 5 red) then passing: `e2e/coach-v3-nav.spec.ts`; `tests/component/CoachBottomNav.test.tsx`. `e2e/prototype-visuals.spec.ts` VIS-02 nav now compares against the V3 prototype (Parent checks untouched). Non-locked specs renamed tab Feedback to Post.
-5. `docs/product/coach-v3-nav-today/SCENARIOS.csv`, workbook `testing/workbooks/coach-v3-nav-today.xlsx`, FOUNDER_TEST_SCRIPT row 103 (number may need renumbering if another track also took 103).
+5. `docs/product/coach-v3-nav-today/SCENARIOS.csv`, workbook `testing/workbooks/coach-v3-nav-today.xlsx`, FOUNDER_TEST_SCRIPT row 104 (number may need renumbering if another track also took 103).
 
 ## Not done (honest)
 - Today stat tiles, next-class hero, bell/back/compass top bar, V3 heading size: PARTIAL/MISSING in GAPS.md. No screen is claimed MATCHED.
@@ -24,3 +24,10 @@ K2/K3 Needs-you and overdue wording stay. Locked acceptance specs name tabs Feed
 - Playwright non-acceptance suite: 250 tests, 239 passed and 2 skipped before I fixed 9 specs that opened Profile/Listing as tabs or used "Feedback" (coach-page, foundation, provider-revoke); those 18 tests (with coach-v3-nav) pass after the fix. The rest was not re-run in full after that fix.
 - Locked `e2e/acceptance`: 131 of 167 pass, 36 FAIL (login-session-stability 5, login-signout-change-password 6, provider-listing-publish 14, provider-profile-verification 11). Cause: they click tabs Feedback, Profile, Listing, which V3 removes. Not edited. A human-requested contract PR must rename these steps (Post, menu entries) before this branch can go to MM/development gate checks that include acceptance.
 - Not run: Android/iOS device, export:android, export:web after the change.
+
+## Update after Track B merge
+- Merged origin/MM/development (Track B f9cf0a3); founder-script row renumbered to 104 (Track B keeps 103).
+- CoachMessagesToday mounted in the Parent messages slot; tap opens the student's profile (RosterScreen got openStudentId/onStudentOpened). e2e/coach-today-messages.spec.ts MSG-T01..T04 red first (slot empty), then green.
+- observations.spec.ts line 57: the "no notification/message call" check now ignores the read-only list_message_inbox call (intent unchanged: nothing is sent).
+- Screenshots re-captured after the nav change (current/, before-nav/ holds the old ones); GAPS.md nav and Today rows updated.
+- Results: npm run check 1482 unit + 303 component pass. Non-acceptance Playwright 251 pass, 2 skipped, 1 fail (observations.spec.ts:48, fixed afterwards; file re-run 10/10 pass). Locked acceptance not re-run (36 expected failures unchanged).

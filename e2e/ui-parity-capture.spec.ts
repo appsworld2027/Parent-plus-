@@ -27,8 +27,11 @@ test('capture current app',async({page})=>{
   await backend(page,{academy:true,readyClass:true});await login(page);
   const shot=async(n:string)=>{await page.waitForTimeout(500);await page.screenshot({path:`${out}/current/${n}.png`});};
   await shot('owner-today');
-  for(const t of ['Schedule','Post','Students','Fees','Profile','Listing']){
-    const tab=page.getByRole('tab',{name:t==='Post'?'Feedback':t,exact:true});
-    if(await tab.count()){await tab.click();await shot('owner-'+t.toLowerCase());}
+  for(const t of ['Schedule','Post','Students','Fees']){
+    await page.getByRole('tab',{name:t,exact:true}).click();await shot('owner-'+t.toLowerCase());
+  }
+  for(const t of ['Profile','Listing']){
+    await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await shot('owner-menu');
+    await page.getByRole('button',{name:t,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }
 });
