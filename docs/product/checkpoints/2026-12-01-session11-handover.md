@@ -30,3 +30,13 @@ Status: Synced to GitHub (not yet Verified: a fresh session must read it back an
 9. **Exact next step:** read this file and docs/product/SESSION_STATE.md; `git fetch origin '+refs/heads/*:refs/remotes/origin/*'`; read the Track A review result (re-run a review agent if the old one is gone) on ai/coach-v3-nav-today a01affe; fix findings; ask the founder ONLY the 7.1 decision; then continue pending 5.b. Done when: Track A merged with locked tests resolved, each V3 screen has screenshot-verified look/flow/behaviour verdicts, AUDIT P0 rows closed or listed, branch register updated.
 10. **Read first:** CLAUDE.md, AGENTS.md, BRANCH_MANAGEMENT.md, docs/product/SESSION_STATE.md, docs/product/coach-plus/{BASELINE.json, reconciliation/AUDIT.md, reconciliation/v2/README.md, DECISIONS_LOG.md}, docs/product/checkpoints/2026-12-01-controller-two-tracks.md, 2026-12-01-track-a-nav-today.md, 2026-12-01-track-b-parent-messages.md, docs/product/coach-plus/ui-parity/GAPS.md.
 11. **Superseded handover files deleted:** none yet. Earlier session files (e.g. checkpoints/2026-11-29-session7-handover.md, 2026-11-29-p4-handover.md, 2026-11-29-session6-handover-prompts.md) are superseded by this one; the next session deletes them AFTER verifying this file, keeping all database-change records and decisions.
+
+## Addendum: Track A independent review RESULT (arrived after the handover was merged)
+Verdict APPROVE WITH FIXES on a01affe (independent agent, not the builder). Mutation checks: 4 of 4 broke the right tests. No edits to locked/protected paths. Ran: npm run check (303 component/unit files green), coach-v3-nav 5 + coach-today-messages 4 + observations/prototype-visuals 14 all pass. Locked e2e/acceptance: 37 failed (not 36; recheck, or one is flaky): login-session-stability 5, login-signout-change-password 6, provider-listing-publish 14, provider-profile-verification 12. Baseline run of acceptance on MM/development NOT RUN.
+Fixes to do before merging Track A:
+1. (Medium) CoachBottomNav is rendered without `role` (App.tsx:293), so "Fees hidden for Coach" is dead code; pass the role when K4 gives one, or state it plainly.
+2. (Medium, docs) FOUNDER_TEST_SCRIPT row 104 is stale: says the Parent messages slot is empty, but it is wired; add sample data and a failure/empty case; "Support tab" wording wrong; row order 104 before 103.
+3. (Low) observations.spec.ts:48 filter exclusion of list_message_inbox: scope it to write RPCs instead.
+4. (Low) MSG-T02 weak: assert the right student opened. Error text on Today has low contrast (dark red on dark card).
+5. SCENARIOS SC-015 understates: locked tests were not changed and now fail.
+GAPS.md honesty: fair; Today is under-built (closer to MISSING than PARTIAL for most content).
