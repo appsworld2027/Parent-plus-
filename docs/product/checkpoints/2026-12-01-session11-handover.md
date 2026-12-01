@@ -40,3 +40,8 @@ Fixes to do before merging Track A:
 4. (Low) MSG-T02 weak: assert the right student opened. Error text on Today has low contrast (dark red on dark card).
 5. SCENARIOS SC-015 understates: locked tests were not changed and now fail.
 GAPS.md honesty: fair; Today is under-built (closer to MISSING than PARTIAL for most content).
+
+## Addendum 2: founder decisions and rule changes (same day, after the review)
+- FOUNDER DECISION (in chat): "open the contract PR that updates those 4 locked test files". This is the human-requested PR that AGENTS.md requires for `e2e/acceptance/**`. Track A agent (a32b3c178fbf767cd) was asked to: apply review fixes 1-5, change only the tab-navigation steps in the 4 locked specs (Feedback -> Post; Profile/Listing via menu 'Your account'), log every changed line in docs/product/coach-v3-nav-today/CONTRACT_CHANGE.md, run all acceptance and non-acceptance tests, and open ONE PR into MM/development (not merged). Section 7.1 of the handover is therefore DECIDED; remaining work is review and merge of that PR.
+- Repo rules re-read at session start changed: CLAUDE.md/AGENTS.md now carry "PART 1 founder master instruction" (30 Nov): build fast, decide on the founder's behalf, no privacy or approval gates, ask once for what only the founder can supply. Docs moved: use `docs/engineering/...`, `docs/quality/...` and `founders/product/...` paths (for example `docs/engineering/DATABASE_CHANGES.md` is the list of installed database changes: ADD this session's two migrations (202612010001, 202612010002) there if not already present). `browserless-report` does not run on pushes to MM/development.
+- Independent review is still required for the contract PR (reviewer must not be the builder).
