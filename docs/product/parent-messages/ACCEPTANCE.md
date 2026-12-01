@@ -30,7 +30,7 @@ Tests: tests/parent-messages.test.ts, tests/parent-messages-candidate.test.ts (d
 
 ## Founder-approved independent support triage (DEF-B2)
 
-Source: [Coach Plus decision log](../coach-plus/DECISIONS_LOG.md#founder-approved-decision--independent-triage-for-parent-reports), 1 Dec 2026. Implementation and verification are open.
+Source: [Coach Plus decision log](../coach-plus/DECISIONS_LOG.md#founder-approved-decision--independent-triage-for-parent-reports), 1 Dec 2026. The [database candidate](../../../supabase/candidates/202612010001_independent_support_triage.sql) has isolated coverage for restricted queue access and audited state transitions. No operator is provisioned by the migration. The case-review interface, scoped investigation, parent receipt and duplicate-safe submission remain open. The candidate has not been applied to a hosted database.
 
 | ID | Acceptance |
 |---|---|
