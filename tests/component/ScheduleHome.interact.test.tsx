@@ -71,6 +71,25 @@ describe('Schedule first screen (V3)', () => {
     await mount([session()], new Error('down'));
     expect(text()).toContain('Fictional Clay'); expect(text()).toContain('Weekly rhythm and missing attendance could not be loaded'); expect(text()).not.toContain('No upcoming class');
   });
+  it('SCH-UI-12 a failed class load shows a Retry button that loads the day again', async () => {
+    loadClasses.mockReset(); loadScheduleOverview.mockReset(); loadScheduleOverview.mockResolvedValue([]);
+    loadClasses.mockRejectedValueOnce(new Error('offline')).mockResolvedValue(context([session()]));
+    await act(async () => { root.render(<FeedbackProvider><ClassesScreen academy={academy} owner="o1" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /><ActionFeedback /></FeedbackProvider>); }); await tick();
+    expect(text()).toContain('could not be loaded'); expect(button('Retry')).toBeTruthy();
+    await click('Retry'); expect(text()).toContain('Fictional Clay'); expect(button('Retry')).toBeUndefined();
+  });
+  it('SCH-UI-13 a capped overview (500 rows) says only the first 500 were loaded and never claims No upcoming class', async () => {
+    const rows = Array.from({ length: 500 }, (_, i) => session({ id: `p${i}`, batch_id: 'b1', starts_at: '2026-11-10T10:30:00Z', ends_at: '2026-11-10T11:30:00Z', attendance_revision: 1 }));
+    await mount([session()], rows);
+    expect(text()).toContain('first 500 classes'); expect(text()).not.toContain('No upcoming class');
+  });
+  it('SCH-UI-14 more than 10 missing classes shows +N more; a class that ended earlier today is listed', async () => {
+    const old = Array.from({ length: 12 }, (_, i) => session({ id: `m${i}`, starts_at: `2026-11-${10 + i}T10:30:00Z`, ends_at: `2026-11-${10 + i}T11:30:00Z` }));
+    await mount([session()], old); expect(text()).toContain('+2 more');
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount([session()], [session({ id: 'td', starts_at: '2026-12-01T03:30:00Z', ends_at: '2026-12-01T05:30:00Z' })]);
+    expect(button('Open attendance for Fictional Clay on Tue, 1 Dec')).toBeTruthy(); expect(text()).not.toContain('more');
+  });
   it('SCH-UI-09 tapping a strip day loads that day', async () => {
     await mount(); loadClasses.mockClear(); await click('Wed, 2 Dec');
     expect(loadClasses).toHaveBeenCalledWith('a1', '2026-12-02', 'Asia/Kolkata');

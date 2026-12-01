@@ -19,25 +19,30 @@ export function dateStrip(today: string, selected: string, count = 14) {
 }
 export function classChip(session: ClassSession): { label: string; tone: 'plain' | 'good' | 'bad' } {
   if (session.status === 'cancelled') return { label: 'Cancelled', tone: 'bad' };
-  if (session.status === 'completed' || session.attendance_revision > 0) return { label: 'Completed', tone: 'good' };
+  if (session.attendance_revision > 0) return { label: 'Completed', tone: 'good' };
+  // Marked completed by hand with nothing recorded: say so, matching the Missing attendance list.
+  if (session.status === 'completed') return { label: 'Not marked', tone: 'bad' };
   return { label: 'Scheduled', tone: 'plain' };
 }
 export function classSubtitle(session: ClassSession, timezone: string, children: number) {
   const start = localParts(session.starts_at, timezone), end = localParts(session.ends_at, timezone);
   return `${start.time}–${end.time} · ${session.room || 'Location not set'} · ${children} ${children === 1 ? 'child' : 'children'}`;
 }
-export function weeklyRhythm(batches: Pick<Batch, 'id' | 'name' | 'archived_at'>[], sessions: ClassSession[], nowIso: string, timezone: string) {
+// The overview read is capped; when the cap is hit, later classes may be missing from the list.
+export const OVERVIEW_CAP = 500;
+export function weeklyRhythm(batches: Pick<Batch, 'id' | 'name' | 'archived_at'>[], sessions: ClassSession[], nowIso: string, timezone: string, truncated = false) {
   const now = Date.parse(nowIso);
   return batches.filter(batch => !batch.archived_at).map(batch => {
     const next = sessions.filter(row => row.batch_id === batch.id && row.status === 'scheduled' && Date.parse(row.starts_at) >= now)
       .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
-    if (!next) return { batch: batch.id, name: batch.name, next: 'No upcoming class', date: null as string | null };
+    if (!next) return { batch: batch.id, name: batch.name, next: truncated ? `Next class not shown (only the first ${OVERVIEW_CAP} classes were loaded)` : 'No upcoming class', date: null as string | null };
     const local = localParts(next.starts_at, timezone);
     return { batch: batch.id, name: batch.name, next: `Next: ${dayLabel(local.date)} ${local.time}`, date: local.date as string | null };
   });
 }
 export function missingAttendance(sessions: ClassSession[], nowIso: string, timezone: string) {
-  const today = localParts(nowIso, timezone).date;
-  return sessions.filter(row => row.status !== 'cancelled' && row.attendance_revision === 0 && localParts(row.starts_at, timezone).date < today)
+  const now = Date.parse(nowIso);
+  // Decision (DECISIONS_LOG, Schedule V3): a class that already ended today is missing too, not only earlier days.
+  return sessions.filter(row => row.status !== 'cancelled' && row.attendance_revision === 0 && Date.parse(row.ends_at) <= now)
     .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from '../src/classes/scheduleView';
+import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from '../src/classes/scheduleView';
 import type { ClassSession } from '../src/classes/model';
 
 const TZ = 'Asia/Kolkata';
@@ -42,12 +42,26 @@ describe('SCH-V3 weekly rhythm and missing attendance', () => {
     ], now, TZ);
     expect(rows).toEqual([{ batch: 'b1', name: 'Clay', next: 'Next: Thu, 3 Dec 16:00', date: '2026-12-03' }, { batch: 'b2', name: 'Dance', next: 'No upcoming class', date: null }]);
   });
-  it('SCH-08 missing attendance: past, not cancelled, no save, oldest first; today and saved classes are not listed', () => {
+  it('SCH-08 missing attendance: ended (earlier days, or ended already today), not cancelled, no save, oldest first; running, later and saved classes are not listed', () => {
     const rows = missingAttendance([
       s('old', 'b1', '2026-11-28T10:30:00Z'), s('older', 'b2', '2026-11-27T10:30:00Z'), s('saved', 'b1', '2026-11-29T10:30:00Z', { attendance_revision: 1 }),
-      s('cx', 'b1', '2026-11-26T10:30:00Z', { status: 'cancelled' }), s('today', 'b1', '2026-12-01T05:00:00Z'),
+      s('cx', 'b1', '2026-11-26T10:30:00Z', { status: 'cancelled' }), s('today', 'b1', '2026-12-01T05:00:00Z'), s('running', 'b1', '2026-12-01T05:30:00Z'), s('later', 'b1', '2026-12-01T10:30:00Z'),
     ], now, TZ);
-    expect(rows.map(row => row.id)).toEqual(['older', 'old']);
+    expect(rows.map(row => row.id)).toEqual(['older', 'old', 'today']);
   });
   it('SCH-09 empty input gives empty lists', () => { expect(missingAttendance([], now, TZ)).toEqual([]); expect(weeklyRhythm([], [], now, TZ)).toEqual([]); });
+});
+
+describe('SCH-V3 review fixes', () => {
+  const now = '2026-12-01T06:00:00Z';
+  it('SCH-13 a class marked completed with no attendance saved is Not marked on the chip and is in the missing list', () => {
+    const row = s('c', 'b1', '2026-11-30T10:30:00Z', { status: 'completed' });
+    expect(classChip(row)).toEqual({ label: 'Not marked', tone: 'bad' }); expect(missingAttendance([row], now, TZ).map(r => r.id)).toEqual(['c']);
+    expect(classChip({ ...row, attendance_revision: 1 }).label).toBe('Completed'); expect(missingAttendance([{ ...row, attendance_revision: 1 }], now, TZ)).toEqual([]);
+  });
+  it('SCH-14 when the 500-row cap cut the list, Weekly rhythm never says No upcoming class', () => {
+    const rows = weeklyRhythm([{ id: 'b2', name: 'Dance' }] as never[], [], now, TZ, true);
+    expect(rows[0].next).not.toBe('No upcoming class'); expect(rows[0].next).toContain(String(OVERVIEW_CAP)); expect(rows[0].date).toBeNull();
+    expect(weeklyRhythm([{ id: 'b2', name: 'Dance' }] as never[], [], now, TZ)[0].next).toBe('No upcoming class');
+  });
 });

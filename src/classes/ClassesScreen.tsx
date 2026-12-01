@@ -26,7 +26,7 @@ import { changedMarks, correctionProblem } from './history';
 import { cancelNote, cancelProblem, affectedFamiliesText, savedAttendanceWarning, CANCEL_REASON_MAX } from './cancel';
 import { instructorFor, instructorLine, instructorProblem } from './instructor';
 import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadScheduleOverview, loadSessionSignals, saveAttendance, saveClass } from './service';
-import { classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from './scheduleView';
+import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from './scheduleView';
 import { RepeatClassesCard } from './RepeatClassesCard';
 import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
@@ -354,9 +354,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Text style={s.section}>Weekly rhythm</Text>
       {overviewFailed ? <Text style={s.body}>Weekly rhythm and missing attendance could not be loaded. Pick a day above to see its classes, or reopen Schedule to retry.</Text>
         : !overview || !context ? <Text style={s.body}>Loading…</Text>
-        : !weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone).length ? <Text style={s.body}>No batches yet. Add a class to create one.</Text>
-        : <View style={s.list}>{weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone).map(row => <Pressable key={row.batch} accessibilityRole="button" accessibilityLabel={`${row.name}: ${row.next}`} disabled={!row.date || loading || busy} onPress={() => { if (row.date) { setSelectedDate(row.date); setDate(row.date); } }} style={s.item}>
+        : !weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone, overview.length >= OVERVIEW_CAP).length ? <Text style={s.body}>No batches yet. Add a class to create one.</Text>
+        : <View style={s.list}>{weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone, overview.length >= OVERVIEW_CAP).map(row => <Pressable key={row.batch} accessibilityRole="button" accessibilityLabel={`${row.name}: ${row.next}`} disabled={!row.date || loading || busy} onPress={() => { if (row.date) { setSelectedDate(row.date); setDate(row.date); } }} style={s.item}>
           <View style={s.avatar}><Text style={s.avatarText}>{row.name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{row.name}</Text><Text style={s.itemSub}>{row.next}</Text></View></Pressable>)}</View>}
+      {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
+      {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
       {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text><Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
         <Button title="Send notice to families" disabled={busy} onPress={() => { void (async () => { setBusy(true); const failed = await sendNotices(unsent); setBusy(false); if (!failed.length) setNotice('Families notified.', { kind: 'success', title: 'Notice sent' }); })(); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
@@ -390,6 +392,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
         <Text style={s.section}>Missing attendance</Text>
         <View style={s.list}>{missingAttendance(overview, new Date().toISOString(), academy.timezone).slice(0, 10).map(row => { const day = dayLabel(localParts(row.starts_at, academy.timezone).date); const name = batchName(row.batch_id); return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Open attendance for ${name} on ${day}`} disabled={busy || loading} onPress={() => { void openAttendance(row); }} style={s.item}>
           <View style={s.avatar}><Text style={s.avatarText}>{name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{name}</Text><Text style={s.itemSub}>{day}</Text></View><View style={[s.chip, s.chip_warn]}><Text style={s.chipText}>Not marked</Text></View></Pressable>; })}</View>
+        {missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 10 && <Text style={s.body}>+{missingAttendance(overview, new Date().toISOString(), academy.timezone).length - 10} more</Text>}
       </>}
       <View style={s.row}>
         {([['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')], ['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]] as [string, () => void][]).map(([label, action]) =>
