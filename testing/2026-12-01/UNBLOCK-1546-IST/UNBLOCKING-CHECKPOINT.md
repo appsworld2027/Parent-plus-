@@ -59,13 +59,33 @@ The repository already has:
 
 The local Supabase runner is deliberately isolated: it requires Node 24, npm, a local Unix-socket Docker daemon, dedicated loopback ports and its own Docker project/network. Its current migration preflight asserts exactly 14 source migrations and copies only deployed 001–014. It therefore does not reproduce all 45 migrations currently listed on `parentplus-dev`; its documented service scenarios are a defined subset (Auth/email-link/recovery, roster, parent-child identity/approval, feedback visibility, isolation and private Storage), not full current-schema coverage.
 
-## Why execution is still blocked in this session
+## Automated CI execution completed
+
+PR #91 ran the existing `.github/workflows/checks.yml` validation on head `7754fc9e8c50961dca63b8a99403877d0a85e680` (GitHub test merge commit `cb66e3d66816de560f0c634adb0ded22b274b4ae`). Workflow run `46627867319` completed successfully.
+
+- Type check: 1/1 passed.
+- Unit and in-memory database: 1,484/1,484 passed.
+- Component render/interactions: 303/303 passed.
+- Browserless total: 1,788/1,788 passed, 0 failed, 0 skipped.
+- Isolated PostgreSQL workspace transactions: 29/29 passed.
+- Playwright E2E: 418 passed, 3 skipped, 0 failed (421 total; 6.0 minutes).
+- Web export: passed.
+- Android export: passed.
+- Additional PR workflows: Protected paths, Contract lock and AppsWorld AI Organization adapter all passed.
+- Browserless report artifact: `browserless-test-report-1.zip`, artifact ID `15479280360`, SHA-256 `58370a0875fca75ec3cfa2fb77bef0f9de66c4a08a9f0116913464f8d958e8bf`, available from GitHub Actions for 14 days.
+- Workspace log explicitly reports: `29/29 real PostgreSQL transaction cases passed. Fictional local data only; no Supabase provider acceptance implied.`
+
+These are CI assertion results, not one-to-one PASS results for the 2,358 workbook scenarios. The Playwright job reports three skipped tests without identifying their names in the captured summary; they remain unverified. No workbook scenario status was changed to PASS based solely on suite totals.
+
+PR #91 was merged into `MM/development` as `4c35bfc8579d3f3c29e700b3cb7c257cff94d2c8`. The temporary task branch's changes are integrated.
+
+## Why manual/live execution is still blocked in this session
 
 - The connected BrowserPair Chrome profile is visible, but browser tasks remained queued and did not provide an interactive page session.
 - Opening Cloud Shell in a task-owned tab rendered only a loading shell/embedded frame that the available browser interaction could not inspect or operate. The pre-existing `spngmm` Cloud Shell tab could not be adopted because the interactive Browser JS capability is not exposed in this session.
 - The container runtime cannot resolve `github.com`; it has no network route to clone the repository.
 - Consequently no repository checkout, Node install, Docker daemon, or local test process was available to execute here.
-- No test case was changed from NOT RUN, and no PASS/FAIL/BLOCKED status was fabricated in this recovery pass.
+- No individual workbook scenario was changed from NOT RUN. CI results have not yet been mapped one-to-one to original scenario IDs. No PASS/FAIL/BLOCKED status was fabricated for the workbook.
 
 ## Exact next execution sequence
 
