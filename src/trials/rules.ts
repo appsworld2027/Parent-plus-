@@ -39,7 +39,9 @@ export function checkProposal(t: string): string | null { const n = t.trim(); if
 export function proposeText(o: { academy: string; batch: string; child: string; time: string }): string { return `Hello from ${o.academy}. We can offer ${o.child} a trial class in ${o.batch} at: ${o.time.trim()}.\nPlease reply to confirm. We do not hold a place until we have heard from you.`; }
 export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch} and we are holding it for you.\nPlease reply yes or no to confirm it.`; }
 export function welcomeText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. ${o.child} is now enrolled in ${o.batch}. We look forward to seeing you in class.`; }
-export function canEnrol(r: TrialRow): boolean { return r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at && r.family_reply === 'accepted'); }
+// DEF-A4: a request is accepted only once a time is proposed, and enrolled only once the family has said yes (waitlisted ones also need the seat offer). Mirrors supabase/candidates/202612010003_trial_guards.sql.
+export function canAccept(r: TrialRow): boolean { return !!r.proposed_time?.trim(); }
+export function canEnrol(r: TrialRow): boolean { return canAccept(r) && r.family_reply === 'accepted' && (r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at)); }
 type Done = { ok: true } | { ok: false; reason: string };
 async function call(c: RpcLike | null | undefined, fn: string, args: Record<string, unknown>, failMsg: string): Promise<{ ok: true; data: unknown } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
