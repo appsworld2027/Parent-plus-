@@ -14,7 +14,7 @@ async function attendance(page: Page) {
 
 test('creates, edits and cancels a dated class without deleting the occurrence', async ({ page }, testInfo) => {
   await openClasses(page);
-  await page.getByRole('button', { name: 'Create a class', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a class', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Class batch', exact: true })).toHaveValue(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
   await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill('18:00');
   await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill('19:00');
@@ -102,7 +102,7 @@ test('sign-out clears private attendance drafts', async ({ page }) => {
 });
 
 test('unsaved class edits are guarded before navigating away', async ({ page }) => {
-  await openClasses(page); await page.getByRole('button', { name: 'Create a class', exact: true }).click();
+  await openClasses(page); await page.getByRole('button', { name: 'Add a class', exact: true }).click();
   await page.getByRole('textbox', { name: 'Class room or location', exact: true }).fill('Unsaved room');
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(page.getByText('Leave your unsaved changes?', { exact: true })).toBeInViewport();
@@ -115,7 +115,7 @@ test('missing classes migration shows a setup error instead of a fake empty sche
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('classes database update is needed');
   await expect(page.getByText(/No classes scheduled/)).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Create a class', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Add a class', exact: true })).toBeDisabled();
 });
 
 test('a moved class cannot accept attendance from the old open screen', async ({ page }) => {

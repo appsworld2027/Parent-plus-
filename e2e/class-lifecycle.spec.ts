@@ -9,6 +9,7 @@ async function openFutureSchedule(page: Page, mutate?: () => void) {
   await page.evaluate(() => { const c = window.__coachFixture.classes[0] as unknown as Record<string, string>; c.starts_at = '2099-01-01T10:30:00.000Z'; c.ends_at = '2099-01-01T11:30:00.000Z'; });
   if (mutate) await page.evaluate(mutate);
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to a date', exact: true }).click();
   await page.getByLabel('Class date (YYYY-MM-DD)').fill('2099-01-01'); await page.getByRole('button', { name: 'Show date', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Edit class Fictional Clay Class at/ })).toBeVisible();
 }
