@@ -15,8 +15,9 @@
 The current master `scenarios.csv` contains 2,358 rows across 55 feature groups:
 - Smoke: 55
 - P0: 861
-- P1: 1,249
+- P1: 663
 - P2: 248
+- Unprioritized: 586 (priority field blank; kept separate rather than silently assigning P1)
 - Test data: 2,750 rows across the 55 features
 - Current tester status: all 2,358 rows are NOT RUN.
 
