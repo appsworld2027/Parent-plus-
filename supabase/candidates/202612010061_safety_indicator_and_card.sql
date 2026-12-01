@@ -36,6 +36,20 @@ end $$;
 revoke all on function public.save_student_safety_card(uuid, text, text, boolean) from public, anon;
 grant execute on function public.save_student_safety_card(uuid, text, text, boolean) to authenticated;
 
+-- Read the card (owner only). Returns null when none is saved, so the form can show "card saved" without asking for the agreement again.
+create or replace function public.get_student_safety_card(target_student uuid)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare a uuid; r jsonb;
+begin
+  if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
+  select academy_id into a from public.students where id = target_student;
+  if a is null or not coach_private.owns_academy(a) then raise exception 'Not available' using errcode = '42501'; end if;
+  select pg_catalog.jsonb_build_object('emergency_contact', c.emergency_contact, 'pickup', c.pickup) into r from public.student_safety_cards c where c.student_id = target_student;
+  return r;
+end $$;
+revoke all on function public.get_student_safety_card(uuid) from public, anon;
+grant execute on function public.get_student_safety_card(uuid) to authenticated;
+
 -- 2. List indicator. Returns ONLY student ids that have a safety note (never text).
 --    Owner: every student of the academy. Active assistant of that academy: only students currently enrolled in an assigned batch.
 create or replace function public.student_safety_flags(target_academy uuid)
@@ -52,6 +66,7 @@ begin
         and exists (select 1 from public.enrolments e
           join public.academy_assistant_batches ab on ab.batch_id = e.batch_id and ab.academy_id = e.academy_id
           join coach_private.active_assistant(auth.uid()) x on x.id = ab.assistant_id and x.academy_id = target_academy
+          join public.students st on st.id = e.student_id and st.academy_id = e.academy_id and st.archived_at is null
           where e.student_id = n.student_id and e.academy_id = target_academy
             and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date));
     return;
@@ -63,5 +78,6 @@ grant execute on function public.student_safety_flags(uuid) to authenticated;
 
 -- ROLLBACK (manual; only if no card data must be kept):
 --   drop function if exists public.student_safety_flags(uuid);
+--   drop function if exists public.get_student_safety_card(uuid);
 --   drop function if exists public.save_student_safety_card(uuid, text, text, boolean);
 --   drop table if exists public.student_safety_cards;

@@ -46,7 +46,7 @@ describe('structured safety card form', () => {
   const press = async (l: string) => { await act(async () => { (host.querySelector(`[aria-label="${l}"]`) as HTMLElement).click(); }); await tick(); };
   it('SI-C6 refuses without the parent agreement and keeps the text; saves when ticked', async () => {
     const save = vi.fn().mockResolvedValue(undefined);
-    await render(<SafetyCardForm studentId="s" save={save} />);
+    await render(<SafetyCardForm studentId="s" save={save} load={async () => null} />);
     await type('Emergency contact', 'Asha 98450 00000'); await press('Save safety card');
     expect(save).not.toHaveBeenCalled(); expect(html()).toMatch(/agreement/i); expect(field('Emergency contact').value).toBe('Asha 98450 00000');
     await press('Parent agreed to this being recorded'); await press('Save safety card');
@@ -54,11 +54,22 @@ describe('structured safety card form', () => {
   });
   it('SI-C7 a failed save says so and keeps what was typed', async () => {
     const save = vi.fn().mockRejectedValue({ code: '42501' });
-    await render(<SafetyCardForm studentId="s" save={save} />);
+    await render(<SafetyCardForm studentId="s" save={save} load={async () => null} />);
     await type('Emergency contact', 'Asha'); await press('Parent agreed to this being recorded'); await press('Save safety card');
     expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(field('Emergency contact').value).toBe('Asha');
   });
-  it('SI-C8 read-only (archived) child hides the save button', async () => {
-    await render(<SafetyCardForm studentId="s" readOnly save={vi.fn()} />); expect(host.querySelector('[aria-label="Save safety card"]')).toBeNull();
+  it('SI-C9 an existing card is loaded and shown as saved; saving needs no new tick when nothing changed the agreement', async () => {
+    const save = vi.fn().mockResolvedValue(undefined); const load = vi.fn().mockResolvedValue({ contact: 'Asha', pickup: 'Gran' });
+    await render(<SafetyCardForm studentId="s" save={save} load={load} />);
+    expect(html()).toMatch(/card saved/i); expect(field('Emergency contact').value).toBe('Asha');
+    await type('Emergency contact', 'Asha B'); await press('Save safety card');
+    expect(save).toHaveBeenCalledWith('s', { contact: 'Asha B', pickup: 'Gran', consent: true });
+  });
+  it('SI-C10 a failed card load warns and does not claim there is no card', async () => {
+    await render(<SafetyCardForm studentId="s" save={vi.fn()} load={() => Promise.reject(new Error('x'))} />);
+    expect(host.querySelector('[role="alert"]')).not.toBeNull(); expect(html()).not.toMatch(/no safety card/i);
+  });
+  it('SI-C8read-only (archived) child hides the save button', async () => {
+    await render(<SafetyCardForm studentId="s" readOnly save={vi.fn()} load={async () => null} />); expect(host.querySelector('[aria-label="Save safety card"]')).toBeNull();
   });
 });

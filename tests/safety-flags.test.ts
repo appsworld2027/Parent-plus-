@@ -8,7 +8,7 @@ import { loadSafetyFlags, saveSafetyCard } from '../src/safety/service';
 
 describe('parseFlags', () => {
   it('SF-01 turns rows into a set of student ids', () => { expect([...parseFlags(['a', 'b', 'a'])!].sort()).toEqual(['a', 'b']); });
-  it('SF-02 an empty answer is a valid empty set (not unknown)', () => { expect(parseFlags([])!.size).toBe(0); expect(parseFlags(null)!.size).toBe(0); });
+  it('SF-02 an empty list is a valid empty set; null or undefined is unknown, never "nobody flagged"', () => { expect(parseFlags([])!.size).toBe(0); expect(parseFlags(null)).toBeNull(); expect(parseFlags(undefined)).toBeNull(); });
   it('SF-03 a malformed answer is unknown (null), never "no flags"', () => { expect(parseFlags({ x: 1 })).toBeNull(); expect(parseFlags([1, 'a'])).toBeNull(); });
 });
 describe('flagFor', () => {

@@ -43,7 +43,11 @@ describe('student_safety_flags', () => {
     await db.exec('reset role'); await db.exec('update public.academy_assistants set revoked_at = now()'); await as(assistant); await refused('select public.student_safety_flags($1)', [academy], '42501');
   });
   it('SI-07 an assistant of one academy cannot ask for another', async () => { await as(assistant); await refused('select public.student_safety_flags($1)', [foreign], '42501'); });
-  it('SI-08 an assistant still cannot read the note table', async () => { await as(assistant); expect((await db.query('select 1 from public.student_safety_notes')).rows).toHaveLength(0); });
+  it('SI-09 an archived student is not flagged to an assistant (the owner still sees it)', async () => {
+    await db.exec('reset role'); await db.query('update public.students set archived_at = now() where id = $1', [s1]);
+    await as(assistant); expect(await flags()).toEqual([]); await as(owner); expect(await flags()).toContain(s1);
+  });
+  it('SI-08an assistant still cannot read the note table', async () => { await as(assistant); expect((await db.query('select 1 from public.student_safety_notes')).rows).toHaveLength(0); });
 });
 describe('save_student_safety_card', () => {
   const save = (who: string, c = 'Asha 98450 00000', p = 'Grandmother', consent = true, st = s1) => as(who).then(() => db.query('select public.save_student_safety_card($1,$2,$3,$4)', [st, c, p, consent]));
@@ -54,5 +58,13 @@ describe('save_student_safety_card', () => {
     await db.exec('reset role'); await db.query("insert into public.student_safety_cards(student_id,academy_id,emergency_contact,consent_recorded,updated_by) values($1,$2,'Asha',true,$3)", [s2, academy, owner]); await as(u);
     expect((await db.query('select 1 from public.student_safety_cards')).rows).toHaveLength(0);
   });
-  it('SC-04 over-long contact is refused', async () => { await as(owner); await refused('select public.save_student_safety_card($1,$2,$3,true)', [s1, 'x'.repeat(201), ''], '22023'); });
+  const get = (st = s1) => db.query<{ g: { emergency_contact: string; pickup: string } | null }>('select public.get_student_safety_card($1) as g', [st]);
+  it('SC-05 owner reads the saved card; none saved returns null', async () => {
+    await as(owner); expect((await get()).rows[0].g).toBeNull(); await save(owner); expect((await get()).rows[0].g).toMatchObject({ emergency_contact: 'Asha 98450 00000', pickup: 'Grandmother' });
+  });
+  it.each([['assistant', assistant], ['parent', parent], ['other coach', other]])('SC-06 %s cannot read a card', async (_n, u) => {
+    await as(owner); await save(owner); await as(u); await refused('select public.get_student_safety_card($1)', [s1], '42501');
+  });
+  it('SC-07 signed out cannot read a card', async () => { await as(null); await refused('select public.get_student_safety_card($1)', [s1]); });
+  it('SC-04over-long contact is refused', async () => { await as(owner); await refused('select public.save_student_safety_card($1,$2,$3,true)', [s1, 'x'.repeat(201), ''], '22023'); });
 });

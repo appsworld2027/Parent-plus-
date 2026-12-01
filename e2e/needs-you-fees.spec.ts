@@ -31,5 +31,5 @@ test('AC-12 an invoice due today is not overdue', async ({ page }) => {
 test('AC-03 tapping the fees item opens Fees', async ({ page }) => {
   await open(page, [invoice(150000)]);
   await page.getByRole('button', { name: '1 fee overdue', exact: true }).click();
-  await expect(page.getByRole('tab', { name: 'Fees', exact: true })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('tab', { name: 'Fees', exact: true })).toHaveAttribute('aria-current', 'page');
 });
