@@ -28,7 +28,7 @@ export async function loadRoster(academy: string): Promise<Roster> {
   }
   const [students, contacts, batches, enrolments] = await Promise.all([
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
-    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','student_id,batch_id,starts_on,ends_on'),
+    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
   ]);
   return { students, contacts, batches, enrolments } as Roster;
 }
@@ -88,4 +88,28 @@ export async function endEnrolment(student: string, batch: string, endDate: stri
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('end_enrolment', { target_student: student, target_batch: batch, end_date: endDate });
   if (result.error) throw result.error;
+}
+
+// Optional signals for the Students rows (attendance %, last update, fee overdue).
+// Read-only, paged; the caller treats any failure as "rows without signals".
+export async function loadStudentSignals(academy: string, today: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  async function paged<T>(table: string, columns: string, tweak: (q: any) => any = q => q): Promise<T[]> {
+    const all: T[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await tweak(supabase!.from(table).select(columns).eq('academy_id', academy)).order(columns.split(',')[0]).order(columns.split(',')[1]).range(offset, offset + 499);
+      if (result.error) throw result.error;
+      all.push(...((result.data ?? []) as T[]));
+      if ((result.data?.length ?? 0) < 500) return all;
+    }
+  }
+  const [attendance, observations, recipients, overdue] = await Promise.all([
+    paged<{ student_id: string; status: 'present' | 'late' | 'absent' }>('attendance', 'session_id,student_id,status'),
+    paged<{ id: string; created_at: string }>('observations', 'id,created_at', q => q.eq('status', 'recorded')),
+    paged<{ observation_id: string; student_id: string }>('observation_recipients', 'observation_id,student_id'),
+    paged<{ id: string; enrolment_id: string }>('fee_invoice_balances', 'id,enrolment_id', q => q.lt('due_on', today).gt('balance_paise', 0).is('voided_at', null)),
+  ]);
+  const at = new Map(observations.map(o => [o.id, o.created_at]));
+  const updates = recipients.flatMap(r => at.has(r.observation_id) ? [{ student_id: r.student_id, at: at.get(r.observation_id)! }] : []);
+  return { attendance, updates, overdueEnrolments: overdue.map(i => i.enrolment_id) };
 }
