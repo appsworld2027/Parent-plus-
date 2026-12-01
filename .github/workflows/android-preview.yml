@@ -71,9 +71,9 @@ jobs:
         id: apk
         uses: actions/upload-artifact@v4
         with:
-          name: ParentPlus-Coach-Preview
+          name: CoachPlus-Preview
           path: |
-            artifacts/ParentPlus-Coach-Preview.apk
+            artifacts/CoachPlus-Preview.apk
             artifacts/android-build.json
           if-no-files-found: error
           retention-days: 14

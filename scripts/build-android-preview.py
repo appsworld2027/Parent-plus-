@@ -65,7 +65,7 @@ except Exception as error:
     (output / 'build-failure.json').write_text(json.dumps({'sourceSha': revision, 'stage': 'apk-architecture-check', 'tail': [sanitize_build_line(str(error))]}, indent=2))
     raise
 output = root / 'artifacts'; output.mkdir(exist_ok=True)
-target = output / 'ParentPlus-Coach-Preview.apk'; shutil.copy2(apk, target)
+target = output / 'CoachPlus-Preview.apk'; shutil.copy2(apk, target)
 report = {'sourceSha': revision, 'package': 'com.parentplus.coach.preview', 'architecture': ','.join(architectures), 'architectures': list(architectures), 'nativeLibraries': native_libraries,
           'signing': 'development', 'cameraPresentMicrophoneAbsent': True, 'bytes': target.stat().st_size, 'sha256': hashlib.file_digest(target.open('rb'), 'sha256').hexdigest()}
 (output / 'android-build.json').write_text(json.dumps(report, indent=2))

@@ -1,16 +1,17 @@
 name: Parent Plus full validation
 on:
   workflow_dispatch:
-  # MM/development is validated through its open integration PR; avoid duplicate push + PR suites.
+  # Integrated branches are checked after every merge (BRANCH_MANAGEMENT.md), documentation included:
+  # the Coach Plus baseline lives in documents.
   push:
-    branches: [main]
-    paths-ignore: ['**/*.md', 'docs/images/**']
+    branches: [main, MM/development]
   pull_request:
 permissions:
   contents: read
 concurrency:
   group: parent-plus-validation-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  # Superseded pull-request runs are cancelled; post-merge runs are kept as evidence.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   workspace-concurrency:
     runs-on: ubuntu-latest
@@ -42,6 +43,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
+      - name: Coach Plus baseline and prototype trace
+        run: |
+          node scripts/check-coach-baseline.mjs
+          node scripts/check-prototype-trace.mjs --strict
       - run: npm ci --no-audit --no-fund
       - run: npm run test:report
       - uses: actions/upload-artifact@v4
