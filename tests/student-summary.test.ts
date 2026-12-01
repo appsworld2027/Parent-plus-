@@ -24,6 +24,7 @@ describe('student summaries (V3 Students rows)', () => {
   it('formats the row line like V3', () => {
     expect(attendanceLine({ attendancePct: 100, lastUpdate: '2026-11-26T08:00:00Z', overdue: false }, 'Asia/Kolkata')).toBe('100% attendance · update Thu 26 Nov');
     expect(attendanceLine({ attendancePct: 80, lastUpdate: null, overdue: false })).toBe('80% attendance · no update yet');
+    expect(attendanceLine({ attendancePct: null, lastUpdate: '2026-11-26T08:00:00Z', overdue: false })).toBe('No attendance yet · update Thu 26 Nov');
     expect(formatUpdate('bad')).toBe('no update yet');
   });
 });

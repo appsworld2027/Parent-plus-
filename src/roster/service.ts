@@ -103,8 +103,10 @@ export async function loadStudentSignals(academy: string, today: string) {
       if ((result.data?.length ?? 0) < 500) return all;
     }
   }
+  // Last 90 days only: keeps the read small on long-running academies.
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 90 * 86400000).toISOString();
   const [attendance, observations, recipients, overdue] = await Promise.all([
-    paged<{ student_id: string; status: 'present' | 'late' | 'absent' }>('attendance', 'session_id,student_id,status'),
+    paged<{ student_id: string; status: 'present' | 'late' | 'absent' }>('attendance', 'session_id,student_id,status', q => q.gte('updated_at', since)),
     paged<{ id: string; created_at: string }>('observations', 'id,created_at', q => q.eq('status', 'recorded')),
     paged<{ observation_id: string; student_id: string }>('observation_recipients', 'observation_id,student_id'),
     paged<{ id: string; enrolment_id: string }>('fee_invoice_balances', 'id,enrolment_id', q => q.lt('due_on', today).gt('balance_paise', 0).is('voided_at', null)),

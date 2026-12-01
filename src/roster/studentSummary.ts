@@ -35,6 +35,7 @@ export function formatUpdate(iso: string | null, timezone = 'Asia/Kolkata'): str
   return `update ${p('weekday')} ${p('day')} ${p('month')}`;
 }
 export function attendanceLine(summary: StudentSummary | undefined, timezone?: string): string {
-  if (!summary || summary.attendancePct === null) return 'No attendance yet';
+  if (!summary) return 'No attendance yet';
+  if (summary.attendancePct === null) return `No attendance yet · ${formatUpdate(summary.lastUpdate, timezone)}`;
   return `${summary.attendancePct}% attendance · ${formatUpdate(summary.lastUpdate, timezone)}`;
 }

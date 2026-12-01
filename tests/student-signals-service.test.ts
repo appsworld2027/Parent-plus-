@@ -20,6 +20,7 @@ describe('loadStudentSignals', () => {
     expect(r.overdueEnrolments).toEqual(['e1']);
     expect(f.calls.every(c => c.filters.some(x => x[0] === 'eq' && x[1] === 'academy_id' && x[2] === 'acad'))).toBe(true);
     expect(f.calls.find(c => c.table === 'observations')!.filters).toEqual(expect.arrayContaining([['eq', 'status', 'recorded']]));
+    expect(f.calls.find(c => c.table === 'attendance')!.filters).toEqual(expect.arrayContaining([['gte', 'updated_at', '2026-09-02T00:00:00.000Z']]));
     const fee = f.calls.find(c => c.table === 'fee_invoice_balances')!;
     expect(fee.filters).toEqual(expect.arrayContaining([['lt', 'due_on', '2026-12-01'], ['gt', 'balance_paise', 0], ['is', 'voided_at', null]]));
     expect(summariseStudents({ ...r, enrolmentStudent: { e1: 'a' } }).a).toMatchObject({ attendancePct: 100, overdue: true });
