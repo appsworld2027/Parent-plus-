@@ -37,7 +37,7 @@ test('creating a batch inside a new student form preserves inputs and selects th
 });
 test('fees starts with complete unbilled totals; batch/student payment needs no invoice creation and updates totals',async({page},info)=>{
   await feesBackend(page);await login(page);await page.getByRole('tab',{name:'Fees',exact:true}).click();
-  await expect(page.getByRole('heading',{name:'Fees overview',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Fees',exact:true})).toBeVisible();
   await expect(page.getByText('Monthly fees: ₹2,500',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Create invoice',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'View fees for Fictional Clay Class',exact:true}).click();
