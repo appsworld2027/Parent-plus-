@@ -32,20 +32,22 @@ async function loadFacts(academy: string, student: string, month: string, timezo
     const rec = await paged<{ observation_id: string; student_id: string }>((f, t) => supabase!.from('observation_recipients').select('observation_id,student_id').eq('academy_id', academy).in('observation_id', chunk.map(o => o.id)).order('observation_id').range(f, t));
     for (const o of chunk) { const mine = rec.filter(r => r.observation_id === o.id); if (o.recorded_at && mine.length === 1 && mine[0].student_id === student) notes.push({ recorded_at: o.recorded_at, note: o.note }); }
   }
-  return { marks, notes };
+  // DEF-B5: names of the other children in this academy, so a note or Next line naming one is kept out of this family's text. A failed read fails the whole preparation (nothing is shown unchecked).
+  const people = await paged<{ id: string; name: string }>((f, t) => supabase!.from('students').select('id,name').eq('academy_id', academy).neq('id', student).order('id').range(f, t));
+  return { marks, notes, others: people.map(p => p.name).filter(Boolean) };
 }
 export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[] } | null>(null), [next, setNext] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[]; others: string[] } | null>(null), [next, setNext] = useState('');
   const current = useRef(student); current.current = student;
   const thisMonth = monthKey(new Date().toISOString(), timezone);
   async function prepare(month: string) {
     if (busy || disabled) return; setBusy(true); setError(''); setView(null);
-    try { const f = await loadFacts(academy, student, month, timezone); if (current.current !== student) return; setView({ month, student, marks: f.marks, notes: f.notes }); }
+    try { const f = await loadFacts(academy, student, month, timezone); if (current.current !== student) return; setView({ month, student, marks: f.marks, notes: f.notes, others: f.others }); }
     catch { setError('The report could not be prepared. Check the connection and try again.'); }
     finally { if (current.current === student) setBusy(false); }
   }
   const shown = view && view.student === student ? view : null;
-  const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next) : null;
+  const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next, shown.others) : null;
   const link = report && phone ? whatsappLink(phone, report.text) : null;
   return <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
     <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. It goes only to this child's family, and only when you share it. Only notes you wrote for this child alone are included; nothing is sent until you choose to share it. Read the text before sharing.</Text>
@@ -54,6 +56,7 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     {stages.length > 0 && <View style={s.row}>{stages.map(g => <Pressable key={g} accessibilityRole="button" accessibilityLabel={`Use stage ${g} as next`} onPress={() => setNext(cutChars(g, 120))} style={s.btn}><Text style={s.btnText}>{g}</Text></Pressable>)}</View>}
     {!!report?.nextBlocked && <Text accessibilityRole="alert" style={s.err}>{report.nextBlocked}</Text>}
     {!!report?.noteWarning && <Text accessibilityRole="alert" style={s.err}>One of the notes sounds like a deadline, rank or comparison. Read it and edit the note before sharing.</Text>}
+    {!!report && report.namedNotes > 0 && <Text accessibilityRole="alert" style={s.err}>{report.namedNotes === 1 ? 'One note names another child, so it was left out of this report.' : `${report.namedNotes} notes name another child, so they were left out of this report.`} Edit the note if it should be included.</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {report && <><Text style={s.report} selectable>{report.text}</Text>
       {report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}

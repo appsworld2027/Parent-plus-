@@ -8,16 +8,24 @@ export const monthLabel = (month: string) => new Date(`${month}-15T12:00:00Z`).t
 // Cut by whole characters (never leaves half an emoji, which would make the WhatsApp link throw) and drop stray surrogates.
 export const cutChars = (v: string, n: number) => [...v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')].slice(0, n).join('');
 // Words that sound like a deadline, rank, comparison, score or diagnosis. Such a line never goes into a family message.
-const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging)\b/i;
+const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging|guarantee[ds]?|promise[ds]?|will (master|be able|become|pass|win|learn)|by (the )?age|(fluent|ready|perfect|proficient) (in|by) (just )?\d+ (weeks?|months?|years?))\b/i;
 export const flagged = (v: string) => FLAG.test(v);
+// DEF-B5: another child's name must never reach a family message. Matches whole words, any case, on the full name and on each name part of 3+ letters, except parts the child itself has.
+const words = (v: string) => v.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+export function mentionsOtherChild(text: string, others: string[], self: string): boolean {
+  const mine = new Set(words(self)); const found = new Set(words(text));
+  return others.some(o => words(o).some(w => w.length >= 3 && !mine.has(w) && found.has(w)));
+}
 export const stagesForChild = (paths: TeachingPath[]): string[] => [...new Set(paths.flatMap(stageNames))];
-export type Report = { nextBlocked: string | null; noteWarning: boolean; held: number; attended: number; late: number; absent: number; excused: number; notes: string[]; text: string; empty: boolean; thin: boolean };
+export type Report = { namedNotes: number; nextBlocked: string | null; noteWarning: boolean; held: number; attended: number; late: number; absent: number; excused: number; notes: string[]; text: string; empty: boolean; thin: boolean };
 const dayLabel = (iso: string, tz: string) => new Intl.DateTimeFormat('en-GB', { timeZone: tz, day: 'numeric', month: 'short' }).format(new Date(iso));
-export function monthlyReport(academy: string, student: string, month: string, tz: string, marks: ReportMark[], notes: ReportNote[], next?: string): Report {
+export function monthlyReport(academy: string, student: string, month: string, tz: string, marks: ReportMark[], notes: ReportNote[], next?: string, others: string[] = []): Report {
   const m = marks.filter(x => monthKey(x.starts_at, tz) === month && ['present', 'late', 'absent'].includes(x.status));
   const excused = marks.filter(x => monthKey(x.starts_at, tz) === month && x.status === 'excused').length;
   const held = m.length, late = m.filter(x => x.status === 'late').length, absent = m.filter(x => x.status === 'absent').length, attended = m.filter(x => x.status === 'present' || x.status === 'late').length;
-  const chosen = notes.filter(n => n.note.trim() && monthKey(n.recorded_at, tz) === month).sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at)).slice(0, 3);
+  const inMonth = notes.filter(n => n.note.trim() && monthKey(n.recorded_at, tz) === month);
+  const namedNotes = inMonth.filter(n => mentionsOtherChild(n.note, others, student)).length;
+  const chosen = inMonth.filter(n => !mentionsOtherChild(n.note, others, student)).sort((a, b) => Date.parse(b.recorded_at) - Date.parse(a.recorded_at)).slice(0, 3);
   const picked = chosen.map(n => cutChars(n.note.trim(), 300));
   const empty = !held && !excused && !picked.length;
   const lines = [`${academy} — ${monthLabel(month)} progress for ${student}`];
@@ -27,8 +35,10 @@ export function monthlyReport(academy: string, student: string, month: string, t
   const thin = !empty && held + picked.length < 2;
   if (empty) lines.push('Nothing was recorded this month.');
   else if (thin) lines.push('', 'Not much was recorded this month, so this is a short update.');
-  let upNext = cutChars((next ?? '').trim(), 120); const nextBlocked = upNext && flagged(upNext) ? 'Next in class sounds like a deadline, rank or comparison, so it was left out. Rewrite it as what the class will practise.' : null; if (nextBlocked) upNext = '';
+  let upNext = cutChars((next ?? '').trim(), 120);
+  const nextBlocked = upNext && mentionsOtherChild(upNext, others, student) ? 'Next in class names another child, so it was left out. Write it without any child\'s name.'
+    : upNext && flagged(upNext) ? 'Next in class sounds like a deadline, rank, comparison or promise, so it was left out. Rewrite it as what the class will practise.' : null; if (nextBlocked) upNext = '';
   if (!empty && upNext) lines.push('', `Next in class: ${upNext}`);
   lines.push('', '— Your coach');
-  return { nextBlocked, noteWarning: picked.some(flagged), held, attended, late, absent, excused, notes: picked, text: lines.join('\n'), empty, thin };
+  return { namedNotes, nextBlocked,noteWarning: picked.some(flagged), held, attended, late, absent, excused, notes: picked, text: lines.join('\n'), empty, thin };
 }
