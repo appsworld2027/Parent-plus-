@@ -15,6 +15,7 @@ vi.mock('../../src/observations/service', () => ({
   loadObservationContext: async () => ({ batches: [], students: [], enrolments: [], sessions: [] }), listObservations: async () => ({ observations: [], more: false }),
   getObservation: async () => ({}), saveObservation: async () => ({}), observationFailure: (_: unknown, f: string) => f }));
 import { ObservationsScreen } from '../../src/observations/ObservationsScreen';
+import { finalizeNote } from '../../src/observations/postForm';
 import { ActionFeedback, FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -50,6 +51,21 @@ describe('Post form (V3)', () => {
     await type('Milestone (optional)', 'Made a bowl'); expect(note()).toBe('Milestone: Made a bowl');
     await type('Try at home (optional)', 'Roll clay'); expect(note()).toBe('Milestone: Made a bowl\nTry at home: Roll clay');
     await type('Milestone (optional)', ''); expect(note()).toBe('Try at home: Roll clay');
+  });
+  it('PST-UI-06 typing word by word keeps the space after each word (Milestone and Try at home)', async () => {
+    const field = (label: string) => (host.querySelector(`[aria-label="${label}"]`) as HTMLInputElement).value;
+    for (const label of ['Milestone (optional)', 'Try at home (optional)']) {
+      let typed = '';
+      for (const piece of ['Made ', 'Made a ', 'Made a small ', 'Made a small bowl']) { await type(label, piece); typed = piece; expect(field(label)).toBe(typed); }
+    }
+    expect(note()).toBe('Milestone: Made a small bowl\nTry at home: Made a small bowl');
+  });
+  it('PST-UI-07 a trailing space is trimmed only when saving', async () => {
+    await type('Milestone (optional)', 'Made a bowl '); expect(finalizeNote(note())).toBe('Milestone: Made a bowl');
+  });
+  it('PST-UI-08 a chip that would pass the 10,000 character cap says so instead of doing nothing', async () => {
+    await type('Observation text', 'x'.repeat(10_000)); await click('Focus');
+    expect(host.textContent).toContain('10,000 character limit'); expect(note()).toBe('x'.repeat(10_000));
   });
   it('PST-UI-05 the audience is reviewed before anything reaches a parent', () => { expect(host.textContent).toContain('Nothing reaches a parent until you review the audience and publish.'); });
 });

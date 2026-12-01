@@ -13,7 +13,7 @@ import { SelectField } from '../ui/SelectField';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { observationDrafts } from './localDrafts';
-import { SKILLS, SNIPPETS, appendSnippet, readLine, readSkills, setLine, toggleSkill } from './postForm';
+import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
@@ -170,13 +170,23 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     const eligible = eligibleRecipients(context, batch, session, academy.timezone);
     edit({ ...draft, batch, session, audience, recipients: audience === 'batch' ? eligible.map(student => student.id) : [] });
   }
+  // Chips and the two line fields refuse to grow the note past the cap; say so instead of doing nothing.
+  function applyNote(next: string, expectChange = true) {
+    if (!draft) return;
+    if (next === draft.note && expectChange) { publish(CAP_MESSAGE); return; }
+    edit({ ...draft, note: next });
+  }
+  function setField(label: string, value: string) {
+    if (!draft) return;
+    applyNote(setLine(draft.note, label, value), readLine(draft.note, label) !== value.replace(/\s*\n\s*/g, ' ').replace(/^\s+/, ''));
+  }
   async function save(record: boolean) {
     if (!draft) return;
     const invalid = validateObservation(draft, record);
     if (invalid) { publish(invalid); return; }
     // Persist the exact requested status before the network call. If the response
     // is lost, resume compares it with the server rather than recording twice.
-    const value = snapshot({ ...draft, status: record || draft.status === 'recorded' ? 'recorded' : 'draft' });
+    const value = snapshot({ ...draft, note: finalizeNote(draft.note), status: record || draft.status === 'recorded' ? 'recorded' : 'draft' });
     current.current = value;
     await persist(value);
     const result = await saveObservation(academy.id, value.draft, value.draft.status);
@@ -261,17 +271,17 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
         <Text style={s.title}>Reusable snippets</Text>
-        <View style={s.chips}>{Object.keys(SNIPPETS).map(key => <Chip key={key} title={key} label={key === 'Try at home' ? 'Try at home snippet' : key} disabled={disabled} action={() => edit({ ...draft, note: appendSnippet(draft.note, key) })} />)}</View>
+        <View style={s.chips}>{Object.keys(SNIPPETS).map(key => <Chip key={key} title={key} label={key === 'Try at home' ? 'Try at home snippet' : key} disabled={disabled} action={() => applyNote(appendSnippet(draft.note, key))} />)}</View>
       </>}
       <Text style={s.title}>What happened today?</Text>
       <TextInput accessibilityLabel="Observation text" placeholder="e.g. We made pinch pots …" placeholderTextColor={c.muted} multiline maxLength={10000} editable={!disabled} value={draft.note} onChangeText={note => edit({ ...draft, note })} style={s.input} />
       <Text style={s.body}>{draft.note.length}/10,000 characters</Text>
       <Text style={s.title}>Skills worked on (you choose; none are generated)</Text>
-      <View style={s.chips}>{SKILLS.map(skill => <Chip key={skill} title={skill} on={readSkills(draft.note).includes(skill)} disabled={disabled} action={() => edit({ ...draft, note: toggleSkill(draft.note, skill) })} />)}</View>
+      <View style={s.chips}>{SKILLS.map(skill => <Chip key={skill} title={skill} on={readSkills(draft.note).includes(skill)} disabled={disabled} action={() => applyNote(toggleSkill(draft.note, skill))} />)}</View>
       <Text style={s.title}>Milestone (optional)</Text>
-      <TextInput accessibilityLabel="Milestone (optional)" editable={!disabled} value={readLine(draft.note, 'Milestone')} onChangeText={value => edit({ ...draft, note: setLine(draft.note, 'Milestone', value) })} style={s.line} />
+      <TextInput accessibilityLabel="Milestone (optional)" editable={!disabled} value={readLine(draft.note, 'Milestone')} onChangeText={value => setField('Milestone', value)} style={s.line} />
       <Text style={s.title}>Try at home (optional)</Text>
-      <TextInput accessibilityLabel="Try at home (optional)" editable={!disabled} value={readLine(draft.note, 'Try at home')} onChangeText={value => edit({ ...draft, note: setLine(draft.note, 'Try at home', value) })} style={s.line} />
+      <TextInput accessibilityLabel="Try at home (optional)" editable={!disabled} value={readLine(draft.note, 'Try at home')} onChangeText={value => setField('Try at home', value)} style={s.line} />
       <Text style={s.body}>Nothing reaches a parent until you review the audience and publish. Review the exact students above, then save and use Review and share.</Text>
       <PhotoControl key={`photo:${draft.id}`} academy={academy.id} kind="observation" id={draft.id} exists={draft.revision>0} disabled={busy||storageBlocked} locked={true} onWorking={setPhotoBusy}
         beforeUpload={async()=>{const invalid=validateObservation(draft,false);if(invalid){publish(invalid);throw new Error('Choose a batch first');}if(request.current)throw new Error('Save in progress');request.current=true;try{await save(false);}finally{request.current=false;}}} />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SKILLS, appendSnippet, readLine, readSkills, setLine, toggleSkill } from '../src/observations/postForm';
+import { finalizeNote, SKILLS, appendSnippet, readLine, readSkills, setLine, toggleSkill } from '../src/observations/postForm';
 
 describe('Post form text rules (V3 snippets, skills, milestone, try at home)', () => {
   it('PST-01 a snippet is appended after a space and an empty note gets just the snippet', () => {
@@ -30,3 +30,13 @@ describe('Post form text rules (V3 snippets, skills, milestone, try at home)', (
   });
 });
 describe('empty note', () => { it('PST-07 the first line in an empty note has no leading blank line', () => { expect(setLine('', 'Milestone', 'x')).toBe('Milestone: x'); expect(toggleSkill('', 'Focus')).toBe('Skills: Focus'); }); });
+
+describe('raw editing, trimmed on save', () => {
+  it('PST-08 setLine keeps a trailing space while editing; finalizeNote trims and drops empty lines', () => {
+    const note = setLine('Hi', 'Milestone', 'Made a '); expect(readLine(note, 'Milestone')).toBe('Made a ');
+    expect(finalizeNote(`${note}\nTry at home:   \nSkills: Focus `)).toBe('Hi\nMilestone: Made a\nSkills: Focus');
+  });
+  it('PST-09 known limit: a note line that starts with a field label is read as that field', () => {
+    expect(readLine('Skills: tried hard', 'Skills')).toBe('tried hard');
+  });
+});
