@@ -6,7 +6,7 @@ import {resolve} from 'node:path';
 const out='docs/product/coach-plus/ui-parity';
 test.skip(!process.env.UI_PARITY,'capture only on request');
 test.use({viewport:{width:390,height:844}});
-const V3_VIEWS=['today','schedule','post','students','fees','more','profile','listing','settings','messages','trials','reports','myweek','holidays','staff','support','updates','attend:c2','class:c2','student:s0','batches','quick','path:b1','announce','followups','checkins','unwell','makeups','venues','plan','safety:b1','wrap:c2','sharekit:c2','scard:s0','infosheet','classpage','visitor','waitlist','problem','welcome','signup','forgot'];
+const V3_VIEWS=['today','metric:upd','schedule','post','students','fees','more','profile','listing','settings','messages','trials','reports','myweek','holidays','staff','support','updates','attend:c2','class:c2','student:s0','batches','quick','path:b1','announce','followups','checkins','unwell','makeups','venues','plan','safety:b1','wrap:c2','sharekit:c2','scard:s0','infosheet','classpage','visitor','waitlist','problem','welcome','signup','forgot'];
 test('capture V3',async({page})=>{
   await page.goto('file://'+resolve('docs/product/coach-plus/prototype/coach-plus-prototype.html'));
   const open=(v:string)=>page.evaluate(`(()=>{const b=document.createElement('button');b.dataset.cov=${JSON.stringify(v)};document.body.appendChild(b);b.click();b.remove()})()`);
