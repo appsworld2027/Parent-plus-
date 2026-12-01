@@ -120,7 +120,7 @@ for (const [name, setup] of [
   ['Coach Today', async (p: Page) => { await coach(p); await expect(item(p)).toBeVisible(); }],
   ['Coach Students', async (p: Page) => { await coach(p); await p.getByRole('tab', { name: 'Students', exact: true }).click(); await p.waitForTimeout(1500); }],
   ['Coach Schedule', async (p: Page) => { await coach(p); await p.getByRole('tab', { name: 'Schedule', exact: true }).click(); await p.waitForTimeout(1500); }],
-  ['Coach Feedback', async (p: Page) => { await coach(p); await p.getByRole('tab', { name: 'Feedback', exact: true }).click(); await p.waitForTimeout(1500); }],
+  ['Coach Feedback', async (p: Page) => { await coach(p); await p.getByRole('tab', { name: 'Post', exact: true }).click(); await p.waitForTimeout(1500); }],
   ['Coach Fees', async (p: Page) => { await coach(p); await p.getByRole('tab', { name: 'Fees', exact: true }).click(); await p.waitForTimeout(1500); }],
   ['Sign in', async (p: Page) => { await backend(p, {}); await p.goto('/'); await p.waitForTimeout(1500); }],
 ] as const) {

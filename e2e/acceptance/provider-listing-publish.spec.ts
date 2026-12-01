@@ -17,7 +17,7 @@ const GOOD = { 'Listing title': 'Fictional Cricket Coaching', Description: 'Week
 function verified(store: Store) { store.profiles[ids.coach] = complete('verified'); }
 async function open(page: Page, store: Store, role: Role = 'coach') {
   await providerBackend(page, store, role); await login(page);
-  await page.getByRole('tab', { name: 'Listing', exact: true }).click();
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
 }
 async function device(browser: Browser, store: Store, role: Role = 'coach') { const context = await browser.newContext(), page = await context.newPage(); await open(page, store, role); return { context, page }; }
@@ -58,7 +58,7 @@ test('LP-03 invalid or missing fields: nothing saves, field errors show, entries
 test('LP-04 a valid draft persists after reload and on another device', async ({ page, browser }) => {
   const store = newStore(); verified(store); await open(page, store); await fill(page); await save(page);
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved.');
-  await page.reload(); await page.getByRole('tab', { name: 'Listing', exact: true }).click();
+  await page.reload(); await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   for (const [name, value] of Object.entries(GOOD)) await expect(field(page, name)).toHaveValue(value);
   await expect(status(page)).toHaveText('Draft');
   const other = await device(browser, store); for (const [name, value] of Object.entries(GOOD)) await expect(field(other.page, name)).toHaveValue(value); await other.context.close();
@@ -106,7 +106,7 @@ test('LP-09 editing a Published listing persists and the status stays Published'
   await page.getByRole('button', { name: 'Publish', exact: true }).click(); await expect(status(page)).toHaveText('Published');
   await field(page, 'Price note').fill('Fictional 2500 per month'); await save(page, 'Save changes');
   await expect(page.getByTestId('action-feedback')).toContainText('Changes saved.'); await expect(status(page)).toHaveText('Published');
-  await page.reload(); await page.getByRole('tab', { name: 'Listing', exact: true }).click();
+  await page.reload(); await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await expect(field(page, 'Price note')).toHaveValue('Fictional 2500 per month'); await expect(status(page)).toHaveText('Published');
 });
 
@@ -114,7 +114,7 @@ test('LP-10 Unpublish returns the listing to Draft and keeps its content', async
   const store = newStore(); verified(store); await open(page, store); await fill(page); await save(page); await expect(page.getByTestId('action-feedback')).toContainText('Draft saved.');
   await page.getByRole('button', { name: 'Publish', exact: true }).click(); await expect(status(page)).toHaveText('Published');
   await page.getByRole('button', { name: 'Unpublish', exact: true }).click(); await expect(status(page)).toHaveText('Draft');
-  await page.reload(); await page.getByRole('tab', { name: 'Listing', exact: true }).click();
+  await page.reload(); await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await expect(status(page)).toHaveText('Draft'); for (const [name, value] of Object.entries(GOOD)) await expect(field(page, name)).toHaveValue(value);
 });
 
@@ -124,7 +124,7 @@ test('LP-11 when verification is revoked the listing becomes Draft and cannot be
   const admin = await device(browser, store, 'admin');
   expect(await post(admin.page, 'decide_provider_profile', { p_user: ids.coach, p_decision: 'reject', p_reason: 'Qualification expired.' })).toBe(204); await admin.context.close();
   expect(store.listings[ids.coach].status).toBe('draft');
-  await page.reload(); await page.getByRole('tab', { name: 'Listing', exact: true }).click();
+  await page.reload(); await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await expect(page.getByText('Get verified first', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Publish', exact: true })).toHaveCount(0);
   expect(await post(page, 'publish_provider_listing', {})).toBe(403); expect(store.listings[ids.coach].status).toBe('draft');
 });

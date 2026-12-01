@@ -26,6 +26,15 @@ async function reference(page:Page,role:'coach'|'parent') {
   });
   return ref;
 }
+// V3 prototype, signed in at Today by its own "Start at Today" control; network blocked, time frozen.
+async function v3Reference(page:Page){
+  const ref=await page.context().newPage();
+  await ref.setViewportSize(page.viewportSize()??{width:412,height:915});
+  await ref.route('**/*',route=>route.abort());
+  await ref.setContent(readFileSync('docs/product/coach-plus/prototype/coach-plus-prototype.html','utf8'));
+  await ref.locator('#start').click();
+  return ref;
+}
 async function css(element:Locator,property:string,pseudo?:string){return element.evaluate((node,args)=>getComputedStyle(node,args.pseudo).getPropertyValue(args.property),{property,pseudo});}
 async function aurora(page:Page,ref:Page){
   const header=page.getByTestId('parent-aurora'),original=ref.locator('.aurora-header');
@@ -74,8 +83,13 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   const heading=page.getByRole('heading',{name:/Good (morning|afternoon|evening)/});await expect(heading).toBeVisible();
   const ref=await reference(page,'coach');
   await same(heading,ref.locator('.title h2'),['color','font-size','font-weight','line-height','letter-spacing']);
-  await same(page.getByRole('tablist'),ref.locator('.nav'),['height','border-radius','background-color','border-color','bottom','left','right']);
-  expect(await page.getByRole('tab',{name:'Today',exact:true}).locator('svg path').first().getAttribute('d')).toBe(await ref.locator('.nb.on svg path').first().getAttribute('d'));
+  // Coach Plus V3 is the oracle for navigation (docs/product/coach-plus/prototype, #nav).
+  const v3=await v3Reference(page);
+  await same(page.getByRole('tablist'),v3.locator('#nav'),['border-radius','background-color','border-top-color','border-top-width']);
+  await same(page.getByRole('tab',{name:'Today',exact:true}),v3.locator('#nav button[aria-current=true]'),['background-color','border-radius','min-height']);
+  expect(await page.getByRole('tablist').evaluate(n=>getComputedStyle(n).position)).not.toBe('absolute');
+  expect(await v3.locator('#nav button').allInnerTexts().then(a=>a.map(t=>t.split('\n').pop()))).toEqual(await page.getByRole('tab').allInnerTexts().then(a=>a.map(t=>t.trim().split('\n').pop())));
+  await v3.close();
   // Coach Plus (G10): stat backgrounds are the Coach Plus pastels; geometry still matches the reference.
   for(const [label,index,rgb] of [["View today's active classes",0,'rgb(174, 223, 200)'],["View today's cancelled classes",1,'rgb(178, 212, 240)'],['View saved attendance',2,'rgb(242, 213, 138)']] as const) {
     await same(page.getByRole('button',{name:label,exact:true}),ref.locator('.stat').nth(index),['border-radius']);
@@ -86,9 +100,9 @@ test('VIS-02 Coach heading, literal pastel stats, floating navigation and SVG ma
   await page.getByRole('button',{name:'Create a batch',exact:true}).click();
   await same(page.getByLabel('Batch name',{exact:true}),ref.locator('#visual-probes .in'),['background-color','color','border-color','font-size']);
   await page.screenshot({path:info.outputPath('coach-batch-form.png'),fullPage:true,animations:'disabled'});
-  for(const name of ['Schedule','Feedback','Students','Fees']) {
+  for(const name of ['Schedule','Post','Students','Fees']) {
     await page.getByRole('tab',{name,exact:true}).click();
-    await expect(page.getByRole('tab',{name,exact:true})).toHaveAttribute('aria-selected','true');
+    await expect(page.getByRole('tab',{name,exact:true})).toHaveAttribute('aria-current','page');
     await page.screenshot({path:info.outputPath(`coach-${name.toLowerCase()}.png`),fullPage:true,animations:'disabled'});
   }
   await ref.close();
