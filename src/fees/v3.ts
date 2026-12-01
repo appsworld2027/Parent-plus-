@@ -1,7 +1,7 @@
 // Pure rules for the V3 Fees screens (list, invoice, monthly invoices). No network, no React.
 import { formatFee } from '../roster/model';
 import type { FeeContext, Invoice } from './model';
-import { billingOptions, validMonth } from './model';
+import { billingOptions, validDay, validMonth } from './model';
 
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export type FeeFilter = 'All' | 'Overdue' | 'Due' | 'Paid' | 'Voided';
@@ -57,4 +57,17 @@ export function billableForMonth(context: FeeContext, invoices: Invoice[], month
   const have = new Set(invoices.filter(i => !i.voided_at && i.billing_month === `${month}-01`).map(i => i.enrolment_id));
   const rows = billingOptions(context, month).filter(o => o.amount > 0 && !have.has(o.id));
   return { rows, total: rows.reduce((n, r) => n + r.amount, 0) };
+}
+
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+// "Thu 26 Nov" (V3 day label). Falls back to the raw text for anything that is not a calendar day.
+export function dayLabel(day: string) {
+  if (!validDay(day)) return day;
+  const d = new Date(`${day}T00:00:00Z`);
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()} ${SHORT[d.getUTCMonth()]}`;
+}
+// V3 receipt method text. Gateway entries keep their own wording.
+export function methodLabel(p: { source: string; mode: string; method: string | null }) {
+  if (p.source === 'gateway') return p.mode === 'test' ? 'Gateway' : 'Gateway · verified';
+  return p.method === 'upi' ? 'UPI (outside app)' : p.method === 'cash' ? 'Cash' : p.method === 'bank' ? 'Bank transfer' : 'Other';
 }

@@ -17,10 +17,10 @@ import { billingOptions, invoiceStatus, operationSummary, paymentAmount, validDa
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
-import { Chip, FeeRow, ProgressBar } from './FeeV3';
+import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
-import { FEE_FILTERS, filterFeeRows, invoiceChip, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
-import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOverdueInvoices } from './service';
+import { FEE_FILTERS, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
+import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 import { monthLabel, overdueRows } from '../today/overdueFees';
 
 const pendingFees = createPendingFees(deviceStorage);
@@ -48,10 +48,10 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
   const [enrolment, setEnrolment] = useState(''), [due, setDue] = useState(`${month}-10`);
-  const [advanced, setAdvanced] = useState(false);
   const [feeFilter, setFeeFilter] = useState<FeeFilter>('All');
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
-  const [form, setForm] = useState<'payment' | 'void' | 'reverse' | null>(null);
+  const [form, setForm] = useState<'payment' | 'reverse' | null>(null);
+  const [disputes, setDisputes] = useState<Set<string>>(new Set()), [disputeAvailable, setDisputeAvailable] = useState(true);
   const [amount, setAmount] = useState(''), [date, setDate] = useState(today);
   const [method, setMethod] = useState<'cash' | 'bank' | 'upi' | 'other'>('cash');
   const [receiptOpen, setReceiptOpen] = useState(''), [receiptNote, setReceiptNote] = useState(''), [receiptPhone, setReceiptPhone] = useState<string | null>(null);
@@ -99,8 +99,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     const generation = ++version.current;
     setLoading(true); setList(null);
     try {
-      const [data, invoices, overdue] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today)]);
-      if (alive.current && generation === version.current) { setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
+      const [data, invoices, overdue, disputed] = await Promise.all([loadFeeContext(academy.id), allMonthInvoices(academy.id, targetMonth), loadOverdueInvoices(academy.id, today), loadOpenDisputes(academy.id).catch(() => ({ ids: [] as string[], available: false }))]);
+      if (alive.current && generation === version.current) { setDisputes(new Set(disputed.ids)); setDisputeAvailable(disputed.available); setContext(data); setList({ invoices, more: false }); setOverdueInvoices(overdue); return true; }
     } catch (failure) { if (alive.current && generation === version.current) error(feeFailure(failure, 'Fees could not be loaded. Check your connection and retry.')); }
     finally { if (alive.current && generation === version.current) setLoading(false); }
     return false;
@@ -159,10 +159,9 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
         error('Enter a positive amount within the outstanding balance and a valid received date no later than today.'); return;
       }
       setConfirmation({ kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paise, date, method, reference: reference.trim() });
-    } else if (detail && (form === 'void' || form === 'reverse')) {
+    } else if (detail && form === 'reverse') {
       if (!reason.trim() || reason.length > 500) { error('Enter a correction reason, up to 500 characters.'); return; }
-      setConfirmation(form === 'void' ? { kind: 'void', id: randomUUID(), invoice: detail.invoice.id, reason: reason.trim() }
-        : { kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
+      setConfirmation({ kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
     }
   }
   // Persist the complete immutable request before sending it. An uncertain
@@ -200,7 +199,25 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
         : feeFailure(failure, 'The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.'));
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
-  function beginForm(next: 'payment' | 'void' | 'reverse', target = '') {
+  function reviewVoid() {
+    error(''); Keyboard.dismiss();
+    if (!detail) return;
+    if (detail.payments.some(p => !p.reversal)) { error('Reverse every receipt before voiding.'); return; }
+    if (!reason.trim() || reason.length > 500) { error('A reason is required, up to 500 characters.'); return; }
+    setConfirmation({ kind: 'void', id: randomUUID(), invoice: detail.invoice.id, reason: reason.trim() });
+  }
+  async function changeDispute(id: string, next: 'Open' | 'Resolved') {
+    if (lock.current) return;
+    error(''); notice('');
+    if (!reason.trim() || reason.length > 500) { error('A reason is required, up to 500 characters.'); return; }
+    lock.current = true; setBusy(true);
+    try {
+      await setDispute(academy.id, id, next, reason.trim());
+      if (alive.current) { setDisputes(prev => { const n = new Set(prev); if (next === 'Open') n.add(id); else n.delete(id); return n; }); setReason(''); setDirty(false); notice(next === 'Open' ? 'Dispute opened. Nothing was sent to the family.' : 'Dispute resolved.'); }
+    } catch (failure) { error(feeFailure(failure, 'The dispute could not be saved. Your reason is kept. Retry.')); }
+    finally { lock.current = false; if (alive.current) setBusy(false); }
+  }
+  function beginForm(next: 'payment' | 'reverse', target = '') {
     setForm(next); setPayment(target); setReason(''); setAmount(''); setDate(today); setMethod('cash'); setReference(''); setDirty(false); error(''); notice('');
   }
   async function more() {
@@ -214,8 +231,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   }
   const invoice = detail?.invoice;
   return <View style={s.root}>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? 'Fee details' : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
-    {(view === 'list' || view === 'plan') && <Text style={s.body}>{view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
+    {(view === 'list' || view === 'plan' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}
     {pending && <View style={s.pending}>
@@ -256,7 +273,7 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
       <View style={s.monthRow}>{FEE_FILTERS.map(f => <Chip key={f.key} label={f.label} selected={feeFilter === f.key} disabled={busy} onPress={() => setFeeFilter(f.key)} />)}</View>
       {list && <View style={s.card}>
         {!rows.length && <Text style={s.body}>No invoices here.</Text>}
-        {rows.map((row, index) => <FeeRow key={row.id} index={index} name={row.student_name} subtitle={rowSubtitle(row)} chip={invoiceChip(row, today)}
+        {rows.map((row, index) => <FeeRow key={row.id} index={index} name={row.student_name} subtitle={rowSubtitle(row)} chip={disputes.has(row.id) && !row.voided_at ? 'Disputed' : invoiceChip(row, today)}
           label={`Open invoice for ${row.student_name}`} disabled={busy} onPress={() => { void openInvoice(row.id); }} />)}
         {list.more && <Button label="Load more invoices" soft disabled={loading || busy} onPress={() => { void more(); }} />}
       </View>}
@@ -300,20 +317,21 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
     </View> : <>
       {!invoice && <Button label="Back to fees" soft disabled={busy} onPress={back} />}
       {invoice && <View style={s.card}>
-        <Text style={s.title}>{invoice.student_name}</Text><Text style={s.body}>{invoice.batch_name} · {invoice.billing_month.slice(0, 7)}</Text>
-        <Text style={s.badge}>{invoiceStatus(invoice, today)}</Text>
-        <Text style={s.body}>Monthly fee: {formatFee(invoice.amount_paise)} · Due {invoice.due_on}</Text>
-        <Text style={s.title}>{invoice.voided_at ? 'Voided invoice' : `Outstanding: ${formatFee(invoice.balance_paise)}`}</Text>
+        <View style={s.monthRow}>
+          <StatusPill label={invoiceChip(invoice, today)} />
+          <StatusPill label={`Balance ${formatFee(invoice.balance_paise)}`} />
+          {disputes.has(invoice.id) && <StatusPill label="Dispute Open" />}
+        </View>
+        {invoice.voided_at && <Text style={s.title}>Voided invoice</Text>}
+        {invoice.voided_at && <Text style={s.body}>Voided {invoice.voided_at}. Reason: {invoice.void_reason}</Text>}
         {reminder('', invoice, today) && <Button label="Remind parent on WhatsApp" soft onPress={() => { void remindParent(invoice); }} />}
         {!!receiptNote && !receiptOpen && <Text style={s.caption}>{receiptNote}</Text>}
-        <Text style={s.body}>Recorded received: {formatFee(invoice.paid_paise)}. Manual entries are not gateway verified.</Text>
+        <Text style={s.caption}>Recorded received: {formatFee(invoice.paid_paise)}. Manual entries are not gateway verified.</Text>
         {invoice.test_paise > 0 && <Text style={s.body}>Test payment records: {formatFee(invoice.test_paise)}. Excluded from real balance.</Text>}
         {invoice.excess_paise > 0 && <Text style={s.warning}>Excess received: {formatFee(invoice.excess_paise)}. Review required; no automatic refund.</Text>}
-        {advanced && <Text selectable style={s.caption}>Ledger reference: {invoice.id}</Text>}
-        {advanced && <Text style={s.caption}>Created {invoice.created_at.slice(0,10)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'}</Text>}
-        {invoice.voided_at && <Text style={s.body}>Voided {invoice.voided_at}. Reason: {invoice.void_reason}</Text>}
+        <Text style={s.caption}>Created {invoice.created_at.slice(0,10)} · {invoice.created_by === owner ? 'by you' : 'legacy record / other authorized actor'} · Ledger reference {invoice.id}</Text>
         {form === 'payment' ? <>
-          <Text style={s.title}>Record a manual payment</Text>
+          <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
           <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={text => { setDate(text); setDirty(true); }} />
           <Text style={s.label}>Received via</Text>
@@ -321,28 +339,27 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
           <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={text => { setReference(text); setDirty(true); }} />
           <Text style={s.body}>Only record money you have already received. This app does not collect or independently verify it.</Text>
           <Button label="Review manual payment" disabled={disabled} onPress={review} />
-        </> : form === 'void' || form === 'reverse' ? <>
-          <Text style={s.title}>{form === 'void' ? 'Void unpaid invoice' : 'Correct manual payment record'}</Text>
-          <Text style={s.body}>{form === 'void' ? 'The original invoice will remain in history. A replacement can then be created for the same month.' : 'Reverse the mistaken record, then add the correct entry. This does not refund money.'}</Text>
-          <Field label="Correction reason" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
+        </> : form === 'reverse' ? <>
+          <Text style={s.title}>Reverse receipt</Text>
+          <Text style={s.body}>A reversal is not a refund. The original is kept. Record the correct entry afterwards if needed.</Text>
+          <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
           <Button label="Review correction" disabled={disabled} onPress={review} />
         </> : <>
           {!invoice.voided_at && invoice.balance_paise > 0 && <Button label="Record manual payment" disabled={disabled} onPress={() => beginForm('payment')} />}
-          {!invoice.voided_at && detail.payments.every(p => !!p.reversal) && <Button label="Void unpaid invoice" soft disabled={disabled} onPress={() => beginForm('void')} />}
           <Button label="Refresh invoice" soft disabled={busy || loading} onPress={() => { void openInvoice(invoice.id); }} />
         </>}
         <Button label={form ? 'Cancel fee entry' : 'Back to fees'} soft disabled={busy} onPress={back} />
       </View>}
-      {detail && !form && <View style={s.card}>
-        <Text style={s.title}>Payment history</Text>
-        {!detail.payments.length && <Text style={s.body}>No payments recorded.</Text>}
-        {detail.payments.map(entry => <View key={entry.id} style={s.ledger}>
-          <Text style={s.title}>{formatFee(entry.amount_paise)} · {entry.source === 'manual' ? 'Manual record' : entry.mode === 'test' ? 'Gateway' : 'Gateway · verified'}{entry.mode === 'test' ? ' · TEST' : ''}</Text>
-          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {entry.method?.toUpperCase() ?? entry.mode}</Text>
+      {detail && invoice && !form && <View style={s.card}>
+        <Text accessibilityRole="header" style={s.title}>Receipts</Text>
+        {!detail.payments.length && <Text style={s.body}>None recorded.</Text>}
+        {detail.payments.map(entry => <View key={entry.id} testID="fee-receipt" style={s.ledger}>
+          <View style={s.headline}><Text style={s.title}>{formatFee(entry.amount_paise)}</Text>{entry.reversal && <StatusPill label="Reversed" />}</View>
+          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}</Text>
           {!!entry.reference && <Text style={s.body}>Reference: {entry.reference}</Text>}
           <Text style={s.caption}>Recorded {entry.recorded_at} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
-          {canReceipt(entry) && invoice && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
-          {receiptOpen === entry.id && canReceipt(entry) && invoice && <View style={s.ledger}>
+          {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
+          {receiptOpen === entry.id && canReceipt(entry) && <View style={s.ledger}>
             <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry)}</Text>
             <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry)); }} />
             {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry)); if (link) void Linking.openURL(link); }} />
@@ -350,8 +367,21 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
             {!!receiptNote && <Text style={s.caption}>{receiptNote}</Text>}
           </View>}
           {entry.reversal ? <Text style={s.warning}>Reversed {entry.reversal.reversed_at}. Reason: {entry.reversal.reason}</Text>
-            : entry.source === 'manual' && !invoice?.voided_at && <Button label={`Correct manual record ${formatFee(entry.amount_paise)}`} soft disabled={disabled} onPress={() => beginForm('reverse', entry.id)} />}
+            : entry.source === 'manual' && !invoice.voided_at && <Button label="Reverse" soft disabled={disabled} onPress={() => beginForm('reverse', entry.id)} />}
         </View>)}
+      </View>}
+      {detail && invoice && !form && !invoice.voided_at && <View style={s.card}>
+        <Text accessibilityRole="header" style={s.title}>Corrections</Text>
+        <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
+        <View style={s.monthRow}>
+          <Button label="Void invoice" disabled={disabled} onPress={reviewVoid} />
+          {disputeAvailable
+            ? <Button label={disputes.has(invoice.id) ? 'Resolve dispute' : 'Open dispute'} soft disabled={disabled} onPress={() => { void changeDispute(invoice.id, disputes.has(invoice.id) ? 'Resolved' : 'Open'); }} />
+            : <Text testID="fee-dispute-unavailable" style={s.caption}>Disputes are not available yet. The fees database update is pending.</Text>}
+          {detail.payments.some(canReceipt) && <Button label="Preview receipt to this family" soft disabled={busy} onPress={() => {
+            const latest = detail.payments.find(canReceipt)!; setReceiptOpen(latest.id); setReceiptNote(''); void loadReceiptPhone(invoice.enrolment_id); }} />}
+        </View>
+        <Text style={s.caption}>A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.</Text>
       </View>}
     </>}
   </View>;

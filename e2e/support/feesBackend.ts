@@ -5,7 +5,8 @@ import { backend } from './backend';
 declare global {
   interface Window {
     __feeFixture: { invoices: Invoice[]; payments: (FeePayment & { invoice_id: string; request_id: string })[];
-      failWrite: boolean; failRead: boolean; loseResponse: boolean; hold: boolean; writes: number; missing: boolean };
+      failWrite: boolean; failRead: boolean; loseResponse: boolean; hold: boolean; writes: number; missing: boolean;
+      disputes: Record<string, { state: string; reason: string }>; disputeMissing: boolean };
   }
 }
 export async function feesBackend(page: Page, options: { missing?: boolean } = {}) {
@@ -13,15 +14,24 @@ export async function feesBackend(page: Page, options: { missing?: boolean } = {
   await page.addInitScript(({ options }) => {
     const stored = JSON.parse(sessionStorage.getItem('__fictional_fees') ?? 'null');
     const state: Window['__feeFixture'] = window.__feeFixture = { invoices: stored?.invoices ?? [], payments: stored?.payments ?? [],
-      failWrite: false, failRead: false, loseResponse: false, hold: false, writes: 0, missing: options.missing ?? false };
+      failWrite: false, failRead: false, loseResponse: false, hold: false, writes: 0, missing: options.missing ?? false,
+      disputes: stored?.disputes ?? {}, disputeMissing: false };
     const original = window.fetch.bind(window);
     window.fetch = async (input, init) => {
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.origin);
       const path = url.pathname;
-      if (!url.hostname.endsWith('.supabase.co') || !/fee_invoice_balances|\/rpc\/(create_fee_invoice|record_manual_fee_payment|reverse_manual_fee_payment|void_fee_invoice|get_fee_invoice|collect_student_fee)$/.test(path)) return original(input,init);
+      if (!url.hostname.endsWith('.supabase.co') || !/fee_invoice_balances|fee_invoice_disputes|\/rpc\/(create_fee_invoice|record_manual_fee_payment|reverse_manual_fee_payment|void_fee_invoice|get_fee_invoice|collect_student_fee|set_fee_invoice_dispute)$/.test(path)) return original(input,init);
       const payload = JSON.parse(String(init?.body ?? '{}'));
       const response = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
       if (state.missing) return response({ code: 'PGRST205', message: 'Private missing schema detail' },404);
+      if (path.endsWith('/fee_invoice_disputes') || path.endsWith('/set_fee_invoice_dispute')) {
+        if (state.disputeMissing) return response({ code: 'PGRST205', message: 'Missing dispute table' },404);
+        if (path.endsWith('/fee_invoice_disputes')) return response(Object.entries(state.disputes).filter(([, d]) => d.state === 'Open').map(([invoice_id]) => ({ invoice_id })));
+        if (!payload.dispute_reason?.trim()) return response({ code: '22023', message: 'Reason required' },400);
+        state.disputes[payload.target_invoice] = { state: payload.new_state, reason: payload.dispute_reason };
+        sessionStorage.setItem('__fictional_fees',JSON.stringify({ invoices: state.invoices,payments: state.payments,disputes: state.disputes }));
+        return new Response(null,{ status: 204 });
+      }
       const totals = (invoice: Invoice): Invoice => {
         const payments = state.payments.filter(p => p.invoice_id === invoice.id && !p.reversal);
         const paid = payments.filter(p => p.mode === 'live').reduce((n,p) => n+p.amount_paise,0);
@@ -96,7 +106,7 @@ export async function feesBackend(page: Page, options: { missing?: boolean } = {
         invoice.voided_at ??= new Date().toISOString(); invoice.voided_by = '00000000-0000-0000-0000-000000000001'; invoice.void_reason = payload.correction_reason;
         result = invoice.id;
       }
-      sessionStorage.setItem('__fictional_fees',JSON.stringify({ invoices: state.invoices,payments: state.payments }));
+      sessionStorage.setItem('__fictional_fees',JSON.stringify({ invoices: state.invoices,payments: state.payments,disputes: state.disputes }));
       if (state.loseResponse) { state.loseResponse = false; throw new TypeError('Simulated fee save response lost after commit'); }
       return response(result);
     };

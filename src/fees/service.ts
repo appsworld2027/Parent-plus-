@@ -101,3 +101,21 @@ export async function allMonthInvoices(academy: string, month: string): Promise<
     cursor=next;
   }
 }
+
+const MISSING = ['42P01', '42883', 'PGRST202', 'PGRST205'];
+// Open disputes (candidate 202612010071). A missing table or function means the database update is not applied yet.
+export async function loadOpenDisputes(academy: string): Promise<{ ids: string[]; available: boolean }> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('fee_invoice_disputes').select('invoice_id').eq('academy_id', academy).eq('state', 'Open');
+  if (result.error) {
+    const code = (result.error as { code?: string }).code ?? '';
+    if (MISSING.includes(code)) return { ids: [], available: false };
+    throw result.error;
+  }
+  return { ids: ((result.data ?? []) as { invoice_id: string }[]).map(r => r.invoice_id), available: true };
+}
+export async function setDispute(academy: string, invoice: string, state: 'Open' | 'Resolved', reason: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('set_fee_invoice_dispute', { target_academy: academy, target_invoice: invoice, new_state: state, dispute_reason: reason });
+  if (result.error) throw result.error;
+}
