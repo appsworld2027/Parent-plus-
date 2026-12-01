@@ -18,9 +18,10 @@ describe('trial enrolment', () => {
   it('TE-05 welcome text confirms enrolment in the batch', () => {
     const t = welcomeText({ academy: 'A', batch: 'Clay', child: 'Ria' }); expect(t).toContain('enrolled'); expect(t).toContain('Clay');
   });
-  it('TE-05/06 canEnrol: accepted, or waitlisted with an accepted seat offer; nothing else', () => {
-    expect(canEnrol({ ...base, status: 'accepted' })).toBe(true);
-    expect(canEnrol({ ...base, status: 'waitlisted', seat_offered_at: 'x', family_reply: 'accepted' })).toBe(true);
+  it('TE-05/06 canEnrol: accepted with a time and family yes, or waitlisted with a seat offer; nothing else (DEF-A4)', () => {
+    expect(canEnrol({ ...base, status: 'accepted' })).toBe(false);
+    expect(canEnrol({ ...base, status: 'accepted', proposed_time: 'Sat', family_reply: 'accepted' })).toBe(true);
+    expect(canEnrol({ ...base, status: 'waitlisted', seat_offered_at: 'x', family_reply: 'accepted', proposed_time: 'Sat' })).toBe(true);
     expect(canEnrol({ ...base, status: 'waitlisted', seat_offered_at: 'x', family_reply: null })).toBe(false);
     for (const s of ['requested', 'declined', 'enrolled'] as const) expect(canEnrol({ ...base, status: s })).toBe(false);
   });

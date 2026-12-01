@@ -4,7 +4,7 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../observations/whatsapp';
-import { canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, logSeatReply, logTrial, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
+import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, logSeatReply, logTrial, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting does NOT hold a seat or enrol anyone: the coach enrols by hand.
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -19,9 +19,10 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id').eq('academy_id', academy).eq('batch_id', batch);
     try {
       // Open requests oldest-first (waitlist positions need the whole line); finished ones newest-first, only a few are shown.
-      const [o, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted', 'declined', 'enrolled']).order('created_at', { ascending: false }).limit(20)]);
-      if (o.error || d.error) throw o.error ?? d.error;
-      setRows([...((d.data ?? []) as TrialRow[]).slice().reverse(), ...((o.data ?? []) as TrialRow[])]); setLoadFailed(false);
+      // DEF-A5: accepted requests still need action (family reply, enrol), so they are never cut off; only closed ones are limited.
+      const [o, a, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['declined', 'enrolled']).order('created_at', { ascending: false }).limit(20)]);
+      if (o.error || a.error || d.error) throw o.error ?? a.error ?? d.error;
+      setRows([...((d.data ?? []) as TrialRow[]).slice().reverse(), ...((a.data ?? []) as TrialRow[]), ...((o.data ?? []) as TrialRow[])]); setLoadFailed(false);
     }
     catch { setLoadFailed(true); }
   }, [academy, batch, client]);
@@ -61,6 +62,11 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
         <Btn label={`Family said yes for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'accepted'), `${r.child_name}'s family said yes. You can enrol now.`); }} />
         <Btn label={`Family said no for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'declined'), `${r.child_name}'s family said no. The request is closed.`); }} />
       </View>}
+      {r.status === 'accepted' && !r.family_reply && <View>
+        <Text style={s.small}>Accepted. Waiting for the family's reply.</Text>
+        <Btn label={`Family said yes for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'accepted'), `${r.child_name}'s family said yes. You can enrol now.`); }} />
+        <Btn label={`Family said no for ${r.child_name}`} soft disabled={busy} onPress={() => { void act(() => logSeatReply(client, r.id, 'declined'), `${r.child_name}'s family said no. The request is closed.`); }} />
+      </View>}
       {canEnrol(r) && <TextInput accessibilityLabel={`Guardian name for ${r.child_name} (optional)`} value={guardian} onChangeText={v => setGuardBy(m => ({ ...m, [r.id]: v.slice(0, 100) }))} placeholder="Guardian name (optional), saved when you enrol" style={s.input} />}
       {canEnrol(r) && <Btn label={`Enrol ${r.child_name}`} disabled={busy} onPress={() => { void act(async () => { const e = await enrolTrialChild(client, r.id, guardian); return e.ok ? { ok: true as const } : e; }, `${r.child_name} is enrolled in ${batchName}. Send the welcome message.`, () => setGuardBy(m => ({ ...m, [r.id]: '' }))); }} />}
     </View>;
@@ -68,7 +74,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   const reachOut = (row: TrialRow) => { if (row.family_reply === 'declined') return null; const t = replyText({ academy: academyName, batch: batchName, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); return row.guardian_phone ? whatsappLink(row.guardian_phone, t) : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text accessibilityRole="alert" style={s.err}>Trial requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!rows) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text style={s.small}>Loading…</Text></View>;
-  const open = rows.filter(r => r.status === 'requested' || r.status === 'waitlisted'), done = rows.filter(r => r.status === 'accepted' || r.status === 'declined' || r.status === 'enrolled').slice(-5);
+  const open = rows.filter(r => r.status === 'requested' || r.status === 'waitlisted'), accepted = rows.filter(r => r.status === 'accepted'), closed = rows.filter(r => r.status === 'declined' || r.status === 'enrolled').slice(-5), done = [...accepted, ...closed];
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Trial requests</Text>
     <Text style={s.small}>Private to you. Accepting a request does not hold a seat or enrol anyone.</Text>
@@ -77,7 +83,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     {open.map(r => { const pos = waitlistPosition(rows, r.id); return <View key={r.id} style={s.row}>
       <Text style={s.bold}>{r.child_name} · {STATUS[r.status]}{pos ? ` (number ${pos})` : ''}</Text>
       {!!r.note && <Text style={s.small}>{r.note}</Text>}
-      <Btn label={`Accept ${r.child_name}`} onPress={() => { void decide(r, 'accepted'); }} disabled={busy} />
+      {canAccept(r) ? <Btn label={`Accept ${r.child_name}`} onPress={() => { void decide(r, 'accepted'); }} disabled={busy} /> : <Text style={s.small}>Propose a time before accepting.</Text>}
       {r.status === 'requested' && <Btn label={`Waitlist ${r.child_name}`} soft onPress={() => { void decide(r, 'waitlisted'); }} disabled={busy} />}
       <Btn label={`Decline ${r.child_name}`} soft onPress={() => { void decide(r, 'declined'); }} disabled={busy} />
       {extras(r)}
