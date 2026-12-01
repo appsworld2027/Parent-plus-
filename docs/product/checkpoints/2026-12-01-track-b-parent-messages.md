@@ -27,3 +27,7 @@ Mount `CoachMessagesToday` from `src/messages/inboxToday.tsx` in Today: props `o
 
 ## Not done / open
 Parent-side unread badge in the Parent app; where a coach's report about a parent is read; independent-support review screen and operator provisioning; push/email alerts; preview walk; device; hosted DB; independent review.
+
+## Review round 1 (APPROVE WITH FIXES), fixed in the next commit
+F1 grants now sit directly after each function. F2 closed only when the child has enrolments and none is current or future, or the student is archived (tests added, red first). F3 report key resets on reason change and on cancel (test added, mutation-checked). F5 test: same key on a different link raises 42501 (mutation-checked).
+Known follow-ups, not done: F4, F6, F7 (as listed in the review, not re-stated here), F8 the old `report_family_thread` is still granted to authenticated and stores reports without a key; revoke it once the controller confirms nothing calls it.

@@ -16,15 +16,17 @@ create policy family_messages_read on public.family_messages for select to authe
 drop policy if exists family_thread_states_read on public.family_thread_states;
 create policy family_thread_states_read on public.family_thread_states for select to authenticated using (coach_private.message_read_side(link_id) is not null);
 
--- 2. Messaging ends with the enrolment (DEF-B4). Closed only when the child HAS enrolments and none is current today
+-- 2. Messaging ends with the enrolment (DEF-B4). Closed only when the child HAS enrolments and none is current or future (or the student is archived)
 --    (academy time zone). A child never enrolled stays messageable, so existing connect-then-enrol flows keep working.
 create or replace function coach_private.message_open(target_link uuid) returns boolean language sql stable security definer set search_path = '' as $$
   select coalesce((
     select l.active and (
       not exists (select 1 from public.enrolments e where e.academy_id = l.academy_id and e.student_id = l.student_id)
       or exists (select 1 from public.enrolments e where e.academy_id = l.academy_id and e.student_id = l.student_id
-        and e.starts_on <= (pg_catalog.now() at time zone a.timezone)::date and (e.ends_on is null or e.ends_on >= (pg_catalog.now() at time zone a.timezone)::date)))
-    from public.parent_coach_links l join public.academies a on a.id = l.academy_id where l.id = target_link), false)
+        and (e.ends_on is null or e.ends_on >= (pg_catalog.now() at time zone a.timezone)::date)))
+      and st.archived_at is null
+    from public.parent_coach_links l join public.academies a on a.id = l.academy_id
+    join public.students st on st.id = l.student_id and st.academy_id = l.academy_id where l.id = target_link), false)
 $$;
 revoke all on function coach_private.message_open(uuid) from public, anon;
 grant execute on function coach_private.message_open(uuid) to authenticated;
@@ -67,6 +69,8 @@ begin
     on conflict (link_id, side) do update set last_read_at = excluded.last_read_at;
   return true;
 end $$;
+revoke all on function public.mark_family_thread_read(uuid) from public, anon;
+grant execute on function public.mark_family_thread_read(uuid) to authenticated;
 
 -- One row per thread the caller can read: unread count, newest message (140 characters), and whether messaging is still open.
 create or replace function public.list_message_inbox()
@@ -87,6 +91,8 @@ language sql stable security definer set search_path = '' as $$
   order by m.created_at desc nulls last, t.id
   limit 100
 $$;
+revoke all on function public.list_message_inbox() from public, anon;
+grant execute on function public.list_message_inbox() to authenticated;
 
 -- 4. Reports: duplicate-safe submission with a receipt (MS-10, 13, 14). Parent reports reach the independent support queue
 --    (202612010001); academy staff cannot read them. A disconnected parent may still report.
@@ -116,9 +122,9 @@ begin
   end if;
   return query select 'PP-' || upper(substr(replace(rep.id::text, '-', ''), 1, 8)), rep.created_at, false;
 end $$;
+revoke all on function public.submit_family_thread_report(uuid,text,uuid) from public, anon;
+grant execute on function public.submit_family_thread_report(uuid,text,uuid) to authenticated;
 
-revoke all on function public.mark_family_thread_read(uuid), public.list_message_inbox(), public.submit_family_thread_report(uuid,text,uuid) from public, anon;
-grant execute on function public.mark_family_thread_read(uuid), public.list_message_inbox(), public.submit_family_thread_report(uuid,text,uuid) to authenticated;
 
 -- ROLLBACK NOTES (manual, only if needed; nothing is deleted by this file):
 --  * restore policies: create policy family_messages_read ... using (coach_private.message_side(link_id) is not null); same for family_thread_states_read.

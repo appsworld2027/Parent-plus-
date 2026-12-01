@@ -71,4 +71,11 @@ describe('MessageThread', () => {
     fail = false; await click('Send report'); expect(keys).toHaveLength(2); expect(keys[0]).toBe(keys[1]); expect(text()).toContain('Reference PP-AAAA1111');
     await click('Report conversation'); await type('Reason for report', 'Second concern'); await click('Send report'); expect(keys[2]).not.toBe(keys[0]);
   });
+  it('F3 the report key resets when the reason text changes after a failure, and when the dialog is cancelled', async () => {
+    const keys: string[] = [];
+    await mount(client({ messages: [], blockedBy: null }, (n, a) => { if (n === 'submit_family_thread_report') keys.push(a.request_key_in); return { data: null, error: { message: 'x' } }; }), 'parent');
+    await click('Report conversation'); await type('Reason for report', 'First reason'); await click('Send report'); await click('Send report'); expect(keys[1]).toBe(keys[0]);
+    await type('Reason for report', 'Different reason'); await click('Send report'); expect(keys[2]).not.toBe(keys[0]);
+    await click('Cancel'); await click('Report conversation'); expect((el('Reason for report') as HTMLInputElement).value).toBe('Different reason'); await click('Send report'); expect(keys[3]).not.toBe(keys[2]);
+  });
 });

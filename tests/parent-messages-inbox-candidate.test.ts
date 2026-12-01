@@ -61,6 +61,15 @@ describe('DEF-B4 messaging closes when the child leaves every batch', () => {
     await db.exec(`reset role; update public.enrolments set ends_on=null where student_id='${stuA}' and batch_id='${batch2}'`);
     await as(coach); expect(await send(linkA, 'Back in batch 2')).toBe(true);
   });
+  it('F2 a child whose only enrolment starts in the future stays messageable; an archived student is closed', async () => {
+    await db.exec(`reset role; update public.enrolments set starts_on=current_date+5, ends_on=null where student_id='${stuB}'`);
+    await as(coach); expect(await send(linkB, 'Future start')).toBe(true);
+    await db.exec(`reset role; update public.enrolments set starts_on=current_date-30, ends_on=current_date-1 where student_id='${stuB}'`);
+    await as(coach); expect(await send(linkB, 'Past only')).toBe(false);
+    await db.exec(`reset role; update public.enrolments set ends_on=null where student_id='${stuB}'; update public.students set archived_at=now() where id='${stuB}'`);
+    await as(coach); expect(await send(linkB, 'Archived')).toBe(false);
+    await db.exec(`reset role; update public.students set archived_at=null where id='${stuB}'`);
+  });
 });
 
 describe('DEF-B3 coach inbox, unread state, next action', () => {
@@ -127,5 +136,9 @@ describe('DEF-B2 reports reach independent support; receipt and duplicate-safe r
     await db.exec(`reset role; update public.parent_coach_links set active=false where id='${linkB}'`);
     await as(otherParent); expect(await ok(`select * from public.submit_family_thread_report('${linkB}','Fictional late report','${id(904)}')`)).toBe(true);
     expect((await rows(`select * from public.family_messages where link_id='${linkB}'`)).length).toBe(0);
+  });
+  it('F5 reusing a request key against a different link is refused with 42501', async () => {
+    await as(otherParent); await submit(linkB, 'Fictional key reuse', id(950));
+    try { await db.query(`select * from public.submit_family_thread_report('${linkC}','Fictional key reuse','${id(950)}')`); throw new Error('no error'); } catch (e: any) { expect(e.code).toBe('42501'); expect(e.message).toContain('Not available'); }
   });
 });
