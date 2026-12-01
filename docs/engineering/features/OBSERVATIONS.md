@@ -13,7 +13,7 @@ For observations, apply **only the new 005 update** when you are ready to try th
 1. Open [the new SQL file on GitHub](https://github.com/appsworld2027/Parent-plus-/blob/codex/coach-foundation/supabase/migrations/202611120005_observations.sql). Use **Raw → Copy** (or the file's Copy control) to copy the entire file.
 2. Open [your Supabase SQL editor](https://supabase.com/dashboard/project/zcgcnycnanqkbdlwojln/sql/new). Create a new query, paste the complete file and press **Run**. Do not append it to old SQL or rerun initial setup. The update preserves current records and enables RLS on the new history table. It also replaces access policies/functions, which can cause a generic SQL warning.
 3. Expected result: **Success. No rows returned**. If an error appears, stop and share the error text; do not keep rerunning unrelated scripts.
-4. After installing the new APK, open **Post**. Choose **Write an observation**, **Individual student**, a batch, one fictional student, and write a fictional note. A plain message confirms **saved on this device**, not saved to the workspace.
+4. After installing the new APK, open **Post**. Choose **Write an observation**, **One child**, a batch, one fictional student, and write a fictional note. A plain message confirms **saved on this device**, not saved to the workspace.
 5. Use **Save draft to workspace** for an unfinished note, or **Record observation → Confirm save**. Expect a fixed green result notice. Recording fixes the selected students; later edits change text only. No email, WhatsApp or parent notification is sent.
 6. Reopen history, close/reopen the app and verify the same record. Repeat a device-only draft restart separately. Keep actual family information out of test screenshots.
 

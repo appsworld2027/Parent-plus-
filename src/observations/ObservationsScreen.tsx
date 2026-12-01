@@ -253,8 +253,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Text style={s.body}>{draft.status === 'recorded' ? 'The recorded student list and original recording time stay fixed.' : 'Choose a batch and review exactly which students this note belongs to.'}</Text>
       {draft.status === 'draft' ? <>
         <Text style={s.title}>Audience</Text>
-        <Button title={`Individual student${draft.audience === 'student' ? ' · selected' : ''}`} soft disabled={disabled} action={() => { if (draft.audience !== 'student') changeScope(draft.batch, draft.session, 'student'); }} />
-        <Button title={`Batch students${draft.audience === 'batch' ? ' · selected' : ''}`} soft disabled={disabled} action={() => {
+        <Button title={`One child${draft.audience === 'student' ? ' · selected' : ''}`} soft disabled={disabled} action={() => { if (draft.audience !== 'student') changeScope(draft.batch, draft.session, 'student'); }} />
+        <Button title={`Whole batch${draft.audience === 'batch' ? ' · selected' : ''}`} soft disabled={disabled} action={() => {
           if (draft.audience !== 'batch') { if (draft.note.trim()) setPending('widen'); else changeScope(draft.batch, draft.session, 'batch'); }
         }} />
         <SelectField label="Feedback batch" value={draft.batch} disabled={disabled} options={[{value:'',label:'Choose a batch'},...context.batches.filter(batch=>!batch.archived_at||batch.id===draft.batch).map(batch=>({value:batch.id,label:batch.name}))]} onChange={id=>{if(id!==draft.batch)changeScope(id,'');}} />
