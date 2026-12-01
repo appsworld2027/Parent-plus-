@@ -19,6 +19,12 @@ Rows below are AI-drafted and reversible (tier 2 or 3) unless they say the found
 | 29 Nov | D-C6: share = `wa.me/?text=` link (no number), 500 character limit; app never sends | Reuses WhatsApp link pattern; coach chooses the group in WhatsApp | slice C |
 | 29 Nov | Skip Cezar for the Coach Plus build (founder chose option 1) | Default runner needs a paid Codex subscription; Superpowers + independent reviews already cover the need | docs/product/coach-plus/CEZAR_ASSESSMENT.md |
 
+## Founder-approved decision — independent triage for parent reports
+
+**1 Dec 2026 · DEF-B2 · Approved by the founder in chat.** A parent’s report about academy staff goes to a designated Parent Plus support owner who is independent of the academy. Academy membership or ownership confers no access to the report or its triage status. The support owner is responsible for reviewing and acting on the report.
+
+The implementation contract and open verification are recorded in [Parent messages](../parent-messages/ACCEPTANCE.md). Existing reports stay private until the independent support workflow is available and verified.
+
 ## Open conflicts found by the 30 Nov audit (not decisions)
 | Item | Conflict | Recommendation (not yet decided or built) |
 |---|---|---|
