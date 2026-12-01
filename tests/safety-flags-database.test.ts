@@ -18,6 +18,7 @@ beforeAll(async () => {
   await db.exec(readFileSync(new URL('../supabase/migrations/202611280031_student_safety_notes.sql', import.meta.url), 'utf8'));
   await db.exec(sql('202611290034_coach_plus_p5.sql')); await db.exec(sql('202611300079_staff_assistant_attendance.sql')); await db.exec(sql('202611300081_assistant_first_marks_only.sql'));
   await db.exec(sql('202612010061_safety_indicator_and_card.sql')); await db.exec(sql('202612010061_safety_indicator_and_card.sql')); // safe to run twice
+  await db.exec(sql('202612010062_safety_card_no_consent.sql')); await db.exec(sql('202612010062_safety_card_no_consent.sql')); // K5, safe to run twice
 }, 60_000);
 beforeEach(async () => {
   await db.exec('begin');
@@ -52,7 +53,34 @@ describe('student_safety_flags', () => {
 describe('save_student_safety_card', () => {
   const save = (who: string, c = 'Asha 98450 00000', p = 'Grandmother', consent = true, st = s1) => as(who).then(() => db.query('select public.save_student_safety_card($1,$2,$3,$4)', [st, c, p, consent]));
   it('SC-01 owner saves, replaces, and reads the card', async () => { await save(owner); await save(owner, 'Ravi 98450 11111'); expect((await db.query<{ emergency_contact: string }>('select emergency_contact from public.student_safety_cards')).rows).toEqual([{ emergency_contact: 'Ravi 98450 11111' }]); });
-  it('SC-02 refused without recorded agreement or contact', async () => { await as(owner); await refused('select public.save_student_safety_card($1,$2,$3,false)', [s1, 'Asha', 'x'], '22023'); await refused("select public.save_student_safety_card($1,'  ','x',true)", [s1], '22023'); });
+  it('SC-02 refused without a contact or when too long (agreement no longer needed, K5)', async () => { await as(owner); await refused("select public.save_student_safety_card($1,'  ','x',true)", [s1], '22023'); await refused("select public.save_student_safety_card($1,'  ','x')", [s1], '22023'); await refused('select public.save_student_safety_card($1,$2,$3)', [s1, 'x'.repeat(201), ''], '22023'); await refused('select public.save_student_safety_card($1,$2,$3)', [s1, 'A', 'y'.repeat(301)], '22023'); });
+  it('SC-02b K5 saves without any agreement: 3 arguments, false and null all work, old 4-argument clients too', async () => {
+    await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [s1, 'Asha 1', 'Gran']);
+    await db.query('select public.save_student_safety_card($1,$2,$3,false)', [s1, 'Asha 2', 'Gran']);
+    await db.query('select public.save_student_safety_card($1,$2,$3,null)', [s1, 'Asha 3', 'Gran']);
+    await db.query('select public.save_student_safety_card($1,$2,$3,true)', [s2, 'Ravi', '']);
+    expect((await db.query<{ emergency_contact: string }>('select emergency_contact from public.student_safety_cards order by emergency_contact')).rows.map(r => r.emergency_contact)).toEqual(['Asha 3', 'Ravi']);
+  });
+  it('SC-02c a card saved before K5 (agreement recorded) stays readable and can be updated', async () => {
+    await db.exec('reset role'); await db.query("insert into public.student_safety_cards(student_id,academy_id,emergency_contact,consent_recorded,updated_by) values($1,$2,'Old Asha',true,$3)", [s1, academy, owner]); await as(owner);
+    expect((await db.query<{ g: { emergency_contact: string } }>('select public.get_student_safety_card($1) as g', [s1])).rows[0].g.emergency_contact).toBe('Old Asha');
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [s1, 'New Asha', '']);
+    expect((await db.query<{ emergency_contact: string }>('select emergency_contact from public.student_safety_cards')).rows[0].emergency_contact).toBe('New Asha');
+  });
+  it('SC-02e K5 new cards store consent_recorded=false (never a fake true); a pre-K5 row stays true; named args as supabase-js sends them', async () => {
+    const flag = async (st: string) => (await db.query<{ c: boolean }>('select consent_recorded as c from public.student_safety_cards where student_id=$1', [st])).rows[0].c;
+    await db.exec('reset role'); await db.query("insert into public.student_safety_cards(student_id,academy_id,emergency_contact,consent_recorded,updated_by) values($1,$2,'Old',true,$3)", [sOld, academy, owner]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.exec('reset role'); await db.query('delete from public.student_safety_cards where student_id=$1', [s1]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3,false)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.exec('reset role'); await db.query('delete from public.student_safety_cards where student_id=$1', [s1]); await as(owner);
+    await db.query('select public.save_student_safety_card($1,$2,$3,null)', [s1, 'A', '']); expect(await flag(s1)).toBe(false);
+    await db.query('select public.save_student_safety_card(target_student => $1, contact_text => $2, pickup_text => $3)', [s2, 'Named', 'x']); expect(await flag(s2)).toBe(false);
+    expect(await flag(sOld)).toBe(true);
+    await db.query('select public.save_student_safety_card($1,$2,$3)', [sOld, 'Old updated', '']); expect(await flag(sOld)).toBe(true);
+  });
+  it('SC-02d non-owner is still refused without an agreement argument', async () => { await as(assistant); await refused('select public.save_student_safety_card($1,$2,$3)', [s1, 'Asha', 'x'], '42501'); });
   it.each([['assistant', assistant], ['parent', parent], ['other coach', other]])('SC-03 %s cannot save or read', async (_n, u) => {
     await as(u); await refused('select public.save_student_safety_card($1,$2,$3,true)', [s1, 'Asha', 'x'], '42501');
     await db.exec('reset role'); await db.query("insert into public.student_safety_cards(student_id,academy_id,emergency_contact,consent_recorded,updated_by) values($1,$2,'Asha',true,$3)", [s2, academy, owner]); await as(u);

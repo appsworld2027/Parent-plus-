@@ -78,3 +78,4 @@ Branch ai/coach-plus-k1-k5-decisions; parent MM/development; starting SHA 4554a0
 Still unsettled: automatic reach to families vs coach taps send; make-up eligibility (D-11).
 
 - 2026-12-01 (AI, recommended option, not separately approved, reversible): trial enrolment reuses an existing child only on same name and same guardian phone; same name with a missing phone is refused with a clear message rather than guessed or duplicated. See docs/product/trial-guards/ACCEPTANCE.md.
+- 2026-12-01 (Track G, DEBT-12, follows founder decision K5): safety card no longer needs the parent-agreement tick. Form, rules and service drop it; candidate 202612010062 makes save_student_safety_card's agreement argument optional and ignored (4-argument calls from old clients still work), drops the check on consent_recorded, new cards store false, old cards keep true. Reversible (rollback notes in the SQL). Not applied to hosted.
