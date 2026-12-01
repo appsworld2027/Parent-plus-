@@ -13,13 +13,13 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
 import { canReceipt, receiptNumber, receiptText } from './receipt';
-import { billingOptions, invoiceStatus, operationSummary, paymentAmount, validDay, validMonth } from './model';
+import { nextMonth, operationSummary, paymentAmount, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
-import { FEE_FILTERS, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
+import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 import { monthLabel, overdueRows } from '../today/overdueFees';
 
@@ -38,8 +38,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
-  const [month, setMonth] = useState(today.slice(0, 7));
-  const [filterMonth, setFilterMonth] = useState(month);
+  const [filterMonth, setFilterMonth] = useState(today.slice(0, 7));
   const [context, setContext] = useState<FeeContext | null>(null);
   const [overdueInvoices, setOverdueInvoices] = useState<Invoice[]>([]);
   const [list, setList] = useState<Awaited<ReturnType<typeof listInvoices>> | null>(null);
@@ -47,7 +46,9 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan'>('list');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
-  const [enrolment, setEnrolment] = useState(''), [due, setDue] = useState(`${month}-10`);
+  const [invMonth, setInvMonth] = useState(nextMonth(today.slice(0, 7)).slice(0, 7));
+  const [invExisting, setInvExisting] = useState<Invoice[] | null>(null);
+  const [bulk, setBulk] = useState<{ month: string; rows: { id: string; student: string; batch: string; amount: number }[]; total: number } | null>(null);
   const [feeFilter, setFeeFilter] = useState<FeeFilter>('All');
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
   const [form, setForm] = useState<'payment' | 'reverse' | null>(null);
@@ -87,8 +88,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
   const disabled = busy || loading || storageBlocked || !!pending;
-  const choices = context ? billingOptions(context, month) : [];
-  const selected = choices.find(item => item.id === enrolment);
+  const billable = context && invExisting ? billableForMonth(context, invExisting, invMonth) : null;
   const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
   const headline = monthHeadline(list?.invoices ?? [], today);
   const rows = filterFeeRows(feeFilter, list?.invoices ?? [], overdueInvoices, today);
@@ -148,11 +148,6 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       if(paise===null || !validDay(date) || date>today){error('Enter a positive amount within the pending fee and a valid received date.');return;}
       setConfirmation({kind:'collection',id:randomUUID(),enrolment:collectTarget.enrolment,month:`${filterMonth}-01`,invoice:collectTarget.invoice?.id??null,
         fee:collectTarget.expected,amount:paise,date,method,reference:reference.trim()});
-    } else if (view === 'create') {
-      if (!validMonth(month) || !selected || !selected.id || selected.amount < 1 || !validDay(due)) {
-        error('Choose a student and batch with a positive monthly fee. Enter the billing month as YYYY-MM and due date as YYYY-MM-DD.'); return;
-      }
-      setConfirmation({ kind: 'invoice', id: randomUUID(), enrolment, month: `${month}-01`, due, amount: selected.amount });
     } else if (detail && form === 'payment') {
       const paise = paymentAmount(amount, detail.invoice.balance_paise);
       if (paise === null || !validDay(date) || date > today || reference.length > 120) {
@@ -199,6 +194,41 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
         : feeFailure(failure, 'The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.'));
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
+  // One saved request per invoice, each stored on this device before it is sent. Stops at the first failure; an uncertain
+  // one stays as the pending save so the exact request can be retried without a duplicate.
+  async function runBulk(plan: NonNullable<typeof bulk>) {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setBulk(null); error(''); notice('');
+    let made = 0;
+    try {
+      for (const row of plan.rows) {
+        const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: `${plan.month}-10`, amount: row.amount } };
+        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${plan.rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
+        setPending(snapshot); setPendingDurable(true);
+        try { await executeFee(academy.id, snapshot.operation); }
+        catch (failure) {
+          if (feeRejected(failure)) {
+            try { await pendingFees.clear(snapshot); setPending(null); setPendingDurable(false); } catch { error('The request was rejected, but its device record could not be cleared. Retry the pending save to resolve it safely.'); return; }
+            if ((failure as { code?: string } | null)?.code === '23505') continue; // already invoiced on another device
+            error(`${made} of ${plan.rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
+          }
+          error(`${made} of ${plan.rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
+        }
+        try { await pendingFees.clear(snapshot); } catch { error('The save succeeded, but its device record could not be cleared. Retry this same pending save to finish safely.'); return; }
+        setPending(null); setPendingDurable(false); made++;
+      }
+      if (!alive.current) return;
+      notice(made === 1 ? 'Invoice created. Its amount is fixed. No payment request was sent.' : `${made} invoices created. Their amounts are fixed. No payment request was sent.`);
+      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false);
+      await reload(plan.month);
+    } finally { lock.current = false; if (alive.current) setBusy(false); }
+  }
+  useEffect(() => {
+    if (view !== 'create') return;
+    let live = true;
+    allMonthInvoices(academy.id, invMonth).then(rows => { if (live) setInvExisting(rows); }).catch(failure => { if (live) error(feeFailure(failure, 'Invoices for this month could not be loaded. Go back and retry.')); });
+    return () => { live = false; };
+  }, [view, invMonth, academy.id]);
   function reviewVoid() {
     error(''); Keyboard.dismiss();
     if (!detail) return;
@@ -231,8 +261,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   }
   const invoice = detail?.invoice;
   return <View style={s.root}>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
-    {(view === 'list' || view === 'plan' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
+    {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}
     {pending && <View style={s.pending}>
@@ -245,15 +275,17 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     </View>}
     <ConfirmDialog visible={!!confirmation} title={(confirmation?.kind === 'payment' || confirmation?.kind === 'collection') ? 'Record this manual payment?' : confirmation?.kind === 'invoice' ? 'Create this invoice?' : 'Confirm this correction?'}
       message={confirmation ? `${operationSummary(confirmation)}.${'amount' in confirmation ? ` Amount: ${formatFee(confirmation.amount)}.` : ` Reason: ${'reason' in confirmation ? confirmation.reason : ''}`}
-${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.batch ?? ''}. The amount is fixed once created.` : (confirmation.kind === 'payment' || confirmation.kind === 'collection') ? 'Confirm you received this money outside the app. This is a manual record.' : 'This changes records only. No money is moved and no refund is made.'}` : ''}
+${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confirmation.kind === 'payment' || confirmation.kind === 'collection') ? 'Confirm you received this money outside the app. This is a manual record.' : 'This changes records only. No money is moved and no refund is made.'}` : ''}
       confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setConfirmation(null)}
       onConfirm={() => { if (confirmation) void run({ version: 1, owner, academy: academy.id, operation: confirmation }); }} />
+    <ConfirmDialog visible={!!bulk} title="Create these invoices?" message={bulk ? `${bulk.rows.length} invoice${bulk.rows.length === 1 ? '' : 's'} for ${bulk.month}, ${formatFee(bulk.total)} in total. Amounts are fixed once created. No payment request is sent.` : ''}
+      confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setBulk(null)} onConfirm={() => { if (bulk) void runBulk(bulk); }} />
     <ConfirmDialog visible={discard} title="Discard unsaved fee entries?" message="This form is only on this screen. Keep editing to retain it, or discard it to go back."
       confirmLabel="Discard fee entries" cancelLabel="Keep editing" onConfirm={closeForm} onCancel={() => setDiscard(false)} />
     {view === 'list' ? <>
       <View style={s.monthRow}>
         {monthChips(today).map(chip => <Chip key={chip.month} label={chip.label} selected={filterMonth === chip.month} disabled={disabled}
-          onPress={() => { setFilterMonth(chip.month); setMonth(chip.month); void reload(chip.month); }} />)}
+          onPress={() => { setFilterMonth(chip.month); void reload(chip.month); }} />)}
       </View>
       {overview && overdue.length > 0 && <View testID="fees-overdue-section" style={s.card}>
         <Text accessibilityRole="header" style={s.title}>Overdue</Text>
@@ -286,24 +318,27 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
           }} />)}
       </View>}
       <View style={s.monthRow}>
-        <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setMonth(filterMonth); setEnrolment(''); setDue(`${filterMonth}-10`); setDirty(false); error(''); notice(''); }} />
+        <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); error(''); notice(''); }} />
         <Button label="Fee plan" soft disabled={busy} onPress={() => setView('plan')} />
       </View>
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
     </> : view === 'plan' ? <>
       <FeePlanCard defaultOpen />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
-    </> : view === 'create' ? <View style={s.card}>
-      <Text style={s.title}>Billing month: {month}</Text>
-      <Text style={s.body}>Choose one enrolment active during this month. The full current monthly batch fee is used; there is no automatic proration.</Text>
-      {!choices.length && <Text style={s.body}>No eligible enrolments. Add a student to a batch first.</Text>}
-      {choices.map(choice => <Button key={choice.id} label={`${choice.student} · ${choice.batch} · ${formatFee(choice.amount)}${enrolment === choice.id ? ' · selected' : ''}`}
-        disabled={disabled || choice.amount < 1} soft={enrolment !== choice.id} onPress={() => { setEnrolment(choice.id); setDirty(true); }} />)}
-      <Field label="Due date (YYYY-MM-DD)" value={due} disabled={disabled} onChange={text => { setDue(text); setDirty(true); }} />
-      <Text style={s.body}>Later batch-fee changes will not change this invoice. Correct an unpaid invoice by voiding it with a reason, then creating a replacement.</Text>
-      <Button label="Review invoice" disabled={disabled} onPress={review} />
+    </> : view === 'create' ? <>
+      <View style={s.monthRow}>{monthChips(nextMonth(today.slice(0, 7))).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
+        onPress={() => { setInvMonth(chip.month); setInvExisting(null); }} />)}</View>
+      <View style={s.card}>
+        {!billable ? <Text style={s.body}>Loading invoices for this month…</Text> : <>
+          <Text testID="monthly-summary" style={s.title}>{billable.rows.length} invoice{billable.rows.length === 1 ? '' : 's'} · {formatFee(billable.total)}</Text>
+          <Text style={s.body}>{billable.rows.slice(0, 40).map(row => `${row.student} (${row.batch}) ${formatFee(row.amount)}`).join(', ') || 'Everyone enrolled already has an invoice.'}</Text>
+          {billable.rows.length > 40 && <Text style={s.caption}>Showing the first 40 names. All {billable.rows.length} are created.</Text>}
+          {billable.rows.length > 0 && <Button label="Create these invoices" disabled={disabled} onPress={() => setBulk({ month: invMonth, rows: billable.rows, total: billable.total })} />}
+        </>}
+        <Text style={s.caption}>Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice.</Text>
+      </View>
       <Button label="Back to fees" soft disabled={busy} onPress={back} />
-    </View> : view === 'collect' && collectTarget ? <View style={s.card}>
+    </> : view === 'collect' && collectTarget ? <View style={s.card}>
       <Text style={s.title}>{collectTarget.student}</Text><Text style={s.body}>{collectTarget.batch} · {filterMonth}</Text>
       <Text style={s.title}>Pending: {formatFee(collectTarget.pending)}</Text>
       <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={value=>{setAmount(value);setDirty(true);}} />
@@ -313,7 +348,7 @@ ${confirmation.kind === 'invoice' ? `${selected?.student ?? ''} · ${selected?.b
       <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={value=>{setReference(value);setDirty(true);}} />
       <Text style={s.body}>Record money already received outside the app. The monthly charge and receipt are saved together; you do not need to create an invoice first.</Text>
       <Button label="Review fee received" disabled={disabled} onPress={review} />
-      <Button label="Back to batch fees" soft disabled={busy} onPress={back} />
+      <Button label="Back to fees" soft disabled={busy} onPress={back} />
     </View> : <>
       {!invoice && <Button label="Back to fees" soft disabled={busy} onPress={back} />}
       {invoice && <View style={s.card}>
