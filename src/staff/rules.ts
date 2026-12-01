@@ -55,15 +55,20 @@ export async function assistantRoster(c: RpcLike | null | undefined, session: st
     return { ok: true, roster: d as unknown as Roster };
   } catch { return fail('This class could not be opened.'); }
 }
+// D-15: only the coach corrects saved attendance, with a reason. An assistant may only save first marks.
+export const isSaved = (r: Roster) => r.revision > 0 || r.students.some(x => x.mark !== null);
+export const ALREADY_SAVED = 'Attendance is already saved. Ask the coach to correct it.';
 export const markAll = (roster: Roster, mark: Mark): Record<string, Mark> => Object.fromEntries(roster.students.map(s => [s.id, mark]));
 export async function assistantSave(c: RpcLike | null | undefined, roster: Roster, marks: Record<string, Mark>): Promise<{ ok: true; revision: number } | Fail> {
   if (roster.status === 'cancelled') return fail('This class is cancelled.');
+  if (isSaved(roster)) return fail(ALREADY_SAVED);
   if (roster.students.length < 1 || roster.students.some(s => !marks[s.id])) return fail('Mark every student before saving.');
   if (roster.students.some(s => !MARKS.includes(marks[s.id]))) return fail('Choose present, late, absent or excused for each student.');
   if (!c) return fail('Not available right now. Nothing was saved.');
   try {
     const r = await c.rpc('assistant_save_attendance', { target_session: roster.id, expected_revision: roster.revision, expected_context: roster.context, marks: roster.students.map(s => ({ student_id: s.id, status: marks[s.id] })) });
     if (r.error) {
+      if (/already saved/i.test(r.error.message ?? '')) return fail(ALREADY_SAVED);
       if (r.error.code === '40001') return fail('This class changed while you were marking. Reopen it and mark again. Nothing was saved.');
       if (r.error.code === '42501') return fail('Your access to this class has ended. Nothing was saved.');
       return fail('Attendance could not be saved. Nothing was saved.');
