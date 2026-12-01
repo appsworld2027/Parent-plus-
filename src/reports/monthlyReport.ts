@@ -38,7 +38,7 @@ export function monthlyReport(academy: string, student: string, month: string, t
   else if (thin) lines.push('', 'Not much was recorded this month, so this is a short update.');
   let upNext = cutChars((next ?? '').trim(), 120);
   const nextBlocked = upNext && mentionsOtherChild(upNext, others, student) ? 'Next in class names another child, so it was left out. Write it without any child\'s name.'
-    : upNext && flagged(upNext) ? 'Next in class sounds like a deadline, rank, comparison or promise, so it was left out. Rewrite it as what the class will practise.' : null; if (nextBlocked) upNext = '';
+    : upNext && flagged(upNext) ? 'Next in class sounds like a deadline, rank or comparison, so it was left out. Rewrite it as what the class will practise.' : null; if (nextBlocked) upNext = '';
   if (!empty && upNext) lines.push('', `Next in class: ${upNext}`);
   lines.push('', '— Your coach');
   return { namedNotes, nextBlocked,noteWarning: picked.some(flagged), held, attended, late, absent, excused, notes: picked, text: lines.join('\n'), empty, thin };
