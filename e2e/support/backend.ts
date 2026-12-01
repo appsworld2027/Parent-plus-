@@ -237,19 +237,24 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         }
       } else if (url.pathname.endsWith('/fee_invoice_balances')) {
         data = (window as unknown as { __coachInvoices?: unknown[] }).__coachInvoices ?? [];
-      } else if (url.pathname.endsWith('/student_safety_notes') || url.pathname.endsWith('/rpc/save_student_safety_note')) {
+      } else if (url.pathname.endsWith('/rpc/student_safety_flags')) {
+        data = []; // Track E: list indicator; nobody flagged in unrelated specs
+      } else if (url.pathname.endsWith('/rpc/get_student_safety_card')) {
+        data = null; // Track E: no saved card
+      } else if (url.pathname.endsWith('/student_safety_notes') ||url.pathname.endsWith('/rpc/save_student_safety_note')) {
         const fx = (window as unknown as { __safetyFixture?: { note: string; saves: string[]; failLoad?: boolean; failSave?: boolean } }).__safetyFixture ?? { note: '', saves: [] };
         if (url.pathname.endsWith('/student_safety_notes')) { if (fx.failLoad) { status = 500; data = { code: '500' }; } else data = fx.note ? [{ student_id: '00000000-0000-0000-0000-000000000021', note: fx.note }] : []; }
         else if (fx.failSave) { status = 500; data = { code: '500' }; }
         else { fx.note = String(payload.note_text ?? '').trim(); fx.saves.push(fx.note); sessionStorage.setItem('__sn', JSON.stringify(fx)); data = null; status = 204; }
       } else if (url.pathname.endsWith('/batch_venue_notes') || url.pathname.endsWith('/class_reschedules') || url.pathname.endsWith('/makeup_offers') || url.pathname.endsWith('/family_messages') || url.pathname.endsWith('/family_thread_states') || url.pathname.endsWith('/coach_followups') || url.pathname.endsWith('/account_requests') || url.pathname.endsWith('/support_cases') || url.pathname.endsWith('/academy_holidays') || url.pathname.endsWith('/visitor_requests') || url.pathname.endsWith('/account_closure_requests') || url.pathname.endsWith('/parent_coach_links')) {
         data = []; // G3/G4 tables: empty in the fixture backend
-      } else if (url.pathname.endsWith('/trial_requests') || url.pathname.endsWith('/rpc/log_trial_request') || url.pathname.endsWith('/rpc/decide_trial_request')) {
+      } else if (url.pathname.endsWith('/trial_requests') || url.pathname.endsWith('/rpc/log_trial_request') || url.pathname.endsWith('/rpc/decide_trial_request') || url.pathname.endsWith('/rpc/propose_trial_time')) {
         const f = ((window as unknown as { __trialFixture?: { rows: any[]; fails: number; failLoad?: boolean } }).__trialFixture ??= { rows: [], fails: 0 });
         if (url.pathname.endsWith('/trial_requests')) { if (f.failLoad) { status = 500; data = { message: 'Fictional failure' }; } else { const st = url.searchParams.get('status')?.match(/^in\.\((.*)\)$/)?.[1].split(','); data = f.rows.filter(r => !st || st.includes(r.status)).map(r => ({ ...r })); } }
         else if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
         else if (url.pathname.endsWith('/rpc/log_trial_request')) { const id = 't' + (f.rows.length + 1); f.rows.push({ id, batch_id: payload.target_batch, child_name: payload.name_in, guardian_phone: payload.phone_in || null, note: payload.note_in || null, status: 'requested', decision_note: null, created_at: new Date(Date.now() + f.rows.length * 1000).toISOString() }); data = id; }
-        else { const r = f.rows.find(x => x.id === payload.target_request); if (!r || r.status === 'accepted' || r.status === 'declined') { status = 400; data = { message: 'Already decided' }; } else { r.status = payload.decision; r.decision_note = payload.note_in || null; data = payload.decision; } }
+        else if (url.pathname.endsWith('/rpc/propose_trial_time')) { const r = f.rows.find(x => x.id === payload.target_request); if (!r || r.status === 'declined' || r.status === 'enrolled') { status = 400; data = { message: 'Request is closed' }; } else { r.proposed_time = String(payload.proposal_in); data = r.proposed_time; } }
+        else { const r = f.rows.find(x => x.id === payload.target_request); if (r && payload.decision === 'accepted' && !r.proposed_time) { status = 400; data = { message: 'Propose a time first' }; } else if (!r || r.status === 'accepted' || r.status === 'declined') { status = 400; data = { message: 'Already decided' }; } else { r.status = payload.decision; r.decision_note = payload.note_in || null; data = payload.decision; } }
       } else if (url.pathname.endsWith('/parent_signals')) {
         data = (window as unknown as { __coachSignals?: unknown[] }).__coachSignals ?? [];
       } else if (url.pathname.endsWith('/observation_versions')) {

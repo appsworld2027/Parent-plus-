@@ -76,3 +76,5 @@ Branch ai/coach-plus-k1-k5-decisions; parent MM/development; starting SHA 4554a0
 | K5 | Drop the parent-agreement tick for now | Treated as a mock note; privacy is not a gate before launch (Part 1 A) |
 
 Still unsettled: automatic reach to families vs coach taps send; make-up eligibility (D-11).
+
+- 2026-12-01 (AI, recommended option, not separately approved, reversible): trial enrolment reuses an existing child only on same name and same guardian phone; same name with a missing phone is refused with a clear message rather than guessed or duplicated. See docs/product/trial-guards/ACCEPTANCE.md.
