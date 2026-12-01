@@ -10,7 +10,8 @@ describe('message rules', () => {
     const bad = rpc({}); expect((await sendMessage(bad, 'l1', '  ')).ok).toBe(false); expect(bad.calls).toHaveLength(0);
   });
   it('MS-05/06 block, unblock and report call the right functions', async () => {
-    const c = rpc({ data: true }); await blockThread(c, 'l1'); await unblockThread(c, 'l1'); await reportThread(c, 'l1', ' Rude '); expect(c.calls).toEqual([['block_family_thread', { target_link: 'l1' }], ['unblock_family_thread', { target_link: 'l1' }], ['report_family_thread', { target_link: 'l1', reason_in: 'Rude' }]]);
+    // DEF-B2: reports now go through submit_family_thread_report with a request key (duplicate-safe, returns a receipt); old report_family_thread assertion replaced.
+    const c = rpc({ data: true }); await blockThread(c, 'l1'); await unblockThread(c, 'l1'); await reportThread(c, 'l1', ' Rude ', 'key-1'); expect(c.calls).toEqual([['block_family_thread', { target_link: 'l1' }], ['unblock_family_thread', { target_link: 'l1' }], ['submit_family_thread_report', { target_link: 'l1', reason_in: 'Rude', request_key_in: 'key-1' }]]);
     const bad = rpc({}); expect((await reportThread(bad, 'l1', '')).ok).toBe(false); expect(bad.calls).toHaveLength(0);
   });
   it('MS-08 failures, throws and null client are readable', async () => {

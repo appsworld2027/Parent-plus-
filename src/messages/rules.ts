@@ -17,4 +17,17 @@ async function call(c: RpcLike | null | undefined, fn: string, args: Record<stri
 export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string): Promise<Done> { const bad = checkBody(body); if (bad) return fail(bad); return call(c, 'send_family_message', { target_link: link, body_in: body.trim() }, 'Could not send. The conversation may be blocked, the connection ended, or you sent too many messages this hour.'); }
 export const blockThread = (c: RpcLike | null | undefined, link: string) => call(c, 'block_family_thread', { target_link: link }, 'Could not block the conversation.');
 export const unblockThread = (c: RpcLike | null | undefined, link: string) => call(c, 'unblock_family_thread', { target_link: link }, 'Could not unblock. Only the side that blocked can unblock.');
-export async function reportThread(c: RpcLike | null | undefined, link: string, reason: string): Promise<Done> { const bad = checkReason(reason); if (bad) return fail(bad); return call(c, 'report_family_thread', { target_link: link, reason_in: reason.trim() }, 'Could not send the report. Try again.'); }
+export type ReportDone = { ok: true; reference: string; duplicate: boolean } | { ok: false; reason: string };
+export const newRequestKey = (): string => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, ch => { const r = Math.floor(Math.random() * 16); return (ch === 'x' ? r : (r & 3) | 8).toString(16); });
+// DEF-B2 / MS-13, MS-14: receipt only after the report is stored; the same request key on a retry never stores it twice.
+export async function reportThread(c: RpcLike | null | undefined, link: string, reason: string, requestKey: string = newRequestKey()): Promise<ReportDone> {
+  const bad = checkReason(reason); if (bad) return fail(bad);
+  const retry = 'Could not send the report. Your text is kept. Try again.';
+  if (!c) return fail('Not available right now.');
+  try {
+    const r = await c.rpc('submit_family_thread_report', { target_link: link, reason_in: reason.trim(), request_key_in: requestKey });
+    const first = Array.isArray(r.data) ? (r.data[0] as { reference?: unknown; duplicate?: unknown } | undefined) : undefined;
+    if (r.error || typeof first?.reference !== 'string' || !first.reference) return fail(retry);
+    return { ok: true, reference: first.reference, duplicate: first.duplicate === true };
+  } catch { return fail(`${retry} Check the connection.`); }
+}
