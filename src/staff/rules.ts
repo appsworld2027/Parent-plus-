@@ -87,3 +87,35 @@ export async function assistantAccess(c: RpcLike | null | undefined): Promise<{ 
     return { ok: true, access: { academy_id: d.academy_id, academy_name: d.academy_name, expires_at: d.expires_at, batches: d.batches.filter((b): b is { id: string; name: string } => isObj(b) && str(b.id) && str(b.name)) } };
   } catch { return fail('Your access could not be checked.'); }
 }
+
+// ---- Step 2: invite by link ----
+export type InviteRow = { id: string; created_at: string; expires_at: string; valid_days: number; status: 'pending' | 'redeemed' | 'revoked' | 'expired'; batches: { id: string; name: string }[] };
+export const inviteLink = (origin: string, token: string) => `${origin.replace(/\/+$/, '')}/?assistant_invite=${token}`;
+export const parseInviteToken = (search: string): string | null => { const m = /(?:^|[?&])assistant_invite=([^&#]*)/.exec(search); return m && /^[0-9a-f]{64}$/.test(m[1]) ? m[1] : null; };
+export async function createInvite(c: RpcLike | null | undefined, academy: string, i: { batches: string[]; days: number }): Promise<{ ok: true; id: string; token: string; expires_at: string } | Fail> {
+  if (i.batches.length < 1) return fail('Choose at least one batch.'); if (i.batches.length > 50) return fail('Choose up to 50 batches.');
+  if (!Number.isInteger(i.days) || i.days < 1 || i.days > 365) return fail('Choose 1 to 365 days.');
+  if (!c) return fail('Not available right now. Nothing was created.');
+  try {
+    const r = await c.rpc('create_assistant_invite', { target_academy: academy, batch_ids: i.batches, valid_days: i.days });
+    const d = r.data; if (r.error || !isObj(d) || !str(d.id) || !str(d.token) || !/^[0-9a-f]{64}$/.test(d.token) || !str(d.expires_at)) return fail('The invite link could not be created. You may have 20 open invites already. Nothing was created.');
+    return { ok: true, id: d.id, token: d.token, expires_at: d.expires_at };
+  } catch { return fail('The invite link could not be created. Check the connection and try again.'); }
+}
+export async function listInvites(c: RpcLike | null | undefined, academy: string): Promise<{ ok: true; rows: InviteRow[] } | Fail> {
+  if (!c) return fail('Not available right now.');
+  try {
+    const r = await c.rpc('list_assistant_invites', { target_academy: academy }); if (r.error) return fail('Invites could not be loaded.');
+    const okRow = (x: unknown): x is InviteRow => isObj(x) && str(x.id) && str(x.created_at) && str(x.expires_at) && typeof x.valid_days === 'number' && ['pending', 'redeemed', 'revoked', 'expired'].includes(x.status as string) && Array.isArray(x.batches) && x.batches.every(b => isObj(b) && str(b.id) && str(b.name));
+    return { ok: true, rows: Array.isArray(r.data) ? r.data.filter(okRow) : [] };
+  } catch { return fail('Invites could not be loaded.'); }
+}
+export async function revokeInvite(c: RpcLike | null | undefined, id: string): Promise<{ ok: true } | Fail> {
+  if (!c) return fail('Not available right now. Nothing was changed.');
+  try { const r = await c.rpc('revoke_assistant_invite', { target_invite: id }); return r.error ? fail('Could not cancel this invite. Nothing was changed.') : { ok: true }; } catch { return fail('Could not cancel this invite. Check the connection and try again.'); }
+}
+export const INVITE_FAILED = 'This invite link cannot be used. It may have expired or been used already. Ask the academy owner for a new one.';
+export async function redeemInvite(c: RpcLike | null | undefined, token: string): Promise<{ ok: true; academy_name: string } | Fail> {
+  if (!/^[0-9a-f]{64}$/.test(token) || !c) return fail(INVITE_FAILED);
+  try { const r = await c.rpc('redeem_assistant_invite', { invite_token: token }); const d = r.data; return !r.error && isObj(d) && str(d.academy_name) ? { ok: true, academy_name: d.academy_name } : fail(INVITE_FAILED); } catch { return fail(INVITE_FAILED); }
+}

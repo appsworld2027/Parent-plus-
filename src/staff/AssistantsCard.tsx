@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { grantAssistant, listAssistants, removeAssistant, statusLabel, type AssistantRow, type RpcLike } from './rules';
+import { createInvite, grantAssistant, inviteLink, listAssistants, listInvites, removeAssistant, revokeInvite, statusLabel, type AssistantRow, type InviteRow, type RpcLike } from './rules';
 
 // Assistants (G7 step 1, ST-R3, ST-R5, ST-R7, ST-R8): the owner adds a read-only attendance assistant by email for chosen batches, and removes them.
 type Client = RpcLike & { from: (t: string) => any };
@@ -11,9 +11,12 @@ type Batch = { id: string; name: string };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-export function AssistantsCard({ academy, client = supabase as unknown as Client | null, loadBatches }: { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]> }) {
+const copyText = async (t: string) => { try { await globalThis.navigator.clipboard.writeText(t); return true; } catch { return false; } };
+const invLabel: Record<InviteRow['status'], string> = { pending: 'Pending invite', redeemed: 'Used', revoked: 'Cancelled', expired: 'Expired' };
+export function AssistantsCard({ academy, client = supabase as unknown as Client | null, loadBatches, origin = globalThis.location?.origin ?? '', copy = copyText }: { academy: string; client?: Client | null; loadBatches?: () => Promise<Batch[]>; origin?: string; copy?: (t: string) => Promise<boolean> }) {
   const [rows, setRows] = useState<AssistantRow[] | null>(null), [batches, setBatches] = useState<Batch[]>([]), [failed, setFailed] = useState(false);
   const [email, setEmail] = useState(''), [picked, setPicked] = useState<string[]>([]), [days, setDays] = useState('90'), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [confirm, setConfirm] = useState<string | null>(null);
+  const [invites, setInvites] = useState<InviteRow[]>([]), [link, setLink] = useState(''), [confirmInv, setConfirmInv] = useState<string | null>(null), [inviteError, setInviteError] = useState(''), [copied, setCopied] = useState('');
   const lock = useRef(false);
   const load = useCallback(async (): Promise<boolean> => {
     const r = await listAssistants(client, academy); if (!r.ok) { setFailed(true); return false; }
@@ -21,6 +24,7 @@ export function AssistantsCard({ academy, client = supabase as unknown as Client
       const b = loadBatches ? await loadBatches() : client ? await (async () => { const q = await client.from('batches').select('id,name').eq('academy_id', academy).is('archived_at', null).order('name'); if (q.error) throw q.error; return (q.data ?? []) as Batch[]; })() : [];
       setBatches(b);
     } catch { setFailed(true); return false; }
+    const iv = await listInvites(client, academy); setInvites(iv.ok ? iv.rows : []);
     setRows(r.rows); setFailed(false); return true;
   }, [academy, client, loadBatches]);
   useEffect(() => { setRows(null); setFailed(false); void load(); }, [load]);
@@ -30,6 +34,9 @@ export function AssistantsCard({ academy, client = supabase as unknown as Client
   }
   const add = () => run(() => grantAssistant(client, academy, { email, batches: picked, days: Number(days) }), 'Assistant added. They can mark attendance for the chosen batches only.', () => { setEmail(''); setPicked([]); });
   const remove = (id: string) => { setConfirm(null); return run(() => removeAssistant(client, id), 'Assistant removed. Their access ended.'); };
+  const makeInvite = () => { setInviteError(''); setCopied(''); return run(async () => { const r = await createInvite(client, academy, { batches: picked, days: Number(days) }); if (!r.ok) { setInviteError(r.reason); return r; } setLink(inviteLink(origin, r.token)); return { ok: true as const }; }, 'Invite link created. Copy it now: it is shown only once.', () => setPicked([])); };
+  const cancelInvite = (id: string) => { setConfirmInv(null); return run(() => revokeInvite(client, id), 'Invite cancelled.'); };
+  const doCopy = async () => setCopied((await copy(link)) ? 'Link copied.' : 'Could not copy. Select the link and copy it yourself.');
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Assistants</Text>
@@ -47,6 +54,20 @@ export function AssistantsCard({ academy, client = supabase as unknown as Client
       {!!error && <Text style={s.err} accessibilityRole="alert">{error}</Text>}
       {!!notice && <Text style={s.ok} accessibilityLiveRegion="polite">{notice}</Text>}
       <Btn label="Add assistant" disabled={busy} onPress={add} />
+      <Text style={s.bold}>Or invite by link</Text>
+      <Text style={s.small}>Uses the batches and days chosen above. The link works once, for 7 days. Send it only to the person you mean; anyone who opens it while signed in with a verified account joins.</Text>
+      {!!inviteError && <Text style={s.err} accessibilityRole="alert">{inviteError}</Text>}
+      <Btn label="Create invite link" soft disabled={busy} onPress={makeInvite} />
+      {!!link && <View style={s.row}>
+        <TextInput accessibilityLabel="Invite link" value={link} editable={false} selectTextOnFocus style={s.input} />
+        <View style={s.line}><Btn label="Copy link" onPress={doCopy} /><Btn label="Hide link" soft onPress={() => { setLink(''); setCopied(''); }} /></View>
+        {!!copied && <Text style={s.small} accessibilityLiveRegion="polite">{copied}</Text>}
+      </View>}
+      {invites.map((i, n) => <View key={i.id} style={s.row}>
+        <Text style={s.bold}>{invLabel[i.status]} · {i.batches.map(b => b.name).join(', ') || 'No batches'}</Text>
+        <Text style={s.small}>{i.status === 'pending' ? `link works until ${day(i.expires_at)}` : `created ${day(i.created_at)}`} · access {i.valid_days} days after joining</Text>
+        {i.status === 'pending' && (confirmInv === i.id ? <View style={s.line}><Btn label={`Yes, cancel invite ${n + 1}`} disabled={busy} onPress={() => cancelInvite(i.id)} /><Btn label="Keep invite" soft onPress={() => setConfirmInv(null)} /></View> : <Btn label={`Cancel invite ${n + 1}`} soft disabled={busy} onPress={() => setConfirmInv(i.id)} />)}
+      </View>)}
     </>}
   </View>;
 }

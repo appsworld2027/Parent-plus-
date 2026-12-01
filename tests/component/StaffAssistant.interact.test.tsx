@@ -114,3 +114,51 @@ describe('AssistantGate (ST-R8)', () => {
     expect(text()).toContain('Your access could not be checked.'); expect(text()).not.toContain('ACADEMY-SETUP'); fail = false; await click('Try again'); expect(text()).toContain('ACADEMY-SETUP');
   });
 });
+
+const TOK = 'ab'.repeat(32);
+const inv = (over: any = {}) => ({ id: 'i1', created_at: '2026-11-30T00:00:00Z', expires_at: '2026-12-07T00:00:00Z', valid_days: 90, status: 'pending', batches: [{ id: B1, name: 'Art Basics' }], ...over });
+describe('AssistantsCard invites (IN-2, IN-6)', () => {
+  const mountInv = async (rpc: (n: string, a: any) => any, copy?: (t: string) => Promise<boolean>) => { const client = { rpc: async (n: string, a: any) => rpc(n, a), from: () => ({}) } as any; await act(async () => { root.render(<AssistantsCard academy={A} client={client} origin="https://app.example.test" copy={copy} loadBatches={async () => [{ id: B1, name: 'Art Basics' }, { id: B2, name: 'Chess' }]} />); }); await tick(); };
+  it('needs a batch; creates once on double tap; shows the link once with a copy button; the list never shows the token', async () => {
+    let invites: any[] = []; const calls: any[] = []; const copied: string[] = [];
+    await mountInv((n, a) => { calls.push([n, a]); if (n === 'list_assistants') return { data: [], error: null }; if (n === 'list_assistant_invites') return { data: invites, error: null }; if (n === 'create_assistant_invite') { invites = [inv()]; return { data: { id: 'i1', token: TOK, expires_at: '2026-12-07T00:00:00Z' }, error: null }; } return { data: null, error: null }; }, async t => { copied.push(t); return true; });
+    await click('Create invite link'); expect(text()).toContain('Choose at least one batch.'); expect(calls.some(c => c[0] === 'create_assistant_invite')).toBe(false);
+    await click('Batch Art Basics'); await act(async () => { el('Create invite link')!.click(); el('Create invite link')!.click(); }); await tick();
+    expect(calls.filter(c => c[0] === 'create_assistant_invite')).toHaveLength(1); expect(calls.find(c => c[0] === 'create_assistant_invite')![1]).toEqual({ target_academy: A, batch_ids: [B1], valid_days: 90 });
+    expect((el('Invite link') as HTMLInputElement).value).toBe(`https://app.example.test/?assistant_invite=${TOK}`); expect(text()).toContain('shown only once');
+    await click('Copy link'); expect(copied).toEqual([`https://app.example.test/?assistant_invite=${TOK}`]); expect(text()).toContain('Link copied.');
+    expect(text()).toContain('Pending invite'); expect(host.innerHTML.split(TOK).length - 1).toBe(1); // only inside the one link box
+    await click('Hide link'); expect(host.innerHTML).not.toContain(TOK);
+  });
+  it('a copy failure says so and keeps the link visible', async () => {
+    await mountInv((n) => n === 'create_assistant_invite' ? { data: { id: 'i1', token: TOK, expires_at: '2026-12-07T00:00:00Z' }, error: null } : { data: [], error: null }, async () => false);
+    await click('Batch Chess'); await click('Create invite link'); await click('Copy link'); expect(text()).toContain('Could not copy'); expect(el('Invite link')).toBeTruthy();
+  });
+  it('cancel invite confirms, calls once, and the list shows Cancelled', async () => {
+    let rows = [inv()]; const calls: string[] = [];
+    await mountInv((n) => { calls.push(n); if (n === 'list_assistant_invites') return { data: rows, error: null }; if (n === 'revoke_assistant_invite') { rows = [inv({ status: 'revoked' })]; return { data: true, error: null }; } return { data: [], error: null }; });
+    await click('Cancel invite 1'); await click('Keep invite'); expect(calls).not.toContain('revoke_assistant_invite'); await click('Cancel invite 1'); await click('Yes, cancel invite 1');
+    expect(calls.filter(c => c === 'revoke_assistant_invite')).toHaveLength(1); expect(text()).toContain('Cancelled'); expect(el('Cancel invite 1')).toBeNull();
+  });
+  it('a failed create keeps the batch choice and shows a safe message', async () => {
+    await mountInv((n) => n === 'create_assistant_invite' ? { data: null, error: { message: 'secret' } } : { data: [], error: null });
+    await click('Batch Chess'); await click('Create invite link'); expect(text()).toContain('could not be created'); expect(text()).not.toContain('secret'); expect(el('Invite link')).toBeNull();
+  });
+});
+
+describe('AssistantGate redeems an invite (IN-4, IN-6)', () => {
+  const mountG = async (rpc: (n: string, a: any) => any, token: string | null) => { await act(async () => { root.render(<AssistantGate fallback={<span>ACADEMY-SETUP</span>} client={{ rpc: async (n: string, a: any) => rpc(n, a) } as any} signOut={<span>SIGN-OUT</span>} takeToken={() => token} />); }); await tick(); };
+  it('a valid token joins, then shows the attendance screen, never academy setup', async () => {
+    let joined = false; const calls: any[] = [];
+    await mountG((n, a) => { calls.push([n, a]); if (n === 'redeem_assistant_invite') { joined = true; return { data: { academy_name: 'Fictional Studio' }, error: null }; } if (n === 'assistant_my_access') return { data: joined ? access : null, error: null }; return { data: [], error: null }; }, TOK);
+    expect(calls[0]).toEqual(['redeem_assistant_invite', { invite_token: TOK }]); expect(text()).toContain('Fictional Studio'); expect(text()).not.toContain('ACADEMY-SETUP');
+  });
+  it('a failed redeem shows one plain message above the normal screen and creates nothing', async () => {
+    await mountG((n) => n === 'redeem_assistant_invite' ? { data: null, error: { message: 'Invite unavailable' } } : { data: null, error: null }, TOK);
+    expect(text()).toContain('This invite link cannot be used.'); expect(text()).toContain('ACADEMY-SETUP');
+  });
+  it('no token: nothing is redeemed', async () => { const calls: string[] = []; await mountG(n => { calls.push(n); return { data: null, error: null }; }, null); expect(calls).toEqual(['assistant_my_access']); expect(text()).not.toContain('cannot be used'); });
+  it('a token plus an unreachable access check still shows retry, not setup', async () => {
+    await mountG(n => n === 'redeem_assistant_invite' ? { data: { academy_name: 'X' }, error: null } : { data: null, error: { message: 'x' } }, TOK); expect(text()).toContain('Your access could not be checked.'); expect(text()).not.toContain('ACADEMY-SETUP');
+  });
+});
