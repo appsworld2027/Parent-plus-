@@ -14,3 +14,8 @@ test('SCR-02 Students screen is titled Students and counts children and batches'
   await expect(page.getByRole('heading',{name:'Students',exact:true})).toBeVisible();
   await expect(page.getByText('1 child · 1 batch',{exact:true})).toBeVisible();
 });
+test('SCR-03 Students rows show the attendance line, falling back safely with no marks',async({page})=>{
+  await home(page);await page.getByRole('tab',{name:'Students',exact:true}).click();
+  await expect(page.getByText('No attendance yet',{exact:true}).first()).toBeVisible();
+  await expect(page.getByText('Fee overdue',{exact:true})).toHaveCount(0);
+});
