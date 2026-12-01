@@ -14,7 +14,8 @@ The destination project `parentplus-dev` (ref in `config/public-client.json`) is
 ## Start here
 
 - [Current progress](PROGRESS.md)
-- [Full product requirements for Parent and Coach](PRD.md)
+- [Coach Plus (the coach app): start here](docs/product/coach-plus/START_HERE.md)
+- [19 November PRD: Parent app; history for the coach app](PRD.md)
 - [Aurora Parent pilot requirements](founders/product/PARENT_PRD.md)
 - [Revised Parent and Coach prototypes](founders/prototypes/README.md)
 - [Parent access design](docs/engineering/features/PARENT_MODULE.md)

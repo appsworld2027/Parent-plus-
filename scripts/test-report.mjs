@@ -25,7 +25,7 @@ for (const [name, args] of [['Unit and in-memory database', ['vitest', 'run']], 
 }
 
 const sum = k => suites.reduce((n, s) => n + s[k], 0);
-const ok = sum('failed') === 0;
+const ok = sum('failed') === 0 && suites.every(s => s.total > 0);
 const lines = [`# Browserless test report ${ok ? '✅ PASSED' : '❌ FAILED'}`, '',
   `Commit: \`${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}\` · ${new Date().toISOString()}`, '',
   '| Suite | Total | Passed | Failed | Skipped |', '|---|---:|---:|---:|---:|',

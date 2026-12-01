@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus G6a — kind check-in
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction (30 Nov 2026); not separately approved. Closes trace step "Kind check-in" (C11). Builds on the existing 3-absence alert and G5b parent messages.
 
 ## Options and recommendation (reversible)

@@ -1,5 +1,7 @@
 # Feature Contract (DRAFT, not built): Coach Plus G10 — restyle the Coach workspace
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted 30 Nov 2026 under founder direction; not separately approved. Status: **BUILT 30 Nov 2026, option B** (RS-1..RS-5 below; evidence in `SCENARIOS.csv`).
 
 ## Finding (evidence)

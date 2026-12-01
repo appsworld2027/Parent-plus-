@@ -1,5 +1,7 @@
 # Coach Plus gap table (build order item 1)
 
+> Dated 29 November (30 pilot features only). It is not the current gap record: use [reconciliation/FEATURE_RECONCILIATION.md](reconciliation/FEATURE_RECONCILIATION.md).
+
 AI-drafted 29 Nov 2026 under the founder's direction of that day. Evidence = a file that exists in this repository; "tests" means the test exists and passed in `npm run check` (753 unit, 20 component) on commit fc47dbb. Browser results are in the item-0 record in the checkpoint. **Works** = built and has passing tests; **Partly** = built but a listed behaviour is missing; **Missing** = nothing built; **Not tested** = built, no test that proves it. Nothing here was run on a real device or with real email.
 
 **Update 29 Nov (P5):** rows above marked "P5" were changed by package P5 (branch MM/coach-plus-p5). "Fixture + disposable DB" means: browser tests against the fictional fixture backend and SQL tests on an in-memory Postgres; the hosted parentplus-dev database is separate (see the P5 checkpoint).
@@ -49,6 +51,6 @@ The statuses below replace the 29 Nov morning snapshot, which said "Missing" for
 | Class update preview + WhatsApp share kit (no child detail in group text) | Built; real WhatsApp open NOT RUN | src/classshare; docs/product/coach-plus-class-share |
 | Child card | Built | src/reports; docs/product/child-card |
 | Parent info sheet / coach-shared page | Built (off by default); no separate info-sheet screen | src/coachpage; docs/product/coach-plus-coach-page |
-| Trial request and waitlist | Partly: coach logs requests; no visitor form, no seat hold, no enrol-after-trial | src/trials; docs/product/trial-requests |
+| Trial request and waitlist | Partly (corrected 30 Nov): coach logs requests; enrol-after-trial and a visitor form exist but are not linked; no seat hold | src/trials; docs/product/trial-requests |
 | Flexible fee plans, coach-unwell notice, My Week | Partly: calculator only, no plan versions or packs; unwell built; My Week for one academy | src/fees/plans.ts, src/classes/unwell.ts, src/today/MyWeekCard.tsx |
 | Rename to Coach Plus | Works | app.json name "Coach Plus"; no "Parent Plus Coach" in app code |

@@ -1,4 +1,5 @@
-# Coach Plus decisions log (AI-drafted under founder direction of 29 Nov 2026; reversible)
+# Coach Plus decisions log
+Rows below are AI-drafted and reversible (tier 2 or 3) unless they say the founder stated them. They never override the approved prototype (see BASELINE.json).
 | Date | Decision | Why | Where |
 |---|---|---|---|
 | 29 Nov | Quick start = one form (class name, time today, up to 12 children) creating batch, children, today's class; class length fixed at 1 hour | Shortest path to a first marked class; reuses existing save functions, no database change | slice A |
@@ -17,3 +18,48 @@
 | 29 Nov | D-C5: AI is an interface (`UpdateDrafter`) with a template stand-in; failure leaves a manual box | No key or paid service needed; matches rule "AI only drafts" | slice C |
 | 29 Nov | D-C6: share = `wa.me/?text=` link (no number), 500 character limit; app never sends | Reuses WhatsApp link pattern; coach chooses the group in WhatsApp | slice C |
 | 29 Nov | Skip Cezar for the Coach Plus build (founder chose option 1) | Default runner needs a paid Codex subscription; Superpowers + independent reviews already cover the need | docs/product/coach-plus/CEZAR_ASSESSMENT.md |
+
+## Founder-approved decision — independent triage for parent reports
+
+**1 Dec 2026 · DEF-B2 · Approved by the founder in chat.** A parent’s report about academy staff goes to a designated Parent Plus support owner who is independent of the academy. Academy membership or ownership confers no access to the report or its triage status. The support owner is responsible for reviewing and acting on the report.
+
+The implementation contract and open verification are recorded in [Parent messages](../parent-messages/ACCEPTANCE.md). Existing reports stay private until the independent support workflow is available and verified.
+
+## Open conflicts found by the 30 Nov audit (not decisions)
+| Item | Conflict | Recommendation (not yet decided or built) |
+|---|---|---|
+| D-15 and the attendance assistant | D-15 (founder, 26 Nov): only the coach corrects attendance, with a reason. `assistant_save_attendance` can change saved marks with no reason | Treat as a defect: the assistant saves first marks only |
+| D-15 and the owner | In the app the owner is the only coach identity, so owner correction fits today | Define "coach" before more staff roles are added |
+| D-30 pilot scope | Open. START_HERE asks for new features behind flags; the audit found no flags | Choose the pilot set before real users |
+| 4.2-F1 and rotation | The 7-day "needs feedback" queue can outpace noticing 2 or 3 children per class | Count a child as due only after their turn in the rotation |
+
+## Superseded as targets by the prototype (baseline v2, 30 Nov 2026)
+The rows stay as history of what was built. The target is now the prototype; the app changes when each area is rebuilt, test first. Nothing is removed only because the prototype omits it.
+| Area (earlier AI choice) | Target from the prototype |
+|---|---|
+| Quick start: one form, 12 children, time today | Class name, type, free-text day and time, first names, sample-photo path; then choose the next step |
+| Safety card: only when a note exists | Every child listed per batch; "Not provided" is never shown as safe. Keep the failed-read warning |
+| Teaching path: typed description, up to 6 stages | Up to four questions (record, type or skip) or a sample; stages with when-window, activities and signs |
+| One-minute class (D-C2 to D-C6) | Topics, up to 3 suggested children (coach may change), sign plus Tried / With help / On own, check, save; group recap with no names, then one message per noted family. Keep the name guard |
+| Child card: monthly report extension | Month's attendance, topics, dated observations with level, optional home idea, explicit approval, re-approval if records change. An extra "next in class" line is not shown; keeping it is allowed |
+| Coach page and visitor form | Batches with ages, fee, first activities and seats; ask for a trial or join the waitlist. Keep the verified gate and no children or exact address |
+| Trials: accepting holds no place | One queue; accept holds a place and is refused when full; a proposal is not booked until the parent confirms; waitlist offered oldest first |
+| Repeating classes: one weekly slot | Several weekdays, up to a date, preview. The 12-week limit stays unless the founder removes it |
+| Holidays, make-ups, venues, My Week | One holiday screen with explicit cancel and notice; make-up capacity and expiry; venue end dates; own slots with clash and travel warnings |
+| Fees and unwell notice | Fee plan versions and pack, term and camp records; "I cannot teach today" shares no health reason |
+| Follow-ups, messages, kind check-in | Follow-ups linked to records; message inbox and Today queue, closed when enrolment ends; check-in after 2 recorded absences (the 3-absence alert is not removed by omission) |
+| Reports, settings, support, staff | Four reports with definitions; preferences and data requests; case categories, urgency and history; staff roles beyond the attendance-only assistant |
+| Rotation recommendation ("due only after turn") | Withdrawn: the prototype uses a simple 7-day rule |
+
+## Conflicts: your earlier explicit decisions against the prototype (OPEN, not resolved)
+Both are in the top tier. Until you decide, current contracts and locked tests stay unchanged.
+| ID | Earlier decision | Prototype |
+|---|---|---|
+| K1 | Approved provider listing: private publish, field called "Sport" (locked test) | Different listing fields, no "Sport" |
+| K2 | Approved coach "Needs you" rules and wording (21 Nov) | Counts published updates; other wording and destination |
+| K3 | Approved overdue-fees changes (grouping, totals, exclusions) | Filtered per-invoice list; other wording |
+| K4 | D-15: only the coach corrects attendance | Coach and a teaching Owner may correct; "coach" is undefined for an Owner |
+| K5 | Master instruction: privacy is not a gate before launch | Safety card requires a parent-agreement tick (is that product behaviour or a mock note?) |
+
+Also unsettled: whether families are told automatically (28 Nov: actions must reach families) or only when the coach taps send (prototype); make-up eligibility (D-11).
+

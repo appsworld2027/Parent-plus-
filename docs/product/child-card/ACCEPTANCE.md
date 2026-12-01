@@ -1,5 +1,7 @@
 # Feature Contract: Coach Plus item 5 — child card
 
+> **Baseline v2 (30 Nov 2026):** slice contract. Where it differs from the Coach Plus prototype, the prototype is the target ([decisions log](../coach-plus/DECISIONS_LOG.md)). Its tests prove this slice, not parity.
+
 AI-drafted under founder direction of 29 Nov 2026; not separately approved. Recommended option taken: extend the existing monthly progress report (src/reports) instead of a new screen; "what the class works on next" is a line the coach types (optional), not computed, because the app cannot know which stage a class is in.
 ## Criteria
 | ID | Then |
