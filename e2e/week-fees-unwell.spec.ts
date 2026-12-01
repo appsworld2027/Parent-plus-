@@ -115,7 +115,7 @@ test('UN-01 a class that has already started today is not offered', async ({ pag
 });
 test('FP-01/05/06 the fee plan helper proposes an amount, refuses bad input, and saves nothing', async ({ page }) => {
   await openToday(page); await page.getByRole('tab', { name: 'Fees', exact: true }).click();
-  await page.getByRole('button', { name: 'Fee plan helper' }).click();
+  await page.getByRole('button', { name: 'Fee plan', exact: true }).click();
   await expect(page.getByTestId('fee-plan-error')).toHaveText('Enter an amount to see the proposal.');
   await page.getByLabel('Rupees per month').fill('-5'); await expect(page.getByTestId('fee-plan-error')).toContainText('Enter an amount above 0');
   await page.getByLabel('Rupees per month').fill('1500'); await page.getByLabel(/Sibling discount/).fill('10');

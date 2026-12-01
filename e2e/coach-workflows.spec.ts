@@ -38,18 +38,15 @@ test('creating a batch inside a new student form preserves inputs and selects th
 test('fees starts with complete unbilled totals; batch/student payment needs no invoice creation and updates totals',async({page},info)=>{
   await feesBackend(page);await login(page);await page.getByRole('tab',{name:'Fees',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Fees',exact:true})).toBeVisible();
-  await expect(page.getByText('Monthly fees: ₹2,500',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Create invoice',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'View fees for Fictional Clay Class',exact:true}).click();
+  await expect(page.getByText('Not invoiced yet',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Record fee for Fictional Ria',exact:true}).click();
   await page.getByRole('textbox',{name:'Amount received (₹)',exact:true}).fill('1000');
   await page.getByRole('button',{name:'Review fee received',exact:true}).click();
   await page.getByRole('button',{name:'Confirm fee save',exact:true}).click();
-  await expect(page.getByText('Outstanding: ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByText('Balance ₹1,500',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Confirm fee save',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Back to fees',exact:true}).click();
-  await expect(page.getByText('Monthly fees: ₹2,500',{exact:true})).toBeVisible();
-  await expect(page.getByText('Pending ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open invoice for Fictional Ria',exact:true})).toContainText('balance ₹1,500');
   await page.screenshot({path:info.outputPath('fee-overview.png'),fullPage:true});
   expect(await page.evaluate(()=>({invoices:window.__feeFixture.invoices.length,payments:window.__feeFixture.payments.length}))).toEqual({invoices:1,payments:1});
 });
@@ -81,7 +78,6 @@ test('historical observation photo stays private and read-only while new media u
 });
 test('direct fee receipt retries after restart without creating a second charge or receipt',async({page})=>{
   await feesBackend(page);await login(page);await page.getByRole('tab',{name:'Fees',exact:true}).click();
-  await page.getByRole('button',{name:'View fees for Fictional Clay Class',exact:true}).click();
   await page.getByRole('button',{name:'Record fee for Fictional Ria',exact:true}).click();
   await page.getByRole('textbox',{name:'Amount received (₹)',exact:true}).fill('1000');
   await page.getByRole('button',{name:'Review fee received',exact:true}).click();
@@ -90,7 +86,7 @@ test('direct fee receipt retries after restart without creating a second charge 
   await expect(page.getByTestId('action-feedback')).toContainText('save could not be confirmed');
   await page.reload();await page.getByRole('tab',{name:'Fees',exact:true}).click();
   await page.getByRole('button',{name:'Retry pending fee save',exact:true}).click();
-  await expect(page.getByText('Outstanding: ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByText('Balance ₹1,500',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>[window.__feeFixture.invoices.length,window.__feeFixture.payments.length])).toEqual([1,1]);
 });
 

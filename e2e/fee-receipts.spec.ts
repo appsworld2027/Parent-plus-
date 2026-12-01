@@ -2,16 +2,12 @@
 import { expect, test } from '@playwright/test';
 import { login } from './support/backend';
 import { feesBackend } from './support/feesBackend';
+import { createViaMonthly } from './support/feesV3';
 
 async function recordPayment(page: import('@playwright/test').Page) {
   await page.getByRole('tab', { name: 'Fees', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Refresh fees', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Invoice history and corrections', exact: true }).click();
-  await page.getByRole('button', { name: 'Create invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Fictional Ria · Fictional Clay Class · ₹2,500', exact: true }).click();
-  await page.getByRole('button', { name: 'Review invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Invoice created.');
+  await createViaMonthly(page);
   await page.getByRole('button', { name: 'Record manual payment', exact: true }).click();
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('1000');
   await page.getByRole('button', { name: 'Review manual payment', exact: true }).click();
@@ -44,12 +40,7 @@ test('FR-10 without a phone number the receipt explains and Share remains', asyn
 test('FR-01/02/08 a recorded payment can show and hide its receipt', async ({ page }) => {
   await feesBackend(page); await login(page); await page.getByRole('tab', { name: 'Fees', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Refresh fees', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Invoice history and corrections', exact: true }).click();
-  await page.getByRole('button', { name: 'Create invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Fictional Ria · Fictional Clay Class · ₹2,500', exact: true }).click();
-  await page.getByRole('button', { name: 'Review invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Invoice created.');
+  await createViaMonthly(page);
   await expect(page.getByRole('button', { name: 'View receipt', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Record manual payment', exact: true }).click();
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('1000');
