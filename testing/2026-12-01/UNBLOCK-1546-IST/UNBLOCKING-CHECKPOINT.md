@@ -15,13 +15,13 @@
 The current master `scenarios.csv` contains 2,358 rows across 55 feature groups:
 - Smoke: 55
 - P0: 861
-- P1: 663
+- P1: 1,249 (663 explicitly marked P1 plus 586 blank-priority rows treated as P1 per test-pack README)
 - P2: 248
-- Unprioritized: 586 (priority field blank; kept separate rather than silently assigning P1)
+- The original 586 blank priority cells are not edited; the README explicitly instructs testers to treat them as P1.
 - Test data: 2,750 rows across the 55 features
 - Current tester status: all 2,358 rows are NOT RUN.
 
-The prior QA note in commit `f372650` claims 2,760 cases (2,358 master plus 402 unmatched) and 69 workbooks. Those 402 additional cases and 69 workbook count were not independently reconciled in this recovery pass. Do not include them in the master denominator until their exact source workbooks and IDs are located and reconciled. The earlier 2,730 BLOCKED figure is not the current master CSV status.
+The prior QA note in commit `f372650` claims 2,760 cases (2,358 master plus 402 unmatched) and 69 workbooks. Those 402 additional cases and 69-workbook count were not independently reconciled in this recovery pass. The test-pack README states that each feature has a workbook and that the master CSVs contain the same Scenarios and Test_Data; the current CSV inventory has 55 feature groups. Do not add the 402 cases to the master denominator until their exact source workbooks and IDs are located and reconciled. The earlier 2,730 BLOCKED figure is not the current master CSV status.
 
 ## Mandatory test-pack safety rules
 
