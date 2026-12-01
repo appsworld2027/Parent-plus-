@@ -129,6 +129,9 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       } else if (url.pathname.endsWith('/rpc/publish_teaching_path')) {
         const f = ((window as unknown as { __pathFixture?: { published: unknown[]; fails: number } }).__pathFixture ??= { published: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.published.push(payload); data = f.published.length; }
+      } else if (url.pathname.endsWith('/rpc/get_coach_teaching_path')) {
+        const f = (window as unknown as { __pathFixture?: { published: { new_stages: unknown }[] } }).__pathFixture; const last = f?.published[f.published.length - 1];
+        data = last ? [{ version: f!.published.length, stages: last.new_stages, approved_at: '2026-11-30T10:00:00Z' }] : [];
       } else if (url.pathname.endsWith('/notify-batch') || url.pathname.endsWith('/rpc/save_push_subscription') || url.pathname.endsWith('/rpc/remove_push_subscription')) {
         const f = ((window as unknown as { __pushFixture?: { calls: unknown[]; subs: string[] } }).__pushFixture ??= { calls: [], subs: [] });
         if (url.pathname.endsWith('/notify-batch')) { f.calls.push(payload); data = payload.action === 'key' ? { publicKey: 'BEKNN0zoffLW3RgCg7uggfl5VTbzYlqAw3Mco_rjkyrLpBlQTiIRfsGu2o-UlS4Tje-vwSs6gAx6f7n_ZcqzybQ' } : { sent: 0, failed: 0 }; }

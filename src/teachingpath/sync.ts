@@ -22,3 +22,23 @@ export async function loadParentPaths(client: RpcClient | null | undefined): Pro
   return (r.data ?? []) as ParentPath[];
 }
 export const pathsForChild = (rows: ParentPath[], childId: string) => rows.filter(r => r.child_id === childId);
+
+// DEF-A2: what the server holds for this batch (coach side). A failed read is an error, never "nothing shared".
+export type ServerPath = { version: number; stages: Stage[]; approved_at: string };
+export async function loadCoachPath(client: RpcClient | null | undefined, batch: string): Promise<ServerPath | null> {
+  if (!client) throw new Error('Server unavailable');
+  const r = await client.rpc('get_coach_teaching_path', { target_batch: batch });
+  if (r.error) throw new Error('Could not read the shared teaching path');
+  const row = Array.isArray(r.data) ? r.data[0] : null;
+  return row ? row as ServerPath : null;
+}
+const sig = (a: Stage[]) => JSON.stringify(a.map(g => [g.name, g.when, g.acts, g.signs]));
+// Merge the server copy into the device copy without ever overwriting the coach's own work: an empty device is filled, a matching version is marked shared, a different server version is only reported.
+export function reconcileServer(local: TeachingPath, server: ServerPath | null): { path: TeachingPath; changed: boolean; other: ServerPath | null } {
+  if (!server) return { path: local, changed: false, other: null };
+  if (!local.versions.length) return { path: { ...local, versions: [{ version: server.version, stages: server.stages, approvedAt: server.approved_at, shared: true }] }, changed: true, other: null };
+  const i = local.versions.findIndex(v => sig(v.stages) === sig(server.stages));
+  if (i < 0) return { path: local, changed: false, other: server };
+  if (local.versions[i].shared) return { path: local, changed: false, other: null };
+  return { path: { ...local, versions: local.versions.map((v, k) => k === i ? { ...v, shared: true } : v) }, changed: true, other: null };
+}
