@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 
 test('native component shell supports all five destinations without fake records', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Good (morning|afternoon|evening)/ })).toBeVisible();
-  for (const name of ['Schedule', 'Feedback', 'Students', 'Fees']) {
+  for (const name of ['Schedule', 'Post', 'Students', 'Fees']) {
     await page.getByRole('tab', { name, exact: true }).click();
     await expect(page.getByText('Coming in the next modules', { exact: true })).toBeVisible();
   }
