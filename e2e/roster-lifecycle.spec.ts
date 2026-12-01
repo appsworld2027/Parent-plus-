@@ -13,24 +13,30 @@ const noClasses = () => { window.__coachFixture.classes.length = 0; };
 
 test('RST-E2E-01 an archived student is restored to the active list with an honest notice', async ({ page }) => {
   await openStudents(page);
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Archive Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm archive', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Student archived');
-  await page.getByRole('button', { name: 'Show archived students', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Restore Fictional Ria', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Fictional Ria is back in your active list');
   await expect(page.getByRole('status')).toContainText('create a new invite');
   expect(await page.evaluate(() => window.__coachFixture.roster.students[0].archived_at)).toBeNull();
-  await page.getByRole('button', { name: 'Show active students', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Archive Fictional Ria', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
+  await page.getByRole('button', { name: 'All batches', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true })).toBeVisible();
 });
 
 test('RST-E2E-02 a failed restore keeps the student archived and says so', async ({ page }) => {
   await openStudents(page, () => { window.__coachFixture.roster.students[0].archived_at = '2026-11-01T00:00:00Z'; }, false);
-  await page.getByRole('button', { name: 'Show archived students', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.evaluate(() => { (window as unknown as { __failRpc: string[] }).__failRpc = ['restore_student']; });
   await page.getByRole('button', { name: 'Restore Fictional Ria', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Restoring could not be confirmed');
+  await expect(page.getByRole('alert').filter({ hasText: 'Restoring could not be confirmed' })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.roster.students[0].archived_at)).not.toBeNull();
   await page.evaluate(() => { (window as unknown as { __failRpc: string[] }).__failRpc = []; });
   await page.getByRole('button', { name: 'Restore Fictional Ria', exact: true }).click();
@@ -64,7 +70,7 @@ test('RST-E2E-05 restoring a batch whose name is now used by an active batch is 
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
   await page.getByRole('button', { name: 'Load all saved batches', exact: true }).click();
   await page.getByRole('button', { name: /Restore batch/ }).click();
-  await expect(page.getByRole('alert')).toContainText('same name');
+  await expect(page.getByRole('alert').filter({ hasText: 'same name' })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.roster.batches[1].archived_at)).not.toBeNull();
 });
 
@@ -86,10 +92,10 @@ test('END-E2E-01 leaving one batch ends only that enrolment, after validating th
   await openStudents(page, twoBatches); await openProfile(page);
   await page.getByRole('button', { name: 'Leave Fictional Clay Class', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('YYYY-MM-DD');
+  await expect(page.getByRole('alert').filter({ hasText: 'YYYY-MM-DD' })).toBeVisible();
   await page.getByLabel('Last class date in Fictional Clay Class (YYYY-MM-DD)').fill('2019-12-31');
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('before the student joined');
+  await expect(page.getByRole('alert').filter({ hasText: 'before the student joined' })).toBeVisible();
   const tomorrow = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel('Last class date in Fictional Clay Class (YYYY-MM-DD)').fill(tomorrow);
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
@@ -104,7 +110,7 @@ test('END-E2E-02 a date before an already-marked class is refused with a plain r
   await page.getByRole('button', { name: 'Leave Fictional Clay Class', exact: true }).click();
   await page.getByLabel('Last class date in Fictional Clay Class (YYYY-MM-DD)').fill('2020-06-01');
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('already has attendance after it');
+  await expect(page.getByRole('alert').filter({ hasText: 'already has attendance after it' })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.roster.enrolments[0].ends_on)).toBeNull();
   await page.getByRole('button', { name: 'Keep in Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Leave Fictional Clay Class', exact: true })).toBeVisible();
@@ -117,7 +123,7 @@ test('END-E2E-03 a failed leave keeps the form and the other batch untouched', a
   await page.getByRole('button', { name: 'Leave Fictional Pottery Club', exact: true }).click();
   await page.getByLabel('Last class date in Fictional Pottery Club (YYYY-MM-DD)').fill(soon);
   await page.getByRole('button', { name: 'Confirm leaving Fictional Pottery Club', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('could not be confirmed');
+  await expect(page.getByRole('alert').filter({ hasText: 'could not be confirmed' })).toBeVisible();
   await expect(page.getByLabel('Last class date in Fictional Pottery Club (YYYY-MM-DD)')).toHaveValue(soon);
   expect(await page.evaluate(() => window.__coachFixture.roster.enrolments.every(e => e.ends_on === null))).toBe(true);
 });

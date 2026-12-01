@@ -22,7 +22,7 @@ test('UX-BAT-02 duplicate batch names are caught before a second batch is saved'
   await page.getByRole('button',{name:'Create a batch',exact:true}).click();
   await page.getByRole('textbox',{name:'Batch name',exact:true}).fill('  fictional   CLAY club ');
   await page.getByRole('button',{name:'Save batch',exact:true}).click();
-  await expect(page.getByRole('alert')).toContainText('already exists');
+  await expect(page.getByRole('alert').filter({ hasText: 'already exists' })).toBeVisible();
   expect(await page.evaluate(()=>window.__coachFixture.roster.batches.length)).toBe(1);
 });
 test('UX-BAT-01 load all saved batches includes clearly labelled archived batches without editing them',async({page})=>{
@@ -55,23 +55,26 @@ test('batch and student can be created, edited, reloaded, searched, and archived
   await page.getByRole('checkbox', { name: 'Fictional Clay Club' }).click();
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Student saved');
-  await expect(page.getByRole('button', { name: 'Edit Fictional Ria', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true })).toBeVisible();
   await page.reload();
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
-  await page.getByRole('button', { name: 'Edit Fictional Ria', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click(); await page.getByRole('button', { name: 'Edit student details', exact: true }).click();
   await expect(page.getByRole('textbox', { name: 'Guardian email', exact: true })).toHaveValue('guardian@example.test');
   await expect(page.getByRole('checkbox', { name: 'Fictional Clay Club' })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: 'Fictional Clay Club' })).toBeDisabled();
   await page.getByRole('textbox', { name: 'Student name', exact: true }).fill('Fictional Ria Updated');
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search students' }).fill('no match');
   await expect(page.getByText('No students match these filters.')).toBeVisible();
   await page.getByRole('textbox', { name: 'Search students' }).fill('');
+  await page.getByRole('button', { name: 'View profile for Fictional Ria Updated', exact: true }).click();
   await page.getByRole('button', { name: 'Archive Fictional Ria Updated', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm archive', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('history has been retained');
-  await expect(page.getByRole('button', { name: 'Edit Fictional Ria Updated', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show archived students', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'View profile for Fictional Ria Updated', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Archived', exact: true }).click();
   await expect(page.getByText('Fictional Ria Updated', { exact: true })).toBeVisible();
 });
 
@@ -81,11 +84,11 @@ test('failed and lost-response saves preserve input and reuse the same student i
   await page.getByRole('textbox', { name: 'Student name', exact: true }).fill('Fictional Retry');
   await page.evaluate(() => { window.__coachFixture.failStudent = true; });
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Retry safely');
+  await expect(page.getByRole('alert').filter({ hasText: 'Retry safely' })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Student name', exact: true })).toHaveValue('Fictional Retry');
   await page.evaluate(() => { window.__coachFixture.failStudent = false; window.__coachFixture.loseStudentResponse = true; });
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('Retry safely');
+  await expect(page.getByRole('alert').filter({ hasText: 'Retry safely' })).toBeVisible();
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Student saved');
   expect(await page.evaluate(() => window.__coachFixture.roster.students.length)).toBe(1);
@@ -120,7 +123,7 @@ test('missing database update is explained and does not display a fake empty ros
   await backend(page, { academy: true, missingRosterMigration: true });
   await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('database update is needed');
+  await expect(page.getByRole('alert').filter({ hasText: 'database update is needed' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a student', exact: true })).toBeDisabled();
   await expect(page.getByText('No students yet. Add your first student.')).toHaveCount(0);
 });

@@ -115,3 +115,23 @@ export async function loadStudentSignals(academy: string, today: string) {
   const updates = recipients.flatMap(r => at.has(r.observation_id) ? [{ student_id: r.student_id, at: at.get(r.observation_id)! }] : []);
   return { attendance, updates, overdueEnrolments: overdue.map(i => i.enrolment_id) };
 }
+
+// Student profile reads. Both reject on error so the card can say "could not load" instead of implying "none".
+export async function loadParentConnection(academy: string, student: string): Promise<boolean> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('parent_coach_links').select('id,active').eq('academy_id', academy).eq('student_id', student).eq('active', true);
+  if (result.error) throw result.error;
+  return (result.data ?? []).length > 0;
+}
+export async function loadStudentConsents(academy: string, student: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('coach_media_consents').select('student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_at').eq('academy_id', academy).eq('student_id', student);
+  if (result.error) throw result.error;
+  return ((result.data ?? [])[0] ?? null) as import('../class-media/model').MediaConsent | null;
+}
+// Withdrawal is a new all-false consent event through the existing RPC; it also cancels unsent shares.
+export async function recordConsentWithdrawal(academy: string, student: string, guardian: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('record_coach_media_consent', { target_academy: academy, target_student: student, guardian_name: guardian.trim(), evidence_note: 'Consent withdrawn by guardian (recorded by coach)', allow_photos: false, allow_videos: false, allow_parent_sharing: false });
+  if (result.error) throw result.error;
+}
