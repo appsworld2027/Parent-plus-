@@ -212,7 +212,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const invoice = detail?.invoice;
   return <View style={s.root}>
     <Text style={s.kicker}>FEES, WITH A CLEAR RECORD</Text>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? 'Fee details' : view === 'collect' ? 'Record fee received' : selectedBatch ? selectedBatch.name : 'Fees overview'}</Text>
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Create an invoice' : view === 'detail' ? 'Fee details' : view === 'collect' ? 'Record fee received' : selectedBatch ? selectedBatch.name : 'Fees'}</Text>
     <Text style={s.body}>Your monthly fees at a glance. Open a batch to see each student’s fee and record payments received.</Text>
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}

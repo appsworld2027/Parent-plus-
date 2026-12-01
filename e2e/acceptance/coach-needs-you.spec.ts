@@ -113,10 +113,10 @@ test('AC-08 archived students and ended enrolments are not counted', async ({ pa
   await expect(feedbackItem(page)).toContainText('1 child needs feedback');
 });
 
-test('AC-09 tapping the feedback item opens "Feedback for parents"', async ({ page }) => {
+test('AC-09 tapping the feedback item opens "Post update"', async ({ page }) => {
   await openToday(page);
   await feedbackItem(page).click();
-  await expect(page.getByRole('heading', { name: 'Feedback for parents', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
 });
 
 test('AC-10 an academy with no students shows "All caught up"', async ({ page }) => {

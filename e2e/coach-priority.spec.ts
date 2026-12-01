@@ -46,7 +46,7 @@ test('Today opens the real class directly and saved attendance prepares reviewed
   await page.getByRole('button',{name:'Save attendance to class',exact:true}).click();
   const feedback=page.getByRole('button',{name:'Write feedback for this class',exact:true});
   await expect(feedback).toBeEnabled();await feedback.click();
-  await expect(page.getByRole('heading',{name:'Feedback for parents',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Post update',exact:true})).toBeVisible();
   await expect(page.getByRole('combobox',{name:'Linked class (optional)',exact:true})).toHaveValue(await page.evaluate(()=>window.__coachFixture.classes[0].id));
   await expect(page.getByText('Selected students: 1',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>window.__coachFixture.observations.length)).toBe(0);

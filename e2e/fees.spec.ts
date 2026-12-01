@@ -3,7 +3,7 @@ import { login } from './support/backend';
 import { feesBackend } from './support/feesBackend';
 async function setup(page: Page) {
   await feesBackend(page); await login(page); await page.getByRole('tab',{ name: 'Fees',exact: true }).click();
-  await expect(page.getByRole('heading',{ name: 'Fees overview',exact: true })).toBeVisible();
+  await expect(page.getByRole('heading',{ name: 'Fees',exact: true })).toBeVisible();
   await expect(page.getByRole('button',{ name: 'Refresh fees',exact: true })).toBeEnabled();
 }
 async function issue(page: Page) {

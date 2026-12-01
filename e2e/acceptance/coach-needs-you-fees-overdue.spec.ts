@@ -176,7 +176,7 @@ test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: o
   await addInvoice(page, { student: KABIR, month: '2026-10-01', due: '2026-10-15', paise: 250000 });
   await reopenToday(page);
   await feesItem(page).click();
-  await expect(page.getByRole('heading', { name: 'Fees overview', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Overdue', exact: true })).toBeVisible();
   const rows = page.getByTestId('fees-overdue-section').getByTestId('fees-overdue-row');
   await expect(rows).toHaveCount(2);
@@ -315,7 +315,7 @@ test('AC-10 a student with an overdue fee who also needs feedback: both items, e
   await expect(feedbackItem(page)).toContainText('1 child needs feedback');
   await expectFees(page, '1 fee overdue', '₹2,000');
   await feedbackItem(page).click();
-  await expect(page.getByRole('heading', { name: 'Feedback for parents', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(heading(page)).toBeVisible();
   await feesItem(page).click();
