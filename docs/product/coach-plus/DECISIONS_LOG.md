@@ -64,4 +64,17 @@ Both are in the top tier. Until you decide, current contracts and locked tests s
 Also unsettled: whether families are told automatically (28 Nov: actions must reach families) or only when the coach taps send (prototype); make-up eligibility (D-11).
 
 
+## Founder decisions on open conflicts K1–K5 — 1 Dec 2026 (explicit, stated by the founder in chat)
+Branch ai/coach-plus-k1-k5-decisions; parent MM/development; starting SHA 4554a01; purpose: record decisions; destination: MM/development via PR.
+
+| ID | Decision | What it changes |
+|---|---|---|
+| K1 | Prototype V3 wins | Listing fields follow V3; "Sport" and its locked test are superseded (locked tests change only through a human-requested PR) |
+| K2 | Prototype V3 wins | "Needs you" rules and wording follow V3; 21 Nov rules kept only where V3 is silent |
+| K3 | Prototype V3 wins | Overdue-fees grouping, totals and wording follow V3; 21 Nov exclusions kept only where V3 is silent |
+| K4 | Coach or a teaching Owner may correct attendance | An Owner acting as coach counts as the coach; everyone else is blocked (clarifies D-15) |
+| K5 | Drop the parent-agreement tick for now | Treated as a mock note; privacy is not a gate before launch (Part 1 A) |
+
+Still unsettled: automatic reach to families vs coach taps send; make-up eligibility (D-11).
+
 - 2026-12-01 (AI, recommended option, not separately approved, reversible): trial enrolment reuses an existing child only on same name and same guardian phone; same name with a missing phone is refused with a clear message rather than guessed or duplicated. See docs/product/trial-guards/ACCEPTANCE.md.
