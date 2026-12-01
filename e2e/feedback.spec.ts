@@ -49,6 +49,7 @@ test('failed archive closes its confirmation and shows a persistent visible fail
   await page.screenshot({ path: testInfo.outputPath('feedback-error.png'), fullPage: true });
   expect(await page.evaluate(() => window.__coachFixture.roster.students[0].archived_at)).toBeNull();
   await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search students', exact: true }).fill('no-match');
   await expect(page.getByTestId('action-feedback')).toHaveCount(0);
 });
