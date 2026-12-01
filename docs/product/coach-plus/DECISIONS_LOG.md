@@ -63,3 +63,5 @@ Both are in the top tier. Until you decide, current contracts and locked tests s
 
 Also unsettled: whether families are told automatically (28 Nov: actions must reach families) or only when the coach taps send (prototype); make-up eligibility (D-11).
 
+
+- 2026-12-01 (AI, recommended option, not separately approved, reversible): trial enrolment reuses an existing child only on same name and same guardian phone; same name with a missing phone is refused with a clear message rather than guessed or duplicated. See docs/product/trial-guards/ACCEPTANCE.md.

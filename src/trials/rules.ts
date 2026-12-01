@@ -39,7 +39,9 @@ export function checkProposal(t: string): string | null { const n = t.trim(); if
 export function proposeText(o: { academy: string; batch: string; child: string; time: string }): string { return `Hello from ${o.academy}. We can offer ${o.child} a trial class in ${o.batch} at: ${o.time.trim()}.\nPlease reply to confirm. We do not hold a place until we have heard from you.`; }
 export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch} and we are holding it for you.\nPlease reply yes or no to confirm it.`; }
 export function welcomeText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. ${o.child} is now enrolled in ${o.batch}. We look forward to seeing you in class.`; }
-export function canEnrol(r: TrialRow): boolean { return r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at && r.family_reply === 'accepted'); }
+// DEF-A4: a request is accepted only once a time is proposed, and enrolled only once the family has said yes (waitlisted ones also need the seat offer). Mirrors supabase/candidates/202612010003_trial_guards.sql.
+export function canAccept(r: TrialRow): boolean { return !!r.proposed_time?.trim(); }
+export function canEnrol(r: TrialRow): boolean { return canAccept(r) && r.family_reply === 'accepted' && (r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at)); }
 type Done = { ok: true } | { ok: false; reason: string };
 async function call(c: RpcLike | null | undefined, fn: string, args: Record<string, unknown>, failMsg: string): Promise<{ ok: true; data: unknown } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
@@ -48,7 +50,13 @@ async function call(c: RpcLike | null | undefined, fn: string, args: Record<stri
 export async function proposeTrialTime(c: RpcLike | null | undefined, id: string, time: string): Promise<Done> { const bad = checkProposal(time); if (bad) return fail(bad); const r = await call(c, 'propose_trial_time', { target_request: id, proposal_in: time.trim() }, 'Could not save the proposed time. Try again.'); return r.ok ? { ok: true } : r; }
 export async function offerTrialSeat(c: RpcLike | null | undefined, id: string): Promise<Done> { const r = await call(c, 'offer_trial_seat', { target_request: id }, 'Could not send the seat offer. Only waitlisted requests can have one.'); return r.ok ? { ok: true } : r; }
 export async function logSeatReply(c: RpcLike | null | undefined, id: string, reply: 'accepted' | 'declined'): Promise<Done> { const r = await call(c, 'log_seat_reply', { target_request: id, reply_in: reply }, 'Could not save the family reply. It may already be logged.'); return r.ok ? { ok: true } : r; }
+const SAFE_ENROL_REFUSALS = ['already exists without a matching phone', 'More than one child matches this name', 'Review the ended enrolment before rejoining'];
 export async function enrolTrialChild(c: RpcLike | null | undefined, id: string, guardian: string): Promise<{ ok: true; studentId: string | null } | { ok: false; reason: string }> {
   if (guardian.trim().length > 100) return fail('Keep the guardian name to 100 characters or fewer.');
-  const r = await call(c, 'enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim() }, 'Could not enrol. It may already be enrolled or the batch is archived.'); return r.ok ? { ok: true, studentId: typeof r.data === 'string' ? r.data : null } : r;
+  if (!c) return fail('Not available right now.');
+  try {
+    const r = await c.rpc('enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim() });
+    if (r.error) { const m = r.error.message ?? ''; return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : 'Could not enrol. It may already be enrolled or the batch is archived.'); } // only our own plain-English refusals are shown
+    return { ok: true, studentId: typeof r.data === 'string' ? r.data : null };
+  } catch { return fail('Could not enrol. It may already be enrolled or the batch is archived. Check the connection.'); }
 }

@@ -31,6 +31,10 @@ test('TR-02 a blank name is refused and nothing is saved', async ({ page }) => {
 test('TR-03 accept: decision saved, no seat held, no enrolment; a WhatsApp reply is offered', async ({ page }) => {
   await openBatch(page); await add(page, 'Fictional Trial Tara');
   const before = await page.getByText(/\d+ students/).first().textContent();
+  // Deliberate flow change (DEF-A4): accepting needs a proposed time first.
+  await expect(page.getByRole('button', { name: 'Accept Fictional Trial Tara', exact: true })).toHaveCount(0);
+  await page.getByLabel('Proposed day and time for Fictional Trial Tara', { exact: true }).fill('Saturday 4 pm');
+  await page.getByRole('button', { name: 'Propose a time for Fictional Trial Tara', exact: true }).click();
   await page.getByLabel('Message to the family (optional)', { exact: true }).fill('Saturday 4 pm');
   await page.getByRole('button', { name: 'Accept Fictional Trial Tara', exact: true }).click();
   await expect(page.getByText('No seat is held and nobody is enrolled automatically.')).toBeVisible();
