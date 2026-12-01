@@ -289,8 +289,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const caption = (session: ClassSession) => { const start = localParts(session.starts_at, academy.timezone); const end = localParts(session.ends_at, academy.timezone); return `${start.date} ${start.time} – ${end.date === start.date ? '' : end.date + ' '}${end.time}`; };
   return <View style={s.root}>
     <Text style={s.kicker}>YOUR TEACHING SCHEDULE</Text>
-    <Text accessibilityRole="header" style={s.heading}>{draft ? 'Class details' : active ? 'Class attendance' : 'Classes and attendance'}</Text>
-    <Text style={s.body}>Dates and times use {academy.timezone}.</Text>
+    <Text accessibilityRole="header" style={s.heading}>{draft ? 'Class details' : active ? 'Class attendance' : 'Schedule'}</Text>
+    <Text style={s.body}>{draft || active ? `Dates and times use ${academy.timezone}.` : `Class sessions and repeating plans`}</Text>
+    {!draft && !active && <Text style={s.body}>Dates and times use {academy.timezone}.</Text>}
     {!!notice && <Text style={s.notice}>{notice}</Text>}
     {!!error && <Text style={s.error}>{error}</Text>}
     {draft ? <View style={s.card}>
