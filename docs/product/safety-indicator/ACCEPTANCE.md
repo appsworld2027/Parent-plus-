@@ -12,6 +12,8 @@ A coach could see a child's safety note only by opening that child. The prototyp
 | Failed load | show nothing; show warning | Warning, once per list; never reads as "nobody has a note". |
 | Card "missing" amber flag from the prototype | build now; later | Later (not built). |
 
+> **Notice (K5, founder decision 1 Dec 2026):** the parent-agreement tick on the safety card is dropped (DEBT-12). Wherever this file or SCENARIOS.csv mentions the agreement being required (SC-02 original, SI-C6 original), that wording is superseded; the new behaviour is in SC-K5, SC-02/SC-02b/SC-02c/SC-02d and SI-C6 (K5). Needs candidate 202612010062 on the database.
+
 ## Acceptance criteria
 | ID | Given | When | Then |
 |---|---|---|---|
@@ -20,7 +22,8 @@ A coach could see a child's safety note only by opening that child. The prototyp
 | SI-03 | any caller | flags returned | no note text |
 | SI-04 | parent, other academy coach, signed out, revoked or other-academy assistant | asks for flags | refused |
 | SI-C3 | load fails | list shows | one alert, no badges |
-| SC-01..04 | owner | saves card | contact and parent agreement required; limits 200/300; others refused |
+| SC-01..04 | owner | saves card | contact required; limits 200/300; others refused. SUPERSEDED in part (K5, 1 Dec 2026): the parent-agreement requirement is dropped. |
+| SC-K5 | owner | saves a card with no tick | saved; blank contact still refused; cards saved earlier stay valid; candidate 202612010062 (not applied) |
 
 ## Tests
 `tests/safety-flags-database.test.ts` (disposable PGlite), `tests/safety-flags.test.ts`, `tests/component/SafetyIndicator.test.tsx`. Hosted check NOT RUN. Assistant screen wiring NOT DONE (`src/staff` is outside this track).

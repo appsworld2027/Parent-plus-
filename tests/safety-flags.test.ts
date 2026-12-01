@@ -19,16 +19,16 @@ describe('flagFor', () => {
   it('SF-05 the failure message never reads as "no notes"', () => { expect(FLAGS_FAILED_MESSAGE).toMatch(/could not load/i); expect(FLAGS_FAILED_MESSAGE).not.toMatch(/no safety notes/i); });
 });
 describe('checkSafetyCard', () => {
-  it('SF-06 needs a contact and the parent agreement', () => {
-    expect(checkSafetyCard({ contact: ' ', pickup: '', consent: true }).ok).toBe(false);
-    expect(checkSafetyCard({ contact: 'Asha 98450 00000', pickup: '', consent: false })).toMatchObject({ ok: false, message: expect.stringMatching(/agreement/i) });
+  it('SF-06 needs a contact (no parent agreement since K5)', () => {
+    expect(checkSafetyCard({ contact: ' ', pickup: '' }).ok).toBe(false);
+    expect(checkSafetyCard({ contact: 'Asha 98450 00000', pickup: '' }).ok).toBe(true); // K5: no parent-agreement tick needed
   });
   it('SF-07 boundaries: contact 200, pickup 300', () => {
-    expect(checkSafetyCard({ contact: 'x'.repeat(200), pickup: 'y'.repeat(300), consent: true }).ok).toBe(true);
-    expect(checkSafetyCard({ contact: 'x'.repeat(201), pickup: '', consent: true }).ok).toBe(false);
-    expect(checkSafetyCard({ contact: 'x', pickup: 'y'.repeat(301), consent: true }).ok).toBe(false);
+    expect(checkSafetyCard({ contact: 'x'.repeat(200), pickup: 'y'.repeat(300) }).ok).toBe(true);
+    expect(checkSafetyCard({ contact: 'x'.repeat(201), pickup: '' }).ok).toBe(false);
+    expect(checkSafetyCard({ contact: 'x', pickup: 'y'.repeat(301) }).ok).toBe(false);
   });
-  it('SF-08 trims text', () => { expect(checkSafetyCard({ contact: ' Asha ', pickup: ' Gran ', consent: true })).toEqual({ ok: true, contact: 'Asha', pickup: 'Gran' }); });
+  it('SF-08 trims text', () => { expect(checkSafetyCard({ contact: ' Asha ', pickup: ' Gran ' })).toEqual({ ok: true, contact: 'Asha', pickup: 'Gran' }); });
 });
 describe('service', () => {
   it('SF-09 loadSafetyFlags calls the RPC for the academy and returns a set', async () => {
@@ -37,8 +37,8 @@ describe('service', () => {
   });
   it('SF-10 a failed load throws (so the list can say so)', async () => { rpc.mockResolvedValueOnce({ data: null, error: { code: 'x' } }); await expect(loadSafetyFlags('a')).rejects.toBeTruthy(); });
   it('SF-11 saveSafetyCard sends the arguments the database expects; failure throws', async () => {
-    rpc.mockResolvedValueOnce({ error: null }); await saveSafetyCard('s', { contact: 'A', pickup: 'B', consent: true });
-    expect(rpc).toHaveBeenLastCalledWith('save_student_safety_card', { target_student: 's', contact_text: 'A', pickup_text: 'B', consent: true });
-    rpc.mockResolvedValueOnce({ error: { code: '42501' } }); await expect(saveSafetyCard('s', { contact: 'A', pickup: '', consent: true })).rejects.toBeTruthy();
+    rpc.mockResolvedValueOnce({ error: null }); await saveSafetyCard('s', { contact: 'A', pickup: 'B' });
+    expect(rpc).toHaveBeenLastCalledWith('save_student_safety_card', { target_student: 's', contact_text: 'A', pickup_text: 'B' });
+    rpc.mockResolvedValueOnce({ error: { code: '42501' } }); await expect(saveSafetyCard('s', { contact: 'A', pickup: '' })).rejects.toBeTruthy();
   });
 });

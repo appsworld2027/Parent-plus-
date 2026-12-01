@@ -16,9 +16,9 @@ export async function loadSafetyCard(student: string): Promise<{ contact: string
   if (!d || typeof d.emergency_contact !== 'string') throw new Error('Malformed card');
   return { contact: d.emergency_contact, pickup: typeof d.pickup === 'string' ? d.pickup : '' };
 }
-export async function saveSafetyCard(student: string, card: { contact: string; pickup: string; consent: boolean }) {
+export async function saveSafetyCard(student: string, card: { contact: string; pickup: string }) {
   if (!supabase) throw new Error('Unavailable');
-  const r = await supabase.rpc('save_student_safety_card', { target_student: student, contact_text: card.contact, pickup_text: card.pickup, consent: card.consent });
+  const r = await supabase.rpc('save_student_safety_card', { target_student: student, contact_text: card.contact, pickup_text: card.pickup });
   if (r.error) throw r.error;
 }
 export async function loadSafetyNote(student: string): Promise<string> {
