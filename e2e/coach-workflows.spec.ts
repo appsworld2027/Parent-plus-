@@ -56,7 +56,7 @@ test('fees starts with complete unbilled totals; batch/student payment needs no 
 async function choosePhoto(page:Page,label:string){const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:label,exact:true}).click();await(await chooser).setFiles({name:'fictional.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
 test('student photo saves privately and reopens; upload failure retains existing photo',async({page})=>{
   await photosBackend(page);await login(page);await page.getByRole('tab',{name:'Students',exact:true}).click();
-  await page.getByRole('button',{name:'Edit Fictional Ria',exact:true}).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click(); await page.getByRole('button', { name: 'Edit student details', exact: true }).click();
   await choosePhoto(page,'Add photo');await expect(page.getByTestId('action-feedback')).toContainText('Photo saved privately');
   await expect(page.getByRole('img',{name:'Student profile photo',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__photoFixture.failUpload=true;});

@@ -22,7 +22,7 @@ export function SafetyBanner({ studentId, load = loadSafetyNote }: { studentId: 
     return () => { on = false; };
   }, [studentId, load]);
   if (state.kind === 'loading') return <View style={s.banner}><Text style={s.body}>Checking safety facts…</Text></View>;
-  if (state.kind === 'failed') return <View style={s.banner}><Text accessibilityRole="alert" style={s.error}>Safety facts could not load. Do not assume there are none.</Text></View>;
+  if (state.kind === 'failed') return <View style={s.banner}><Text accessibilityLiveRegion="polite" style={s.error}>Safety facts could not load. Do not assume there are none.</Text></View>;
   return <View style={s.banner}>{state.note
     ? <Text style={s.body}><Text style={s.strong}>Safety fact (private to staff):</Text> {state.note}</Text>
     : <Text style={s.body}>Safety facts: <Text style={s.strong}>not provided</Text>. This does not mean there are none.</Text>}</View>;
@@ -39,7 +39,7 @@ export function ParentConnectionCard({ academy, studentId, guardian, load = load
     <Text accessibilityRole="header" style={s.title}>Parent connection</Text>
     <View style={s.row}><Text style={[s.body, s.grow]}>Guardian contact: {guardian || 'none'}</Text>
       {state === 'on' && <Chip label="Approved" tone="good" />}{state === 'off' && <Chip label="Not connected" tone="warn" />}</View>
-    {state === 'failed' && <Text accessibilityRole="alert" style={s.error}>Parent connection could not load. Reload the profile to check.</Text>}
+    {state === 'failed' && <Text accessibilityLiveRegion="polite" style={s.error}>Parent connection could not load. Reload the profile to check.</Text>}
     <Text style={s.caption}>A contact is not a Parent account.</Text>
   </View>;
 }
@@ -75,7 +75,7 @@ export function ConsentCard({ academy, studentId, readOnly, load = loadStudentCo
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Photo and video consent</Text>
     {state === 'loading' && <Text style={s.body}>Checking consent…</Text>}
-    {state === 'failed' && <Text accessibilityRole="alert" style={s.error}>Consent could not load. Do not assume it is withdrawn or given.</Text>}
+    {state === 'failed' && <Text accessibilityLiveRegion="polite" style={s.error}>Consent could not load. Do not assume it is withdrawn or given.</Text>}
     {state === 'ready' && rows(consent).map(r => <View key={r.key} style={s.row}><Text style={[s.body, s.grow]}>{r.label}</Text><Chip label={r.on ? 'Permitted' : 'Not recorded'} tone={r.on ? 'good' : 'warn'} /></View>)}
     {state === 'ready' && any && !readOnly && <Pressable accessibilityRole="button" accessibilityLabel="Record withdrawal" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void onWithdraw(); }} style={[s.button, busy && { opacity: 0.5 }]}><Text style={s.buttonText}>Record withdrawal</Text></Pressable>}
     {state === 'ready' && !any && <Text style={s.caption}>Consent is recorded from a class’s photos and videos.</Text>}

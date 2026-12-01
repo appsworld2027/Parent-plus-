@@ -155,7 +155,7 @@ describe('Student profile header and safety banner (V3 3.2-F1, 3.2-F4, BUILD_LIS
   it('J17c a failed read shows an alert, not "not provided"', async () => {
     safety.loadSafetyNote.mockRejectedValue(new Error('down'));
     await profile();
-    expect(host.querySelector('[role="alert"]')!.textContent).toMatch(/could not load/i);
+    expect(text()).toMatch(/Safety facts could not load/i);
     expect(text()).not.toContain('not provided. This does not mean');
   });
 });

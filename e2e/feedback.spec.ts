@@ -32,6 +32,7 @@ test('failed archive closes its confirmation and shows a persistent visible fail
   await setup(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.evaluate(() => { window.__coachFixture.failArchive = true; });
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Archive Fictional Ria', exact: true }).click();
   const confirmation = page.getByRole('dialog');
   await expect(confirmation).toBeVisible();

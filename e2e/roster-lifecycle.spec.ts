@@ -13,21 +13,27 @@ const noClasses = () => { window.__coachFixture.classes.length = 0; };
 
 test('RST-E2E-01 an archived student is restored to the active list with an honest notice', async ({ page }) => {
   await openStudents(page);
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Archive Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm archive', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Student archived');
-  await page.getByRole('button', { name: 'Show archived students', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Restore Fictional Ria', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Fictional Ria is back in your active list');
   await expect(page.getByRole('status')).toContainText('create a new invite');
   expect(await page.evaluate(() => window.__coachFixture.roster.students[0].archived_at)).toBeNull();
-  await page.getByRole('button', { name: 'Show active students', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Archive Fictional Ria', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
+  await page.getByRole('button', { name: 'All batches', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true })).toBeVisible();
 });
 
 test('RST-E2E-02 a failed restore keeps the student archived and says so', async ({ page }) => {
   await openStudents(page, () => { window.__coachFixture.roster.students[0].archived_at = '2026-11-01T00:00:00Z'; }, false);
-  await page.getByRole('button', { name: 'Show archived students', exact: true }).click();
+  await page.getByRole('button', { name: 'Archived', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.evaluate(() => { (window as unknown as { __failRpc: string[] }).__failRpc = ['restore_student']; });
   await page.getByRole('button', { name: 'Restore Fictional Ria', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Restoring could not be confirmed');

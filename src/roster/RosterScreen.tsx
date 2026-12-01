@@ -336,15 +336,15 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         {!!profileContact?.phone&&<Text style={s.body}>{profileContact.phone}</Text>}
         {!!profileContact?.email&&<Text style={s.body}>{profileContact.email}</Text>}
       </View>
-      <SafetyNote key={profile.id} studentId={profile.id} readOnly={!!profile.archived_at} />
+      <SafetyNote key={`note-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
       <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
       <View style={s.card}>
         <PhotoControl key={profile.id} academy={academy} kind="student" id={profile.id} exists disabled={busy} locked={!!profile.archived_at} onWorking={setPhotoBusy}/>
       </View>
       {!profile.archived_at && <CoachThread key={`thread-${profile.id}`} academy={academy} student={profile.id} name={profile.name} timezone={timezone ?? 'Asia/Kolkata'} />}
       {!profile.archived_at && <CheckInCard key={`checkin-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} />}
-      {!profile.archived_at && <MonthlyReportCard key={profile.id} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
-      {!profile.archived_at && <ParentLinkCard key={profile.id} academy={academy} student={profile.id} name={profile.name} savedEmail={data?.contacts.find(contact=>contact.student_id===profile.id)?.email} disabled={working} onWorking={setBusy} />}
+      {!profile.archived_at && <MonthlyReportCard key={`report-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
+      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={data?.contacts.find(contact=>contact.student_id===profile.id)?.email} disabled={working} onWorking={setBusy} />}
       {profile.archived_at?<Button label={`Restore ${profile.name}`} soft disabled={working} onPress={()=>{void confirmRestoreStudent(profile);}} />:<Button label={`Archive ${profile.name}`} soft disabled={working} onPress={()=>setArchiveTarget(profile)} />}
       <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`} message="The student leaves the active list. Their attendance, observations, and fee records are retained." confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
       <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={working} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
@@ -371,11 +371,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
             <Text style={s.chevron}>›</Text>
           </Pressable>)}
-          <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
-          <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
-          <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
-            <Button label="Batches" soft disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>
         </>}
+        <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
+        <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
+        <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
+          <Button label="Batches" soft disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>
       </> : selectedBatch ? <>
         <View style={s.batchHero}>
           <Text style={s.heroTitle}>{members.length} students</Text>
