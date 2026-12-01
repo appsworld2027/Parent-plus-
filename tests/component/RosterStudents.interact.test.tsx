@@ -21,7 +21,7 @@ vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => <p>PHOTO C
 vi.mock('../../src/photos/service', () => ({ studentPhotoThumbnails: async () => ({}) }));
 vi.mock('../../src/safety/SafetyNote', () => ({ SafetyNote: () => <p>SAFETY NOTE FORM</p> }));
 vi.mock('../../src/safety/SafetyCardForm', () => ({ SafetyCardForm: () => <p>SAFETY CARD FORM</p> }));
-vi.mock('../../src/roster/ParentLinkCard', () => ({ ParentLinkCard: () => <p>PARENT LINK CARD</p> }));
+vi.mock('../../src/roster/ParentLinkCard', () => ({ ParentLinkCard: ({ onWorking }: { onWorking: (b: boolean) => void }) => <p>PARENT LINK CARD<button aria-label="stub connect" onClick={() => { onWorking(true); onWorking(false); }} /></p> }));
 const safety = vi.hoisted(() => ({ loadSafetyNote: vi.fn() }));
 vi.mock('../../src/safety/service', () => ({ loadSafetyFlags: async () => new Set(['s1']), loadSafetyNote: safety.loadSafetyNote, loadSafetyCard: async () => null, saveSafetyCard: async () => undefined, saveSafetyNote: async () => undefined }));
 const svc = vi.hoisted(() => ({
@@ -155,7 +155,7 @@ describe('Student profile header and safety banner (V3 3.2-F1, 3.2-F4, BUILD_LIS
   it('J17c a failed read shows an alert, not "not provided"', async () => {
     safety.loadSafetyNote.mockRejectedValue(new Error('down'));
     await profile();
-    expect(text()).toMatch(/Safety facts could not load/i);
+    expect(host.querySelector('[role="alert"]')!.textContent).toMatch(/Safety facts could not load.*do not assume/i);
     expect(text()).not.toContain('not provided. This does not mean');
   });
 });
@@ -201,6 +201,14 @@ describe('Enrolments card (V3 3.2-F5, BUILD_LIST 18)', () => {
     await profile('Fictional Ria', roster()); await press('Transfer Clay Club');
     expect(text()).toContain('No other batch to move to. Create a batch first.');
   });
+  it('J18h copy says the last class is today; targets the child already left are not offered and are explained', async () => {
+    const r = roster({ batches: [...roster().batches, wheel], enrolments: [...roster().enrolments, { id: 'e9', student_id: 's1', batch_id: 'b3', starts_on: '2026-09-01', ends_on: '2026-09-30' }] });
+    await profile('Fictional Ria', r); await press('Transfer Clay Club');
+    expect(text()).toContain('last class in Clay Club is today');
+    expect(buttons()).not.toContain('Transfer to Wheel Club');
+    expect(text()).toContain('Not offered because Fictional Ria already left them: Wheel Club.');
+    expect(text()).toContain('No other batch to move to.');
+  });
   it('J18g archived children have no Leave or Transfer', async () => {
     await show(); await press('Archived'); await press('View profile for Fictional Meena');
     expect(find('Leave Clay Club')).toBeNull(); expect(buttons().some(b => b.startsWith('Transfer'))).toBe(false);
@@ -217,6 +225,21 @@ describe('Parent connection and consent cards (V3 8.2-F2, 8.3-F1, BUILD_LIST 19,
     await show(); svc.loadParentConnection.mockResolvedValue(false); await press('View profile for Fictional Ria'); expect(text()).toContain('Not connected');
     await press('Back to students'); svc.loadParentConnection.mockRejectedValue(new Error('x')); await press('View profile for Fictional Ria');
     expect(text()).toMatch(/Parent connection could not load/); expect(text()).not.toContain('Not connected');
+  });
+  it('J19c the Approved chip refreshes after the parent link card finishes connecting or disconnecting', async () => {
+    await show(); svc.loadParentConnection.mockResolvedValue(false); await press('View profile for Fictional Ria');
+    expect(text()).toContain('Not connected');
+    svc.loadParentConnection.mockResolvedValue(true); await press('stub connect');
+    expect(text()).toContain('Approved'); expect(text()).not.toContain('Not connected');
+  });
+  it('J19d failed-read messages are alerts (safety, connection, consent)', async () => {
+    safety.loadSafetyNote.mockRejectedValue(new Error('x'));
+    await show(); svc.loadParentConnection.mockRejectedValue(new Error('x')); svc.loadStudentConsents.mockRejectedValue(new Error('x'));
+    await press('View profile for Fictional Ria');
+    const alerts = [...host.querySelectorAll('[role="alert"]')].map(a => a.textContent);
+    expect(alerts.filter(a => /Safety facts could not load/.test(a!))).toHaveLength(1);
+    expect(alerts.filter(a => /Parent connection could not load/.test(a!))).toHaveLength(1);
+    expect(alerts.filter(a => /Consent could not load/.test(a!))).toHaveLength(1);
   });
   it('J20a no consent recorded: chips say Not recorded and there is no withdrawal button', async () => {
     await profile();

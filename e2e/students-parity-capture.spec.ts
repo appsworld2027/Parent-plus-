@@ -12,6 +12,8 @@ if (process.env.UI_PARITY) {
     await page.waitForTimeout(800); await page.screenshot({ path: `${out}/students-j-list.png` });
     await page.getByRole('button', { name: /View profile for/ }).first().click();
     await page.waitForTimeout(800); await page.screenshot({ path: `${out}/students-j-profile.png` });
-    await page.screenshot({ path: `${out}/students-j-profile-full.png`, fullPage: true });
+    // The app scrolls inside its own container, so a tall viewport shows every card (Parent connection, consent, Archive).
+    await page.setViewportSize({ width: 390, height: 4200 }); await page.waitForTimeout(800);
+    await page.screenshot({ path: `${out}/students-j-profile-full.png` });
   });
 }

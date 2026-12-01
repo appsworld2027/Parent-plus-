@@ -230,7 +230,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const profileBatches = profile ? data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).map(e=>data.batches.find(b=>b.id===e.batch_id)).filter((b):b is Batch=>!!b)??[] : [];
   const profileContact = data?.contacts.find(contact=>contact.student_id===profile?.id);
   const profileEnrolments = profile ? (data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).flatMap(e=>{const batch=data.batches.find(b=>b.id===e.batch_id);return batch?[{enrolment:e,batch}]:[];})??[]) : [];
-  const transferTargets = profile ? batches.filter(batch=>!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
+  const leftBefore = (batch: Batch) => !!profile && !!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id);
+  const transferTargets = profile ? batches.filter(batch=>!leftBefore(batch)) : [];
+  const transferSkipped = profile ? batches.filter(batch=>leftBefore(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
   const [childStages,setChildStages]=useState<string[]>([]);
   const stageKey=profileBatches.map(b=>b.id).join(',');
   useEffect(()=>{let on=true;setChildStages([]);if(profile&&stageKey)void Promise.all(stageKey.split(',').map(b=>loadPath(deviceStorage as KV,academy,b).catch(()=>null))).then(ps=>{if(on)setChildStages(stagesForChild(ps.filter((p):p is TeachingPath=>!!p)));});return()=>{on=false;};},[academy,profile?.id,stageKey]);
@@ -310,8 +312,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             <Button label={`Keep in ${batch.name}`} soft disabled={working} onPress={()=>{setLeaving(null);setError('');}}/>
           </View>:transferring?.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
-            <Text style={s.caption}>Joins the new batch today and leaves {batch.name} today. Attendance already recorded is kept.</Text>
+            <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
             {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={working} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
             <Button label="Cancel transfer" soft disabled={working} onPress={()=>setTransferring(null)}/>
           </View>:<View style={s.tabs}>
             <Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>
@@ -329,6 +332,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <Button label="Create a batch for this student" soft disabled={working} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
       </View>}
       {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
+      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} disabled={working} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
       <ConsentCard key={`consent-${profile.id}`} academy={academy} studentId={profile.id} readOnly={!!profile.archived_at} guardianFallback={profileContact?.name??''} />
       <View style={s.card}>
         <Text style={s.title}>Guardian</Text>
@@ -344,7 +348,6 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       {!profile.archived_at && <CoachThread key={`thread-${profile.id}`} academy={academy} student={profile.id} name={profile.name} timezone={timezone ?? 'Asia/Kolkata'} />}
       {!profile.archived_at && <CheckInCard key={`checkin-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} />}
       {!profile.archived_at && <MonthlyReportCard key={`report-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
-      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={data?.contacts.find(contact=>contact.student_id===profile.id)?.email} disabled={working} onWorking={setBusy} />}
       {profile.archived_at?<Button label={`Restore ${profile.name}`} soft disabled={working} onPress={()=>{void confirmRestoreStudent(profile);}} />:<Button label={`Archive ${profile.name}`} soft disabled={working} onPress={()=>setArchiveTarget(profile)} />}
       <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`} message="The student leaves the active list. Their attendance, observations, and fee records are retained." confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
       <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={working} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
