@@ -101,4 +101,14 @@ describe('Attendance tile (real figure, last 30 days)', () => {
   it('all absent is a real 0%', () => {
     expect(attendanceMetric(win([sess('s1', '2026-11-20T10:00:00Z')], mk('s1', 'absent', 2)), now).value).toBe('0%');
   });
+  it('window opens at academy-local midnight 30 days back (boundary at 19:00 UTC) and uses the loader clock', () => {
+    const late = new Date('2026-12-01T19:00:00Z'); // IST date Dec 2 -> window starts Nov 2 00:00 IST (2026-11-01T18:30Z)
+    const sessions = [sess('in', '2026-11-01T18:45:00Z'), sess('out', '2026-11-01T18:00:00Z')];
+    const marks = [...mk('in', 'present'), ...mk('out', 'absent', 3)];
+    const m = attendanceMetric(win(sessions, marks), late);
+    expect(m.value).toBe('100%'); expect(m.def).toContain('2026-11-02');
+    // A window fixed by the loader wins over the render-time clock.
+    const fixed = { ...win(sessions, marks), from: '2026-11-01T18:30:00.000Z', to: '2026-12-01T19:00:00.000Z', startDate: '2026-11-02' };
+    expect(attendanceMetric(fixed, new Date('2027-06-01T00:00:00Z')).value).toBe('100%');
+  });
 });
