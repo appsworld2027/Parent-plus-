@@ -1,0 +1,246 @@
+[
+ {
+  "screen": "today",
+  "ratio": 0.2385,
+  "content_ratio": 0.3165,
+  "pixels": 310844,
+  "top_bands": [
+   [
+    168,
+    252,
+    0.364
+   ],
+   [
+    420,
+    504,
+    0.355
+   ],
+   [
+    84,
+    168,
+    0.354
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt",
+   "date line"
+  ]
+ },
+ {
+  "screen": "schedule",
+  "ratio": 0.3499,
+  "content_ratio": 0.5341,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    504,
+    588,
+    0.754
+   ],
+   [
+    420,
+    504,
+    0.612
+   ],
+   [
+    672,
+    756,
+    0.481
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "post",
+  "ratio": 0.2373,
+  "content_ratio": 0.3301,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    252,
+    336,
+    0.399
+   ],
+   [
+    672,
+    756,
+    0.395
+   ],
+   [
+    588,
+    672,
+    0.294
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "students",
+  "ratio": 0.2419,
+  "content_ratio": 0.3625,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    252,
+    336,
+    0.468
+   ],
+   [
+    504,
+    588,
+    0.442
+   ],
+   [
+    168,
+    252,
+    0.379
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "student-profile",
+  "ratio": 0.248,
+  "content_ratio": 0.3527,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    168,
+    252,
+    0.875
+   ],
+   [
+    420,
+    504,
+    0.22
+   ],
+   [
+    336,
+    420,
+    0.214
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "fees",
+  "ratio": 0.2234,
+  "content_ratio": 0.3371,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    420,
+    504,
+    0.459
+   ],
+   [
+    336,
+    420,
+    0.319
+   ],
+   [
+    588,
+    672,
+    0.25
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "invoice",
+  "ratio": 0.2684,
+  "content_ratio": 0.3691,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    336,
+    420,
+    0.486
+   ],
+   [
+    672,
+    756,
+    0.44
+   ],
+   [
+    168,
+    252,
+    0.378
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "menu",
+  "ratio": 0.1613,
+  "content_ratio": 0.2323,
+  "pixels": 327224,
+  "top_bands": [
+   [
+    336,
+    420,
+    0.213
+   ],
+   [
+    672,
+    756,
+    0.205
+   ],
+   [
+    504,
+    588,
+    0.181
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ },
+ {
+  "screen": "top-bar",
+  "ratio": 0.1878,
+  "content_ratio": 0.6204,
+  "pixels": 29640,
+  "top_bands": [
+   [
+    0,
+    84,
+    0.188
+   ]
+  ],
+  "masked": []
+ },
+ {
+  "screen": "bottom-nav",
+  "ratio": 0.1024,
+  "content_ratio": 0.3651,
+  "pixels": 27704,
+  "top_bands": [
+   [
+    756,
+    840,
+    0.109
+   ],
+   [
+    840,
+    844,
+    0.0
+   ]
+  ],
+  "masked": [
+   "Expo dev bolt"
+  ]
+ }
+]

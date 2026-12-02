@@ -2,9 +2,10 @@
 import { expect, type Page } from '@playwright/test';
 import { login } from './backend';
 import { feesBackend } from './feesBackend';
+import { academyDay, addDaysTo } from './academyDay';
 
-export const todayIST = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+export const todayIST = () => academyDay();
+export const addDays = addDaysTo;
 export const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function monthsAround(today: string) {
   const [y, m] = today.slice(0, 7).split('-').map(Number);
