@@ -67,6 +67,9 @@ class Preservation(unittest.TestCase):
                 with patch.object(pack,'FEATURES',[feature]):
                     pack.build()
                     first = [(folder/name).read_bytes() for name in ('SCENARIOS.csv','TEST_DATA.csv')]
+                    master = pack.readcsv('testing/test-pack/scenarios.csv',pack.MC,'test_id')
+                    master[0].update(tester_status='FAIL',tester_evidence='fresh sentinel')
+                    pack.writecsv('testing/test-pack/scenarios.csv',pack.MC,master)
                     pack.build()
                     self.assertEqual(first,[(folder/name).read_bytes() for name in ('SCENARIOS.csv','TEST_DATA.csv')])
                 self.assertEqual(pack.readcsv(folder/'SCENARIOS.csv',pack.COLS,'test_id')[0],scenario)
@@ -76,7 +79,8 @@ class Preservation(unittest.TestCase):
                     row = next(csv.DictReader(fh))
                 self.assertEqual(row['prior_recorded_status'],'PASS')
                 self.assertEqual(row['prior_evidence'],'recorded evidence')
-                self.assertEqual(row['tester_status'],'NOT RUN')
+                self.assertEqual(row['tester_status'],'FAIL')
+                self.assertEqual(row['tester_evidence'],'fresh sentinel')
                 wb = openpyxl.load_workbook('testing/test-pack/Coach_Plus_Test_Pack.xlsx')
                 self.assertEqual(wb['Scenarios']['A2'].value,scenario['test_id'])
                 wb.close()
