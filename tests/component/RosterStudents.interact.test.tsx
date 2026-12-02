@@ -124,7 +124,8 @@ describe('Students list (V3 3.2-F1, 3.2-F2)', () => {
   });
 });
 
-const TODAY = new Date().toISOString().slice(0, 10);
+// The screen uses the academy's local date (default Asia/Kolkata), not UTC: after 18:30 UTC the two differ.
+const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const wheel = { id: 'b3', name: 'Wheel Club', room: 'R3', monthly_fee_paise: 0, archived_at: null };
 async function profile(name = 'Fictional Ria', r: Roster = roster({ batches: [...roster().batches, wheel] }), signals: any = OVERDUE) { await show(r, signals); await press(`View profile for ${name}`); }
 const setText = async (label: string, v: string) => { const e = q(label) as HTMLInputElement; const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value')!.set!; await act(async () => { set.call(e, v); e.dispatchEvent(new Event('input', { bubbles: true })); }); await tick(); };
