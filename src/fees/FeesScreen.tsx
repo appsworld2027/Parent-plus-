@@ -21,7 +21,6 @@ import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
 import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
-import { monthLabel, overdueRows } from '../today/overdueFees';
 
 const pendingFees = createPendingFees(deviceStorage);
 function Button({ label, onPress, disabled = false, soft = false }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) {
@@ -93,7 +92,6 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const headline = monthHeadline(list?.invoices ?? [], today);
   const rows = filterFeeRows(feeFilter, list?.invoices ?? [], overdueInvoices, today);
   const unbilled = overview ? overview.rows.filter(row => !row.invoice && !row.voided && row.expected > 0) : [];
-  const overdue = context ? overdueRows(overdueInvoices, context.students, context.enrolments, today) : [];
 
   const reload = useCallback(async (targetMonth: string) => {
     const generation = ++version.current;
@@ -291,19 +289,10 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {monthChips(today).map(chip => <Chip key={chip.month} label={chip.label} selected={filterMonth === chip.month} disabled={disabled}
           onPress={() => { setFilterMonth(chip.month); void reload(chip.month); }} />)}
       </View>
-      {overview && overdue.length > 0 && <View testID="fees-overdue-section" style={s.card}>
-        <Text accessibilityRole="header" style={s.title}>Overdue</Text>
-        {overdue.map(row => <View key={row.studentId} testID="fees-overdue-row" style={{ gap: 2 }}>
-          <Text style={s.title}>{row.name}</Text>
-          <Text style={s.body}>{row.batches.join(', ')} · {row.months.map(monthLabel).join(', ')}</Text>
-          <Text style={s.badge}>{formatFee(row.paise)} due</Text>
-        </View>)}
-      </View>}
       {list && <View style={s.card}>
         <View style={s.headline}><Text testID="fee-collected" style={s.heroAmount}>{formatFee(headline.collected)}</Text><Text testID="fee-total" style={s.body}>of {formatFee(headline.total)}</Text></View>
         <ProgressBar percent={headline.percent} />
         <Text testID="fee-due-overdue" style={s.body}>Due {formatFee(headline.due)} · Overdue (this month) {formatFee(headline.overdue)}</Text>
-        <Text style={s.caption}>Collected for this month</Text>
         <Button label="Review all overdue follow-ups" soft disabled={busy} onPress={() => setFeeFilter('Overdue')} />
       </View>}
       <View style={s.monthRow}>{FEE_FILTERS.map(f => <Chip key={f.key} label={f.label} selected={feeFilter === f.key} disabled={busy} onPress={() => setFeeFilter(f.key)} />)}</View>
