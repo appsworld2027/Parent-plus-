@@ -62,9 +62,9 @@ test('student photo saves privately and reopens; upload failure retains existing
 });
 test('historical observation photo stays private and read-only while new media uses consented classes',async({page})=>{
   await photosBackend(page);await login(page);await page.getByRole('tab',{name:'Post',exact:true}).click();
-  await page.getByRole('button',{name:'Write feedback',exact:true}).click();
+  
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox',{name:'Observation text',exact:true}).fill('Fictional clay bowl with photo');
   await page.getByRole('button',{name:'Save draft to workspace',exact:true}).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');

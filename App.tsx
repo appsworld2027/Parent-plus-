@@ -270,6 +270,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Text style={styles.sectionTitle}>Your account</Text>
             <Action label="Profile" secondary onPress={() => navigate('Profile')} />
             <Action label="Listing" secondary onPress={() => navigate('Listing')} />
+            <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
           </View>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
@@ -312,7 +313,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="View setup status" secondary onPress={() => navigate('Support')} />
           </View>
         </>}
-        <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
       <CoachBottomNav role={role} current={screen} onSelect={navigate} />

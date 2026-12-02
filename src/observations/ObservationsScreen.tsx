@@ -108,6 +108,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     const eligible=new Set(eligibleRecipients(next,initialClass.session.batch_id,initialClass.session.id,academy.timezone).map(student=>student.id));
     open({id:Crypto.randomUUID(),batch:initialClass.session.batch_id,session:initialClass.session.id,audience:'batch',recipients:initialClass.students.filter(id=>eligible.has(id)),note:'',revision:0,status:'draft'});
   },[ready,busy,initialClass,stored,storageBlocked]);
+  // V3 Post: the form is open straight away. A device draft or storage fault still asks first.
+  useEffect(() => { if (ready && !busy && !draft && !stored && !storageBlocked && !conflict && !initialClass) create(); }, [ready, busy, draft, stored, storageBlocked, conflict, initialClass]);
   useEffect(() => { onDirtyChange(dirty); }, [dirty, onDirtyChange]);
   useEffect(() => { onBusyChange(busy || photoBusy || parentBusy); }, [busy, photoBusy, parentBusy, onBusyChange]);
   useEffect(() => {
@@ -141,7 +143,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   }
   function create() {
     if (stored || storageBlocked) { publish('Resume or explicitly discard the saved device draft before starting another observation.'); return; }
-    open({ id: Crypto.randomUUID(), batch: '', session: '', audience: 'student', recipients: [], note: '', revision: 0, status: 'draft' });
+    open({ id: Crypto.randomUUID(), batch: '', session: '', audience: 'batch', recipients: [], note: '', revision: 0, status: 'draft' });
   }
   async function resume() {
     if (!stored) return;
@@ -222,20 +224,6 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         {stored && <Button title="Resume observation draft" disabled={busy || !ready} action={() => { void run(resume); }} />}
         <Button title="Discard device observation draft" soft disabled={busy || parentBusy} action={() => setPending('discard')} />
       </View>}
-      <Button title="Write feedback" disabled={disabled || !ready || !!stored} action={create} />
-      <Text style={s.title}>Workspace history</Text>
-      {ready && !history.length && <Text style={s.body}>No observations saved yet.</Text>}
-      {history.map(row => <View key={row.id} style={s.card}>
-        <Text style={s.title}>{context.batches.find(batch => batch.id === row.batch_id)?.name ?? 'Batch'} · {row.status}</Text>
-        <Text style={s.body}>{localParts(row.created_at, academy.timezone).date} · {row.audience === 'student' ? 'Individual' : 'Batch'} · revision {row.revision}</Text>
-        <Text numberOfLines={3} style={s.body}>{row.note || 'No text yet'}</Text>
-        <Button title={`Open ${row.status} observation`} soft disabled={disabled || !!stored} action={() => { void run(async () => {
-          const detail = await getObservation(academy.id, row.id);
-          if (!detail.observation) throw new Error('Observation unavailable');
-          if (mounted.current) open(fromObservation(detail.observation, detail.recipients), detail.versions);
-        }); }} />
-      </View>)}
-      {more && <Button title="Load older observations" soft disabled={busy} action={() => { void run(() => refresh(true)); }} />}
     </>}
     {conflict && stored && <View style={s.card}>
       <Text style={s.title}>Compare before continuing</Text>
@@ -252,16 +240,21 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Text style={s.title}>{draft.status === 'recorded' ? 'Edit recorded text' : 'Observation draft'}</Text>
       <Text style={s.body}>{draft.status === 'recorded' ? 'The recorded student list and original recording time stay fixed.' : 'Choose a batch and review exactly which students this note belongs to.'}</Text>
       {draft.status === 'draft' ? <>
-        <Text style={s.title}>Audience</Text>
-        <Button title={`One child${draft.audience === 'student' ? ' · selected' : ''}`} soft disabled={disabled} action={() => { if (draft.audience !== 'student') changeScope(draft.batch, draft.session, 'student'); }} />
-        <Button title={`Whole batch${draft.audience === 'batch' ? ' · selected' : ''}`} soft disabled={disabled} action={() => {
-          if (draft.audience !== 'batch') { if (draft.note.trim()) setPending('widen'); else changeScope(draft.batch, draft.session, 'batch'); }
-        }} />
         <SelectField label="Feedback batch" value={draft.batch} disabled={disabled} options={[{value:'',label:'Choose a batch'},...context.batches.filter(batch=>!batch.archived_at||batch.id===draft.batch).map(batch=>({value:batch.id,label:batch.name}))]} onChange={id=>{if(id!==draft.batch)changeScope(id,'');}} />
+        <Text style={s.title}>Who is this for?</Text>
+        <View style={s.chips}>
+          <Chip title="Whole batch" label={`Whole batch${draft.audience === 'batch' ? ' · selected' : ''}`} on={draft.audience === 'batch'} disabled={disabled} action={() => {
+            if (draft.audience !== 'batch') { if (draft.note.trim()) setPending('widen'); else changeScope(draft.batch, draft.session, 'batch'); }
+          }} />
+          <Chip title="One child" label={`One child${draft.audience === 'student' ? ' · selected' : ''}`} on={draft.audience === 'student'} disabled={disabled} action={() => { if (draft.audience !== 'student') changeScope(draft.batch, draft.session, 'student'); }} />
+        </View>
         {!context.batches.some(batch => !batch.archived_at) && <Text style={s.body}>Create an active batch and enrol students in Students first.</Text>}
         {!!draft.batch && <>
           <SelectField label="Linked class (optional)" value={draft.session} disabled={disabled} options={[{value:'',label:'No linked class'},...context.sessions.filter(value=>value.batch_id===draft.batch&&value.status!=='cancelled').map(value=>{const date=localParts(value.starts_at,academy.timezone);return {value:value.id,label:`${date.date} ${date.time}`};})]} onChange={id=>{if(id!==draft.session)changeScope(draft.batch,id);}} />
-          {draft.audience === 'student' ? <SelectField label="Student for this feedback" value={draft.recipients[0]??''} disabled={disabled} options={[{value:'',label:'Choose a student'},...eligible.map(student=>({value:student.id,label:student.name}))]} onChange={id=>edit({...draft,recipients:id?[id]:[]})} /> : <>
+          {draft.audience === 'student' ? <>
+            <Text style={s.title}>Which child?</Text>
+            <View style={s.chips}>{eligible.map(student => <Chip key={student.id} title={student.name} on={draft.recipients[0] === student.id} disabled={disabled} action={() => edit({ ...draft, recipients: [student.id] })} />)}</View>
+          </> : <>
             <Text style={s.title}>Students for this feedback</Text>
             {eligible.map(student => <Button key={student.id} title={`${student.name}${draft.recipients.includes(student.id) ? ' · selected' : ''}`} soft disabled={disabled} action={() => edit({ ...draft, recipients: draft.recipients.includes(student.id) ? draft.recipients.filter(id => id !== student.id) : [...draft.recipients, student.id] })} />)}
           </>}
@@ -295,7 +288,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       }} />
       {draft.status === 'recorded' && <WhatsAppReview key={`whatsapp:${draft.id}`} academy={academy.id} academyName={academy.name} observation={draft.id} revision={draft.revision} disabled={disabled || dirty || draft.note !== versions[0]?.note} />}
       {draft.status === 'recorded' && <ParentModuleReview key={`parent:${draft.id}`} academy={academy.id} observation={draft.id} revision={draft.revision} disabled={busy || photoBusy || storageBlocked || dirty || draft.note !== versions[0]?.note} onWorking={setParentBusy} />}
-      <Button title="Back to feedback history" soft disabled={busy || parentBusy} action={() => { void run(async () => {
+      <Button title="Start a new update" soft disabled={busy || parentBusy} action={() => { void run(async () => {
         if (current.current) await persist(current.current); setDraft(null); setVersions([]); onViewChange();
       }); }} />
       {(stored || dirty) && <Button title="Discard device observation draft" soft disabled={busy || parentBusy} action={() => setPending('discard')} />}
@@ -303,6 +296,21 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         <Text style={s.body}>Revision {version.revision} · {version.status} · {localParts(version.saved_at, academy.timezone).date}</Text><Text selectable style={s.body}>{version.note || 'No text'}</Text>
       </View>)}</View>}
     </View>}
+    {ready && <>
+      <Text style={s.title}>Workspace history</Text>
+      {ready && !history.length && <Text style={s.body}>No observations saved yet.</Text>}
+      {history.map(row => <View key={row.id} style={s.card}>
+        <Text style={s.title}>{context.batches.find(batch => batch.id === row.batch_id)?.name ?? 'Batch'} · {row.status}</Text>
+        <Text style={s.body}>{localParts(row.created_at, academy.timezone).date} · {row.audience === 'student' ? 'Individual' : 'Batch'} · revision {row.revision}</Text>
+        <Text numberOfLines={3} style={s.body}>{row.note || 'No text yet'}</Text>
+        <Button title={`Open ${row.status} observation`} soft disabled={disabled || !!stored} action={() => { void run(async () => {
+          const detail = await getObservation(academy.id, row.id);
+          if (!detail.observation) throw new Error('Observation unavailable');
+          if (mounted.current) open(fromObservation(detail.observation, detail.recipients), detail.versions);
+        }); }} />
+      </View>)}
+      {more && <Button title="Load older observations" soft disabled={busy} action={() => { void run(() => refresh(true)); }} />}
+    </>}
     <ConfirmDialog visible={pending !== null} title={pending === 'widen' ? 'Change to a batch observation?' : 'Remove this device draft?'}
       message={pending === 'widen' ? 'This replaces the individual student selection with eligible students in the chosen batch. Review every selected student before recording.' : 'The unsent device copy will be removed. Workspace observations and their history are kept.'}
       confirmLabel={pending === 'widen' ? 'Change and review students' : 'Remove device draft'} cancelLabel="Keep editing" onCancel={() => setPending(null)} onConfirm={() => {
