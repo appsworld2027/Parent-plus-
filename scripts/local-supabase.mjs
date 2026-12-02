@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve, join} from 'node:path';
 import assert from 'node:assert/strict';
 import {project, apiUrl, mailUrl, resourceCandidates, checkDockerHost, checkNetwork, checkContainer, checkVolume, checkStatus} from './local-supabase-guards.mjs';
+import {selectLocalMigrations} from './local-supabase-migrations.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const state = join(root, '.local-supabase');
