@@ -22,7 +22,7 @@ A separate authenticated integration pass against `parentplus-dev` remains requi
 
 ## Changes in this task
 
-1. Add a dedicated `hosted-browser` job to `.github/workflows/checks.yml`, setting `PLAYWRIGHT_BASE_URL=https://parent-plus-varcel.vercel.app`. The existing Playwright config already supports this variable and disables the local web server when it is set.
+1. Add `e2e/hosted-vercel-smoke.spec.ts`, which uses a per-file Playwright `baseURL` override to run selected real Chromium journeys against the deployed Vercel app. The existing `foundation` CI job runs this spec automatically; the workflow itself remains unchanged.
 2. Document the founder-authorized Vercel functional-testing exception in `testing/test-pack/README.md`. Security/load tests remain local/disposable.
 3. Correct the TILE-03 test fixture: the test expected one class but `readyClass:true` created a second class in the same 30-day window. The scenario now omits the default ready class for that single-class test. Product calculation code and expected assertion remain unchanged.
 
@@ -40,4 +40,4 @@ Review PR diff and all CI jobs. Merge into `main` only after required checks com
 
 ## Current limitation
 
-This ChatGPT Chat browser side panel is read-only and cannot itself click or type into the user's selected Chrome tab. The hosted-browser job is the supported way to have GPT-authored Playwright code operate a real Chromium browser against the Vercel application and retain reproducible evidence. It is separate from manually controlling the founder's open Chrome window.
+This ChatGPT Chat browser side panel is read-only and cannot itself click or type into the user's selected Chrome tab. The hosted Vercel Playwright spec runs in the existing GitHub Actions browser job and has GPT-authored Playwright code operate real Chromium against the deployed application, retaining reproducible evidence. It is separate from manually controlling the founder's open Chrome window.
