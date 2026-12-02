@@ -1,0 +1,53 @@
+name: Parent Plus disposable Supabase service tests
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/qa-local-supabase-services.yml'
+      - 'scripts/local-supabase*.mjs'
+      - 'tests/local-supabase/**'
+      - 'supabase/migrations/**'
+      - 'package.json'
+      - 'package-lock.json'
+  push:
+    branches: ['qa/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parent-plus-local-supabase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  disposable-supabase:
+    name: Disposable local Supabase journeys
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Verify Docker daemon
+        run: |
+          docker version
+          docker context inspect
+      - name: Run local Docker safety guards
+        run: npm run test:services:guards
+      - name: Run disposable PostgreSQL, Auth, REST, Storage and Mailpit journeys
+        run: npm run test:services
+      - name: Upload sanitized local service evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: local-supabase-evidence-${{ github.run_attempt }}
+          path: |
+            test-results/local-supabase.json
+            test-results/local-supabase-lifecycle.json
+          if-no-files-found: warn
+          retention-days: 14
