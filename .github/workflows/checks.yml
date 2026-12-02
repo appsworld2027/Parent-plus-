@@ -78,3 +78,31 @@ jobs:
         with:
           name: browser-failure-evidence
           path: test-results/
+
+  hosted-browser:
+    name: Vercel hosted browser journeys (fictional backend transport)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BASE_URL: https://parent-plus-varcel.vercel.app
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_APP_ENV: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify founder-approved Vercel target
+        run: |
+          node -e "const r = await fetch(process.env.PLAYWRIGHT_BASE_URL); console.log('Vercel HTTP', r.status, 'final URL', r.url); if (!r.ok) process.exit(1)"
+      - name: Run real Chromium browser interactions against deployed Vercel bundle
+        run: npm run test:e2e -- --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-browser-evidence-${{ github.run_attempt }}
+          path: test-results/
+          retention-days: 14
