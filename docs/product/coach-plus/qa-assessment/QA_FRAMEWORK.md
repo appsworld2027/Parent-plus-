@@ -22,7 +22,7 @@ Every prototype step receives a stable ID `CP-<phase>.<step>` (never reuse IDs).
 Do not infer a requirement from an old PRD, a code comment, or a test expectation when it conflicts with the prototype or a founder decision. Record genuine ambiguity as an open decision; do not silently resolve it.
 
 ## 3. Canonical test taxonomy
-Use these canonical types. Existing labels must be mapped to one canonical type; do not create a new spelling for the same discipline.
+Use these 20 canonical labels (19 executable disciplines plus one inventory-triage bucket). Existing labels must be mapped to one canonical type; do not create a new spelling for the same discipline.
 
 | Canonical type | Purpose | Primary layer |
 |---|---|---|
@@ -31,11 +31,9 @@ Use these canonical types. Existing labels must be mapped to one canonical type;
 | Component / UI state | Rendering, interaction, loading, empty, error, disabled, focus | Component |
 | Functional / acceptance | User-visible requirement and end-to-end business outcome | API + browser |
 | Validation / negative / boundary | Invalid inputs, min/max, malformed data, unexpected states | Unit + API + browser |
-| API / integration | Contract, auth, retries, idempotency, provider adapters | API/service |
-| Database / migration | Constraints, triggers, RPCs, migration upgrade/re-run/rollback | Disposable PostgreSQL |
-| Authorization / security | Authentication, roles, RLS, grants, direct RPC and IDOR/BOLA | DB + API |
-| Privacy / data isolation | Child/family/academy separation, recipient scoping, exports and logs | DB + API + browser |
-| Data integrity | Transactions, history, duplicate prevention, immutable records, totals | DB + API |
+| API / integration | Contract, auth, retries, idempotency, error mapping, external adapters | API/service |
+| Database / data integrity | Constraints, triggers, RPCs, RLS, grants, transaction history, migrations and totals | Disposable PostgreSQL |
+| Authorization / security / privacy | Authentication, roles, RLS, grants, child/family/academy isolation, recipient scoping, IDOR/BOLA and exports | DB + API + browser |
 | Concurrency / idempotency | Races, optimistic revisions, duplicate retries, lock behaviour | Real PostgreSQL |
 | Failure / recovery / reliability | Offline, timeout, partial failure, lost response, restart, retry | Unit + integration + browser |
 | Performance / load | p95/p99, query plans, large rosters, pagination, rate limits | Local/disposable |
@@ -43,7 +41,11 @@ Use these canonical types. Existing labels must be mapped to one canonical type;
 | Compatibility / device | Supported viewport, browser engine, Android/iOS, orientation, storage | Browser + physical device |
 | Localization / time | Asia/Kolkata, UTC boundary, INR grouping, Indian scripts, Unicode | Unit + browser |
 | Observability / audit | Useful structured logs, correlation IDs, actor/time/history, no PII/secrets | API + DB + operations |
-| Manual exploratory / independent review | Human-like product evaluation and adversarial review | Preview/device/reviewer |
+| Usability / exploratory | Task completion, clarity, discoverability, cognitive load and exploratory heuristics | Preview/device |
+| Browser / external integration | Real navigation and surface behaviour; external adapters are sandboxed or simulated, never real sends | Browser + sandbox |
+| Regression | Previously working Coach and Parent journeys remain correct after changes | Unit + API + browser |
+| Independent review | Separate evaluator challenges requirements, code, tests and evidence; not builder self-review | Separate reviewer |
+| Unclassified / triage | Empty or unmapped legacy label; inventory defect, not an executable test type | Catalogue validation |
 
 Labels such as `Failure/Recovery` and `Failure/recovery`, `Data Integrity` and `Data integrity`, or `Localization/Time` and `Localization/time` must collapse into one canonical type. An empty type is an inventory defect and must be triaged, not silently classified.
 
