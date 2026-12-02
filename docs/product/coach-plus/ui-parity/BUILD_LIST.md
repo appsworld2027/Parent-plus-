@@ -53,3 +53,20 @@ Authority: V3 prototype. Each item is one test-first slice (acceptance test or c
 ## Cross-cutting
 39. Dismiss the "Signed in" toast automatically after a short time so it does not cover the header in screenshots (app behaviour; V3 has no such toast).
 40. Run a pixel diff per screen after items for that screen ship, and only then mark Look MATCHED. Replay one V3 interaction per screen before marking Behaviour MATCHED.
+
+## From pixel diff (Track N, 2 Dec 2026; evidence in PIXEL_DIFF.md)
+Ordered by how much of the screen each fix changes. Each is a look change only unless stated; items 41-43 are shared and shrink every screen's diff.
+41. Vertical rhythm: match V3 spacing (title to subtitle about 8-12 px tighter, block gaps, row heights 60 px) in the shared screen header and list-row components; every band below y 168 differs on all ten screens.
+42. Typeface: use the V3 font (Inter-like) for all text, or record the licence decision (K-note); this alone turns every text line red.
+43. Shared buttons: replace the full-width light bars (Search, Add a student, Scan student list, Refresh invoice, Back to fees, class actions) with V3 compact chips or plain rows (Schedule 504-588 band 75%, Students, Invoice).
+44. Bottom nav: labels regular 13 px not small bold 11 px, Post box 2 px taller with larger plus, bar 3 px higher, larger tab glyphs.
+45. Top bar: title block 4 px higher, grouped 44 px icon buttons with 8 px gaps, smaller bell glyph.
+46. Today: build the missing blocks V3 shows under the hero (Run one-minute class card, Timing clash row, kind check-in row) or record them as parked; move the Follow-ups form and the Messages-error card below Needs you or into their own screens; add the user name to the greeting.
+47. Schedule: class actions as a plain tappable row (no four white bars), Weekly rhythm rows with a chevron, Missing attendance visible without scrolling.
+48. Post: remove the "Observation draft" intro card and "Feedback batch" label so the form starts at Batch like V3 (needs the contract change in CONTRACT_NEEDED.md for the locked specs); drop the duplicate Reusable snippets block and the Selected students counter above the note.
+49. Students: remove the eyebrow line and the footer sentence; compact Search button; Add a student and Scan student list as chips under the list.
+50. Student profile: amber Safety banner (also when "not provided"); Pause (needs data model); Edit details and Add to another batch as chips; remove the extra "Connect this parent" card from the first screens or move it lower.
+51. Fees: tighten row height from about 74 to 61 px, smaller month chips, follow-up button as a chip.
+52. Invoice: chips row under the subtitle, Receipts above the action card, drop Refresh invoice and Back to fees bars (top bar back covers it).
+53. Menu: avatar colours per title as V3, drawn chevron, 60 px rows.
+54. Pixel-diff harness: seed the fixture with the V3 sample names and amounts and run under `E2E_NOW` so like-for-like text overlaps; add Coach role once K4 is decided; re-run `scripts/ui-pixel-diff.py` after each item and keep the table in PIXEL_DIFF.md current. Only a diff limited to dev chrome and font may move a Look verdict to MATCHED.
