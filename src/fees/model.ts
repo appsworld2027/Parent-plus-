@@ -1,7 +1,8 @@
 import type { Batch, Enrolment, Student } from '../roster/model';
 import { parseFee } from '../roster/model';
+import { isPausedAllMonth, type Pause } from '../roster/pauses';
 
-export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[] };
+export type FeeContext = { students: Student[]; batches: Batch[]; enrolments: (Enrolment & { id: string })[]; pauses?: Pause[] };
 export type Invoice = { id: string; academy_id: string; enrolment_id: string; billing_month: string; due_on: string;
   amount_paise: number; paid_paise: number; balance_paise: number; excess_paise: number; test_paise: number;
   student_name: string; batch_name: string; created_at: string; created_by: string | null;
@@ -39,7 +40,8 @@ export function billingOptions(context: FeeContext, month: string) {
   return context.enrolments.flatMap(enrolment => {
     const student = context.students.find(s => s.id === enrolment.student_id && !s.archived_at);
     const batch = context.batches.find(b => b.id === enrolment.batch_id && !b.archived_at);
-    return student && batch && enrolment.starts_on < nextMonth(month) && (!enrolment.ends_on || enrolment.ends_on >= `${month}-01`)
+    // Pause/Resume: a month paused on every day is not billed (the database refuses the invoice too).
+    return student && batch && enrolment.starts_on < nextMonth(month) && (!enrolment.ends_on || enrolment.ends_on >= `${month}-01`) && !isPausedAllMonth(context.pauses, enrolment.id, month)
       ? [{ id: enrolment.id, student: student.name, batch: batch.name, amount: batch.monthly_fee_paise }] : [];
   });
 }

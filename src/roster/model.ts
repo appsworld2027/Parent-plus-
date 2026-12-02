@@ -1,11 +1,12 @@
 import { INSTRUCTOR_MAX } from '../classes/instructor';
+import { isPausedOn, type Pause } from './pauses';
 export type Proficiency = 'unassessed' | 'new' | 'beginner' | 'intermediate' | 'advanced';
 export const proficiencyLabels: Record<Proficiency,string> = {unassessed:'Not assessed',new:'New learner',beginner:'Beginner',intermediate:'Intermediate',advanced:'Advanced'};
 export type Student = { id: string; name: string; age_years: number | null; archived_at: string | null; proficiency_level?: Proficiency };
 export type Contact = { student_id: string; name: string; email: string | null; phone: string | null };
 export type Batch = { id: string; name: string; room: string; monthly_fee_paise: number; archived_at: string | null; instructor?: string };
 export type Enrolment = { id?: string; student_id: string; batch_id: string; starts_on: string; ends_on: string | null };
-export type Roster = { students: Student[]; contacts: Contact[]; batches: Batch[]; enrolments: Enrolment[] };
+export type Roster = { students: Student[]; contacts: Contact[]; batches: Batch[]; enrolments: Enrolment[]; pauses?: Pause[] };
 export type StudentDraft = { id: string; name: string; age: string; guardian: string; email: string; phone: string; batches: string[]; proficiency?: Proficiency };
 export type BatchDraft = { id: string; name: string; room: string; fee: string; instructor?: string; instructorWas?: boolean };
 export { INSTRUCTOR_MAX };
@@ -51,6 +52,6 @@ export function validateStudent(draft: StudentDraft): string | null {
 export function formatFee(paise: number) { return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`; }
 
 export function batchStudents(roster: Roster, batch: string, day: string) {
-  const ids = new Set(roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= day && (!e.ends_on || e.ends_on >= day)).map(e => e.student_id));
+  const ids = new Set(roster.enrolments.filter(e => e.batch_id === batch && e.starts_on <= day && (!e.ends_on || e.ends_on >= day) && !isPausedOn(roster.pauses, e.id, day)).map(e => e.student_id));
   return roster.students.filter(student => !student.archived_at && ids.has(student.id));
 }

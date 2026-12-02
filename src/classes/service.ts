@@ -1,5 +1,6 @@
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { loadPauses } from '../roster/service';
 import type { ClassContext, ClassDraft, ClassSession, Marks } from './model';
 import { classValues, dayRange, fingerprint } from './model';
 import type { HistoryRow } from './history';
@@ -7,7 +8,8 @@ import type { HistoryRow } from './history';
 const SESSION_COLUMNS = 'id,batch_id,starts_at,ends_at,room,status,attendance_revision';
 export function classFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
-  const text = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
+  const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
+  const text = ['40001', '22023'].includes(code) && /not enrolled for this (session|class)|Roster changed/i.test(detail) ? 'The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
     : code === '40001' ? 'The saved class, roster or attendance changed. Reopen the class and review before saving.'
     : code === '23505' ? 'A class already exists for this batch and start time. Refresh the list before retrying.' : fallback;
   let reference = 'unavailable';
@@ -25,10 +27,10 @@ export async function loadClasses(academy: string, date: string, timezone: strin
     older(sessions, () => supabase!.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at')),
     older(batches, () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name')),
     supabase.from('students').select('id,name,age_years,archived_at').eq('academy_id', academy).order('name'),
-    supabase.from('enrolments').select('student_id,batch_id,starts_on,ends_on').eq('academy_id', academy),
+    supabase.from('enrolments').select('id,student_id,batch_id,starts_on,ends_on').eq('academy_id', academy),
   ]);
   for (const result of results) if (result.error) throw result.error;
-  return { sessions: results[0].data ?? [], batches: results[1].data ?? [], students: results[2].data ?? [], enrolments: results[3].data ?? [] } as ClassContext;
+  return { sessions: results[0].data ?? [], batches: results[1].data ?? [], students: results[2].data ?? [], enrolments: results[3].data ?? [], pauses: await loadPauses(academy) } as ClassContext;
 }
 export async function saveClass(academy: string, draft: ClassDraft, timezone: string) {
   if (!supabase) throw new Error('Client unavailable');
