@@ -165,7 +165,7 @@ test('AC-02 feedback item comes first, then the fees item', async ({ page }) => 
   expect(feedback!.y).toBeLessThan(fees!.y);
 });
 
-test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: one row per student, any month, oldest first', async ({ page }) => {
+test('AC-03 tapping the fees item opens Fees; the "Overdue · all months" chip lists each overdue invoice, any month', async ({ page }) => {
   await openToday(page);
   await addStudent(page, { id: ZOYA, name: 'Fictional Zoya' });
   await addStudent(page, { id: KABIR, name: 'Fictional Kabir' });
@@ -183,6 +183,7 @@ test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: o
   await expect(rows).toHaveCount(3);
   const zoya = rows.filter({ hasText: 'Fictional Zoya' });
   await expect(zoya).toHaveCount(2); // Zoya has two overdue invoices, both months show
+  await expect(zoya.first()).toContainText(CLAY); await expect(zoya.last()).toContainText(CLAY);
   await expect(zoya.filter({ hasText: '2026-09' })).toContainText('₹2,000');
   await expect(zoya.filter({ hasText: '2026-10' })).toContainText('₹3,500');
   const kabir = rows.filter({ hasText: 'Fictional Kabir' });
@@ -191,7 +192,7 @@ test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: o
   await expect(page.getByTestId('fees-overdue-section')).toHaveCount(0); // V3 has no separate section
 });
 
-test('AC-16 a fee overdue only from last month shows on Today and in the Fees "Overdue" section', async ({ page }) => {
+test('AC-16 a fee overdue only from last month shows on Today and under the Fees "Overdue · all months" chip', async ({ page }) => {
   await openToday(page);
   await addStudent(page, { id: ZOYA, name: 'Fictional Zoya' });
   await recordFeedbackFor(page, [RIA, ZOYA]);
