@@ -44,6 +44,7 @@ export const pauseMessage = (child: string, batch: string, from: string, until: 
   `${child} ${from <= today ? 'is paused' : `will be paused from ${from}`} in ${batch}${until ? ` until ${until}` : ' until you resume'}. Enrolment, fees history and past attendance are kept.`;
 export const resumeMessage = (child: string, batch: string) => `${child} is back in ${batch}. Attendance and fees count again from today.`;
 const code = (value: unknown) => value && typeof value === 'object' && 'code' in value ? String((value as { code: unknown }).code) : '';
-export const pauseFailure = (failure: unknown): string | null => code(failure) === '22023'
+export const pauseFailure = (failure: unknown): string | null => code(failure) === '22023' && /already ended/i.test(String((failure as { message?: unknown })?.message ?? ''))
+  ? 'A class that already ended today has no attendance for this child. Mark attendance for it first, or start the pause tomorrow.' : code(failure) === '22023'
   ? 'That pause is not allowed: attendance may already be recorded in that period, or it overlaps another pause. Check the dates and try again.' : null;
 export const resumeFailure = (failure: unknown): string | null => code(failure) === '22023' ? 'This child is not paused any more. Reload the profile.' : null;

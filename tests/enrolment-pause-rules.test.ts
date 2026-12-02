@@ -1,5 +1,6 @@
 // Pause / Resume rules and read changes (PA-R). Pure; nothing paused must leave every existing read unchanged.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { currentPause, isPausedAllMonth, isPausedOn, pauseDetail, pauseFailure, pauseProblem, resumeFailure, type Pause } from '../src/roster/pauses';
 import { batchStudents, type Roster } from '../src/roster/model';
 import { billingOptions, type FeeContext } from '../src/fees/model';
@@ -74,10 +75,40 @@ describe('read paths: paused children are skipped, nothing paused changes nothin
     expect(billingOptions({ ...ctx, pauses: [p('2026-12-01', '2026-12-31')] }, '2027-01').map(o => o.id)).toEqual(['e1', 'e2']);
     expect(feeOverview({ ...ctx, pauses: [p('2026-12-01', null)] }, [], '2026-12').rows.map(r => r.enrolment)).toEqual(['e2']);
   });
-  it('PA-R-12 absence alert skips a paused child; without pauses the alert is raised as before', () => {
+  it('PA-R-12 absences from the pause start on are ignored; without pauses, or a pause after the streak, the alert is raised as before', () => {
     const sessions = [3, 2, 1].map(n => ({ id: `x${n}`, batch_id: 'b1', starts_at: `2026-11-0${n}T10:00:00Z`, status: 'scheduled' }));
     const marks = sessions.map(x => ({ session_id: x.id, student_id: 's1', status: 'absent' }));
     const run = (pauses?: Pause[]) => attendanceAlerts(sessions, marks, roster.students, roster.enrolments, '2026-12-02', new Date('2026-12-02T10:00:00Z'), pauses).map(a => a.studentId);
-    expect(run()).toEqual(['s1']); expect(run([])).toEqual(['s1']); expect(run([p('2026-12-01', null)])).toEqual([]);
+    expect(run()).toEqual(['s1']); expect(run([])).toEqual(['s1']); expect(run([p('2026-12-01', null)])).toEqual(['s1']); expect(run([p('2026-11-01', null)])).toEqual([]);
+  });
+});
+
+import { feeFailure } from '../src/fees/service';
+import { classFailure } from '../src/classes/service';
+describe('review fixes: messages and streaks', () => {
+  it('PA-R-13 paying for a fully paused month is explained, not a generic review message', () => {
+    expect(feeFailure({ code: '22023', message: 'Enrolment is paused for this month' }, 'x')).toContain('paused for the whole month. Resume the enrolment or record the payment another way.');
+    expect(feeFailure({ code: '22023', message: 'other' }, 'x')).toContain('Review the dates');
+  });
+  it('PA-R-14 an attendance refusal from a pause/resume race says to reload; other refusals are unchanged', () => {
+    for (const message of ['Student is not enrolled for this session', 'Roster changed; reopen the class and mark every enrolled student']) expect(classFailure({ code: message.startsWith('Roster') ? '40001' : '22023', message }, 'x')).toContain('Someone paused or resumed a child; reload the class and try again');
+    expect(classFailure({ code: '40001', message: 'Class changed; reopen before saving attendance' }, 'x')).toContain('Reopen the class');
+  });
+  const st = [{ id: 's1', name: 'Ria', age_years: 5, archived_at: null }]; const en = [{ id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on: null }];
+  const sess = (day: string, n: number) => ({ id: `x${n}`, batch_id: 'b1', starts_at: `${day}T10:00:00Z`, status: 'scheduled' });
+  const absent = (ss: { id: string }[]) => ss.map(x => ({ session_id: x.id, student_id: 's1', status: 'absent' }));
+  const run = (ss: ReturnType<typeof sess>[], pauses: Pause[]) => attendanceAlerts(ss, absent(ss), st, en, '2026-12-02', new Date('2026-12-02T10:00:00Z'), pauses);
+  it('PA-R-15 a 3-absence streak that existed before the pause stays, tagged paused', () => {
+    const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), sess('2026-11-24', 3)];
+    expect(run(ss, [p('2026-11-30', null)])).toEqual([{ studentId: 's1', name: 'Ria', batchId: 'b1', streak: 3, paused: true }]);
+    expect(run(ss, [])[0].paused).toBeUndefined();
+  });
+  it('PA-R-16 absences on or after the pause start do not build a streak; a streak of 2 before plus later absences is not 3', () => {
+    const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), sess('2026-11-30', 3), sess('2026-12-01', 4)];
+    expect(run(ss, [p('2026-11-30', null)])).toEqual([]);
+  });
+  it('PA-R-17 a pause that ended or has not started yet does not change the alert', () => {
+    const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), sess('2026-11-24', 3)];
+    expect(run(ss, [p('2026-12-10', null)])[0].streak).toBe(3); expect(run(ss, [p('2026-11-01', '2026-11-05')])[0].paused).toBeUndefined();
   });
 });

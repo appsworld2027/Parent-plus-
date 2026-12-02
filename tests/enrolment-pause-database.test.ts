@@ -91,6 +91,19 @@ describe('PA-DB pause and resume rules', () => {
   });
 });
 
+describe('PA-DB review fix: ended class with no marks', () => {
+  it('PA-DB-24 a pause starting today is refused while a class that already ended today has no mark for the child; marking it first allows the pause', async () => {
+    await db.exec('reset role');
+    await db.query("insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values($1,$2,$3,now()-interval '30 minutes',now()-interval '1 minute')", [id(61), academy, batchA]);
+    const same = (await db.query<{ s: boolean }>("select ((now()-interval '30 minutes') at time zone a.timezone)::date=(now() at time zone a.timezone)::date as s from public.academies a where a.id=$1", [academy])).rows[0].s;
+    await asUser(owner); if (!same) return; // within 30 minutes after local midnight the class belongs to yesterday
+    await rejected('select public.pause_enrolment($1,$2,$3::date,null)', [stu1, batchA, await day(0)], '22023');
+    await pause(stu1, batchA, await day(1), null); // a later start is fine
+    await db.exec('reset role'); await db.query("insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values($1,$2,$3,$4,'present')", [academy, id(61), stu1, batchA]); await asUser(owner);
+    await rejected('select public.pause_enrolment($1,$2,$3::date,null)', [stu1, batchA, await day(0)], '22023'); // marked: now refused for the other reason (attendance recorded today)
+  });
+});
+
 describe('PA-DB permissions', () => {
   it.each([['other academy owner', other], ['parent', parent], ['assistant', assistant]])('PA-DB-11 %s cannot pause or resume', async (_n, u) => {
     await asUser(u); await rejected('select public.pause_enrolment($1,$2,null,null)', [stu1, batchA], '42501'); await rejected('select public.resume_enrolment($1,$2)', [stu1, batchA], '42501');

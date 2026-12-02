@@ -67,6 +67,12 @@ begin
     and (cs.starts_at at time zone zone)::date >= start_day and (until_day is null or (cs.starts_at at time zone zone)::date <= until_day)) then
     raise exception 'Attendance is already recorded in that period' using errcode = '22023';
   end if;
+  -- A class that already ended in the span but has no mark for this child would silently lose its mark: mark it first.
+  if exists(select 1 from public.class_sessions cs where cs.academy_id = target_academy and cs.batch_id = target_batch and cs.status <> 'cancelled'
+    and cs.ends_at <= pg_catalog.now() and (cs.starts_at at time zone zone)::date >= start_day and (until_day is null or (cs.starts_at at time zone zone)::date <= until_day)
+    and not exists(select 1 from public.attendance att where att.session_id = cs.id and att.student_id = target_student)) then
+    raise exception 'A class that has already ended has no attendance for this child' using errcode = '22023';
+  end if;
   if exists(select 1 from public.enrolment_pauses p where p.enrolment_id = enrol.id and p.cancelled_at is null
     and p.paused_from <= coalesce(until_day, date 'infinity') and coalesce(p.paused_until, date 'infinity') >= start_day) then
     raise exception 'This enrolment is already paused in that period' using errcode = '22023';

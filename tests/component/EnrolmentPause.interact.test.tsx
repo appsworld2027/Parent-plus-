@@ -125,3 +125,15 @@ describe('Pause / Resume on the Enrolments card (PA-C)', () => {
   });
   it('PA-C-11 a pause for another child does not change this profile', async () => { await profile(roster({ pauses: [{ id: 'p9', enrolment_id: 'e2', paused_from: TODAY, paused_until: null }] })); expect(text()).not.toContain('Paused'); });
 });
+
+describe('Batch list reads pauses (PA-C guard)', () => {
+  it('PA-C-12 the Batches list counts a paused child out of "active students" (guards the batchStudents predicate)', async () => {
+    await show(roster(), OVERDUE); await press('Batches'); expect(text()).toContain('1 active students'); // Clay Club: Ria only
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await show(paused(), OVERDUE); await press('Batches'); expect(text()).toContain('0 active students');
+  });
+  it('PA-C-13 a refusal because attendance is missing for a class that already ended says what to do', async () => {
+    svc.pauseEnrolment.mockRejectedValue({ code: '22023', message: 'A class that has already ended has no attendance for this child' });
+    await profile(); await press('Pause Clay Club'); await press('Confirm pause in Clay Club'); expect(text()).toMatch(/mark attendance|already ended/i);
+  });
+});
