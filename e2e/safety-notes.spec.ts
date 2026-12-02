@@ -44,6 +44,7 @@ test('SN-08 a failed save keeps the text and says so; a failed load never reads 
 });
 test('SN-09 when the note cannot load, the coach is warned and no editor or "No safety note" shows', async ({ page }) => {
   await simulate(page, { failLoad: true });
-  await expect(page.getByText(/could not load/)).toBeVisible();
+  await expect(page.getByText(/The safety note could not load/)).toBeVisible();
+  await expect(page.getByText(/Safety facts could not load/)).toBeVisible();
   await expect(box(page)).toHaveCount(0);
 });

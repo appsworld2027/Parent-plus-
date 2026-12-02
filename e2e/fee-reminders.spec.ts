@@ -2,6 +2,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from './support/backend';
 import { feesBackend } from './support/feesBackend';
+import { createViaMonthly } from './support/feesV3';
 
 const SID = '00000000-0000-0000-0000-000000000021', BID = '00000000-0000-0000-0000-000000000031';
 const seedContact = (page: Page, phone: string) => page.addInitScript(([ph, sid, bid]) => {
@@ -12,12 +13,7 @@ const seedContact = (page: Page, phone: string) => page.addInitScript(([ph, sid,
 async function overdueInvoice(page: Page, due: string) {
   await page.getByRole('tab', { name: 'Fees', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Refresh fees', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: 'Invoice history and corrections', exact: true }).click();
-  await page.getByRole('button', { name: 'Create invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Fictional Ria · Fictional Clay Class · ₹2,500', exact: true }).click();
-  await page.getByRole('button', { name: 'Review invoice', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Invoice created.');
+  await createViaMonthly(page);
   await page.evaluate(d => { window.__feeFixture.invoices[0].due_on = d; }, due);
   await page.getByRole('button', { name: 'Refresh invoice', exact: true }).click();
 }

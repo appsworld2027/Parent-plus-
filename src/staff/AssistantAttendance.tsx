@@ -1,8 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
+import { flagsLoaderFor } from '../safety/service';
 import { ALREADY_SAVED, MARKS, assistantClasses, isSaved, assistantRoster, assistantSave, markAll, type Access, type AssistantClass, type Mark, type Roster, type RpcLike } from './rules';
 
 // The whole app for a read-only assistant (G7 step 1, ST-R1, ST-R6, ST-R8): their classes, a roster, attendance. Nothing else is reachable from here.
@@ -14,6 +16,7 @@ export function AssistantAttendance({ access, client = supabase as unknown as Rp
   const [classes, setClasses] = useState<AssistantClass[] | null>(null), [failed, setFailed] = useState(false), [roster, setRoster] = useState<Roster | null>(null), [marks, setMarks] = useState<Record<string, Mark>>({});
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const lock = useRef(false);
+  const safety = useSafetyFlags(access.academy_id, useMemo(() => flagsLoaderFor(client), [client])); // ids only; the server limits an assistant to their batches
   const load = useCallback(async () => { const r = await assistantClasses(client, now()); if (r.ok) { setClasses(r.rows); setFailed(false); } else setFailed(true); }, [client, now]);
   useEffect(() => { void load(); }, [load]);
   async function open(id: string) {
@@ -31,13 +34,15 @@ export function AssistantAttendance({ access, client = supabase as unknown as Rp
     {!!error && <Text style={s.err} accessibilityRole="alert">{error}</Text>}
     {roster && isSaved(roster) ? <>
       <Text style={s.bold}>{ALREADY_SAVED}</Text>
-      {roster.students.map(st => <View key={st.id} style={s.row}><Text style={s.bold}>{st.name}</Text><Text style={s.small}>{st.mark ?? 'not marked'}</Text></View>)}
+      <SafetyFlagsNotice state={safety} />
+      {roster.students.map(st => <View key={st.id} style={s.row}><Text style={s.bold}>{st.name}</Text><SafetyBadge state={safety} studentId={st.id} /><Text style={s.small}>{st.mark ?? 'not marked'}</Text></View>)}
       <Btn label="Back to classes" soft onPress={() => { setRoster(null); setError(''); }} />
     </> : roster ? <>
       <Text style={s.bold}>Mark each student</Text>
+      <SafetyFlagsNotice state={safety} />
       {roster.status === 'cancelled' && <Text style={s.err}>This class is cancelled.</Text>}
       {roster.students.length === 0 && <Text style={s.small}>No students are enrolled in this class.</Text>}
-      {roster.students.map(st => <View key={st.id} style={s.row}><Text style={s.bold}>{st.name}</Text><View style={s.line}>{MARKS.map(m => <Pressable key={m} accessibilityRole="radio" accessibilityLabel={`${st.name} ${m}`} accessibilityState={{ checked: marks[st.id] === m }} aria-checked={marks[st.id] === m} onPress={() => setMarks(x => ({ ...x, [st.id]: m }))} style={[s.chip, marks[st.id] === m && s.chipOn]}><Text style={marks[st.id] === m ? s.chipOnText : s.softText}>{m}</Text></Pressable>)}</View></View>)}
+      {roster.students.map(st => <View key={st.id} style={s.row}><Text style={s.bold}>{st.name}</Text><SafetyBadge state={safety} studentId={st.id} /><View style={s.line}>{MARKS.map(m => <Pressable key={m} accessibilityRole="radio" accessibilityLabel={`${st.name} ${m}`} accessibilityState={{ checked: marks[st.id] === m }} aria-checked={marks[st.id] === m} onPress={() => setMarks(x => ({ ...x, [st.id]: m }))} style={[s.chip, marks[st.id] === m && s.chipOn]}><Text style={marks[st.id] === m ? s.chipOnText : s.softText}>{m}</Text></Pressable>)}</View></View>)}
       <View style={s.line}><Btn label="Mark everyone present" soft disabled={busy || roster.students.length === 0} onPress={() => setMarks(markAll(roster, 'present'))} /><Btn label="Save attendance" disabled={busy || roster.students.length === 0 || roster.status === 'cancelled'} onPress={save} /><Btn label="Back to classes" soft disabled={busy} onPress={() => { setRoster(null); setError(''); }} /></View>
     </> : failed ? <><Text style={s.err} accessibilityRole="alert">Your classes could not be loaded.</Text><Btn label="Try again" soft onPress={() => { setFailed(false); void load(); }} /></>
       : classes === null ? <Text style={s.small}>Loading your classes…</Text>

@@ -1,0 +1,12 @@
+test_suite,total,passed,failed,skipped,status,environment,tested_commit,workflow_run,evidence
+TypeScript type check,1,1,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,PR #91 browserless-test-report-1.zip
+Unit and in-memory database,1484,1484,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,PR #91 browserless-test-report-1.zip
+Component render and interactions,303,303,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,PR #91 browserless-test-report-1.zip
+Browserless total,1788,1788,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,PR #91 browserless-test-report-1.zip
+PostgreSQL workspace transactions,29,29,0,0,PASS,GitHub Actions PostgreSQL 17,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,Job log: 29/29 real PostgreSQL transaction cases passed; fictional local data only
+Playwright E2E,421,418,0,3,PASS_WITH_SKIPS,GitHub Actions Chromium headless 158.0.8127.18,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,Job log: 418 passed in 6.0m; 3 skipped; skip names not shown
+Web export,1,1,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,Foundation job export:web completed
+Android export,1,1,0,0,PASS,GitHub Actions ubuntu-latest,cb66e3d66816de560f0c634adb0ded22b274b4ae,46627867319,Foundation job export:android completed
+Protected-path guard,1,1,0,0,PASS,GitHub Actions ubuntu-latest,7754fc9e8c50961dca63b8a99403877d0a85e680,46627867819,PR #91 Protected paths workflow
+Contract lock,1,1,0,0,PASS,GitHub Actions ubuntu-latest,7754fc9e8c50961dca63b8a99403877d0a85e680,46627868030,PR #91 Contract lock workflow
+AppsWorld AI Organization adapter,1,1,0,0,PASS,GitHub Actions ubuntu-latest,7754fc9e8c50961dca63b8a99403877d0a85e680,46627867355,PR #91 adapter workflow

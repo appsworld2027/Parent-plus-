@@ -5,7 +5,7 @@ export function fakeSupabase(respond: (call: Call) => { data?: unknown[]; error?
   const from = (table: string) => {
     const call: Call = { table, filters: [], offset: 0, end: null };
     const builder: Record<string, unknown> = {};
-    for (const name of ['select', 'eq', 'gte', 'lt', 'gt', 'is', 'in', 'order']) {
+    for (const name of ['select', 'eq', 'neq', 'gte', 'lte', 'limit', 'lt', 'gt', 'is', 'in', 'order']) {
       builder[name] = (...args: unknown[]) => { call.filters.push([name, ...args]); return builder; };
     }
     builder.range = (from: number, to: number) => { call.offset = from; call.end = to; return builder; };

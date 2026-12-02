@@ -208,7 +208,8 @@ async function signedIn(page: Page, email = A_EMAIL, password = OLD_PASSWORD) {
 const SETTINGS_ENTRY = /^(Open )?settings$/i;
 async function openSettings(page: Page) {
   if (!(await page.getByRole('button', { name: SETTINGS_ENTRY }).first().isVisible()))
-    await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+    { await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+      await page.getByRole('button', { name: 'Settings and account', exact: true }).click(); }
   await page.getByRole('button', { name: SETTINGS_ENTRY }).first().click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
 }
@@ -234,16 +235,16 @@ async function changePassword(page: Page, current: string, next: string, confirm
 }
 async function signOutHere(page: Page) {
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   const here = page.getByRole('button', { name: 'Sign out', exact: true });
   if (!(await here.first().isVisible())) await openSettings(page);
   await here.first().click();
 }
 async function makeDrafts(page: Page) {
   // Feedback draft with a selected child, then an attendance draft (same steps as SS-05..SS-08).
-  await page.getByRole('tab', { name: 'Feedback', exact: true }).click();
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
+  await page.getByRole('tab', { name: 'Post', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox', { name: 'Student for this feedback', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill(NOTE);
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
@@ -454,7 +455,7 @@ test('SO-07 coach B signing in after coach A on one device sees none of A’s da
   const requestsBefore = server.requests.length;
   await signedIn(page, B_EMAIL, B_PASSWORD);
   await expect(page.getByText(B_ACADEMY).first()).toBeVisible();
-  for (const tab of ['Today', 'Schedule', 'Feedback', 'Students', 'Fees']) {
+  for (const tab of ['Today', 'Schedule', 'Post', 'Students', 'Fees']) {
     await page.getByRole('tab', { name: tab, exact: true }).click();
     await page.waitForTimeout(500);
     const text = await pageText(page);

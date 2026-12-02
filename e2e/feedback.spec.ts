@@ -32,6 +32,7 @@ test('failed archive closes its confirmation and shows a persistent visible fail
   await setup(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.evaluate(() => { window.__coachFixture.failArchive = true; });
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
   await page.getByRole('button', { name: 'Archive Fictional Ria', exact: true }).click();
   const confirmation = page.getByRole('dialog');
   await expect(confirmation).toBeVisible();
@@ -48,6 +49,7 @@ test('failed archive closes its confirmation and shows a persistent visible fail
   await page.screenshot({ path: testInfo.outputPath('feedback-error.png'), fullPage: true });
   expect(await page.evaluate(() => window.__coachFixture.roster.students[0].archived_at)).toBeNull();
   await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click();
+  await page.getByRole('button', { name: 'Back to students', exact: true }).click();
   await page.getByRole('textbox', { name: 'Search students', exact: true }).fill('no-match');
   await expect(page.getByTestId('action-feedback')).toHaveCount(0);
 });
@@ -68,7 +70,7 @@ test('device draft, confirmed class save and failure have distinct visible feedb
   await page.evaluate(() => { (window as unknown as { __failCorrection: boolean }).__failCorrection = true; });
   await page.getByRole('button', { name: 'Save correction with reason', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Action needs attention');
-  await expect(page.getByRole('alert')).toContainText('edits and reason remain on this screen');
+  await expect(page.getByRole('alert').filter({ hasText: 'edits and reason remain on this screen' })).toBeVisible();
   expect(await page.evaluate(() => window.__coachFixture.classes[0].attendance_revision)).toBe(1);
 });
 

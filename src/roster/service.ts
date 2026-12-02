@@ -2,6 +2,7 @@ import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { BatchDraft, Roster, StudentDraft } from './model';
 import { parseBatchFee } from './model';
+import type { Pause } from './pauses';
 
 export function rosterFailure(error: unknown, fallback: string) {
   const code = typeof error === 'object' && error && 'code' in error ? error.code : '';
@@ -28,9 +29,33 @@ export async function loadRoster(academy: string): Promise<Roster> {
   }
   const [students, contacts, batches, enrolments] = await Promise.all([
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
-    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','student_id,batch_id,starts_on,ends_on'),
+    rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
   ]);
-  return { students, contacts, batches, enrolments } as Roster;
+  return { students, contacts, batches, enrolments, pauses: await loadPauses(academy) } as Roster;
+}
+// Pauses are an optional overlay: if the table is not installed yet or the read fails, nothing shows as paused
+// (the database still enforces every pause on attendance saves and invoices).
+export async function loadPauses(academy: string): Promise<Pause[]> {
+  if (!supabase) return [];
+  try {
+    const all: Pause[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await supabase.from('enrolment_pauses').select('id,enrolment_id,paused_from,paused_until,cancelled_at').eq('academy_id', academy).is('cancelled_at', null).order('id').range(offset, offset + 499);
+      if (result.error) return [];
+      all.push(...((result.data ?? []) as Pause[]));
+      if ((result.data?.length ?? 0) < 500) return all;
+    }
+  } catch { return []; }
+}
+export async function pauseEnrolment(student: string, batch: string, from: string | null, until: string | null) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('pause_enrolment', { target_student: student, target_batch: batch, from_day: from, until_day: until });
+  if (result.error) throw result.error;
+}
+export async function resumeEnrolment(student: string, batch: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('resume_enrolment', { target_student: student, target_batch: batch });
+  if (result.error) throw result.error;
 }
 // Migration 002 is required: one trusted transaction saves the student, primary
 // contact and added enrolments. Do not replace this with three independent writes.
@@ -87,5 +112,51 @@ export async function restoreBatch(id: string) {
 export async function endEnrolment(student: string, batch: string, endDate: string | null) {
   if (!supabase) throw new Error('Client unavailable');
   const result = await supabase.rpc('end_enrolment', { target_student: student, target_batch: batch, end_date: endDate });
+  if (result.error) throw result.error;
+}
+
+// Optional signals for the Students rows (attendance %, last update, fee overdue).
+// Read-only, paged; the caller treats any failure as "rows without signals".
+export async function loadStudentSignals(academy: string, today: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  async function paged<T>(table: string, columns: string, tweak: (q: any) => any = q => q): Promise<T[]> {
+    const all: T[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await tweak(supabase!.from(table).select(columns).eq('academy_id', academy)).order(columns.split(',')[0]).order(columns.split(',')[1]).range(offset, offset + 499);
+      if (result.error) throw result.error;
+      all.push(...((result.data ?? []) as T[]));
+      if ((result.data?.length ?? 0) < 500) return all;
+    }
+  }
+  // Last 90 days only: keeps the read small on long-running academies.
+  const since = new Date(Date.parse(`${today}T00:00:00Z`) - 90 * 86400000).toISOString();
+  const [attendance, observations, recipients, overdue] = await Promise.all([
+    paged<{ student_id: string; status: 'present' | 'late' | 'absent' }>('attendance', 'session_id,student_id,status', q => q.gte('updated_at', since)),
+    paged<{ id: string; created_at: string }>('observations', 'id,created_at', q => q.eq('status', 'recorded')),
+    paged<{ observation_id: string; student_id: string }>('observation_recipients', 'observation_id,student_id'),
+    paged<{ id: string; enrolment_id: string }>('fee_invoice_balances', 'id,enrolment_id', q => q.lt('due_on', today).gt('balance_paise', 0).is('voided_at', null)),
+  ]);
+  const at = new Map(observations.map(o => [o.id, o.created_at]));
+  const updates = recipients.flatMap(r => at.has(r.observation_id) ? [{ student_id: r.student_id, at: at.get(r.observation_id)! }] : []);
+  return { attendance, updates, overdueEnrolments: overdue.map(i => i.enrolment_id) };
+}
+
+// Student profile reads. Both reject on error so the card can say "could not load" instead of implying "none".
+export async function loadParentConnection(academy: string, student: string): Promise<boolean> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('parent_coach_links').select('id,active').eq('academy_id', academy).eq('student_id', student).eq('active', true);
+  if (result.error) throw result.error;
+  return (result.data ?? []).length > 0;
+}
+export async function loadStudentConsents(academy: string, student: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('coach_media_consents').select('student_id,guardian_name,evidence_note,allow_photos,allow_videos,allow_parent_sharing,recorded_at').eq('academy_id', academy).eq('student_id', student);
+  if (result.error) throw result.error;
+  return ((result.data ?? [])[0] ?? null) as import('../class-media/model').MediaConsent | null;
+}
+// Withdrawal is a new all-false consent event through the existing RPC; it also cancels unsent shares.
+export async function recordConsentWithdrawal(academy: string, student: string, guardian: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('record_coach_media_consent', { target_academy: academy, target_student: student, guardian_name: guardian.trim(), evidence_note: 'Consent withdrawn by guardian (recorded by coach)', allow_photos: false, allow_videos: false, allow_parent_sharing: false });
   if (result.error) throw result.error;
 }

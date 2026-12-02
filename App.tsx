@@ -16,7 +16,6 @@ import { ObservationsScreen } from './src/observations/ObservationsScreen';
 import { ParentConnectionApprovals } from './src/parent/ParentConnectionApprovals';
 import ParentApp from './src/parent/ParentApp';
 import { FeesScreen } from './src/fees/FeesScreen';
-import { FeePlanCard } from './src/fees/FeePlanCard';
 import { UnwellCard } from './src/classes/UnwellCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
@@ -39,6 +38,16 @@ import { prototypeWeight } from './src/ui/prototypeTheme';
 import { coachColors as c } from './src/ui/coachTheme';
 import { PrototypeIcon } from './src/ui/PrototypeIcon';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
+import { CoachBottomNav } from './src/ui/CoachBottomNav';
+import { CoachTopBar } from './src/ui/CoachTopBar';
+import { MenuList } from './src/ui/MenuList';
+import { menuRowsFor, newInV3For, menuTarget, type MenuRow, type MenuView } from './src/ui/menuRows';
+import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
+import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
+import { useTodayHeader } from './src/today/useTodayHeader';
+import { getStudentsNeedingFeedback } from './src/today/needsYou';
+import { overdueRows } from './src/today/overdueFees';
+import { CoachMessagesToday } from './src/messages/inboxToday';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
 import { NeedsYou } from './src/today/NeedsYou';
 import { CoachWrapUp } from './src/today/CoachWrapUp';
@@ -63,10 +72,7 @@ import type { Recipient } from './src/observations/model';
 function coachGreeting(timezone:string) { const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:timezone}).format(new Date())); return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening'; }
 
 type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Support';
-const tabs: { name: Screen; glyph: string }[] = [
-  { name: 'Today', glyph: 'home' }, { name: 'Schedule', glyph: 'cal' },
-  { name: 'Post', glyph: 'plus' }, { name: 'Students', glyph: 'users' }, { name: 'Fees', glyph: 'wallet' }, { name: 'Profile', glyph: 'users' }, { name: 'Listing', glyph: 'star' },
-];
+const glyphs: Record<string, string> = { Today: 'home', Schedule: 'cal', Post: 'plus', Students: 'users', Fees: 'wallet', Profile: 'users', Listing: 'star' };
 const stages: Record<string, { title: string; body: string; detail: string }> = {
   Schedule: { title: 'A little structure. More room to teach.', body: 'Your batches and dated class sessions will live here.', detail: 'Scheduling follows account and academy setup. No classes have been loaded.' },
   Post: { title: 'Small observations. Meaningful progress.', body: 'Write an update for a child or your whole batch.', detail: 'Open a class, write feedback, review it and share the child’s update to Parent.' },
@@ -86,9 +92,12 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
   const [weekKey, setWeekKey] = useState(0);
+  const [menuView, setMenuView] = useState<MenuView>('root');
+  const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
+  const [launchStudent,setLaunchStudent]=useState<string|null>(null);
   const [classLaunch,setClassLaunch]=useState<{batch?:string;session?:string}|null>(null);
   const [feedbackLaunch,setFeedbackLaunch]=useState<{session:import('./src/classes/model').ClassSession;students:string[]}|null>(null);
   const feedbackLaunchHandled=useCallback(()=>setFeedbackLaunch(null),[]);
@@ -113,7 +122,16 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
   const [needsYouLoading, setNeedsYouLoading] = useState(false);
+  const [needsYouLoadedFor, setNeedsYouLoadedFor] = useState<string | null>(null); // academy the lists below belong to
+  const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
+  const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
+  // K4: the app has one owner identity and no Coach role yet; tiles and nav share this role.
+  const role = 'Owner' as const;
 
+  useEffect(() => { // lists belong to one academy: drop them when it changes
+    setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
+    setNeedsYouError(null); setNeedsYouFeedbackError(null); setNeedsYouFeesError(null);
+  }, [auth.academy?.id]);
   useEffect(() => {
     if (screen !== 'Today' || !auth.academy) return;
     let active = true;
@@ -128,6 +146,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         setNeedsYouObservations(data.observations);
         setNeedsYouRecipients(data.recipients);
         setNeedsYouInvoices(data.invoices);
+        setNeedsYouLoadedFor(auth.academy!.id);
         if (data.feedbackFailed) setNeedsYouFeedbackError(`Feedback could not load. Reference: ${diagnostics.record('OBSERVATION_FAILURE').reference}`);
         if (data.feesFailed) setNeedsYouFeesError(`Fees could not load. Reference: ${diagnostics.record('FEE_FAILURE').reference}`);
       } catch (error) {
@@ -145,19 +164,29 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'Today') return false;
+      if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy]);
+  }, [screen, formDirty, formBusy, menuView]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen) {
-    setSettingsOpen(false); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
     setScreen(next); setNotice('');
+  }
+  // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
+  function openMenuRow(row: MenuRow) {
+    const target = menuTarget(row.key);
+    if (target.type === 'screen') {
+      if (row.key === 'batches') setLaunchBatch(false);
+      navigate(target.screen);
+    } else if (target.type === 'view') setMenuView(target.view);
+    else { setNotBuiltTitle(row.title); setMenuView('notBuilt'); }
   }
   function runDiagnostic() {
     const event = diagnostics.record('CONTROLLED_FAILURE');
@@ -184,20 +213,30 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     <StatusBar style="light" />
     <View style={styles.shell}>
       <ActionFeedback />
+      {(() => {
+        const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+        // Never 0 or "nothing needs you" unless the lists really loaded for this academy: a failure or a not-yet-loaded list has no number.
+        const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
+          feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
+        return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
+          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+          onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
+      })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
-      <View style={styles.header}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandIcon}><PrototypeIcon name="star" size={16} strokeWidth={2.2} color={c.black}/></View>
-          <View><Text style={styles.brand}>Coach Plus</Text><Text style={styles.brandSub}>{auth.academy?.name??'A little more connected.'}</Text></View>
-        </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={() => navigate('Support')} style={styles.supportIcon}><PrototypeIcon name="menu" size={20}/></Pressable>
-      </View>
       <View style={styles.content}>
         {exitPreview&&<View style={styles.releaseRow}><Text style={styles.release}>DEVELOPMENT PREVIEW</Text><Text style={styles.version}>v{appVersion} · {buildRevision}</Text></View>}
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
-        {screen === 'Today' ? <>
+        {screen === 'Today' && metricOpen ? (() => {
+          const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
+          const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
+          return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
+        })() : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{coachGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
+          {auth.academy && !needsYouLoading && header && <TodayTiles
+            metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
+            next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>
             <NeedsYou
@@ -215,6 +254,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               feesError={needsYouFeesError}
             />
           </>}
+          {/* Parent messages inbox item: Track B supplies src/messages/inboxToday.tsx (CoachMessagesToday); the controller wires it here. */}
+          <View testID="parent-messages-slot"><CoachMessagesToday onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} /></View>
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
@@ -235,24 +276,51 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
-          <Text style={styles.eyebrow}>HERE TO HELP</Text>
-          <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
-          <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>New in v3</Text>
+          <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>
+          <MenuList rows={newInV3For(role)} onOpen={openMenuRow} />
+          <Text accessibilityRole="header" style={styles.heading}>Menu</Text>
+          <MenuList rows={menuRowsFor(role)} onOpen={openMenuRow} />
+        </> : menuView === 'reports' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
+          {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
+        </> : menuView === 'messages' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
+          <CoachMessagesToday onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
+          {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
+        </> : menuView === 'trials' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
+          {auth.academy && <VisitorRequestsCard />}
+          <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
+          <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
+        </> : menuView === 'staff' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Staff and roles</Text>
+          {auth.academy ? <AssistantsCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to manage staff.</Text>}
+        </> : menuView === 'myweek' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
+          {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
+        </> : menuView === 'settings' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Settings and account</Text>
+          <Text style={styles.subtitle}>Preferences, password, data</Text>
+          <View style={styles.card}>
+            <Text style={styles.sectionTitle}>Your account</Text>
+            <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
+            {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
+            {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
+          </View>
+          {auth.academy && <HolidaysCard academy={auth.academy.id} />}
+        </> : menuView === 'support' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Support and safety</Text>
+          <Text style={styles.subtitle}>Cases and moderation</Text>
+          {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Public configuration</Text><Text style={styles.statusValue}>{appConfig.configured ? 'Provided' : 'Not configured'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Supabase connection</Text><Text style={styles.statusValue}>{auth.academy ? 'Workspace loaded' : 'Not verified'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Payment collection</Text><Text style={styles.statusValue}>Not enabled</Text></View>
             <Text style={styles.small}>{auth.academy ? `Academy: ${auth.academy.name}` : appConfig.configured ? 'Project settings are present. Sign in to verify your workspace connection.' : 'The app starts safely without project settings. Your coding partner will configure the connection.'}</Text>
-            {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
-            {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
-          {auth.academy && <VisitorRequestsCard />}
-          {auth.academy && <HolidaysCard academy={auth.academy.id} />}
-          {auth.academy && <AssistantsCard academy={auth.academy.id} />}
-          {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
-          {auth.academy && <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Report a problem</Text>
             <Text style={styles.small}>Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials.</Text>
@@ -269,26 +337,28 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
           <FontLicense />
           {!!report && <View style={styles.card}><Text style={styles.sectionTitle}>Sanitized report</Text><Text selectable testID="diagnostic-report" style={styles.report}>{report}</Text></View>}
-        </> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeePlanCard /><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+        </> : <>
+          <Text accessibilityRole="header" style={styles.heading}>{notBuiltTitle}</Text>
+          <View style={styles.empty}>
+            <PrototypeIcon name="star" size={38} color={c.sky}/>
+            <Text style={styles.sectionTitle}>Not built yet</Text>
+            <Text style={styles.emptyBody}>This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.</Text>
+            <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
+          </View>
+        </>) : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
           <View style={styles.empty}>
-            <PrototypeIcon name={tabs.find(tab => tab.name === screen)?.glyph??'star'} size={38} color={c.sky}/>
+            <PrototypeIcon name={glyphs[screen]??'star'} size={38} color={c.sky}/>
             <Text style={styles.sectionTitle}>Coming in the next modules</Text>
             <Text style={styles.emptyBody}>{stages[screen].detail}</Text>
             <Action label="View setup status" secondary onPress={() => navigate('Support')} />
           </View>
         </>}
-        <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
-      <View accessibilityRole="tablist" style={styles.nav}>
-        {tabs.map(tab => <Pressable key={tab.name} accessibilityRole="tab" accessibilityLabel={tab.name === 'Post' ? 'Feedback' : tab.name} accessibilityState={{ selected: screen === tab.name }} aria-selected={screen===tab.name} onPress={() => navigate(tab.name)} style={[styles.navItem,tab.name==='Post'&&styles.postItem]}>
-          <View style={[styles.navGlyph, tab.name === 'Post' && styles.postGlyph]}><PrototypeIcon name={tab.glyph} size={tab.name==='Post'?26:22} strokeWidth={tab.name==='Post'?2.4:1.9} color={tab.name==='Post'?c.black:screen===tab.name?c.white:'#8a8a96'}/></View>
-          <Text style={[styles.navLabel, screen === tab.name && styles.navLabelActive]}>{tab.name === 'Post' ? 'Feedback' : tab.name}</Text>
-        </Pressable>)}
-      </View>
+      <CoachBottomNav role={role} current={screen} onSelect={navigate} />
       <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. Any earlier device draft is retained.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); setScreen(pendingNavigation); setPendingNavigation(null); } }} />
@@ -324,7 +394,8 @@ const styles = StyleSheet.create({
   brandRow:{flexDirection:'row',alignItems:'center',gap:9},brandIcon:{width:30,height:30,borderRadius:10,backgroundColor:c.white,alignItems:'center',justifyContent:'center'},
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
-  scrollContent:{paddingBottom:118},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
   subtitle:{fontSize:13,lineHeight:18.2,color:c.muted},needsYouHeading:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.white,marginTop:10},needsYouError:{fontSize:12.5,lineHeight:19,color:c.rose,marginTop:6},
@@ -336,7 +407,4 @@ const styles = StyleSheet.create({
   devCard:{backgroundColor:c.surface,padding:14,borderRadius:18,gap:12,borderWidth:1,borderColor:c.border},notice:{padding:12,color:c.sky,backgroundColor:c.raised,lineHeight:20,borderRadius:14},
   report:{fontFamily:Platform.OS==='ios'?'Menlo':'monospace',fontSize:11,lineHeight:18,color:c.white},empty:{backgroundColor:c.surface,padding:18,borderRadius:18,gap:14,borderWidth:1,borderColor:c.border,marginTop:12},
   emptyBody:{color:c.muted,fontSize:13,lineHeight:20},footer:{color:c.dim,fontSize:10,textAlign:'center',paddingVertical:12},
-  nav:{position:'absolute',left:12,right:12,bottom:14,height:70,borderRadius:24,backgroundColor:Platform.OS==='web'?'var(--parentplus-coach-nav)':'#141417ef',borderWidth:1,borderColor:'#2c2c33',flexDirection:'row',alignItems:'center',shadowColor:c.black,shadowOpacity:.5,shadowRadius:28,shadowOffset:{width:0,height:12},elevation:8},
-  navItem:{flex:1,alignItems:'center',justifyContent:'center',minHeight:52,gap:3},navGlyph:{height:26,alignItems:'center',justifyContent:'center'},postItem:{marginTop:-24},
-  postGlyph:{width:56,height:56,borderRadius:19,backgroundColor:c.white,shadowColor:c.black,shadowOpacity:.5,shadowRadius:22,shadowOffset:{width:0,height:8},elevation:4},navLabel:{color:'#8a8a96',fontSize:10.5,fontWeight:prototypeWeight(750)},navLabelActive:{color:c.white},
 });

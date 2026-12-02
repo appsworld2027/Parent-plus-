@@ -1,0 +1,14 @@
+name: AI Org connectivity
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/handbook-connectivity.yml@c6b024ac0cf317ce90d18d477deffb6b3c52f927
+    with:
+      handbook_ref: c6b024ac0cf317ce90d18d477deffb6b3c52f927
+    secrets:
+      AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}

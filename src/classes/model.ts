@@ -1,4 +1,5 @@
 import type { Batch, Enrolment, Student } from '../roster/model';
+import { isPausedOn, type Pause } from '../roster/pauses';
 
 export const MARKS = ['present', 'late', 'absent', 'excused'] as const;
 export type Mark = (typeof MARKS)[number];
@@ -14,7 +15,7 @@ export type ClassSession = { id: string; batch_id: string; starts_at: string; en
   status: 'scheduled' | 'completed' | 'cancelled'; attendance_revision: number; instructor?: string | null; cancel_reason?: string | null };
 export type ClassDraft = { id: string; batch: string; startDate: string; startTime: string; endDate: string; endTime: string;
   room: string; status: ClassSession['status']; instructor?: string };
-export type ClassContext = { sessions: ClassSession[]; batches: Batch[]; students: Student[]; enrolments: Enrolment[] };
+export type ClassContext = { sessions: ClassSession[]; batches: Batch[]; students: Student[]; enrolments: Enrolment[]; pauses?: Pause[] };
 export type AttendanceDraft = { version: 1; owner: string; academy: string; session: string; fingerprint: string;
   revision: number; marks: Marks; savedAt: string };
 
@@ -61,7 +62,7 @@ export function classValues(draft: ClassDraft, timezone: string) {
 export function fingerprint(session: ClassSession) { return [session.batch_id, new Date(session.starts_at).toISOString(), new Date(session.ends_at).toISOString(), session.status].join('|'); }
 export function eligibleStudents(context: ClassContext, session: ClassSession, timezone: string) {
   const date = localParts(session.starts_at, timezone).date;
-  const ids = new Set(context.enrolments.filter(e => e.batch_id === session.batch_id && e.starts_on <= date && (!e.ends_on || e.ends_on >= date)).map(e => e.student_id));
+  const ids = new Set(context.enrolments.filter(e => e.batch_id === session.batch_id && e.starts_on <= date && (!e.ends_on || e.ends_on >= date) && !isPausedOn(context.pauses, e.id, date)).map(e => e.student_id));
   return context.students.filter(s => !s.archived_at && ids.has(s.id));
 }
 export function sameMarks(local: Marks, saved: Marks) {

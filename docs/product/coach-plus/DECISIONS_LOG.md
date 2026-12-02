@@ -63,3 +63,27 @@ Both are in the top tier. Until you decide, current contracts and locked tests s
 
 Also unsettled: whether families are told automatically (28 Nov: actions must reach families) or only when the coach taps send (prototype); make-up eligibility (D-11).
 
+
+## Founder decisions on open conflicts K1–K5 — 1 Dec 2026 (explicit, stated by the founder in chat)
+Branch ai/coach-plus-k1-k5-decisions; parent MM/development; starting SHA 4554a01; purpose: record decisions; destination: MM/development via PR.
+
+| ID | Decision | What it changes |
+|---|---|---|
+| K1 | Prototype V3 wins | Listing fields follow V3; "Sport" and its locked test are superseded (locked tests change only through a human-requested PR) |
+| K2 | Prototype V3 wins | "Needs you" rules and wording follow V3; 21 Nov rules kept only where V3 is silent |
+| K3 | Prototype V3 wins | Overdue-fees grouping, totals and wording follow V3; 21 Nov exclusions kept only where V3 is silent |
+| K4 | Coach or a teaching Owner may correct attendance | An Owner acting as coach counts as the coach; everyone else is blocked (clarifies D-15) |
+| K5 | Drop the parent-agreement tick for now | Treated as a mock note; privacy is not a gate before launch (Part 1 A) |
+
+Still unsettled: automatic reach to families vs coach taps send; make-up eligibility (D-11).
+
+- 2026-12-01 (AI, recommended option, not separately approved, reversible): trial enrolment reuses an existing child only on same name and same guardian phone; same name with a missing phone is refused with a clear message rather than guessed or duplicated. See docs/product/trial-guards/ACCEPTANCE.md.
+- 2026-12-01 (Track G, DEBT-12, follows founder decision K5): safety card no longer needs the parent-agreement tick. Form, rules and service drop it; candidate 202612010062 makes save_student_safety_card's agreement argument optional and ignored (4-argument calls from old clients still work), drops the check on consent_recorded, new cards store false, old cards keep true. Reversible (rollback notes in the SQL). Not applied to hosted.
+
+- 2026-12-01 (Track K, Schedule V3 review fixes, AI, recommended option, not separately approved, reversible): Missing attendance lists every non-cancelled class with no attendance saved whose end time has passed, including classes that ended earlier today (before: only earlier days). A class set to completed by hand with no attendance saved shows the chip "Not marked" and stays in the list, so the chip and the list agree; Completed means attendance was saved. Weekly rhythm and Missing attendance read at most 500 classes; when the cap is hit the screen says it shows the first 500, Weekly rhythm does not claim "No upcoming class", and Missing attendance shows "+N more" beyond 10 rows. Post: Milestone and Try at home keep raw text while typing and are trimmed on save; a note line starting with "Skills: ", "Milestone: " or "Try at home: " is read as that field (known limit); a chip or field that would pass the 10,000-character cap shows a message.
+
+- 2026-12-02 (Track L, AI, open product question, not decided): the coach role is hardcoded to Owner in App.tsx. When roles arrive, a Coach (non-Owner) would lose the Profile and Listing rows from the Menu, as V3 shows them for Owner only. Whether a Coach should still reach their own profile is for the founder. Also recorded: the Coach/Parent space switch now lives in Menu > Settings and account (V3 has no such toggle on coach screens).
+
+- 2026-12-02 (Track O, Pause/Resume enrolment V3 3.2-F5, AI, recommended option, not separately approved, reversible): pauses live in a new additive table `enrolment_pauses` (no change to `enrolments`), changed only by owner-only functions `pause_enrolment` / `resume_enrolment`. Paused children leave attendance rosters (coach and assistant), absence alerts and the batch list; a month paused on every day gets no new invoice, a part-paused month is billed in full. Resume ends a running pause yesterday or cancels a future one; nothing is deleted. Candidate 202612020010 (not applied). Details: docs/product/pause-resume/ACCEPTANCE.md.
+
+- 2026-12-02 (Track O review fixes for PR #114, AI, recommended option, reversible): no payment bypass for a fully paused month (clear message instead); existing 3-absence alerts survive a pause and are tagged "paused"; a pause is refused when an ended class in the span has no mark for the child; paused/resumed save races get a reload message.
