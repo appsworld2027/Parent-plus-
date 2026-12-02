@@ -1,5 +1,11 @@
 # Coach Plus test pack: instructions for the testing AI
 
+## Founder testing direction — 2 Dec 2026
+
+Vercel web preview is the primary functional test interface for both Coach Plus and Parent Plus, using only the verified `parentplus-dev` project (`zcgcnycnanqkbdlwojln`). Run every applicable feature through the deployed browser UI; use Playwright, Vitest, component, database and other automated tests as complementary evidence, not as substitutes for hosted journey coverage. Record the exact deployment commit separately from branch head and automated-run commit. An older preview may be tested, but do not certify newer code from it.
+
+The founder authorizes adding, updating and deleting **fictional test data** on the dev project. Use a unique run identifier and owned fixtures, record their identifiers, verify role access, preserve unrelated records and clean up only run-owned data after dependent cases finish. Use supported verified test-account provisioning; do not bypass authorization, send real communications or store credentials in results. Use local/disposable services for security/load cases and simulated external side effects.
+
 ## Files
 - Coach_Plus_Test_Pack.xlsx: master (Summary, Scenarios, Test_Data, Features, Test_Type_Guide, Earlier_QA_Audit)
 - scenarios.csv and test_data.csv: the same Scenarios and Test_Data as plain text
@@ -16,7 +22,7 @@
 
 ## How to run
 1. Record commit SHA, environment, browser and date.
-2. Order: Smoke, then P0, P1, P2. Priority is in the priority column (blank on existing rows: treat as P1).
+2. Order: preflight and fixture preparation, Smoke, then P0, P1, P2. Priority is in the priority column (blank on existing rows: treat as P1). Within each phase follow a dependency-ordered user journey; if a later-priority prerequisite is needed, create it as setup rather than prematurely marking that scenario PASS.
 3. Use the Test_Data rows with the same feature name. If input_value is blank and how_to_build_value is filled, build the value as described.
 4. Write results only in tester_status, actual_result, tester_evidence, issue_id, environment, commit_sha, date.
 5. PASS needs evidence you produced. prior_recorded_status is earlier history, not your result.
@@ -24,6 +30,14 @@
 7. expected_basis: "Spec" or "Code rule" mismatches are defects. For "General quality bar" or "Planned spec", report an unsafe result as a defect and an unclear product choice as a question.
 8. If the product and the expected result disagree, check the feature's ACCEPTANCE.md and code before filing. Do not edit expected results to make a test pass.
 9. Do not edit e2e/acceptance/ or application code during testing.
+
+## Dependency-ordered execution
+
+1. Preflight: confirm preview deployment SHA, matching dev config, test-account verification and fixture availability; inventory every feature workbook and reconcile master/additional IDs. Assign a run ID, map scenario IDs to data IDs and roles. Prepare isolated verified fresh and returning coach/owner, parent, staff/assistant and any supported other roles before functional execution. No passwords in reports.
+2. Smoke: reach sign-in and both signup paths; verify each role's entry and each feature's screen as its prerequisites become available. Create missing prerequisites through normal app flows, or seed clearly labeled fictional records when needed; distinguish seeded setup from tested creation behavior.
+3. P0, P1, P2 (repeat the corresponding priority through this journey): account and academy/family onboarding → academy setup/profile/listing → batches/classes/schedule → fictional parent/child and enrolment/invitations/trials → attendance, safety, teaching path, posts/feedback → parent discovery and acceptance, linked child views, inbox and replies → fee plans/invoices and simulated payment states → staff/role lifecycle, reports, settings, support, exports/closure. Exercise alternate/negative/boundary/empty/recovery and cross-role effects at the appropriate priority; use disposable backends for protected security/load probes. Exact dependencies and coverage come from the current workbooks, not this illustrative order.
+4. Keep prerequisite fixtures until dependent cases are complete; use separate disposable records for deletion, archive, failure and destructive lifecycle scenarios. Log evidence and fixture IDs at each step; investigate a FAIL without blocking unrelated journeys. Record BLOCKED with the precise missing prerequisite and resume once repaired.
+5. Preserve original workbook expectations. Save dated result copies in `testing/YYYY-MM-DD/<run-id>/` with per-test evidence and coverage reconciliation, plus defects with test/data IDs. Separate hosted, automated, and database evidence; no blanket PASS from suite totals. Report clean-up outcomes and remaining gaps.
 
 ## Test data
 Each feature test pass has 50 records. Mix: rule cases and input cases first (valid, invalid, boundary, Unicode, security probe), then fictional record variants. Some features take no typed input, so most of their records are setup variants. Test strings are stored as text; open CSV files as text so a spreadsheet does not run "=1+1".
