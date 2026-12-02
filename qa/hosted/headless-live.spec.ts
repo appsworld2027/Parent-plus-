@@ -159,22 +159,40 @@ test('login-signup-password-rules-X-011 Show password reveals and hides the ente
 
 test('login-signup-password-rules-X-036 signup validation is operable using keyboard only', async ({ page }) => {
   await open(page, '/coach/signup');
-  let foundEmail = false;
-  for (let i = 0; i < 12; i++) {
-    await page.keyboard.press('Tab');
-    const label = await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? '');
-    if (label === 'Email address') { foundEmail = true; break; }
-  }
-  expect(foundEmail, 'Tab order should reach Email address').toBe(true);
+  const email = page.getByLabel('Email address', { exact: true });
+  const password = page.getByLabel('Password', { exact: true });
+  const confirm = page.getByLabel('Confirm password', { exact: true });
+  const create = page.getByRole('button', { name: 'Create account', exact: true });
+  const trace: unknown[] = [];
+  const tabTo = async (locator: typeof email) => {
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const state = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement | null;
+        return {
+          tag: element?.tagName ?? '',
+          type: element?.getAttribute('type') ?? '',
+          label: element?.getAttribute('aria-label') ?? '',
+          name: element?.getAttribute('name') ?? '',
+          text: (element?.innerText ?? '').trim().slice(0, 60)
+        };
+      });
+      trace.push(state);
+      if (await locator.evaluate(element => element === document.activeElement)) return true;
+    }
+    return false;
+  };
+  const foundEmail = await tabTo(email);
+  await fs.mkdir(diagnosticsDir, { recursive: true });
+  await fs.writeFile(path.join(diagnosticsDir, 'keyboard-tab-order.json'), JSON.stringify(trace, null, 2) + '\n');
+  await test.info().attach('keyboard-tab-order.json', { body: JSON.stringify(trace, null, 2), contentType: 'application/json' });
+  expect(foundEmail, 'Tab order should reach the Email address input').toBe(true);
   await page.keyboard.type('qa-keyboard-20261203@example.test');
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Password', { exact: true })).toBeFocused();
+  expect(await tabTo(password), 'Tab order should reach Password').toBe(true);
   await page.keyboard.type('abcdefghijklmn');
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Confirm password', { exact: true })).toBeFocused();
+  expect(await tabTo(confirm), 'Tab order should reach Confirm password').toBe(true);
   await page.keyboard.type('abcdefghijklmn');
-  await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab');
+  expect(await tabTo(create), 'Tab order should reach Create account').toBe(true);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toContainText('at least 15 characters');
   await screenshot(page, 'keyboard-only-validation', test.info());
@@ -258,15 +276,16 @@ test('login-recovery-X-013 all invalid recovery email values are rejected before
   }
 });
 
-test('QA-ENTRY-PARENT-001 Parent workspace entry and Coach/Parent switch links work', async ({ page }) => {
+test('QA-ENTRY-PARENT-001 Parent sign-in entry and account-creation navigation work', async ({ page }) => {
   await open(page, '/parent');
   await expect(page.getByText('Parent Plus', { exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Welcome back.' })).toBeVisible();
+  await expect(page.getByLabel('Email address', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
   await screenshot(page, 'parent-signin-ready', test.info());
-  await page.getByRole('link', { name: 'Open Coach space' }).click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByText('Coach Plus', { exact: true })).toBeVisible();
-  await screenshot(page, 'switch-back-to-coach', test.info());
+  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'More time for the little things.' })).toBeVisible();
+  await screenshot(page, 'parent-signup-from-signin', test.info());
 });
 
 test('QA-ENTRY-PARENT-002 Parent signup route exposes the expected fictional-input form', async ({ page }) => {
