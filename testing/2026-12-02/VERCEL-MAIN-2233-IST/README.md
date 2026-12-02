@@ -40,12 +40,12 @@ After schema, FK, check-constraint and trigger preflight, seven run-owned fictio
 
 Exact IDs and cleanup rules: `FIXTURE-REGISTER.csv`. No existing rows were modified or deleted. Retain these records until their dependent journeys finish; then clean up only the listed run-owned IDs.
 
-Supplemental database authorization checks: **4/4 passed** using simulated fictional authenticated-user claims:
+Supplemental database authorization/function checks: **8/8 passed** using simulated fictional authenticated-user claims and rollback-only transactions:
 - Academy owner can read the seeded academy records.
 - Linked parent can read its message and link.
 - A second academy coach cannot read the first academy's invoice, trial, support, message or student.
 - Direct cross-academy invoice UPDATE is denied by database privileges.
-See `DATABASE-RLS-RESULTS.csv`. These are DB authorization tests, not live browser authentication.
+Four additional parent quick-signal checks passed: parent send/read, academy owner visibility, cross-academy coach denial, and parent withdrawal. The temporary QA class session and signal were rolled back; a post-check confirmed zero residual rows. See `DATABASE-RLS-RESULTS.csv`. These are DB authorization/function tests, not live browser authentication.
 
 ## Automated CI and local service harness
 
