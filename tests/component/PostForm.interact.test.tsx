@@ -31,11 +31,14 @@ const type = async (label: string, value: string) => {
 beforeEach(async () => {
   document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
   await act(async () => { root.render(<FeedbackProvider><ObservationsScreen academy={{ id: 'a1', name: 'Fictional', timezone: 'Asia/Kolkata' } as any} owner="o1" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /><ActionFeedback /></FeedbackProvider>); }); await tick();
-  await click('Write feedback');
 });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('Post form (V3)', () => {
+  it('PST-UI-09 the form is open straight away: no Write feedback gate', () => {
+    expect(button('Write feedback')).toBeUndefined(); expect(host.querySelector('[aria-label="Observation text"]')).not.toBeNull();
+    expect(host.querySelector('select[aria-label="Feedback batch"]')).not.toBeNull(); expect(button('Whole batch · selected')).toBeDefined(); expect(button('One child')).toBeDefined();
+  });
   it('PST-UI-01 the form asks "What happened today?" with a placeholder and keeps its accessible name', () => {
     expect(host.textContent).toContain('What happened today?'); const area = host.querySelector('[aria-label="Observation text"]') as HTMLTextAreaElement;
     expect(area.getAttribute('placeholder')).toContain('pinch pots');

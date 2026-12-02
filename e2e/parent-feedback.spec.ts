@@ -23,10 +23,10 @@ async function selectSubjects(page:Page) {
 }
 async function feedback(page:Page,linked=false) {
   await page.getByRole('tab',{name:'Post',exact:true}).click();
-  await page.getByRole('button',{name:'Write feedback',exact:true}).click();
+  
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
   if(linked)await page.getByRole('combobox',{name:'Linked class (optional)',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.classes[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByLabel('Observation text',{exact:true}).fill('Fictional Ria shaped a bowl independently. Practise a smooth rim.');
   await page.getByRole('button',{name:'Save feedback',exact:true}).click();
 

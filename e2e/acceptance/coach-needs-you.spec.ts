@@ -31,10 +31,10 @@ async function addStudent(page: Page, student: { id: string; name: string; archi
 // Uses the real Feedback screen, exactly as a coach would.
 async function writeFeedback(page: Page, student: string, kind: 'recorded' | 'draft') {
   await page.getByRole('button', { name: 'Write feedback for parents', exact: true }).click();
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true })
     .selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox', { name: 'Student for this feedback', exact: true }).selectOption(student);
+  await page.getByRole('button', { name: 'One child', exact: true }).click();
+  await page.getByRole('button', { name: await page.evaluate(id => window.__coachFixture.roster.students.find(s => s.id === id)!.name, student), exact: true }).click();
   await page.getByLabel('Observation text', { exact: true }).fill('Fictional note: shaped a clay bowl with care.');
   if (kind === 'recorded') {
     await page.getByRole('button', { name: 'Save feedback', exact: true }).click();

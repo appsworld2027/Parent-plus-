@@ -305,6 +305,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text style={styles.subtitle}>Preferences, password, data</Text>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Your account</Text>
+            <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
@@ -355,7 +356,6 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="View setup status" secondary onPress={() => navigate('Support')} />
           </View>
         </>}
-        <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
       <CoachBottomNav role={role} current={screen} onSelect={navigate} />

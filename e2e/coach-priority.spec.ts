@@ -62,9 +62,8 @@ async function recordedFeedback(page: Page) {
     state.roster.contacts.push({ student_id: '00000000-0000-0000-0000-000000000099', name: 'Unrelated Parent', email: null, phone: '+919999999999' });
   });
   await page.getByRole('button', { name: 'Write feedback for parents', exact: true }).click();
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByLabel('Observation text', { exact: true }).fill('Excellent work on the clay bowl. Practise shaping at home.');
   await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
 
