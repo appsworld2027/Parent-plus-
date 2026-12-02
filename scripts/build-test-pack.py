@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Coach Plus test pack: adds missing scenarios to each docs/product/<slug>/SCENARIOS.csv,
 writes docs/product/<slug>/TEST_DATA.csv (50 fictional records per feature test pass), and writes testing/test-pack/.
-Re-runnable: rows it owns have ids <slug>-X-nnn and are replaced; all other rows are left untouched.
+Re-runnable: existing scenario and test-data rows are immutable; new cases are appended with unused IDs.
 New rows are always NOT RUN. Usage (repo root): python3 scripts/build-test-pack.py"""
 import csv, os, re, glob, collections
 import openpyxl
@@ -138,7 +138,7 @@ FEATURES = [
    edges=[E('Privacy','Search drafts for child deadlines, ranks, scores or diagnoses','None are generated or suggested','P0')]),
  F('coach-plus-class-share','One-minute class close and share kit','Coach Plus','Coach',PL,'Finish a class','record quick observations, preview and share a class update','Coach previews; nothing sends by itself',[('Update text','announcement')],write=True,shares=True,timed=True,neigh='Spotlight, attendance, announcements',
    edges=[E('Usability','Time attendance, observation taps and update preview for 10 children','Target about 60 seconds; record the actual time'),E('Privacy','Review the group update text','No individual child detail','P0')]),
- F('coach-plus-child-card','Monthly child card','Coach Plus','Coach',PL,'Open a child','preview and share the card','Attendance, up to 3 dated observations, what the class works on next',[('Month','month')],shares=True,timed=True,neigh='monthly report',
+ F('child-card','Monthly child card','Coach Plus','Coach',PL,'Open a child','preview and share the card','Attendance, up to 3 dated observations, what the class works on next',[('Month','month')],shares=True,timed=True,neigh='monthly report',
    edges=[E('Functional','Child with no observations','Says there is too little to report; invents nothing','P0'),E('Privacy','Check card for scores, ranks, comparisons or other children','None','P0')]),
  F('coach-plus-coach-page','Parent info sheet and coach-shared page','Coach Plus','Coach, then parent with the link',B,'Listing tab, then Open coach page for parents','save a draft, share by link, preview, stop sharing','Off by default; only a Verified coach can share; link shows only activity, about, age group, area, price note and coach name',[('Activity','listing_sport'),('About your classes','listing_about'),('Age group','listing_age'),('Area or city','listing_location'),('Price note','listing_price')],write=True,shares=True,db='coach_pages',neigh='provider verification, private listing (C1.3), roster names',
    edges=[E('Privacy','Inspect the public page source, network data and the public read response','Only coach name, activity, about, age group, area, price note: no children, parent data, documents, phone, email, user id or exact home address','P0'),
@@ -305,100 +305,181 @@ def test_data(f):
         extra=[f'Test {nm} {k+1:02d}',f'{UNI[k%4]} {k+1}'][1 if k%9==8 else 0]
         rows.append(('Record variant','seed record',f'{extra}; age {3+k%5}; {c}','',f'Set up as described; {f["name"]} shows or excludes it according to its rules, never under another child, family or academy')); k+=1
     out=[]
-    for n,(cat,field,val,how,exp) in enumerate(rows[:50],1):
+    for n,(cat,field,val,how,exp) in enumerate(rows,1):
         out.append(dict(data_id=f"{f['slug']}-D-{n:02d}",feature=f['slug'],category=cat,field=field,input_value=val,how_to_build_value=how,expected_handling=exp,
             persona=f['actor'],setup=f"Academy 'TEST Studio {1+n%2}'; coach coach{1+n%2:02d}@example.test; parent parent{1+n%10:02d}@example.test; child 'Test {NAMES[n%len(NAMES)]}'"))
     return out
 
 # ---------------------------------------------------------------- write per-feature files
-def append_rows(p,rows,slug):
-    """Keep every existing non-generated row (even ones sitting after the generated block); replace only this script's own -X- rows."""
-    own=re.compile(re.escape(slug)+r'-X-\d{3}')
-    raw=open(p,'rb').read().decode('utf-8') if os.path.exists(p) else ''
-    nl='\r\n' if '\r\n' in raw else '\n'
-    header=next(csv.reader([raw.splitlines()[0]])) if raw else COLS
-    keep=[r for r in csv.DictReader(raw.splitlines(True) and __import__('io').StringIO(raw,newline='')) if not own.fullmatch(r['test_id'])] if raw else []
-    with open(p,'w',newline='',encoding='utf-8') as fh:
-        w=csv.DictWriter(fh,fieldnames=header,lineterminator=nl,extrasaction='ignore'); w.writeheader()
-        w.writerows(keep); w.writerows(rows)
+# Existing rows are authoritative, even if NOT RUN. Never infer ownership from an ID.
+# Reconciled feature folders are included without inventing new product requirements.
+EXISTING_FEATURES = {
+    'trial-enrolment': 'Trial enrolment',
+    'venue-reschedule-history': 'Venue and reschedule history',
+    'repeating-classes': 'Repeating classes',
+    'makeup-classes': 'Make-up classes',
+    'kind-checkins': 'Kind check-ins',
+    'parent-messages': 'Parent messages',
+    'followups': 'Follow-ups',
+    'academy-reports': 'Academy reports',
+    'support-cases': 'Support cases',
+    'account-export-closure': 'Account export and closure',
+    'staff-roles': 'Staff and roles',
+}
+for slug, name in EXISTING_FEATURES.items():
+    FEATURES.append(F(slug,name,'Coach Plus','Coach',PL,'Open the feature','complete the documented flow',
+                      'Matches the current prototype and feature contract'))
+
+def readcsv(p, cols, id_key):
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding='utf-8', newline='') as fh:
+        reader = csv.DictReader(fh)
+        if set(reader.fieldnames or []) != set(cols):
+            raise ValueError(f'{p}: unexpected CSV schema')
+        rows = list(reader)
+    ids = set()
+    for row in rows:
+        if None in row or any(v is None for v in row.values()) or not row[id_key] or row[id_key] in ids:
+            raise ValueError(f'{p}: malformed row or duplicate/empty {id_key}')
+        ids.add(row[id_key])
+    return rows
+
+def merge_rows(existing, candidates, id_key, prefix, width, identity):
+    # Stable identity excludes execution evidence and IDs. Existing payloads always win.
+    # If a generated ID collides with an edited row, allocate a new ID rather than replace it.
+    result = list(existing)
+    ids = {r[id_key] for r in result}
+    seen = {tuple(r[k] for k in identity) for r in result}
+    n = max((int(i[len(prefix):]) for i in ids
+             if i.startswith(prefix) and i[len(prefix):].isdigit()), default=0)
+    for candidate in candidates:
+        key = tuple(candidate[k] for k in identity)
+        if key in seen:
+            continue
+        n += 1
+        row = dict(candidate, **{id_key: f'{prefix}{n:0{width}d}'})
+        ids.add(row[id_key])
+        seen.add(key)
+        result.append(row)
+    return result
+
 def writecsv(p,cols,rows):
     with open(p,'w',newline='',encoding='utf-8') as fh:
         w=csv.DictWriter(fh,fieldnames=cols,lineterminator='\n'); w.writeheader(); w.writerows(rows)
-master=[]; alld=[]
-for f in FEATURES:
-    d=f"docs/product/{f['slug']}"; os.makedirs(d,exist_ok=True); p=f'{d}/SCENARIOS.csv'
-    existing=[r for r in csv.DictReader(open(p,encoding='utf-8'))] if os.path.exists(p) else []
-    existing=[r for r in existing if not re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id'])]
-    new=[]; hier=f"Master QA>{f['area']}>{f['name']}"
-    if not existing:
-        for cid,g,w,t in contract_rows(f['slug']):
-            new.append(dict(type='Acceptance',pre=f'[P0] [Basis: Spec {cid}] Given {g}',steps=f'{cid}: {w}',input='—',exp=t,pr='P0',basis=f'Spec {cid}'))
-    new+=scenarios(f)
-    added=[dict(test_id=f"{f['slug']}-X-{i:03d}",feature_hierarchy=hier,test_type=s['type'],preconditions=s['pre'],steps=s['steps'],input=s['input'],expected_result=s['exp'],actual_result='',evidence='',status='NOT RUN',issue_id='',environment='',commit_sha='',date='') for i,s in enumerate(new,1)]
-    # Never discard recorded evidence: an -X- row that a feature session already moved off NOT RUN is kept as written.
-    prior={r['test_id']:r for r in (csv.DictReader(open(p,encoding='utf-8')) if os.path.exists(p) else [])
-           if re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id']) and (r.get('status') or '').strip().upper() not in ('','NOT RUN')}
-    added=[prior.get(a['test_id'],a) for a in added]
-    # Hand-written extras (-X- numbers beyond the generated range, e.g. gap-closing rows) are kept, not regenerated away.
-    n_gen=len(added)
-    extra=[r for r in (csv.DictReader(open(p,encoding='utf-8')) if os.path.exists(p) else [])
-           if re.fullmatch(re.escape(f['slug'])+r'-X-\d{3}',r['test_id']) and int(r['test_id'][-3:])>n_gen]
-    added+=extra
-    new+=[dict(type='',pre='',steps='',input='',exp='',pr='',basis='Manual extra') for _ in extra]
-    append_rows(p,added,f['slug'])
-    td=test_data(f); writecsv(f'{d}/TEST_DATA.csv',DCOLS,td); alld+=td
-    for r in existing: master.append(dict(r,feature=f['slug'],area=f['area'],source='Existing scenario',pr='',basis='Existing'))
-    for r,s in zip(added,new): master.append(dict(r,feature=f['slug'],area=f['area'],source='Added 29 Nov',pr=s['pr'],basis=s['basis']))
-    f['_n']=(len(existing),len(added))
 
-missing=[os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv') if os.path.basename(os.path.dirname(p)) not in {f['slug'] for f in FEATURES}|{'child-card','trial-requests'}]  # built slices of coach-plus-child-card and coach-plus-trial-waitlist
-if missing: raise SystemExit(f'Features with scenarios but not in catalogue: {missing}')
+def plan_features():
+    slugs = {f['slug'] for f in FEATURES}
+    missing = sorted(os.path.basename(os.path.dirname(p)) for p in glob.glob('docs/product/*/SCENARIOS.csv')
+                     if os.path.basename(os.path.dirname(p)) not in slugs)
+    if missing:
+        raise ValueError(f'Features with scenarios but not in catalogue: {missing}')
+    if len(slugs) != len(FEATURES):
+        raise ValueError('Duplicate feature slug')
+    plans = []
+    all_ids, all_data_ids = set(), set()
+    for f in FEATURES:
+        slug = f['slug']
+        d = f'docs/product/{slug}'
+        p = f'{d}/SCENARIOS.csv'
+        existing = readcsv(p,COLS,'test_id')
+        old_data = readcsv(f'{d}/TEST_DATA.csv',DCOLS,'data_id')
+        new = []
+        for cid,g,w,t in contract_rows(slug):
+            # A documented criterion already represented in a scenario need not be duplicated.
+            if not any(re.search(r'(?<![\w-])'+re.escape(cid)+r'(?![\w-])',
+                                 ' '.join(r[k] for k in ('steps','expected_result','preconditions'))) for r in existing):
+                new.append(dict(type='Acceptance',pre=f'[P0] [Basis: Spec {cid}] Given {g}',steps=f'{cid}: {w}',input='—',exp=t))
+        if slug not in EXISTING_FEATURES:
+            new += scenarios(f)
+        elif not existing and not new:
+            raise ValueError(f'{slug}: no existing scenarios or parseable acceptance criteria')
+        hier=f"Master QA>{f['area']}>{f['name']}"
+        added=[dict(test_id='',feature_hierarchy=hier,test_type=s['type'],preconditions=s['pre'],
+                    steps=s['steps'],input=s['input'],expected_result=s['exp'],actual_result='',evidence='',
+                    status='NOT RUN',issue_id='',environment='',commit_sha='',date='') for s in new]
+        rows = merge_rows(existing,added,'test_id',f'{slug}-X-',3,('test_type','steps','input','expected_result'))
+        td = merge_rows(old_data,test_data(f),'data_id',f'{slug}-D-',2,
+                        ('category','field','input_value','how_to_build_value','expected_handling'))
+        for group, key, seen in ((rows,'test_id',all_ids),(td,'data_id',all_data_ids)):
+            for row in group:
+                if row[key] in seen:
+                    raise ValueError(f'Duplicate cross-feature {key}: {row[key]}')
+                seen.add(row[key])
+        plans.append((f,d,existing,rows,td))
+    return plans
 
-# ---------------------------------------------------------------- master workbook
-os.makedirs('testing/test-pack',exist_ok=True)
-MC=['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date']
-mrows=[dict(test_id=r['test_id'],area=r['area'],feature=r['feature'],test_type=r['test_type'],priority=r['pr'],source=r['source'],expected_basis=r['basis'],preconditions=r['preconditions'],steps=r['steps'],input=r['input'],expected_result=r['expected_result'],
-   prior_recorded_status=r['status'] if r['source']=='Existing scenario' else '',prior_evidence=r['evidence'],tester_status='NOT RUN',actual_result='',tester_evidence='',issue_id='',environment='',commit_sha='',date='') for r in master]
-writecsv('testing/test-pack/scenarios.csv',MC,mrows); writecsv('testing/test-pack/test_data.csv',DCOLS,alld)
-FONT='Arial'
-def sheet(ws,cols,rows,widths):
-    ws.append(cols)
-    for r in rows:
-        ws.append([r[c] for c in cols])
-        for c in ws[ws.max_row]:
-            if isinstance(c.value,str): c.data_type='s'   # never let test strings become formulas
-            c.font=Font(name=FONT,size=10); c.alignment=Alignment(wrap_text=True,vertical='top')
-    for c in ws[1]: c.font=Font(name=FONT,bold=True,color='FFFFFF'); c.fill=PatternFill('solid',fgColor='1F3864'); c.alignment=Alignment(wrap_text=True)
-    for i,cname in enumerate(cols,1): ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width=widths.get(cname,14)
-    ws.freeze_panes='B2'; ws.auto_filter.ref=ws.dimensions
-wb=openpyxl.Workbook(); rd=wb.active; rd.title='Read_Me'
-for line in open('testing/test-pack/README.md',encoding='utf-8').read().splitlines():
-    rd.append([line]); c=rd.cell(rd.max_row,1); c.data_type='s'; c.font=Font(name=FONT,bold=line.startswith('#')); c.alignment=Alignment(wrap_text=True,vertical='top')
-rd.column_dimensions['A'].width=120
-sm=wb.create_sheet('Summary'); sc=wb.create_sheet('Scenarios')
-sheet(sc,MC,mrows,{'test_id':30,'feature':26,'test_type':20,'preconditions':44,'steps':56,'expected_result':52,'prior_evidence':24,'actual_result':30,'tester_evidence':24})
-N=len(mrows)+1; col={c:openpyxl.utils.get_column_letter(i) for i,c in enumerate(MC,1)}
-dv=DataValidation(type='list',formula1='"PASS,FAIL,BLOCKED,NOT RUN,NOT APPLICABLE"'); sc.add_data_validation(dv); dv.add(f"{col['tester_status']}2:{col['tester_status']}{N}")
-rng=lambda c:f"Scenarios!${col[c]}$2:${col[c]}${N}"
-ST=['PASS','FAIL','BLOCKED','NOT RUN','NOT APPLICABLE']
-def table(title,key,keys):
-    sm.append([title,'Total']+ST)
-    for c in sm[sm.max_row]: c.font=Font(name=FONT,bold=True)
-    for k in keys:
-        n=sm.max_row+1
-        sm.append([k,f'=COUNTIF({rng(key)},$A{n})']+[f'=COUNTIFS({rng(key)},$A{n},{rng("tester_status")},"{s}")' for s in ST])
-    sm.append([])
-sm.append(['Live results from the Scenarios sheet (tester_status column)']); sm.append(['All scenarios',f'=COUNTA({rng("test_id")})']); sm.append([])
-types=sorted({r['test_type'] for r in mrows}); feats=[f['slug'] for f in FEATURES]
-table('By feature','feature',feats); table('By test type','test_type',types)
-sm.column_dimensions['A'].width=36
-for L in 'BCDEFG': sm.column_dimensions[L].width=15
-sheet(wb.create_sheet('Test_Data'),DCOLS,alld,{'data_id':32,'feature':28,'field':30,'input_value':50,'how_to_build_value':28,'expected_handling':60,'setup':60})
-cat=[dict(feature=f['slug'],name=f['name'],area=f['area'],build_status=f['status'],existing=f['_n'][0],added=f['_n'][1],total=sum(f['_n']),test_data_records=50) for f in FEATURES]
-sheet(wb.create_sheet('Features'),list(cat[0]),cat,{'feature':32,'name':46,'build_status':50})
-GUIDE={'Smoke':'Does it open at all','Acceptance':'Spec criteria','Functional':'Intended behaviour','Validation':'Bad input refused','Boundary':'Edges of limits','Regression':'Old behaviour still works','Database/Integration':'Stored data and parts working together','Authorization/Security':'Who may see or change what','Security':'Hostile input and abuse','Privacy':'Data goes only where intended','Failure/Recovery':'Errors, offline, retry','Concurrency':'Repeated or simultaneous actions','UI state':'Loading, empty, many','Localization/Time':'Time zone and date edges','Performance':'Scale and speed','Accessibility':'Keyboard, screen reader, contrast, text size','Compatibility':'Browsers, devices, widths','Usability':'Human or exploratory judgement','Observability':'Useful, safe logs'}
-sheet(wb.create_sheet('Test_Type_Guide'),['test_type','meaning','scenarios'],[dict(test_type=t,meaning=GUIDE.get(t,'Label used by existing scenarios'),scenarios=sum(r['test_type']==t for r in mrows)) for t in types],{'test_type':34,'meaning':60})
-leg=list(csv.DictReader(open('testing/qa-scenarios.csv',encoding='utf-8')))
-sheet(wb.create_sheet('Earlier_QA_Audit'),list(leg[0]),leg,{'scenario':60,'expected':50,'evidence':36,'product_area':30,'discipline_type':30,'notes':30})
-wb.save('testing/test-pack/Coach_Plus_Test_Pack.xlsx')
-print('features',len(FEATURES),'scenarios',len(mrows),'existing',sum(f['_n'][0] for f in FEATURES),'added',sum(f['_n'][1] for f in FEATURES),'data',len(alld),'legacy',len(leg))
+def build():
+    # Validate every input before any feature or master file is written.
+    plans = plan_features()
+    with open('testing/test-pack/README.md',encoding='utf-8') as fh:
+        readme = fh.read()
+    with open('testing/qa-scenarios.csv',encoding='utf-8') as fh:
+        leg = list(csv.DictReader(fh))
+    if not leg:
+        raise ValueError('Missing earlier QA audit rows')
+    master=[]; alld=[]
+    for f,d,existing,rows,td in plans:
+        os.makedirs(d,exist_ok=True)
+        writecsv(f'{d}/SCENARIOS.csv',COLS,rows)
+        writecsv(f'{d}/TEST_DATA.csv',DCOLS,td)
+        alld += td
+        for index,r in enumerate(rows):
+            pr = re.search(r'\[(P[0-3])\]',r['preconditions'])
+            basis = re.search(r'\[Basis: ([^\]]+)\]',r['preconditions'])
+            master.append(dict(r,feature=f['slug'],area=f['area'],
+                               source='Existing scenario' if index<len(existing) else 'Added by generator',
+                               pr=pr[1] if pr else '',basis=basis[1] if basis else 'Existing'))
+        f['_n']=(len(existing),len(rows)-len(existing))
+        f['_data_n']=len(td)
+    # ---------------------------------------------------------------- master workbook
+    os.makedirs('testing/test-pack',exist_ok=True)
+    MC=['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date']
+    mrows=[dict(test_id=r['test_id'],area=r['area'],feature=r['feature'],test_type=r['test_type'],priority=r['pr'],source=r['source'],expected_basis=r['basis'],preconditions=r['preconditions'],steps=r['steps'],input=r['input'],expected_result=r['expected_result'],
+       prior_recorded_status=r['status'],prior_evidence=r['evidence'],tester_status='NOT RUN',actual_result='',tester_evidence='',issue_id='',environment='',commit_sha='',date='') for r in master]
+    writecsv('testing/test-pack/scenarios.csv',MC,mrows); writecsv('testing/test-pack/test_data.csv',DCOLS,alld)
+    FONT='Arial'
+    def sheet(ws,cols,rows,widths):
+        ws.append(cols)
+        for r in rows:
+            ws.append([r[c] for c in cols])
+            for c in ws[ws.max_row]:
+                if isinstance(c.value,str): c.data_type='s'   # never let test strings become formulas
+                c.font=Font(name=FONT,size=10); c.alignment=Alignment(wrap_text=True,vertical='top')
+        for c in ws[1]: c.font=Font(name=FONT,bold=True,color='FFFFFF'); c.fill=PatternFill('solid',fgColor='1F3864'); c.alignment=Alignment(wrap_text=True)
+        for i,cname in enumerate(cols,1): ws.column_dimensions[openpyxl.utils.get_column_letter(i)].width=widths.get(cname,14)
+        ws.freeze_panes='B2'; ws.auto_filter.ref=ws.dimensions
+    wb=openpyxl.Workbook(); rd=wb.active; rd.title='Read_Me'
+    for line in readme.splitlines():
+        rd.append([line]); c=rd.cell(rd.max_row,1); c.data_type='s'; c.font=Font(name=FONT,bold=line.startswith('#')); c.alignment=Alignment(wrap_text=True,vertical='top')
+    rd.column_dimensions['A'].width=120
+    sm=wb.create_sheet('Summary'); sc=wb.create_sheet('Scenarios')
+    sheet(sc,MC,mrows,{'test_id':30,'feature':26,'test_type':20,'preconditions':44,'steps':56,'expected_result':52,'prior_evidence':24,'actual_result':30,'tester_evidence':24})
+    N=len(mrows)+1; col={c:openpyxl.utils.get_column_letter(i) for i,c in enumerate(MC,1)}
+    dv=DataValidation(type='list',formula1='"PASS,FAIL,BLOCKED,NOT RUN,NOT APPLICABLE"'); sc.add_data_validation(dv); dv.add(f"{col['tester_status']}2:{col['tester_status']}{N}")
+    rng=lambda c:f"Scenarios!${col[c]}$2:${col[c]}${N}"
+    ST=['PASS','FAIL','BLOCKED','NOT RUN','NOT APPLICABLE']
+    def table(title,key,keys):
+        sm.append([title,'Total']+ST)
+        for c in sm[sm.max_row]: c.font=Font(name=FONT,bold=True)
+        for k in keys:
+            n=sm.max_row+1
+            sm.append([k,f'=COUNTIF({rng(key)},$A{n})']+[f'=COUNTIFS({rng(key)},$A{n},{rng("tester_status")},"{s}")' for s in ST])
+        sm.append([])
+    sm.append(['Live results from the Scenarios sheet (tester_status column)']); sm.append(['All scenarios',f'=COUNTA({rng("test_id")})']); sm.append([])
+    types=sorted({r['test_type'] for r in mrows}); feats=[f['slug'] for f in FEATURES]
+    table('By feature','feature',feats); table('By test type','test_type',types)
+    sm.column_dimensions['A'].width=36
+    for L in 'BCDEFG': sm.column_dimensions[L].width=15
+    sheet(wb.create_sheet('Test_Data'),DCOLS,alld,{'data_id':32,'feature':28,'field':30,'input_value':50,'how_to_build_value':28,'expected_handling':60,'setup':60})
+    cat=[dict(feature=f['slug'],name=f['name'],area=f['area'],build_status=f['status'],existing=f['_n'][0],added=f['_n'][1],total=sum(f['_n']),test_data_records=f['_data_n']) for f in FEATURES]
+    sheet(wb.create_sheet('Features'),list(cat[0]),cat,{'feature':32,'name':46,'build_status':50})
+    GUIDE={'Smoke':'Does it open at all','Acceptance':'Spec criteria','Functional':'Intended behaviour','Validation':'Bad input refused','Boundary':'Edges of limits','Regression':'Old behaviour still works','Database/Integration':'Stored data and parts working together','Authorization/Security':'Who may see or change what','Security':'Hostile input and abuse','Privacy':'Data goes only where intended','Failure/Recovery':'Errors, offline, retry','Concurrency':'Repeated or simultaneous actions','UI state':'Loading, empty, many','Localization/Time':'Time zone and date edges','Performance':'Scale and speed','Accessibility':'Keyboard, screen reader, contrast, text size','Compatibility':'Browsers, devices, widths','Usability':'Human or exploratory judgement','Observability':'Useful, safe logs'}
+    sheet(wb.create_sheet('Test_Type_Guide'),['test_type','meaning','scenarios'],[dict(test_type=t,meaning=GUIDE.get(t,'Label used by existing scenarios'),scenarios=sum(r['test_type']==t for r in mrows)) for t in types],{'test_type':34,'meaning':60})
+    sheet(wb.create_sheet('Earlier_QA_Audit'),list(leg[0]),leg,{'scenario':60,'expected':50,'evidence':36,'product_area':30,'discipline_type':30,'notes':30})
+    wb.save('testing/test-pack/Coach_Plus_Test_Pack.xlsx')
+    print('features',len(FEATURES),'scenarios',len(mrows),'existing',sum(f['_n'][0] for f in FEATURES),'added',sum(f['_n'][1] for f in FEATURES),'data',len(alld),'legacy',len(leg))
+
+
+if __name__ == '__main__':
+    build()
