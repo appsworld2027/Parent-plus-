@@ -1,0 +1,90 @@
+name: Parent Plus hosted headless UI QA
+
+on:
+  push:
+    branches:
+      - qa/headless-hosted-2026-12-03
+    paths:
+      - '.github/workflows/qa-hosted-headless.yml'
+      - 'qa/hosted/**'
+      - 'scripts/build-hosted-qa-report.mjs'
+      - 'testing/test-pack/scenarios.csv'
+      - 'testing/test-pack/test_data.csv'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hosted-headless-qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  hosted-headless:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BASE_URL: https://parent-plus-varcel.vercel.app
+      QA_DEPLOYMENT_URL: https://parent-plus-varcel.vercel.app/
+      QA_DEPLOYED_COMMIT: 301c3989cb9c5ccfa060766de6f3ecf4caf57625
+      QA_RUN_ID: HEADLESS-2026-12-03-${{ github.run_id }}
+      QA_REPORT_DIR: testing/2026-12-03/HEADLESS-2026-12-03-${{ github.run_id }}
+      QA_SCREENSHOT_DIR: qa-results/headless-live/screenshots
+      QA_RESULTS_FILE: qa-results/headless-live/results.json
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Record run start time
+        run: |
+          mkdir -p qa-results/headless-live
+          echo "QA_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run real hosted UI interactions
+        id: browser
+        continue-on-error: true
+        run: |
+          mkdir -p "$QA_SCREENSHOT_DIR" qa-results/headless-live/diagnostics
+          npx playwright test --config qa/hosted/playwright.config.ts
+
+      - name: Build complete dated HTML report and scenario register
+        if: always()
+        run: node scripts/build-hosted-qa-report.mjs
+
+      - name: Upload report and screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-plus-headless-qa-${{ github.run_id }}
+          path: ${{ env.QA_REPORT_DIR }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Commit report and screenshots to the QA branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$QA_REPORT_DIR"
+          if ! git diff --cached --quiet; then
+            git commit -m "test: publish hosted headless QA evidence $QA_RUN_ID"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Preserve the browser assertion result
+        if: steps.browser.outcome == 'failure'
+        run: exit 1
