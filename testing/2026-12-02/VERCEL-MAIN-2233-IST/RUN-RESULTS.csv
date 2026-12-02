@@ -9,3 +9,5 @@ parent-attendance-X-001,N/A,NOT APPLICABLE,"Parent attendance UI is deliberately
 
 LOCAL-SUPABASE-SUITE-20261202,N/A,PASS,"Disposable local Supabase integration journeys for Auth, REST, Storage and Mailpit.","13 passed, 0 failed, 0 blocked; containers and test data removed after run. GitHub Actions run 46935775736.",,"Disposable local Docker Supabase; 14-migration core profile","4bc82dc6537e7767e4e238dff21a548eb181b3b9",2026-12-02
 LOCAL-SUPABASE-GUARDS-20261202,N/A,PASS,"Local Docker and migration-boundary safety guards.","10 passed, 0 failed; includes missing/unknown migration and timestamp pattern checks. GitHub Actions run 46935775736.",,"GitHub Actions Ubuntu runner","4bc82dc6537e7767e4e238dff21a548eb181b3b9",2026-12-02
+
+DB-PARENT-SIGNALS-20261202,N/A,PASS,"Parent quick-signal RPC, owner visibility, cross-academy isolation and withdrawal.","4/4 passed in parentplus-dev with fictional claims and transaction rollback; no QA session/signal persisted.",,"parentplus-dev","301c3989cb9c5ccfa060766de6f3ecf4caf57625",2026-12-02
