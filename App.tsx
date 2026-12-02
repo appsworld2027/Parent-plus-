@@ -40,6 +40,8 @@ import { PrototypeIcon } from './src/ui/PrototypeIcon';
 import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { CoachTopBar } from './src/ui/CoachTopBar';
+import { MenuList } from './src/ui/MenuList';
+import { menuRowsFor, newInV3For, menuTarget, type MenuRow, type MenuView } from './src/ui/menuRows';
 import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
 import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
 import { useTodayHeader } from './src/today/useTodayHeader';
@@ -90,6 +92,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const auth = useAuth();
   const [screen, setScreen] = useState<Screen>('Today');
   const [weekKey, setWeekKey] = useState(0);
+  const [menuView, setMenuView] = useState<MenuView>('root');
+  const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
@@ -160,19 +164,29 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'Today') return false;
+      if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy]);
+  }, [screen, formDirty, formBusy, menuView]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen) {
-    setMetricOpen(null); setSettingsOpen(false); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
     setScreen(next); setNotice('');
+  }
+  // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
+  function openMenuRow(row: MenuRow) {
+    const target = menuTarget(row.key);
+    if (target.type === 'screen') {
+      if (row.key === 'batches') setLaunchBatch(false);
+      navigate(target.screen);
+    } else if (target.type === 'view') setMenuView(target.view);
+    else { setNotBuiltTitle(row.title); setMenuView('notBuilt'); }
   }
   function runDiagnostic() {
     const event = diagnostics.record('CONTROLLED_FAILURE');
@@ -206,7 +220,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
-          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else navigate('Today'); }}
+          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -262,29 +276,50 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? <>
-          <Text style={styles.eyebrow}>HERE TO HELP</Text>
-          <Text accessibilityRole="header" style={styles.heading}>Setup & support</Text>
-          <Text style={styles.subtitle}>A clear view of what is ready and what comes next.</Text>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>New in v3</Text>
+          <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>
+          <MenuList rows={newInV3For(role)} onOpen={openMenuRow} />
+          <Text accessibilityRole="header" style={styles.heading}>Menu</Text>
+          <MenuList rows={menuRowsFor(role)} onOpen={openMenuRow} />
+        </> : menuView === 'reports' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Reports</Text>
+          {auth.academy ? <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /> : <Text style={styles.small}>Sign in to load reports.</Text>}
+        </> : menuView === 'messages' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Messages and announcements</Text>
+          <CoachMessagesToday onOpen={(_link, student) => { setLaunchStudent(student); navigate('Students'); }} />
+          {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
+        </> : menuView === 'trials' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
+          {auth.academy && <VisitorRequestsCard />}
+          <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
+          <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
+        </> : menuView === 'staff' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Staff and roles</Text>
+          {auth.academy ? <AssistantsCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to manage staff.</Text>}
+        </> : menuView === 'myweek' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
+          {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
+        </> : menuView === 'settings' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Settings and account</Text>
+          <Text style={styles.subtitle}>Preferences, password, data</Text>
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Your account</Text>
-            <Action label="Profile" secondary onPress={() => navigate('Profile')} />
-            <Action label="Listing" secondary onPress={() => navigate('Listing')} />
+            {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
+            {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
+          {auth.academy && <HolidaysCard academy={auth.academy.id} />}
+        </> : menuView === 'support' ? <>
+          <Text accessibilityRole="header" style={styles.heading}>Support and safety</Text>
+          <Text style={styles.subtitle}>Cases and moderation</Text>
+          {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Public configuration</Text><Text style={styles.statusValue}>{appConfig.configured ? 'Provided' : 'Not configured'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Supabase connection</Text><Text style={styles.statusValue}>{auth.academy ? 'Workspace loaded' : 'Not verified'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Payment collection</Text><Text style={styles.statusValue}>Not enabled</Text></View>
             <Text style={styles.small}>{auth.academy ? `Academy: ${auth.academy.name}` : appConfig.configured ? 'Project settings are present. Sign in to verify your workspace connection.' : 'The app starts safely without project settings. Your coding partner will configure the connection.'}</Text>
-            {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
-            {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
-          {auth.academy && <VisitorRequestsCard />}
-          {auth.academy && <HolidaysCard academy={auth.academy.id} />}
-          {auth.academy && <AssistantsCard academy={auth.academy.id} />}
-          {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
-          {auth.academy && <AcademyReportCard key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>Report a problem</Text>
             <Text style={styles.small}>Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials.</Text>
@@ -301,7 +336,15 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
           <FontLicense />
           {!!report && <View style={styles.card}><Text style={styles.sectionTitle}>Sanitized report</Text><Text selectable testID="diagnostic-report" style={styles.report}>{report}</Text></View>}
-        </> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+        </> : <>
+          <Text accessibilityRole="header" style={styles.heading}>{notBuiltTitle}</Text>
+          <View style={styles.empty}>
+            <PrototypeIcon name="star" size={38} color={c.sky}/>
+            <Text style={styles.sectionTitle}>Not built yet</Text>
+            <Text style={styles.emptyBody}>This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.</Text>
+            <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
+          </View>
+        </>) : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
@@ -352,6 +395,7 @@ const styles = StyleSheet.create({
   brand:{fontSize:15,color:c.white,fontWeight:'800'},brandSub:{fontSize:10.5,color:c.muted,fontWeight:'700',marginTop:1},
   supportIcon:{width:40,height:40,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:c.outline},
   scrollContent:{paddingBottom:18},content:{paddingHorizontal:18,paddingTop:10,gap:12},releaseRow:{flexDirection:'row',justifyContent:'space-between',alignItems:'center'},
+  proposedTag:{alignSelf:'flex-start',backgroundColor:c.grape,borderRadius:10,paddingHorizontal:8,paddingVertical:2,marginTop:-6},proposedTagText:{color:c.black,fontSize:11,fontWeight:'800'},
   release:{fontSize:9.5,fontWeight:prototypeWeight(750),color:c.muted},version:{fontSize:10,color:c.dim},
   eyebrow:{fontSize:10,fontWeight:'800',letterSpacing:1.5,color:c.sky,marginTop:10},heading:{fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.white},
   subtitle:{fontSize:13,lineHeight:18.2,color:c.muted},needsYouHeading:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.white,marginTop:10},needsYouError:{fontSize:12.5,lineHeight:19,color:c.rose,marginTop:6},

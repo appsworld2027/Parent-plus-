@@ -41,7 +41,7 @@ test('TOP-02 back arrow returns to Today from another tab; bell opens Today from
 test('TOP-03 menu still opens Setup and support (every existing function reachable)',async({page})=>{
   await open(page);
   await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
-  await expect(page.getByText('Setup & support')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Menu',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Go back',exact:true})).toBeVisible();
   await shot(page,'topbar-menu');
 });

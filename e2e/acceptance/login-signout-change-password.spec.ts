@@ -208,7 +208,8 @@ async function signedIn(page: Page, email = A_EMAIL, password = OLD_PASSWORD) {
 const SETTINGS_ENTRY = /^(Open )?settings$/i;
 async function openSettings(page: Page) {
   if (!(await page.getByRole('button', { name: SETTINGS_ENTRY }).first().isVisible()))
-    await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+    { await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+      await page.getByRole('button', { name: 'Settings and account', exact: true }).click(); }
   await page.getByRole('button', { name: SETTINGS_ENTRY }).first().click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
 }
@@ -234,6 +235,7 @@ async function changePassword(page: Page, current: string, next: string, confirm
 }
 async function signOutHere(page: Page) {
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   const here = page.getByRole('button', { name: 'Sign out', exact: true });
   if (!(await here.first().isVisible())) await openSettings(page);
   await here.first().click();

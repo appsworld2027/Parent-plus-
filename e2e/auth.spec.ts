@@ -50,6 +50,7 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   await page.reload();
   await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Open support and diagnostics' }).click();
+  await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
   await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
   if (process.env.PLAYWRIGHT_BASE_URL) {
     // Production deployments intentionally omit developer failure controls.
@@ -190,7 +191,7 @@ test('signing out one tab cannot erase another tab’s pending recovery email pr
  const request=await context.newPage();await backend(request);await request.goto('/auth/recovery');
  await request.getByLabel('Email address',{exact:true}).fill('coach@example.test');await request.getByRole('button',{name:'Send recovery email',exact:true}).click();await expect(request.getByRole('status')).toContainText('If an account exists');
  const flow=await request.evaluate(()=>Object.keys(localStorage).map(key=>key.match(/-flow-([a-zA-Z0-9_-]{8,64})-code-verifier$/)?.[1]).find(Boolean));expect(flow).toBeTruthy();
- await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await page.getByRole('button',{name:'Settings and account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  const recovery=await context.newPage();await backend(recovery);await recovery.goto(`/auth/recovery?code=fictional-preserved-email&sb_flow_id=${flow}`);
  await expect(recovery.getByRole('heading',{name:'Choose a new password.',exact:true})).toBeVisible();
