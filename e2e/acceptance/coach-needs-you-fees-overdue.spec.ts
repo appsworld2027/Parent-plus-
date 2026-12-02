@@ -199,10 +199,11 @@ test('AC-16 a fee overdue only from last month shows on Today and in the Fees "O
   await reopenToday(page);
   await expectFees(page, '1 fee overdue', '₹2,000');
   await feesItem(page).click();
-  const rows = page.getByTestId('fees-overdue-section').getByTestId('fees-overdue-row');
+  await page.getByRole('button', { name: 'Overdue · all months', exact: true }).click();
+  const rows = page.getByTestId('fee-row');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Fictional Zoya');
-  await expect(rows.first()).toContainText(/Oct(ober)? 2026|2026-10/);
+  await expect(rows.first()).toContainText('2026-10');
 });
 
 // GUARD: resolving Ria's default feedback already leaves the existing empty card; it must stay empty with no overdue fees.

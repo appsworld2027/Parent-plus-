@@ -23,6 +23,7 @@ V3 `V.fees` has no always-visible "Overdue" section and no "Collected for this m
 |---|---|---|
 | coach-needs-you-fees-overdue.spec.ts:180-195 (AC-03) | heading "Overdue"; `fees-overdue-section` with one row per student (Zoya both months, summed ₹5,500; Kabir ₹2,500) above the text "Collected for this month" | click chip "Overdue · all months"; three `fee-row` rows: Zoya 2026-09 ₹2,000, Zoya 2026-10 ₹3,500, Kabir 2026-10 ₹2,500; `fees-overdue-section` absent. Meaning change: per-student summing is gone because V3 lists invoices; every amount, student, month and batch is still asserted. Row order is no longer asserted (the data load orders by id). |
 | coach-needs-you-fees-overdue.spec.ts:322 (AC-10) | heading "Overdue" visible | click chip "Overdue · all months"; one `fee-row` containing ₹2,000 |
+| coach-needs-you-fees-overdue.spec.ts:202-205 (AC-16) | `fees-overdue-section` / `fees-overdue-row` count 1, text "Fictional Zoya", month Oct 2026 or 2026-10 | click chip "Overdue · all months"; one `fee-row` with "Fictional Zoya" and "2026-10" |
 
 Source removed: the Overdue section and the "Collected for this month" caption in `src/fees/FeesScreen.tsx`.
 
@@ -31,3 +32,4 @@ e2e/observations.spec.ts, parent-feedback, coach-priority, coach-workflows, pare
 
 ## Item 34 (Coach space / Parent space toggle)
 V3 has no workspace toggle on any coach screen. It was rendered under every coach screen in `App.tsx`; it now sits only in the Menu "Your account" card, so the Parent app stays reachable. App.tsx edits: the bottom `<WorkspaceSwitcher>` line removed; one `<WorkspaceSwitcher>` line added inside the "Your account" card.
+
