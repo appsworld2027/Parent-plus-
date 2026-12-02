@@ -32,6 +32,7 @@ async function loginParent(page: Page) {
 }
 
 test('PA-PROD-01 parent attendance remains hidden in the production build', async ({ page }) => {
+  test.skip(!process.env.PLAYWRIGHT_BASE_URL, 'Production-only feature flag assertion; local flag-enabled E2E covers the full feature.');
   await seedParent(page);
   await loginParent(page);
   await page.getByRole('tab',{name:'Parent Week',exact:true}).click();
