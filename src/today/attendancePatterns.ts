@@ -1,4 +1,5 @@
 import type { Enrolment, Student } from '../roster/model';
+import { isPausedOn, type Pause } from '../roster/pauses';
 
 export const ABSENCE_STREAK = 3;
 export type PatternSession = { id: string; batch_id: string; starts_at: string; status: string };
@@ -7,7 +8,7 @@ export type PatternAlert = { studentId: string; name: string; batchId: string; s
 
 // Leading run of 'absent' among the latest marked, non-cancelled, past classes of a batch. Late counts as attending;
 // an unmarked class ends the run (never alert on missing data). Alert at >= 3. One alert per child+batch.
-export function attendanceAlerts(sessions: PatternSession[], marks: PatternMark[], students: Student[], enrolments: Enrolment[], today: string, now: Date): PatternAlert[] {
+export function attendanceAlerts(sessions: PatternSession[], marks: PatternMark[], students: Student[], enrolments: Enrolment[], today: string, now: Date, pauses: Pause[] = []): PatternAlert[] {
   const byStudent = new Map(students.filter(s => !s.archived_at).map(s => [s.id, s]));
   const mark = new Map(marks.map(m => [`${m.session_id}|${m.student_id}`, m.status]));
   const past = sessions.filter(x => x.status !== 'cancelled' && Date.parse(x.starts_at) <= now.getTime())
@@ -15,7 +16,7 @@ export function attendanceAlerts(sessions: PatternSession[], marks: PatternMark[
   const out: PatternAlert[] = []; const seen = new Set<string>();
   for (const e of enrolments) {
     const student = byStudent.get(e.student_id);
-    if (!student || e.starts_on > today || (e.ends_on && e.ends_on < today)) continue;
+    if (!student || e.starts_on > today || (e.ends_on && e.ends_on < today) || isPausedOn(pauses, e.id, today)) continue;
     const key = `${e.student_id}|${e.batch_id}`; if (seen.has(key)) continue; seen.add(key);
     let streak = 0;
     for (const x of past.filter(p => p.batch_id === e.batch_id)) {

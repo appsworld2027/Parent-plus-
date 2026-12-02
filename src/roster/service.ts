@@ -2,6 +2,7 @@ import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import type { BatchDraft, Roster, StudentDraft } from './model';
 import { parseBatchFee } from './model';
+import type { Pause } from './pauses';
 
 export function rosterFailure(error: unknown, fallback: string) {
   const code = typeof error === 'object' && error && 'code' in error ? error.code : '';
@@ -30,7 +31,31 @@ export async function loadRoster(academy: string): Promise<Roster> {
     rows('students','id,name,age_years,archived_at,proficiency_level').catch(error => {if(['42703','PGRST204'].includes(String(error?.code)))return rows('students','id,name,age_years,archived_at');throw error;}), rows('student_contacts','student_id,name,email,phone',true),
     rows('batches','id,name,room,monthly_fee_paise,archived_at,instructor').catch(error => { if (['42703', 'PGRST204'].includes(String(error?.code))) return rows('batches', 'id,name,room,monthly_fee_paise,archived_at'); throw error; }), rows('enrolments','id,student_id,batch_id,starts_on,ends_on'),
   ]);
-  return { students, contacts, batches, enrolments } as Roster;
+  return { students, contacts, batches, enrolments, pauses: await loadPauses(academy) } as Roster;
+}
+// Pauses are an optional overlay: if the table is not installed yet or the read fails, nothing shows as paused
+// (the database still enforces every pause on attendance saves and invoices).
+export async function loadPauses(academy: string): Promise<Pause[]> {
+  if (!supabase) return [];
+  try {
+    const all: Pause[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const result = await supabase.from('enrolment_pauses').select('id,enrolment_id,paused_from,paused_until,cancelled_at').eq('academy_id', academy).is('cancelled_at', null).order('id').range(offset, offset + 499);
+      if (result.error) return [];
+      all.push(...((result.data ?? []) as Pause[]));
+      if ((result.data?.length ?? 0) < 500) return all;
+    }
+  } catch { return []; }
+}
+export async function pauseEnrolment(student: string, batch: string, from: string | null, until: string | null) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('pause_enrolment', { target_student: student, target_batch: batch, from_day: from, until_day: until });
+  if (result.error) throw result.error;
+}
+export async function resumeEnrolment(student: string, batch: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('resume_enrolment', { target_student: student, target_batch: batch });
+  if (result.error) throw result.error;
 }
 // Migration 002 is required: one trusted transaction saves the student, primary
 // contact and added enrolments. Do not replace this with three independent writes.

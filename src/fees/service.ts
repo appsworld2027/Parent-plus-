@@ -1,5 +1,6 @@
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { loadPauses } from '../roster/service';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
 export function feeFailure(error: unknown, fallback: string) {
@@ -35,7 +36,7 @@ export async function loadFeeContext(academy: string): Promise<FeeContext> {
     rows('students', 'id,name,archived_at'), rows('batches', 'id,name,monthly_fee_paise,archived_at'),
     rows('enrolments', 'id,student_id,batch_id,starts_on,ends_on'),
   ]);
-  return { students, batches, enrolments } as FeeContext;
+  return { students, batches, enrolments, pauses: await loadPauses(academy) } as FeeContext;
 }
 export async function listInvoices(academy: string, month: string, cursor?: Pick<Invoice, 'id' | 'created_at'>) {
   if (!supabase) throw new Error('Client unavailable');
