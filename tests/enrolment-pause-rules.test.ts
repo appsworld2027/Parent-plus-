@@ -91,7 +91,10 @@ describe('review fixes: messages and streaks', () => {
     expect(feeFailure({ code: '22023', message: 'other' }, 'x')).toContain('Review the dates');
   });
   it('PA-R-14 an attendance refusal from a pause/resume race says to reload; other refusals are unchanged', () => {
-    for (const message of ['Student is not enrolled for this session', 'Roster changed; reopen the class and mark every enrolled student']) expect(classFailure({ code: message.startsWith('Roster') ? '40001' : '22023', message }, 'x')).toContain('Someone paused or resumed a child; reload the class and try again');
+    for (const [code, message] of [['22023', 'Student is not enrolled for this session'], ['40001', 'Roster changed; reopen the class and mark every enrolled student']]) expect(classFailure({ code, message }, 'x')).toContain('The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again.');
+    // wrong code with similar words, or a different roster cause, must not borrow the message
+    expect(classFailure({ code: '99999', message: 'Roster changed' }, 'fallback')).toContain('fallback');
+    expect(classFailure({ code: '40001', message: 'Roster changed; a child was added' }, 'x')).toContain('roster changed');
     expect(classFailure({ code: '40001', message: 'Class changed; reopen before saving attendance' }, 'x')).toContain('Reopen the class');
   });
   const st = [{ id: 's1', name: 'Ria', age_years: 5, archived_at: null }]; const en = [{ id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on: null }];
@@ -106,6 +109,11 @@ describe('review fixes: messages and streaks', () => {
   it('PA-R-16 absences on or after the pause start do not build a streak; a streak of 2 before plus later absences is not 3', () => {
     const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), sess('2026-11-30', 3), sess('2026-12-01', 4)];
     expect(run(ss, [p('2026-11-30', null)])).toEqual([]);
+  });
+  it('PA-R-18 pause day compared in the academy timezone: a 02:00 IST class on the pause day (21:00 UTC the day before) is on the pause day', () => {
+    const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), { id: 'x3', batch_id: 'b1', starts_at: '2026-11-29T21:00:00Z', status: 'scheduled' }]; // 2026-11-30 02:00 IST
+    expect(attendanceAlerts(ss, absent(ss), st, en, '2026-12-02', new Date('2026-12-02T10:00:00Z'), [p('2026-11-30', null)], 'Asia/Kolkata')).toEqual([]);
+    expect(attendanceAlerts(ss, absent(ss), st, en, '2026-12-02', new Date('2026-12-02T10:00:00Z'), [p('2026-11-30', null)], 'UTC')[0].streak).toBe(3);
   });
   it('PA-R-17 a pause that ended or has not started yet does not change the alert', () => {
     const ss = [sess('2026-11-10', 1), sess('2026-11-17', 2), sess('2026-11-24', 3)];

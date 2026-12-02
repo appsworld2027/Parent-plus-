@@ -91,16 +91,22 @@ describe('PA-DB pause and resume rules', () => {
   });
 });
 
-describe('PA-DB review fix: ended class with no marks', () => {
-  it('PA-DB-24 a pause starting today is refused while a class that already ended today has no mark for the child; marking it first allows the pause', async () => {
-    await db.exec('reset role');
-    await db.query("insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values($1,$2,$3,now()-interval '30 minutes',now()-interval '1 minute')", [id(61), academy, batchA]);
-    const same = (await db.query<{ s: boolean }>("select ((now()-interval '30 minutes') at time zone a.timezone)::date=(now() at time zone a.timezone)::date as s from public.academies a where a.id=$1", [academy])).rows[0].s;
-    await asUser(owner); if (!same) return; // within 30 minutes after local midnight the class belongs to yesterday
+const minutesIntoLocalDay = (() => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':').map(Number); return h * 60 + m; })();
+// A class that has just ended today needs at least a few minutes of local day to exist; the skip is visible, never silent.
+describe.skipIf(minutesIntoLocalDay < 5)('PA-DB review fix: ended class with no marks (skipped in the first 5 minutes of the local day)', () => {
+  const endedToday = async (sid: string) => db.query("insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) select $1,$2,$3,greatest(date_trunc('day', now() at time zone a.timezone) at time zone a.timezone, now()-interval '30 minutes'),now()-interval '1 minute' from public.academies a where a.id=$2", [sid, academy, batchA]);
+  it('PA-DB-24 a pause starting today is refused while a class that already ended today has no mark for the child; marking it first changes the reason, a later start is allowed', async () => {
+    await db.exec('reset role'); await db.query("update public.enrolments set created_at=now()-interval '2 days'"); await endedToday(id(61)); await asUser(owner);
     await rejected('select public.pause_enrolment($1,$2,$3::date,null)', [stu1, batchA, await day(0)], '22023');
     await pause(stu1, batchA, await day(1), null); // a later start is fine
     await db.exec('reset role'); await db.query("insert into public.attendance(academy_id,session_id,student_id,batch_id,status) values($1,$2,$3,$4,'present')", [academy, id(61), stu1, batchA]); await asUser(owner);
-    await rejected('select public.pause_enrolment($1,$2,$3::date,null)', [stu1, batchA, await day(0)], '22023'); // marked: now refused for the other reason (attendance recorded today)
+    await rejected('select public.pause_enrolment($1,$2,$3::date,null)', [stu1, batchA, await day(0)], '22023'); // now refused for the other reason (attendance recorded today)
+  });
+  it('PA-DB-25 a child enrolled after the class ended is not blocked by it (they could never be marked)', async () => {
+    await db.exec('reset role'); await db.query("update public.enrolments set created_at=now()-interval '2 days'"); await endedToday(id(62));
+    await db.query("insert into public.students(id,academy_id,name,age_years) values($1,$2,'Newcomer',7)", [id(25), academy]);
+    await db.query("insert into public.enrolments(academy_id,student_id,batch_id,starts_on) select $1,$2,$3,(now() at time zone a.timezone)::date from public.academies a where a.id=$1", [academy, id(25), batchA]); await asUser(owner);
+    await pause(id(25), batchA, await day(0), null); expect(await pausedOn(id(25), await day(0))).toBe(true);
   });
 });
 

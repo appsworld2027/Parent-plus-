@@ -9,7 +9,7 @@ const SESSION_COLUMNS = 'id,batch_id,starts_at,ends_at,room,status,attendance_re
 export function classFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
-  const text = /not enrolled for this (session|class)|Roster changed/i.test(detail) ? 'Someone paused or resumed a child; reload the class and try again.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
+  const text = ['40001', '22023'].includes(code) && /not enrolled for this (session|class)|Roster changed/i.test(detail) ? 'The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code) ? 'The classes database update is needed. Your coding partner has the setup script.'
     : code === '40001' ? 'The saved class, roster or attendance changed. Reopen the class and review before saving.'
     : code === '23505' ? 'A class already exists for this batch and start time. Refresh the list before retrying.' : fallback;
   let reference = 'unavailable';

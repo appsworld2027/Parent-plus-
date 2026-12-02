@@ -38,7 +38,7 @@ export function CoachAttendanceAlerts({ academyId, timezone, academyName = 'Your
         const [students, enrolments, batches] = await Promise.all([paged('students', 'id,name,age_years,archived_at'), paged('enrolments', 'id,student_id,batch_id,starts_on,ends_on'), paged('batches', 'id,name')]);
         const today = localParts(now.toISOString(), timezone).date;
         const names = new Map((batches as { id: string; name: string }[]).map(b => [b.id, b.name]));
-        const alerts = attendanceAlerts(sessions, marks, students as Student[], enrolments as Enrolment[], today, now, await loadPauses(academyId));
+        const alerts = attendanceAlerts(sessions, marks, students as Student[], enrolments as Enrolment[], today, now, await loadPauses(academyId), timezone);
         // Phone numbers only for the alerted children; a missing or invalid number simply means no WhatsApp button (AP-13).
         const phones = new Map<string, string>();
         if (alerts.length) {

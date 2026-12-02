@@ -22,6 +22,6 @@ Prototype authority: Student screen, Enrolments card, "Pause". Design recorded i
 ## Review fixes (2 Dec 2026, independent review of PR #114: approve with fixes)
 - No payment bypass: collecting a payment for a month paused on every day with no invoice is refused by the database (22023). The coach sees: "This child is paused for the whole month. Resume the enrolment or record the payment another way." (PA-R-13)
 - Pausing does not silence an existing concern: an absence streak (3+) that existed before the pause start still alerts, tagged "paused". Only classes on or after the pause start are ignored (PA-R-15..17). Day comparison uses the UTC date of the class start (approximation near midnight).
-- A save refused because someone paused or resumed a child (not enrolled / roster changed) says "Someone paused or resumed a child; reload the class and try again." (PA-R-14)
+- A save refused because someone paused or resumed a child (not enrolled / roster changed) says "The class roster changed (a child was paused, resumed, added or removed). Reload the class and try again." (PA-R-14)
 - Component guard: the Batches list "active students" count drops a paused child (PA-C-12), shown failing when the batchStudents predicate is removed.
 - Decision: a pause is REFUSED (22023) when a class in the span has already ended and has no mark for the child (mark it first or start tomorrow), so no mark is silently lost (PA-DB-24, PA-C-13).
