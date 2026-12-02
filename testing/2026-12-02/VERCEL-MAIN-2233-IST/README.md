@@ -35,7 +35,7 @@ Read-only queries against `parentplus-dev` found:
 - 2 attendance marks
 - 1 active parent-child/coach link
 
-For those two fictional academies, no fee invoices, trial requests, family messages or support cases were present in the queried tables. Existing fixture credentials are not available in the repository or connector results. No password reset, Auth bypass or direct data mutation was attempted. A small set of clearly labeled run-owned fictional fixtures was inserted after schema, FK, check-constraint and trigger preflight. Created records: one overdue INR 2,500 fee invoice, one trial request, one in-app family message (no external message), one support case, one safety card with consent=false, one recorded observation and one recipient mapping. Exact IDs and cleanup rules are in `FIXTURE-REGISTER.csv`. No existing records were modified or deleted. No payment was recorded.
+Before fixture setup, those two fictional academies had no fee invoices, trial requests, family messages or support cases in the queried tables. Existing fixture credentials are not available in the repository or connector results. No password reset or Auth bypass was attempted. A small set of clearly labeled run-owned fictional fixtures was then inserted using the approved development database after schema, FK, check-constraint and trigger preflight. Created records: one overdue INR 2,500 fee invoice, one trial request, one in-app family message (no external message), one support case, one safety card with consent=false, one recorded observation and one recipient mapping. Exact IDs and cleanup rules are in `FIXTURE-REGISTER.csv`. No existing records were modified or deleted. No payment was recorded.
 
 ## Automated CI evidence on the deployed commit
 
@@ -52,7 +52,7 @@ The Playwright tests use an in-page fictional backend fixture. These results are
 
 - `RUN-RESULTS.csv`: exact scenario-level results and blockers.
 - `DEFECTS.md`: test harness finding and evidence.
-- `Parent-Plus-QA-Run-2026-12-02.xlsx`: workbook summary and evidence register.
+- `Parent-Plus-QA-Run-2026-12-02.xlsx`: workbook summary and evidence register (downloadable conversation attachment; GitHub copy is being published separately).
 
 ## Next action
 
