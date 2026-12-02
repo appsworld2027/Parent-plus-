@@ -1,0 +1,43 @@
+# Vercel real-browser QA execution
+
+- Date: 2 December 2026 (IST)
+- Repository: `appsworld2027/Parent-plus-`
+- Task branch: `qa/vercel-real-browser-tests-2026-12-02`
+- Immediate parent: `main`
+- Starting parent SHA: `301c3989cb9c5ccfa060766de6f3ecf4caf57625`
+- Intended integration destination: `main`
+- Target UI: `https://parent-plus-varcel.vercel.app/`
+- Deployed Vercel commit: `301c3989cb9c5ccfa060766de6f3ecf4caf57625`
+- Configured development Supabase project: `parentplus-dev` (`zcgcnycnanqkbdlwojln`).
+
+## Purpose
+
+Run Playwright's real Chromium browser against the founder-approved deployed Vercel bundle. Tests perform actual browser navigation, clicks, text entry and UI assertions.
+
+## Backend boundary — important
+
+The existing E2E support helper `e2e/support/backend.ts` intercepts all `*.supabase.co` HTTP requests and supplies fictional in-browser data. This hosted job therefore tests the real deployed UI bundle with browser interaction, but does **not** test real Supabase persistence or mutate `parentplus-dev`.
+
+A separate authenticated integration pass against `parentplus-dev` remains required. It must use unique run-scoped fictional records and only clean up records created by that run.
+
+## Changes in this task
+
+1. Add a dedicated `hosted-browser` job to `.github/workflows/checks.yml`, setting `PLAYWRIGHT_BASE_URL=https://parent-plus-varcel.vercel.app`. The existing Playwright config already supports this variable and disables the local web server when it is set.
+2. Document the founder-authorized Vercel functional-testing exception in `testing/test-pack/README.md`. Security/load tests remain local/disposable.
+3. Correct the TILE-03 test fixture: the test expected one class but `readyClass:true` created a second class in the same 30-day window. The scenario now omits the default ready class for that single-class test. Product calculation code and expected assertion remain unchanged.
+
+## Evidence required
+
+- Hosted-browser GitHub Actions job result and artifact.
+- Exact test totals, skips and failures.
+- Screenshot/trace evidence for failures.
+- Test source commit and Vercel deployment commit.
+- Do not mark workbook scenarios PASS unless a specific scenario is mapped to the browser test and its evidence.
+
+## Completion gate
+
+Review PR diff and all CI jobs. Merge into `main` only after required checks complete and failures are investigated. Verify the merged PR, post-merge main commit and hosted-browser run. Preserve branch until the merge is verified; never delete it without founder authorization.
+
+## Current limitation
+
+This ChatGPT Chat browser side panel is read-only and cannot itself click or type into the user's selected Chrome tab. The hosted-browser job is the supported way to have GPT-authored Playwright code operate a real Chromium browser against the Vercel application and retain reproducible evidence. It is separate from manually controlling the founder's open Chrome window.
