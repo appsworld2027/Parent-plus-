@@ -51,6 +51,11 @@ jobs:
           e2e/trial-requests.spec.ts
           e2e/class-safety.spec.ts
           e2e/class-announcements.spec.ts
+          e2e/parent-workspace.spec.ts
+          e2e/parent-attendance.spec.ts
+          e2e/parent-reactions.spec.ts
+          e2e/parent-notification-badge.spec.ts
+          e2e/parent-quick-signals.spec.ts
           e2e/coach-v3-topbar-today.spec.ts
           --workers=1
           --reporter=line
