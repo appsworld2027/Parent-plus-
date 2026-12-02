@@ -30,9 +30,19 @@ export function feesMetric(invoices: Invoice[] | null, period: string): Metric {
   const paid = live.reduce((a, i) => a + Math.min(i.paid_paise, i.amount_paise), 0);
   return { key: 'fees', title: TITLES.fees, value: total ? `${Math.round(paid / total * 100)}%` : 'No data', available: true, def, src: `${rupees(paid)} of ${rupees(total)} · ${live.length} invoice${live.length === 1 ? '' : 's'}`, period, to: 'Fees' };
 }
-export function attendanceMetric(): Metric {
-  return unavailable('att', 'Present and late divided by all marks except excused.', 'Saved classes', 'Schedule',
-    'Attendance percentage is not available yet. It needs a summary of saved attendance that the app does not load today. Open the Schedule to see each class.');
+export type AttendanceWindow = { sessions: { id: string; starts_at: string; status: string }[]; marks: { session_id: string; status: string }[] };
+export const ATT_WINDOW_DAYS = 30;
+const ATT_DEF = 'Present and late marks divided by present, late and absent marks, for classes held in the last 30 days. Excused marks, cancelled classes and unmarked children are left out (same rule as the monthly report).';
+// Real figure from existing reads. null/undefined = the read failed: never shown as 0%.
+export function attendanceMetric(w?: AttendanceWindow | null, now: Date = new Date()): Metric {
+  if (!w) return unavailable('att', ATT_DEF, 'Last 30 days', 'Schedule', 'Attendance could not load, so no figure is shown. This is not zero. Open the Schedule to see each class.');
+  const from = now.getTime() - ATT_WINDOW_DAYS * 86_400_000;
+  const held = w.sessions.filter(s => s.status !== 'cancelled' && Date.parse(s.starts_at) >= from && Date.parse(s.starts_at) <= now.getTime());
+  const ids = new Set(held.map(s => s.id));
+  const n = (st: string) => w.marks.filter(m => ids.has(m.session_id) && m.status === st).length;
+  const present = n('present'), late = n('late'), absent = n('absent'), excused = n('excused'), seen = present + late + absent;
+  return { key: 'att', title: TITLES.att, value: seen ? `${Math.round((present + late) / seen * 100)}%` : 'No data', available: true, def: ATT_DEF,
+    src: `${present + late} attended (${late} late) · ${absent} absent · ${excused} excused · ${held.length} class${held.length === 1 ? '' : 'es'}`, period: 'Last 30 days', to: 'Schedule' };
 }
 export function childrenUpdatedMetric(students: Student[], enrolments: Enrolment[], observations: Observation[], recipients: Recipient[], timezone: string, now: Date = new Date(), failed = false): Metric {
   const def = 'Enrolled children with at least one recorded update in 7 days. It does not measure parent reading.';

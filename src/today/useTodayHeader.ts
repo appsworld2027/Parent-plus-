@@ -10,7 +10,7 @@ export function useTodayHeader(academyId: string | undefined, timezone: string, 
     if (!active || !academyId) return;
     let live = true;
     const month = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit' }).format(new Date()).slice(0, 7);
-    load(academyId, timezone, month).then(h => { if (live) setHeader(h); }).catch(() => { if (live) setHeader({ invoices: null, next: null, nextFailed: true }); });
+    load(academyId, timezone, month).then(h => { if (live) setHeader(h); }).catch(() => { if (live) setHeader({ invoices: null, next: null, nextFailed: true, attendance: null }); });
     return () => { live = false; };
   }, [active, academyId]); // eslint-disable-line react-hooks/exhaustive-deps
   return header;

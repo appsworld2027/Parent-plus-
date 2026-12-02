@@ -35,7 +35,7 @@ describe('Today stat tiles', () => {
     expect(feesMetric([], 'December 2026').value).toBe('No data');
     expect(feesMetric(null, 'December 2026')).toMatchObject({ available: false, value: 'Not available' });
   });
-  it('attendance is honestly not available yet (no client-side source)', () => {
+  it('attendance without a window is honestly not available', () => {
     expect(attendanceMetric()).toMatchObject({ available: false, value: 'Not available', key: 'att' });
   });
   it('next class is the earliest scheduled future session, ignoring cancelled and past', () => {
@@ -69,5 +69,36 @@ describe('bell state', () => {
   });
   it('no academy is 0 (nothing to check)', () => {
     expect(bellState({ ...base, academyId: undefined })).toBe(0);
+  });
+});
+
+describe('Attendance tile (real figure, last 30 days)', () => {
+  const sess = (id: string, starts_at: string, status = 'scheduled') => ({ id, starts_at, status });
+  const mk = (session_id: string, status: string, n = 1) => Array.from({ length: n }, () => ({ session_id, status }));
+  const win = (sessions: ReturnType<typeof sess>[], marks: { session_id: string; status: string }[]) => ({ sessions, marks });
+  it('present+late over present+late+absent; excused and unmarked left out', () => {
+    const m = attendanceMetric(win([sess('s1', '2026-11-20T10:00:00Z')], [...mk('s1', 'present', 6), ...mk('s1', 'late', 1), ...mk('s1', 'absent', 3), ...mk('s1', 'excused', 4)]), now);
+    expect(m).toMatchObject({ available: true, value: '70%', period: 'Last 30 days', key: 'att' });
+    expect(m.src).toContain('7 attended');
+    expect(m.src).toContain('3 absent');
+    expect(m.src).toContain('4 excused');
+    expect(m.src).toContain('1 class');
+    expect(m.def).toContain('Excused');
+  });
+  it('cancelled, future and older-than-30-day classes are not counted', () => {
+    const m = attendanceMetric(win([sess('c', '2026-11-20T10:00:00Z', 'cancelled'), sess('f', '2026-12-05T10:00:00Z'), sess('o', '2026-10-01T10:00:00Z'), sess('ok', '2026-11-25T10:00:00Z')],
+      [...mk('c', 'absent', 5), ...mk('f', 'absent', 5), ...mk('o', 'absent', 5), ...mk('ok', 'present', 1)]), now);
+    expect(m.value).toBe('100%');
+  });
+  it('failed load is Not available, never 0%', () => {
+    expect(attendanceMetric(null, now)).toMatchObject({ available: false, value: 'Not available' });
+    expect(attendanceMetric(undefined, now).value).toBe('Not available');
+  });
+  it('no data (no classes, or only excused marks) is No data, not 0%', () => {
+    expect(attendanceMetric(win([], []), now)).toMatchObject({ available: true, value: 'No data' });
+    expect(attendanceMetric(win([sess('s1', '2026-11-20T10:00:00Z')], mk('s1', 'excused', 2)), now).value).toBe('No data');
+  });
+  it('all absent is a real 0%', () => {
+    expect(attendanceMetric(win([sess('s1', '2026-11-20T10:00:00Z')], mk('s1', 'absent', 2)), now).value).toBe('0%');
   });
 });
