@@ -32,3 +32,6 @@ Activity history, All coach journeys, Waitlist and seats.
 
 ## Evidence (see end of file for final counts)
 Unit tests/menuRows.test.ts, component MenuList and ActionFeedback.autodismiss, e2e/coach-v3-menu.spec.ts (MENU-01..07). Mutation checks: disabling auto-dismiss, breaking the profile target and removing a Not-built key each fail the named tests.
+
+## Final run (2 Dec 2026)
+Full Playwright (all e2e incl. all e2e/acceptance): 456 tests, 452 passed, 3 skipped (pre-existing test.fixme in login-signup-password-rules), 1 failed (e2e/auth.spec.ts sign-out step); fixed (Sign out now under Settings and account), auth.spec.ts re-run 15/15 pass. tsc clean; vitest 148 files, 1644 passed, 2 expected fail; component 44 files, 406 passed. Screenshot pair v3/cmp-more.png vs current/cmp-menu.png (Look PARTIAL, no pixel diff). NOT RUN: device, hosted preview, export:web/android, independent review.
