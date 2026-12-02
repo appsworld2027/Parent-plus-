@@ -1,4 +1,5 @@
 // P5-3 restore student/batch, P5-4 leave one batch. Fixture backend, fictional data only.
+import { academyDay, addDaysTo } from './support/academyDay';
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from './support/backend';
 
@@ -96,7 +97,7 @@ test('END-E2E-01 leaving one batch ends only that enrolment, after validating th
   await page.getByLabel('Last class date in Fictional Clay Class (YYYY-MM-DD)').fill('2019-12-31');
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'before the student joined' })).toBeVisible();
-  const tomorrow = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  const tomorrow = addDaysTo(academyDay(), 5);
   await page.getByLabel('Last class date in Fictional Clay Class (YYYY-MM-DD)').fill(tomorrow);
   await page.getByRole('button', { name: 'Confirm leaving Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('status')).toContainText(`will leave Fictional Clay Class after ${tomorrow}`);
@@ -118,7 +119,7 @@ test('END-E2E-02 a date before an already-marked class is refused with a plain r
 
 test('END-E2E-03 a failed leave keeps the form and the other batch untouched', async ({ page }) => {
   await openStudents(page, twoBatches); await openProfile(page);
-  const soon = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+  const soon = addDaysTo(academyDay(), 30);
   await page.evaluate(() => { (window as unknown as { __failRpc: string[] }).__failRpc = ['end_enrolment']; });
   await page.getByRole('button', { name: 'Leave Fictional Pottery Club', exact: true }).click();
   await page.getByLabel('Last class date in Fictional Pottery Club (YYYY-MM-DD)').fill(soon);
