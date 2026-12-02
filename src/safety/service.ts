@@ -7,6 +7,15 @@ export async function loadSafetyFlags(academy: string): Promise<Set<string> | nu
   if (r.error) throw r.error;
   return parseFlags(r.data);
 }
+// Same RPC through a caller-supplied client (the assistant screen has its own RPC client). Throws on failure; null = malformed.
+export function flagsLoaderFor(client: { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: unknown }> } | null | undefined) {
+  return async (academy: string): Promise<Set<string> | null> => {
+    if (!client) throw new Error('Unavailable');
+    const r = await client.rpc('student_safety_flags', { target_academy: academy });
+    if (r.error) throw r.error;
+    return parseFlags(r.data);
+  };
+}
 export async function loadSafetyCard(student: string): Promise<{ contact: string; pickup: string } | null> {
   if (!supabase) throw new Error('Unavailable');
   const r = await supabase.rpc('get_student_safety_card', { target_student: student });

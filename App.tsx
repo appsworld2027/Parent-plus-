@@ -229,13 +229,13 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         {(screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && !!notice && <Text style={styles.notice}>{notice}</Text>}
         {screen === 'Today' && metricOpen ? (() => {
           const tz = auth.academy?.timezone ?? 'Asia/Kolkata';
-          const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
+          const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
         })() : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{coachGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {auth.academy && !needsYouLoading && header && <TodayTiles
-            metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
+            metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
             next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>

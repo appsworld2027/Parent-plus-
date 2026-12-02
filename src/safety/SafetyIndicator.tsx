@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { FLAGS_FAILED_MESSAGE, flagFor } from './flags';
@@ -6,13 +6,16 @@ import { loadSafetyFlags } from './service';
 
 export type FlagsState = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; flags: Set<string> };
 // Loads which students have a safety note (ids only). A failed or malformed answer is 'failed', never "nobody".
-export function useSafetyFlags(academy: string, load: (academy: string) => Promise<Set<string> | null> = loadSafetyFlags): FlagsState {
+// `refreshKey`: bump it (e.g. after a note is saved) to reload without blanking the list; a changed academy still clears at once.
+export function useSafetyFlags(academy: string, load: (academy: string) => Promise<Set<string> | null> = loadSafetyFlags, refreshKey = 0): FlagsState {
   const [state, setState] = useState<FlagsState>({ status: 'loading' });
+  const lastAcademy = useRef(academy);
   useEffect(() => {
-    let active = true; setState({ status: 'loading' });
+    let active = true;
+    if (lastAcademy.current !== academy) { lastAcademy.current = academy; setState({ status: 'loading' }); }
     Promise.resolve().then(() => load(academy)).then(f => { if (active) setState(f ? { status: 'ready', flags: f } : { status: 'failed' }); }).catch(() => { if (active) setState({ status: 'failed' }); });
     return () => { active = false; };
-  }, [academy, load]);
+  }, [academy, load, refreshKey]);
   return state;
 }
 // One notice per list when the flags could not load.

@@ -46,7 +46,8 @@ function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: {
 }
 
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
-  const safety = useSafetyFlags(academy);
+  const [flagRefresh, setFlagRefresh] = useState(0);
+  const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
   const openedDirectly = useRef(startWithBatch);
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
@@ -373,7 +374,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         {!!profileContact?.phone&&<Text style={s.body}>{profileContact.phone}</Text>}
         {!!profileContact?.email&&<Text style={s.body}>{profileContact.email}</Text>}
       </View>
-      <SafetyNote key={`note-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
+      <SafetyNote key={`note-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} onSaved={() => setFlagRefresh(n => n + 1)} />
       <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
       <View style={s.card}>
         <PhotoControl key={profile.id} academy={academy} kind="student" id={profile.id} exists disabled={busy} locked={!!profile.archived_at} onWorking={setPhotoBusy}/>

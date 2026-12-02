@@ -6,7 +6,7 @@ import { checkSafetyNote, safetyFailure, safetyNoteCounter, SAFETY_NOTE_MAX } fr
 import { loadSafetyNote, saveSafetyNote } from './service';
 
 // Coach-only card on the student profile. Parents never see it: the table is coach-readable only (M2-43).
-export function SafetyNote({ studentId, readOnly = false, load = loadSafetyNote, save = saveSafetyNote }: { studentId: string; readOnly?: boolean; load?: typeof loadSafetyNote; save?: typeof saveSafetyNote }) {
+export function SafetyNote({ studentId, readOnly = false, load = loadSafetyNote, save = saveSafetyNote, onSaved }: { studentId: string; readOnly?: boolean; load?: typeof loadSafetyNote; save?: typeof saveSafetyNote; onSaved?: () => void }) {
   const [saved, setSaved] = useState(''); const [text, setText] = useState(''); const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [bad, setBad] = useState(false);
   const current = React.useRef(studentId); current.current = studentId;
@@ -19,7 +19,7 @@ export function SafetyNote({ studentId, readOnly = false, load = loadSafetyNote,
     const check = checkSafetyNote(text);
     if (!check.ok) { setMessage(check.message); setBad(true); return; }
     setBusy(true); setMessage(''); setBad(false); const target = studentId;
-    try { await save(target, check.text); if (current.current !== target) return; setSaved(check.text); setText(check.text); setMessage(check.text ? 'Safety note saved. Only you can see it.' : 'Safety note cleared.'); }
+    try { await save(target, check.text); onSaved?.(); if (current.current !== target) return; setSaved(check.text); setText(check.text); setMessage(check.text ? 'Safety note saved. Only you can see it.' : 'Safety note cleared.'); }
     catch (e) { if (current.current === target) { setMessage(safetyFailure(e)); setBad(true); } } finally { setBusy(false); }
   }
   return <View style={s.card}>

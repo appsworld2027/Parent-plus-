@@ -269,7 +269,8 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           const times = url.searchParams.getAll('starts_at');
           const from = times.find(t => t.startsWith('gte.'))?.slice(4);
           const until = times.find(t => t.startsWith('lt.'))?.slice(3);
-          const rows = state.classes.filter(c => (!id || c.id === id) && (!inIds || inIds.includes(c.id)) && (!from || Date.parse(c.starts_at) >= Date.parse(from)) && (!until || Date.parse(c.starts_at) < Date.parse(until)));
+          const upTo = times.find(t => t.startsWith('lte.'))?.slice(4);
+          const rows = state.classes.filter(c => (!id || c.id === id) && (!inIds || inIds.includes(c.id)) && (!from || Date.parse(c.starts_at) >= Date.parse(from)) && (!until || Date.parse(c.starts_at) < Date.parse(until)) && (!upTo || Date.parse(c.starts_at) <= Date.parse(upTo)));
           if (id && !rows.length) { status = 406; data = { message: 'Class not found' }; } else data = id ? rows[0] : rows;
         }
       } else if (url.pathname.endsWith('/attendance')) {

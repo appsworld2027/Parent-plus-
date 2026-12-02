@@ -18,6 +18,7 @@ import { canRestore, holidayMessage, holidayTargets, withStatus } from './holida
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { attendanceDrafts } from './localDrafts';
 import { ClassSafetyCard } from '../safety/ClassSafetyCard';
+import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
 import { ClassCloseKit } from '../classshare/ClassCloseKit';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
 import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
@@ -47,6 +48,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   academy: Academy; owner: string; initialBatch?: string; initialSession?: string; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
+  const safety = useSafetyFlags(academy.id); // indicator only (ids), never the note text
   const [date, setDate] = useState(today);
   const [selectedDate, setSelectedDate] = useState(today);
   const [context, setContext] = useState<ClassContext | null>(null);
@@ -328,6 +330,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Button title="Back to classes" disabled={busy} onPress={back} />
     </View> : active ? <View style={s.card}>
       <Text style={s.title}>{batchName(active.session.batch_id)}</Text><Text style={s.body}>{caption(active.session)}</Text>
+      <SafetyFlagsNotice state={safety} />
       <ClassSafetyCard roster={students} />
       <ClassMediaPanel key={active.session.id} academy={academy.id} session={active.session.id} students={students} disabled={busy || !!conflict} onWorking={setBusy} />
       <Text style={s.body}>{active.local ? 'Unsent device draft' : 'Showing saved class attendance'} · {Object.keys(active.marks).length}/{students.length} marked</Text>
@@ -335,7 +338,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {(() => { const fresh = Object.fromEntries(Object.entries(signalMarks).filter(([id]) => !active.marks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>{signalHint(fresh)}</Text><Button title={signalFillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       {(() => { const fresh = Object.fromEntries(Object.entries(usual).filter(([id]) => !active.marks[id] && !signalMarks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>Based on each child's last 5 classes. Nothing is saved until you tap Save.</Text><Button title={fillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       <Button title="Mark all present" disabled={busy || !students.length || students.length > 500 || !!conflict} onPress={() => { void changeMarks(Object.fromEntries(students.map(student => [student.id, 'present']))); }} />
-      {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text>
+      {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} />
         <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
       </View>)}
       {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
