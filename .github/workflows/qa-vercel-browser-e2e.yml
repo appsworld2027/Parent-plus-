@@ -1,0 +1,63 @@
+name: Parent Plus Vercel browser E2E
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/qa-vercel-browser-e2e.yml'
+      - 'e2e/**'
+      - 'src/**'
+      - 'app/**'
+      - 'config/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: parent-plus-vercel-browser-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  vercel-browser-e2e:
+    name: Vercel UI with fictional transport
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BASE_URL: https://parent-plus-varcel.vercel.app
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Vercel browser journeys
+        run: >
+          npm run test:e2e --
+          e2e/auth.spec.ts
+          e2e/quick-start.spec.ts
+          e2e/roster.spec.ts
+          e2e/classes.spec.ts
+          e2e/attendance-patterns.spec.ts
+          e2e/observations.spec.ts
+          e2e/coach-workflows.spec.ts
+          e2e/coach-v3-screens.spec.ts
+          e2e/trial-requests.spec.ts
+          e2e/class-safety.spec.ts
+          e2e/class-announcements.spec.ts
+          e2e/coach-v3-topbar-today.spec.ts
+          --workers=1
+          --reporter=line
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vercel-browser-evidence-${{ github.run_attempt }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
