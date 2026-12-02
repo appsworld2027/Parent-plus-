@@ -72,3 +72,6 @@ Do not report this task complete until:
 5. the Excel gap register is generated, opened/read back, and its totals reconcile to source CSV;
 6. applicable CI and local checks have fresh results;
 7. PR is merged into `MM/development`, post-merge checks are verified, and the branch is reconciled as MERGED.
+
+## Test-pack alignment finding
+The current CP_TRACEABILITY.csv crosswalk shows 18 of 54 prototype steps whose named scenario slug or test-folder path is absent from the master test-pack feature registry. Some of these steps do have individual unit/component tests or feature-folder scenarios; this is specifically a master-pack/catalogue traceability gap, not a claim that no tests exist. Reconcile each missing slug before claiming complete scenario coverage.
