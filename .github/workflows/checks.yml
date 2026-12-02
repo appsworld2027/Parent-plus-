@@ -4,7 +4,7 @@ on:
   # Integrated branches are checked after every merge (BRANCH_MANAGEMENT.md), documentation included:
   # the Coach Plus baseline lives in documents.
   push:
-    branches: [main, MM/development]
+    branches: [main, MM/development, 'qa/**']
   pull_request:
 permissions:
   contents: read
