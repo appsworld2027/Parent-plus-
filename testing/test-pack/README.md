@@ -14,6 +14,20 @@
 5. No destructive database actions on shared data. Never commit passwords, keys or tokens (public repository).
 6. Test accounts need a verified email. @example.test addresses receive no mail: use local fixtures, or ask the founder for test accounts. Otherwise mark BLOCKED.
 
+
+## Founder-authorized Vercel browser testing (2 December 2026)
+
+The founder explicitly authorizes functional browser testing on the primary application URL:
+
+- App: `https://parent-plus-varcel.vercel.app/`
+- Development backend: Supabase project `parentplus-dev` (`zcgcnycnanqkbdlwojln`).
+- Before each campaign, verify the exact Vercel deployment commit and confirm `config/public-client.json` still points to the development project. Stop if the backend target differs.
+- Functional UI tests may run against this hosted Vercel bundle. Security, penetration, load and high-volume tests remain local/disposable only.
+- The `hosted-browser` Playwright CI job performs real Chromium navigation, clicks, form entry and UI assertions against the deployed bundle. It uses the existing fictional transport fixture in `e2e/support/backend.ts`, which intercepts Supabase HTTP requests. Therefore it validates the deployed UI but does **not** prove real Supabase persistence.
+- Real backend acceptance must be a separately identified suite against `parentplus-dev`, using fictional, run-scoped records. The founder authorizes creating and deleting fictitious QA records in that development project. Tag each record with a unique run identifier and delete only records created by that run after dependent journeys finish. Never bulk-delete existing records.
+- Do not use real family data, send real communications, initiate real payments or expose credentials. Use verified test accounts or a supported test signup flow; do not bypass authentication or email verification.
+- Record the Vercel deployment SHA, app URL, backend project, browser version, test-run ID, test/data IDs and evidence for every executed scenario.
+
 ## How to run
 1. Record commit SHA, environment, browser and date.
 2. Order: Smoke, then P0, P1, P2. Priority is in the priority column (blank on existing rows: treat as P1).
