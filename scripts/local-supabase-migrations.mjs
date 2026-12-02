@@ -1,5 +1,5 @@
 // Explicit migration boundary for the disposable 14-migration core service profile.
-export const SOURCE_MIGRATION_PATTERN = /^2026\d{8}_.+\.sql$/;
+export const SOURCE_MIGRATION_PATTERN = /^2026\d{8,10}_.+\.sql$/;
 // Later product migrations remain outside this profile until their schema/test dependencies are reviewed.
 export const CORE_LOCAL_MIGRATIONS = Object.freeze([
   "202611110001_coach_foundation.sql",
