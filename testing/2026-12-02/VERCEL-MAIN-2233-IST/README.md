@@ -52,7 +52,7 @@ The Playwright tests use an in-page fictional backend fixture. These results are
 
 - `RUN-RESULTS.csv`: exact scenario-level results and blockers.
 - `DEFECTS.md`: test harness finding and evidence.
-- `Parent-Plus-QA-Run-2026-12-02.xlsx`: workbook summary and evidence register (downloadable conversation attachment; GitHub copy is being published separately).
+- `Parent-Plus-QA-Run-2026-12-02.xlsx`: workbook summary and evidence register (committed in this dated folder; workbook SHA verified: `14960ccf9c9f88eb8ac0146e23b7bd27368bca7c`).
 
 ## Next action
 
