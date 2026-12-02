@@ -75,3 +75,23 @@ Do not report this task complete until:
 
 ## Test-pack alignment finding
 The current CP_TRACEABILITY.csv crosswalk shows 18 of 54 prototype steps whose named scenario slug or test-folder path is absent from the master test-pack feature registry. Some of these steps do have individual unit/component tests or feature-folder scenarios; this is specifically a master-pack/catalogue traceability gap, not a claim that no tests exist. Reconcile each missing slug before claiming complete scenario coverage.
+
+## Current QA inventory reconciliation (2 Dec 2026)
+- `SCENARIO_CATALOGUE.csv` indexes all 2,358 current master-pack scenarios by canonical type, explicit priority and prototype mapping. It preserves the original IDs and values; the source test-pack CSV is not overwritten.
+- `SCENARIO_TYPE_MAPPING.csv` maps all 54 legacy labels into 20 canonical buckets; counts reconcile to 2,358.
+- `FEATURE_SCOPE_CROSSWALK.csv` classifies all 55 feature groups: 40 have direct CP mapping, 2 retain legacy Coach Plus slugs for review, and 13 have no direct CP mapping. Those 13 may be Parent/shared/infrastructure features; do not delete them until their scope is explicitly classified.
+- `CP_TRACEABILITY.csv` maps all 54 prototype steps. 18 steps have named scenario slugs/test-folder paths absent from the master feature registry; this is a registry/traceability gap, not proof that individual tests do not exist.
+- `QA_ASSESSMENT.xls` is an Excel-compatible multi-sheet SpreadsheetML workbook. The CSV files alongside it remain the machine-readable source of truth.
+
+## Current CI facts
+- `.github/workflows/checks.yml` runs on pushes to `main` and `MM/development`, plus pull requests. It runs workspace PostgreSQL concurrency, baseline/prototype structural checks, browserless tests, Playwright E2E and web/Android exports.
+- `qa-lab.yml` is deliberately report-only: both database and browser lab steps use `continue-on-error: true`; do not treat a green workflow as a required QA pass.
+- `local-service-tests.yml` is manual-only and runs guarded local Supabase services; its guards reject hosted endpoints, remote Docker and exposed resources.
+- `check-feature-docs` and `check-doc-links` are not required CI gates. The link checker currently exits zero even when it reports broken links.
+- `test-report.mjs` currently ignores the Vitest process exit result and does not clear old JSON reports before reading them; this is recorded as a potential stale-report false-confidence defect.
+
+## Current Supabase caveats
+- The three public relations with RLS disabled are views with `security_invoker=true`; anon SELECT is false. They are not the four RLS-disabled private tables.
+- Four `coach_private` tables have RLS disabled; current role metadata shows no anon/authenticated SELECT or INSERT grants. Direct client access was not demonstrated.
+- Thirteen RLS-enabled tables have zero policies (six private, seven public) and no client SELECT/INSERT grants in the inspected metadata; classify intended backend-only access before changing.
+- `scan-roster` has `verify_jwt=false` but its deployed handler performs explicit Bearer/Auth user and academy-owner checks. `clever-processor` is an untracked deployed duplicate of that bundle. `notify-batch` is a real push sender; never invoke it with real recipients during QA.
