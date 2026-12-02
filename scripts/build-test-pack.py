@@ -398,9 +398,9 @@ def plan_features():
         added=[dict(test_id='',feature_hierarchy=hier,test_type=s['type'],preconditions=s['pre'],
                     steps=s['steps'],input=s['input'],expected_result=s['exp'],actual_result='',evidence='',
                     status='NOT RUN',issue_id='',environment='',commit_sha='',date='') for s in new]
-        rows = merge_rows(existing,added,'test_id',f'{slug}-X-',3,('test_type','steps','input','expected_result'))
+        rows = merge_rows(existing,added,'test_id',f'{slug}-X-',3,('test_type','preconditions','steps','input','expected_result'))
         td = merge_rows(old_data,test_data(f),'data_id',f'{slug}-D-',2,
-                        ('category','field','input_value','how_to_build_value','expected_handling'))
+                        ('category','field','input_value','how_to_build_value','expected_handling','persona','setup'))
         for group, key, seen in ((rows,'test_id',all_ids),(td,'data_id',all_data_ids)):
             for row in group:
                 if row[key] in seen:
@@ -408,6 +408,8 @@ def plan_features():
                 seen.add(row[key])
         plans.append((f,d,existing,rows,td))
     return plans
+
+MC=['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date']
 
 def build():
     # Validate every input before any feature or master file is written.
@@ -418,6 +420,13 @@ def build():
         leg = list(csv.DictReader(fh))
     if not leg:
         raise ValueError('Missing earlier QA audit rows')
+    previous = readcsv('testing/test-pack/scenarios.csv',MC,'test_id')
+    planned_ids = {r['test_id'] for _,_,_,rows,_ in plans for r in rows}
+    execution_cols = ('tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date')
+    previous = {r['test_id']:r for r in previous}
+    orphaned = set(previous)-planned_ids
+    if orphaned:
+        raise ValueError(f'Master contains IDs missing from feature sources: {sorted(orphaned)}')
     master=[]; alld=[]
     for f,d,existing,rows,td in plans:
         os.makedirs(d,exist_ok=True)
@@ -434,9 +443,13 @@ def build():
         f['_data_n']=len(td)
     # ---------------------------------------------------------------- master workbook
     os.makedirs('testing/test-pack',exist_ok=True)
-    MC=['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date']
     mrows=[dict(test_id=r['test_id'],area=r['area'],feature=r['feature'],test_type=r['test_type'],priority=r['pr'],source=r['source'],expected_basis=r['basis'],preconditions=r['preconditions'],steps=r['steps'],input=r['input'],expected_result=r['expected_result'],
        prior_recorded_status=r['status'],prior_evidence=r['evidence'],tester_status='NOT RUN',actual_result='',tester_evidence='',issue_id='',environment='',commit_sha='',date='') for r in master]
+    for row in mrows:
+        prior = previous.get(row['test_id'])
+        if prior:
+            for key in execution_cols:
+                row[key] = prior[key]
     writecsv('testing/test-pack/scenarios.csv',MC,mrows); writecsv('testing/test-pack/test_data.csv',DCOLS,alld)
     FONT='Arial'
     def sheet(ws,cols,rows,widths):
