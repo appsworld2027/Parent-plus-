@@ -1,0 +1,9 @@
+suite,total,passed,failed,skipped,status,evidence
+Type check,1,1,0,0,PASS,GitHub Actions run 46902540011
+Unit and in-memory database,1717,1717,0,0,PASS,GitHub Actions run 46902540011
+Component render,437,437,0,0,PASS,GitHub Actions run 46902540011
+Browserless total,2155,2155,0,0,PASS,GitHub Actions run 46902540011
+PostgreSQL workspace transactions,29,29,0,0,PASS,GitHub Actions run 46902540011
+Playwright E2E,458,454,1,3,FAIL_INVESTIGATING,Issue 124; artifact 15617041544
+GitLab mirror,1,1,0,0,PASS,GitHub Actions run 46902540388
+Playwright rerun,,,,,QUEUED,Rerun requested; no outcome available
