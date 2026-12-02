@@ -98,9 +98,10 @@ function prepare() {
   for (const filename of ['.env', '.env.local', 'supabase/.env', 'supabase/.env.local']) {
     assert.ok(!existsSync(join(state, filename)), 'Unexpected environment file in isolated project.');
   }
-  const names = readdirSync(join(root, 'supabase/migrations')).filter(name => /^2026\d{8}_.+\.sql$/.test(name)).sort();
-  assert.equal(names.length, 14, 'Review deployed migration boundary before extending the service stack.');
-  assert.equal(names.at(-1), '202611160014_verified_parent_connections.sql');
+  const sourceNames = readdirSync(join(root, 'supabase/migrations')).filter(name => /^2026\\d{8}_.+\\.sql$/.test(name)).sort();
+  // This service harness intentionally provisions only the reviewed 14-migration core profile.
+  // Five later migrations are explicit exclusions; any other inventory change fails closed.
+  const names = selectLocalMigrations(sourceNames);
   const manifest = Object.fromEntries(names.map(name => {
     const bytes = readFileSync(join(root, 'supabase/migrations', name));
     const dest = join(state, 'supabase/migrations', name);
