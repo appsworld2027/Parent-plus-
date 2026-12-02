@@ -33,6 +33,7 @@ test('SD-11 no history means no button', async ({ page }) => {
 });
 test('HC-06 a holiday day shows a prompt but never cancels by itself', async ({ page }) => {
   await open(page, []);
-  await page.getByLabel(/date/i).first().fill('2026-08-15'); await page.getByRole('button', { name: 'Show date', exact: true }).click();
+  await page.getByRole('button', { name: 'Jump to a date', exact: true }).click();
+  await page.getByLabel('Class date (YYYY-MM-DD)').fill('2026-08-15'); await page.getByRole('button', { name: 'Show date', exact: true }).click();
   await expect(page.getByText(/Independence Day is a national holiday/)).toBeVisible();
 });

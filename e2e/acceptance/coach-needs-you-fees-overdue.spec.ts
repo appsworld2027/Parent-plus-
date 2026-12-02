@@ -165,7 +165,7 @@ test('AC-02 feedback item comes first, then the fees item', async ({ page }) => 
   expect(feedback!.y).toBeLessThan(fees!.y);
 });
 
-test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: one row per student, any month, oldest first', async ({ page }) => {
+test('AC-03 tapping the fees item opens Fees; the "Overdue · all months" chip lists each overdue invoice, any month', async ({ page }) => {
   await openToday(page);
   await addStudent(page, { id: ZOYA, name: 'Fictional Zoya' });
   await addStudent(page, { id: KABIR, name: 'Fictional Kabir' });
@@ -177,26 +177,22 @@ test('AC-03 tapping the fees item opens Fees with an "Overdue" section on top: o
   await reopenToday(page);
   await feesItem(page).click();
   await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Overdue', exact: true })).toBeVisible();
-  const rows = page.getByTestId('fees-overdue-section').getByTestId('fees-overdue-row');
-  await expect(rows).toHaveCount(2);
-  // Row 0: Zoya (oldest invoice is September) — must show BOTH months
-  await expect(rows.nth(0)).toContainText('Fictional Zoya');
-  await expect(rows.nth(0)).toContainText(CLAY);
-  await expect(rows.nth(0)).toContainText(/Sep(tember)? 2026|2026-09/);
-  await expect(rows.nth(0)).toContainText(/Oct(ober)? 2026|2026-10/);
-  await expect(rows.nth(0)).toContainText('₹5,500'); // 2,000 + 3,500
-  // Row 1: Kabir (October only)
-  await expect(rows.nth(1)).toContainText('Fictional Kabir');
-  await expect(rows.nth(1)).toContainText(CLAY);
-  await expect(rows.nth(1)).toContainText(/Oct(ober)? 2026|2026-10/);
-  await expect(rows.nth(1)).toContainText('₹2,500');
-  const section = await page.getByTestId('fees-overdue-section').boundingBox();
-  const overview = await page.getByText('Collected for this month', { exact: true }).boundingBox();
-  expect(section!.y).toBeLessThan(overview!.y); // the monthly overview stays, below the section
+  // V3 10.2-F3: Overdue is the "Overdue · all months" chip; one row per invoice, any month.
+  await page.getByRole('button', { name: 'Overdue · all months', exact: true }).click();
+  const rows = page.getByTestId('fee-row');
+  await expect(rows).toHaveCount(3);
+  const zoya = rows.filter({ hasText: 'Fictional Zoya' });
+  await expect(zoya).toHaveCount(2); // Zoya has two overdue invoices, both months show
+  await expect(zoya.first()).toContainText(CLAY); await expect(zoya.last()).toContainText(CLAY);
+  await expect(zoya.filter({ hasText: '2026-09' })).toContainText('₹2,000');
+  await expect(zoya.filter({ hasText: '2026-10' })).toContainText('₹3,500');
+  const kabir = rows.filter({ hasText: 'Fictional Kabir' });
+  await expect(kabir).toHaveCount(1);
+  await expect(kabir).toContainText(CLAY); await expect(kabir).toContainText('2026-10'); await expect(kabir).toContainText('₹2,500');
+  await expect(page.getByTestId('fees-overdue-section')).toHaveCount(0); // V3 has no separate section
 });
 
-test('AC-16 a fee overdue only from last month shows on Today and in the Fees "Overdue" section', async ({ page }) => {
+test('AC-16 a fee overdue only from last month shows on Today and under the Fees "Overdue · all months" chip', async ({ page }) => {
   await openToday(page);
   await addStudent(page, { id: ZOYA, name: 'Fictional Zoya' });
   await recordFeedbackFor(page, [RIA, ZOYA]);
@@ -204,10 +200,11 @@ test('AC-16 a fee overdue only from last month shows on Today and in the Fees "O
   await reopenToday(page);
   await expectFees(page, '1 fee overdue', '₹2,000');
   await feesItem(page).click();
-  const rows = page.getByTestId('fees-overdue-section').getByTestId('fees-overdue-row');
+  await page.getByRole('button', { name: 'Overdue · all months', exact: true }).click();
+  const rows = page.getByTestId('fee-row');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Fictional Zoya');
-  await expect(rows.first()).toContainText(/Oct(ober)? 2026|2026-10/);
+  await expect(rows.first()).toContainText('2026-10');
 });
 
 // GUARD: resolving Ria's default feedback already leaves the existing empty card; it must stay empty with no overdue fees.
@@ -319,7 +316,9 @@ test('AC-10 a student with an overdue fee who also needs feedback: both items, e
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(heading(page)).toBeVisible();
   await feesItem(page).click();
-  await expect(page.getByRole('heading', { name: 'Overdue', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Overdue · all months', exact: true }).click();
+  await expect(page.getByTestId('fee-row')).toHaveCount(1);
+  await expect(page.getByTestId('fee-row')).toContainText('₹2,000');
 });
 
 test('AC-11 one student overdue shows "1 fee overdue" with "₹1,500 pending"', async ({ page }) => {

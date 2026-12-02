@@ -3,13 +3,12 @@ import { backend, login } from './support/backend';
 async function setup(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Write feedback', exact: true })).toBeEnabled();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
 }
 async function compose(page: Page) {
   await setup(page);
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill('Fictional child practised shaping a clay bowl.');
 }
 async function record(page: Page) {
@@ -34,7 +33,7 @@ test('private note autosaves locally, survives restart, records and retains immu
   await expect(page.getByRole('textbox', { name: 'Observation text' })).toHaveValue('Fictional child practised shaping a clay bowl.');
   await record(page);
   await expect(page.getByTestId('action-feedback')).toContainText('Observation recorded in your workspace. No parent message was sent.');
-  await expect(page.getByRole('button', { name: 'Batch students', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Whole batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('Recent saved versions (up to 5)', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Fictional corrected note about the same child.');
   await page.getByRole('button', { name: 'Save feedback changes', exact: true }).click();
@@ -47,10 +46,10 @@ test('private note autosaves locally, survives restart, records and retains immu
 });
 test('draft save is distinct from recording and widening an individual note needs confirmation', async ({ page }) => {
   await compose(page);
-  await page.getByRole('button', { name: 'Batch students', exact: true }).click();
+  await page.getByRole('button', { name: 'Whole batch', exact: true }).click();
   await expect(page.getByText('Change to a batch observation?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Individual student · selected', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'One child · selected', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
   expect(await page.evaluate(() => window.__coachFixture.observations[0].status)).toBe('draft');
@@ -74,8 +73,9 @@ test('failure retains draft and shows safe persistent feedback; sign-out warns a
   await expect(page.getByRole('button', { name: 'Confirm save', exact: true })).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText('Your device draft is retained');
   await expect(page.getByRole('alert')).not.toContainText('Private note backend failure');
-  await page.getByRole('button', { name: 'Back to feedback history', exact: true }).click();
+  await page.getByRole('button', { name: 'Start a new update', exact: true }).click();
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
@@ -107,7 +107,7 @@ test('missing database update explains setup without showing a false empty histo
   await backend(page, { academy: true, readyClass: true, missingObservationMigration: true }); await login(page);
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('observations database update is needed');
-  await expect(page.getByRole('button', { name: 'Write feedback', exact: true })).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('No observations saved yet.', { exact: true })).toHaveCount(0);
 });
 test('device storage failure never claims a saved draft or sends an unprotected request', async ({ page }) => {
@@ -128,10 +128,10 @@ test('an unreadable private draft blocks replacement until explicitly discarded'
   await page.evaluate(() => sessionStorage.setItem('parentplus.coach.observation-draft.v1','not-json'));
   await page.reload(); await page.getByRole('tab', { name: 'Post', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('could not be read');
-  await expect(page.getByRole('button', { name: 'Write feedback', exact: true })).toBeDisabled();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Discard device observation draft', exact: true }).click();
   await page.getByRole('button', { name: 'Remove device draft', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Write feedback', exact: true })).toBeEnabled();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
 });
 test('history pagination retains equal-timestamp notes and roster reads cross the response cap', async ({ page }) => {
   await backend(page, { academy: true, readyClass: true }); await login(page);
@@ -149,9 +149,8 @@ test('history pagination retains equal-timestamp notes and roster reads cross th
   await page.getByRole('button', { name: 'Load older observations', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Open draft observation', exact: true })).toHaveCount(31);
   await expect(page.getByRole('button', { name: 'Load older observations', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption({label:'Fictional Student 500'});
+  await page.getByRole('button',{name:'One child',exact:true}).click(); await page.getByRole('button',{name:'Fictional Student 500',exact:true}).click();
   await expect(page.getByText('Selected students: 1',{exact:true})).toBeVisible();
-  await expect(page.getByRole('combobox',{name:'Student for this feedback',exact:true})).toHaveValue('10000000-0000-0000-0000-000000000500');
+  await expect(page.getByRole('button',{name:'Fictional Student 500',exact:true})).toHaveAttribute('aria-pressed','true');
 });

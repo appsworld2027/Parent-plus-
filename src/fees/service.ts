@@ -1,10 +1,12 @@
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
+import { loadPauses } from '../roster/service';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice } from './model';
 
 export function feeFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
-  const message = ['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code)
+  const detail = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
+  const message = code === '22023' && /paused for this month/i.test(detail) ? 'This child is paused for the whole month. Resume the enrolment or record the payment another way.' : ['42P01', '42703', '42883', 'PGRST202', 'PGRST204', 'PGRST205'].includes(code)
     ? 'The fees database update is needed. Your coding partner has the setup script.'
     : code === '40001' ? 'The fee or balance changed. Refresh and review before trying again.'
     : code === '23505' ? 'An invoice or correction already exists. Refresh the saved records before trying again.'
@@ -35,7 +37,7 @@ export async function loadFeeContext(academy: string): Promise<FeeContext> {
     rows('students', 'id,name,archived_at'), rows('batches', 'id,name,monthly_fee_paise,archived_at'),
     rows('enrolments', 'id,student_id,batch_id,starts_on,ends_on'),
   ]);
-  return { students, batches, enrolments } as FeeContext;
+  return { students, batches, enrolments, pauses: await loadPauses(academy) } as FeeContext;
 }
 export async function listInvoices(academy: string, month: string, cursor?: Pick<Invoice, 'id' | 'created_at'>) {
   if (!supabase) throw new Error('Client unavailable');
@@ -100,4 +102,22 @@ export async function allMonthInvoices(academy: string, month: string): Promise<
     if (next.id===cursor?.id) throw new Error('Invoice pagination did not advance');
     cursor=next;
   }
+}
+
+const MISSING = ['42P01', '42883', 'PGRST202', 'PGRST205'];
+// Open disputes (candidate 202612010071). A missing table or function means the database update is not applied yet.
+export async function loadOpenDisputes(academy: string): Promise<{ ids: string[]; available: boolean }> {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.from('fee_invoice_disputes').select('invoice_id').eq('academy_id', academy).eq('state', 'Open');
+  if (result.error) {
+    const code = (result.error as { code?: string }).code ?? '';
+    if (MISSING.includes(code)) return { ids: [], available: false };
+    throw result.error;
+  }
+  return { ids: ((result.data ?? []) as { invoice_id: string }[]).map(r => r.invoice_id), available: true };
+}
+export async function setDispute(academy: string, invoice: string, state: 'Open' | 'Resolved', reason: string) {
+  if (!supabase) throw new Error('Client unavailable');
+  const result = await supabase.rpc('set_fee_invoice_dispute', { target_academy: academy, target_invoice: invoice, new_state: state, dispute_reason: reason });
+  if (result.error) throw result.error;
 }

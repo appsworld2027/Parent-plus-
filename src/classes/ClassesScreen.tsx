@@ -1,7 +1,7 @@
 import { prototypeFontFamily, prototypeWeight } from '../ui/prototypeTheme';
 import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import type { Academy } from '../auth/AuthProvider';
@@ -18,6 +18,7 @@ import { canRestore, holidayMessage, holidayTargets, withStatus } from './holida
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { attendanceDrafts } from './localDrafts';
 import { ClassSafetyCard } from '../safety/ClassSafetyCard';
+import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
 import { ClassCloseKit } from '../classshare/ClassCloseKit';
 import type { AttendanceDraft, ClassContext, ClassDraft, ClassSession, Mark, Marks } from './model';
 import { classValues, completeMarks, MARKS, eligibleStudents, fingerprint, localParts, sameMarks } from './model';
@@ -25,7 +26,10 @@ import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
 import { changedMarks, correctionProblem } from './history';
 import { cancelNote, cancelProblem, affectedFamiliesText, savedAttendanceWarning, CANCEL_REASON_MAX } from './cancel';
 import { instructorFor, instructorLine, instructorProblem } from './instructor';
-import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadSessionSignals, saveAttendance, saveClass } from './service';
+import { cancelClass, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadScheduleOverview, loadSessionSignals, saveAttendance, saveClass } from './service';
+import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from './scheduleView';
+import { RepeatClassesCard } from './RepeatClassesCard';
+import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
@@ -44,6 +48,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   academy: Academy; owner: string; initialBatch?: string; initialSession?: string; onWriteFeedback?: (session:ClassSession,students:string[])=>void; startWithCreate?: boolean; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
+  const safety = useSafetyFlags(academy.id); // indicator only (ids), never the note text
   const [date, setDate] = useState(today);
   const [selectedDate, setSelectedDate] = useState(today);
   const [context, setContext] = useState<ClassContext | null>(null);
@@ -68,6 +73,10 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [signalMarks, setSignalMarks] = useState<Marks>({});
   const openedSession = useRef('');
   const [familyNote, setFamilyNote] = useState('');
+  const [overview, setOverview] = useState<ClassSession[] | null>(null);
+  const [overviewFailed, setOverviewFailed] = useState(false);
+  const [panel, setPanel] = useState<'jump' | 'holidays' | 'repeat' | null>(null);
+  const [repeatBatch, setRepeatBatch] = useState('');
   const [unsent, setUnsent] = useState<Notice[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
@@ -128,6 +137,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       const data = await loadClasses(academy.id, selectedDate, academy.timezone);
       if (version !== generation.current) return false;
       setContext(data);
+      // Weekly rhythm and Missing attendance read a wider window; a failure here never blocks the day's classes.
+      void loadScheduleOverview(academy.id, new Date().toISOString()).then(rows => { if (version === generation.current) { setOverview(rows); setOverviewFailed(false); } })
+        .catch(() => { if (version === generation.current) { setOverview(null); setOverviewFailed(true); } });
       let complete = true;
       try {
         const local = await attendanceDrafts.read();
@@ -288,10 +300,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const batchName = (id: string) => context?.batches.find(batch => batch.id === id)?.name ?? 'Batch';
   const caption = (session: ClassSession) => { const start = localParts(session.starts_at, academy.timezone); const end = localParts(session.ends_at, academy.timezone); return `${start.date} ${start.time} – ${end.date === start.date ? '' : end.date + ' '}${end.time}`; };
   return <View style={s.root}>
-    <Text style={s.kicker}>YOUR TEACHING SCHEDULE</Text>
+    {(draft || active) && <Text style={s.kicker}>YOUR TEACHING SCHEDULE</Text>}
     <Text accessibilityRole="header" style={s.heading}>{draft ? 'Class details' : active ? 'Class attendance' : 'Schedule'}</Text>
     <Text style={s.body}>{draft || active ? `Dates and times use ${academy.timezone}.` : `Class sessions and repeating plans`}</Text>
-    {!draft && !active && <Text style={s.body}>Dates and times use {academy.timezone}.</Text>}
     {!!notice && <Text style={s.notice}>{notice}</Text>}
     {!!error && <Text style={s.error}>{error}</Text>}
     {draft ? <View style={s.card}>
@@ -319,6 +330,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Button title="Back to classes" disabled={busy} onPress={back} />
     </View> : active ? <View style={s.card}>
       <Text style={s.title}>{batchName(active.session.batch_id)}</Text><Text style={s.body}>{caption(active.session)}</Text>
+      <SafetyFlagsNotice state={safety} />
       <ClassSafetyCard roster={students} />
       <ClassMediaPanel key={active.session.id} academy={academy.id} session={active.session.id} students={students} disabled={busy || !!conflict} onWorking={setBusy} />
       <Text style={s.body}>{active.local ? 'Unsent device draft' : 'Showing saved class attendance'} · {Object.keys(active.marks).length}/{students.length} marked</Text>
@@ -326,7 +338,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {(() => { const fresh = Object.fromEntries(Object.entries(signalMarks).filter(([id]) => !active.marks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>{signalHint(fresh)}</Text><Button title={signalFillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       {(() => { const fresh = Object.fromEntries(Object.entries(usual).filter(([id]) => !active.marks[id] && !signalMarks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>Based on each child's last 5 classes. Nothing is saved until you tap Save.</Text><Button title={fillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       <Button title="Mark all present" disabled={busy || !students.length || students.length > 500 || !!conflict} onPress={() => { void changeMarks(Object.fromEntries(students.map(student => [student.id, 'present']))); }} />
-      {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text>
+      {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} />
         <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
       </View>)}
       {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
@@ -338,30 +350,37 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       <Button title="Reopen saved attendance" disabled={busy} onPress={() => { void openAttendance(active.session); }} />
       <Button title="Back to classes" disabled={busy || !!conflict} onPress={back} />
     </View> : <>
-      <View style={s.card}><Field label="Class date (YYYY-MM-DD)" value={date} onChange={setDate} disabled={loading || busy} />
-        <Button title="Show date" disabled={loading || busy} onPress={() => {
-          try { classValues({ id: '', batch: 'date-check', startDate: date, startTime: '12:00', endDate: date, endTime: '13:00', room: '', status: 'scheduled' }, academy.timezone); setSelectedDate(date); if (date === selectedDate) void reload(); }
-          catch (failure) { setError(failure instanceof Error ? failure.message : 'Check the date.'); }
-        }} />
-        <Button title="Create a class" disabled={!context || loading || busy} onPress={() => edit()} />
-        <Field label={`Note to families (optional, up to ${NOTE_LIMIT} characters)`} value={familyNote} onChange={v => setFamilyNote(v.slice(0, NOTE_LIMIT))} disabled={loading || busy} />
-        {!!nationalHoliday(selectedDate) && <Text style={s.body}>{holidayHint(nationalHoliday(selectedDate)!)}</Text>}
-        <Button title="Mark this day as a holiday" disabled={!context || loading || busy} onPress={() => setHolidayAsk(true)} />
-        <Button title="Refresh classes" disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Classes refreshed.', { kind: 'success', title: 'Refresh complete' }); }); }} />
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.strip} accessibilityLabel="Pick a day">
+        {dateStrip(today, selectedDate).map(day => <Pressable key={day.date} accessibilityRole="button" accessibilityLabel={day.label} aria-pressed={day.selected} accessibilityState={{ disabled: loading || busy }} disabled={loading || busy}
+          onPress={() => { setSelectedDate(day.date); setDate(day.date); }} style={[s.dayChip, day.selected && s.dayChipOn]}><Text style={[s.dayChipText, day.selected && s.dayChipTextOn]}>{day.label}</Text></Pressable>)}
+      </ScrollView>
+      <Text style={s.section}>Weekly rhythm</Text>
+      {overviewFailed ? <Text style={s.body}>Weekly rhythm and missing attendance could not be loaded. Pick a day above to see its classes, or reopen Schedule to retry.</Text>
+        : !overview || !context ? <Text style={s.body}>Loading…</Text>
+        : !weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone, overview.length >= OVERVIEW_CAP).length ? <Text style={s.body}>No batches yet. Add a class to create one.</Text>
+        : <View style={s.list}>{weeklyRhythm(context.batches, overview, new Date().toISOString(), academy.timezone, overview.length >= OVERVIEW_CAP).map(row => <Pressable key={row.batch} accessibilityRole="button" accessibilityLabel={`${row.name}: ${row.next}`} disabled={!row.date || loading || busy} onPress={() => { if (row.date) { setSelectedDate(row.date); setDate(row.date); } }} style={s.item}>
+          <View style={s.avatar}><Text style={s.avatarText}>{row.name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{row.name}</Text><Text style={s.itemSub}>{row.next}</Text></View></Pressable>)}</View>}
+      {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
+      {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
       {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text><Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
         <Button title="Send notice to families" disabled={busy} onPress={() => { void (async () => { setBusy(true); const failed = await sendNotices(unsent); setBusy(false); if (!failed.length) setNotice('Families notified.', { kind: 'success', title: 'Notice sent' }); })(); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
       {deviceDraft && <View style={s.card}><Text style={s.title}>Attendance draft on this device</Text><Text style={s.body}>Reconnect to verify the class and resume your unsent work. Nothing is sent automatically.</Text><Button title="Resume attendance draft" disabled={busy || loading} onPress={() => { void resumeDraft(); }} /><Button title="Discard saved attendance draft" disabled={busy} onPress={() => setDiscardStored(true)} /></View>}
+      <Text accessibilityRole="header" style={s.section}>{dayLabel(selectedDate)}</Text>
+      {!!nationalHoliday(selectedDate) && <Text style={s.body}>{holidayHint(nationalHoliday(selectedDate)!)}</Text>}
       {context && !loading && !context.sessions.length && <Text style={s.body}>No classes scheduled for {selectedDate}.</Text>}
       {context?.sessions.map(session => <View style={s.card} key={session.id}>
-        <Text style={s.title}>{batchName(session.batch_id)}</Text><Text style={s.body}>{caption(session)} · {session.status}</Text><Text style={s.body}>{session.room || 'Location not set'}</Text>
+        <View style={s.item}><View style={s.avatar}><Text style={s.avatarText}>{batchName(session.batch_id).slice(0, 1).toUpperCase()}</Text></View>
+          <View style={s.itemBody}><Text style={s.itemTitle}>{batchName(session.batch_id)}</Text><Text style={s.itemSub}>{classSubtitle(session, academy.timezone, eligibleStudents(context, session, academy.timezone).length)}</Text></View>
+          <View style={[s.chip, s[`chip_${classChip(session).tone}` as 'chip_plain']]}><Text style={s.chipText}>{classChip(session).label}</Text></View></View>
         {(() => { const line = instructorLine(instructorFor(session, context.batches.find(b => b.id === session.batch_id))); return line ? <Text style={s.body}>{line}</Text> : null; })()}
         {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
+        <View style={s.row}>
         <Button title={`Attendance for ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading || session.status === 'cancelled'} onPress={() => { void openAttendance(session); }} />
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />
         {canRemindClass(session, new Date()) && <Button title={`Remind families about ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void remind(session); }} />}
         {session.status === 'scheduled' && cancelling?.session.id !== session.id && <Button title={`Cancel class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { setCancelling({ session, reason: '' }); setError(''); setNotice(''); }} />}
+        </View>
         {cancelling?.session.id === session.id && <View style={s.card}>
           <Text style={s.title}>Cancel this class?</Text>
           <Text style={s.body}>{affectedFamiliesText(eligibleStudents(context, session, academy.timezone).length)}</Text>
@@ -372,6 +391,32 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
         </View>}
         {canRestore(session) && <Button title={`Restore class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void setStatus([session], 'scheduled', 'Class restored.'); }} />}
       </View>)}
+      {overview && context && missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 0 && <>
+        <Text style={s.section}>Missing attendance</Text>
+        <View style={s.list}>{missingAttendance(overview, new Date().toISOString(), academy.timezone).slice(0, 10).map(row => { const day = dayLabel(localParts(row.starts_at, academy.timezone).date); const name = batchName(row.batch_id); return <Pressable key={row.id} accessibilityRole="button" accessibilityLabel={`Open attendance for ${name} on ${day}`} disabled={busy || loading} onPress={() => { void openAttendance(row); }} style={s.item}>
+          <View style={s.avatar}><Text style={s.avatarText}>{name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{name}</Text><Text style={s.itemSub}>{day}</Text></View><View style={[s.chip, s.chip_warn]}><Text style={s.chipText}>Not marked</Text></View></Pressable>; })}</View>
+        {missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 10 && <Text style={s.body}>+{missingAttendance(overview, new Date().toISOString(), academy.timezone).length - 10} more</Text>}
+      </>}
+      <View style={s.row}>
+        {([['Add a class', () => edit()], ['Repeating schedule', () => setPanel(v => v === 'repeat' ? null : 'repeat')], ['Holidays', () => setPanel(v => v === 'holidays' ? null : 'holidays')], ['Jump to a date', () => setPanel(v => v === 'jump' ? null : 'jump')]] as [string, () => void][]).map(([label, action]) =>
+          <Pressable key={label} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !context || loading || busy, expanded: label === 'Repeating schedule' ? panel === 'repeat' : label === 'Holidays' ? panel === 'holidays' : label === 'Jump to a date' ? panel === 'jump' : undefined }} disabled={!context || loading || busy} onPress={action} style={[s.bottomChip, label === 'Add a class' && s.bottomChipOn]}><Text style={[s.bottomChipText, label === 'Add a class' && s.bottomChipTextOn]}>{label}</Text></Pressable>)}
+      </View>
+      {panel === 'jump' && <View style={s.card}><Field label="Class date (YYYY-MM-DD)" value={date} onChange={setDate} disabled={loading || busy} />
+        <Button title="Show date" disabled={loading || busy} onPress={() => {
+          try { classValues({ id: '', batch: 'date-check', startDate: date, startTime: '12:00', endDate: date, endTime: '13:00', room: '', status: 'scheduled' }, academy.timezone); setSelectedDate(date); if (date === selectedDate) void reload(); }
+          catch (failure) { setError(failure instanceof Error ? failure.message : 'Check the date.'); }
+        }} /></View>}
+      {panel === 'holidays' && <View style={s.card}>
+        <Text style={s.title}>Holidays</Text>
+        <Text style={s.body}>Marking {dayLabel(selectedDate)} as a holiday cancels its scheduled classes and tells families.</Text>
+        <Field label={`Note to families (optional, up to ${NOTE_LIMIT} characters)`} value={familyNote} onChange={v => setFamilyNote(v.slice(0, NOTE_LIMIT))} disabled={loading || busy} />
+        <Button title="Mark this day as a holiday" disabled={!context || loading || busy} onPress={() => setHolidayAsk(true)} />
+        <HolidaysCard academy={academy.id} />
+      </View>}
+      {panel === 'repeat' && context && <View style={s.card}>
+        <SelectField label="Batch for the repeating schedule" value={repeatBatch} disabled={busy} options={[{ value: '', label: 'Choose a batch' }, ...context.batches.filter(b => !b.archived_at).map(b => ({ value: b.id, label: b.name }))]} onChange={setRepeatBatch} />
+        {!!repeatBatch && (() => { const b = context.batches.find(x => x.id === repeatBatch); return b ? <RepeatClassesCard key={`repeat-${b.id}`} academy={academy.id} timezone={academy.timezone} batch={b.id} batchName={b.name} room={b.room ?? ''} /> : null; })()}
+      </View>}
     </>}
     <ConfirmDialog visible={holidayAsk} title="Mark this day as a holiday?" message={holidayMessage(holidayTargets(context?.sessions ?? []).length)} confirmLabel="Cancel classes" cancelLabel="Keep classes" onConfirm={() => { setHolidayAsk(false); const targets = holidayTargets(context?.sessions ?? []); if (targets.length) void setStatus(targets, 'cancelled', `Holiday set: ${targets.length} ${targets.length === 1 ? 'class' : 'classes'} cancelled.`, true); }} onCancel={() => setHolidayAsk(false)} />
     <ConfirmDialog visible={discard} title="Leave your unsaved edits?" message="Edits that could not be saved on this device will be lost. Previously saved device drafts are retained." confirmLabel="Leave this form" cancelLabel="Keep editing" onCancel={() => setDiscard(false)} onConfirm={() => { close(); void reload(); }} />
@@ -386,7 +431,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   </View>;
 }
 const s = StyleSheet.create({
-  root:{gap:16},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},
+  root:{gap:16},strip:{gap:6,paddingVertical:4},dayChip:{paddingHorizontal:11,paddingVertical:9,minHeight:44,borderRadius:11,borderWidth:1,borderColor:c.outline,backgroundColor:c.raised,justifyContent:'center'},dayChipOn:{backgroundColor:c.white,borderColor:c.white},dayChipText:{fontSize:11.5,fontWeight:'800',color:c.text},dayChipTextOn:{color:c.black},
+  section:{color:c.text,fontSize:18,fontWeight:'700',letterSpacing:-0.4},list:{gap:8},item:{flexDirection:'row',alignItems:'center',gap:11,minHeight:44},itemBody:{flex:1,minWidth:0,gap:2},itemTitle:{color:c.text,fontSize:14,fontWeight:'700'},itemSub:{color:c.muted,fontSize:12,lineHeight:17},
+  avatar:{width:34,height:34,borderRadius:11,alignItems:'center',justifyContent:'center',backgroundColor:c.blue},avatarText:{color:'#102030',fontWeight:'800',fontSize:14},
+  chip:{borderRadius:99,paddingHorizontal:9,paddingVertical:3,backgroundColor:c.raised},chip_plain:{backgroundColor:c.raised},chip_good:{backgroundColor:c.mint},chip_bad:{backgroundColor:c.rose},chip_warn:{backgroundColor:c.sun},chipText:{fontSize:11,fontWeight:'700',color:c.text},
+  bottomChip:{paddingHorizontal:14,paddingVertical:9,minHeight:44,borderRadius:99,borderWidth:1,borderColor:c.outline,backgroundColor:c.raised,justifyContent:'center'},bottomChipOn:{backgroundColor:c.white,borderColor:c.white},bottomChipText:{fontSize:12.5,fontWeight:'800',color:c.text},bottomChipTextOn:{color:c.black},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},
   heading:{color:c.text,fontSize:30,lineHeight:31.5,letterSpacing:-1.2,fontWeight:'700'},title:{color:c.text,fontSize:15.5,fontWeight:'700',letterSpacing:-0.2},
   body:{color:c.muted,fontSize:13,lineHeight:20},label:{color:c.muted,fontSize:12,fontWeight:prototypeWeight(750)},
   card:{padding:14,borderRadius:18,backgroundColor:c.surface,borderColor:c.border,borderWidth:1,gap:14},

@@ -112,9 +112,8 @@ async function endSessionByService(page: Page) {
 }
 async function composeFeedback(page: Page) {
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
-  await page.getByRole('button', { name: 'Write feedback', exact: true }).click();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox', { name: 'Student for this feedback', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill(NOTE);
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
 }
@@ -131,6 +130,7 @@ async function makeDrafts(page: Page) {
 const draftKeys = (page: Page) => page.evaluate(([o, a]) => Object.keys(sessionStorage).filter(k => k.startsWith(o) || k.startsWith(a)), [OBS_DRAFT, ATT_DRAFT]);
 async function openSignOutDialog(page: Page) {
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
 }
@@ -148,7 +148,7 @@ test('SS-01 a token renewal for the same coach keeps the half-filled form, the s
   await renewToken(page);
   expect(await page.evaluate(t => !!window.__ss.seen[t], OPENING), `"${OPENING}" appeared during token renewal`).toBe(false);
   await expect(page.getByRole('textbox', { name: 'Observation text', exact: true })).toHaveValue(NOTE);
-  await expect(page.getByRole('combobox', { name: 'Student for this feedback', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Resume observation draft', exact: true })).toHaveCount(0);
 });
 
@@ -208,7 +208,7 @@ test('SS-06 after the session ended, a different coach signing in sees none of t
   await expect(page.getByRole('button', { name: 'Attendance for Fictional Clay Class at 16:00', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resume attendance draft', exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Write feedback', exact: true })).toBeVisible();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resume observation draft', exact: true })).toHaveCount(0);
   await expect(page.getByText(NOTE)).toHaveCount(0);
   await expect.poll(() => draftKeys(page)).toEqual([]);

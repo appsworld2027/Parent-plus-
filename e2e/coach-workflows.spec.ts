@@ -38,25 +38,22 @@ test('creating a batch inside a new student form preserves inputs and selects th
 test('fees starts with complete unbilled totals; batch/student payment needs no invoice creation and updates totals',async({page},info)=>{
   await feesBackend(page);await login(page);await page.getByRole('tab',{name:'Fees',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Fees',exact:true})).toBeVisible();
-  await expect(page.getByText('Monthly fees: ₹2,500',{exact:true})).toBeVisible();
-  await expect(page.getByRole('button',{name:'Create invoice',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'View fees for Fictional Clay Class',exact:true}).click();
+  await expect(page.getByText('Not invoiced yet',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Record fee for Fictional Ria',exact:true}).click();
   await page.getByRole('textbox',{name:'Amount received (₹)',exact:true}).fill('1000');
   await page.getByRole('button',{name:'Review fee received',exact:true}).click();
   await page.getByRole('button',{name:'Confirm fee save',exact:true}).click();
-  await expect(page.getByText('Outstanding: ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByText('Balance ₹1,500',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Confirm fee save',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Back to fees',exact:true}).click();
-  await expect(page.getByText('Monthly fees: ₹2,500',{exact:true})).toBeVisible();
-  await expect(page.getByText('Pending ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open invoice for Fictional Ria',exact:true})).toContainText('balance ₹1,500');
   await page.screenshot({path:info.outputPath('fee-overview.png'),fullPage:true});
   expect(await page.evaluate(()=>({invoices:window.__feeFixture.invoices.length,payments:window.__feeFixture.payments.length}))).toEqual({invoices:1,payments:1});
 });
 async function choosePhoto(page:Page,label:string){const chooser=page.waitForEvent('filechooser');await page.getByRole('button',{name:label,exact:true}).click();await(await chooser).setFiles({name:'fictional.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')});}
 test('student photo saves privately and reopens; upload failure retains existing photo',async({page})=>{
   await photosBackend(page);await login(page);await page.getByRole('tab',{name:'Students',exact:true}).click();
-  await page.getByRole('button',{name:'Edit Fictional Ria',exact:true}).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click(); await page.getByRole('button', { name: 'Edit student details', exact: true }).click();
   await choosePhoto(page,'Add photo');await expect(page.getByTestId('action-feedback')).toContainText('Photo saved privately');
   await expect(page.getByRole('img',{name:'Student profile photo',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__photoFixture.failUpload=true;});
@@ -65,9 +62,9 @@ test('student photo saves privately and reopens; upload failure retains existing
 });
 test('historical observation photo stays private and read-only while new media uses consented classes',async({page})=>{
   await photosBackend(page);await login(page);await page.getByRole('tab',{name:'Post',exact:true}).click();
-  await page.getByRole('button',{name:'Write feedback',exact:true}).click();
+  
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
-  await page.getByRole('combobox',{name:'Student for this feedback',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.students[0].id));
+  await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox',{name:'Observation text',exact:true}).fill('Fictional clay bowl with photo');
   await page.getByRole('button',{name:'Save draft to workspace',exact:true}).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
@@ -81,7 +78,6 @@ test('historical observation photo stays private and read-only while new media u
 });
 test('direct fee receipt retries after restart without creating a second charge or receipt',async({page})=>{
   await feesBackend(page);await login(page);await page.getByRole('tab',{name:'Fees',exact:true}).click();
-  await page.getByRole('button',{name:'View fees for Fictional Clay Class',exact:true}).click();
   await page.getByRole('button',{name:'Record fee for Fictional Ria',exact:true}).click();
   await page.getByRole('textbox',{name:'Amount received (₹)',exact:true}).fill('1000');
   await page.getByRole('button',{name:'Review fee received',exact:true}).click();
@@ -90,7 +86,7 @@ test('direct fee receipt retries after restart without creating a second charge 
   await expect(page.getByTestId('action-feedback')).toContainText('save could not be confirmed');
   await page.reload();await page.getByRole('tab',{name:'Fees',exact:true}).click();
   await page.getByRole('button',{name:'Retry pending fee save',exact:true}).click();
-  await expect(page.getByText('Outstanding: ₹1,500',{exact:true})).toBeVisible();
+  await expect(page.getByText('Balance ₹1,500',{exact:true})).toBeVisible();
   expect(await page.evaluate(()=>[window.__feeFixture.invoices.length,window.__feeFixture.payments.length])).toEqual([1,1]);
 });
 
@@ -103,8 +99,8 @@ test('student profile shows age and proficiency, joins another batch, and retain
   await page.getByRole('checkbox',{name:'Fictional Clay Class',exact:true}).check();
   await page.getByRole('button',{name:'Save student',exact:true}).click();
   await page.getByRole('button',{name:'View profile for Fictional Tara',exact:true}).click();
-  await expect(page.getByText('9 years old',{exact:true})).toBeVisible();
-  await expect(page.getByText('Intermediate',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Age 9 · /)).toBeVisible();
+  await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
   await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
   await page.evaluate(()=>{window.__coachFixture.roster.batches.push({id:'00000000-0000-0000-0000-000000000032',name:'Fictional Drawing',room:'Room 2',monthly_fee_paise:120000,archived_at:null});sessionStorage.setItem('__fictional_roster',JSON.stringify(window.__coachFixture.roster));});
   await page.reload();await page.getByRole('tab',{name:'Students',exact:true}).click();
@@ -113,8 +109,8 @@ test('student profile shows age and proficiency, joins another batch, and retain
   await page.getByRole('button',{name:'Join Fictional Drawing',exact:true}).click();
   await expect(page.getByRole('button',{name:'Open batch Fictional Drawing',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Open batch Fictional Clay Class',exact:true})).toBeVisible();
-  await expect(page.getByText('9 years old',{exact:true})).toBeVisible();
-  await expect(page.getByText('Intermediate',{exact:true})).toBeVisible();
+  await expect(page.getByText(/Age 9 · /)).toBeVisible();
+  await expect(page.getByText(/Age \d+ · Intermediate/)).toBeVisible();
   await page.getByRole('button',{name:'Dismiss notification',exact:true}).click();
   await page.getByRole('button',{name:'Edit student details',exact:true}).evaluate(el=>el.scrollIntoView({block:'end'}));
   await page.getByRole('heading',{name:'Fictional Tara',exact:true}).evaluate(el=>el.scrollIntoView({block:'start'}));

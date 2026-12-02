@@ -5,7 +5,14 @@ import { prototypeColors as c, prototypeWeight } from './prototypeTheme';
 
 type Kind = 'success' | 'error' | 'info';
 type Options = { kind: Kind; title: string };
-type Notice = Options & { message: string; source: string };
+type Notice = Options & { message: string; source: string; autoDismissMs?: number };
+
+// Short-lived confirmations leave on their own so they do not cover the header. Errors and form results stay until dismissed.
+export const SIGNED_IN_DISMISS_MS = 4000;
+export function autoDismissMsFor(n: Notice): number | null {
+  if (n.autoDismissMs) return n.autoDismissMs;
+  return n.kind === 'success' && n.source === 'auth-sign-in' ? SIGNED_IN_DISMISS_MS : null;
+}
 type Feedback = { notice: Notice | null; show: (notice: Notice) => void; dismiss: (source?: string) => void };
 const Context = createContext<Feedback | null>(null);
 
@@ -29,6 +36,13 @@ export function FeedbackProvider({ children }: React.PropsWithChildren) {
 export function ActionFeedback() {
   const { notice, dismiss } = useFeedback();
   const { height } = useWindowDimensions();
+  useEffect(() => {
+    if (!notice) return;
+    const ms = autoDismissMsFor(notice);
+    if (!ms) return;
+    const timer = setTimeout(() => dismiss(notice.source), ms);
+    return () => clearTimeout(timer);
+  }, [notice, dismiss]);
   if (!notice) return null;
   return <View style={s.position}>
     {/* Use ARIA role, not accessibilityRole=status (unsupported on Android). */}

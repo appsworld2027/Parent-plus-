@@ -7,9 +7,11 @@ import { randomUUID } from 'expo-crypto';
 import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
 import { formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
-import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, restoreBatch, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
+import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
+import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
 import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
+import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './ProfileCards';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
 import { MakeupCard } from '../classes/MakeupCard';
@@ -44,7 +46,8 @@ function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: {
 }
 
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
-  const safety = useSafetyFlags(academy);
+  const [flagRefresh, setFlagRefresh] = useState(0);
+  const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
   const openedDirectly = useRef(startWithBatch);
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
@@ -70,11 +73,14 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [selectedMembers, setSelectedMembers] = useState<string[]>([]);
   const [memberSearch, setMemberSearch] = useState('');
   const writeLock = useRef(false);
+  const [pausing, setPausing] = useState<{ batch: Batch; from: string; until: string } | null>(null);
   const today = localParts(new Date().toISOString(), timezone).date;
   const [dirty, setDirty] = useState(false);
   const [discard, setDiscard] = useState(false);
   const [archiveTarget, setArchiveTarget] = useState<Student | null>(null);
   const [archiveBatchTarget, setArchiveBatchTarget] = useState<Batch | null>(null);
+  const [transferring, setTransferring] = useState<Batch | null>(null);
+  const [connectionKey, setConnectionKey] = useState(0);
   const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
   // Ignore stale responses after another reload or unmount. This avoids restoring
   // old roster data over a newer save; it does not cancel the network requests.
@@ -204,6 +210,38 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     finally { writeLock.current = false; setBusy(false); }
   }
 
+  // V3 3.2-F5: pause or resume ONE enrolment. The child stays enrolled; attendance and fees skip the paused days. Nothing is deleted.
+  async function confirmPause(student: Student) {
+    if (!pausing || busy || writeLock.current) return;
+    const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === pausing.batch.id);
+    const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
+    if (problem) { setError(problem); return; }
+    const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    try { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); await reload(); setNotice(pauseMessage(student.name, batch.name, from, until, today)); }
+    catch (failure) { setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')); }
+    finally { writeLock.current = false; setBusy(false); }
+  }
+  async function confirmResume(student: Student, batch: Batch) {
+    if (busy || writeLock.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    try { await resumeEnrolment(student.id, batch.id); await reload(); setNotice(resumeMessage(student.name, batch.name)); }
+    catch (failure) { setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')); }
+    finally { writeLock.current = false; setBusy(false); }
+  }
+
+  // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
+  async function confirmTransfer(student: Student, from: Batch, to: Batch) {
+    if (busy || writeLock.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    let joined = false;
+    try { await addBatchStudents(academy, to.id, [student.id]); joined = true; await endEnrolment(student.id, from.id, today); setTransferring(null); await reload(); setNotice(`${student.name} moved from ${from.name} to ${to.name}.`); }
+    catch (failure) {
+      if (joined) { setTransferring(null); await reload(); setError(`${student.name} is now in both ${from.name} and ${to.name}: joining ${to.name} worked, but leaving ${from.name} could not be confirmed. Use Leave this batch on ${from.name} to finish.`); }
+      else setError(rosterFailure(failure, `Moving ${student.name} could not be confirmed. Nothing was changed. Retry safely.`));
+    }
+    finally { writeLock.current = false; setBusy(false); }
+  }
   async function saveMembers() {
     if (!activeBatch || !selectedMembers.length || writeLock.current) return;
     writeLock.current = true; setBusy(true); setError('');
@@ -213,6 +251,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   }
   const profile = data?.students.find(student=>student.id===profileId);
   const profileBatches = profile ? data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).map(e=>data.batches.find(b=>b.id===e.batch_id)).filter((b):b is Batch=>!!b)??[] : [];
+  const profileContact = data?.contacts.find(contact=>contact.student_id===profile?.id);
+  const profileEnrolments = profile ? (data?.enrolments.filter(e=>e.student_id===profile.id&&e.starts_on<=today&&(!e.ends_on||e.ends_on>=today)).flatMap(e=>{const batch=data.batches.find(b=>b.id===e.batch_id);return batch?[{enrolment:e,batch}]:[];})??[]) : [];
+  const leftBefore = (batch: Batch) => !!profile && !!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id);
+  const transferTargets = profile ? batches.filter(batch=>!leftBefore(batch)) : [];
+  const transferSkipped = profile ? batches.filter(batch=>leftBefore(batch)&&!profileEnrolments.some(x=>x.batch.id===batch.id)) : [];
   const [childStages,setChildStages]=useState<string[]>([]);
   const stageKey=profileBatches.map(b=>b.id).join(',');
   useEffect(()=>{let on=true;setChildStages([]);if(profile&&stageKey)void Promise.all(stageKey.split(',').map(b=>loadPath(deviceStorage as KV,academy,b).catch(()=>null))).then(ps=>{if(on)setChildStages(stagesForChild(ps.filter((p):p is TeachingPath=>!!p)));});return()=>{on=false;};},[academy,profile?.id,stageKey]);
@@ -275,71 +318,101 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       <Button label={busy ? 'Saving…' : 'Save batch'} disabled={working} onPress={() => { void save(); }} />
       <Button label="Back to batches" soft disabled={working} onPress={back} />
     </View> : profile ? <>
-      <View style={s.profileHero}>
-        {photoUrls[profile.id]?<Image accessibilityLabel={`Photo of ${profile.name}`} source={{uri:photoUrls[profile.id]}} style={s.profileAvatar}/>:<View style={[s.initialAvatar,s.profileAvatar]}><Text style={s.profileInitial}>{profile.name.slice(0,1).toUpperCase()}</Text></View>}
-        <Text style={s.profileName}>{profile.name}</Text>
-        <View style={s.profileTags}><Text style={s.profileTag}>{profile.age_years===null?'Age not provided':`${profile.age_years} years old`}</Text><Text style={s.profileTag}>{proficiencyLabels[profile.proficiency_level??'unassessed']}</Text></View>
-        <Button label="Edit student details" soft disabled={working||!!profile.archived_at} onPress={()=>editStudent(profile)} />
-        {!!profile.archived_at&&<Button label={`Restore ${profile.name}`} soft disabled={working} onPress={()=>{void confirmRestoreStudent(profile);}} />}
-      </View>
+      <Text style={s.body}>{profile.age_years===null?'Age not provided':`Age ${profile.age_years}`} · {proficiencyLabels[profile.proficiency_level??'unassessed']} · record {profile.id.slice(0,8)}</Text>
+      {!!profile.archived_at&&<Text style={s.body}>Archived. Parent access is off and history is kept.</Text>}
+      <SafetyBanner key={`banner-${profile.id}`} studentId={profile.id} />
       <View style={s.card}>
-        <PhotoControl key={profile.id} academy={academy} kind="student" id={profile.id} exists disabled={busy} locked={!!profile.archived_at} onWorking={setPhotoBusy}/>
-      </View>
-      <SafetyNote key={profile.id} studentId={profile.id} readOnly={!!profile.archived_at} />
-      <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
-      <View style={s.card}>
-        <Text style={s.title}>Guardian</Text>
-        <Text style={s.body}>{data?.contacts.find(c=>c.student_id===profile.id)?.name??'No guardian details yet'}</Text>
-        {!!data?.contacts.find(c=>c.student_id===profile.id)?.phone&&<Text style={s.body}>{data.contacts.find(c=>c.student_id===profile.id)!.phone}</Text>}
-        {!!data?.contacts.find(c=>c.student_id===profile.id)?.email&&<Text style={s.body}>{data.contacts.find(c=>c.student_id===profile.id)!.email}</Text>}
-      </View>
-      <View style={s.card}>
-        <View style={s.studentHeading}><Text style={s.title}>Batches ({profileBatches.length})</Text></View>
-        {!profileBatches.length&&<Text style={s.body}>This student is not in a batch yet.</Text>}
-        {profileBatches.map(batch=><View key={batch.id}>{!!batch.archived_at&&<Text style={s.body}>{batch.name} · Archived · read only</Text>}<Button label={`Open batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
+        <Text accessibilityRole="header" style={s.title}>Enrolments</Text>
+        {!profileEnrolments.length&&<Text style={s.body}>This student is not in a batch yet.</Text>}
+        {profileEnrolments.map(({enrolment,batch})=><View key={batch.id} style={s.enrolment}>
+          <View style={s.studentHeading}><Text style={[s.title,s.grow]}>{batch.name}</Text>{(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p&&p.paused_from<=today&&!batch.archived_at?<Chip label="Paused" tone="warn" />:<Chip label={batch.archived_at?'Archived':'Active'} tone={batch.archived_at?'neutral':'good'} />;})()}</View>
+          <Text style={s.body}>From {enrolment.starts_on}{batch.archived_at?' · read only':''}</Text>
+          {(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p?<Text accessibilityLabel={pauseLabel(p,today)} style={s.body}>{pauseDetail(p)} Not on the attendance list; no new fee invoice for a fully paused month.</Text>:null;})()}
+          <Button label={`Open batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
           {!profile.archived_at&&!batch.archived_at&&(leaving?.batch.id===batch.id?<View style={s.card}>
             <Field label={`Last class date in ${batch.name} (YYYY-MM-DD)`} value={leaving.date} disabled={working} max={10} onChange={value=>setLeaving({batch,date:value})}/>
             <Text style={s.caption}>{profile.name} stays in all other batches. Attendance already recorded is kept. A future date can be undone.</Text>
             <Button label={`Confirm leaving ${batch.name}`} disabled={working} onPress={()=>{void confirmLeave(profile);}}/>
             <Button label={`Keep in ${batch.name}`} soft disabled={working} onPress={()=>{setLeaving(null);setError('');}}/>
-          </View>:<Button label={`Leave ${batch.name}`} soft disabled={working} onPress={()=>{setLeaving({batch,date:''});setError('');setNotice('');}}/>)}
+          </View>:transferring?.id===batch.id?<View style={s.card}>
+            <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
+            <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
+            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={working} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
+            <Button label="Cancel transfer" soft disabled={working} onPress={()=>setTransferring(null)}/>
+          </View>:pausing?.batch.id===batch.id?<View style={s.card}>
+            <Text style={s.title}>Pause {profile.name} in {batch.name}</Text>
+            <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={working} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
+            <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={working} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
+            <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.</Text>
+            <Button label={`Confirm pause in ${batch.name}`} disabled={working} onPress={()=>{void confirmPause(profile);}}/>
+            <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={working} onPress={()=>{setPausing(null);setError('');}}/>
+          </View>:<View style={s.tabs}>
+            {currentPause(data?.pauses,enrolment.id,today)
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
+              :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
+            <Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
+          </View>)}
         </View>)}
-        {!profile.archived_at&&<Button label={profileAddBatch?'Close batch choices':'Add batch to this student'} disabled={working} onPress={()=>setProfileAddBatch(value=>!value)} />}
-        {profileAddBatch&&<>
-          <Text style={s.body}>Choose an existing batch. The student keeps their other batches.</Text>
-          {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={working} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
-          <Button label="Create a batch for this student" soft disabled={working} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
-        </>}
+      </View>
+      <View style={s.tabs}>
+        <Button label="Edit student details" soft disabled={working||!!profile.archived_at} onPress={()=>editStudent(profile)} />
+        {!profile.archived_at&&<Button label={profileAddBatch?'Close batch choices':'Add batch to this student'} soft disabled={working} onPress={()=>setProfileAddBatch(value=>!value)} />}
+      </View>
+      {profileAddBatch&&!profile.archived_at&&<View style={s.card}>
+        <Text style={s.body}>Choose an existing batch. The student keeps their other batches.</Text>
+        {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={working} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
+        <Button label="Create a batch for this student" soft disabled={working} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
+      </View>}
+      {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
+      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} disabled={working} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
+      <ConsentCard key={`consent-${profile.id}`} academy={academy} studentId={profile.id} readOnly={!!profile.archived_at} guardianFallback={profileContact?.name??''} />
+      <View style={s.card}>
+        <Text style={s.title}>Guardian</Text>
+        <Text style={s.body}>{profileContact?.name??'No guardian details yet'}</Text>
+        {!!profileContact?.phone&&<Text style={s.body}>{profileContact.phone}</Text>}
+        {!!profileContact?.email&&<Text style={s.body}>{profileContact.email}</Text>}
+      </View>
+      <SafetyNote key={`note-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} onSaved={() => setFlagRefresh(n => n + 1)} />
+      <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
+      <View style={s.card}>
+        <PhotoControl key={profile.id} academy={academy} kind="student" id={profile.id} exists disabled={busy} locked={!!profile.archived_at} onWorking={setPhotoBusy}/>
       </View>
       {!profile.archived_at && <CoachThread key={`thread-${profile.id}`} academy={academy} student={profile.id} name={profile.name} timezone={timezone ?? 'Asia/Kolkata'} />}
       {!profile.archived_at && <CheckInCard key={`checkin-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} />}
-      {!profile.archived_at && <MonthlyReportCard key={profile.id} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
-      {!profile.archived_at && <ParentLinkCard key={profile.id} academy={academy} student={profile.id} name={profile.name} savedEmail={data?.contacts.find(contact=>contact.student_id===profile.id)?.email} disabled={working} onWorking={setBusy} />}
+      {!profile.archived_at && <MonthlyReportCard key={`report-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
+      {profile.archived_at?<Button label={`Restore ${profile.name}`} soft disabled={working} onPress={()=>{void confirmRestoreStudent(profile);}} />:<Button label={`Archive ${profile.name}`} soft disabled={working} onPress={()=>setArchiveTarget(profile)} />}
+      <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`} message="The student leaves the active list. Their attendance, observations, and fee records are retained." confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
       <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={working} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
     </> : <>
-      <View style={s.tabs}><Button label="Students" soft={tab !== 'students'} disabled={working} onPress={() => { setTab('students'); setError(''); }} />
-        <Button label="Batches" soft={tab !== 'batches'} disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>
+      {tab==='batches'&&<View style={s.tabs}><Button label="Students" soft disabled={working} onPress={() => { setTab('students'); setError(''); }} />
+        <Button label="Batches" disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading roster" color={c.sky} />}
-      <Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
+      {tab==='batches'&&<Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />}
       {tab === 'students' ? <>
         {!!data && !error && <SafetyFlagsNotice state={safety} />}
-        <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
-        <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
-        {data && <><Field label="Search students" value={search} disabled={working} onChange={setSearch} />
-          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => <Pressable key={b.id} accessibilityRole="button" onPress={() => setBatchFilter(b.id)} style={[s.chip, batchFilter === b.id && s.selected]}><Text style={[s.label,batchFilter===b.id&&s.selectedText]}>{b.name}</Text></Pressable>)}</View>
-          <Button label={showArchived ? 'Show active students' : 'Show archived students'} soft onPress={() => setShowArchived(x => !x)} />
+        {data && <>
+          <Field label="Search students" value={search} disabled={working} onChange={setSearch} />
+          <Button label="Search" soft disabled={working} onPress={() => Keyboard.dismiss()} />
+          <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
+            <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
           {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : 'No students yet. Add your first student.'}</Text>}
-          {list.map(student => <View key={student.id} style={s.card}>
-            <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable><SafetyBadge state={safety} studentId={student.id} /><Text style={s.body}>{student.age_years === null ? 'Age not provided' : `${student.age_years} years old`} · {proficiencyLabels[student.proficiency_level??'unassessed']}{student.archived_at ? ' · Archived' : ''}</Text>
-            <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
-            {!student.archived_at && <Text style={s.body}>{attendanceLine(signals[student.id], timezone)}</Text>}
-            {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={[s.body,{fontWeight:'700'}]}>Fee overdue</Text>}
-            {data.contacts.find(c => c.student_id === student.id) && <Text style={s.body}>Guardian: {data.contacts.find(c => c.student_id === student.id)?.name}</Text>}
-            {!student.archived_at && <><Button label={`Edit ${student.name}`} soft onPress={() => editStudent(student)} />
-              <Button label={`Archive ${student.name}`} soft onPress={() => setArchiveTarget(student)} disabled={working} /></>}
-            {!!student.archived_at && <Button label={`Restore ${student.name}`} soft onPress={() => { void confirmRestoreStudent(student); }} disabled={working} />}
-          </View>)}
+          {list.map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
+            {photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}
+            <View style={s.rowText}>
+              <View style={s.studentHeading}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} /></View>
+              {student.archived_at ? <Text style={s.body}>Archived</Text> : <Text style={s.body}>{attendanceLine(signals[student.id], timezone)}</Text>}
+              <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
+            </View>
+            {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
+            <Text style={s.chevron}>›</Text>
+          </Pressable>)}
         </>}
+        <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
+        <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
+        <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
+          <Button label="Batches" soft disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>
       </> : selectedBatch ? <>
         <View style={s.batchHero}>
           <Text style={s.heroTitle}>{members.length} students</Text>
@@ -419,6 +492,9 @@ const s = StyleSheet.create({
   root: { gap:16 }, kicker: { color:c.sky,fontSize:10,letterSpacing:1.5,fontWeight:'800' },
   heading: { fontSize:30,lineHeight:31.5,fontWeight:'700',letterSpacing:-1.2,color:c.text },
   title: { fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text }, body: { color:c.muted,fontSize:13,lineHeight:20 },
+  enrolment: { gap:8,paddingBottom:6 }, grow: { flex:1 },
+  studentRow: { flexDirection:'row',alignItems:'center',gap:10 }, rowText: { flex:1,gap:3 },
+  overdueChip: { color:c.rose,fontSize:11.5,fontWeight:'700',borderWidth:1,borderColor:c.rose,borderRadius:999,paddingHorizontal:8,paddingVertical:3 }, chevron: { color:c.muted,fontSize:22 },
   card: { padding:14,gap:14,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:c.surface },
   tabs: { flexDirection:'row',gap:7,flexWrap:'wrap' }, chips: { flexDirection:'row',flexWrap:'wrap',gap:7 },
   chip: { paddingHorizontal:12,paddingVertical:8,borderRadius:999,backgroundColor:c.surface,borderColor:c.surface,borderWidth:1,minHeight:44,justifyContent:'center' },

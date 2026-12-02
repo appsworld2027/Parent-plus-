@@ -1,0 +1,72 @@
+// Coach Plus V3 Menu rows (prototype V.more: "Menu" list and "New in v3" list) and where each one goes.
+// Data only, so the order, the role filter and "no dead tap" can be tested without a browser.
+export type MenuRole = 'Owner' | 'Admin' | 'Coach';
+export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' | 'profile' | 'listing' | 'staff' | 'support' | 'settings' | 'activity'
+  | 'journeys' | 'paths' | 'cards' | 'classpage' | 'waitlist' | 'myweek' | 'feetypes' | 'quick';
+export type MenuRow = { key: MenuKey; title: string; subtitle: string };
+// Pages shown inside the menu screen (back returns to the menu root).
+export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'notBuilt';
+export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing';
+export type MenuTarget = { type: 'screen'; screen: MenuScreen } | { type: 'view'; view: Exclude<MenuView, 'root' | 'notBuilt'> } | { type: 'notBuilt' };
+
+export const MENU_ROWS: MenuRow[] = [
+  { key: 'reports', title: 'Reports', subtitle: 'Attendance, enrolment, fees, updates' },
+  { key: 'messages', title: 'Messages and announcements', subtitle: 'Parents' },
+  { key: 'updates', title: 'Updates', subtitle: 'Drafts, published, failed' },
+  { key: 'trials', title: 'Trials', subtitle: 'Requests and conversion' },
+  { key: 'batches', title: 'Batches', subtitle: 'Create, edit, archive' },
+  { key: 'profile', title: 'Profile and verification', subtitle: 'Provider details' },
+  { key: 'listing', title: 'Listing', subtitle: 'Preview and publish' },
+  { key: 'staff', title: 'Staff and roles', subtitle: 'Invite, assign, remove' },
+  { key: 'support', title: 'Support and safety', subtitle: 'Cases and moderation' },
+  { key: 'settings', title: 'Settings and account', subtitle: 'Preferences, password, data' },
+  { key: 'activity', title: 'Activity history', subtitle: 'Who changed what' },
+];
+export const NEW_IN_V3: MenuRow[] = [
+  { key: 'journeys', title: 'All coach journeys', subtitle: 'Every phase, step by step' },
+  { key: 'paths', title: 'My Teaching Path', subtitle: 'Your method in your words' },
+  { key: 'cards', title: 'Child cards', subtitle: 'Monthly, from your notes' },
+  { key: 'classpage', title: 'My Class Page', subtitle: 'Share on WhatsApp' },
+  { key: 'waitlist', title: 'Waitlist and seats', subtitle: 'Fill seats fairly' },
+  { key: 'myweek', title: 'My Week', subtitle: 'All your teaching places' },
+  { key: 'feetypes', title: 'Packs, terms, camps', subtitle: 'Records only' },
+  { key: 'quick', title: 'Quick start', subtitle: 'One class, a few names' },
+];
+
+// V3 filters: Profile, Listing, Staff are Owner only; Activity is Owner only; Coach has no Messages or Trials.
+export function menuRowsFor(role: MenuRole): MenuRow[] {
+  return MENU_ROWS.filter(r => {
+    if (role !== 'Owner' && ['profile', 'listing', 'staff', 'activity'].includes(r.key)) return false;
+    if (role === 'Coach' && ['messages', 'trials'].includes(r.key)) return false;
+    return true;
+  });
+}
+export function newInV3For(role: MenuRole): MenuRow[] {
+  return role === 'Coach' ? NEW_IN_V3.filter(r => ['journeys', 'paths', 'cards'].includes(r.key)) : NEW_IN_V3;
+}
+
+// Rows with no screen yet. They are shown with a "Not built yet" tag and open an honest page, never a dead tap.
+export const NOT_BUILT_KEYS: MenuKey[] = ['activity', 'journeys', 'waitlist'];
+
+const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
+  reports: { type: 'view', view: 'reports' },
+  messages: { type: 'view', view: 'messages' },
+  updates: { type: 'screen', screen: 'Post' },
+  trials: { type: 'view', view: 'trials' },
+  batches: { type: 'screen', screen: 'Students' },
+  profile: { type: 'screen', screen: 'Profile' },
+  listing: { type: 'screen', screen: 'Listing' },
+  staff: { type: 'view', view: 'staff' },
+  support: { type: 'view', view: 'support' },
+  settings: { type: 'view', view: 'settings' },
+  paths: { type: 'screen', screen: 'Students' },
+  cards: { type: 'screen', screen: 'Students' },
+  classpage: { type: 'screen', screen: 'Listing' },
+  myweek: { type: 'view', view: 'myweek' },
+  feetypes: { type: 'screen', screen: 'Fees' },
+  quick: { type: 'screen', screen: 'Today' },
+};
+export function menuTarget(key: MenuKey): MenuTarget { return TARGETS[key] ?? { type: 'notBuilt' }; }
+
+// Back from a menu page goes to the menu root; back from the root goes to Today.
+export function nextMenuView(view: MenuView): MenuView | 'today' { return view === 'root' ? 'today' : 'root'; }
