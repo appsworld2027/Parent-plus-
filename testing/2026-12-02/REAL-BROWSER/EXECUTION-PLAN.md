@@ -41,3 +41,12 @@ Review PR diff and all CI jobs. Merge into `main` only after required checks com
 ## Current limitation
 
 This ChatGPT Chat browser side panel is read-only and cannot itself click or type into the user's selected Chrome tab. The hosted Vercel Playwright spec runs in the existing GitHub Actions browser job and has GPT-authored Playwright code operate real Chromium against the deployed application, retaining reproducible evidence. It is separate from manually controlling the founder's open Chrome window.
+
+## Latest checkpoint — 2 December 2026
+
+- Pull request: [#125](https://github.com/appsworld2027/Parent-plus-/pull/125), open against `main`.
+- Current PR head: `3cfbb9088256bb567c4d1f666e5ea6814faef21d`.
+- Current PR diff contains the hosted Vercel Playwright spec, the TILE-03 fixture correction, the founder-authorized testing instructions and this execution plan. The workflow file is unchanged.
+- The new hosted spec contains four browser journeys: coach sign-in/dashboard, primary-tab click navigation, sign-in validation and Parent/Coach signup navigation.
+- The GitHub integration returned no workflow runs or commit statuses for the PR head or its current PR test-merge commit at the latest check. Therefore the browser tests have **not yet been reported as executed**. Do not claim browser clicks passed until the hosted Playwright job supplies results and artifacts.
+- This ChatGPT Chat browser panel is read-only. Direct interaction with the founder's selected Chrome tab is unavailable in this mode. The automated Playwright route is prepared; direct user-tab control requires an interactive browser-enabled session.
