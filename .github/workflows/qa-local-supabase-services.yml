@@ -1,14 +1,6 @@
 name: Parent Plus disposable Supabase service tests
 
 on:
-  pull_request:
-    paths:
-      - '.github/workflows/qa-local-supabase-services.yml'
-      - 'scripts/local-supabase*.mjs'
-      - 'tests/local-supabase/**'
-      - 'supabase/migrations/**'
-      - 'package.json'
-      - 'package-lock.json'
   push:
     branches: ['qa/**']
   workflow_dispatch:
