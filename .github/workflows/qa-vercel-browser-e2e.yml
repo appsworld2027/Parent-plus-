@@ -9,6 +9,8 @@ on:
       - 'app/**'
       - 'config/**'
   workflow_dispatch:
+  push:
+    branches: ['qa/**']
 
 permissions:
   contents: read
