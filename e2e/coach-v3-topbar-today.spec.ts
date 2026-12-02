@@ -1,18 +1,20 @@
 import {expect,test,type Page} from '@playwright/test';
 import {backend,login} from './support/backend';
+import {academyDay,academyMonthStart,addDaysTo,testNow} from './support/academyDay';
 // Coach Plus V3 top bar and Today header (tiles, Next class hero). Oracle: docs/product/coach-plus/prototype (#top, V.today, V.metric).
 // UI_PARITY=1 also saves screenshots beside the V3 captures: docs/product/coach-plus/ui-parity/current/.
 test.use({viewport:{width:390,height:844}});
 const out='docs/product/coach-plus/ui-parity';
 async function open(page:Page,withData=true){
+  const now=testNow(),today=academyDay(now),month=academyMonthStart(now),inTwoDays=new Date(now.getTime()+2*864e5).toISOString(),fiveAgo=new Date(now.getTime()-5*864e5).toISOString(),dueDay=addDaysTo(today,-3);
+  if(process.env.E2E_NOW)await page.clock.setFixedTime(now);
   await backend(page,{academy:true,readyClass:true});
-  if(withData)await page.addInitScript(()=>{
-    const fx=(window as any).__coachFixture, day=(n:number)=>new Date(Date.now()+n*864e5);
-    fx.classes.push({id:'00000000-0000-0000-0000-000000000099',batch_id:fx.roster.batches[0]?.id??'x',starts_at:day(2).toISOString(),ends_at:day(2).toISOString(),room:'Room 1',status:'scheduled',attendance_revision:0});
-    const iso=(d:Date)=>d.toISOString().slice(0,10),month=iso(day(0)).slice(0,7)+'-01';
+  if(withData)await page.addInitScript(({inTwoDays,fiveAgo,dueDay,month})=>{
+    const fx=(window as any).__coachFixture;
+    fx.classes.push({id:'00000000-0000-0000-0000-000000000099',batch_id:fx.roster.batches[0]?.id??'x',starts_at:inTwoDays,ends_at:inTwoDays,room:'Room 1',status:'scheduled',attendance_revision:0});
     (window as any).__coachInvoices=[
-      {id:'i1',academy_id:'a',enrolment_id:'00000000-0000-0000-0000-000000000041',billing_month:month,due_on:iso(day(-3)),amount_paise:250000,paid_paise:100000,balance_paise:150000,excess_paise:0,test_paise:0,student_name:'Fictional Ria',batch_name:'Fictional Clay Class',created_at:day(-5).toISOString(),created_by:null,voided_at:null,voided_by:null,void_reason:null}];
-  });
+      {id:'i1',academy_id:'a',enrolment_id:'00000000-0000-0000-0000-000000000041',billing_month:month,due_on:dueDay,amount_paise:250000,paid_paise:100000,balance_paise:150000,excess_paise:0,test_paise:0,student_name:'Fictional Ria',batch_name:'Fictional Clay Class',created_at:fiveAgo,created_by:null,voided_at:null,voided_by:null,void_reason:null}];
+  },{inTwoDays,fiveAgo,dueDay,month});
   await login(page);await expect(page.getByRole('tab',{name:'Today',exact:true})).toBeVisible({timeout:15000});
 }
 const shot=async(page:Page,name:string)=>{if(process.env.UI_PARITY){await page.waitForTimeout(500);await page.screenshot({path:`${out}/current/${name}.png`});}};
