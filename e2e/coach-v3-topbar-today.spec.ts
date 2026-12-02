@@ -17,6 +17,10 @@ async function open(page:Page,withData=true,pastMark?:'present'|'absent'|'excuse
   },{inTwoDays,fiveAgo,dueDay,month});
   if(pastMark)await page.addInitScript(({mark,fiveAgo}:{mark:string;fiveAgo:string})=>{
     const fx=(window as any).__coachFixture,id='00000000-0000-0000-0000-000000000077';
+    // This scenario asserts the attendance source for one past class. The
+    // readyClass helper also creates today's class (0051), which would make
+    // the 30-day detail show two classes and invalidate the one-class oracle.
+    fx.classes = fx.classes.filter((session:any) => session.id !== '00000000-0000-0000-0000-000000000051');
     fx.classes.push({id,batch_id:fx.roster.batches[0]?.id??'x',starts_at:fiveAgo,ends_at:new Date(Date.parse(fiveAgo)+36e5).toISOString(),room:'Room 1',status:'scheduled',attendance_revision:1});
     fx.attendance[id]={'00000000-0000-0000-0000-000000000021':mark};
   },{mark:pastMark,fiveAgo});
