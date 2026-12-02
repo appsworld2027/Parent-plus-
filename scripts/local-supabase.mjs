@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {resolve, join} from 'node:path';
 import assert from 'node:assert/strict';
 import {project, apiUrl, mailUrl, resourceCandidates, checkDockerHost, checkNetwork, checkContainer, checkVolume, checkStatus} from './local-supabase-guards.mjs';
-import {selectLocalMigrations} from './local-supabase-migrations.mjs';
+import {selectLocalMigrations, SOURCE_MIGRATION_PATTERN} from './local-supabase-migrations.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const state = join(root, '.local-supabase');
@@ -98,7 +98,7 @@ function prepare() {
   for (const filename of ['.env', '.env.local', 'supabase/.env', 'supabase/.env.local']) {
     assert.ok(!existsSync(join(state, filename)), 'Unexpected environment file in isolated project.');
   }
-  const sourceNames = readdirSync(join(root, 'supabase/migrations')).filter(name => /^2026\\d{8}_.+\\.sql$/.test(name)).sort();
+  const sourceNames = readdirSync(join(root, 'supabase/migrations')).filter(name => SOURCE_MIGRATION_PATTERN.test(name)).sort();
   // This service harness intentionally provisions only the reviewed 14-migration core profile.
   // Five later migrations are explicit exclusions; any other inventory change fails closed.
   const names = selectLocalMigrations(sourceNames);
