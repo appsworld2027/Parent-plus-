@@ -48,13 +48,13 @@ test('HOSTED-04 Parent and Coach signup entry points open the correct registrati
   await page.goto('/');
 
   await page.getByRole('link', { name: 'Sign up as a Parent', exact: true }).click();
-  await expect(page).toHaveURL(/\\/parent\\/signup$/);
+  await expect(page).toHaveURL(new RegExp('parent/signup$'));
   await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Confirm password', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Back to sign in', exact: true }).click();
   await page.getByRole('link', { name: 'Sign up as a Coach', exact: true }).click();
-  await expect(page).toHaveURL(/\\/coach\\/signup$/);
+  await expect(page).toHaveURL(new RegExp('coach/signup$'));
   await expect(page.getByText('YOUR COACH WORKSPACE', { exact: true })).toBeVisible();
   await expect(page.getByLabel('Confirm password', { exact: true })).toBeVisible();
 });
