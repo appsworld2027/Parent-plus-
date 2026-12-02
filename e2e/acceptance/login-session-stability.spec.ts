@@ -130,6 +130,7 @@ async function makeDrafts(page: Page) {
 const draftKeys = (page: Page) => page.evaluate(([o, a]) => Object.keys(sessionStorage).filter(k => k.startsWith(o) || k.startsWith(a)), [OBS_DRAFT, ATT_DRAFT]);
 async function openSignOutDialog(page: Page) {
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
 }

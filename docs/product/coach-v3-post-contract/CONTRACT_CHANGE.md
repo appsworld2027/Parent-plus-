@@ -31,5 +31,5 @@ Source removed: the Overdue section and the "Collected for this month" caption i
 e2e/observations.spec.ts, parent-feedback, coach-priority, coach-workflows, parent-workspace (form open directly, child chips); observations.spec "Back to feedback history" became "Start a new update"; workspace-entry and parent-identity open the Menu ("Open support and diagnostics") before "Open Parent space".
 
 ## Item 34 (Coach space / Parent space toggle)
-V3 has no workspace toggle on any coach screen. It was rendered under every coach screen in `App.tsx`; it now sits only in the Menu "Your account" card, so the Parent app stays reachable. App.tsx edits: the bottom `<WorkspaceSwitcher>` line removed; one `<WorkspaceSwitcher>` line added inside the "Your account" card.
+V3 has no workspace toggle on any coach screen. It was rendered under every coach screen in `App.tsx`; it now sits only in Menu > Settings and account (the `menuView === 'settings'` card, after #112), so the Parent app stays reachable. App.tsx edits: the bottom-of-page `<WorkspaceSwitcher>` removed; one `<WorkspaceSwitcher>` added in that card. Specs workspace-entry and parent-identity reach it via "Open support and diagnostics" then "Settings and account". No acceptance step changed for this.
 

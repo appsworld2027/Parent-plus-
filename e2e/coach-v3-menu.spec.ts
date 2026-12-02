@@ -1,0 +1,83 @@
+import { expect, test, type Page } from '@playwright/test';
+import { backend, login } from './support/backend';
+// Coach Plus V3 Menu and the Signed in toast. Oracle: prototype V.more ("Menu", "New in v3"), docs/product/coach-v3-menu-toast.
+test.use({ viewport: { width: 390, height: 844 } });
+async function menu(page: Page) {
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
+}
+const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const OWNER = ['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history'];
+const NEW = ['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start'];
+
+test('MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root', async ({ page }) => {
+  await menu(page);
+  for (const name of [...NEW, ...OWNER]) await expect(row(page, name)).toBeVisible();
+  const ys = async (names: string[]) => Promise.all(names.map(async n => (await row(page, n).boundingBox())!.y));
+  for (const list of [NEW, OWNER]) { const y = await ys(list); expect(y).toEqual([...y].sort((a, b) => a - b)); }
+  expect((await row(page, NEW[0]).boundingBox())!.y).toBeLessThan((await row(page, OWNER[0]).boundingBox())!.y);
+  await expect(page.getByText('Setup & support')).toHaveCount(0);
+  for (const gone of ['Connection status', 'Prepare diagnostic report', 'Run safe error check', 'Mark this day as a holiday']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Report a problem', { exact: true })).toHaveCount(0);
+  await expect(row(page, 'Sign out')).toHaveCount(0);
+});
+test('MENU-02 rows open their existing screens', async ({ page }) => {
+  await menu(page);
+  await row(page, 'Profile and verification').click();
+  await expect(page.getByRole('heading', { name: 'Provider profile', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await row(page, 'Listing').click();
+  await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await row(page, 'Batches').click();
+  await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await row(page, 'Updates').click();
+  await expect(page.getByRole('tab', { name: 'Post', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+test('MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu', async ({ page }) => {
+  await menu(page);
+  for (const [name, text] of [['Reports', 'Reports'], ['Staff and roles', 'Staff and roles'], ['Trials', 'Trials'], ['My Week', 'My Week']] as const) {
+    await row(page, name).click();
+    await expect(page.getByRole('heading', { name: text, exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Go back', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
+  }
+});
+test('MENU-04 a row with no screen yet says Not built yet and is never a dead tap', async ({ page }) => {
+  await menu(page);
+  for (const name of ['Activity history', 'All coach journeys', 'Waitlist and seats']) {
+    await row(page, name).click();
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(page.getByText('Not built yet', { exact: true })).toBeVisible();
+    await row(page, 'Back to the menu').click();
+    await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
+  }
+});
+test('MENU-05 connection status, diagnostics and the font licence are under Support and safety', async ({ page }) => {
+  await menu(page);
+  await row(page, 'Support and safety').click();
+  await expect(page.getByRole('heading', { name: 'Support and safety', exact: true })).toBeVisible();
+  await expect(page.getByText('Connection status', { exact: true })).toBeVisible();
+  await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
+  await expect(row(page, 'Prepare diagnostic report')).toBeVisible();
+  await expect(page.getByText(/Bricolage|licen[sc]e/i).first()).toBeVisible();
+});
+test('MENU-06 Settings, Sign out and holidays are under Settings and account', async ({ page }) => {
+  await menu(page);
+  await row(page, 'Settings and account').click();
+  await expect(page.getByRole('heading', { name: 'Settings and account', exact: true })).toBeVisible();
+  await expect(row(page, 'Settings')).toBeVisible();
+  await expect(row(page, 'Sign out')).toBeVisible();
+  await expect(page.getByText('Holidays', { exact: false }).first()).toBeVisible();
+  await row(page, 'Settings').click();
+  await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
+});
+test('MENU-07 the Signed in toast goes away by itself', async ({ page }) => {
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  const toast = page.getByTestId('action-feedback').filter({ hasText: 'Signed in' });
+  await expect(toast).toBeVisible({ timeout: 15000 });
+  await expect(toast).toHaveCount(0, { timeout: 9000 });
+});

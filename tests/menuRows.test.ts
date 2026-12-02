@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
+
+// Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
+describe('Coach Plus V3 menu rows', () => {
+  it('lists the Owner rows in V3 order', () => {
+    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+  });
+  it('gives each row a subtitle from V3', () => {
+    const sub = Object.fromEntries(MENU_ROWS.map(r => [r.title, r.subtitle]));
+    expect(sub['Reports']).toBe('Attendance, enrolment, fees, updates');
+    expect(sub['Support and safety']).toBe('Cases and moderation');
+    expect(sub['Activity history']).toBe('Who changed what');
+  });
+  it('hides Profile, Listing, Staff and Activity from non-Owners, and Messages and Trials from Coach (V3 filter)', () => {
+    expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Activity history');
+    expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Listing');
+    expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
+  });
+  it('lists New in v3 in V3 order, and the Coach sees only three', () => {
+    expect(newInV3For('Owner').map(r => r.title)).toEqual(['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start']);
+    expect(newInV3For('Coach').map(r => r.title)).toEqual(['All coach journeys', 'My Teaching Path', 'Child cards']);
+  });
+  it('every row resolves to a screen, a menu page, or an honest Not built yet (never a dead tap)', () => {
+    for (const r of [...MENU_ROWS, ...NEW_IN_V3]) expect(['screen', 'view', 'notBuilt'], r.key).toContain(menuTarget(r.key).type);
+    expect(menuTarget('profile')).toEqual({ type: 'screen', screen: 'Profile' });
+    expect(menuTarget('listing')).toEqual({ type: 'screen', screen: 'Listing' });
+    expect(menuTarget('support')).toEqual({ type: 'view', view: 'support' });
+    expect(menuTarget('settings')).toEqual({ type: 'view', view: 'settings' });
+    expect(menuTarget('nope' as never).type).toBe('notBuilt');
+  });
+  it('lists exactly the rows that are not built yet', () => {
+    expect([...NOT_BUILT_KEYS].sort()).toEqual(['activity', 'journeys', 'waitlist']);
+    for (const r of [...MENU_ROWS, ...NEW_IN_V3]) expect(menuTarget(r.key).type === 'notBuilt', r.key).toBe(NOT_BUILT_KEYS.includes(r.key));
+  });
+  it('going back from a menu page returns to the menu root, from the root to Today', () => {
+    expect(nextMenuView('support')).toBe('root');
+    expect(nextMenuView('root')).toBe('today');
+  });
+});
