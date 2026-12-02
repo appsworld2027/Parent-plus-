@@ -97,7 +97,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Verify founder-approved Vercel target
         run: |
-          node -e "const r = await fetch(process.env.PLAYWRIGHT_BASE_URL); console.log('Vercel HTTP', r.status, 'final URL', r.url); if (!r.ok) process.exit(1)"
+          node -e "fetch(process.env.PLAYWRIGHT_BASE_URL).then(r => { console.log('Vercel HTTP', r.status, 'final URL', r.url); if (!r.ok) process.exitCode = 1; }).catch(e => { console.error(e); process.exit(1); })"
       - name: Run real Chromium browser interactions against deployed Vercel bundle
         run: npm run test:e2e -- --reporter=list
       - uses: actions/upload-artifact@v4
