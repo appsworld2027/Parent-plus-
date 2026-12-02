@@ -53,7 +53,8 @@ See `DATABASE-RLS-RESULTS.csv`. These are DB authorization tests, not live brows
 - Prior browserless CI evidence on the deployed commit: 2,155/2,155 passed (type check, unit/in-memory database, component rendering).
 - Prior isolated PostgreSQL workspace suite: 29/29 passed.
 - Full current validation run on QA branch: queued/pending; includes local Playwright, browserless tests, workspace transactions and exports.
-- Disposable local Supabase service workflow: rerun queued after fixing the migration filename guard. The harness uses a pinned 14-migration core profile and explicitly excludes five later feature migrations; it is not a full replica of parentplus-dev, which had 49 applied migrations at the 2 Dec check. The migration inventory guard is strict and fails closed on any unreviewed change.
+- Disposable local Supabase service workflow: **13/13 integration journeys passed; 10/10 safety/migration guards passed** (run 46935775736). Auth signup/recovery, coach roster, parent family/invite/approval/disconnect, feedback review and private Storage journeys passed. Containers and test data were removed after the run. The harness uses a pinned 14-migration core profile and explicitly excludes five later feature migrations; it is not a full replica of parentplus-dev, which had 49 applied migrations at the 2 Dec check. The migration inventory guard is strict and fails closed on any unreviewed change.
+- Latest full repository validation on QA branch is still queued (run 46935775749); do not claim it passed until it completes.
 
 ## Defect and infrastructure findings
 
