@@ -2,58 +2,76 @@
 
 - Date: 2 December 2026 (IST)
 - Run ID: `VERCEL-MAIN-2233-IST`
-- Application URL: https://parent-plus-varcel.vercel.app/
+- Primary application URL: https://parent-plus-varcel.vercel.app/
 - Vercel deployment: READY, production alias, branch `main`
-- Deployed commit: `301c3989cb9c5ccfa060766de6f3ecf4caf57625`
+- Deployed application commit: `301c3989cb9c5ccfa060766de6f3ecf4caf57625`
 - Supabase backend: `parentplus-dev` (`zcgcnycnanqkbdlwojln`), ACTIVE_HEALTHY
-- Test instructions: current founder-approved `testing/test-pack/README.md` on `MM/development`
-- Test report classification: partial preflight + CI evidence; not a full functional test run.
+- Test instructions: founder-approved `testing/test-pack/README.md` on `MM/development`
+- Overall classification: substantial automated and database preflight evidence; complete workbook execution and live Supabase-authenticated journeys are still outstanding.
 
 ## Environment verification
 
-The exact deployed source commit's `config/public-client.json` points to `https://zcgcnycnanqkbdlwojln.supabase.co`. Vercel deployment metadata identifies `parent-plus-varcel.vercel.app` as a production alias for `main` commit `301c3989...`. This is a production-target deployment URL connected to the development Supabase project. No production data was accessed or modified.
+The deployed source commit's `config/public-client.json` points to `https://zcgcnycnanqkbdlwojln.supabase.co`. Vercel metadata identifies `parent-plus-varcel.vercel.app` as the production alias for `main` commit `301c3989...`. This is a production-target deployment URL connected to the development Supabase project. No production data was accessed or modified.
 
-## Browser observation
+## Browser observation and Vercel Playwright
 
-The selected browser tab (ID `830113000`) returned a non-empty Coach Plus sign-in page with:
-- Coach signup link: `/coach/signup`
-- Parent signup link: `/parent/signup`
-- Email and password fields
-- Sign in, Create an account and Forgot password actions
+The selected Chat-mode browser tab (ID `830113000`) was read-only. It showed a non-empty Coach Plus sign-in screen, coach/parent signup links, email/password inputs, Sign in, Create an account and Forgot password actions. Direct click/type and console inspection from this chat were unavailable.
 
-The current Chat-mode browser connector is read-only. No click, typing, form submission, navigation or console inspection was performed. Therefore the sign-in Smoke case is BLOCKED pending an interactive browser session; signup and recovery routes remain NOT RUN.
+To continue with actual browser interaction without using Work/Codex, a GitHub Actions Playwright workflow was added. It loads the deployed Vercel bundle in Chromium using the repository's fictional in-page backend transport; Supabase requests are intercepted and do not write to parentplus-dev.
 
-## Supabase test-fixture preflight
+- Vercel browser run: [46935134572](https://github.com/appsworld2027/Parent-plus-/actions/runs/46935134572)
+- Result: **103 passed, 0 failed, 0 skipped**.
+- Coverage includes coach authentication/onboarding, roster, classes, attendance, observations, trials, safety, announcements, parent workspace, parent quick signals/reactions/notifications, coach dashboard tiles and production feature-flag behaviour.
+- This is deployed-frontend functional evidence using fictional backend responses, not proof of real Supabase persistence.
 
-Read-only queries against `parentplus-dev` found:
-- 2 fictional coach accounts, 1 fictional parent account (verified emails)
-- 2 fictional academies
-- 4 fictional students
-- 2 batches
-- 4 enrolments
-- 3 classes
-- 2 attendance marks
-- 1 active parent-child/coach link
+The production Parent Attendance feature is deliberately disabled by its acceptance contract. It is therefore NOT APPLICABLE as a visible feature on this production alias. The Vercel suite instead verifies that the feature stays hidden and its RPC is not called. The full flag-enabled feature spec remains in the local E2E suite.
 
-Before fixture setup, those two fictional academies had no fee invoices, trial requests, family messages or support cases in the queried tables. Existing fixture credentials are not available in the repository or connector results. No password reset or Auth bypass was attempted. A small set of clearly labeled run-owned fictional fixtures was then inserted using the approved development database after schema, FK, check-constraint and trigger preflight. Created records: one overdue INR 2,500 fee invoice, one trial request, one in-app family message (no external message), one support case, one safety card with consent=false, one recorded observation and one recipient mapping. Exact IDs and cleanup rules are in `FIXTURE-REGISTER.csv`. No existing records were modified or deleted. No payment was recorded. Supplemental authenticated-role database checks then passed: the academy owner can read the seeded records, the linked parent can read its message/link, a second academy coach cannot read the first academy's records, and direct cross-academy invoice UPDATE is denied by database privileges. These are database authorization checks using simulated fictional-user claims, not live browser authentication tests; see `DATABASE-RLS-RESULTS.csv`.
+## Supabase development fixtures and authorization checks
 
-## Automated CI evidence on the deployed commit
+Read-only preflight confirmed the development project is healthy and contains fictional coach/parent, academy, child, batch, enrolment, class and attendance records. The test-pack's `coach01@example.test`, `coach02@example.test` and `parent01@example.test` accounts were not found in Supabase Auth. Three other fictional verified accounts exist, but their passwords are not available. No password reset, Auth bypass or direct auth.users mutation was attempted.
 
-GitHub Actions run: [46902540011](https://github.com/appsworld2027/Parent-plus-/actions/runs/46902540011)
-- Browserless report: 2,155/2,155 passed (type check 1, unit/in-memory database 1,717, component render 437).
-- Workspace PostgreSQL transactions: 29/29 passed.
-- Playwright: 458 total, 454 passed, 1 failed, 3 skipped.
-- Foundation job failed at Playwright; later web/Android exports were not completed in this run.
-- The failing E2E assertion is a fixture/expectation mismatch documented in issue [#122](https://github.com/appsworld2027/Parent-plus-/issues/122).
+After schema, FK, check-constraint and trigger preflight, seven run-owned fictional records were inserted into parentplus-dev:
+- One overdue INR 2,500 invoice (no payment recorded).
+- One trial request with no real contact details.
+- One in-app family message (no external message sent).
+- One support case.
+- One safety card with QA-only placeholders and consent=false.
+- One recorded observation and its recipient mapping.
 
-The Playwright tests use an in-page fictional backend fixture. These results are not evidence that the live Vercel app's Supabase-backed journeys passed.
+Exact IDs and cleanup rules: `FIXTURE-REGISTER.csv`. No existing rows were modified or deleted. Retain these records until their dependent journeys finish; then clean up only the listed run-owned IDs.
+
+Supplemental database authorization checks: **4/4 passed** using simulated fictional authenticated-user claims:
+- Academy owner can read the seeded academy records.
+- Linked parent can read its message and link.
+- A second academy coach cannot read the first academy's invoice, trial, support, message or student.
+- Direct cross-academy invoice UPDATE is denied by database privileges.
+See `DATABASE-RLS-RESULTS.csv`. These are DB authorization tests, not live browser authentication.
+
+## Automated CI and local service harness
+
+- Vercel browser E2E: 103/103 passed (run 46935134572).
+- Prior browserless CI evidence on the deployed commit: 2,155/2,155 passed (type check, unit/in-memory database, component rendering).
+- Prior isolated PostgreSQL workspace suite: 29/29 passed.
+- Full current validation run on QA branch: queued/pending; includes local Playwright, browserless tests, workspace transactions and exports.
+- Disposable local Supabase service workflow: rerun queued after fixing the migration filename guard. The harness uses a pinned 14-migration core profile and explicitly excludes five later feature migrations; it is not a full replica of parentplus-dev, which had 49 applied migrations at the 2 Dec check. The migration inventory guard is strict and fails closed on any unreviewed change.
+
+## Defect and infrastructure findings
+
+- `TILE-03` was a test fixture mismatch, not a confirmed product defect. The default class and explicit past class both fell inside the 30-day window. The fixture was corrected without changing application logic. Issue [#122](https://github.com/appsworld2027/Parent-plus-/issues/122); fix is in QA branch PR [#123](https://github.com/appsworld2027/Parent-plus-/pull/123), awaiting full validation and merge.
+- The first local service-runner attempt exposed a timestamp regex mismatch. The migration profile now uses an explicit allowlist/exclusion list and regression guards; the latest service run is pending.
 
 ## Result files
 
-- `RUN-RESULTS.csv`: exact scenario-level results and blockers.
-- `DEFECTS.md`: test harness finding and evidence.
-- `Parent-Plus-QA-Run-2026-12-02.xlsx`: workbook summary and evidence register (committed in this dated folder; workbook SHA verified: `14960ccf9c9f88eb8ac0146e23b7bd27368bca7c`).
+- `RUN-RESULTS.csv`: exact scenario-level results, run-level E2E result and blockers.
+- `DATABASE-RLS-RESULTS.csv`: supplemental database authorization evidence.
+- `FIXTURE-REGISTER.csv`: seven run-owned fictional records and cleanup rules.
+- `DEFECTS.md`: test-harness findings, corrections and non-defect feature-flag classification.
+- `Parent-Plus-QA-Run-2026-12-02.xlsx`: dated Excel workbook and evidence register.
 
-## Next action
+## Remaining work
 
-Resume in an interactive browser session without changing the test safety rules. Sign in using a founder-provided verified fictional account or supported test-account provisioning. Then execute the complete Smoke → P0 → P1 → P2 suite in dependency-ordered user journeys. Create only run-owned fictional records in `parentplus-dev`, retain them until dependent tests finish, and clean up only those run-owned records after evidence is captured.
+1. Complete the queued full validation and disposable local Supabase service runs.
+2. Provision verified fictional coach and parent accounts through supported Supabase Auth setup. Store credentials in approved GitHub Actions secrets; do not put passwords in chat or source.
+3. Run Vercel-to-parentplus-dev authenticated user journeys in normal user order, using the seeded records and creating further run-owned fictional data only as needed.
+4. Reconcile each of the 2,358 master scenarios and relevant feature workbooks to exact test/data IDs; preserve NOT RUN/BLOCKED where no direct evidence exists.
+5. Complete Smoke → P0 → P1 → P2, publish the populated workbook, and clean up only run-owned fixture IDs after dependent scenarios finish.
