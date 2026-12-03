@@ -209,15 +209,22 @@ async function cleanup() {
     failure = error instanceof Error ? error.message : 'Unknown cleanup failure';
   }
 
-  const extras = {
+  const coachExtras = {
+    academyName: academy?.name || '',
+    academyId: academy?.id || '',
+    familyId: '',
+    childName: students.map(item => item.name).join('; ')
+  };
+  const parentExtras = {
     academyName: academy?.name || '',
     academyId: academy?.id || '',
     familyId: family?.id || '',
     childName: children.map(item => item.name).join('; ')
   };
+  const fixtureCleanupStatus = failure ? 'CLEANUP NEEDS ATTENTION' : 'DELETED + VERIFIED';
   const fixtureRows = [
-    fixtureRow('Coach', coach, extras, authCleanup === 'PASS' ? 'DELETED + VERIFIED' : 'CLEANUP NEEDS ATTENTION'),
-    fixtureRow('Parent', parent, extras, authCleanup === 'PASS' ? 'DELETED + VERIFIED' : 'CLEANUP NEEDS ATTENTION')
+    fixtureRow('Coach', coach, coachExtras, fixtureCleanupStatus),
+    fixtureRow('Parent', parent, parentExtras, fixtureCleanupStatus)
   ];
   const summary = {
     run_id: runId,
