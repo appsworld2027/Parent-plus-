@@ -25,7 +25,7 @@ export function FeeRow({ name, subtitle, chip, label, onPress, disabled, index, 
   </Pressable>;
 }
 export function ProgressBar({ percent }: { percent: number }) {
-  return <View testID="fee-progress" accessibilityRole="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} style={s.track}>
+  return <View testID="fee-progress" accessibilityRole="progressbar" accessibilityLabel="Fee collection progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} style={s.track}>
     <View style={[s.fill, { width: `${Math.max(0, Math.min(100, percent))}%` }]} /></View>;
 }
 const s = StyleSheet.create({
