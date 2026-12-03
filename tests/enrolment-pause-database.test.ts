@@ -37,7 +37,13 @@ beforeEach(async () => {
   await db.query('insert into public.batches(id,academy_id,name,monthly_fee_paise) values($1,$2,$3,100000),($4,$2,$5,0)', [batchA, academy, 'Art Basics', batchB, 'Chess']);
   await db.query("insert into public.students(id,academy_id,name,age_years,archived_at) values($1,$2,'Tara',9,null),($3,$2,'Ravi',10,null),($4,$2,'Old Kid',8,now()),($5,$6,'Fx',7,null)", [stu1, academy, stu2, stuArch, stuF, foreign]);
   await db.query('insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,current_date-60),($1,$4,$3,current_date-60),($1,$5,$3,current_date-60)', [academy, stu1, batchA, stu2, stuArch]);
-  await db.query("insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values($1,$2,$3,now()-interval '1 hour',now()+interval '30 minutes')", [sess, academy, batchA]);
+  // Use local noon on the academy's current day. A now()-1h fixture crosses into yesterday
+  // when CI runs just after local midnight, making "pause from today" assertions time-dependent.
+  await db.query(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at)
+    select $1,$2,$3,
+      ((now() at time zone a.timezone)::date + time '12:00') at time zone a.timezone,
+      ((now() at time zone a.timezone)::date + time '13:00') at time zone a.timezone
+    from public.academies a where a.id=$2`, [sess, academy, batchA]);
   await asUser(owner);
 });
 afterEach(async () => { await db.exec('rollback; reset role;'); });
