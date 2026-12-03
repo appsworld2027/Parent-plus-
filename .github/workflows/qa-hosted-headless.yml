@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write
   deployments: read
+  statuses: read
 
 concurrency:
   group: hosted-headless-${{ github.sha }}
