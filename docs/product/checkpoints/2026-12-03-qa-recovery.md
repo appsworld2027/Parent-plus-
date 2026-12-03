@@ -68,3 +68,42 @@
 ## Resume prompt
 
 “Continue Parent Plus QA recovery from `docs/product/checkpoints/2026-12-03-qa-recovery.md`. First verify the latest `MM/development` and QA branch SHAs, read this checkpoint and `testing/test-pack/README.md`, retrieve the final results for runs 47033249583, 47033249603 and 47033249630, then finish the Vercel preview trigger and fresh preview validation. Use only `parentplus-dev` and fictional run-owned data. Do not deploy to production. Keep checkpoints short and verify every write.”
+
+
+## CP-02 update — post-merge verification and blocker recovery (3 Dec 2026, 11:xx IST)
+
+### Integration outcome
+- PR #126 is **MERGED** into `MM/development`; merge commit `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`.
+- All required PR checks on head `77cfc90f24868f9588229c8451ca2d63ac7e3ef5` passed: adapter, contract lock, full validation, QA lab, protected paths.
+- Post-merge full validation `47039495099` passed.
+- Post-merge DEV Auth provisioning API proof `47039495623`: auth-proof job passed; hosted-auth job blocked because GitHub Actions has no `VERCEL_TOKEN` secret.
+- Post-merge hosted headless `47039495086`: blocked at the same missing secret before browser execution. Report generation produced a dated CSV/HTML/summary but XLSX generation failed because `openpyxl` was not installed in the always-run report step.
+- Vercel has a READY deployment for the exact merge SHA: `parent-plus-varcel-owjsbbvgg-appsworld2027.vercel.app`, commit `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`. Vercel connector reports READY. The GitHub workflow cannot discover it because no Vercel API token is configured in GitHub Actions.
+- The earlier manually created QA-branch preview at `parent-plus-varcel-h79fmh36k-appsworld2027.vercel.app` was for commit `78a3f80110905ff1f4209ff9cc9c7460cd5067ab`, not the merged app SHA; it is not used as certification evidence.
+
+### Corrective changes on MM/development
+1. `scripts/wait-for-vercel-preview.sh` now queries the Vercel deployments API for an exact-SHA READY preview, with explicit non-production hostname validation. It requires `VERCEL_TOKEN`, `VERCEL_TEAM_ID`, and project ID.
+2. `.github/workflows/qa-hosted-headless.yml` and `.github/workflows/qa-dev-auth-proof.yml` now pass the Vercel token/team/project into that exact-SHA discovery.
+3. `scripts/build-hosted-qa-report.mjs` no longer substitutes the production alias when preview discovery fails; it reports URL as UNVERIFIED.
+4. Hosted report step installs pinned `openpyxl==3.1.5` within the always-run step so the XLSX export remains available even when preview discovery is blocked.
+
+### Latest workflow check
+- Current `MM/development` tip at checkpoint update: `64cedc211c425c3f13ad4660511b79af510627c2`.
+- A new hosted run triggered by the preview-discovery changes; check its run status before any next integration action.
+- Do not merge/rebase/force-push any QA branch as part of this packet; the PR integration itself is complete.
+
+### Founder action required
+GitHub Actions repository secret `VERCEL_TOKEN` is missing/empty. Add a scoped Vercel API token with read access to the Parent Plus Vercel project, as a GitHub Actions repository secret named exactly `VERCEL_TOKEN`. The team and project IDs are already set in the workflow. Do not paste the token into chat or commit it. Until the secret exists, the hosted browser suites correctly stop before browser execution; they must not fall back to the production alias.
+
+### Dated evidence
+- Hosted headless report archive: `testing/2026-12-03/HEADLESS-47039495086-1/` on branch `qa/reports`.
+- The report was corrected after the run: `CORRECTION.md` explicitly marks the run UNVERIFIED, 0 browser tests, 0 screenshots, 0 auth mutation requests, no production URL visited, and no Supabase mutations. Historical summary is superseded.
+- This report branch is a purpose-built dated evidence archive, not an unfinished code branch. Keep it until reports are consolidated into the canonical reporting location.
+
+### Exact next actions
+1. Add GitHub Actions secret `VERCEL_TOKEN` (founder intervention required).
+2. Confirm next push workflows discover exact-SHA READY preview `f1b8fb24...` (or newer SHA) and verify the deployed app config targets `parentplus-dev`.
+3. Run hosted headless browser tests and real Coach/Parent Auth browser sign-in.
+4. Inspect the dated XLSX, HTML, CSV, screenshots and result IDs; reconcile genuine defects and blockers.
+5. Only then create/verify run-owned relational fixtures and expand complete role journeys; continue Smoke → P0 → P1 → P2.
+
