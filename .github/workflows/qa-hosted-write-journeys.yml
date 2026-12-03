@@ -45,6 +45,11 @@ jobs:
       QA_RESULTS_FILE: qa-results/write-journeys/results.json
       QA_FIXTURE_DIR: qa-results/write-journeys/private
       QA_FIXTURE_SUMMARY_FILE: qa-results/write-journeys/fixture-summary.json
+      QA_E2E_RESULTS_FILE: qa-results/hosted-e2e/results.json
+      QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/test-results
+      QA_UNIT_RESULTS_FILE: reports/unit.json
+      QA_COMPONENT_RESULTS_FILE: reports/component.json
+      QA_TEST_REPORT_FILE: reports/test-report.md
       QA_ALLOW_FICTIONAL_EMAILS: 'true'
       EXPO_NO_TELEMETRY: '1'
 
@@ -139,7 +144,7 @@ jobs:
           const deployed = process.env.QA_DEPLOYED_COMMIT || '';
           if (process.env.QA_TARGET_REF !== 'MM/development') throw new Error('QA may run only for MM/development');
           if (url.protocol !== 'https:' || url.username || url.password || url.port || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved, mutable alias or production preview URL');
-          if (!/^\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
+          if (!/^dpl_[A-Za-z0-9]+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
           if (!/^[a-f0-9]{40}$/.test(deployed) || deployed !== process.env.QA_TARGET_SHA || checkedOut !== deployed) throw new Error('Preview status, checkout and target SHA do not match');
           const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview does not target parentplus-dev');
@@ -156,6 +161,37 @@ jobs:
       - name: Install headless Chromium
         working-directory: app
         run: npx playwright install --with-deps chromium
+
+      - name: Run unit, business and component suites (Browserless)
+        id: browserless
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        run: |
+          set +e
+          npm run test:report
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Browserless suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Run full hosted Playwright suite with fictional transport
+        id: hosted_e2e
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_CAPTURE_E2E_SHOTS: 'true'
+          QA_E2E_OUTPUT_DIR: ${{ env.QA_E2E_OUTPUT_DIR }}
+        run: |
+          mkdir -p "$(dirname "$QA_E2E_OUTPUT_DIR")"
+          set +e
+          npx playwright test --reporter=json > "$QA_E2E_RESULTS_FILE"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
 
       - name: Provision run-scoped fictional Coach, Parent and Staff identities
         id: provision
@@ -212,7 +248,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: parent-plus-write-journeys-${{ github.run_id }}-${{ github.run_attempt }}
-          path: app/testing/**/WRITE-JOURNEYS-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/testing/**/WRITE-JOURNEYS-${{ github.run_id }}-${{ github.run_attempt }}
+            app/qa-results/hosted-e2e/**
+            app/reports/unit.json
+            app/reports/component.json
+            app/reports/test-report.md
           if-no-files-found: warn
           retention-days: 30
 
@@ -261,6 +302,14 @@ jobs:
         run: |
           if [ "${{ steps.provision.outcome }}" != "success" ]; then
             echo "Fictional account provisioning failed or was disabled."
+            exit 1
+          fi
+          if [ "${{ steps.browserless.outputs.exit_code }}" != "0" ]; then
+            echo "Browserless suite failed; inspect the reconciled suite report."
+            exit 1
+          fi
+          if [ "${{ steps.hosted_e2e.outputs.exit_code }}" != "0" ]; then
+            echo "Hosted Playwright suite failed; inspect the reconciled suite report."
             exit 1
           fi
           if [ "${{ steps.browser.outcome }}" != "success" ]; then
