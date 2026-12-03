@@ -67,11 +67,16 @@ jobs:
           const request = JSON.parse(fs.readFileSync(file, 'utf8'));
           if (request.founder_approved !== true) throw new Error('The QA run request is not explicitly founder-approved.');
           if (request.project_id !== 'zcgcnycnanqkbdlwojln') throw new Error('QA request does not target parentplus-dev.');
+          if (request.branch !== 'MM/development' || request.environment !== 'parentplus-dev') throw new Error('QA request branch/environment is not the approved DEV target.');
+          if (typeof request.request_id !== 'string' || !request.request_id.trim()) throw new Error('QA request ID is missing.');
+          if (!Array.isArray(request.allowed_writes) || !request.allowed_writes.includes('synthetic-application-journeys')) throw new Error('QA request does not authorize the defined synthetic journey scope.');
           if (!/^[a-f0-9]{40}$/.test(request.target_sha || '')) throw new Error('QA request target SHA is invalid.');
           if (!/^dpl_[A-Za-z0-9]+$/.test(request.vercel_deployment_id || '')) throw new Error('QA request Vercel deployment ID is invalid.');
           const url = new URL(request.deployment_url || '');
           if (url.protocol !== 'https:' || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('QA request must name an immutable non-production Vercel deployment URL.');
           execFileSync('git', ['-C', 'request', 'merge-base', '--is-ancestor', request.target_sha, process.env.GITHUB_SHA], { stdio: 'ignore' });
+          const branchRef = JSON.parse(execFileSync('gh', ['api', 'repos/' + process.env.GITHUB_REPOSITORY + '/git/ref/heads/MM/development'], { encoding: 'utf8' }));
+          if (branchRef.object?.sha !== process.env.GITHUB_SHA) throw new Error('MM/development advanced after the one-time run request commit; refusing stale execution.');
           fs.appendFileSync(process.env.GITHUB_ENV, [
             'QA_TARGET_SHA=' + request.target_sha,
             'QA_DEPLOYMENT_URL=' + url.origin,
