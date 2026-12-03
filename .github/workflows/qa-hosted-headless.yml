@@ -103,15 +103,6 @@ jobs:
         id: browser
         working-directory: app
         continue-on-error: true
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
-          QA_DEPLOYMENT_URL: ${{ env.QA_DEPLOYMENT_URL }}
-          QA_DEPLOYED_COMMIT: ${{ env.QA_DEPLOYED_COMMIT }}
-          QA_RUN_ID: ${{ env.QA_RUN_ID }}
-          QA_REPORT_DIR: ${{ env.QA_REPORT_DIR }}
-          QA_SCREENSHOT_DIR: ${{ env.QA_SCREENSHOT_DIR }}
-          QA_RESULTS_FILE: ${{ env.QA_RESULTS_FILE }}
-          QA_STARTED_AT: ${{ env.QA_STARTED_AT }}
         run: |
           mkdir -p "$QA_SCREENSHOT_DIR" qa-results/headless-live/diagnostics
           npx playwright test --config qa/hosted/playwright.config.ts
@@ -120,14 +111,6 @@ jobs:
         if: always()
         working-directory: app
         continue-on-error: true
-        env:
-          QA_DEPLOYMENT_URL: ${{ env.QA_DEPLOYMENT_URL }}
-          QA_DEPLOYED_COMMIT: ${{ env.QA_DEPLOYED_COMMIT }}
-          QA_RUN_ID: ${{ env.QA_RUN_ID }}
-          QA_REPORT_DIR: ${{ env.QA_REPORT_DIR }}
-          QA_SCREENSHOT_DIR: ${{ env.QA_SCREENSHOT_DIR }}
-          QA_RESULTS_FILE: ${{ env.QA_RESULTS_FILE }}
-          QA_STARTED_AT: ${{ env.QA_STARTED_AT }}
         run: |
           node scripts/build-hosted-qa-report.mjs
           cp qa-results/workbook-reconciliation/WORKBOOK-RECONCILIATION.csv "$QA_REPORT_DIR/" || true
