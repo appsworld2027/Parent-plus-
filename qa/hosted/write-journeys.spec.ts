@@ -156,7 +156,7 @@ async function capture(page: Page, scenarioId: string, label: string) {
 }
 async function persistSessions() {
   await fs.mkdir(path.dirname(sessionFile), { recursive: true });
-  await fs.writeFile(sessionFile, JSON.stringify(sessionManifest, null, 2) + '\\n', { mode: 0o600 });
+  await fs.writeFile(sessionFile, JSON.stringify(sessionManifest, null, 2) + '\n', { mode: 0o600 });
   await fs.chmod(sessionFile, 0o600);
 }
 async function signIn(page: Page, role: 'coach' | 'parent' | 'staff', assistantInviteToken?: string) {
