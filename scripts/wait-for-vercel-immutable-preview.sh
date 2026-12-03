@@ -30,6 +30,7 @@ if [[ "$vercel_state" != "success" ]]; then
   exit 1
 fi
 expected_id="${QA_VERCEL_DEPLOYMENT_ID#dpl_}"
+vercel_target="${vercel_target%/}"
 actual_id="${vercel_target##*/}"
 if [[ "$actual_id" != "$expected_id" ]]; then
   echo "BLOCKED: Vercel status deployment ID $actual_id does not match approved deployment $expected_id." >&2
