@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - MM/development
-      - qa/headless-hosted-2026-12-03
     paths-ignore:
       - docs/product/checkpoints/**
       - docs/product/SESSION_STATE.md
