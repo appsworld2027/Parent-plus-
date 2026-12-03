@@ -80,7 +80,7 @@ This overlay supersedes stale status wording in the historical rows above. Evide
 | QA-14 | NOT RUN | Performance, concurrency and recovery under load not yet run. |
 | QA-15 | PASS | Dated Excel workbook, HTML, CSV, screenshots and companion Auth proof are archived under `qa/reports/testing/2026-12-03/HEADLESS-47053160898-1/`. |
 | QA-16 | CLOSED | Report-builder safety fix integrated in PR #132; no production alias fallback; exact preview SHA/backend verified. |
-| QA-17 | OPEN | 26 source folders sit outside the builder catalogue; 11 are referenced by the 54-step V3 trace and 16 need supplemental scope review. Two catalogue features lack source/workbooks. |
+| QA-17 | OPEN | 27 source folders sit outside the builder catalogue; 11 are referenced by the 54-step V3 trace and 16 need supplemental scope review. One of the 27, `child-card`, is an explicitly allowed legacy slice; the remaining 26 are unrecognised by the builder guard. Two catalogue features lack source/workbooks. |
 | QA-18 | OPEN | Integrate and verify the run-scoped cleanup RPC in a write-enabled hosted journey before creating relational fixtures. |
 | QA-19 | OPEN | Companion Auth workflow evidence is archived separately; report builder still labels provisioning as not performed by its own read-only workflow. Consolidate evidence without misrepresenting the suite. |
 | QA-20 | OPEN | One QA Lab keyboard probe still expects the old heading. The action reaches V3 `Post update`; change the existing assertion only after independent review. |
