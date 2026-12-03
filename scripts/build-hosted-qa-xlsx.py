@@ -5,11 +5,25 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 from pathlib import Path
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+
+ 
+# Playwright diagnostic messages can contain ANSI terminal colour escapes.
+# Preserve raw CSV and JSON evidence; remove presentation-only escape sequences
+# and XML-invalid control characters from the workbook display values.
+ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+XML_INVALID_CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+
+
+def excel_text(value):
+    if not isinstance(value, str):
+        return value
+    return XML_INVALID_CONTROL.sub("", ANSI_CSI.sub("", value))
 
 
 def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
@@ -27,7 +41,7 @@ def add_table_sheet(wb: Workbook, name: str, headers: list[str], rows: list[dict
         return
     ws.append(headers)
     for row in rows:
-        ws.append([row.get(header, "") for header in headers])
+        ws.append([excel_text(row.get(header, "")) for header in headers])
     ws.freeze_panes = "A2"
     ws.auto_filter.ref = ws.dimensions
     for cell in ws[1]:
