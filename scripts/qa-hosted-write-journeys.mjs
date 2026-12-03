@@ -9,6 +9,7 @@ const key = process.env.QA_SECRET || '';
 const runId = (process.env.QA_RUN_ID || '').replace(/[^A-Za-z0-9-]/g, '-');
 const fixtureDir = process.env.QA_FIXTURE_DIR || 'qa-results/write-journeys/private';
 const manifestPath = path.join(fixtureDir, 'fixtures.json');
+const sessionPath = path.join(fixtureDir, 'sessions.json');
 const summaryPath = process.env.QA_FIXTURE_SUMMARY_FILE || 'qa-results/write-journeys/fixture-summary.json';
 const domain = 'example.test';
 
@@ -47,6 +48,22 @@ async function rows(table, filters) {
   for (const [name, value] of Object.entries(filters)) query.set(name, String(value));
   return (await restRequest('/' + table + '?' + query.toString(), 'GET')) || [];
 }
+async function revokeSession(session) {
+  const logout = await fetch(baseUrl + '/auth/v1/logout?scope=global', {
+    method: 'POST', redirect: 'error',
+    headers: { apikey: key, Authorization: 'Bearer ' + session.access_token },
+    signal: AbortSignal.timeout(20000)
+  });
+  if (!logout.ok && logout.status !== 204) throw new Error('Global sign-out failed for a run-owned Auth session (HTTP ' + logout.status + ').');
+  const refresh = await fetch(baseUrl + '/auth/v1/token?grant_type=refresh_token', {
+    method: 'POST', redirect: 'error',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh_token: session.refresh_token }),
+    signal: AbortSignal.timeout(20000)
+  });
+  if (refresh.ok) throw new Error('A run-owned refresh token remained valid after global sign-out.');
+  if (![400, 401, 403].includes(refresh.status)) throw new Error('Refresh-token revocation could not be verified (HTTP ' + refresh.status + ').');
+}
 async function writeSummary(value) {
   await fs.mkdir(path.dirname(summaryPath), { recursive: true });
   await fs.writeFile(summaryPath, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
@@ -55,7 +72,7 @@ function fixtureRow(role, account, extras, cleanupStatus) {
   return {
     role,
     email: account?.email || '',
-    display_name: role === 'Coach' ? 'Fictional QA Coach' : 'Fictional QA Parent',
+    display_name: ({ Coach: 'Fictional QA Coach', Parent: 'Fictional QA Parent', Staff: 'Fictional QA Staff' })[role] || 'Fictional QA User',
     academy: extras.academyName || '',
     child: extras.childName || '',
     account_status: account ? (account.emailConfirmed ? 'CREATED + EMAIL CONFIRMED' : 'CREATED; CONFIRMATION NOT VERIFIED') : 'NOT CREATED',
@@ -75,7 +92,7 @@ async function provision() {
   await fs.mkdir(fixtureDir, { recursive: true });
   const manifest = { run_id: runId, project_id: projectId, email_domain: domain, accounts: {} };
   await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
-  for (const role of ['coach', 'parent']) {
+  for (const role of ['coach', 'parent', 'staff']) {
     const email = 'qa-' + role + '-' + runId.toLowerCase() + '@' + domain;
     const password = randomBytes(32).toString('base64url') + 'Aa1!';
     const user = await authRequest('/admin/users', 'POST', { email, password, email_confirm: true });
@@ -96,7 +113,7 @@ async function provision() {
     }
     console.log('PASS: Supabase DEV provisioned a confirmed fictional ' + role + ' identity; no email was sent.');
   }
-  console.log('PASS: two run-scoped @example.test identities are ready for actual application sign-in.');
+  console.log('PASS: three run-scoped @example.test Coach, Parent and Staff identities are ready for actual application sign-in.');
 }
 async function cleanup() {
   requireRunId();
@@ -126,9 +143,25 @@ async function cleanup() {
     console.log('No Auth users were created; no database cleanup was required.');
     return;
   }
+  const staff = manifest.accounts?.staff || null;
+  const accounts = [['coach', coach], ['parent', parent], ['staff', staff]].filter(([, account]) => !!account);
+  if (!accounts.length) {
+    await writeSummary({
+      run_id: runId, project_id: projectId, fictional_email_domain: domain,
+      account_provisioning: 'No fictional Auth account was created; provisioning failed before any run-owned user existed.',
+      data_mutation: 'No application fixture mutation was recorded.',
+      cleanup_status: 'NOT REQUIRED', session_revocation: 'NOT REQUIRED', fixture_rows: []
+    });
+    await fs.rm(manifestPath, { force: true });
+    await fs.rm(sessionPath, { force: true });
+    console.log('No Auth users were created; no database cleanup was required.');
+    return;
+  }
+
   let academy = null, family = null;
   let students = [], batches = [], sessions = [], children = [], links = [], requests = [];
-  let cleanupRpc = 'NOT RUN', authCleanup = 'NOT RUN', residualRows = 'NOT RUN';
+  let assistantRows = [], assistantInvites = [];
+  let cleanupRpc = 'NOT RUN', residualRows = 'NOT RUN', sessionRevocation = 'NOT RUN', authCleanup = 'NOT RUN';
   let failure = '';
   try {
     if (coach) {
@@ -164,50 +197,103 @@ async function cleanup() {
         rows('parent_coach_links', { academy_id: 'eq.' + id, select: 'id' }),
         rows('parent_connection_requests', { academy_id: 'eq.' + id, select: 'id' })
       ]);
+      if (staff) {
+        [assistantRows, assistantInvites] = await Promise.all([
+          rows('academy_assistants', { academy_id: 'eq.' + id, user_id: 'eq.' + staff.id, select: 'id,user_id' }),
+          rows('academy_assistant_invites', { academy_id: 'eq.' + id, select: 'id' })
+        ]);
+      }
     }
     if (family) children = await rows('family_children', { family_id: 'eq.' + family.id, select: 'id,name' });
 
+    // First delete all app rows using the service-role-only, run-scoped RPC.
     const result = await restRequest('/rpc/qa_cleanup_parent_plus_run', 'POST', {
       p_academy: academy?.id || null,
       p_family: family?.id || null,
       p_coach: coach?.id || null,
       p_parent: parent?.id || null,
-      p_staff: null
+      p_staff: staff?.id || null
     });
     if (!result?.ok) throw new Error('The DEV run-owned cleanup RPC did not confirm success.');
     cleanupRpc = 'PASS';
 
-    for (const account of [coach, parent].filter(Boolean)) {
-      await authRequest('/admin/users/' + encodeURIComponent(account.id), 'DELETE');
+    // Verify relational absence while Auth identities still exist. If any check fails,
+    // keep the accounts for diagnosis; never delete Auth before data cleanup is proven.
+    const checks = [];
+    const addCheck = (table, column, value, select) => {
+      if (value) checks.push([table, { [column]: 'eq.' + value, select: select || column }]);
+    };
+    const addMany = (table, column, values, select) => {
+      if (values && values.length) checks.push([table, { [column]: 'in.(' + values.join(',') + ')', select: select || column }]);
+    };
+    if (academy) {
+      addCheck('academies', 'id', academy.id, 'id');
+      const academyTables = [
+        'academy_assistant_batches','academy_assistant_invite_batches','academy_assistant_invites','academy_assistant_log',
+        'academy_assistants','academy_holidays','account_closure_requests','account_requests','attendance','attendance_history',
+        'batch_announcements','batch_teaching_paths','batch_venue_notes','broadcast_log','class_media','class_reschedules',
+        'class_sessions','coach_followups','coach_media_consent_events','coach_media_consents','coach_photos','enrolment_pauses',
+        'enrolments','fee_invoice_balances','fee_invoices','fee_payment_reversals','fee_payments','feedback_reactions',
+        'makeup_offers','observation_recipients','observation_versions','observations','parent_feedback_handoffs',
+        'parent_signals','student_contacts','student_safety_cards','student_safety_notes','students','support_cases','trial_requests',
+        'family_messages'
+      ];
+      for (const table of academyTables) addCheck(table, 'academy_id', academy.id, 'academy_id');
+      addCheck('parent_coach_links', 'academy_id', academy.id, 'id');
+      addCheck('parent_connection_requests', 'academy_id', academy.id, 'id');
+    }
+    if (family) {
+      addCheck('parent_families', 'id', family.id, 'id');
+      for (const table of ['family_children','family_events','family_moments','family_todos']) addCheck(table, 'family_id', family.id, 'family_id');
+      addCheck('parent_coach_links', 'family_id', family.id, 'id');
+      addCheck('parent_connection_requests', 'family_id', family.id, 'id');
+    }
+    const userIds = accounts.map(([, account]) => account.id);
+    addMany('profiles', 'id', userIds, 'id');
+    addMany('push_subscriptions', 'user_id', userIds, 'user_id');
+    addMany('coach_pages', 'user_id', userIds, 'user_id');
+    addMany('provider_profiles', 'user_id', userIds, 'user_id');
+    addMany('provider_listings', 'user_id', userIds, 'user_id');
+    addMany('provider_documents', 'user_id', userIds, 'user_id');
+    addMany('provider_decisions', 'user_id', userIds, 'user_id');
+    addMany('push_sends', 'batch_id', batches.map(item => item.id), 'batch_id');
+    addMany('family_thread_reads', 'link_id', links.map(item => item.id), 'link_id');
+    addMany('family_thread_states', 'link_id', links.map(item => item.id), 'link_id');
+    addMany('family_thread_reports', 'link_id', links.map(item => item.id), 'link_id');
+    for (const [table, filter] of checks) {
+      const remaining = await rows(table, filter);
+      if (remaining.length) throw new Error('Run-owned residual rows remain in ' + table + ' (' + remaining.length + ').');
+    }
+    residualRows = 'PASS';
+
+    // Revoke every browser session before deleting its Auth identity. Refresh tokens
+    // must fail after global logout; if they remain valid, retain the account for recovery.
+    const sessionManifest = await fs.readFile(sessionPath, 'utf8').then(JSON.parse).catch(() => ({ sessions: {} }));
+    const sessions = sessionManifest.sessions || {};
+    const revokedRoles = [];
+    for (const [role] of accounts) {
+      const session = sessions[role];
+      if (session?.access_token && session?.refresh_token) {
+        await revokeSession(session);
+        revokedRoles.push(role);
+      }
+    }
+    sessionRevocation = revokedRoles.length ? 'PASS: ' + revokedRoles.join(', ') : 'NOT REQUIRED: no browser sessions were captured';
+
+    // Auth deletion is a separate final step and is attempted only after relational
+    // cleanup and session revocation have both been verified.
+    for (const [role, account] of accounts) {
+      const deletion = await fetch(baseUrl + '/auth/v1/admin/users/' + encodeURIComponent(account.id), {
+        method: 'DELETE', redirect: 'error', headers: { apikey: key }, signal: AbortSignal.timeout(20000)
+      });
+      if (!deletion.ok && deletion.status !== 404) throw new Error('Could not delete run-owned ' + role + ' Auth user (HTTP ' + deletion.status + ').');
       const check = await fetch(baseUrl + '/auth/v1/admin/users/' + encodeURIComponent(account.id), {
         method: 'GET', redirect: 'error', headers: { apikey: key }, signal: AbortSignal.timeout(20000)
       });
-      if (check.status !== 404) throw new Error('A run-owned Auth user still exists after deletion; refusing to claim cleanup.');
+      if (check.status !== 404) throw new Error('Run-owned ' + role + ' Auth user still exists after deletion.');
     }
     authCleanup = 'PASS';
 
-    const checks = [];
-    if (academy) {
-      checks.push(['academies', { id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['students', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['batches', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['class_sessions', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['attendance', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['parent_coach_links', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-      checks.push(['parent_connection_requests', { academy_id: 'eq.' + academy.id, select: 'id' }]);
-    }
-    if (family) {
-      checks.push(['parent_families', { id: 'eq.' + family.id, select: 'id' }]);
-      checks.push(['family_children', { family_id: 'eq.' + family.id, select: 'id' }]);
-      checks.push(['family_moments', { family_id: 'eq.' + family.id, select: 'id' }]);
-      checks.push(['family_todos', { family_id: 'eq.' + family.id, select: 'id' }]);
-      checks.push(['family_events', { family_id: 'eq.' + family.id, select: 'id' }]);
-    }
-    for (const [table, filter] of checks) {
-      const remaining = await rows(table, filter);
-      if (remaining.length) throw new Error('Run-owned residual rows remain in ' + table + '.');
-    }
-    residualRows = 'PASS';
   } catch (error) {
     failure = error instanceof Error ? error.message : 'Unknown cleanup failure';
   }
@@ -224,28 +310,32 @@ async function cleanup() {
     familyId: family?.id || '',
     childName: children.map(item => item.name).join('; ')
   };
+  const staffExtras = { academyName: academy?.name || '', academyId: academy?.id || '', familyId: '', childName: 'N/A' };
   const fixtureCleanupStatus = failure ? 'CLEANUP NEEDS ATTENTION' : 'DELETED + VERIFIED';
   const fixtureRows = [
     fixtureRow('Coach', coach, coachExtras, fixtureCleanupStatus),
-    fixtureRow('Parent', parent, parentExtras, fixtureCleanupStatus)
+    fixtureRow('Parent', parent, parentExtras, fixtureCleanupStatus),
+    fixtureRow('Staff', staff, staffExtras, fixtureCleanupStatus)
   ];
   const summary = {
     run_id: runId,
     project_id: projectId,
     fictional_email_domain: domain,
-    account_provisioning: 'Run-scoped fictional Coach and Parent accounts were created directly in parentplus-dev with email_confirm=true through the Supabase Admin API. No email was sent. Passwords were temporary and are not included in this report.',
+    account_provisioning: 'Run-scoped fictional Coach, Parent and Staff accounts were created directly in parentplus-dev with email_confirm=true through the Supabase Admin API. No email was sent. Passwords and session tokens were temporary and are not included in this report.',
     data_mutation: failure
       ? 'Fictional run-owned DEV records were created. Cleanup did not fully verify; do not reuse these fixtures until the failure is resolved. No unrelated records were targeted.'
       : 'Fictional run-owned DEV records were created through the application and removed through the restricted cleanup RPC. No unrelated records were targeted.',
-    account_count: [coach, parent].filter(Boolean).length,
+    account_count: accounts.length,
     cleanup_rpc: cleanupRpc,
-    auth_user_cleanup: authCleanup,
     residual_row_verification: residualRows,
+    session_revocation: sessionRevocation,
+    auth_user_cleanup: authCleanup,
     cleanup_status: failure ? 'FAIL' : 'PASS',
     cleanup_error: failure,
     fixture_ids: {
       coach_user_id: coach?.id || null,
       parent_user_id: parent?.id || null,
+      staff_user_id: staff?.id || null,
       academy_id: academy?.id || null,
       student_ids: students.map(item => item.id),
       batch_ids: batches.map(item => item.id),
@@ -253,14 +343,17 @@ async function cleanup() {
       family_id: family?.id || null,
       parent_child_ids: children.map(item => item.id),
       parent_link_ids: links.map(item => item.id),
-      parent_request_ids: requests.map(item => item.id)
+      parent_request_ids: requests.map(item => item.id),
+      assistant_ids: assistantRows.map(item => item.id),
+      assistant_invite_ids: assistantInvites.map(item => item.id)
     },
     fixture_rows: fixtureRows
   };
   await writeSummary(summary);
   if (!failure) {
     await fs.rm(manifestPath, { force: true });
-    console.log('PASS: run-owned database rows, Auth users and residual checks are clean.');
+    await fs.rm(sessionPath, { force: true });
+    console.log('PASS: run-owned relational rows were verified absent before session revocation and Auth-user deletion.');
   } else {
     console.error('FAIL: QA cleanup did not complete: ' + failure);
     throw new Error('QA cleanup failed. Run-owned fixture IDs are preserved in the sanitized summary; credentials remain only on the ephemeral runner.');
