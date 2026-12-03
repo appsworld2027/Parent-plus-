@@ -39,6 +39,7 @@ const allowedRpcs = new Set([
   'save_class_session',
   'save_class_attendance_checked',
   'get_coach_parent_requests',
+  'student_safety_flags', // STABLE SECURITY DEFINER SELECT; owner/active-assistant scoped in DEV.
   'issue_parent_link_invite',
   'preview_parent_link',
   'claim_parent_link',
