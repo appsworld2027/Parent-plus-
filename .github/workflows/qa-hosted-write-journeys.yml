@@ -7,6 +7,7 @@ on:
       - 'src/**'
       - 'App.tsx'
       - 'supabase/**'
+      - 'config/public-client.json'
       - 'qa/hosted/**'
       - 'scripts/**'
       - '.github/workflows/qa-hosted-write-journeys.yml'
