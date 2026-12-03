@@ -75,3 +75,10 @@ PR #126, branch qa/headless-hosted-2026-12-03 → MM/development, initial parent
 - The earlier preview from QA commit `77cfc90f24868f9588229c8451ca2d63ac7e3ef5` also reached READY and HTTP 200, but the authoritative post-merge preview is the `MM/development` deployment above.
 - Six report-only QA Lab failures remain tracked in [issue #129](https://github.com/appsworld2027/Parent-plus-/issues/129); 30/36 passed (DB 16/16, browser 14/20).
 - Old branch `qa/headless-hosted-2026-12-03` is superseded after PR #126 merge and post-merge checkpoint updates. The post-merge docs are being re-applied from fresh `qa/post-merge-preview-discovery-2026-12-03`; retain old branch for assessment, do not delete now.
+
+
+## QA-16 — Fail-closed report environment (3 Dec 2026)
+
+- **Finding:** Hosted report `HEADLESS-47039495086-1` displayed the production alias as its deployed URL when the preview gate failed. The runner executed 0 Playwright tests, captured 0 screenshots, sent 0 Auth mutations and recorded deployed commit UNVERIFIED; the report builder's default URL was the cause. No production URL was visited by the runner.
+- **Fix in PR #130:** report builder now accepts only the approved non-production `MM/development` preview alias plus exact SHA. Otherwise it reports UNVERIFIED, all canonical cases BLOCKED by preview gate, no browser started, and no fallback.
+- **Acceptance:** run report-builder tests and inspect all report outputs; verify no production alias appears when preview variables are missing.
