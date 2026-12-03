@@ -1,0 +1,81 @@
+name: Parent Plus hosted headless UI QA
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-headless-qa-${{ github.event.deployment.id }}
+  cancel-in-progress: false
+
+jobs:
+  hosted-headless:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PLAYWRIGHT_BASE_URL: ${{ github.event.deployment_status.environment_url }}
+      QA_DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+      QA_DEPLOYED_COMMIT: ${{ github.event.deployment.sha }}
+      QA_SCREENSHOT_DIR: qa-results/headless-live/screenshots
+      QA_RESULTS_FILE: qa-results/headless-live/results.json
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.deployment.sha }}
+          persist-credentials: false
+
+      - name: Verify deployment target and initialize report
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const url = new URL(process.env.QA_DEPLOYMENT_URL);
+          if (url.protocol !== 'https:' || !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname) || url.username || url.password || url.port) throw Error('Unrecognized Parent Plus preview URL');
+          if (!/^[a-f0-9]{40}$/.test(process.env.QA_DEPLOYED_COMMIT)) throw Error('Missing deployed SHA');
+          const config = JSON.parse(fs.readFileSync('config/public-client.json','utf8'));
+          if (config.supabaseUrl !== 'https://zcgcnycnanqkbdlwojln.supabase.co') throw Error('Not the approved development database');
+          JS
+          test "$(git rev-parse HEAD)" = "$QA_DEPLOYED_COMMIT"
+          DAY=$(TZ=Asia/Kolkata date +%F)
+          RUN_ID="HEADLESS-$DAY-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "QA_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          echo "QA_REPORT_DIR=testing/$DAY/$RUN_ID" >> "$GITHUB_ENV"
+          echo "QA_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install headless Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run real hosted UI interactions
+        id: browser
+        continue-on-error: true
+        run: |
+          mkdir -p "$QA_SCREENSHOT_DIR" qa-results/headless-live/diagnostics
+          npx playwright test --config qa/hosted/playwright.config.ts
+
+      - name: Build dated HTML report and scenario register
+        if: steps.browser.outcome == 'success' || steps.browser.outcome == 'failure'
+        run: node scripts/build-hosted-qa-report.mjs
+
+      - name: Upload report and screenshot evidence
+        if: always() && env.QA_REPORT_DIR != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-plus-headless-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ env.QA_REPORT_DIR }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve the browser assertion result
+        if: steps.browser.outcome == 'failure'
+        run: exit 1
