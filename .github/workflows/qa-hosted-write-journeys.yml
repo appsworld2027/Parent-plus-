@@ -12,6 +12,7 @@ on:
       - 'scripts/**'
       - '.github/workflows/qa-hosted-write-journeys.yml'
       - 'testing/test-pack/**'
+      - 'testing/qa-runs/requests/**'
       - 'package.json'
       - 'package-lock.json'
       - 'playwright.config.ts'
@@ -25,7 +26,6 @@ on:
 
 permissions:
   contents: write
-  deployments: read
   statuses: read
 
 concurrency:
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      QA_TARGET_SHA: ${{ github.sha }}
+      QA_RUN_REQUEST_FILE: testing/qa-runs/requests/hosted-write.json
       QA_TARGET_REF: ${{ github.ref_name }}
       QA_RUN_ID: WRITE-JOURNEYS-${{ github.run_id }}-${{ github.run_attempt }}
       QA_SCREENSHOT_DIR: qa-results/write-journeys/screenshots
@@ -49,13 +49,52 @@ jobs:
       EXPO_NO_TELEMETRY: '1'
 
     steps:
-      - name: Checkout exact app commit under test
+      - name: Checkout one-time run request
         uses: actions/checkout@v5
         with:
-          ref: ${{ env.QA_TARGET_SHA }}
+          ref: ${{ github.sha }}
+          path: request
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Load and validate founder-approved run request
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const file = 'request/' + process.env.QA_RUN_REQUEST_FILE;
+          const request = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (request.founder_approved !== true) throw new Error('The QA run request is not explicitly founder-approved.');
+          if (request.project_id !== 'zcgcnycnanqkbdlwojln') throw new Error('QA request does not target parentplus-dev.');
+          if (!/^[a-f0-9]{40}$/.test(request.target_sha || '')) throw new Error('QA request target SHA is invalid.');
+          if (!/^dpl_[A-Za-z0-9]+$/.test(request.vercel_deployment_id || '')) throw new Error('QA request Vercel deployment ID is invalid.');
+          const url = new URL(request.deployment_url || '');
+          if (url.protocol !== 'https:' || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('QA request must name an immutable non-production Vercel deployment URL.');
+          execFileSync('git', ['-C', 'request', 'merge-base', '--is-ancestor', request.target_sha, process.env.GITHUB_SHA], { stdio: 'ignore' });
+          fs.appendFileSync(process.env.GITHUB_ENV, [
+            'QA_TARGET_SHA=' + request.target_sha,
+            'QA_DEPLOYMENT_URL=' + url.origin,
+            'QA_VERCEL_DEPLOYMENT_ID=' + request.vercel_deployment_id,
+            'QA_REQUEST_ID=' + request.request_id
+          ].join('\\n') + '\\n');
+          console.log('Founder-approved QA request loaded for target ' + request.target_sha + ' and deployment ' + request.vercel_deployment_id + '.');
+          JS
+
+      - name: Checkout exact deployed application commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
           path: app
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Check out exact deployed source
+        working-directory: app
+        shell: bash
+        run: |
+          git checkout --detach "$QA_TARGET_SHA"
+          test "$(git rev-parse HEAD)" = "$QA_TARGET_SHA"
 
       - name: Set dated report path
         shell: bash
@@ -71,7 +110,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - name: Wait for the immutable Vercel preview for this exact commit
+      - name: Verify the founder-approved immutable Vercel preview
         working-directory: app
         env:
           GH_TOKEN: ${{ github.token }}
