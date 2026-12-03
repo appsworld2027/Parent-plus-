@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - MM/development
+      - qa/headless-hosted-2026-12-03
   pull_request:
     branches:
       - MM/development
