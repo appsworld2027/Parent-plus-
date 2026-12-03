@@ -1,0 +1,41 @@
+{
+  "run_id": "HEADLESS-47076304639-1",
+  "date_ist": "2026-12-03",
+  "completed_at_ist": "2026-12-03, 15:03:42",
+  "started_at": "2026-12-03T09:28:13Z",
+  "completed_at": "2026-12-03T09:33:42.025Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "MM/development",
+  "harness_commit": "038033d3ce7c9f6ac35d3e2f9dec31b69b3ae7f8",
+  "deployed_url": "UNVERIFIED — no approved preview URL discovered",
+  "deployed_commit": "UNVERIFIED",
+  "backend_target": "UNVERIFIED: checked-out config points to parentplus-dev, but no exact Vercel deployment was verified",
+  "browser": "NOT STARTED: preview verification gate blocked before Playwright",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 0,
+  "supplemental_tests": 0,
+  "screenshot_count": 0,
+  "screenshot_coverage": {
+    "canonical_total": 2358,
+    "canonical_with_linked_screenshot": 0,
+    "canonical_verified_result_with_screenshot": 0,
+    "canonical_partial_screenshot": 0,
+    "canonical_without_verified_screenshot": 2358,
+    "executed_canonical_without_verified_screenshot": 0,
+    "rejected_screenshot_files": [],
+    "duplicated_scenario_ids": []
+  },
+  "auth_mutation_requests": 0,
+  "scenario_status_counts": {
+    "BLOCKED": 2358
+  },
+  "account_provisioning": "NOT ATTEMPTED: the approved non-production preview gate did not pass; no Auth account was created and no password was generated.",
+  "data_mutation": "NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.",
+  "limitations": [
+    "Approved non-production Vercel preview and exact deployed SHA were not verified; the Playwright browser suite was not started.",
+    "No production alias or older deployment was used as a fallback.",
+    "No Auth mutations or Supabase rows were changed."
+  ]
+}

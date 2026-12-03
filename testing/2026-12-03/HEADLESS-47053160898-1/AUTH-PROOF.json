@@ -1,0 +1,26 @@
+{
+  "workflow_run_id": 47053160900,
+  "deployed_sha": "13b8520222e5da2c38eff577d32b3b492c5e04b9",
+  "target": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app",
+  "backend_project": "parentplus-dev",
+  "backend_project_ref": "zcgcnycnanqkbdlwojln",
+  "results": [
+    {
+      "role": "coach",
+      "status": "PASS",
+      "cleanup": "PASS"
+    },
+    {
+      "role": "parent",
+      "status": "PASS",
+      "cleanup": "PASS"
+    }
+  ],
+  "app_data_writes": 0,
+  "credentials_included": false,
+  "screenshots": [
+    "coach-onboarding.png",
+    "parent-onboarding.png"
+  ],
+  "artifact": "hosted-auth-evidence-47053160900-1"
+}
