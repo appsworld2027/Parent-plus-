@@ -2,12 +2,11 @@ name: Parent Plus hosted headless UI QA
 
 on:
   push:
-    branches-ignore:
-      - main
-      - qa/reports
+    branches:
+      - MM/development
   pull_request:
-    branches-ignore:
-      - main
+    branches:
+      - MM/development
   workflow_dispatch:
 
 permissions:
@@ -20,6 +19,10 @@ concurrency:
 
 jobs:
   hosted-headless:
+    # The QA tooling PR itself has no Vercel deployment. Run hosted UI QA only
+    # after a commit lands on MM/development (or an explicit manual dispatch),
+    # when Vercel can deploy that exact application commit.
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
@@ -57,7 +60,7 @@ jobs:
         working-directory: app
         env:
           GH_TOKEN: ${{ github.token }}
-          QA_DEPLOY_WAIT_ATTEMPTS: '60'
+          QA_DEPLOY_WAIT_ATTEMPTS: '40'
           QA_DEPLOY_WAIT_SLEEP_SECONDS: '15'
         run: bash scripts/wait-for-vercel-preview.sh
 
