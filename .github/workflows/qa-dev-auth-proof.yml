@@ -90,7 +90,7 @@ jobs:
           const url = new URL(process.env.QA_DEPLOYMENT_URL);
           if (url.protocol !== 'https:' || url.hostname === 'parent-plus-varcel.vercel.app' || !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved or production Vercel URL');
           if (process.env.QA_DEPLOYED_COMMIT !== process.env.QA_TARGET_SHA || !/^[a-f0-9]{40}$/.test(process.env.QA_DEPLOYED_COMMIT || '')) throw new Error('Preview SHA does not match workflow commit');
-          if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('Unapproved or production preview host');
+          if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved or production preview host');
           const config = JSON.parse(fs.readFileSync('config/public-client.json','utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview is not configured for parentplus-dev');
           const response = await fetch(url.origin, {redirect:'error',signal:AbortSignal.timeout(15000)});
