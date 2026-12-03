@@ -54,14 +54,24 @@ async function revokeSession(session) {
     headers: { apikey: key, Authorization: 'Bearer ' + session.access_token },
     signal: AbortSignal.timeout(20000)
   });
-  if (!logout.ok && logout.status !== 204) throw new Error('Global sign-out failed for a run-owned Auth session (HTTP ' + logout.status + ').');
+  if (!logout.ok && ![400, 401, 403].includes(logout.status)) throw new Error('Global sign-out failed for a run-owned Auth session (HTTP ' + logout.status + ').');
   const refresh = await fetch(baseUrl + '/auth/v1/token?grant_type=refresh_token', {
     method: 'POST', redirect: 'error',
     headers: { apikey: key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ refresh_token: session.refresh_token }),
     signal: AbortSignal.timeout(20000)
   });
-  if (refresh.ok) throw new Error('A run-owned refresh token remained valid after global sign-out.');
+  if (refresh.ok) {
+    const renewed = await refresh.json().catch(() => null);
+    if (renewed?.access_token) {
+      await fetch(baseUrl + '/auth/v1/logout?scope=global', {
+        method: 'POST', redirect: 'error',
+        headers: { apikey: key, Authorization: 'Bearer ' + renewed.access_token },
+        signal: AbortSignal.timeout(20000)
+      }).catch(() => {});
+    }
+    throw new Error('A run-owned refresh token remained valid after global sign-out; the unexpected renewed session was revoked and the Auth user is retained for recovery.');
+  }
   if (![400, 401, 403].includes(refresh.status)) throw new Error('Refresh-token revocation could not be verified (HTTP ' + refresh.status + ').');
 }
 async function writeSummary(value) {
@@ -258,15 +268,18 @@ async function cleanup() {
 
     // Revoke every browser session before deleting its Auth identity. Refresh tokens
     // must fail after global logout; if they remain valid, retain the account for recovery.
-    const sessionManifest = await fs.readFile(sessionPath, 'utf8').then(JSON.parse).catch(() => ({ sessions: {} }));
+    const sessionManifest = await fs.readFile(sessionPath, 'utf8').then(JSON.parse).catch(() => ({ started_roles: [], sessions: {} }));
     const sessions = sessionManifest.sessions || {};
+    const startedRoles = sessionManifest.started_roles || [];
     const revokedRoles = [];
-    for (const [role] of accounts) {
-      const session = sessions[role];
-      if (session?.access_token && session?.refresh_token) {
-        await revokeSession(session);
-        revokedRoles.push(role);
+    for (const role of startedRoles) {
+      if (!sessions[role]?.access_token || !sessions[role]?.refresh_token) {
+        throw new Error('Session evidence is incomplete for role ' + role + '; retaining all run-owned Auth identities for recovery.');
       }
+    }
+    for (const role of startedRoles) {
+      await revokeSession(sessions[role]);
+      revokedRoles.push(role);
     }
     sessionRevocation = revokedRoles.length ? 'PASS: ' + revokedRoles.join(', ') : 'NOT REQUIRED: no browser sessions were captured';
 
