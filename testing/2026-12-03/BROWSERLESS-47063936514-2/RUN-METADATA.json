@@ -1,0 +1,34 @@
+{
+  "run_id": "BROWSERLESS-47063936514-2",
+  "date": "2026-12-03",
+  "completed_at_ist": "2026-12-03 14:03:36 IST",
+  "commit_sha": "e61b36df059137d8199812c56124ca12a11821c4",
+  "branch": "MM/development",
+  "workflow_run_id": 47063936514,
+  "attempt": 2,
+  "job_id": 144116829524,
+  "artifact_id": 15699923295,
+  "artifact_sha256": "746aea62aabf969cd07457d85cbf350f3ce3ad27ccf17bd4da5b4312ebdee2b9",
+  "workflow_url": "https://github.com/appsworld2027/Parent-plus-/actions/runs/47063936514/job/144116829524",
+  "artifact_url": "https://github.com/appsworld2027/Parent-plus-/actions/runs/47063936514/artifacts/15699923295",
+  "environment": "GitHub Actions ubuntu-latest / Node 24; no browser; fake/disposable services and in-memory database",
+  "suite_totals": {
+    "typecheck": 1,
+    "unit_and_in_memory_database": 1717,
+    "component": 437,
+    "all_pass": 2155,
+    "fail": 0,
+    "skipped": 0
+  },
+  "canonical_scenarios": 2358,
+  "canonical_features": 55,
+  "scenario_status_counts": {
+    "PASS": 78,
+    "FAIL": 0,
+    "NOT RUN": 2280
+  },
+  "mapping_method": "Explicit browserless test type, cited executed test file, unique contract case ID and compatible expected result; ambiguous or multi-step rows conservatively not run. Raw assertion results are separate.",
+  "workbook_reconciliation": "Existing reconciliation: 80 feature workbooks, 2972 source rows, 2358 master rows; 35 MATCH, 45 MISMATCH, 2 missing workbooks; 679 workbook-only IDs, 65 master-only IDs. Not resolved by this run.",
+  "hosted_or_device_coverage": "Not executed by the fresh browserless job; separate hosted testing required.",
+  "production_data_mutated": false
+}
