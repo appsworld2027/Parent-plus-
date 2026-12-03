@@ -137,6 +137,7 @@ jobs:
         run: node scripts/qa-hosted-write-journeys.mjs cleanup
 
       - name: Build full canonical scenario report and dated workbook
+        id: report
         if: always()
         working-directory: app
         continue-on-error: true
@@ -168,6 +169,7 @@ jobs:
           token: ${{ github.token }}
 
       - name: Commit dated evidence to report archive
+        id: archive
         if: always()
         shell: bash
         run: |
@@ -200,5 +202,13 @@ jobs:
           fi
           if [ "${{ steps.cleanup.outcome }}" != "success" ]; then
             echo "Run-owned DEV cleanup failed; do not claim completion."
+            exit 1
+          fi
+          if [ "${{ steps.report.outcome }}" != "success" ]; then
+            echo "Dated QA evidence report or workbook generation failed."
+            exit 1
+          fi
+          if [ "${{ steps.archive.outcome }}" != "success" ]; then
+            echo "Dated QA evidence could not be archived to qa/reports."
             exit 1
           fi
