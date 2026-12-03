@@ -329,6 +329,7 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   await expect(code).toBeVisible({ timeout: 20000 });
   inviteCode = (await code.innerText()).trim();
   expect(inviteCode).toMatch(/^[0-9a-f]{64}$/);
+  await page.addStyleTag({ content: '[aria-label="Parent invitation code"] { color: transparent !important; text-shadow: none !important; }' });
   await code.evaluate(element => { element.textContent = '[redacted QA invitation code]'; });
   await capture(page, 'core-parent-identity-X-001', 'coach-created-private-invitation');
 
