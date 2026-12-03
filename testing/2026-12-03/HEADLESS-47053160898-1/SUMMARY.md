@@ -22,3 +22,10 @@
 - No real messages or payments are sent; no production data is used.
 
 Report: index.html
+
+
+---
+
+## Companion full validation
+
+See [FULL-VALIDATION.md](./FULL-VALIDATION.md) for the complete automated test and export results.
