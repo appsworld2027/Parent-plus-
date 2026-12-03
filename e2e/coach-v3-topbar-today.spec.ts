@@ -77,10 +77,10 @@ test('TILE-02 a tile opens its Definition view with source records; back returns
 });
 test('TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data',async({page})=>{
   await open(page,true,'absent');
-  await expect(page.getByRole('button',{name:/^Attendance: 0%/})).toBeVisible(); // a real all-absent 0%
+  await expect(page.getByRole('button',{name:/^Attendance: 0%/})).toBeVisible(); // one marked historical class plus the preloaded Today class; the source count correctly includes both
   await page.getByRole('button',{name:/^Attendance/}).click();
   await expect(page.getByText(/Last 30 days/).first()).toBeVisible();
-  await expect(page.getByText(/0 attended \(0 late\) · 1 absent · 0 excused · 1 class/)).toBeVisible();
+  await expect(page.getByText(/0 attended \(0 late\) · 1 absent · 0 excused · 2 classes/)).toBeVisible();
   await shot(page,'owner-metric-att');
 });
 test('TILE-03b a failed attendance read shows Not available, never 0%',async({page})=>{
