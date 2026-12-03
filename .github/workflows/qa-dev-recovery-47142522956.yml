@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   recover:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.ref == 'refs/heads/MM/development' && github.event.head_commit.message == 'fix(qa): recover failed run 47142522956 [recover-dev-qa-47142522956]'
+    if: >-
+      github.repository == 'appsworld2027/Parent-plus-' && github.ref == 'refs/heads/MM/development' && github.event.head_commit.message == 'fix(qa): recover failed run 47142522956 [recover-dev-qa-47142522956]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
