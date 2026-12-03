@@ -38,7 +38,9 @@ function safeStatus(status) {
 }
 function safeMessage(value) {
   return String(value ?? '').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
-    .replace(/sb_publishable_[A-Za-z0-9_-]+/g, '[redacted-key]')
+    .replace(/sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g, '[redacted-key]')
+    .replace(/\b[a-f0-9]{64}\b/gi, '[redacted-invite]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted-session]')
     .replace(/([?&](?:code|token|access_token|refresh_token|sb_flow_id)=)[^&\s]*/gi, '$1[redacted]')
     .slice(0, 1200);
 }
@@ -67,7 +69,7 @@ function collectTests(suites, out, canonicalIds) {
         out.push({
           title,
           scenarioId: canonicalIds.has(candidate) ? candidate : '',
-          status: safeStatus(result.status),
+          status: String(result.error?.message ?? result.errors?.[0]?.message ?? '').includes('Blocked by incomplete fixture prerequisite:') ? 'BLOCKED' : safeStatus(result.status),
           rawStatus: result.status ?? 'unknown',
           duration: result.duration ?? null,
           error: safeMessage(result.error?.message ?? result.errors?.[0]?.message ?? ''),
@@ -162,6 +164,8 @@ const results = scenarios.map(scenario => {
     if (duplicateScenarioIds.has(scenario.test_id)) {
       status = 'BLOCKED';
       actual = 'Multiple executable results use this canonical ID. Resolve the ambiguous mapping before certification.';
+    } else if (status === 'BLOCKED') {
+      actual = found.error || 'Blocked by incomplete fixture prerequisite.';
     } else if (['PASS', 'FAIL'].includes(status) && shots.length === 0) {
       // Retain the raw failure/pass in the explanation; no terminal result is certified without screenshot evidence.
       actual = 'BLOCKED: browser assertion result was ' + found.status + ', but no valid screenshot is linked to this exact scenario ID. '
