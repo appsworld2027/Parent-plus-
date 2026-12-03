@@ -16,7 +16,7 @@
 - Coach and Parent browser sign-in plus disposable account cleanup: PASS, workflow run #47053160900. Companion evidence is in the same report folder as `AUTH-PROOF.md` and `AUTH-PROOF.json`.
 - Hosted browser suite: 16 Playwright tests, 57 screenshots; 10 canonical scenarios PASS, 1,815 BLOCKED, 533 NOT RUN. The suite was read-only and made no Supabase row writes.
 - QA Lab on PR #133: 19/20. The only failure is the unchanged legacy keyboard-heading expectation; keyboard navigation reaches the approved V3 `Post update` screen. Updating the assertion is held for independent review.
-- Post-merge full validation run #47053160897: browserless report and workspace/Postgres concurrency checks passed; 455-test E2E step was still running at checkpoint time, with export steps pending.
+- Post-merge full validation run #47053160897 completed successfully: 2,155/2,155 browserless tests passed (1 type check, 1,717 unit/in-memory DB, 437 component), 455 Playwright E2E passed with 3 skipped and 0 failed, workspace/Postgres concurrency passed, web and Android exports passed, and the prototype trace verified 54/54 with 0 problems.
 
 ### Inventory and data safety
 
