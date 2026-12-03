@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   hosted-write-journeys:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development' && vars.QA_ALLOW_FICTIONAL_EMAILS != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
