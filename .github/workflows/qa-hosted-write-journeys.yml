@@ -237,6 +237,7 @@ jobs:
         run: |
           mkdir -p qa-results/write-journeys
           node scripts/build-hosted-qa-report.mjs
+          node scripts/build-feature-coverage.mjs
           if [ -f "$QA_FIXTURE_SUMMARY_FILE" ]; then
             cp "$QA_FIXTURE_SUMMARY_FILE" "$QA_REPORT_DIR/FIXTURE-SUMMARY.json"
           fi
