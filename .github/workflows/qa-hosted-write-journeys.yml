@@ -162,37 +162,6 @@ jobs:
         working-directory: app
         run: npx playwright install --with-deps chromium
 
-      - name: Run unit, business and component suites (Browserless)
-        id: browserless
-        continue-on-error: true
-        working-directory: app
-        shell: bash
-        run: |
-          set +e
-          npm run test:report
-          code=$?
-          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          echo "Browserless suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-
-      - name: Run full hosted Playwright suite with fictional transport
-        id: hosted_e2e
-        continue-on-error: true
-        working-directory: app
-        shell: bash
-        env:
-          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
-          QA_CAPTURE_E2E_SHOTS: 'true'
-          QA_E2E_OUTPUT_DIR: ${{ env.QA_E2E_OUTPUT_DIR }}
-        run: |
-          mkdir -p "$(dirname "$QA_E2E_OUTPUT_DIR")"
-          set +e
-          npx playwright test --reporter=json > "$QA_E2E_RESULTS_FILE"
-          code=$?
-          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
-          echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
-          exit 0
-
       - name: Provision run-scoped fictional Coach, Parent and Staff identities
         id: provision
         working-directory: app
@@ -228,6 +197,37 @@ jobs:
         env:
           QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
         run: node scripts/qa-hosted-write-journeys.mjs cleanup
+
+      - name: Run unit, business and component suites (Browserless)
+        id: browserless
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        run: |
+          set +e
+          npm run test:report
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Browserless suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Run full hosted Playwright suite with fictional transport
+        id: hosted_e2e
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_CAPTURE_E2E_SHOTS: 'true'
+          QA_E2E_OUTPUT_DIR: ${{ env.QA_E2E_OUTPUT_DIR }}
+        run: |
+          mkdir -p "$(dirname "$QA_E2E_OUTPUT_DIR")"
+          set +e
+          npx playwright test --reporter=json > "$QA_E2E_RESULTS_FILE"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
 
       - name: Build full canonical scenario report and dated workbook
         id: report
