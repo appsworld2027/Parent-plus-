@@ -52,11 +52,13 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   await page.getByRole('button', { name: 'Open support and diagnostics' }).click();
   await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
   await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
-  if (process.env.PLAYWRIGHT_BASE_URL) {
-    // Production deployments intentionally omit developer failure controls.
+  if (process.env.QA_TARGET_ENV === 'production') {
+    // Production builds intentionally omit developer failure controls.
     await expect(page.getByRole('button', { name: 'Run safe error check' })).toHaveCount(0);
   } else {
-    await page.getByRole('button', { name: 'Run safe error check' }).click();
+    const safeCheck = page.getByRole('button', { name: 'Run safe error check' });
+    await expect(safeCheck).toBeVisible();
+    await safeCheck.click();
   }
   await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
