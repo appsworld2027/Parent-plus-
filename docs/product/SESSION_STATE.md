@@ -1,3 +1,42 @@
+# Current checkpoint — 3 December 2026
+
+## Parent Plus QA execution state
+
+- Repository: `appsworld2027/Parent-plus-`
+- Parent branch: `MM/development`
+- Current merged commit: `13b8520222e5da2c38eff577d32b3b492c5e04b9`
+- Merged PRs: #132 (hosted preview/report safety) and #133 (Fees accessibility + persona QA correction).
+- PR #131 closed as superseded by #133. PR #130's implementation is superseded by #132; its unique report-safety finding is recorded in the QA issue and this checkpoint. Historical branches are retained; no branch was deleted.
+- No production deployment was made.
+
+### Verified hosted evidence
+
+- Vercel preview is READY and deployed the exact merged SHA: https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app
+- Hosted UI report: [HEADLESS-47053160898-1](https://github.com/appsworld2027/Parent-plus-/tree/qa/reports/testing/2026-12-03/HEADLESS-47053160898-1)
+- Coach and Parent browser sign-in plus disposable account cleanup: PASS, workflow run #47053160900. Companion evidence is in the same report folder as `AUTH-PROOF.md` and `AUTH-PROOF.json`.
+- Hosted browser suite: 16 Playwright tests, 57 screenshots; 10 canonical scenarios PASS, 1,815 BLOCKED, 533 NOT RUN. The suite was read-only and made no Supabase row writes.
+- QA Lab on PR #133: 19/20. The only failure is the unchanged legacy keyboard-heading expectation; keyboard navigation reaches the approved V3 `Post update` screen. Updating the assertion is held for independent review.
+- Post-merge full validation run #47053160897 completed successfully: 2,155/2,155 browserless tests passed (1 type check, 1,717 unit/in-memory DB, 437 component), 455 Playwright E2E passed with 3 skipped and 0 failed, workspace/Postgres concurrency passed, web and Android exports passed, and the prototype trace verified 54/54 with 0 problems.
+
+### Inventory and data safety
+
+- Workbook reconciliation found 80 workbooks / 2972 source scenarios versus 2358 master scenarios: 35 MATCH, 45 MISMATCH, 2 missing workbooks; 679 workbook-only IDs and 65 master-only IDs.
+- Detailed crosswalk: `testing/FEATURE-SCOPE-CROSSWALK.csv`; summary: `testing/QA-WORKBOOK-RECONCILIATION.md`.
+- Supabase project `parentplus-dev` (`zcgcnycnanqkbdlwojln`) is healthy; RLS is enabled. Existing data was not modified.
+- `qa_cleanup_parent_plus_run` exists as SECURITY DEFINER and is executable only by service_role. It must be integrated and exercised before enabling full write-enabled browser journeys. The current Auth proof remains read-only beyond Auth lifecycle.
+
+### Next actions
+
+1. Merge this checkpoint and close the superseded PR #130 after its QA-16 finding is preserved.
+2. Reconcile the 26 unrecognised source folders and two missing feature sources against the V3 trace and approved requirements.
+3. Rebuild master scenarios, test data and workbooks with zero mismatches while preserving expected results and existing evidence.
+4. Integrate the service-role-only cleanup RPC into a run-scoped hosted write journey, then execute Smoke and P0 before P1/P2.
+5. Update the scenario report so Auth proof from the companion workflow is visible alongside canonical scenario results.
+
+**Session health:** CONTINUE. Context and evidence are sufficient; checkpoint is being persisted. Next milestone is zero-mismatch test inventory plus safe write-enabled Smoke/P0 execution.
+
+---
+
 **Latest QA recovery update (3 Dec 2026):** PR #126 merged into `MM/development` at `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`. PR checks and post-merge full validation passed. Hosted UI and browser Auth are BLOCKED because GitHub Actions secret `VERCEL_TOKEN` is missing; the exact-SHA Vercel deployment is READY, but Actions cannot discover it without the secret. Corrected the workflow to query Vercel API, removed production-alias report fallback, and fixed XLSX dependency installation. Read `docs/product/checkpoints/2026-12-03-qa-recovery.md` for evidence and next actions. Founder action: add a scoped Vercel read token as GitHub Actions secret `VERCEL_TOKEN` (never paste it in chat). No production deployment.
 
 **QA recovery checkpoint (3 Dec 2026):** Read `docs/product/checkpoints/2026-12-03-qa-recovery.md` before resuming QA infrastructure work. Verified current `MM/development` tip `b8108803d0847a95c293b63f1a0f0d99f76c4cea`; QA branch `qa/headless-hosted-2026-12-03` was synchronized with it (26 commits ahead, 0 behind before this checkpoint commit). `parentplus-dev` is ACTIVE_HEALTHY; run-owned cleanup RPC is installed and restricted to service_role; no QA-prefixed academy/family/student/batch fixtures exist. Existing Vercel preview is stale by 134 commits. Next: finish hosted QA trigger, create a fresh preview for exact commit, retrieve outstanding CI results, then provision run-owned fixtures and resume Smoke/P0/P1/P2. No production deployment.

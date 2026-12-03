@@ -107,3 +107,48 @@ GitHub Actions repository secret `VERCEL_TOKEN` is missing/empty. Add a scoped V
 4. Inspect the dated XLSX, HTML, CSV, screenshots and result IDs; reconcile genuine defects and blockers.
 5. Only then create/verify run-owned relational fixtures and expand complete role journeys; continue Smoke → P0 → P1 → P2.
 
+
+
+---
+
+## CP-03 — 3 December 2026: hosted QA, product fix and inventory reconciliation
+
+### Merged changes
+
+- PR #132 merged the exact-commit Vercel preview gate and safe report-builder fallback.
+- PR #133 merged the Coach Fees accessible progressbar name, new regression assertion and corrected roster persona journey.
+- PR #131 was closed as superseded by PR #133. PR #130's workflow changes are superseded by PR #132; its unique report-safety finding is preserved in the issue and current blocker overlay. Historical branches are retained, not deleted.
+
+### Post-merge preview and QA
+
+- Commit: `13b8520222e5da2c38eff577d32b3b492c5e04b9`
+- Vercel preview: https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app
+- Backend: `parentplus-dev` (`zcgcnycnanqkbdlwojln`)
+- Hosted report: [HEADLESS-47053160898-1](https://github.com/appsworld2027/Parent-plus-/tree/qa/reports/testing/2026-12-03/HEADLESS-47053160898-1)
+- Coach and Parent sign-in and Auth cleanup: PASS in workflow #47053160900; companion evidence is stored as `AUTH-PROOF.md` and `AUTH-PROOF.json` in the report folder.
+- Hosted browser suite: 16 tests, 57 screenshots; 10 PASS, 1,815 BLOCKED, 533 NOT RUN. No app data writes were made.
+- QA Lab: 19/20 on PR #133; one unchanged keyboard-heading assertion is pending independent review.
+- Post-merge full validation #47053160897 completed successfully: 2,155/2,155 browserless tests passed (1 type check, 1,717 unit/in-memory DB, 437 component), 455 Playwright E2E passed with 3 skipped and 0 failed, workspace/Postgres concurrency passed, web and Android exports passed, and the prototype trace verified 54/54 with 0 problems.
+
+### New blocker: workbook inventory is not reconciled
+
+- 80 feature workbooks / 2972 workbook scenarios versus 2358 master scenarios.
+- 35 MATCH, 45 MISMATCH, 2 missing workbooks.
+- 679 workbook-only scenario IDs and 65 master-only scenario IDs.
+- The 55-feature builder catalogue does not account for all source folders. 27 source folders are outside it; 11 are referenced by the 54-step prototype trace and 16 require supplemental scope review.
+- Two catalogue features lack source/workbooks: `coach-plus-child-card` and `coach-plus-trial-waitlist`. Legacy slice candidates are `child-card` and `trial-requests`; validate rather than assuming IDs match.
+- Full crosswalk: `testing/FEATURE-SCOPE-CROSSWALK.csv`; analysis: `testing/QA-WORKBOOK-RECONCILIATION.md`.
+
+### Dev data safety
+
+- Supabase dev project healthy; RLS enabled; no records changed.
+- Cleanup RPC `qa_cleanup_parent_plus_run` is SECURITY DEFINER and service_role-only. It validates run-owned QA email/name prefixes and deletes academy/family-linked data; Auth users are deleted separately after RPC cleanup.
+- Full write-enabled browser journeys must call and verify this cleanup before broader data seeding.
+
+### Next
+
+1. Merge this checkpoint and close PR #130 as superseded after preserving its unique QA-16 finding.
+2. Reconcile the 26 unrecognised source folders and two missing feature sources against the approved V3 prototype and requirements.
+3. Rebuild master scenarios and workbooks with zero mismatches, preserving expected results and existing observations.
+4. Add a run-scoped write-enabled hosted journey using the cleanup RPC; execute Smoke/P0, then P1/P2.
+5. Combine Auth proof and scenario results in one report without counting supplemental checks as canonical scenarios.

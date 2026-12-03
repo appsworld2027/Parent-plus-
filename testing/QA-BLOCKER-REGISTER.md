@@ -54,3 +54,35 @@ PR #126, branch qa/headless-hosted-2026-12-03 → MM/development, initial parent
 - No QA-prefixed academies, families, students or batches were present at the time of the read-only preflight.
 - Supabase advisor warnings were observed and left unchanged as separate security/performance debt; no schema or security change was made in this recovery packet.
 - No production deployment, real communication, payment or non-QA data deletion occurred.
+
+
+---
+
+## Current status overlay — 3 December 2026
+
+This overlay supersedes stale status wording in the historical rows above. Evidence is linked to the exact non-production commit `13b8520222e5da2c38eff577d32b3b492c5e04b9`.
+
+| ID | Current status | Verified evidence / remaining gap |
+|---|---|---|
+| QA-01 | PASS | Coach browser sign-in and fresh onboarding screen passed; disposable account cleanup passed in workflow #47053160900. |
+| QA-02 | PASS | Parent browser sign-in and fresh onboarding screen passed; disposable account cleanup passed in workflow #47053160900. |
+| QA-03 | PARTIAL | `qa_cleanup_parent_plus_run` exists, is SECURITY DEFINER and service_role-only. It has not yet been exercised against a full app-created academy/family journey. |
+| QA-04 | BLOCKED | Full authenticated Coach/Parent data journeys have not yet been executed. Current hosted browser suite is read-only. |
+| QA-05 | PASS | PR #132 removed the unnecessary VERCEL_TOKEN requirement; exact-commit Vercel status gate passed. |
+| QA-06 | PASS | Exact preview deployed SHA `13b8520222e5da2c38eff577d32b3b492c5e04b9`; backend verified as `parentplus-dev`. |
+| QA-07 | NOT RUN | Real email delivery, recovery email receipt and invitation delivery not verified. |
+| QA-08 | BLOCKED | Test inventory mismatch: 80 workbooks, 2972 source scenarios, 2358 master scenarios, 45 mismatches, 2 missing workbooks. See `testing/QA-WORKBOOK-RECONCILIATION.md`. |
+| QA-09 | NOT RUN | Cross-academy data isolation has not been verified through full browser journeys. |
+| QA-10 | NOT RUN | AI, voice, photo reading, QR and WhatsApp remain simulated; no live integration or external send is claimed. |
+| QA-11 | NOT RUN | Push notification delivery and real email channels not tested end-to-end. |
+| QA-12 | NOT RUN | Offline, retry, resume and partial-failure journeys remain unverified. |
+| QA-13 | PARTIAL PASS | Hosted Chromium: 16 tests and 57 screenshots. This covers entry/auth validation, not the full feature set. |
+| QA-14 | NOT RUN | Performance, concurrency and recovery under load not yet run. |
+| QA-15 | PASS | Dated Excel workbook, HTML, CSV, screenshots and companion Auth proof are archived under `qa/reports/testing/2026-12-03/HEADLESS-47053160898-1/`. |
+| QA-16 | CLOSED | Report-builder safety fix integrated in PR #132; no production alias fallback; exact preview SHA/backend verified. |
+| QA-17 | OPEN | 27 source folders sit outside the builder catalogue; 11 are referenced by the 54-step V3 trace and 16 need supplemental scope review. One of the 27, `child-card`, is an explicitly allowed legacy slice; the remaining 26 are unrecognised by the builder guard. Two catalogue features lack source/workbooks. |
+| QA-18 | OPEN | Integrate and verify the run-scoped cleanup RPC in a write-enabled hosted journey before creating relational fixtures. |
+| QA-19 | OPEN | Companion Auth workflow evidence is archived separately; report builder still labels provisioning as not performed by its own read-only workflow. Consolidate evidence without misrepresenting the suite. |
+| QA-20 | OPEN | One QA Lab keyboard probe still expects the old heading. The action reaches V3 `Post update`; change the existing assertion only after independent review. |
+
+No production deployment or production data mutation was performed.
