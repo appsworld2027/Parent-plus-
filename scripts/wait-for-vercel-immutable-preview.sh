@@ -65,4 +65,3 @@ done
 echo "BLOCKED: no successful immutable Vercel Preview deployment was found for exact commit $QA_TARGET_SHA." >&2
 echo "The workflow will not fall back to a branch alias, older deployment or production domain." >&2
 exit 1
-JS
