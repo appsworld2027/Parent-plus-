@@ -15,8 +15,8 @@ permissions:
   statuses: read
 
 concurrency:
-  group: parent-plus-qa-report-archive
-  cancel-in-progress: false
+  group: hosted-headless-${{ github.sha }}
+  cancel-in-progress: true
 
 jobs:
   hosted-headless:
