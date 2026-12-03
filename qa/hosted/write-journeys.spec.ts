@@ -10,8 +10,13 @@ const coachEmail = process.env.QA_COACH_EMAIL || '';
 const coachPassword = process.env.QA_COACH_PASSWORD || '';
 const parentEmail = process.env.QA_PARENT_EMAIL || '';
 const parentPassword = process.env.QA_PARENT_PASSWORD || '';
+const staffEmail = process.env.QA_STAFF_EMAIL || '';
+const staffPassword = process.env.QA_STAFF_PASSWORD || '';
+const sessionFile = path.join(process.env.QA_FIXTURE_DIR || 'qa-results/write-journeys/private', 'sessions.json');
+const sessionManifest: { run_id: string; sessions: Record<string, { access_token: string; refresh_token: string }> } = { run_id: runId, sessions: {} };
 const academyName = 'QA-' + runId + '-Academy';
 const batchName = 'QA-' + runId + '-Batch';
+const unassignedBatchName = 'QA-' + runId + '-Unassigned-Batch';
 const studentName = 'QA Student ' + runId;
 const parentName = 'QA Parent ' + runId;
 const familyName = 'QA-' + runId + '-Family';
@@ -32,7 +37,14 @@ const allowedRpcs = new Set([
   'review_parent_connection_request',
   'get_parent_coach_connections',
   'get_parent_media_permissions',
-  'get_parent_connection_requests'
+  'get_parent_connection_requests',
+  'list_assistants',
+  'list_assistant_invites',
+  'create_assistant_invite',
+  'redeem_assistant_invite',
+  'assistant_classes',
+  'assistant_class_roster',
+  'assistant_save_attendance'
 ]);
 const allowedPostTables = new Set([
   '/rest/v1/batches',
@@ -142,11 +154,13 @@ async function capture(page: Page, scenarioId: string, label: string) {
   diagnostic.screenshotCount++;
   await test.info().attach(label, { path: filepath, contentType: 'image/png' });
 }
-async function signIn(page: Page, role: 'coach' | 'parent') {
-  const email = role === 'coach' ? coachEmail : parentEmail;
-  const password = role === 'coach' ? coachPassword : parentPassword;
+async function signIn(page: Page, role: 'coach' | 'parent' | 'staff', assistantInviteToken?: string) {
+  const email = role === 'coach' ? coachEmail : role === 'parent' ? parentEmail : staffEmail;
+  const password = role === 'coach' ? coachPassword : role === 'parent' ? parentPassword : staffPassword;
   if (!email || !password) throw new Error('The run-scoped fictional ' + role + ' fixture is missing.');
-  await page.goto(new URL(role === 'parent' ? '/parent' : '/', appUrl).href, { waitUntil: 'domcontentloaded' });
+  const loginUrl = new URL(role === 'parent' ? '/parent' : '/', appUrl);
+  if (role === 'staff' && assistantInviteToken) loginUrl.searchParams.set('assistant_invite', assistantInviteToken);
+  await page.goto(loginUrl.href, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
@@ -158,6 +172,12 @@ async function signIn(page: Page, role: 'coach' | 'parent') {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   const response = await tokenResponse;
   expect(response.ok(), 'Supabase DEV password sign-in should succeed').toBeTruthy();
+  const session = await response.json();
+  if (!session?.access_token || !session?.refresh_token) throw new Error('Supabase sign-in did not return a revocable session.');
+  sessionManifest.sessions[role] = { access_token: session.access_token, refresh_token: session.refresh_token };
+  await fs.mkdir(path.dirname(sessionFile), { recursive: true });
+  await fs.writeFile(sessionFile, JSON.stringify(sessionManifest, null, 2) + '\\n', { mode: 0o600 });
+  await fs.chmod(sessionFile, 0o600);
 }
 async function newPage(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
@@ -166,18 +186,31 @@ async function newPage(browser: Browser) {
   await installGuard(page);
   return page;
 }
-function localDateAndTime() {
+function localDateAndTime(offsetMinutes = -60) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
   }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  const today = values.year + '-' + values.month + '-' + values.day;
   const nowMinutes = Number(values.hour) * 60 + Number(values.minute);
-  const startMinutes = Math.max(0, nowMinutes - 60);
+  const totalMinutes = nowMinutes + offsetMinutes;
+  const dayOffset = Math.floor(totalMinutes / 1440);
+  const startMinutes = ((totalMinutes % 1440) + 1440) % 1440;
+  const day = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + dayOffset));
+  const today = day.toISOString().slice(0, 10);
   const endMinutes = Math.min(1439, startMinutes + 45);
   const format = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
   return { today, startTime: format(startMinutes), endTime: format(endMinutes) };
+}
+async function createAdditionalClass(page: Page, batch: string, offsetMinutes: number) {
+  await page.getByRole('button', { name: 'Add a class', exact: true }).click();
+  await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batch });
+  const timing = localDateAndTime(offsetMinutes);
+  await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
+  await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
+  await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
+  await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  await expect(page.getByRole('button', { name: new RegExp('Open attendance for ' + batch + ' on') }).first()).toBeVisible({ timeout: 30000 });
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -286,7 +319,15 @@ test('core-roster-X-002 coach creates a batch and enrols a fictional student', a
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
   await expect(page.getByRole('button', { name: 'View profile for ' + studentName, exact: true })).toBeVisible({ timeout: 25000 });
   await expect(page.getByText(batchName, { exact: true })).toBeVisible();
-  await capture(page, 'core-roster-X-002', 'student-enrolled-in-batch');
+  await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'Create a batch', exact: true }).click();
+  await page.getByLabel('Batch name', { exact: true }).fill(unassignedBatchName);
+  await page.getByLabel('Room or location', { exact: true }).fill('QA Unassigned Room');
+  await page.getByLabel('Monthly fee (₹)', { exact: true }).fill('1000');
+  await page.getByRole('button', { name: 'Save batch', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Batch saved');
+  await expect(page.getByText(unassignedBatchName, { exact: true })).toBeVisible();
+  await capture(page, 'core-roster-X-002', 'student-and-second-unassigned-batch-created');
 });
 
 test('core-classes-attendance-X-001 coach opens the class schedule', async ({ page }) => {
@@ -303,12 +344,14 @@ test('core-classes-attendance-X-002 coach creates a class and saves attendance',
   await page.getByRole('button', { name: 'Add a class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
   await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batchName });
-  const timing = localDateAndTime();
+  const timing = localDateAndTime(-60);
   await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
   await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
   await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
   await page.getByRole('button', { name: 'Save class', exact: true }).click();
-  const attendanceButton = page.getByRole('button', { name: new RegExp('Open attendance for ' + batchName + ' on') });
+  await createAdditionalClass(page, batchName, 30);
+  await createAdditionalClass(page, unassignedBatchName, 90);
+  const attendanceButton = page.getByRole('button', { name: new RegExp('Open attendance for ' + batchName + ' on') }).first();
   await expect(attendanceButton).toBeVisible({ timeout: 30000 });
   await attendanceButton.click();
   await expect(page.getByRole('heading', { name: 'Class attendance', exact: true })).toBeVisible();
@@ -395,4 +438,45 @@ test('core-parent-identity-X-002 coach approves the parent and the parent sees t
   await expect(parentPage.getByText('Coach’s student record: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
   await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
   await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-student-connection');
+test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch', async ({ page, browser }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Staff and roles', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Assistants', exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Batch ' + batchName, exact: true }).click();
+  await page.getByRole('button', { name: 'Create invite link', exact: true }).click();
+  const inviteInput = page.getByLabel('Invite link', { exact: true });
+  await expect(inviteInput).toBeVisible({ timeout: 20000 });
+  const inviteUrl = await inviteInput.inputValue();
+  const token = new URL(inviteUrl).searchParams.get('assistant_invite') || '';
+  expect(token).toMatch(/^[0-9a-f]{64}$/);
+  await page.getByRole('button', { name: 'Hide link', exact: true }).click();
+  await capture(page, 'staff-assistant-invite-X-001', 'owner-created-single-use-staff-invite');
+
+  const staffPage = await newPage(browser);
+  await signIn(staffPage, 'staff', token);
+  await expect(staffPage.getByRole('heading', { name: academyName, exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(staffPage.getByText('You can mark attendance for: ' + batchName, { exact: false })).toBeVisible();
+  await expect(staffPage.getByRole('button', { name: new RegExp('^Open ' + batchName + ' ') })).toHaveCount(2);
+  await expect(staffPage.getByRole('button', { name: new RegExp('^Open ' + unassignedBatchName + ' ') })).toHaveCount(0);
+  await expect(staffPage.getByRole('tab', { name: 'Fees', exact: true })).toHaveCount(0);
+  await expect(staffPage.getByRole('tab', { name: 'Messages', exact: true })).toHaveCount(0);
+  await capture(staffPage, 'staff-assistant-invite-X-001', 'staff-sees-only-assigned-batch');
+
+  await staffPage.getByRole('button', { name: new RegExp('^Open ' + batchName + ' ') }).last().click();
+  await expect(staffPage.getByText('Mark each student', { exact: true })).toBeVisible();
+  await staffPage.getByRole('radio', { name: studentName + ' present', exact: true }).click();
+  await staffPage.getByRole('button', { name: 'Save attendance', exact: true }).click();
+  await expect(staffPage.getByText('Attendance saved.', { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(staffPage, 'staff-assistant-invite-X-001', 'staff-saved-attendance-for-assigned-batch');
+
+  await staffPage.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(staffPage.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible({ timeout: 25000 });
+  await signIn(staffPage, 'staff');
+  await expect(staffPage.getByRole('heading', { name: academyName, exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(staffPage.getByText('You can mark attendance for: ' + batchName, { exact: false })).toBeVisible();
+  await expect(staffPage.getByRole('button', { name: new RegExp('^Open ' + unassignedBatchName + ' ') })).toHaveCount(0);
+  await capture(staffPage, 'staff-assistant-invite-X-001', 'staff-access-persists-after-fresh-sign-in');
+});
+
 });
