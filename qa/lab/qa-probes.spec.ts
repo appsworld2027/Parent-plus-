@@ -79,7 +79,7 @@ test('QA-NY-KBD the feedback item is reachable and operable with the keyboard', 
   await item(page).focus();
   await expect(item(page)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Feedback for parents', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
 });
 
 test('QA-NY-320 Needs you fits a 320px phone without horizontal scrolling', async ({ page }) => {
@@ -130,6 +130,7 @@ for (const [name, setup] of [
     const bad = result.violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
     await info.attach('axe.json', { body: JSON.stringify(bad.map(v => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.length, sample: v.nodes[0]?.target })), null, 1), contentType: 'application/json' });
     expect(bad.map(v => `${v.id}(${v.impact}) x${v.nodes.length}: ${v.help}`)).toEqual([]);
+    if (name === 'Coach Fees') await expect(page.getByRole('progressbar', { name: 'Fee collection progress' })).toBeVisible();
   });
 }
 
