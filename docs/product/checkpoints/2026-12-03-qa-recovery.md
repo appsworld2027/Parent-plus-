@@ -131,3 +131,12 @@ PR #126 contains QA infrastructure, dated test evidence and blocker documentatio
 - Root cause investigation: `scripts/wait-for-vercel-preview.sh` polls GitHub Deployments API. The matching Vercel deployment is already READY, but both workflows remain waiting for the GitHub deployment-status record. Replace deployment-record polling with Vercel's observed GitHub commit status (`context: Vercel`, `state: success`) for the exact SHA. Verify the `MM/development` branch tip still equals that SHA, then use the fixed non-production branch preview alias and confirm HTTP 200 + `parentplus-dev`. No `deployment_status` workflow runs were emitted for the merge commit, so event-only triggers are not supported by observed evidence.
 - QA Lab report-only failures remain in issue #129; 30/36 passed (database 16/16; browser 14/20). This is not a full QA pass.
 - No production deployment, real message, real payment, or Supabase data mutation was performed in this recovery packet.
+
+
+## Reporting safety correction — 3 Dec 2026
+
+- Archived report `HEADLESS-47039495086-1` records 0 Playwright tests, 0 screenshots, 0 Auth mutations, and `deployed_commit=UNVERIFIED`. The hosted preview-discovery step failed before browser launch.
+- The report generator nevertheless displayed `https://parent-plus-varcel.vercel.app/` because it used the production alias as a default string when `QA_DEPLOYMENT_URL` was absent. This was a reporting defect; the report generator did not navigate to or test that URL. No production browser request or production data mutation occurred.
+- A correction note was added to the dated archive. Treat the original report's deployed URL and generic environment wording as invalid; the correct environment is **UNVERIFIED — preview gate blocked, no browser tests executed**.
+- PR #130 changes `scripts/build-hosted-qa-report.mjs` to require the approved non-production branch preview alias and a 40-character deployed SHA. If either is missing, it reports `UNVERIFIED`, marks scenarios BLOCKED, states that Playwright did not start, and never substitutes production or an older deployment.
+- Verify the report-builder change through `npm run test:report` and inspect the generated HTML, SUMMARY.md, RUN-METADATA.json and SCENARIO-RESULTS.csv before merging PR #130.
