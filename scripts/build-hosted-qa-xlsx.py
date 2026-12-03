@@ -60,6 +60,13 @@ def main() -> int:
     scenario_headers, scenarios = read_csv(report_dir / "SCENARIO-RESULTS.csv")
     workbook_headers, workbooks = read_csv(report_dir / "WORKBOOK-RECONCILIATION.csv")
     fixture_headers, fixtures = read_csv(report_dir / "FIXTURE-PLAN.csv")
+    dependency_headers, dependencies = read_csv(report_dir / "FIXTURE-DEPENDENCY-CHAIN.csv")
+    feature_headers, features = read_csv(report_dir / "FEATURE-COVERAGE.csv")
+    suite_headers, suites = read_csv(report_dir / "SUITE-RECONCILIATION.csv")
+    crosswalk_headers, crosswalk = read_csv(report_dir / "TEST-CROSSWALK.csv")
+    duplicate_headers, duplicates = read_csv(report_dir / "DUPLICATE-COVERAGE.csv")
+    feature_summary_path = report_dir / "FEATURE-COVERAGE.json"
+    feature_summary = json.loads(feature_summary_path.read_text(encoding="utf-8")) if feature_summary_path.exists() else {}
 
     wb = Workbook()
     summary = wb.active
@@ -70,6 +77,8 @@ def main() -> int:
         ("Completed IST", metadata.get("completed_at_ist", "")),
         ("Deployed URL", metadata.get("deployed_url", "")),
         ("Deployed commit", metadata.get("deployed_commit", "")),
+        ("Vercel deployment ID", metadata.get("vercel_deployment_id", "")),
+        ("QA request ID", metadata.get("qa_request_id", "")),
         ("Harness commit", metadata.get("harness_commit", "")),
         ("Backend", metadata.get("backend_target", "")),
         ("Browser", metadata.get("browser", "")),
@@ -83,6 +92,12 @@ def main() -> int:
         ("Workbook reconciliation issues", metadata.get("workbook_reconciliation_issues", "")),
         ("Account provisioning", metadata.get("account_provisioning", "")),
         ("Data mutation", metadata.get("data_mutation", "")),
+        ("Fixture cleanup", metadata.get("fixture_cleanup_status", "")),
+        ("Session revocation", metadata.get("session_revocation", "")),
+        ("Auth user cleanup", metadata.get("auth_user_cleanup", "")),
+        ("Features with mapped evidence", feature_summary.get("features_with_any_evidence", "")),
+        ("Features with hosted UI evidence", feature_summary.get("features_with_hosted_ui_evidence", "")),
+        ("Features with direct DEV/RLS evidence", feature_summary.get("features_with_dev_rls_evidence", "")),
     ]
     for key, value in summary_rows:
         summary.append([key, value])
@@ -103,14 +118,25 @@ def main() -> int:
     add_table_sheet(wb, "Scenario Results", scenario_headers, scenarios)
     add_table_sheet(wb, "Workbook Reconciliation", workbook_headers, workbooks)
     add_table_sheet(wb, "Fictional Fixture Plan", fixture_headers, fixtures)
+    add_table_sheet(wb, "Fixture Dependency Chain", dependency_headers, dependencies)
+    add_table_sheet(wb, "Feature Coverage", feature_headers, features)
+    add_table_sheet(wb, "Suite Reconciliation", suite_headers, suites)
+    add_table_sheet(wb, "Test Crosswalk", crosswalk_headers, crosswalk)
+    add_table_sheet(wb, "Coverage Overlap", duplicate_headers, duplicates)
 
     evidence = wb.create_sheet("Screenshot Index")
-    evidence.append(["Screenshot", "Scenario ID", "Relative file"])
+    evidence.append(["Screenshot", "Evidence Type", "Scenario ID", "Feature", "Relative file"])
     screenshots = sorted((report_dir / "screenshots").glob("*.png")) if (report_dir / "screenshots").exists() else []
     for shot in screenshots:
-        prefix = shot.name.split("--", 1)[0]
-        evidence.append([shot.name, prefix, f"screenshots/{shot.name}"])
-        cell = evidence.cell(evidence.max_row, 3)
+        if shot.name.startswith("feature-") and shot.name.endswith("-hosted-playwright.png"):
+            feature = shot.name[len("feature-"):-len("-hosted-playwright.png")]
+            evidence_type, scenario_id = "Hosted Playwright feature sample", ""
+        else:
+            scenario_id = shot.name.split("--", 1)[0]
+            feature = ""
+            evidence_type = "Canonical scenario screenshot"
+        evidence.append([shot.name, evidence_type, scenario_id, feature, f"screenshots/{shot.name}"])
+        cell = evidence.cell(evidence.max_row, 5)
         cell.hyperlink = f"screenshots/{shot.name}"
         cell.style = "Hyperlink"
     evidence.freeze_panes = "A2"
@@ -119,8 +145,10 @@ def main() -> int:
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="243B53")
     evidence.column_dimensions["A"].width = 62
-    evidence.column_dimensions["B"].width = 30
-    evidence.column_dimensions["C"].width = 70
+    evidence.column_dimensions["B"].width = 34
+    evidence.column_dimensions["C"].width = 30
+    evidence.column_dimensions["D"].width = 42
+    evidence.column_dimensions["E"].width = 70
 
     output = report_dir / "TEST-RESULTS.xlsx"
     wb.save(output)
