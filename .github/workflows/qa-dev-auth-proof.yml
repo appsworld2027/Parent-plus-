@@ -64,7 +64,7 @@ jobs:
           JS
 
   hosted-auth:
-    if: github.repository == 'appsworld2027/Parent-plus-' && (github.event_name == 'push' || (github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')))
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')
     needs: auth-proof
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -93,11 +93,10 @@ jobs:
           if (!key?.startsWith('sb_secret_')) throw Error('Missing DEV QA secret');
           const dev = 'https://zcgcnycnanqkbdlwojln.supabase.co';
           const publishable = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
-          const preview = process.env.QA_EVENT === 'deployment_status';
-          const target = new URL(preview ? process.env.QA_PREVIEW_URL : 'https://parent-plus-varcel.vercel.app/');
-          const sha = preview ? process.env.QA_PREVIEW_SHA : '301c3989cb9c5ccfa060766de6f3ecf4caf57625';
-          if (target.protocol !== 'https:' || target.username || target.password || target.port || !/^[a-f0-9]{40}$/.test(sha) || (preview && !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(target.hostname))) throw Error('Unapproved hosted target');
-          console.log('Target: ' + target.origin + ' deployed commit: ' + sha + (preview ? '' : ' (historical founder-approved baseline; not branch certification)'));
+          const target = new URL(process.env.QA_PREVIEW_URL || '');
+          const sha = process.env.QA_PREVIEW_SHA || '';
+          if (target.protocol !== 'https:' || target.username || target.password || target.port || !/^[a-f0-9]{40}$/.test(sha) || !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\\.vercel\\.app$/.test(target.hostname)) throw Error('Unapproved or missing non-production Vercel preview target');
+          console.log('Target: ' + target.origin + ' deployed commit: ' + sha);
           const env = {...process.env}; delete env.QA_SECRET;
           delete process.env.QA_SECRET;
           const browser = await chromium.launch({env});
