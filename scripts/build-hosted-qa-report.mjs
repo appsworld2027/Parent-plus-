@@ -192,7 +192,7 @@ const results = scenarios.map(scenario => {
     tester_evidence: evidence,
     issue_id: '',
     environment: deploymentVerified
-      ? 'Headless Chromium against verified MM/development preview; exact Vercel commit status matched; parentplus-dev source config verified; no Auth mutation requests from this browser suite'
+      ? 'Headless Chromium against verified MM/development preview; exact Vercel commit status matched; parentplus-dev source config verified; password sign-in used the run-owned confirmed QA identity; no signup, recovery or resend email requests'
       : 'UNVERIFIED: no approved preview or deployed SHA; browser suite not started; checked-out source config points to parentplus-dev but deployed backend is unverified; no Auth mutation requests',
     commit_sha: deployedCommit,
     date: runDate
