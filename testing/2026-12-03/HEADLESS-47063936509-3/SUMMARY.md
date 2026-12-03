@@ -22,3 +22,7 @@
 - No real messages or payments are sent; no production data is used.
 
 Report: index.html
+
+## Strict screenshot audit
+- 14/2,358 canonical scenarios have linked PNG evidence; 10 PASS and 4 partially tested BLOCKED. All remaining scenarios are uncertified; full coverage is not achieved.
+- [Screenshot evidence audit](SCREENSHOT-AUDIT.md) · [Per-scenario screenshot coverage](SCREENSHOT-COVERAGE.csv) · [Separate authenticated proof](AUTH-PROOF.md)
