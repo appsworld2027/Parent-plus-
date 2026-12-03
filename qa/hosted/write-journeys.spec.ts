@@ -186,13 +186,13 @@ test.beforeEach(async ({ page }) => {
 
 test.afterEach(async ({}, info: TestInfo) => {
   const scenarioId = info.title.trim().split(/\s+/, 1)[0];
+  const violations: string[] = [];
   let pageIndex = 0;
   for (const page of activePages) {
     const diagnostic = activeDiagnostics.get(page);
     if (!diagnostic) continue;
-    try {
-      if (diagnostic.screenshotCount === 0) await capture(page, scenarioId, 'final-screen');
-    } catch { /* Failed navigation remains a Playwright failure. */ }
+    try { await capture(page, scenarioId, 'final-screen'); }
+    catch { /* Failed navigation remains a Playwright failure and may have no screenshot. */ }
     let pageUrl = '';
     try {
       const current = new URL(page.url());
@@ -216,12 +216,15 @@ test.afterEach(async ({}, info: TestInfo) => {
         note: 'Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded.'
       }, null, 2) + '\n'
     );
-    expect(diagnostic.authMutationRequests, 'The browser must not call signup, recovery or resend endpoints; accounts are provisioned through the DEV Admin API.').toEqual([]);
-    expect(diagnostic.blockedWrites.filter(item => item.origin === devOrigin), 'Every DEV write must be explicitly allowlisted; no other DEV writes are permitted.').toEqual([]);
-    expect(diagnostic.pageErrors, 'The application must not throw uncaught browser errors.').toEqual([]);
+    if (diagnostic.authMutationRequests.length) violations.push('Unexpected browser Auth mutation request.');
+    if (diagnostic.blockedWrites.some(item => item.origin === devOrigin)) violations.push('An unapproved DEV write was blocked.');
+    if (diagnostic.pageErrors.length) violations.push('The application emitted an uncaught browser error.');
     pageIndex++;
   }
-  for (const context of extraContexts) await context.close();
+  for (const context of extraContexts) {
+    try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }
+  }
+  expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);
 });
 
 test('core-academy-onboarding-X-001 coach sign-in opens academy onboarding', async ({ page }) => {
@@ -320,7 +323,7 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'View profile for ' + studentName, exact: true }).click();
   await page.getByLabel('Invitation guardian email', { exact: true }).fill(parentEmail);
-  await page.getByRole('checkbox', { name: 'I checked the intended guardian email for ' + studentName + '.', exact: true }).click();
+  await page.getByRole('checkbox', { name: 'I checked the intended guardian email', exact: true }).click();
   await page.getByRole('button', { name: 'Create Parent invitation', exact: true }).click();
   const code = page.getByLabel('Parent invitation code', { exact: true });
   await expect(code).toBeVisible({ timeout: 20000 });
