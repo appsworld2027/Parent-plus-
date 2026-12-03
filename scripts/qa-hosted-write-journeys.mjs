@@ -79,11 +79,14 @@ async function provision() {
     const email = 'qa-' + role + '-' + runId.toLowerCase() + '@' + domain;
     const password = randomBytes(32).toString('base64url') + 'Aa1!';
     const user = await authRequest('/admin/users', 'POST', { email, password, email_confirm: true });
-    if (!user?.id || user.email !== email || !user.email_confirmed_at) {
-      throw new Error('Supabase did not return a confirmed fictional ' + role + ' account.');
-    }
-    manifest.accounts[role] = { id: user.id, email, password };
+    if (!user?.id) throw new Error('Supabase did not return an Auth user ID for the fictional ' + role + ' account.');
+    // Persist the user ID before checking confirmation so cleanup can still remove
+    // an account if Supabase returns an unexpected confirmation state.
+    manifest.accounts[role] = { id: user.id, email: user.email || email, password };
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
+    if (user.email !== email || !user.email_confirmed_at) {
+      throw new Error('Supabase did not return the expected confirmed fictional ' + role + ' account.');
+    }
     process.stdout.write('::add-mask::' + password + '\n');
     if (process.env.GITHUB_OUTPUT) {
       await fs.appendFile(process.env.GITHUB_OUTPUT,
