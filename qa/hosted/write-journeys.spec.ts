@@ -13,6 +13,7 @@ const parentPassword = process.env.QA_PARENT_PASSWORD || '';
 const staffEmail = process.env.QA_STAFF_EMAIL || '';
 const staffPassword = process.env.QA_STAFF_PASSWORD || '';
 const sessionFile = path.join(process.env.QA_FIXTURE_DIR || 'qa-results/write-journeys/private', 'sessions.json');
+const completedFile = path.join(path.dirname(sessionFile), 'completed-scenarios.json');
 const sessionManifest: { run_id: string; started_roles: string[]; sessions: Record<string, { access_token: string; refresh_token: string }> } = { run_id: runId, started_roles: [], sessions: {} };
 const academyName = 'QA-' + runId + '-Academy';
 const batchName = 'QA-' + runId + '-Batch';
@@ -79,7 +80,9 @@ function safeText(value: string) {
   return value
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
     .replace(/sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g, '[redacted-key]')
-    .replace(/([?&](?:code|token|access_token|refresh_token|sb_flow_id)=)[^&\s]*/gi, '$1[redacted]')
+    .replace(/([?&](?:code|token|access_token|refresh_token|sb_flow_id|assistant_invite)=)[^&\s]*/gi, '$1[redacted]')
+    .replace(/\b[a-f0-9]{64}\b/gi, '[redacted-invite]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted-session]')
     .slice(0, 1200);
 }
 async function installGuard(page: Page) {
@@ -155,7 +158,8 @@ async function capture(page: Page, scenarioId: string, label: string) {
   await fs.mkdir(screenshotDir, { recursive: true });
   const filename = scenarioId + '--' + slug(label) + '-' + (diagnostic.screenshotCount + 1) + '.png';
   const filepath = path.join(screenshotDir, filename);
-  await page.screenshot({ path: filepath, fullPage: true, animations: 'disabled', timeout: 20000 });
+  await page.screenshot({ path: filepath, fullPage: true, animations: 'disabled', timeout: 20000,
+    mask: [page.getByLabel('Password', { exact: true }), page.getByLabel('Parent invitation code', { exact: true }), page.getByLabel('Coach invitation code', { exact: true }), page.getByLabel('Invite link', { exact: true }), page.getByText(/\b[a-f0-9]{64}\b/i)] });
   diagnostic.screenshotCount++;
   await test.info().attach(label, { path: filepath, contentType: 'image/png' });
 }
@@ -168,6 +172,9 @@ async function signIn(page: Page, role: 'coach' | 'parent' | 'staff', assistantI
   const email = role === 'coach' ? coachEmail : role === 'parent' ? parentEmail : staffEmail;
   const password = role === 'coach' ? coachPassword : role === 'parent' ? parentPassword : staffPassword;
   if (!email || !password) throw new Error('The run-scoped fictional ' + role + ' fixture is missing.');
+  // A failed test can restart the Playwright worker; never discard earlier session evidence.
+  try { Object.assign(sessionManifest, JSON.parse(await fs.readFile(sessionFile, 'utf8'))); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
   if (!sessionManifest.started_roles.includes(role)) sessionManifest.started_roles.push(role);
   await persistSessions();
   const loginUrl = new URL(role === 'parent' ? '/parent' : '/', appUrl);
@@ -223,13 +230,33 @@ async function createAdditionalClass(page: Page, batch: string, offsetMinutes: n
   await expect(page.getByRole('button', { name: new RegExp('Open attendance for ' + batch + ' on') }).first()).toBeVisible({ timeout: 30000 });
 }
 
-test.describe.configure({ mode: 'serial' });
+// A failure blocks only scenarios that actually consume its fixtures, not unrelated roles.
+test.describe.configure({ mode: 'default' });
+const prerequisites: Record<string, string[]> = {
+  'core-roster-X-001': ['core-academy-onboarding-X-002'],
+  'core-roster-X-002': ['core-academy-onboarding-X-002'],
+  'core-classes-attendance-X-001': ['core-academy-onboarding-X-002'],
+  'core-classes-attendance-X-002': ['core-roster-X-002'],
+  'core-parent-identity-X-001': ['core-roster-X-002', 'core-parent-workspace-X-002'],
+  'core-parent-identity-X-002': ['core-parent-identity-X-001'],
+  'core-fees-X-001': ['core-academy-onboarding-X-002'],
+  'core-fees-X-002': ['core-roster-X-002'],
+  'staff-assistant-invite-X-001': ['core-classes-attendance-X-002']
+};
+async function completedScenarios(): Promise<string[]> {
+  try { return JSON.parse(await fs.readFile(completedFile, 'utf8')); }
+  catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; return []; }
+}
 
-test.beforeEach(async ({ page }) => {
+test.beforeEach(async ({ page }, info) => {
   activeDiagnostics = new Map<Page, Diagnostic>();
   activePages = [];
   extraContexts = [];
   inviteCode = '';
+  const id = info.title.trim().split(/\s+/, 1)[0];
+  const completed = await completedScenarios();
+  const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));
+  test.skip(missing.length > 0, 'Blocked by incomplete fixture prerequisite: ' + missing.join(', '));
   await installGuard(page);
 });
 
@@ -240,7 +267,7 @@ test.afterEach(async ({}, info: TestInfo) => {
   for (const page of activePages) {
     const diagnostic = activeDiagnostics.get(page);
     if (!diagnostic) continue;
-    try { await capture(page, scenarioId, 'final-screen-' + pageIndex); }
+    try { await capture(page, scenarioId, (info.status === 'passed' ? 'final-screen-' : 'attempted-failure-') + pageIndex); }
     catch { /* Failed navigation remains a Playwright failure and may have no screenshot. */ }
     let pageUrl = '';
     try {
@@ -275,6 +302,12 @@ test.afterEach(async ({}, info: TestInfo) => {
     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }
   }
   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);
+  if (info.status === 'passed') {
+    const completed = await completedScenarios();
+    if (!completed.includes(scenarioId)) completed.push(scenarioId);
+    await fs.mkdir(path.dirname(completedFile), { recursive: true });
+    await fs.writeFile(completedFile, JSON.stringify(completed), { mode: 0o600 });
+  }
 });
 
 test('core-academy-onboarding-X-001 coach sign-in opens academy onboarding', async ({ page }) => {
@@ -294,6 +327,7 @@ test('core-academy-onboarding-X-002 coach creates a new academy in DEV', async (
     response.status() === 200,
     { timeout: 30000 }
   );
+  await capture(page, 'core-academy-onboarding-X-002', 'academy-form-before-save');
   await page.getByRole('button', { name: 'Create my workspace', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(academyName, { exact: true })).toBeVisible();
@@ -323,17 +357,21 @@ test('core-roster-X-002 coach creates a batch and enrols a fictional student', a
   await page.getByLabel('Batch name', { exact: true }).fill(batchName);
   await page.getByLabel('Room or location', { exact: true }).fill('QA Fee Room');
   await page.getByLabel('Monthly fee (₹)', { exact: true }).fill('2500');
+  await capture(page, 'core-roster-X-002', 'batch-form-before-save');
   await page.getByRole('button', { name: 'Save batch', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Batch saved');
+  await capture(page, 'core-roster-X-002', 'fee-enabled-batch-saved');
   await page.getByRole('button', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Add a student', exact: true }).click();
   await page.getByLabel('Student name', { exact: true }).fill(studentName);
   await page.getByLabel('Guardian name', { exact: true }).fill(parentName);
   await page.getByLabel('Guardian email', { exact: true }).fill(parentEmail);
   await page.getByRole('checkbox', { name: batchName, exact: true }).click();
+  await capture(page, 'core-roster-X-002', 'student-enrolment-before-save');
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
   await expect(page.getByRole('button', { name: 'View profile for ' + studentName, exact: true })).toBeVisible({ timeout: 25000 });
-  await expect(page.getByText(batchName, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: batchName, exact: true })).toBeVisible();
+  await capture(page, 'core-roster-X-002', 'student-enrolment-saved');
   await page.getByRole('button', { name: 'Batches', exact: true }).click();
   await page.getByRole('button', { name: 'Create a batch', exact: true }).click();
   await page.getByLabel('Batch name', { exact: true }).fill(unassignedBatchName);
@@ -371,6 +409,7 @@ test('core-classes-attendance-X-002 coach creates a class and saves attendance',
   await attendanceButton.click();
   await expect(page.getByRole('heading', { name: 'Class attendance', exact: true })).toBeVisible();
   await page.getByRole('radio', { name: studentName + ': present', exact: true }).click();
+  await capture(page, 'core-classes-attendance-X-002', 'attendance-before-save');
   await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
   await expect(page.getByText(/Attendance saved to your class\. Present: 1/)).toBeVisible({ timeout: 25000 });
   await capture(page, 'core-classes-attendance-X-002', 'class-attendance-saved');
@@ -387,6 +426,7 @@ test('core-parent-workspace-X-002 parent creates a family and adds a fictional c
   await signIn(page, 'parent');
   await page.getByLabel('Your parent name', { exact: true }).fill(parentName);
   await page.getByLabel('Family name', { exact: true }).fill(familyName);
+  await capture(page, 'core-parent-workspace-X-002', 'family-form-before-save');
   await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Add my first child', exact: true })).toBeVisible({ timeout: 25000 });
   await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
@@ -414,7 +454,7 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   const code = page.getByLabel('Parent invitation code', { exact: true });
   await expect(code).toBeVisible({ timeout: 20000 });
   inviteCode = (await code.innerText()).trim();
-  expect(inviteCode).toMatch(/^[0-9a-f]{64}$/);
+  expect(/^[0-9a-f]{64}$/.test(inviteCode), 'Generated invitation has expected format').toBeTruthy();
   await page.addStyleTag({ content: '[aria-label="Parent invitation code"] { color: transparent !important; text-shadow: none !important; }' });
   await code.evaluate(element => { element.textContent = '[redacted QA invitation code]'; });
   await capture(page, 'core-parent-identity-X-001', 'coach-created-private-invitation');
@@ -473,7 +513,7 @@ test('core-fees-X-002 coach creates an invoice, records a synthetic payment, rev
   await page.getByRole('button', { name: currentMonth, exact: true }).click();
   await expect(page.getByTestId('monthly-summary')).toContainText('1 invoice');
   await expect(page.getByTestId('monthly-summary')).toContainText('₹2,500');
-  await expect(page.getByText(studentName + ' (' + batchName + ')', { exact: true })).toBeVisible();
+  await expect(page.getByText(studentName + ' (' + batchName + ') ₹2,500', { exact: true })).toBeVisible();
   await capture(page, 'core-fees-X-002', 'monthly-invoice-review');
   await page.getByRole('button', { name: 'Create these invoices', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
@@ -521,7 +561,7 @@ test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-si
   await expect(inviteInput).toBeVisible({ timeout: 20000 });
   const inviteUrl = await inviteInput.inputValue();
   const token = new URL(inviteUrl).searchParams.get('assistant_invite') || '';
-  expect(token).toMatch(/^[0-9a-f]{64}$/);
+  expect(/^[0-9a-f]{64}$/.test(token), 'Generated staff invitation has expected format').toBeTruthy();
   await page.getByRole('button', { name: 'Hide link', exact: true }).click();
   await capture(page, 'staff-assistant-invite-X-001', 'owner-created-single-use-staff-invite');
 
