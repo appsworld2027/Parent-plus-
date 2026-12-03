@@ -21,7 +21,7 @@ permissions:
   statuses: read
 
 concurrency:
-  group: hosted-write-journeys-${{ github.sha }}
+  group: parent-plus-qa-report-archive
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +38,6 @@ jobs:
       QA_FIXTURE_DIR: qa-results/write-journeys/private
       QA_FIXTURE_SUMMARY_FILE: qa-results/write-journeys/fixture-summary.json
       QA_ALLOW_FICTIONAL_EMAILS: ${{ vars.QA_ALLOW_FICTIONAL_EMAILS || 'true' }}
-      QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
       EXPO_NO_TELEMETRY: '1'
 
     steps:
@@ -76,6 +75,7 @@ jobs:
         working-directory: app
         env:
           QA_EXPECTED_DEV_PROJECT: zcgcnycnanqkbdlwojln
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -106,6 +106,8 @@ jobs:
         id: provision
         working-directory: app
         continue-on-error: true
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
         run: node scripts/qa-hosted-write-journeys.mjs provision
 
       - name: Run authenticated Coach and Parent application journeys
@@ -113,6 +115,13 @@ jobs:
         if: steps.provision.outcome == 'success'
         working-directory: app
         continue-on-error: true
+        env:
+          QA_COACH_USER_ID: ${{ steps.provision.outputs.coach_user_id }}
+          QA_COACH_EMAIL: ${{ steps.provision.outputs.coach_email }}
+          QA_COACH_PASSWORD: ${{ steps.provision.outputs.coach_password }}
+          QA_PARENT_USER_ID: ${{ steps.provision.outputs.parent_user_id }}
+          QA_PARENT_EMAIL: ${{ steps.provision.outputs.parent_email }}
+          QA_PARENT_PASSWORD: ${{ steps.provision.outputs.parent_password }}
         run: |
           mkdir -p "$QA_SCREENSHOT_DIR" qa-results/write-journeys/diagnostics
           npx playwright test --config qa/hosted/write-journeys.config.ts
@@ -122,6 +131,8 @@ jobs:
         if: always()
         working-directory: app
         continue-on-error: true
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
         run: node scripts/qa-hosted-write-journeys.mjs cleanup
 
       - name: Build full canonical scenario report and dated workbook
