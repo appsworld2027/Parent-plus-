@@ -5,6 +5,10 @@ on:
     branches:
       - MM/development
       - qa/headless-hosted-2026-12-03
+    paths-ignore:
+      - docs/product/checkpoints/**
+      - docs/product/SESSION_STATE.md
+      - testing/QA-BLOCKER-REGISTER.md
   pull_request:
     branches:
       - MM/development
@@ -15,7 +19,7 @@ permissions:
   deployments: read
 
 concurrency:
-  group: hosted-headless-${{ github.event.pull_request.head.sha || github.sha }}
+  group: hosted-headless-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
