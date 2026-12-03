@@ -58,9 +58,9 @@ function fixtureRow(role, account, extras, cleanupStatus) {
     display_name: role === 'Coach' ? 'Fictional QA Coach' : 'Fictional QA Parent',
     academy: extras.academyName || '',
     child: extras.childName || '',
-    account_status: account ? 'CREATED + EMAIL CONFIRMED' : 'NOT CREATED',
+    account_status: account ? (account.emailConfirmed ? 'CREATED + EMAIL CONFIRMED' : 'CREATED; CONFIRMATION NOT VERIFIED') : 'NOT CREATED',
     credential_status: account ? 'TEMPORARY; NOT INCLUDED IN REPORT' : 'NOT GENERATED',
-    cleanup_status: cleanupStatus,
+    cleanup_status: account ? cleanupStatus : 'NOT CREATED',
     auth_user_id: account?.id || '',
     academy_id: extras.academyId || '',
     family_id: extras.familyId || ''
@@ -82,7 +82,7 @@ async function provision() {
     if (!user?.id) throw new Error('Supabase did not return an Auth user ID for the fictional ' + role + ' account.');
     // Persist the user ID before checking confirmation so cleanup can still remove
     // an account if Supabase returns an unexpected confirmation state.
-    manifest.accounts[role] = { id: user.id, email: user.email || email, password };
+    manifest.accounts[role] = { id: user.id, email: user.email || email, password, emailConfirmed: !!user.email_confirmed_at };
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
     if (user.email !== email || !user.email_confirmed_at) {
       throw new Error('Supabase did not return the expected confirmed fictional ' + role + ' account.');
