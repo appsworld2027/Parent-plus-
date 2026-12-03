@@ -9,7 +9,6 @@ on:
     paths: ['src/**', 'App.tsx', 'supabase/**', 'qa/**', 'e2e/support/**', 'scripts/**', 'package.json', 'package-lock.json', 'playwright.config.ts']
 permissions:
   contents: read
-  deployments: read
   statuses: read
   issues: write
 concurrency:
@@ -26,21 +25,23 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Verify immutable Vercel Preview metadata for the exact base commit
+      - name: Verify Vercel commit status for the exact base commit
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           QA_TARGET_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
-          deployments="$(gh api "repos/${GITHUB_REPOSITORY}/deployments?sha=${QA_TARGET_SHA}&per_page=100")"
-          deployment_id="$(jq -r --arg sha "$QA_TARGET_SHA" '[.[] | select(.sha == $sha and ((.environment // "") | ascii_downcase | contains("preview")))] | sort_by(.created_at) | last | .id // empty' <<<"$deployments")"
-          test -n "$deployment_id"
-          statuses="$(gh api "repos/${GITHUB_REPOSITORY}/deployments/${deployment_id}/statuses?per_page=100")"
-          preview_url="$(jq -r '[.[] | select(.state == "success" and (.environment_url | type == "string"))] | sort_by(.created_at) | last // {} | .environment_url // empty' <<<"$statuses")"
-          echo "Vercel environment URL: $preview_url"
-          node -e 'const u=new URL(process.argv[1]); if(u.protocol!=="https:" || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(u.hostname)) process.exit(1); console.log("Immutable Vercel Preview:",u.href)' "$preview_url"
-          echo "Immutable Vercel Preview deployment $deployment_id verified for $QA_TARGET_SHA." >> "$GITHUB_STEP_SUMMARY"
+          status="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${QA_TARGET_SHA}/status")"
+          vercel_state="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .state // empty' <<<"$status")"
+          vercel_target="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .target_url // empty' <<<"$status")"
+          if [ "$vercel_state" != "success" ]; then
+            echo "Vercel is not successful for exact base commit $QA_TARGET_SHA (state: ${vercel_state:-missing})." >&2
+            exit 1
+          fi
+          case "$vercel_target" in https://vercel.com/appsworld2027/parent-plus-varcel/*) ;; *) echo "Unexpected Vercel status target URL." >&2; exit 1 ;; esac
+          echo "Vercel commit status verified for $QA_TARGET_SHA: $vercel_target"
+          echo "Vercel status success for exact base commit $QA_TARGET_SHA." >> "$GITHUB_STEP_SUMMARY"
       - run: npx playwright install --with-deps chromium
       - name: Validate authenticated write-journey harness (list only; no credentials or backend writes)
         env:
