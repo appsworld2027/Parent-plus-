@@ -125,24 +125,14 @@ async function cleanup() {
       run_id: runId, project_id: projectId, fictional_email_domain: domain,
       account_provisioning: 'No fictional accounts were provisioned in this run.',
       data_mutation: 'No QA fixture mutation was recorded.',
-      cleanup_status: 'NOT REQUIRED', fixture_rows: []
+      cleanup_status: 'NOT REQUIRED', session_revocation: 'NOT REQUIRED', fixture_rows: []
     });
+    await fs.rm(sessionPath, { force: true });
     console.log('No fixture manifest exists; there are no run-owned Auth users to clean up.');
     return;
   }
   const coach = manifest.accounts?.coach || null;
   const parent = manifest.accounts?.parent || null;
-  if (!coach && !parent) {
-    await writeSummary({
-      run_id: runId, project_id: projectId, fictional_email_domain: domain,
-      account_provisioning: 'No fictional Auth account was created; provisioning failed before any run-owned user existed.',
-      data_mutation: 'No application fixture mutation was recorded.',
-      cleanup_status: 'NOT REQUIRED', fixture_rows: []
-    });
-    await fs.rm(manifestPath, { force: true });
-    console.log('No Auth users were created; no database cleanup was required.');
-    return;
-  }
   const staff = manifest.accounts?.staff || null;
   const accounts = [['coach', coach], ['parent', parent], ['staff', staff]].filter(([, account]) => !!account);
   if (!accounts.length) {
