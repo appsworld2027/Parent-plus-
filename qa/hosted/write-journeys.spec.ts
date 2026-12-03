@@ -13,7 +13,7 @@ const parentPassword = process.env.QA_PARENT_PASSWORD || '';
 const staffEmail = process.env.QA_STAFF_EMAIL || '';
 const staffPassword = process.env.QA_STAFF_PASSWORD || '';
 const sessionFile = path.join(process.env.QA_FIXTURE_DIR || 'qa-results/write-journeys/private', 'sessions.json');
-const sessionManifest: { run_id: string; sessions: Record<string, { access_token: string; refresh_token: string }> } = { run_id: runId, sessions: {} };
+const sessionManifest: { run_id: string; started_roles: string[]; sessions: Record<string, { access_token: string; refresh_token: string }> } = { run_id: runId, started_roles: [], sessions: {} };
 const academyName = 'QA-' + runId + '-Academy';
 const batchName = 'QA-' + runId + '-Batch';
 const unassignedBatchName = 'QA-' + runId + '-Unassigned-Batch';
@@ -154,10 +154,17 @@ async function capture(page: Page, scenarioId: string, label: string) {
   diagnostic.screenshotCount++;
   await test.info().attach(label, { path: filepath, contentType: 'image/png' });
 }
+async function persistSessions() {
+  await fs.mkdir(path.dirname(sessionFile), { recursive: true });
+  await fs.writeFile(sessionFile, JSON.stringify(sessionManifest, null, 2) + '\\n', { mode: 0o600 });
+  await fs.chmod(sessionFile, 0o600);
+}
 async function signIn(page: Page, role: 'coach' | 'parent' | 'staff', assistantInviteToken?: string) {
   const email = role === 'coach' ? coachEmail : role === 'parent' ? parentEmail : staffEmail;
   const password = role === 'coach' ? coachPassword : role === 'parent' ? parentPassword : staffPassword;
   if (!email || !password) throw new Error('The run-scoped fictional ' + role + ' fixture is missing.');
+  if (!sessionManifest.started_roles.includes(role)) sessionManifest.started_roles.push(role);
+  await persistSessions();
   const loginUrl = new URL(role === 'parent' ? '/parent' : '/', appUrl);
   if (role === 'staff' && assistantInviteToken) loginUrl.searchParams.set('assistant_invite', assistantInviteToken);
   await page.goto(loginUrl.href, { waitUntil: 'domcontentloaded' });
@@ -175,9 +182,7 @@ async function signIn(page: Page, role: 'coach' | 'parent' | 'staff', assistantI
   const session = await response.json();
   if (!session?.access_token || !session?.refresh_token) throw new Error('Supabase sign-in did not return a revocable session.');
   sessionManifest.sessions[role] = { access_token: session.access_token, refresh_token: session.refresh_token };
-  await fs.mkdir(path.dirname(sessionFile), { recursive: true });
-  await fs.writeFile(sessionFile, JSON.stringify(sessionManifest, null, 2) + '\\n', { mode: 0o600 });
-  await fs.chmod(sessionFile, 0o600);
+  await persistSessions();
 }
 async function newPage(browser: Browser) {
   const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
