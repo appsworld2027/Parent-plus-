@@ -1,0 +1,26 @@
+{
+  "request_id": "FOUNDER-20261203-DEV-AUTHENTICATED-73d9547",
+  "founder_approved": true,
+  "project_id": "zcgcnycnanqkbdlwojln",
+  "environment": "parentplus-dev",
+  "branch": "MM/development",
+  "target_sha": "73d9547e0c3b6055b98e82578775ed13cc324207",
+  "vercel_deployment_id": "dpl_2eWG8z1cy6hPb5FgM5HvSuHEBXRg",
+  "deployment_url": "https://parent-plus-varcel-poto58974-appsworld2027.vercel.app/",
+  "allowed_writes": [
+    "synthetic-application-journeys"
+  ],
+  "approval_reference": "Founder explicitly authorized fictional DEV writes and cleanup on 2 Dec 2026, requested testing proceed, and requested real testing with screenshots on 3 Dec 2026.",
+  "scope": [
+    "Run-owned confirmed Coach, Parent and Staff fictional Auth accounts",
+    "Run-owned academy, batches, student, enrollment, class, attendance, family, parent connection, fee invoice and synthetic manual payment/reversal/void, staff assignment",
+    "Only allowlisted application writes and run-owned cleanup"
+  ],
+  "prohibited": [
+    "Production",
+    "Real users or children",
+    "Real email or external communication",
+    "Actual payment or payment gateway",
+    "Unrelated data access or deletion"
+  ]
+}
