@@ -1,0 +1,64 @@
+name: DEV QA Auth provisioning proof
+on:
+  push:
+    branches: [qa/headless-hosted-2026-12-03, MM/development]
+    paths: [.github/workflows/qa-dev-auth-proof.yml]
+  deployment_status:
+permissions:
+  contents: read
+concurrency:
+  group: parent-plus-dev-auth-proof
+  cancel-in-progress: false
+jobs:
+  auth-proof:
+    if: github.repository == 'appsworld2027/Parent-plus-' && (github.event_name == 'push' || (github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify disposable Auth lifecycle in DEV
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import { randomUUID, randomBytes } from 'node:crypto';
+          const base = 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1';
+          const key = process.env.QA_SECRET;
+          if (!key?.startsWith('sb_secret_')) throw Error('Missing or incorrect DEV QA secret format');
+          const publishable = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
+          const email = 'qa-' + randomUUID() + '@example.test';
+          const password = randomBytes(32).toString('base64url') + 'Aa1!';
+          let id, token;
+          async function request(path, method, apiKey, data, bearer) {
+            const result = await fetch(base + path, {
+              method, redirect: 'error',
+              headers: { apikey: apiKey, 'Content-Type': 'application/json', ...(bearer ? { Authorization: 'Bearer ' + bearer } : {}) },
+              ...(data === undefined ? {} : { body: JSON.stringify(data) }),
+              signal: AbortSignal.timeout(20000)
+            });
+            if (!result.ok) throw Error(method + ' ' + path.replace(/\/[0-9a-f-]{36}$/, '/[id]') + ' HTTP ' + result.status);
+            return result.status === 204 ? {} : await result.json();
+          }
+          try {
+            const user = await request('/admin/users', 'POST', key, { email, password, email_confirm: true });
+            id = user.id;
+            if (!id || user.email !== email || !user.email_confirmed_at) throw Error('Provisioning did not return the expected confirmed fictional account');
+            console.log('PASS: DEV admin created confirmed fictional fixture (no email delivery tested)');
+            const session = await request('/token?grant_type=password', 'POST', publishable, { email, password });
+            token = session.access_token;
+            if (!token || session.user?.id !== id) throw Error('Password login did not return expected account');
+            console.log('PASS: real password login of disposable fixture');
+          } finally {
+            try {
+              if (token) {
+                await request('/logout?scope=global', 'POST', publishable, undefined, token);
+                console.log('PASS: session sign-out');
+              }
+            } finally {
+              if (id) {
+                await request('/admin/users/' + id, 'DELETE', key);
+                console.log('PASS: run-owned account cleanup');
+              }
+            }
+          }
+          JS
