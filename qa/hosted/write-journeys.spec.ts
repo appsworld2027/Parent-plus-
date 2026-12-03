@@ -1,0 +1,361 @@
+import { expect, test, type Page, type TestInfo, type BrowserContext, type Browser } from '@playwright/test';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const appUrl = new URL(process.env.QA_DEPLOYMENT_URL || '');
+const appOrigin = appUrl.origin;
+const devOrigin = 'https://zcgcnycnanqkbdlwojln.supabase.co';
+const runId = process.env.QA_RUN_ID || 'missing-run-id';
+const coachEmail = process.env.QA_COACH_EMAIL || '';
+const coachPassword = process.env.QA_COACH_PASSWORD || '';
+const parentEmail = process.env.QA_PARENT_EMAIL || '';
+const parentPassword = process.env.QA_PARENT_PASSWORD || '';
+const academyName = 'QA-' + runId + '-Academy';
+const batchName = 'QA-' + runId + '-Batch';
+const studentName = 'QA Student ' + runId;
+const parentName = 'QA Parent ' + runId;
+const familyName = 'QA-' + runId + '-Family';
+const childName = 'QA Child ' + runId;
+const screenshotDir = process.env.QA_SCREENSHOT_DIR || 'qa-results/write-journeys/screenshots';
+const diagnosticsDir = path.join(path.dirname(screenshotDir), 'diagnostics');
+
+const allowedRpcs = new Set([
+  'assistant_my_access',
+  'create_academy',
+  'save_student_profile',
+  'save_class_session',
+  'save_class_attendance_checked',
+  'get_coach_parent_requests',
+  'issue_parent_link_invite',
+  'preview_parent_link',
+  'claim_parent_link',
+  'review_parent_connection_request',
+  'get_parent_coach_connections',
+  'get_parent_media_permissions',
+  'get_parent_connection_requests'
+]);
+const allowedPostTables = new Set([
+  '/rest/v1/batches',
+  '/rest/v1/parent_families',
+  '/rest/v1/family_children'
+]);
+
+type Diagnostic = {
+  pageErrors: string[];
+  consoleErrors: string[];
+  authMutationRequests: string[];
+  blockedWrites: { method: string; origin: string; path: string }[];
+  allowedWrites: string[];
+  screenshotCount: number;
+};
+let activeDiagnostics = new Map<Page, Diagnostic>();
+let activePages: Page[] = [];
+let extraContexts: BrowserContext[] = [];
+let inviteCode = '';
+
+function slug(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'screen';
+}
+function safeText(value: string) {
+  return value
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+    .replace(/sb_(?:publishable|secret)_[A-Za-z0-9_-]+/g, '[redacted-key]')
+    .replace(/([?&](?:code|token|access_token|refresh_token|sb_flow_id)=)[^&\s]*/gi, '$1[redacted]')
+    .slice(0, 1200);
+}
+async function installGuard(page: Page) {
+  const diagnostic: Diagnostic = {
+    pageErrors: [],
+    consoleErrors: [],
+    authMutationRequests: [],
+    blockedWrites: [],
+    allowedWrites: [],
+    screenshotCount: 0
+  };
+  activeDiagnostics.set(page, diagnostic);
+  activePages.push(page);
+  page.on('pageerror', error => diagnostic.pageErrors.push(safeText(error.message)));
+  page.on('console', message => {
+    if (message.type() === 'error') diagnostic.consoleErrors.push(safeText(message.text()));
+  });
+  page.on('request', request => {
+    try {
+      const url = new URL(request.url());
+      if (url.origin === devOrigin && /^\/auth\/v1\/(signup|recover|resend)(?:$|\/)/.test(url.pathname)) {
+        diagnostic.authMutationRequests.push(request.method() + ' ' + url.pathname);
+      }
+    } catch { /* Non-HTTP browser requests are not authentication mutations. */ }
+  });
+  await page.route('**/*', async route => {
+    const request = route.request();
+    let url: URL;
+    try { url = new URL(request.url()); }
+    catch { await route.abort(); return; }
+    const method = request.method();
+    if (url.origin === appOrigin && ['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+      await route.continue();
+      return;
+    }
+    if (url.origin === devOrigin) {
+      if (['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+        await route.continue();
+        return;
+      }
+      if (method === 'POST' && ['/auth/v1/token', '/auth/v1/logout'].includes(url.pathname)) {
+        diagnostic.allowedWrites.push(method + ' ' + url.pathname);
+        await route.continue();
+        return;
+      }
+      if (method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')) {
+        const rpc = url.pathname.slice('/rest/v1/rpc/'.length);
+        if (allowedRpcs.has(rpc)) {
+          diagnostic.allowedWrites.push(method + ' ' + url.pathname);
+          await route.continue();
+          return;
+        }
+      }
+      if (method === 'POST' && allowedPostTables.has(url.pathname)) {
+        diagnostic.allowedWrites.push(method + ' ' + url.pathname);
+        await route.continue();
+        return;
+      }
+    }
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      diagnostic.blockedWrites.push({ method, origin: url.origin, path: url.pathname });
+    }
+    await route.abort();
+  });
+}
+async function capture(page: Page, scenarioId: string, label: string) {
+  const diagnostic = activeDiagnostics.get(page);
+  if (!diagnostic) throw new Error('Browser diagnostics were not installed.');
+  await fs.mkdir(screenshotDir, { recursive: true });
+  const filename = scenarioId + '--' + slug(label) + '-' + (diagnostic.screenshotCount + 1) + '.png';
+  const filepath = path.join(screenshotDir, filename);
+  await page.screenshot({ path: filepath, fullPage: true, animations: 'disabled', timeout: 20000 });
+  diagnostic.screenshotCount++;
+  await test.info().attach(label, { path: filepath, contentType: 'image/png' });
+}
+async function signIn(page: Page, role: 'coach' | 'parent') {
+  const email = role === 'coach' ? coachEmail : parentEmail;
+  const password = role === 'coach' ? coachPassword : parentPassword;
+  if (!email || !password) throw new Error('The run-scoped fictional ' + role + ' fixture is missing.');
+  await page.goto(new URL(role === 'parent' ? '/parent' : '/', appUrl).href, { waitUntil: 'domcontentloaded' });
+  await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+  await page.getByLabel('Email address', { exact: true }).fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(password);
+  const tokenResponse = page.waitForResponse(response =>
+    response.url().startsWith(devOrigin + '/auth/v1/token?') &&
+    response.request().method() === 'POST',
+    { timeout: 25000 }
+  );
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const response = await tokenResponse;
+  expect(response.ok(), 'Supabase DEV password sign-in should succeed').toBeTruthy();
+}
+async function newPage(browser: Browser) {
+  const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
+  extraContexts.push(context);
+  const page = await context.newPage();
+  await installGuard(page);
+  return page;
+}
+function localDateAndTime() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  const today = values.year + '-' + values.month + '-' + values.day;
+  const nowMinutes = Number(values.hour) * 60 + Number(values.minute);
+  const startMinutes = Math.max(0, nowMinutes - 60);
+  const endMinutes = Math.min(1439, startMinutes + 45);
+  const format = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
+  return { today, startTime: format(startMinutes), endTime: format(endMinutes) };
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ page }) => {
+  activeDiagnostics = new Map<Page, Diagnostic>();
+  activePages = [];
+  extraContexts = [];
+  inviteCode = '';
+  await installGuard(page);
+});
+
+test.afterEach(async ({}, info: TestInfo) => {
+  const scenarioId = info.title.trim().split(/\s+/, 1)[0];
+  let pageIndex = 0;
+  for (const page of activePages) {
+    const diagnostic = activeDiagnostics.get(page);
+    if (!diagnostic) continue;
+    try {
+      if (diagnostic.screenshotCount === 0) await capture(page, scenarioId, 'final-screen');
+    } catch { /* Failed navigation remains a Playwright failure. */ }
+    let pageUrl = '';
+    try {
+      const current = new URL(page.url());
+      current.search = '';
+      current.hash = '';
+      pageUrl = current.origin + current.pathname;
+    } catch { pageUrl = '[unavailable]'; }
+    await fs.mkdir(diagnosticsDir, { recursive: true });
+    await fs.writeFile(
+      path.join(diagnosticsDir, slug(info.title) + '-' + pageIndex + '.json'),
+      JSON.stringify({
+        test_title: info.title,
+        status: info.status,
+        page_url: pageUrl,
+        page_errors: diagnostic.pageErrors,
+        console_errors: diagnostic.consoleErrors,
+        auth_mutation_requests: diagnostic.authMutationRequests,
+        blocked_writes: diagnostic.blockedWrites,
+        allowed_write_paths: diagnostic.allowedWrites,
+        screenshot_count: diagnostic.screenshotCount,
+        note: 'Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded.'
+      }, null, 2) + '\n'
+    );
+    expect(diagnostic.authMutationRequests, 'The browser must not call signup, recovery or resend endpoints; accounts are provisioned through the DEV Admin API.').toEqual([]);
+    expect(diagnostic.blockedWrites.filter(item => item.origin === devOrigin), 'Every DEV write must be explicitly allowlisted; no other DEV writes are permitted.').toEqual([]);
+    expect(diagnostic.pageErrors, 'The application must not throw uncaught browser errors.').toEqual([]);
+    pageIndex++;
+  }
+  for (const context of extraContexts) await context.close();
+});
+
+test('core-academy-onboarding-X-001 coach sign-in opens academy onboarding', async ({ page }) => {
+  await signIn(page, 'coach');
+  await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
+  await capture(page, 'core-academy-onboarding-X-001', 'coach-academy-onboarding');
+});
+
+test('core-academy-onboarding-X-002 coach creates a new academy in DEV', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByLabel('Your name', { exact: true }).fill('Fictional Coach ' + runId);
+  await page.getByLabel('Academy name', { exact: true }).fill(academyName);
+  await page.getByRole('button', { name: 'Create my workspace', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(academyName, { exact: true })).toBeVisible();
+  await capture(page, 'core-academy-onboarding-X-002', 'academy-created');
+});
+
+test('core-roster-X-001 coach opens the student roster', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Students', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add a student', exact: true })).toBeVisible();
+  await capture(page, 'core-roster-X-001', 'roster-open');
+});
+
+test('core-roster-X-002 coach creates a batch and enrols a fictional student', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a student', exact: true }).click();
+  await page.getByLabel('Student name', { exact: true }).fill(studentName);
+  await page.getByLabel('Guardian name', { exact: true }).fill(parentName);
+  await page.getByLabel('Guardian email', { exact: true }).fill(parentEmail);
+  await page.getByRole('button', { name: 'Create a new batch', exact: true }).click();
+  await page.getByLabel('Batch name', { exact: true }).fill(batchName);
+  await page.getByRole('button', { name: 'Save batch', exact: true }).click();
+  await expect(page.getByLabel('Student name', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Save student', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'View profile for ' + studentName, exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText(batchName, { exact: true })).toBeVisible();
+  await capture(page, 'core-roster-X-002', 'student-enrolled-in-batch');
+});
+
+test('core-classes-attendance-X-001 coach opens the class schedule', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Schedule', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add a class', exact: true })).toBeVisible();
+  await capture(page, 'core-classes-attendance-X-001', 'schedule-open');
+});
+
+test('core-classes-attendance-X-002 coach creates a class and saves attendance', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a class', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
+  await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batchName });
+  const timing = localDateAndTime();
+  await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
+  await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
+  await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
+  await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  const attendanceButton = page.getByRole('button', { name: new RegExp('Open attendance for ' + batchName + ' on') });
+  await expect(attendanceButton).toBeVisible({ timeout: 30000 });
+  await attendanceButton.click();
+  await expect(page.getByRole('heading', { name: 'Class attendance', exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: studentName + ': present', exact: true }).click();
+  await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
+  await expect(page.getByText(/Attendance saved to your class\. Present: 1/)).toBeVisible({ timeout: 25000 });
+  await capture(page, 'core-classes-attendance-X-002', 'class-attendance-saved');
+});
+
+test('core-parent-workspace-X-001 parent sign-in opens the private family setup', async ({ page }) => {
+  await signIn(page, 'parent');
+  await expect(page.getByText('Your family, your space', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('Your parent name', { exact: true })).toBeVisible();
+  await capture(page, 'core-parent-workspace-X-001', 'parent-family-onboarding');
+});
+
+test('core-parent-workspace-X-002 parent creates a family and adds a fictional child', async ({ page }) => {
+  await signIn(page, 'parent');
+  await page.getByLabel('Your parent name', { exact: true }).fill(parentName);
+  await page.getByLabel('Family name', { exact: true }).fill(familyName);
+  await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Add my first child', exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Child details', exact: true })).toBeVisible();
+  await page.getByLabel('Child name', { exact: true }).fill(childName);
+  await page.getByRole('button', { name: 'Save child', exact: true }).click();
+  await expect(page.getByText(childName, { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'core-parent-workspace-X-002', 'parent-family-and-child-created');
+});
+
+test('core-parent-identity-X-001 parent claims the coach invitation and requests approval', async ({ page, browser }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for ' + studentName, exact: true }).click();
+  await page.getByLabel('Invitation guardian email', { exact: true }).fill(parentEmail);
+  await page.getByRole('checkbox', { name: 'I checked the intended guardian email for ' + studentName + '.', exact: true }).click();
+  await page.getByRole('button', { name: 'Create Parent invitation', exact: true }).click();
+  const code = page.getByLabel('Parent invitation code', { exact: true });
+  await expect(code).toBeVisible({ timeout: 20000 });
+  inviteCode = (await code.innerText()).trim();
+  expect(inviteCode).toMatch(/^[0-9a-f]{64}$/);
+  await code.evaluate(element => { element.textContent = '[redacted QA invitation code]'; });
+  await capture(page, 'core-parent-identity-X-001', 'coach-created-private-invitation');
+
+  const parentPage = await newPage(browser);
+  await signIn(parentPage, 'parent');
+  await parentPage.getByRole('tab', { name: 'Parent Explore', exact: true }).click();
+  await parentPage.getByRole('button', { name: 'Connect a coach', exact: true }).click();
+  await parentPage.getByLabel('Child receiving this feedback', { exact: true }).selectOption({ label: childName });
+  await parentPage.getByLabel('Coach invitation code', { exact: true }).fill(inviteCode);
+  await parentPage.getByRole('button', { name: 'Review coach invitation', exact: true }).click();
+  await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
+  await expect(parentPage.getByText(studentName, { exact: true })).toBeVisible();
+  await parentPage.getByRole('checkbox', { name: 'This is the right coach and child', exact: true }).click();
+  await parentPage.getByRole('button', { name: 'Request coach approval', exact: true }).click();
+  await expect(parentPage.getByText(/Connection request sent\./)).toBeVisible({ timeout: 25000 });
+  await capture(parentPage, 'core-parent-identity-X-001', 'parent-requested-coach-connection');
+});
+
+test('core-parent-identity-X-002 coach approves the parent and the parent sees the connection', async ({ page, browser }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for ' + studentName, exact: true }).click();
+  await expect(page.getByText('Coach student: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole('checkbox', { name: 'I verified the guardian and child match for ' + studentName, exact: true }).click();
+  await page.getByRole('button', { name: 'Approve Parent connection for ' + studentName, exact: true }).click();
+  await expect(page.getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'core-parent-identity-X-002', 'coach-approved-parent-connection');
+
+  const parentPage = await newPage(browser);
+  await signIn(parentPage, 'parent');
+  await expect(parentPage.getByText('Your coach is connected', { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-connection');
+});
