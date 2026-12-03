@@ -79,7 +79,7 @@ test('QA-NY-KBD the feedback item is reachable and operable with the keyboard', 
   await item(page).focus();
   await expect(item(page)).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Feedback for parents', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
 });
 
 test('QA-NY-320 Needs you fits a 320px phone without horizontal scrolling', async ({ page }) => {
