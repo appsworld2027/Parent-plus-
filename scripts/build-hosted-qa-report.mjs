@@ -87,7 +87,7 @@ const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/res
 const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL discovered';
 const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
 const immutablePreview = /^https:\/\/parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app\/?$/.test(deployedUrl)
-  && /^\\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '');
+  && /^dpl_[A-Za-z0-9]+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '');
 const readOnlyBranchAlias = /^https:\/\/parent-plus-varcel-git-mm-development-appsworld2027\.vercel\.app\/?$/.test(deployedUrl);
 const deploymentVerified = (immutablePreview || readOnlyBranchAlias) && /^[a-f0-9]{40}$/.test(deployedCommit);
 const fixtureSummary = process.env.QA_FIXTURE_SUMMARY_FILE
@@ -267,6 +267,8 @@ const metadata = {
   deployed_url: deployedUrl,
   deployed_commit: deployedCommit,
   vercel_deployment_id: process.env.QA_VERCEL_DEPLOYMENT_ID || null,
+  qa_request_id: process.env.QA_REQUEST_ID || null,
+  workflow_trigger_commit: process.env.GITHUB_SHA || null,
   preview_kind: immutablePreview ? 'immutable-deployment-url' : readOnlyBranchAlias ? 'verified-branch-alias-read-only' : 'unverified',
   backend_target: deploymentVerified
     ? 'parentplus-dev (zcgcnycnanqkbdlwojln), verified from the exact checked-out commit whose Vercel status succeeded'
