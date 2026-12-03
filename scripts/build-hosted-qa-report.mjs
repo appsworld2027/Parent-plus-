@@ -261,5 +261,8 @@ const summary = [
   'Report: index.html'
 ].join('\n');
 await fs.writeFile(path.join(reportDir, 'SUMMARY.md'), summary + '\n');
-await fs.writeFile('qa-results/headless-live/summary.md', summary + '\n');
+// The preview-wait step can fail before Playwright creates its results directory.
+// The always-run report builder must still emit a failure report without ENOENT.
+await fs.mkdir(path.dirname(resultsFile), { recursive: true });
+await fs.writeFile(path.join(path.dirname(resultsFile), 'summary.md'), summary + '\n');
 process.stdout.write(summary + '\n');
