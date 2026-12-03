@@ -25,10 +25,37 @@
   "scenario_status_counts": {
     "PASS": 78,
     "FAIL": 0,
+    "BLOCKED": 0,
     "NOT RUN": 2280
   },
   "mapping_method": "Explicit browserless test type, cited executed test file, unique contract case ID and compatible expected result; ambiguous or multi-step rows conservatively not run. Raw assertion results are separate.",
   "workbook_reconciliation": "Existing reconciliation: 80 feature workbooks, 2972 source rows, 2358 master rows; 35 MATCH, 45 MISMATCH, 2 missing workbooks; 679 workbook-only IDs, 65 master-only IDs. Not resolved by this run.",
   "hosted_or_device_coverage": "Not executed by the fresh browserless job; separate hosted testing required.",
-  "production_data_mutated": false
+  "production_data_mutated": false,
+  "date_ist": "2026-12-03",
+  "started_at": "2026-12-03T08:30:21Z",
+  "completed_at": "2026-12-03T08:33:36.994Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "harness_commit": "e61b36df059137d8199812c56124ca12a11821c4",
+  "deployed_url": "NOT APPLICABLE — browserless",
+  "deployed_commit": "NOT APPLICABLE — no deployment tested",
+  "backend_target": "Isolated fixtures / in-memory database; no hosted Supabase target",
+  "browser": "NONE — browserless",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 0,
+  "supplemental_tests": 0,
+  "screenshot_count": 0,
+  "auth_mutation_requests": 0,
+  "account_provisioning": "NOT APPLICABLE — no hosted accounts provisioned; no credentials generated",
+  "data_mutation": "No hosted Auth mutations or Supabase development or production row writes. Synthetic fixture and in-memory mutations only.",
+  "limitations": [
+    "Browserless TypeScript, Vitest unit/in-memory database, and component render tests only. No Chromium, interactive browser, hosted Vercel journey, device validation, or real email was executed.",
+    "The 78 canonical scenario passes have explicitly mapped browserless evidence; the remaining 2,280 rows are not run or lack sufficient direct evidence. All 2,155 executable checks are recorded separately.",
+    "Fixture-backed and isolated database tests did not provision hosted Auth accounts or modify Supabase development or production data.",
+    "Workbook reconciliation remains incomplete: 80 feature workbooks, 2,972 source scenarios, 2,358 canonical master scenarios. 679 workbook-only IDs and 65 master-only IDs remain to reconcile."
+  ],
+  "report_presentation": "Standard hosted QA dashboard layout adapted to browserless evidence; reports regenerated from archived immutable result CSVs and raw artifact metadata, not a rerun",
+  "reference_format": "testing/2026-12-03/HEADLESS-47033239012-1"
 }
