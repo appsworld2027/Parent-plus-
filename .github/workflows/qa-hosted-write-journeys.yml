@@ -59,6 +59,8 @@ jobs:
 
       - name: Load and validate founder-approved run request
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -82,7 +84,7 @@ jobs:
             'QA_DEPLOYMENT_URL=' + url.origin,
             'QA_VERCEL_DEPLOYMENT_ID=' + request.vercel_deployment_id,
             'QA_REQUEST_ID=' + request.request_id
-          ].join('\\n') + '\\n');
+          ].join(String.fromCharCode(10)) + String.fromCharCode(10));
           console.log('Founder-approved QA request loaded for target ' + request.target_sha + ' and deployment ' + request.vercel_deployment_id + '.');
           JS
 
