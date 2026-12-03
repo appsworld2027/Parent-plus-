@@ -1,0 +1,9 @@
+{
+  "test_title": "login-signin-verification-X-013 Coach sign-in screen opens on the deployed Vercel app",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app/",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "note": "Request paths only; no request bodies, cookies, headers, passwords, tokens or email-link codes are recorded."
+}
