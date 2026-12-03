@@ -25,3 +25,19 @@ Destination: `qa/consolidated-20261203`. Starting point: `MM/development` at `c3
 The two old hosted QA branches conflict with current scripts and evidence tracking. The consolidated branch retains the newer development CI, fail-closed preview checks, test assertions, report generators, blocker register, and active session checkpoint; the earlier versions remain recoverable in Git history. Only their non-overlapping historical evidence is brought forward as files.
 
 This is a candidate, not a release. Deletion is gated on remote exact-head ancestry, review, and applicable validation; deployed or automation-owned branches must not be removed while actively referenced. No source refs are deleted by this checkpoint.
+
+## Follow-up: legacy QA ports for review
+
+The review branch starts from consolidated commit `a4155703baa7bb2639d222b0af19580a62f7c676`.
+It integrates the historical #123 and #125 tips into its ancestry and ports the
+useful assertions to a local-only Playwright config. The older production
+Vercel workflows are not activated, the current full validation workflow is
+unchanged, and the current single-class fixture fix takes precedence.
+The formerly production-only visibility check now verifies the feature flag
+off in a disposable loopback build while retaining its UI and zero-read assertions;
+this does not certify production behavior. Local service migration guards
+pin the 14-migration core profile and refuse unknown source migrations.
+Retain the two source refs while their original PRs are open.
+
+Do not treat this review branch as merged until its integration PR checks and
+review are complete. The live `qa/reports` ref and both excluded branches remain untouched.
