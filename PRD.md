@@ -10,6 +10,12 @@ This is the repository’s full-product requirements draft. It sets the directio
 
 The [earlier Coach PRD](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md) and the [Parent first-slice requirements](founders/product/PARENT_PRD.md) retain detailed requirements for the existing application. The [original Word document](docs/archive/founders/product/Parent_Plus_Full_Product_PRD.docx) preserves the supplied draft.
 
+## Addendum 3 December 2026: home tutor scope
+
+Founder direction: serve home tutors (phonics, arts, crafts in societies) with very low-effort feedback, and share child reports only inside Parent Plus. This direction overrides any text in this PRD or elsewhere that allows child reports to be shared outside Parent Plus. Existing WhatsApp sharing is still in the code; its removal is not yet built or decided in detail.
+
+New requirements not previously in this PRD: voice feedback with AI split by child and tutor approval; UPI payment link; (parked) referrals, workshops/camps and material kit fees. Full list, build status, remaining work and open decisions: [home tutor features](docs/product/home-tutor/FEATURES.md).
+
 ## Product review and relationship to the current app
 
 This is a proposed full-product direction for founder review. It does not by itself approve a release scope, change the current pilot priorities, or describe behavior already present in the app. Use [current progress](PROGRESS.md), the [Coach pilot requirements](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md), the [Aurora first-slice requirements](founders/product/PARENT_PRD.md), and the [consolidated roadmap](founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md) to understand implementation and previously agreed boundaries.

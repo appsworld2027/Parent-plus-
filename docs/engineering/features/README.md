@@ -8,3 +8,5 @@ These notes describe how earlier-built coach and parent features work. For what 
 | [PARENT_IDENTITY.md](PARENT_IDENTITY.md), [PARENT_MODULE.md](PARENT_MODULE.md) | 5 Connect a parent, 8 Parent app view (Parent app) |
 | [PHOTO_ONBOARDING.md](PHOTO_ONBOARDING.md) | 2 Add or import children |
 Newer features (teaching path, class share, child card, coach page, trials, week, fees, unwell) are documented in `docs/product/<slug>/ACCEPTANCE.md` and the checkpoints in `docs/product/checkpoints/`.
+
+Home tutor scope with built / partial / not built status: [docs/product/home-tutor/FEATURES.md](../../product/home-tutor/FEATURES.md).
