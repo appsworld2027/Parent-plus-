@@ -10,6 +10,12 @@
 - Parent signup: independent Parent Plus family workspace signup form displayed. Screenshot captured in chat browser session.
 - No account submission, real email or payment. No DB writes. Signed-out smoke observations only; no authentication or canonical scenario certification. The live browser screenshots are visible in the chat tool session, not archived as local files by this manual checkpoint.
 
+## Actual signed-out functional validation
+- Canonical ID: `login-signin-verification-X-005` (SI-05, P0).
+- Entered fictional email `qa-negative-test@example.test`, left password empty, and clicked Sign in.
+- Expected M02: Enter your password. Observed both inline and notification message `Enter your password.` The app stayed on the sign-in screen.
+- Manual observation: PASS. Current browser screenshot captured in chat, not exported to this dated folder; therefore formal screenshot-linked headless certification remains outstanding. No credentials were provided, no account created, and source validation returns before Auth requests.
+
 ## Historical supplied trace
 Legacy test TILE-03, e2e/coach-v3-topbar-today.spec.ts:83. The attached screenshot is the final real trace frame from the founder-supplied Playwright trace, not a newly executed hosted test. The trace used fictional mocked transport, and the deployed SHA could not be recovered from the trace alone.
 - Expected: 0 attended (0 late) · 1 absent · 0 excused · 1 class.
