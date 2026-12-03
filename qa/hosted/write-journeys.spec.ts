@@ -192,7 +192,7 @@ test.afterEach(async ({}, info: TestInfo) => {
   for (const page of activePages) {
     const diagnostic = activeDiagnostics.get(page);
     if (!diagnostic) continue;
-    try { await capture(page, scenarioId, 'final-screen'); }
+    try { await capture(page, scenarioId, 'final-screen-' + pageIndex); }
     catch { /* Failed navigation remains a Playwright failure and may have no screenshot. */ }
     let pageUrl = '';
     try {
