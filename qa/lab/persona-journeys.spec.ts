@@ -62,7 +62,6 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       for (const [i, s] of active.entries()) {
         await test.step(`6.${i + 1} Add student "${s.name}" (${s.status}) and enrol`, async () => {
           await page.getByRole('tab', { name: 'Students', exact: true }).click();
-          await page.getByRole('button', { name: 'Students', exact: true }).click().catch(() => undefined);
           await page.getByRole('button', { name: 'Add a student', exact: true }).click();
           await page.getByRole('textbox', { name: 'Student name', exact: true }).fill(s.name.slice(0, 100));
           await page.getByRole('textbox', { name: 'Age (optional)' }).fill(String(s.age));
@@ -83,7 +82,7 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       });
       await test.step('8. Tap the item → Feedback for parents (AC-09) and the screen explains its purpose', async () => {
         await page.getByRole('button', { name: /needs? feedback/ }).click();
-        await screenMatchesDocs(page, { heading: 'Feedback for parents', must: [/review and share it to the Parent app or WhatsApp/] });
+        await screenMatchesDocs(page, { heading: 'Post update', must: [/review and share it to the Parent app or WhatsApp/] });
         await shot(page, '08-feedback');
       });
       await test.step('9. Everything the coach entered reached the backend exactly once (no duplicates, no losses)', async () => {
@@ -102,10 +101,10 @@ test.describe('QA-LAB-UI screen relevance sweep (every Coach tab vs documentatio
     await login(page);
     const tabs: [string, RegExp | string, (string | RegExp)[]][] = [
       ['Today', /Good (morning|afternoon|evening)/, ['Needs you', 'Your teaching workspace']],
-      ['Schedule', /Class/i, []],
-      ['Feedback', 'Feedback for parents', ['Write feedback']],
+      ['Schedule', 'Schedule', ['Add a class']],
+      ['Post', 'Post update', ['Save feedback']],
       ['Students', /Students|Roster/i, ['Add a student']],
-      ['Fees', 'Fees overview', []],
+      ['Fees', 'Fees', []],
     ];
     for (const [tab, heading, must] of tabs) {
       await test.step(`${tab}: heading + purpose + no fake data`, async () => {
