@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-03T15:56:06.565Z",
+  "run_id": "WRITE-JOURNEYS-47142522956-1",
+  "request_id": "FOUNDER-20261203-DEV-AUTHENTICATED-73d9547",
+  "features": 55,
+  "features_with_any_evidence": 47,
+  "features_with_hosted_ui_evidence": 43,
+  "features_with_dev_rls_evidence": 6,
+  "features_without_evidence": [
+    "coach-plus-trial-waitlist",
+    "core-profile-photos",
+    "core-shell-diagnostics",
+    "core-whatsapp-share",
+    "excused-attendance",
+    "monthly-progress-report",
+    "quick-start-safety-card",
+    "restore-archived"
+  ],
+  "hosted_playwright": {
+    "total": 458,
+    "passed": 446,
+    "failed": 9,
+    "skipped": 3,
+    "feature_mapped_tests": 320,
+    "feature_unmapped_tests": 138,
+    "exact_canonical_scenario_ids": []
+  },
+  "browserless_unit": {
+    "total": 1717,
+    "passed": 1717,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 697,
+    "feature_unmapped_tests": 1020,
+    "exact_canonical_scenario_ids": []
+  },
+  "browserless_component": {
+    "total": 437,
+    "passed": 437,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 47,
+    "feature_unmapped_tests": 390,
+    "exact_canonical_scenario_ids": []
+  },
+  "hosted_write": {
+    "total": 13,
+    "passed": 2,
+    "failed": 11,
+    "skipped": 0,
+    "feature_mapped_tests": 12,
+    "feature_unmapped_tests": 1,
+    "exact_canonical_scenario_ids": [
+      "core-academy-onboarding-X-001",
+      "core-academy-onboarding-X-002",
+      "core-roster-X-001",
+      "core-roster-X-002",
+      "core-classes-attendance-X-001",
+      "core-classes-attendance-X-002",
+      "core-parent-workspace-X-001",
+      "core-parent-workspace-X-002",
+      "core-parent-identity-X-001",
+      "core-parent-identity-X-002",
+      "core-fees-X-001",
+      "core-fees-X-002"
+    ]
+  },
+  "feature_screenshot_count": 40,
+  "mapping_rule": "Exact canonical scenario IDs are kept separate. Other tests map to features only through explicit file/title aliases."
+}
