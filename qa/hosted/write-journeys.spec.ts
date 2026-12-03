@@ -44,7 +44,12 @@ const allowedRpcs = new Set([
   'redeem_assistant_invite',
   'assistant_classes',
   'assistant_class_roster',
-  'assistant_save_attendance'
+  'assistant_save_attendance',
+  'get_fee_invoice',
+  'create_fee_invoice',
+  'record_manual_fee_payment',
+  'reverse_manual_fee_payment',
+  'void_fee_invoice'
 ]);
 const allowedPostTables = new Set([
   '/rest/v1/batches',
@@ -313,14 +318,19 @@ test('core-roster-X-001 coach opens the student roster', async ({ page }) => {
 test('core-roster-X-002 coach creates a batch and enrols a fictional student', async ({ page }) => {
   await signIn(page, 'coach');
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'Create a batch', exact: true }).click();
+  await page.getByLabel('Batch name', { exact: true }).fill(batchName);
+  await page.getByLabel('Room or location', { exact: true }).fill('QA Fee Room');
+  await page.getByLabel('Monthly fee (₹)', { exact: true }).fill('2500');
+  await page.getByRole('button', { name: 'Save batch', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Batch saved');
+  await page.getByRole('button', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'Add a student', exact: true }).click();
   await page.getByLabel('Student name', { exact: true }).fill(studentName);
   await page.getByLabel('Guardian name', { exact: true }).fill(parentName);
   await page.getByLabel('Guardian email', { exact: true }).fill(parentEmail);
-  await page.getByRole('button', { name: 'Create a new batch', exact: true }).click();
-  await page.getByLabel('Batch name', { exact: true }).fill(batchName);
-  await page.getByRole('button', { name: 'Save batch', exact: true }).click();
-  await expect(page.getByLabel('Student name', { exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: batchName, exact: true }).click();
   await page.getByRole('button', { name: 'Save student', exact: true }).click();
   await expect(page.getByRole('button', { name: 'View profile for ' + studentName, exact: true })).toBeVisible({ timeout: 25000 });
   await expect(page.getByText(batchName, { exact: true })).toBeVisible();
@@ -443,6 +453,61 @@ test('core-parent-identity-X-002 coach approves the parent and the parent sees t
   await expect(parentPage.getByText('Coach’s student record: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
   await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
   await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-student-connection');
+});
+
+test('core-fees-X-001 coach opens the Fees screen without errors', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Fees', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByRole('button', { name: 'Refresh fees', exact: true })).toBeEnabled();
+  await capture(page, 'core-fees-X-001', 'fees-screen-open');
+});
+
+test('core-fees-X-002 coach creates an invoice, records a synthetic payment, reverses it and voids the invoice', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Fees', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole('button', { name: 'Create monthly invoices', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Monthly invoices', exact: true })).toBeVisible();
+  const currentMonth = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'Asia/Kolkata' }).format(new Date());
+  await page.getByRole('button', { name: currentMonth, exact: true }).click();
+  await expect(page.getByTestId('monthly-summary')).toContainText('1 invoice');
+  await expect(page.getByTestId('monthly-summary')).toContainText('₹2,500');
+  await expect(page.getByText(studentName + ' (' + batchName + ')', { exact: true })).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'monthly-invoice-review');
+  await page.getByRole('button', { name: 'Create these invoices', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Invoice created.');
+  await page.getByRole('button', { name: 'Open invoice for ' + studentName, exact: true }).click();
+  await expect(page.getByText('Balance ₹2,500', { exact: true })).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'invoice-created-and-open');
+  await page.getByRole('button', { name: 'Record manual payment', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('1000');
+  await page.getByRole('button', { name: 'Review manual payment', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Manual payment recorded.');
+  await expect(page.getByText('Balance ₹1,500', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('fee-receipt').filter({ hasText: '₹1,000' })).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'synthetic-manual-payment-recorded');
+  await page.getByRole('button', { name: 'Reverse', exact: true }).click();
+  await page.getByRole('textbox', { name: 'Reason (required)', exact: true }).fill('Synthetic QA correction ' + runId);
+  await page.getByRole('button', { name: 'Review correction', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('Manual record reversed.');
+  await expect(page.getByText('Balance ₹2,500', { exact: true })).toBeVisible();
+  await expect(page.getByText(new RegExp('Reason: Synthetic QA correction ' + runId))).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'synthetic-payment-reversed');
+  await page.getByRole('textbox', { name: 'Reason (required)', exact: true }).fill('Synthetic QA void ' + runId);
+  await page.getByRole('button', { name: 'Void invoice', exact: true }).click();
+  await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();
+  await expect(page.getByText('Voided invoice', { exact: true })).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'invoice-voided-with-audit-history');
+  await page.reload();
+  await page.getByRole('tab', { name: 'Fees', exact: true }).click();
+  await page.getByRole('button', { name: 'Open invoice for ' + studentName, exact: true }).click();
+  await expect(page.getByText('Voided invoice', { exact: true })).toBeVisible();
+  await expect(page.getByText(new RegExp('Synthetic QA correction ' + runId))).toBeVisible();
+  await capture(page, 'core-fees-X-002', 'voided-invoice-history-survives-reload');
 });
 
 test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch', async ({ page, browser }) => {
