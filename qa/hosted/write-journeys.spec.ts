@@ -26,6 +26,13 @@ const screenshotDir = process.env.QA_SCREENSHOT_DIR || 'qa-results/write-journey
 const diagnosticsDir = path.join(path.dirname(screenshotDir), 'diagnostics');
 
 const allowedRpcs = new Set([
+  // Verified in parentplus-dev: STABLE SQL, SELECT-only, role-scoped RPCs.
+  // Supabase sends these reads as POST; permit only these exact endpoints.
+  'get_coach_feedback_reactions',
+  'list_message_inbox',
+  'get_parent_today_signals',
+  'get_parent_announcements',
+  'get_parent_teaching_paths',
   'assistant_my_access',
   'create_academy',
   'save_student_profile',
