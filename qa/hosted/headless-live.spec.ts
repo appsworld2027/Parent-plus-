@@ -37,6 +37,23 @@ async function open(page: import('@playwright/test').Page, route: string) {
 test.beforeEach(async ({ page }, info) => {
   const diagnostic = { pageErrors: [] as string[], consoleErrors: [] as string[], authMutations: [] as string[] };
   diagnosticByTest.set(info.testId, diagnostic);
+  // This public-entry suite must never write to live services, even if validation regresses.
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const backend = url.hostname.endsWith('.supabase.co');
+    if (backend && url.hostname !== 'zcgcnycnanqkbdlwojln.supabase.co') {
+      diagnostic.authMutations.push('BLOCKED unexpected backend ' + url.hostname);
+      await route.abort();
+      return;
+    }
+    if (backend && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+      diagnostic.authMutations.push('BLOCKED backend write ' + url.pathname);
+      await route.abort();
+      return;
+    }
+    await route.continue();
+  });
   page.on('pageerror', error => diagnostic.pageErrors.push(safeText(error.message)));
   page.on('console', message => {
     if (message.type() === 'error') diagnostic.consoleErrors.push(safeText(message.text()));
