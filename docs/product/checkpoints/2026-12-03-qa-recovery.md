@@ -68,3 +68,54 @@
 ## Resume prompt
 
 “Continue Parent Plus QA recovery from `docs/product/checkpoints/2026-12-03-qa-recovery.md`. First verify the latest `MM/development` and QA branch SHAs, read this checkpoint and `testing/test-pack/README.md`, retrieve the final results for runs 47033249583, 47033249603 and 47033249630, then finish the Vercel preview trigger and fresh preview validation. Use only `parentplus-dev` and fictional run-owned data. Do not deploy to production. Keep checkpoints short and verify every write.”
+
+
+## Execution update — 3 Dec 2026, after CI review
+
+**Current QA branch:** `77cfc90f24868f9588229c8451ca2d63ac7e3ef5`  
+**Current `MM/development` tip:** `b8108803d0847a95c293b63f1a0f0d99f76c4cea`  
+**Compare:** QA branch 37 commits ahead, 0 behind; merge base is the current `MM/development` tip.  
+**PR #126:** open; mergeable; required blocking checks green at this head.
+
+### Corrected CI interpretation
+
+- PR run `47035930284` — Parent Plus full validation: PASS.
+  - E2E: 455 passed.
+  - PostgreSQL workspace concurrency: 29/29 real transaction cases passed on disposable local PostgreSQL.
+  - Prototype trace: 54 steps / 54 trace rows / 0 problems.
+  - Browserless report generated and uploaded.
+  - Web and Android export steps completed successfully.
+- PR run `47035930276` — QA lab: job conclusion SUCCESS only because this is deliberately report-only and both test commands have `continue-on-error: true`. Actual results: **30/36 passed**.
+  - Database: 16/16 passed.
+  - Browser: 14/20 passed; six failures are detailed in GitHub issue #129.
+  - Failures: three persona onboarding journeys time out at second-student creation; Schedule heading assertion; keyboard activation of Needs you item does not reach Feedback; Fees has a serious unnamed ARIA progressbar.
+  - Do not describe the QA lab as all-green. It is a 30/36 report-only result, not a blocking CI failure.
+- Contract lock, protected paths and AI Organization adapter: PASS.
+- Hosted headless PR check: SKIPPED as designed; it requires a deployment for the application commit and does not certify the PR.
+- Earlier API-only Auth lifecycle runs do not prove a hosted Coach/Parent browser journey. The PR description has a correction comment; do not repeat the earlier overclaim.
+
+### Defect tracking
+
+- GitHub issue #129 created with `ai:fix`, listing all six exploratory failures and the exact run evidence.
+- Do not weaken assertions to make these pass. Inspect screenshot/trace/error-context artifacts and distinguish app defects from harness/selector issues.
+- Keep QA lab report-only until checks are independently green and reviewed.
+
+### Preview validation in progress
+
+- A fresh Vercel deployment was requested for exact QA branch commit `77cfc90f24868f9588229c8451ca2d63ac7e3ef5`.
+- Deployment ID: `dpl_C8kGCM3r2A5bKtXxxMYUSMZY13cj`.
+- Preview URL: `https://parent-plus-varcel-nj9ahayiw-appsworld2027.vercel.app`.
+- Vercel build cloned the expected QA branch and exact short SHA `77cfc90`; it is still BUILDING at last inspection. Do not mark preview PASS until state READY, HTTP response and public client configuration are verified.
+- The QA branch `config/public-client.json` points to `https://zcgcnycnanqkbdlwojln.supabase.co` (`parentplus-dev`). No Supabase writes or data cleanup occurred in this packet.
+
+### Merge decision
+
+PR #126 contains QA infrastructure, dated test evidence and blocker documentation; compare against current `MM/development` shows no application source or production configuration changes. The QA lab's six failures are pre-existing report-only exploratory tests, explicitly non-blocking by the workflow design, and are separately tracked in issue #129. Merge PR #126 only after the exact-SHA preview build is READY and its app responds successfully; then verify merge SHA and post-merge `MM/development` workflows. No production deployment.
+
+### Next exact actions
+
+1. Verify Vercel deployment `dpl_C8kGCM3r2A5bKtXxxMYUSMZY13cj` becomes READY; fetch the preview URL and verify its app entry point and dev backend config.
+2. Re-fetch PR #126 head and CI; require unchanged head `77cfc90...`, all blocking checks successful, and QA lab failures visibly tracked.
+3. Merge PR #126 into `MM/development` using merge commit; verify PR merged, merge commit SHA, parent branch ancestry and post-merge workflows.
+4. On the merged development SHA, verify Vercel preview deployment and hosted Coach/Parent browser Auth smoke. This is the first valid deployment-triggered browser proof.
+5. Continue with run-owned relational fixtures and full scenario execution; do not yet claim complete QA readiness.
