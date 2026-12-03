@@ -1,21 +1,28 @@
-# CORRECTION — 3 Dec 2026
+# Correction — HEADLESS-47039495086-1
 
-**The deployed URL shown below is invalid and must not be used as evidence of a production test.** The report builder substituted the production alias `https://parent-plus-varcel.vercel.app/` as a default because no verified preview URL was available.
+**Correct status: UNVERIFIED — approved preview gate blocked before browser execution.**
 
-The preview-discovery step failed before Playwright started. This run executed **0 Playwright tests**, captured **0 screenshots**, sent **0 Auth mutation requests**, and recorded `deployed_commit=UNVERIFIED`. The report generator wrote the fallback URL as text; it did not navigate to it or send requests to it. No production test or production data mutation occurred.
+- Browser tests: 0
+- Screenshots: 0
+- Auth mutation requests: 0
+- Deployed URL: UNVERIFIED
+- Deployed commit: UNVERIFIED
+- Deployed backend: UNVERIFIED
+- Production URL visited: No
+- Supabase row mutations: None
 
-Correct environment classification: **UNVERIFIED — approved preview gate blocked; no browser tests executed; no production URL visited.**
+The original generator wrote the production alias as a fallback display string when no approved preview URL was available. It did not navigate to that URL. The checked-out source config referenced `parentplus-dev`, but the deployed backend was not verified. Playwright did not start.
 
-The report builder is being corrected in PR #130 to never substitute a production alias or older deployment when preview verification is missing.
+See [CORRECTION.md](CORRECTION.md) for the full correction and [ORIGINAL-RUN-METADATA.json](ORIGINAL-RUN-METADATA.json) for the preserved original generator output.
 
 ---
 
-# Hosted headless QA — HEADLESS-47039495086-1
+# Historical generated summary (superseded)
 
 - Completed: 2026-12-03, 10:41:36 IST
-- Deployed URL: https://parent-plus-varcel.vercel.app/
+- Originally displayed URL: `https://parent-plus-varcel.vercel.app/` (invalid fallback; not visited)
 - Deployed commit: UNVERIFIED
-- Harness commit: f1b8fb24ed503f05ae046a0d092791b58e72c9b8
+- Harness commit: `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`
 - Canonical scenarios: 2358
 - Features: 55
 - Test-data rows: 2750
@@ -24,13 +31,12 @@ The report builder is being corrected in PR #130 to never substitute a productio
 - Auth mutation requests: 0
 
 ## Scenario status counts
+
 - BLOCKED: 1821
 - NOT RUN: 537
 
 ## Limitations
-- Automated deployment QA uses headless Chromium, not interactive Chrome.
-- This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.
-- Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.
-- No real Auth mutations were sent and no Supabase rows were changed.
 
-Report: index.html
+- The browser suite never started.
+- No authenticated Coach/Parent journey was executed.
+- This report does not certify launch readiness.
