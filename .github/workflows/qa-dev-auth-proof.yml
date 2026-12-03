@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   auth-proof:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development' && vars.QA_ALLOW_FICTIONAL_EMAILS != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -64,7 +64,7 @@ jobs:
           JS
 
   hosted-auth:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development' && vars.QA_ALLOW_FICTIONAL_EMAILS != 'false'
     needs: auth-proof
     runs-on: ubuntu-latest
     timeout-minutes: 25
