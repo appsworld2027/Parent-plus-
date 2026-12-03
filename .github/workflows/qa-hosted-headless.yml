@@ -1,0 +1,181 @@
+name: Parent Plus hosted headless UI QA
+
+on:
+  push:
+    branches:
+      - MM/development
+    paths-ignore:
+      - docs/product/checkpoints/**
+      - docs/product/SESSION_STATE.md
+      - testing/QA-BLOCKER-REGISTER.md
+  pull_request:
+    branches:
+      - MM/development
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  deployments: read
+
+concurrency:
+  group: hosted-headless-${{ github.event_name }}-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  hosted-headless:
+    # The QA tooling PR itself has no Vercel deployment. Run hosted UI QA only
+    # after a commit lands on MM/development (or an explicit manual dispatch),
+    # when Vercel can deploy that exact application commit.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      QA_TARGET_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+      QA_TARGET_REF: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref_name }}
+      QA_SCREENSHOT_DIR: qa-results/headless-live/screenshots
+      QA_RESULTS_FILE: qa-results/headless-live/results.json
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - name: Checkout exact app commit under test
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ env.QA_TARGET_SHA }}
+          path: app
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set dated report path
+        shell: bash
+        run: |
+          RUN_DATE="$(TZ=Asia/Kolkata date +%F)"
+          RUN_ID="HEADLESS-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          echo "QA_RUN_ID=$RUN_ID" >> "$GITHUB_ENV"
+          echo "QA_REPORT_DIR=testing/$RUN_DATE/$RUN_ID" >> "$GITHUB_ENV"
+          echo "QA_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Install Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Wait for the Vercel preview for this exact commit
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_DEPLOY_WAIT_ATTEMPTS: '40'
+          QA_DEPLOY_WAIT_SLEEP_SECONDS: '15'
+        run: bash scripts/wait-for-vercel-preview.sh
+
+      - name: Verify preview URL, deployed SHA and development backend
+        working-directory: app
+        env:
+          QA_EXPECTED_DEV_PROJECT: zcgcnycnanqkbdlwojln
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const url = new URL(process.env.QA_DEPLOYMENT_URL);
+          const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          if (sha !== process.env.QA_TARGET_SHA) throw new Error(`Checkout SHA ${sha} does not match target ${process.env.QA_TARGET_SHA}`);
+          if (url.hostname === 'parent-plus-varcel.vercel.app') throw new Error('Production alias is prohibited for QA');
+          if (!url.hostname.endsWith('-appsworld2027.vercel.app')) throw new Error(`Unexpected Vercel host ${url.hostname}`);
+          const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
+          if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) {
+            throw new Error('Preview app does not point to parentplus-dev');
+          }
+          console.log(JSON.stringify({ preview: url.origin, deployedCommit: sha, backend: 'parentplus-dev' }));
+          JS
+
+      - name: Install application dependencies
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: Install headless Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Install workbook reporting dependency
+        run: python3 -m pip install --disable-pip-version-check openpyxl==3.1.5
+
+      - name: Reconcile every Excel workbook with feature source and master scenarios
+        working-directory: app
+        run: python3 scripts/reconcile-test-workbooks.py --output-dir qa-results/workbook-reconciliation
+
+      - name: Run real hosted browser interactions
+        id: browser
+        working-directory: app
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_DEPLOYMENT_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_DEPLOYED_COMMIT: ${{ env.QA_DEPLOYED_COMMIT }}
+          QA_RUN_ID: ${{ env.QA_RUN_ID }}
+          QA_REPORT_DIR: ${{ env.QA_REPORT_DIR }}
+          QA_SCREENSHOT_DIR: ${{ env.QA_SCREENSHOT_DIR }}
+          QA_RESULTS_FILE: ${{ env.QA_RESULTS_FILE }}
+          QA_STARTED_AT: ${{ env.QA_STARTED_AT }}
+        run: |
+          mkdir -p "$QA_SCREENSHOT_DIR" qa-results/headless-live/diagnostics
+          npx playwright test --config qa/hosted/playwright.config.ts
+
+      - name: Build dated HTML report and scenario register
+        if: always()
+        working-directory: app
+        continue-on-error: true
+        env:
+          QA_DEPLOYMENT_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_DEPLOYED_COMMIT: ${{ env.QA_DEPLOYED_COMMIT }}
+          QA_RUN_ID: ${{ env.QA_RUN_ID }}
+          QA_REPORT_DIR: ${{ env.QA_REPORT_DIR }}
+          QA_SCREENSHOT_DIR: ${{ env.QA_SCREENSHOT_DIR }}
+          QA_RESULTS_FILE: ${{ env.QA_RESULTS_FILE }}
+          QA_STARTED_AT: ${{ env.QA_STARTED_AT }}
+        run: |
+          node scripts/build-hosted-qa-report.mjs
+          cp qa-results/workbook-reconciliation/WORKBOOK-RECONCILIATION.csv "$QA_REPORT_DIR/" || true
+          cp qa-results/workbook-reconciliation/WORKBOOK-RECONCILIATION.json "$QA_REPORT_DIR/" || true
+          python3 scripts/build-hosted-qa-xlsx.py --report-dir "$QA_REPORT_DIR"
+
+      - name: Upload dated HTML, Excel, CSV and screenshot evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-plus-hosted-qa-${{ github.run_id }}-${{ github.run_attempt }}
+          path: app/testing/**/HEADLESS-${{ github.run_id }}-${{ github.run_attempt }}
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Checkout persistent report archive
+        if: always() && github.event_name == 'push'
+        uses: actions/checkout@v5
+        with:
+          ref: qa/reports
+          path: report-archive
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Commit dated evidence to report archive
+        if: always() && github.event_name == 'push'
+        shell: bash
+        run: |
+          if [ ! -d "app/$QA_REPORT_DIR" ]; then
+            echo "No dated report directory was generated; archive skipped."
+            exit 0
+          fi
+          mkdir -p "report-archive/$(dirname "$QA_REPORT_DIR")"
+          rm -rf "report-archive/$QA_REPORT_DIR"
+          cp -a "app/$QA_REPORT_DIR" "report-archive/$QA_REPORT_DIR"
+          cd report-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$QA_REPORT_DIR"
+          if ! git diff --cached --quiet; then
+            git commit -m "test: archive hosted QA $QA_RUN_ID"
+            git push origin HEAD:qa/reports
+          fi
+
+      - name: Preserve browser assertion result
+        if: steps.browser.outcome == 'failure'
+        run: exit 1

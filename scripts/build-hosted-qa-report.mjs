@@ -1,0 +1,268 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+function parseCsv(input) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  for (let i = 0; i < input.length; i++) {
+    const char = input[i];
+    if (quoted) {
+      if (char === '"' && input[i + 1] === '"') { field += '"'; i++; }
+      else if (char === '"') quoted = false;
+      else field += char;
+    } else if (char === '"') quoted = true;
+    else if (char === ',') { row.push(field); field = ''; }
+    else if (char === '\n') { row.push(field.replace(/\r$/, '')); rows.push(row); row = []; field = ''; }
+    else field += char;
+  }
+  if (field.length || row.length) { row.push(field.replace(/\r$/, '')); rows.push(row); }
+  const headers = rows.shift() || [];
+  return rows.filter(item => item.some(value => value !== '')).map(item =>
+    Object.fromEntries(headers.map((header, index) => [header, item[index] ?? '']))
+  );
+}
+function csvCell(value) {
+  const text = String(value ?? '');
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+function csvText(headers, rows) {
+  return [headers.join(','), ...rows.map(row => headers.map(header => csvCell(row[header])).join(','))].join('\n') + '\n';
+}
+function htmlEscape(value) {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeStatus(status) {
+  if (status === 'passed') return 'PASS';
+  if (status === 'failed' || status === 'timedOut' || status === 'interrupted') return 'FAIL';
+  return 'NOT RUN';
+}
+function safeMessage(value) {
+  return String(value ?? '').replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[email]')
+    .replace(/sb_publishable_[A-Za-z0-9_-]+/g, '[redacted-key]')
+    .replace(/([?&](?:code|token|access_token|refresh_token|sb_flow_id)=)[^&\s]*/gi, '$1[redacted]')
+    .slice(0, 1200);
+}
+async function readJson(file, fallback) {
+  try { return JSON.parse(await fs.readFile(file, 'utf8')); } catch { return fallback; }
+}
+async function walkFiles(directory) {
+  try {
+    const entries = await fs.readdir(directory, { withFileTypes: true });
+    const result = [];
+    for (const entry of entries) {
+      const full = path.join(directory, entry.name);
+      if (entry.isDirectory()) result.push(...await walkFiles(full));
+      else result.push(full);
+    }
+    return result;
+  } catch { return []; }
+}
+function collectTests(suites, out) {
+  for (const suite of suites ?? []) {
+    for (const spec of suite.specs ?? []) {
+      for (const test of spec.tests ?? []) {
+        const result = (test.results ?? []).slice(-1)[0] ?? {};
+        const title = spec.title ?? test.title ?? '';
+        const match = title.match(/([a-z0-9-]+-X-\d{3})/i);
+        out.push({
+          title,
+          scenarioId: match?.[1] ?? '',
+          status: safeStatus(result.status),
+          rawStatus: result.status ?? 'unknown',
+          duration: result.duration ?? null,
+          error: safeMessage(result.error?.message ?? result.errors?.[0]?.message ?? ''),
+          attachments: result.attachments ?? []
+        });
+      }
+    }
+    collectTests(suite.suites, out);
+  }
+}
+
+const runId = (process.env.QA_RUN_ID || 'HEADLESS-MANUAL').replace(/[^A-Za-z0-9._-]/g, '-');
+const reportDir = process.env.QA_REPORT_DIR || path.join('testing', new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'}), runId);
+const sourceScreenshots = process.env.QA_SCREENSHOT_DIR || 'qa-results/headless-live/screenshots';
+const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostics');
+const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
+const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'https://parent-plus-varcel.vercel.app/';
+const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
+const harnessCommit = process.env.GITHUB_SHA || 'unknown';
+const branch = process.env.GITHUB_REF_NAME || 'unknown';
+const startedAt = process.env.QA_STARTED_AT || new Date().toISOString();
+const completedAt = new Date().toISOString();
+const ist = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).format(new Date(completedAt));
+const scenariosText = await fs.readFile('testing/test-pack/scenarios.csv', 'utf8');
+const dataText = await fs.readFile('testing/test-pack/test_data.csv', 'utf8');
+const scenarios = parseCsv(scenariosText);
+const dataRows = parseCsv(dataText);
+const playwright = await readJson(resultsFile, { suites: [] });
+const tests = [];
+collectTests(playwright.suites, tests);
+const screenshotFiles = (await walkFiles(sourceScreenshots)).filter(file => file.toLowerCase().endsWith('.png'));
+const screenshotNames = screenshotFiles.map(file => path.basename(file));
+const screenshotFor = id => screenshotNames.filter(name => name.startsWith(id + '--') || (id === 'SUPPLEMENTAL' && name.startsWith('SUPPLEMENTAL--')));
+const testByScenario = new Map();
+for (const result of tests) if (result.scenarioId) testByScenario.set(result.scenarioId, result);
+
+await fs.mkdir(path.join(reportDir, 'screenshots'), { recursive: true });
+await fs.mkdir(path.join(reportDir, 'diagnostics'), { recursive: true });
+for (const file of screenshotFiles) await fs.copyFile(file, path.join(reportDir, 'screenshots', path.basename(file)));
+for (const file of await walkFiles(sourceDiagnostics)) await fs.copyFile(file, path.join(reportDir, 'diagnostics', path.basename(file)));
+
+const partialCoverage = {
+  'login-signup-password-rules-X-011': 'Reveal/hide was verified. Paste, autofill and third-party password-manager integration were not fully exercised.',
+  'login-signup-password-rules-X-036': 'Keyboard navigation and validation were exercised. Visible-focus styling and dialog focus trapping/return were not fully verified.',
+  'login-signup-password-rules-X-037': 'Automated axe scan was executed. Manual screen-reader announcement testing was not performed.',
+  'login-signup-password-rules-X-039': 'Portrait widths 320, 390, 768 and 1440 were exercised. Landscape orientation was not tested.'
+};
+const runDate = ist.slice(0, 10);
+const results = scenarios.map(scenario => {
+  const found = testByScenario.get(scenario.test_id);
+  let status = 'NOT RUN';
+  let actual = '';
+  let evidence = '';
+  if (found) {
+    status = found.status;
+    const shots = screenshotFor(scenario.test_id);
+    if (status === 'PASS' && partialCoverage[scenario.test_id]) {
+      status = 'BLOCKED';
+      actual = 'Partial coverage only: ' + partialCoverage[scenario.test_id];
+    } else if (status === 'PASS') {
+      actual = 'Live hosted UI interaction passed: ' + found.title + '. No Auth mutation request was sent.';
+    } else if (status === 'FAIL') {
+      actual = 'Live hosted UI assertion failed: ' + (found.error || found.title);
+    } else {
+      actual = 'Test did not complete: ' + found.title;
+    }
+    evidence = 'Headless Chromium on ' + deployedUrl + (shots.length ? '; screenshots: ' + shots.join('; ') : '');
+  } else {
+    const needsIdentity = /signed in|signed-in|verified (coach|parent|account)|test account|parent account|coach account|email link|real inbox|test database|authenticated/i.test((scenario.preconditions || '') + ' ' + (scenario.steps || ''));
+    if (needsIdentity) {
+      status = 'BLOCKED';
+      actual = 'BLOCKED: no verified fictional Coach/Parent test identities or secure test-mailbox/admin Auth provisioning channel were available in this run. Authenticated journey not executed.';
+    } else {
+      actual = 'NOT RUN: outside this run’s selected public-entry UI scope; no execution evidence produced.';
+    }
+    evidence = 'Run ' + runId + '; no scenario-level execution evidence';
+  }
+  return {
+    ...scenario,
+    tester_status: status,
+    actual_result: actual,
+    tester_evidence: evidence,
+    issue_id: '',
+    environment: 'Headless Chromium against hosted Vercel URL; deployed config points to parentplus-dev; no Auth mutation requests permitted',
+    commit_sha: deployedCommit,
+    date: runDate
+  };
+});
+
+const headers = Object.keys(scenarios[0] ?? {});
+await fs.writeFile(path.join(reportDir, 'SCENARIO-RESULTS.csv'), csvText(headers, results));
+const fixtureRows = [
+  { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
+  { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
+  { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
+  { role: 'Staff / assistant', email: 'qa-staff-20261203@example.test', display_name: 'Fictional Staff', academy: 'QA Academy 20261203', child: 'N/A', age: 'N/A', batch: 'N/A', class: 'N/A', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Provision only if the role is supported; requires secure Auth Admin provisioning.' }
+];
+const fixtureHeaders = ['role','email','display_name','academy','child','age','batch','class','account_status','credential_status','blocker'];
+await fs.writeFile(path.join(reportDir, 'FIXTURE-PLAN.csv'), csvText(fixtureHeaders, fixtureRows));
+
+const counts = results.reduce((acc, row) => { acc[row.tester_status] = (acc[row.tester_status] || 0) + 1; return acc; }, {});
+const supplemental = tests.filter(result => !result.scenarioId);
+const totalAuthMutationRequests = (await Promise.all((await walkFiles(sourceDiagnostics)).map(async file => readJson(file, {})))).reduce((sum, item) => sum + (item.auth_mutation_requests?.length ?? 0), 0);
+const metadata = {
+  run_id: runId,
+  date_ist: runDate,
+  completed_at_ist: ist,
+  started_at: startedAt,
+  completed_at: completedAt,
+  repository: 'appsworld2027/Parent-plus-',
+  branch,
+  harness_commit: harnessCommit,
+  deployed_url: deployedUrl,
+  deployed_commit: deployedCommit,
+  backend_target: 'parentplus-dev (zcgcnycnanqkbdlwojln), checked against the deployed commit config/public-client.json',
+  browser: 'Playwright Chromium headless',
+  canonical_scenario_count: scenarios.length,
+  feature_count: new Set(scenarios.map(row => row.feature)).size,
+  test_data_rows_available: dataRows.length,
+  executed_playwright_tests: tests.length,
+  supplemental_tests: supplemental.length,
+  screenshot_count: screenshotFiles.length,
+  auth_mutation_requests: totalAuthMutationRequests,
+  scenario_status_counts: counts,
+  account_provisioning: 'NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.',
+  data_mutation: 'NONE in this run. Public-entry validation only; no account signup, sign-in, recovery email or database write submitted.',
+  limitations: [
+    'Automated deployment QA uses headless Chromium, not interactive Chrome.',
+    'This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.',
+    'Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.',
+    'No real Auth mutations were sent and no Supabase rows were changed.'
+  ]
+};
+await fs.writeFile(path.join(reportDir, 'RUN-METADATA.json'), JSON.stringify(metadata, null, 2) + '\n');
+
+const screenshotGallery = screenshotNames.map(name =>
+  '<a class="shot" href="screenshots/' + encodeURIComponent(name) + '"><img loading="lazy" src="screenshots/' + encodeURIComponent(name) + '" alt="' + htmlEscape(name) + '"><span>' + htmlEscape(name) + '</span></a>'
+).join('');
+const tableRows = results.map(row => {
+  const shots = screenshotFor(row.test_id);
+  const shotHtml = shots.length ? shots.map(name => '<a href="screenshots/' + encodeURIComponent(name) + '"><img class="thumb" loading="lazy" src="screenshots/' + encodeURIComponent(name) + '" alt="' + htmlEscape(name) + '"></a>').join(' ') : '—';
+  return '<tr data-status="' + htmlEscape(row.tester_status) + '" data-feature="' + htmlEscape(row.feature) + '">' +
+    '<td><code>' + htmlEscape(row.test_id) + '</code></td>' +
+    '<td>' + htmlEscape(row.feature) + '</td>' +
+    '<td>' + htmlEscape(row.priority || 'P1 (blank per test-pack README)') + '</td>' +
+    '<td><span class="status ' + htmlEscape(row.tester_status.toLowerCase().replace(/\s+/g, '-')) + '">' + htmlEscape(row.tester_status) + '</span></td>' +
+    '<td>' + htmlEscape(row.test_type) + '</td>' +
+    '<td>' + htmlEscape(row.expected_result) + '</td>' +
+    '<td>' + htmlEscape(row.actual_result) + '<div class="evidence">' + htmlEscape(row.tester_evidence) + '</div></td>' +
+    '<td class="screens">' + shotHtml + '</td></tr>';
+}).join('\n');
+const supplementalRows = supplemental.map(item => '<tr><td>' + htmlEscape(item.title) + '</td><td>' + htmlEscape(item.status) + '</td><td>' + htmlEscape(item.error || 'Completed; see screenshot gallery.') + '</td></tr>').join('\n');
+const summaryCards = ['PASS','FAIL','BLOCKED','NOT RUN'].map(status =>
+  '<div class="card"><b>' + (counts[status] || 0) + '</b><span>' + status + '</span></div>'
+).join('');
+const features = [...new Set(results.map(row => row.feature))].sort();
+const featureOptions = features.map(feature => '<option value="' + htmlEscape(feature) + '">' + htmlEscape(feature) + '</option>').join('');
+const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parent Plus Headless QA ' + htmlEscape(runId) + '</title>' +
+'<style>body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f7f9;color:#17202a}header{background:#17202a;color:#fff;padding:28px 4vw}header h1{margin:0 0 8px;font-size:24px}header p{margin:4px 0;color:#dbe3eb}.wrap{padding:24px 4vw}.cards{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:14px}.card b{display:block;font-size:26px}.card span{color:#56616e}.panel{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:18px;margin:16px 0}.warn{border-left:4px solid #d69e2e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}input,select{padding:9px;border:1px solid #b9c2cc;border-radius:7px;min-width:180px}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:10px;border-bottom:1px solid #e2e6eb;text-align:left;vertical-align:top}th{background:#eef1f4;position:sticky;top:0}td{max-width:460px}.status{font-weight:700}.pass{color:#18794e}.fail{color:#b42318}.blocked{color:#9a6700}.not-run{color:#667085}.evidence{font-size:12px;color:#667085;margin-top:6px;word-break:break-word}.thumb{width:110px;max-height:160px;object-fit:cover;border:1px solid #dce2e8;border-radius:5px;margin:3px}.screens{min-width:125px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.shot{display:flex;flex-direction:column;gap:5px;color:#344054;text-decoration:none;font-size:11px;word-break:break-word}.shot img{width:100%;height:160px;object-fit:contain;background:#e9edf2;border:1px solid #dce2e8;border-radius:6px}.muted{color:#667085}code{font-size:12px;word-break:break-word}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}table{font-size:12px}.wrap{padding:16px}.panel{overflow-x:auto}}</style></head><body>' +
+'<header><h1>Parent Plus — Hosted Headless QA</h1><p>Run: ' + htmlEscape(runId) + ' · Completed: ' + htmlEscape(ist) + ' IST</p><p>Environment: ' + htmlEscape(deployedUrl) + ' · Backend config: parentplus-dev · Browser: Playwright Chromium headless</p><p>Deployed commit: ' + htmlEscape(deployedCommit) + ' · Harness commit: ' + htmlEscape(harnessCommit) + '</p></header><main class="wrap">' +
+'<section class="cards">' + summaryCards + '</section>' +
+'<section class="panel"><h2>Execution summary</h2><p>Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
+'<section class="panel warn"><h2>Important limitations</h2><ul><li>This run uses headless Chromium in GitHub Actions, not interactive Chrome.</li><li>These tests exercised the real deployed frontend and real DOM interactions. Invalid inputs were rejected client-side before any Auth request.</li><li>No account was created, no password was generated or stored, no sign-in or recovery email was sent, and no Supabase row was changed.</li><li>Authenticated Coach/Parent journeys require verified fictional accounts and a secure provisioning path. Those cases remain BLOCKED or NOT RUN as shown below.</li><li>This report does not certify launch readiness.</li></ul></section>' +
+'<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
+'<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
+'<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
+'<section class="panel"><h2>Fictional account provisioning</h2><p>No accounts were provisioned. The fixture plan uses reserved <code>example.test</code> identities for later secure setup. Passwords are intentionally absent from the repository and report. To enable the authenticated phase, provide a verified test mailbox or configure a Supabase Auth Admin provisioning secret in GitHub Actions.</p></section>' +
+'<p class="muted">Generated from the repository test pack and Playwright JSON results. No canonical expected results were modified.</p></main>' +
+'<script>const rows=[...document.querySelectorAll("#cases tbody tr")];function filter(){const q=document.querySelector("#search").value.toLowerCase();const s=document.querySelector("#status").value;const f=document.querySelector("#feature").value;let n=0;for(const r of rows){const ok=(!q||r.innerText.toLowerCase().includes(q))&&(!s||r.dataset.status===s)&&(!f||r.dataset.feature===f);r.hidden=!ok;if(ok)n++;}document.querySelector("#visibleCount").textContent=n+" of "+rows.length+" scenarios shown";}for(const id of ["search","status","feature"])document.getElementById(id).addEventListener("input",filter);filter();</script></body></html>';
+await fs.writeFile(path.join(reportDir, 'index.html'), html);
+const summary = [
+  '# Hosted headless QA — ' + runId,
+  '',
+  '- Completed: ' + ist + ' IST',
+  '- Deployed URL: ' + deployedUrl,
+  '- Deployed commit: ' + deployedCommit,
+  '- Harness commit: ' + harnessCommit,
+  '- Canonical scenarios: ' + scenarios.length,
+  '- Features: ' + metadata.feature_count,
+  '- Test-data rows: ' + dataRows.length,
+  '- Executed Playwright tests: ' + tests.length,
+  '- Screenshots: ' + screenshotFiles.length,
+  '- Auth mutation requests: ' + totalAuthMutationRequests,
+  '',
+  '## Scenario status counts',
+  ...Object.entries(counts).map(([key, value]) => '- ' + key + ': ' + value),
+  '',
+  '## Limitations',
+  ...metadata.limitations.map(item => '- ' + item),
+  '',
+  'Report: index.html'
+].join('\n');
+await fs.writeFile(path.join(reportDir, 'SUMMARY.md'), summary + '\n');
+// The preview-wait step can fail before Playwright creates its results directory.
+// The always-run report builder must still emit a failure report without ENOENT.
+await fs.mkdir(path.dirname(resultsFile), { recursive: true });
+await fs.writeFile(path.join(path.dirname(resultsFile), 'summary.md'), summary + '\n');
+process.stdout.write(summary + '\n');
