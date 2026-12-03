@@ -63,7 +63,7 @@ const allowedRpcs = new Set([
   'record_manual_fee_payment',
   'reverse_manual_fee_payment',
   'void_fee_invoice'
-]);;
+]);
 const allowedPostTables = new Set([
   '/rest/v1/batches',
   '/rest/v1/parent_families',
@@ -77,6 +77,7 @@ type Diagnostic = {
   authMutationRequests: string[];
   authLoginRequests: string[];
   blockedWrites: { method: string; origin: string; path: string }[];
+  allowedReads: string[];
   allowedWrites: string[];
   screenshotCount: number;
 };
@@ -104,6 +105,7 @@ async function installGuard(page: Page) {
     authMutationRequests: [],
     authLoginRequests: [],
     blockedWrites: [],
+    allowedReads: [],
     allowedWrites: [],
     screenshotCount: 0
   };
@@ -147,7 +149,9 @@ async function installGuard(page: Page) {
       if (method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')) {
         const rpc = url.pathname.slice('/rest/v1/rpc/'.length);
         if (allowedRpcs.has(rpc)) {
-          diagnostic.allowedWrites.push(method + ' ' + url.pathname);
+          const request = method + ' ' + url.pathname;
+          if (readOnlyRpcs.has(rpc)) diagnostic.allowedReads.push(request);
+          else diagnostic.allowedWrites.push(request);
           await route.continue();
           return;
         }
@@ -301,6 +305,7 @@ test.afterEach(async ({}, info: TestInfo) => {
         auth_mutation_requests: diagnostic.authMutationRequests,
         auth_login_requests: diagnostic.authLoginRequests,
         blocked_writes: diagnostic.blockedWrites,
+        allowed_read_paths: diagnostic.allowedReads,
         allowed_write_paths: diagnostic.allowedWrites,
         screenshot_count: diagnostic.screenshotCount,
         note: 'Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded.'
