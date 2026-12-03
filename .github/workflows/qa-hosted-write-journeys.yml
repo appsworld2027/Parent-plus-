@@ -70,7 +70,7 @@ jobs:
           if (!/^[a-f0-9]{40}$/.test(request.target_sha || '')) throw new Error('QA request target SHA is invalid.');
           if (!/^dpl_[A-Za-z0-9]+$/.test(request.vercel_deployment_id || '')) throw new Error('QA request Vercel deployment ID is invalid.');
           const url = new URL(request.deployment_url || '');
-          if (url.protocol !== 'https:' || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('QA request must name an immutable non-production Vercel deployment URL.');
+          if (url.protocol !== 'https:' || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('QA request must name an immutable non-production Vercel deployment URL.');
           execFileSync('git', ['-C', 'request', 'merge-base', '--is-ancestor', request.target_sha, process.env.GITHUB_SHA], { stdio: 'ignore' });
           fs.appendFileSync(process.env.GITHUB_ENV, [
             'QA_TARGET_SHA=' + request.target_sha,
