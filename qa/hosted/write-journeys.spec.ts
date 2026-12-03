@@ -37,7 +37,8 @@ const allowedRpcs = new Set([
 const allowedPostTables = new Set([
   '/rest/v1/batches',
   '/rest/v1/parent_families',
-  '/rest/v1/family_children'
+  '/rest/v1/family_children',
+  '/rest/v1/family_todos'
 ]);
 
 type Diagnostic = {
@@ -230,6 +231,7 @@ test.afterEach(async ({}, info: TestInfo) => {
 test('core-academy-onboarding-X-001 coach sign-in opens academy onboarding', async ({ page }) => {
   await signIn(page, 'coach');
   await expect(page.getByRole('heading', { name: 'Your academy, your way.' })).toBeVisible();
+  await expect(page.getByText('Starting with INR and Asia/Kolkata.', { exact: true })).toBeVisible();
   await capture(page, 'core-academy-onboarding-X-001', 'coach-academy-onboarding');
 });
 
@@ -237,10 +239,23 @@ test('core-academy-onboarding-X-002 coach creates a new academy in DEV', async (
   await signIn(page, 'coach');
   await page.getByLabel('Your name', { exact: true }).fill('Fictional Coach ' + runId);
   await page.getByLabel('Academy name', { exact: true }).fill(academyName);
+  const academyResponse = page.waitForResponse(response =>
+    response.url().startsWith(devOrigin + '/rest/v1/academies?') &&
+    response.request().method() === 'GET' &&
+    response.status() === 200,
+    { timeout: 30000 }
+  );
   await page.getByRole('button', { name: 'Create my workspace', exact: true }).click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toBeVisible({ timeout: 30000 });
   await expect(page.getByText(academyName, { exact: true })).toBeVisible();
-  await capture(page, 'core-academy-onboarding-X-002', 'academy-created');
+  const academyPayload = await (await academyResponse).json();
+  const createdAcademy = Array.isArray(academyPayload)
+    ? academyPayload.find((row: { name?: string }) => row.name === academyName)
+    : academyPayload;
+  expect(createdAcademy?.name).toBe(academyName);
+  expect(createdAcademy?.timezone).toBe('Asia/Kolkata');
+  expect(createdAcademy?.currency).toBe('INR');
+  await capture(page, 'core-academy-onboarding-X-002', 'academy-created-with-INR-and-IST');
 });
 
 test('core-roster-X-001 coach opens the student roster', async ({ page }) => {
@@ -315,7 +330,14 @@ test('core-parent-workspace-X-002 parent creates a family and adds a fictional c
   await page.getByLabel('Child name', { exact: true }).fill(childName);
   await page.getByRole('button', { name: 'Save child', exact: true }).click();
   await expect(page.getByText(childName, { exact: true })).toBeVisible({ timeout: 25000 });
-  await capture(page, 'core-parent-workspace-X-002', 'parent-family-and-child-created');
+  const reminderText = 'QA reminder ' + runId;
+  await page.getByRole('tab', { name: 'Parent Explore', exact: true }).click();
+  await page.getByRole('button', { name: 'Add a reminder', exact: true }).click();
+  await page.getByLabel('Reminder', { exact: true }).fill(reminderText);
+  await page.getByRole('button', { name: 'Save family record', exact: true }).click();
+  await page.getByRole('tab', { name: 'Parent Home', exact: true }).click();
+  await expect(page.getByText(reminderText, { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'core-parent-workspace-X-002', 'parent-family-child-and-reminder-saved');
 });
 
 test('core-parent-identity-X-001 parent claims the coach invitation and requests approval', async ({ page, browser }) => {
@@ -345,7 +367,9 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   await parentPage.getByRole('checkbox', { name: 'This is the right coach and child', exact: true }).click();
   await parentPage.getByRole('button', { name: 'Request coach approval', exact: true }).click();
   await expect(parentPage.getByText(/Connection request sent\./)).toBeVisible({ timeout: 25000 });
-  await capture(parentPage, 'core-parent-identity-X-001', 'parent-requested-coach-connection');
+  await parentPage.getByRole('tab', { name: 'Parent Home', exact: true }).click();
+  await expect(parentPage.getByText('Waiting for coach approval', { exact: true })).toBeVisible({ timeout: 20000 });
+  await capture(parentPage, 'core-parent-identity-X-001', 'parent-requested-coach-connection-pending');
 });
 
 test('core-parent-identity-X-002 coach approves the parent and the parent sees the connection', async ({ page, browser }) => {
@@ -361,5 +385,8 @@ test('core-parent-identity-X-002 coach approves the parent and the parent sees t
   const parentPage = await newPage(browser);
   await signIn(parentPage, 'parent');
   await expect(parentPage.getByText('Your coach is connected', { exact: true })).toBeVisible({ timeout: 25000 });
-  await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-connection');
+  await parentPage.getByRole('tab', { name: 'Parent Explore', exact: true }).click();
+  await expect(parentPage.getByText('Coach’s student record: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
+  await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-student-connection');
 });
