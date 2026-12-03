@@ -61,8 +61,15 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       const active = a.students.filter((s: any) => s.batches.length).slice(0, 4);
       for (const [i, s] of active.entries()) {
         await test.step(`6.${i + 1} Add student "${s.name}" (${s.status}) and enrol`, async () => {
-          await page.getByRole('tab', { name: 'Students', exact: true }).click();
-          await page.getByRole('button', { name: 'Add a student', exact: true }).click();
+          await page.getByRole('tab', { name: 'Students', exact: true }).click({ timeout: 15000 });
+          // The secondary Students button exists only while the Batches subview is active.
+          // After the first student is saved, the Students subview is already active.
+          const studentsSubview = page.getByRole('button', { name: 'Students', exact: true });
+          if (await studentsSubview.count()) await studentsSubview.click({ timeout: 15000 });
+          const addStudent = page.getByRole('button', { name: 'Add a student', exact: true });
+          await expect(addStudent).toBeVisible({ timeout: 15000 });
+          await expect(addStudent).toBeEnabled({ timeout: 15000 });
+          await addStudent.click({ timeout: 15000 });
           await page.getByRole('textbox', { name: 'Student name', exact: true }).fill(s.name.slice(0, 100));
           await page.getByRole('textbox', { name: 'Age (optional)' }).fill(String(s.age));
           const box = page.getByRole('checkbox').first();
