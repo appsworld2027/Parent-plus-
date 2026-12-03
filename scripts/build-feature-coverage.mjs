@@ -243,14 +243,14 @@ const totals = {
   features: features.length,
   featuresWithAnyEvidence: features.filter(f => {
     const e = featureEvidence.get(f);
-    return e.unit.total + e.component.total + e.e2e.total + e.write.total > 0 ||
-      (scenarioCounts.get(f)?.PASS || 0) > 0;
+    return e.unit.pass + e.unit.fail + e.component.pass + e.component.fail + e.e2e.pass + e.e2e.fail + e.write.pass + e.write.fail > 0 ||
+      (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) > 0;
   }).length,
-  featuresWithHostedUi: features.filter(f => featureEvidence.get(f).e2e.pass + featureEvidence.get(f).write.pass > 0).length,
-  featuresWithDevRls: features.filter(f => featureEvidence.get(f).write.pass > 0 || (scenarioCounts.get(f)?.PASS || 0) > 0).length,
+  featuresWithHostedUi: features.filter(f => featureEvidence.get(f).e2e.pass + featureEvidence.get(f).e2e.fail + featureEvidence.get(f).write.pass + featureEvidence.get(f).write.fail > 0).length,
+  featuresWithDevRls: features.filter(f => featureEvidence.get(f).write.pass + featureEvidence.get(f).write.fail > 0 || (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) > 0).length,
   featuresWithoutEvidence: features.filter(f => {
     const e = featureEvidence.get(f);
-    return e.unit.total + e.component.total + e.e2e.total + e.write.total === 0 && (scenarioCounts.get(f)?.PASS || 0) === 0;
+    return e.unit.pass + e.unit.fail + e.component.pass + e.component.fail + e.e2e.pass + e.e2e.fail + e.write.pass + e.write.fail === 0 && (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) === 0;
   })
 };
 
