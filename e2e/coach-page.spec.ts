@@ -9,16 +9,40 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
   await page.addInitScript(opts => {
     const key = '__coach_page', original = window.fetch.bind(window);
     const read = () => JSON.parse(localStorage.getItem(key) ?? 'null') ?? { status: 'off', token: null, values: { activity: '', about: '', age_group: '', area: '', price_note: '' } };
+    const readVisitors = () => JSON.parse(localStorage.getItem('__visitor_requests') ?? '[]') as any[];
+    const saveVisitors = (rows: any[]) => { localStorage.setItem('__visitor_requests', JSON.stringify(rows)); (window as any).__visitorFixture.rows = rows; };
     (window as any).__cpCalls = [];
+    (window as any).__visitorFixture = { calls: [], rows: readVisitors() };
     window.fetch = async (input, init) => {
-      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, location.origin);
-      const rpc = /\/rest\/v1\/rpc\/(get_my_coach_page|save_coach_page|publish_coach_page|unpublish_coach_page|get_shared_coach_page)$/.exec(url.pathname)?.[1];
-      if (!url.hostname.endsWith('.supabase.co') || !rpc) return original(input, init);
-      const body = init?.body ? JSON.parse(String(init.body)) : {}, page = read(), reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+      const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const url = new URL(raw, location.origin);
+      if (!url.hostname.endsWith('.supabase.co')) return original(input, init);
+      const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
+      const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+      if (url.pathname.endsWith('/visitor_requests') && method === 'GET') {
+        const rows = readVisitors(), status = (url.searchParams.get('status') ?? '').replace(/^eq\./, '');
+        return reply(status ? rows.filter(row => row.status === status) : rows);
+      }
+      const rpc = /\/rest\/v1\/rpc\/(get_my_coach_page|save_coach_page|publish_coach_page|unpublish_coach_page|get_shared_coach_page|submit_visitor_request|mark_visitor_request_seen)$/.exec(url.pathname)?.[1];
+      if (!rpc) return original(input, init);
+      const body = init?.body ? JSON.parse(String(init.body)) : {}, page = read();
       (window as any).__cpCalls.push(rpc);
+      if (rpc === 'submit_visitor_request' || rpc === 'mark_visitor_request_seen') (window as any).__visitorFixture.calls.push(rpc);
       const mine = () => reply({ eligible: opts.eligible, status: page.status, token: page.token, shared_at: null, values: page.values });
       if (rpc === 'get_shared_coach_page') return reply(page.status === 'shared' && body.p_token === page.token ? { coach_name: 'Fictional Coach', ...page.values } : null);
       if (rpc === 'get_my_coach_page') return mine();
+      if (rpc === 'submit_visitor_request') {
+        if (page.status !== 'shared' || body.p_token !== page.token) return reply(false);
+        const rows = readVisitors();
+        rows.push({ id: 'visitor-' + (rows.length + 1), child_name: body.child_in, guardian_phone: body.phone_in, note: body.note_in || null, status: 'new', created_at: new Date(1700000000000 + rows.length * 1000).toISOString() });
+        saveVisitors(rows);
+        return reply(true);
+      }
+      if (rpc === 'mark_visitor_request_seen') {
+        const rows = readVisitors(), row = rows.find(item => item.id === body.target_request);
+        if (!row || row.status !== 'new') return reply({ message: 'Not available' }, 400);
+        row.status = 'seen'; saveVisitors(rows); return reply(true);
+      }
       if (rpc === 'save_coach_page') {
         if (opts.failSave) return reply({ message: 'Fictional server failure' }, 500);
         if (!body.p_activity || body.p_about.length < 20 || /\d/.test(body.p_area)) return reply({ code: '22023', message: 'Invalid page' }, 400);
@@ -26,7 +50,7 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
       } else if (rpc === 'publish_coach_page') {
         if (!opts.eligible) return reply({ code: '42501', message: 'Get verified first' }, 403);
         page.status = 'shared'; page.token = Array.from({ length: 64 }, () => 'abcdef0123456789'[Math.floor(Math.random() * 16)]).join('');
-      } else { page.status = 'off'; page.token = null; }
+      } else if (rpc === 'unpublish_coach_page') { page.status = 'off'; page.token = null; }
       localStorage.setItem(key, JSON.stringify(page)); return mine();
     };
   }, options);
@@ -42,6 +66,41 @@ const field = (page: Page, name: string) => page.getByRole('textbox', { name, ex
 const GOOD = { Activity: 'Clay modelling', 'About your classes': 'Weekend clay classes for young children, taught my way.', 'Age group': '4 to 7', 'Area or city': 'Sample Area', 'Price note': 'Sample 1500 per month' };
 async function fill(page: Page, over: Partial<typeof GOOD> = {}) { for (const [k, v] of Object.entries({ ...GOOD, ...over })) await field(page, k).fill(v); }
 const calls = (page: Page) => page.evaluate(() => (window as any).__cpCalls as string[]);
+
+test('coach-plus-trial-waitlist-X-001 visitor asks for a trial from the shared page and the coach sees and acknowledges the request', async ({ page, context }, info) => {
+  await open(page, { eligible: true });
+  await fill(page);
+  await page.getByRole('button', { name: 'Save draft' }).click();
+  await page.getByRole('button', { name: 'Share page by link' }).click();
+  await expect(page.getByTestId('coach-page-status')).toHaveText('Shared by link');
+  const link = (await page.getByTestId('coach-page-link').innerText()).trim();
+  const visitor = await context.newPage();
+  await coachPageService(visitor, { eligible: true });
+  await visitor.goto(new URL(link).pathname);
+  await expect(visitor.getByRole('heading', { name: 'Clay modelling', exact: true })).toBeVisible();
+  await expect(visitor.getByRole('heading', { name: 'Ask for a trial class', exact: true })).toBeVisible();
+  await info.attach('visitor-public-coach-page', { body: await visitor.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await visitor.getByRole('textbox', { name: 'Child first name', exact: true }).fill('Fictional Ria');
+  await visitor.getByRole('textbox', { name: 'Your phone number', exact: true }).fill('98765 43210');
+  await visitor.getByRole('textbox', { name: 'Note for the coach', exact: true }).fill('Saturday morning preferred');
+  await visitor.getByRole('button', { name: 'Send trial request', exact: true }).click();
+  await expect(visitor.getByText(/Thank you\. The coach will contact you on the number you gave\./)).toBeVisible();
+  await expect(visitor.getByText('9876543210', { exact: true })).toHaveCount(0);
+  await info.attach('visitor-request-confirmation', { body: await visitor.screenshot({ fullPage: true }), contentType: 'image/png' });
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('__visitor_requests') ?? '[]'));
+  expect(stored).toEqual([{ id: 'visitor-1', child_name: 'Fictional Ria', guardian_phone: '9876543210', note: 'Saturday morning preferred', status: 'new', created_at: '2023-11-14T22:13:20.000Z' }]);
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Trials', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Trial requests from your page', exact: true })).toBeVisible();
+  await expect(page.getByText('New · Fictional Ria · 9876543210', { exact: true })).toBeVisible();
+  await expect(page.getByText('Saturday morning preferred', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reply on WhatsApp to Fictional Ria', exact: true })).toBeVisible();
+  await info.attach('coach-trial-request-inbox', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await page.getByRole('button', { name: 'Mark Fictional Ria as seen', exact: true }).click();
+  await expect(page.getByText('Fictional Ria · 9876543210', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mark Fictional Ria as seen', exact: true })).toHaveCount(0);
+  await info.attach('coach-trial-request-seen', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+});
 
 test('CP-01/13 the page starts Off with no link; the field is called Activity, never Sport', async ({ page }) => {
   await open(page, { eligible: true });
