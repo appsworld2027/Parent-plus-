@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "\${QA_TARGET_SHA:?QA_TARGET_SHA is required}"
-: "\${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
-: "\${GH_TOKEN:?GH_TOKEN is required}"
-: "\${GITHUB_ENV:?GITHUB_ENV is required}"
+: "${QA_TARGET_SHA:?QA_TARGET_SHA is required}"
+: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
+: "${GH_TOKEN:?GH_TOKEN is required}"
+: "${GITHUB_ENV:?GITHUB_ENV is required}"
 
-MAX_ATTEMPTS="\${QA_DEPLOY_WAIT_ATTEMPTS:-60}"
-SLEEP_SECONDS="\${QA_DEPLOY_WAIT_SLEEP_SECONDS:-15}"
-API="repos/\${GITHUB_REPOSITORY}"
+MAX_ATTEMPTS="${QA_DEPLOY_WAIT_ATTEMPTS:-60}"
+SLEEP_SECONDS="${QA_DEPLOY_WAIT_SLEEP_SECONDS:-15}"
+API="repos/${GITHUB_REPOSITORY}"
 
 is_preview_url() {
   node --input-type=module - "$1" <<'JS'
@@ -21,12 +21,12 @@ JS
 }
 
 for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
-  deployments="$(gh api -H 'Accept: application/vnd.github+json' "\${API}/deployments?sha=\${QA_TARGET_SHA}&per_page=100")"
+  deployments="$(gh api -H 'Accept: application/vnd.github+json' "${API}/deployments?sha=${QA_TARGET_SHA}&per_page=100")"
   ids="$(jq -r --arg sha "$QA_TARGET_SHA" '.[] | select(.sha == $sha) | select((.environment | ascii_downcase | contains("production")) | not) | .id' <<<"$deployments")"
 
   while IFS= read -r deployment_id; do
     [[ -z "$deployment_id" ]] && continue
-    statuses="$(gh api -H 'Accept: application/vnd.github+json' "\${API}/deployments/\${deployment_id}/statuses?per_page=10")"
+    statuses="$(gh api -H 'Accept: application/vnd.github+json' "${API}/deployments/${deployment_id}/statuses?per_page=10")"
     latest_state="$(jq -r '.[0].state // empty' <<<"$statuses")"
     [[ "$latest_state" == "success" ]] || continue
     url="$(jq -r '.[0].environment_url // empty' <<<"$statuses")"
