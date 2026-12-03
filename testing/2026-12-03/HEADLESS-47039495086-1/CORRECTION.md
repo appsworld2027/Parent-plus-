@@ -1,15 +1,28 @@
-# Hosted QA report correction
+# Correction — HEADLESS-47039495086-1
 
-- Original run: `HEADLESS-47039495086-1`
-- Harness commit: `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`
-- Correct status: **UNVERIFIED — preview gate blocked before browser launch**
-- Playwright tests: 0
-- Screenshots: 0
-- Auth mutation requests: 0
-- Supabase row writes: 0
+Recorded 3 December 2026.
 
-The original `SUMMARY.md` displayed `https://parent-plus-varcel.vercel.app/` because the report generator used that production alias as a default when `QA_DEPLOYMENT_URL` was empty. This was a text-only fallback in report generation. The wait-for-preview step failed before the browser test step; the report generator did not navigate to the URL or send requests to it. No production testing occurred.
+## Correct interpretation
 
-The deployed commit remains `UNVERIFIED`. Do not use the original URL field as deployment evidence. The correct environment classification is **UNVERIFIED**.
+- Preview discovery failed before Playwright started.
+- Actual browser tests: **0**.
+- Screenshots: **0**.
+- Auth mutation requests: **0**.
+- Deployed URL: **UNVERIFIED**.
+- Deployed commit: **UNVERIFIED**.
+- Deployed backend: **UNVERIFIED**.
+- Production URL visited: **No**.
+- Supabase data mutations: **None**.
 
-PR #130 removes the production fallback and marks all scenarios BLOCKED when the approved preview URL and exact commit cannot be verified.
+The original report generator substituted `https://parent-plus-varcel.vercel.app/` as a display default when `QA_DEPLOYMENT_URL` was missing. That production alias was written into the original report files as text only; no browser navigation or HTTP request to that alias occurred.
+
+The original metadata also described the backend as `parentplus-dev` and the browser as Playwright Chromium. Those values are not evidence of the deployed environment: the checked-out source configuration referenced `parentplus-dev`, but no verified preview was available and the browser suite never started. The original environment strings in the CSV and HTML are superseded by this correction.
+
+## Files and corrections
+
+- `ORIGINAL-RUN-METADATA.json` preserves the original generator output.
+- `RUN-METADATA.json` records the corrected UNVERIFIED deployment/backend and NOT STARTED browser state, with a machine-readable `report_correction` object.
+- `SCENARIO-RESULTS.csv` retains all original BLOCKED/NOT RUN outcomes but corrects the environment column to UNVERIFIED.
+- `index.html` and `SUMMARY.md` display this correction before the historical report.
+
+This correction does not change test outcomes or claim any test passed.
