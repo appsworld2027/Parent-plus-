@@ -14,12 +14,13 @@ Value proposition: speak briefly after class; parents see their child's progress
 - Feedback capture must add very little tutor load (voice or transcript).
 
 ## Open decisions
-- Removing existing WhatsApp class/report sharing, and whether fee reminders may stay on WhatsApp (recommended: remove report and class-update sharing, keep fee reminders with no report content).
+- Removal of report sharing outside Parent Plus follows from the founder decision; open: timing, class-update sharing, and whether fee reminders and receipts may stay on WhatsApp (recommended: remove report and class-update sharing, keep fee reminders with no report content). Existing outbound paths to review: src/classshare, src/observations/WhatsAppReview.tsx, src/reports, src/checkins, src/fees.
+- Older documents (for example DEVELOPER_GUIDE.md and AGENTS.md) still mention WhatsApp sharing.
 - Optional content-free WhatsApp/SMS nudge (any paid messaging needs approval).
 - First tutor segment (recommended: phonics).
 - UPI link: earlier pilot direction shelved payment work; confirm sequencing and approach before build. No paid service without approval.
 
-## Features (10 built, 10 partial, 5 not built)
+## Features (9 built, 11 partial, 5 not built)
 | # | Feature | Phase | Status | Exists today | Remaining |
 |---|---|---|---|---|---|
 | 1 | Tutor profile | MVP | Built | Provider profile screen | Home-tutor wording not reviewed |
@@ -34,13 +35,13 @@ Value proposition: speak briefly after class; parents see their child's progress
 | 10 | Optional photo of child's work | MVP | Partial | Class media code | Hosted enablement unconfirmed |
 | 11 | Private parent feed | MVP | Built | Reviewed per-child feed | - |
 | 12 | Private one-to-one replies | MVP | Built | Parent messages, block and report | - |
-| 13 | New-update notification | MVP | Partial | In-app banner, web push | Native Android push; content-free wording to verify |
+| 13 | New-update notification | MVP | Partial | In-app banner, web push | Native Android push; batch notice sends batch name and coach's free text, so make it content-free |
 | 14 | Fee tracking and payment status | MVP | Built | Fees and receipts | - |
 | 15 | UPI payment link and fee reminders | MVP | Partial | WhatsApp fee reminders | UPI link |
 | 16 | Privacy controls | MVP | Partial | Child-scoped access, consent | Remove report sharing outside Parent Plus; delete audio after approval |
 | 17 | Skill checklists (phonics, art, craft) | Next | Partial | Fixed skill tags in Post form | Per-subject checklists and progress |
 | 18 | Portfolio: artwork and reading clips | Next | Partial | Photos with feedback | Portfolio view, reading clips |
-| 19 | Monthly progress report | Next | Built | Monthly report card | Include approved voice feedback once built |
+| 19 | Monthly progress report | Next | Partial | Monthly report card; sends by WhatsApp share or copy text | Deliver inside Parent Plus; remove WhatsApp share; include approved voice feedback once built |
 | 20 | Home practice suggestions | Next | Partial | Manual 'try at home' line | AI suggestion with tutor approval |
 | 21 | Public tutor profile | Later | Built | Listing and coach page (off by default) | Publishing setup to verify |
 | 22 | Parent referrals | Later | Not built | - | All |
