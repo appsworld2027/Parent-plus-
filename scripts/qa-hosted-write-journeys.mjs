@@ -34,7 +34,7 @@ async function authRequest(pathname, method, body) {
 async function restRequest(pathname, method, body) {
   const response = await fetch(baseUrl + '/rest/v1' + pathname, {
     method, redirect: 'error',
-    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    headers: { apikey: key, 'Content-Type': 'application/json' },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(20000)
   });
