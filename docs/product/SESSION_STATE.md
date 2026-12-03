@@ -27,8 +27,8 @@
 
 ### Next actions
 
-1. Complete post-merge full validation run #47053160897 and preserve its final evidence.
-2. Reconcile all feature source folders against the V3 trace and approved requirements; do not blindly regenerate the 55-feature master.
+1. Merge this checkpoint and close the superseded PR #130 after its QA-16 finding is preserved.
+2. Reconcile the 26 unrecognised source folders and two missing feature sources against the V3 trace and approved requirements.
 3. Rebuild master scenarios, test data and workbooks with zero mismatches while preserving expected results and existing evidence.
 4. Integrate the service-role-only cleanup RPC into a run-scoped hosted write journey, then execute Smoke and P0 before P1/P2.
 5. Update the scenario report so Auth proof from the companion workflow is visible alongside canonical scenario results.
