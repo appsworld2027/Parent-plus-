@@ -147,7 +147,7 @@ GitHub Actions repository secret `VERCEL_TOKEN` is missing/empty. Add a scoped V
 
 ### Next
 
-1. Finish run #47053160897 and archive final full-validation evidence.
+1. Merge this checkpoint and close PR #130 as superseded after preserving its unique QA-16 finding.
 2. Reconcile the 26 unrecognised source folders and two missing feature sources against the approved V3 prototype and requirements.
 3. Rebuild master scenarios and workbooks with zero mismatches, preserving expected results and existing observations.
 4. Add a run-scoped write-enabled hosted journey using the cleanup RPC; execute Smoke/P0, then P1/P2.
