@@ -92,8 +92,8 @@ jobs:
           const checkedOut = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           const deployed = process.env.QA_DEPLOYED_COMMIT || '';
           if (process.env.QA_TARGET_REF !== 'MM/development') throw new Error('QA may run only for MM/development');
-          if (url.protocol !== 'https:' || url.username || url.password || url.port || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('Unapproved, mutable alias or production preview URL');
-          if (!/^\\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
+          if (url.protocol !== 'https:' || url.username || url.password || url.port || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved, mutable alias or production preview URL');
+          if (!/^\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
           if (!/^[a-f0-9]{40}$/.test(deployed) || deployed !== process.env.QA_TARGET_SHA || checkedOut !== deployed) throw new Error('Preview status, checkout and target SHA do not match');
           const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview does not target parentplus-dev');
@@ -111,7 +111,7 @@ jobs:
         working-directory: app
         run: npx playwright install --with-deps chromium
 
-      - name: Provision run-scoped fictional Coach and Parent identities
+      - name: Provision run-scoped fictional Coach, Parent and Staff identities
         id: provision
         working-directory: app
         continue-on-error: true
@@ -119,7 +119,7 @@ jobs:
           QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
         run: node scripts/qa-hosted-write-journeys.mjs provision
 
-      - name: Run authenticated Coach and Parent application journeys
+      - name: Run authenticated Coach, Parent and Staff application journeys
         id: browser
         if: steps.provision.outcome == 'success'
         working-directory: app
@@ -131,6 +131,9 @@ jobs:
           QA_PARENT_USER_ID: ${{ steps.provision.outputs.parent_user_id }}
           QA_PARENT_EMAIL: ${{ steps.provision.outputs.parent_email }}
           QA_PARENT_PASSWORD: ${{ steps.provision.outputs.parent_password }}
+          QA_STAFF_USER_ID: ${{ steps.provision.outputs.staff_user_id }}
+          QA_STAFF_EMAIL: ${{ steps.provision.outputs.staff_email }}
+          QA_STAFF_PASSWORD: ${{ steps.provision.outputs.staff_password }}
         run: |
           mkdir -p "$QA_SCREENSHOT_DIR" qa-results/write-journeys/diagnostics
           npx playwright test --config qa/hosted/write-journeys.config.ts
@@ -194,7 +197,17 @@ jobs:
           git add "$QA_REPORT_DIR"
           if ! git diff --cached --quiet; then
             git commit -m "test: archive authenticated write QA $QA_RUN_ID"
-            git push origin HEAD:qa/reports
+            pushed=false
+            for attempt in 1 2 3; do
+              git fetch origin qa/reports
+              git rebase origin/qa/reports
+              if git push origin HEAD:qa/reports; then pushed=true; break; fi
+              sleep 3
+            done
+            if [ "$pushed" != true ]; then
+              echo "Could not archive report after three conflict-safe attempts." >&2
+              exit 1
+            fi
           fi
 
       - name: Preserve QA and cleanup outcomes
