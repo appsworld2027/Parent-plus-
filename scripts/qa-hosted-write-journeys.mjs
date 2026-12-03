@@ -102,7 +102,7 @@ async function provision() {
   requireRunId();
   requireSecret();
   if (process.env.QA_ALLOW_FICTIONAL_EMAILS !== 'true') {
-    throw new Error('Fictional QA identities are disabled. Set repository variable QA_ALLOW_FICTIONAL_EMAILS=true to enable this DEV-only mode.');
+    throw new Error('Fictional QA identities are disabled. The DEV-only workflow must pass its one-time founder-approved run-request gate before provisioning.');
   }
   await fs.mkdir(fixtureDir, { recursive: true });
   const manifest = { run_id: runId, project_id: projectId, email_domain: domain, accounts: {} };
