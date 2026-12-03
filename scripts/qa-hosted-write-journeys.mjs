@@ -1,0 +1,252 @@
+import { randomBytes } from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+const mode = process.argv[2];
+const projectId = 'zcgcnycnanqkbdlwojln';
+const baseUrl = (process.env.QA_DEV_SUPABASE_URL || ('https://' + projectId + '.supabase.co')).replace(/\/+$/, '');
+const key = process.env.QA_SECRET || '';
+const runId = (process.env.QA_RUN_ID || '').replace(/[^A-Za-z0-9-]/g, '-');
+const fixtureDir = process.env.QA_FIXTURE_DIR || 'qa-results/write-journeys/private';
+const manifestPath = path.join(fixtureDir, 'fixtures.json');
+const summaryPath = process.env.QA_FIXTURE_SUMMARY_FILE || 'qa-results/write-journeys/fixture-summary.json';
+const domain = 'example.test';
+
+function requireRunId() {
+  if (!/^[A-Za-z0-9][A-Za-z0-9-]{2,50}$/.test(runId)) throw new Error('A unique QA_RUN_ID is required.');
+}
+function requireSecret() {
+  if (!key.startsWith('sb_secret_')) throw new Error('Missing SUPABASE_DEV_QA_SECRET_KEY; expected a DEV secret key.');
+  const url = new URL(baseUrl);
+  if (url.hostname !== projectId + '.supabase.co' || url.protocol !== 'https:') throw new Error('Refusing to use any Supabase project other than parentplus-dev.');
+}
+async function authRequest(pathname, method, body) {
+  const response = await fetch(baseUrl + '/auth/v1' + pathname, {
+    method, redirect: 'error',
+    headers: { apikey: key, 'Content-Type': 'application/json' },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error('Supabase Auth ' + method + ' ' + pathname.split('?')[0] + ' returned HTTP ' + response.status + '.');
+  return text ? JSON.parse(text) : null;
+}
+async function restRequest(pathname, method, body) {
+  const response = await fetch(baseUrl + '/rest/v1' + pathname, {
+    method, redirect: 'error',
+    headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(20000)
+  });
+  const text = await response.text();
+  if (!response.ok) throw new Error('Supabase DEV data API ' + method + ' ' + pathname.split('?')[0] + ' returned HTTP ' + response.status + '.');
+  return text ? JSON.parse(text) : null;
+}
+async function rows(table, filters) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(filters)) query.set(name, String(value));
+  return (await restRequest('/' + table + '?' + query.toString(), 'GET')) || [];
+}
+async function writeSummary(value) {
+  await fs.mkdir(path.dirname(summaryPath), { recursive: true });
+  await fs.writeFile(summaryPath, JSON.stringify(value, null, 2) + '\n', { mode: 0o600 });
+}
+function fixtureRow(role, account, extras, cleanupStatus) {
+  return {
+    role,
+    email: account?.email || '',
+    display_name: role === 'Coach' ? 'Fictional QA Coach' : 'Fictional QA Parent',
+    academy: extras.academyName || '',
+    child: extras.childName || '',
+    account_status: account ? 'CREATED + EMAIL CONFIRMED' : 'NOT CREATED',
+    credential_status: account ? 'TEMPORARY; NOT INCLUDED IN REPORT' : 'NOT GENERATED',
+    cleanup_status: cleanupStatus,
+    auth_user_id: account?.id || '',
+    academy_id: extras.academyId || '',
+    family_id: extras.familyId || ''
+  };
+}
+async function provision() {
+  requireRunId();
+  requireSecret();
+  if (process.env.QA_ALLOW_FICTIONAL_EMAILS !== 'true') {
+    throw new Error('Fictional QA identities are disabled. Set repository variable QA_ALLOW_FICTIONAL_EMAILS=true to enable this DEV-only mode.');
+  }
+  await fs.mkdir(fixtureDir, { recursive: true });
+  const manifest = { run_id: runId, project_id: projectId, email_domain: domain, accounts: {} };
+  await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
+  for (const role of ['coach', 'parent']) {
+    const email = 'qa-' + role + '-' + runId.toLowerCase() + '@' + domain;
+    const password = randomBytes(32).toString('base64url') + 'Aa1!';
+    const user = await authRequest('/admin/users', 'POST', { email, password, email_confirm: true });
+    if (!user?.id || user.email !== email || !user.email_confirmed_at) {
+      throw new Error('Supabase did not return a confirmed fictional ' + role + ' account.');
+    }
+    manifest.accounts[role] = { id: user.id, email, password };
+    await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
+    process.stdout.write('::add-mask::' + password + '\n');
+    if (process.env.GITHUB_ENV) {
+      const prefix = 'QA_' + role.toUpperCase();
+      await fs.appendFile(process.env.GITHUB_ENV,
+        prefix + '_USER_ID=' + user.id + '\n' +
+        prefix + '_EMAIL=' + email + '\n' +
+        prefix + '_PASSWORD=' + password + '\n');
+    }
+    console.log('PASS: Supabase DEV provisioned a confirmed fictional ' + role + ' identity; no email was sent.');
+  }
+  console.log('PASS: two run-scoped @example.test identities are ready for actual application sign-in.');
+}
+async function cleanup() {
+  requireRunId();
+  requireSecret();
+  let manifest;
+  try { manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8')); }
+  catch {
+    await writeSummary({
+      run_id: runId, project_id: projectId, fictional_email_domain: domain,
+      account_provisioning: 'No fictional accounts were provisioned in this run.',
+      data_mutation: 'No QA fixture mutation was recorded.',
+      cleanup_status: 'NOT REQUIRED', fixture_rows: []
+    });
+    console.log('No fixture manifest exists; there are no run-owned Auth users to clean up.');
+    return;
+  }
+  const coach = manifest.accounts?.coach || null;
+  const parent = manifest.accounts?.parent || null;
+  let academy = null, family = null;
+  let students = [], batches = [], sessions = [], children = [], links = [], requests = [];
+  let cleanupRpc = 'NOT RUN', authCleanup = 'NOT RUN', residualRows = 'NOT RUN';
+  let failure = '';
+  try {
+    if (coach) {
+      const found = await rows('academies', {
+        owner_id: 'eq.' + coach.id,
+        name: 'like.QA-' + runId + '*',
+        select: 'id,name,owner_id'
+      });
+      if (found.length > 1) throw new Error('More than one run-prefixed academy belongs to this QA Coach; refusing broad cleanup.');
+      academy = found[0] || null;
+      if (academy && (academy.owner_id !== coach.id || !String(academy.name).startsWith('QA-' + runId + '-'))) {
+        throw new Error('Academy ownership/name guard failed; refusing cleanup.');
+      }
+    }
+    if (parent) {
+      const found = await rows('parent_families', {
+        owner_id: 'eq.' + parent.id,
+        name: 'like.QA-' + runId + '*',
+        select: 'id,name,owner_id'
+      });
+      if (found.length > 1) throw new Error('More than one run-prefixed family belongs to this QA Parent; refusing broad cleanup.');
+      family = found[0] || null;
+      if (family && (family.owner_id !== parent.id || !String(family.name).startsWith('QA-' + runId + '-'))) {
+        throw new Error('Family ownership/name guard failed; refusing cleanup.');
+      }
+    }
+    if (academy) {
+      const id = academy.id;
+      [students, batches, sessions, links, requests] = await Promise.all([
+        rows('students', { academy_id: 'eq.' + id, select: 'id,name' }),
+        rows('batches', { academy_id: 'eq.' + id, select: 'id,name' }),
+        rows('class_sessions', { academy_id: 'eq.' + id, select: 'id' }),
+        rows('parent_coach_links', { academy_id: 'eq.' + id, select: 'id' }),
+        rows('parent_connection_requests', { academy_id: 'eq.' + id, select: 'id' })
+      ]);
+    }
+    if (family) children = await rows('family_children', { family_id: 'eq.' + family.id, select: 'id,name' });
+
+    const result = await restRequest('/rpc/qa_cleanup_parent_plus_run', 'POST', {
+      p_academy: academy?.id || null,
+      p_family: family?.id || null,
+      p_coach: coach?.id || null,
+      p_parent: parent?.id || null,
+      p_staff: null
+    });
+    if (!result?.ok) throw new Error('The DEV run-owned cleanup RPC did not confirm success.');
+    cleanupRpc = 'PASS';
+
+    for (const account of [coach, parent].filter(Boolean)) {
+      await authRequest('/admin/users/' + encodeURIComponent(account.id), 'DELETE');
+      const check = await fetch(baseUrl + '/auth/v1/admin/users/' + encodeURIComponent(account.id), {
+        method: 'GET', redirect: 'error', headers: { apikey: key }, signal: AbortSignal.timeout(20000)
+      });
+      if (check.status !== 404) throw new Error('A run-owned Auth user still exists after deletion; refusing to claim cleanup.');
+    }
+    authCleanup = 'PASS';
+
+    const checks = [];
+    if (academy) {
+      checks.push(['academies', { id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['students', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['batches', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['class_sessions', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['attendance', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['parent_coach_links', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+      checks.push(['parent_connection_requests', { academy_id: 'eq.' + academy.id, select: 'id' }]);
+    }
+    if (family) {
+      checks.push(['parent_families', { id: 'eq.' + family.id, select: 'id' }]);
+      checks.push(['family_children', { family_id: 'eq.' + family.id, select: 'id' }]);
+      checks.push(['family_moments', { family_id: 'eq.' + family.id, select: 'id' }]);
+      checks.push(['family_todos', { family_id: 'eq.' + family.id, select: 'id' }]);
+      checks.push(['family_events', { family_id: 'eq.' + family.id, select: 'id' }]);
+    }
+    for (const [table, filter] of checks) {
+      const remaining = await rows(table, filter);
+      if (remaining.length) throw new Error('Run-owned residual rows remain in ' + table + '.');
+    }
+    residualRows = 'PASS';
+  } catch (error) {
+    failure = error instanceof Error ? error.message : 'Unknown cleanup failure';
+  }
+
+  const extras = {
+    academyName: academy?.name || '',
+    academyId: academy?.id || '',
+    familyId: family?.id || '',
+    childName: children.map(item => item.name).join('; ')
+  };
+  const fixtureRows = [
+    fixtureRow('Coach', coach, extras, authCleanup === 'PASS' ? 'DELETED + VERIFIED' : 'CLEANUP NEEDS ATTENTION'),
+    fixtureRow('Parent', parent, extras, authCleanup === 'PASS' ? 'DELETED + VERIFIED' : 'CLEANUP NEEDS ATTENTION')
+  ];
+  const summary = {
+    run_id: runId,
+    project_id: projectId,
+    fictional_email_domain: domain,
+    account_provisioning: 'Run-scoped fictional Coach and Parent accounts were created directly in parentplus-dev with email_confirm=true through the Supabase Admin API. No email was sent. Passwords were temporary and are not included in this report.',
+    data_mutation: failure
+      ? 'Fictional run-owned DEV records were created. Cleanup did not fully verify; do not reuse these fixtures until the failure is resolved. No unrelated records were targeted.'
+      : 'Fictional run-owned DEV records were created through the application and removed through the restricted cleanup RPC. No unrelated records were targeted.',
+    account_count: [coach, parent].filter(Boolean).length,
+    cleanup_rpc: cleanupRpc,
+    auth_user_cleanup: authCleanup,
+    residual_row_verification: residualRows,
+    cleanup_status: failure ? 'FAIL' : 'PASS',
+    cleanup_error: failure,
+    fixture_ids: {
+      coach_user_id: coach?.id || null,
+      parent_user_id: parent?.id || null,
+      academy_id: academy?.id || null,
+      student_ids: students.map(item => item.id),
+      batch_ids: batches.map(item => item.id),
+      class_session_ids: sessions.map(item => item.id),
+      family_id: family?.id || null,
+      parent_child_ids: children.map(item => item.id),
+      parent_link_ids: links.map(item => item.id),
+      parent_request_ids: requests.map(item => item.id)
+    },
+    fixture_rows: fixtureRows
+  };
+  await writeSummary(summary);
+  if (!failure) {
+    await fs.rm(manifestPath, { force: true });
+    console.log('PASS: run-owned database rows, Auth users and residual checks are clean.');
+  } else {
+    console.error('FAIL: QA cleanup did not complete: ' + failure);
+    throw new Error('QA cleanup failed. Run-owned fixture IDs are preserved in the sanitized summary; credentials remain only on the ephemeral runner.');
+  }
+}
+
+if (mode === 'provision') await provision();
+else if (mode === 'cleanup') await cleanup();
+else throw new Error('Usage: node scripts/qa-hosted-write-journeys.mjs <provision|cleanup>');
