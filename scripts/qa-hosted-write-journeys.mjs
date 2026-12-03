@@ -112,6 +112,17 @@ async function cleanup() {
   }
   const coach = manifest.accounts?.coach || null;
   const parent = manifest.accounts?.parent || null;
+  if (!coach && !parent) {
+    await writeSummary({
+      run_id: runId, project_id: projectId, fictional_email_domain: domain,
+      account_provisioning: 'No fictional Auth account was created; provisioning failed before any run-owned user existed.',
+      data_mutation: 'No application fixture mutation was recorded.',
+      cleanup_status: 'NOT REQUIRED', fixture_rows: []
+    });
+    await fs.rm(manifestPath, { force: true });
+    console.log('No Auth users were created; no database cleanup was required.');
+    return;
+  }
   let academy = null, family = null;
   let students = [], batches = [], sessions = [], children = [], links = [], requests = [];
   let cleanupRpc = 'NOT RUN', authCleanup = 'NOT RUN', residualRows = 'NOT RUN';
