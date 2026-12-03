@@ -280,16 +280,16 @@ async function cleanup() {
     // Revoke every browser session before deleting its Auth identity. Refresh tokens
     // must fail after global logout; if they remain valid, retain the account for recovery.
     const sessionManifest = await fs.readFile(sessionPath, 'utf8').then(JSON.parse).catch(() => ({ started_roles: [], sessions: {} }));
-    const sessions = sessionManifest.sessions || {};
+    const capturedAuthSessions = sessionManifest.sessions || {};
     const startedRoles = sessionManifest.started_roles || [];
     const revokedRoles = [];
     for (const role of startedRoles) {
-      if (!sessions[role]?.access_token || !sessions[role]?.refresh_token) {
+      if (!capturedAuthSessions[role]?.access_token || !capturedAuthSessions[role]?.refresh_token) {
         throw new Error('Session evidence is incomplete for role ' + role + '; retaining all run-owned Auth identities for recovery.');
       }
     }
     for (const role of startedRoles) {
-      await revokeSession(sessions[role]);
+      await revokeSession(capturedAuthSessions[role]);
       revokedRoles.push(role);
     }
     sessionRevocation = revokedRoles.length ? 'PASS: ' + revokedRoles.join(', ') : 'NOT REQUIRED: no browser sessions were captured';
