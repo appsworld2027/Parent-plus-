@@ -1,26 +1,30 @@
 {
-  "request_id": "FOUNDER-20261203-DEV-AUTHENTICATED-73d9547",
+  "request_id": "FOUNDER-20261203-DEV-COACHPLUS-4aab30",
   "founder_approved": true,
   "project_id": "zcgcnycnanqkbdlwojln",
   "environment": "parentplus-dev",
   "branch": "MM/development",
-  "target_sha": "73d9547e0c3b6055b98e82578775ed13cc324207",
-  "vercel_deployment_id": "dpl_2eWG8z1cy6hPb5FgM5HvSuHEBXRg",
-  "deployment_url": "https://parent-plus-varcel-poto58974-appsworld2027.vercel.app/",
+  "target_sha": "4aab30abb4ec76e60bd6d010c10c67c676dbf0e6",
+  "vercel_deployment_id": "dpl_HijGVxkrX7fbRHAXjesr5JHE48Ew",
+  "deployment_url": "https://parent-plus-varcel-mwjglktts-appsworld2027.vercel.app/",
   "allowed_writes": [
     "synthetic-application-journeys"
   ],
-  "approval_reference": "Founder explicitly authorized fictional DEV writes and cleanup on 2 Dec 2026, requested testing proceed, and requested real testing with screenshots on 3 Dec 2026.",
+  "approval_reference": "Founder authorization recorded in the 3 Dec 2026 QA handover permits fictional DEV data creation, modification and cleanup. The current instruction requests complete Coach Plus QA remediation with screenshot evidence. This one-time request is bound to the exact commit and immutable preview listed here.",
   "scope": [
-    "Run-owned confirmed Coach, Parent and Staff fictional Auth accounts",
-    "Run-owned academy, batches, student, enrollment, class, attendance, family, parent connection, fee invoice and synthetic manual payment/reversal/void, staff assignment",
-    "Only allowlisted application writes and run-owned cleanup"
+    "Run-owned confirmed Coach, Parent and Staff Auth users using reserved example.test identities",
+    "Owner-created academy and fee-enabled batch; fictional student/child and enrollment",
+    "Class sessions and attendance",
+    "Parent family, coach connection request and approval",
+    "Fee invoice, synthetic manual payment, reversal and void",
+    "Staff invitation redemption and batch assignment",
+    "Only allowlisted application writes and run-owned cleanup; verify residual rows, revoke sessions and delete run-owned Auth users"
   ],
   "prohibited": [
-    "Production",
-    "Real users or children",
-    "Real email or external communication",
-    "Actual payment or payment gateway",
+    "Production data or production deployments",
+    "Real users, children, parents or phone numbers",
+    "Real email, WhatsApp, push or external communications",
+    "Actual payments or payment gateway",
     "Unrelated data access or deletion"
   ]
 }
