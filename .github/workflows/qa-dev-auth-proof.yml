@@ -1,16 +1,15 @@
 name: DEV QA Auth provisioning proof
 on:
-  push:
-    branches: [MM/development]
+  deployment_status:
 permissions:
   contents: read
   deployments: read
 concurrency:
-  group: parent-plus-dev-auth-proof
+  group: parent-plus-dev-auth-proof-${{ github.event.deployment.sha || github.run_id }}
   cancel-in-progress: false
 jobs:
   auth-proof:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -63,12 +62,14 @@ jobs:
           JS
 
   hosted-auth:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')
     needs: auth-proof
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      QA_TARGET_SHA: ${{ github.sha }}
+      QA_TARGET_SHA: ${{ github.event.deployment.sha }}
+      QA_DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+      QA_DEPLOYED_COMMIT: ${{ github.event.deployment.sha }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -80,12 +81,6 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npx playwright install --with-deps chromium
-      - name: Wait for the Vercel preview for this exact commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          QA_DEPLOY_WAIT_ATTEMPTS: '40'
-          QA_DEPLOY_WAIT_SLEEP_SECONDS: '15'
-        run: bash scripts/wait-for-vercel-preview.sh
       - name: Verify preview URL, deployed SHA and development backend
         env:
           QA_EXPECTED_DEV_PROJECT: zcgcnycnanqkbdlwojln
@@ -94,10 +89,13 @@ jobs:
           import fs from 'node:fs';
           const url = new URL(process.env.QA_DEPLOYMENT_URL);
           if (url.protocol !== 'https:' || url.hostname === 'parent-plus-varcel.vercel.app' || !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved or production Vercel URL');
-          if (process.env.QA_DEPLOYED_COMMIT !== process.env.QA_TARGET_SHA) throw new Error('Preview SHA does not match workflow commit');
+          if (process.env.QA_DEPLOYED_COMMIT !== process.env.QA_TARGET_SHA || !/^[a-f0-9]{40}$/.test(process.env.QA_DEPLOYED_COMMIT || '')) throw new Error('Preview SHA does not match workflow commit');
+          if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('Unapproved or production preview host');
           const config = JSON.parse(fs.readFileSync('config/public-client.json','utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview is not configured for parentplus-dev');
-          console.log(JSON.stringify({preview:url.origin,deployedCommit:process.env.QA_DEPLOYED_COMMIT,backend:'parentplus-dev'}));
+          const response = await fetch(url.origin, {redirect:'error',signal:AbortSignal.timeout(15000)});
+          if (!response.ok) throw new Error('Preview HTTP ' + response.status);
+          console.log(JSON.stringify({preview:url.origin,deployedCommit:process.env.QA_DEPLOYED_COMMIT,httpStatus:response.status,backend:'parentplus-dev'}));
           JS
       - name: Verify real Coach and Parent browser sign-in
         env:
