@@ -218,15 +218,32 @@ jobs:
         shell: bash
         env:
           PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_TARGET_ENV: preview
           QA_CAPTURE_E2E_SHOTS: 'true'
           QA_E2E_OUTPUT_DIR: ${{ env.QA_E2E_OUTPUT_DIR }}
         run: |
           mkdir -p "$(dirname "$QA_E2E_OUTPUT_DIR")"
           set +e
-          npx playwright test --reporter=json > "$QA_E2E_RESULTS_FILE"
+          npx playwright test --grep-invert 'SS-12' --reporter=json > "$QA_E2E_RESULTS_FILE"
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Verify locked SS-12 against a local production build (no production deployment)
+        id: production_ss12
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        env:
+          QA_TARGET_ENV: production
+        run: |
+          mkdir -p qa-results/hosted-e2e
+          set +e
+          npx playwright test e2e/acceptance/login-session-stability.spec.ts --grep 'SS-12' --reporter=line > qa-results/hosted-e2e/production-ss12.log 2>&1
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Local production SS-12 exit code: $code" >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
       - name: Build full canonical scenario report and dated workbook
@@ -238,6 +255,9 @@ jobs:
           mkdir -p qa-results/write-journeys
           node scripts/build-hosted-qa-report.mjs
           node scripts/build-feature-coverage.mjs
+          if [ -f qa-results/hosted-e2e/production-ss12.log ]; then
+            cp qa-results/hosted-e2e/production-ss12.log "$QA_REPORT_DIR/PRODUCTION-SS12.log"
+          fi
           if [ -f "$QA_FIXTURE_SUMMARY_FILE" ]; then
             cp "$QA_FIXTURE_SUMMARY_FILE" "$QA_REPORT_DIR/FIXTURE-SUMMARY.json"
           fi
@@ -311,6 +331,10 @@ jobs:
           fi
           if [ "${{ steps.hosted_e2e.outputs.exit_code }}" != "0" ]; then
             echo "Hosted Playwright suite failed; inspect the reconciled suite report."
+            exit 1
+          fi
+          if [ "${{ steps.production_ss12.outputs.exit_code }}" != "0" ]; then
+            echo "Locked SS-12 failed against the local production build; inspect PRODUCTION-SS12.log."
             exit 1
           fi
           if [ "${{ steps.browser.outcome }}" != "success" ]; then
