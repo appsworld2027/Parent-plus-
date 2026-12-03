@@ -85,12 +85,11 @@ async function provision() {
     manifest.accounts[role] = { id: user.id, email, password };
     await fs.writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
     process.stdout.write('::add-mask::' + password + '\n');
-    if (process.env.GITHUB_ENV) {
-      const prefix = 'QA_' + role.toUpperCase();
-      await fs.appendFile(process.env.GITHUB_ENV,
-        prefix + '_USER_ID=' + user.id + '\n' +
-        prefix + '_EMAIL=' + email + '\n' +
-        prefix + '_PASSWORD=' + password + '\n');
+    if (process.env.GITHUB_OUTPUT) {
+      await fs.appendFile(process.env.GITHUB_OUTPUT,
+        role + '_user_id=' + user.id + '\n' +
+        role + '_email=' + email + '\n' +
+        role + '_password=' + password + '\n');
     }
     console.log('PASS: Supabase DEV provisioned a confirmed fictional ' + role + ' identity; no email was sent.');
   }
