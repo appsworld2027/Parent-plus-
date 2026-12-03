@@ -29,8 +29,8 @@ for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
   fi
 
   combined_status="$(gh api -H 'Accept: application/vnd.github+json' "${API}/commits/${QA_TARGET_SHA}/status")"
-  vercel_state="$(jq -r '([.statuses[] | select(.context == "Vercel")][0] // {}) | .state // empty' <<<"$combined_status")"
-  vercel_target="$(jq -r '([.statuses[] | select(.context == "Vercel")][0] // {}) | .target_url // empty' <<<"$combined_status")"
+  vercel_state="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .state // empty' <<<"$combined_status")"
+  vercel_target="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .target_url // empty' <<<"$combined_status")"
 
   if [[ "$vercel_state" == "failure" || "$vercel_state" == "error" ]]; then
     echo "BLOCKED: Vercel reported $vercel_state for exact commit $QA_TARGET_SHA ($vercel_target)." >&2
