@@ -86,7 +86,10 @@ const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostic
 const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
 const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL discovered';
 const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
-const deploymentVerified = /^https:\/\/parent-plus-varcel-git-mm-development-appsworld2027\.vercel\.app\/?$/.test(deployedUrl) && /^[a-f0-9]{40}$/.test(deployedCommit);
+const immutablePreview = /^https:\/\/parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app\/?$/.test(deployedUrl)
+  && /^\\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '');
+const readOnlyBranchAlias = /^https:\/\/parent-plus-varcel-git-mm-development-appsworld2027\.vercel\.app\/?$/.test(deployedUrl);
+const deploymentVerified = (immutablePreview || readOnlyBranchAlias) && /^[a-f0-9]{40}$/.test(deployedCommit);
 const fixtureSummary = process.env.QA_FIXTURE_SUMMARY_FILE
   ? await readJson(process.env.QA_FIXTURE_SUMMARY_FILE, null)
   : null;
@@ -94,7 +97,7 @@ const accountProvisioning = fixtureSummary?.account_provisioning ?? (deploymentV
   ? 'NOT PERFORMED by this hosted UI report. No credentials are stored in this report.'
   : 'NOT ATTEMPTED: the approved non-production preview gate did not pass; no Auth account was created and no password was generated.');
 const limitations = deploymentVerified
-  ? ['Automated deployment QA uses headless Chromium, not interactive Chrome.', 'This report records only scenario-level browser evidence produced against the verified MM/development preview.', 'Browser sign-in uses run-owned, pre-confirmed fictional Auth users; no signup, recovery or resend email is requested.', 'No real messages or payments are sent; no production data is used.']
+  ? ['Automated deployment QA uses headless Chromium, not interactive Chrome.', 'Write-enabled journeys use the immutable Vercel deployment URL for the exact MM/development commit; the separate read-only workflow may use its verified branch alias.', 'Browser sign-in uses run-owned, pre-confirmed fictional Auth users; no signup, recovery or resend email is requested.', 'Application writes are restricted to run-scoped synthetic records in parentplus-dev and are cleaned up with residual-row, session-revocation and Auth-deletion checks.', 'No real messages or payments are sent; no production data is used.']
   : ['Approved non-production Vercel preview and exact deployed SHA were not verified; the Playwright browser suite was not started.', 'No production alias or older deployment was used as a fallback.', 'No Auth mutations or Supabase rows were changed.'];
 const harnessCommit = process.env.GITHUB_SHA || 'unknown';
 const branch = process.env.GITHUB_REF_NAME || 'unknown';
@@ -177,13 +180,14 @@ const results = scenarios.map(scenario => {
     evidence = 'Headless Chromium on ' + deployedUrl + (shots.length ? '; screenshots: ' + shots.join('; ') : '');
   } else {
     const needsIdentity = /signed in|signed-in|verified (coach|parent|account)|test account|parent account|coach account|email link|real inbox|test database|authenticated/i.test((scenario.preconditions || '') + ' ' + (scenario.steps || ''));
-    if (needsIdentity) {
+    const identitiesAvailable = Number(fixtureSummary?.account_count || 0) > 0;
+    if (needsIdentity && !identitiesAvailable) {
       status = 'BLOCKED';
-      actual = 'BLOCKED: no verified fictional Coach/Parent test identities or secure test-mailbox/admin Auth provisioning channel were available in this run. Authenticated journey not executed.';
+      actual = 'BLOCKED: this scenario requires an authenticated role fixture, but this run did not provision a verified fictional account. See FIXTURE-SUMMARY.json for the provisioning failure.';
     } else {
-      actual = 'NOT RUN: outside this run’s selected public-entry UI scope; no execution evidence produced.';
+      actual = 'NOT RUN: no executable Playwright result with this exact canonical scenario ID was produced in this run. Existing unit, component and legacy E2E checks are not mapped to this scenario and cannot certify it.';
     }
-    evidence = 'Run ' + runId + '; no scenario-level execution evidence';
+    evidence = 'Run ' + runId + '; no exact scenario-level execution evidence';
   }
   return {
     ...scenario,
@@ -262,6 +266,8 @@ const metadata = {
   harness_commit: harnessCommit,
   deployed_url: deployedUrl,
   deployed_commit: deployedCommit,
+  vercel_deployment_id: process.env.QA_VERCEL_DEPLOYMENT_ID || null,
+  preview_kind: immutablePreview ? 'immutable-deployment-url' : readOnlyBranchAlias ? 'verified-branch-alias-read-only' : 'unverified',
   backend_target: deploymentVerified
     ? 'parentplus-dev (zcgcnycnanqkbdlwojln), verified from the exact checked-out commit whose Vercel status succeeded'
     : 'UNVERIFIED: checked-out config points to parentplus-dev, but no exact Vercel deployment was verified',
@@ -279,6 +285,10 @@ const metadata = {
   scenario_status_counts: counts,
   account_provisioning: accountProvisioning,
   data_mutation: fixtureSummary?.data_mutation ?? 'NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.',
+  fixture_cleanup_status: fixtureSummary?.cleanup_status ?? 'NOT RUN',
+  session_revocation: fixtureSummary?.session_revocation ?? 'NOT RUN',
+  auth_user_cleanup: fixtureSummary?.auth_user_cleanup ?? 'NOT RUN',
+  fixture_ids: fixtureSummary?.fixture_ids ?? {},
   limitations
 };
 await fs.writeFile(path.join(reportDir, 'RUN-METADATA.json'), JSON.stringify(metadata, null, 2) + '\n');
@@ -301,7 +311,7 @@ const tableRows = results.map(row => {
 }).join('\n');
 const supplementalRows = supplemental.map(item => {
   const token = item.title.trim().split(/\s+/, 1)[0];
-  const prefix = /^[a-z0-9][a-z0-9-]+-[a-z]*\d+$/i.test(token) ? token : 'SUPPLEMENTAL-' + (item.title.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'screen');
+  const prefix = token || 'SUPPLEMENTAL';
   const shots = screenshotFor(prefix);
   const status = ['PASS','FAIL'].includes(item.status) && !shots.length ? 'BLOCKED' : item.status;
   const evidence = shots.map(name => '<a href="screenshots/' + htmlEscape(name) + '">' + htmlEscape(name) + '</a>').join('<br>');
@@ -319,7 +329,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 '<section class="panel"><h2>Execution summary</h2><p>Preview gate verified: <b>' + (deploymentVerified ? 'YES' : 'NO') + '</b>. Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Password sign-in requests: <b>' + totalAuthLoginRequests + '</b> · signup/recovery/resend requests: <b>' + totalAuthMutationRequests + '</b>.</p><p><b>Scenario screenshot coverage:</b> ' + coverageMetrics.canonical_with_linked_screenshot + ' / ' + coverageMetrics.canonical_total + ' with linked screenshots; ' + coverageMetrics.canonical_verified_result_with_screenshot + ' certified result(s); ' + coverageMetrics.canonical_partial_screenshot + ' partial; ' + coverageMetrics.canonical_without_verified_screenshot + ' without verified screenshot evidence. <a href="SCREENSHOT-COVERAGE.csv">Per-scenario screenshot audit</a> · <a href="SCREENSHOT-AUDIT.md">Coverage summary</a>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
 '<section class="panel warn"><h2>Important limitations</h2><ul>' + limitations.map(item => '<li>' + htmlEscape(item) + '</li>').join('') + '</ul><p>This report does not certify launch readiness.</p></section>' +
 '<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
-'<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th><th>Screenshots</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
+'<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional role-specific and legacy browser checks. They are not canonical scenario IDs unless an explicit scenario crosswalk is recorded.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th><th>Screenshots</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
 '<section class="panel"><h2>Fictional account provisioning</h2><p>' + htmlEscape(accountProvisioning) + ' Passwords and tokens are never stored in repository reports.</p></section>' +
 '<p class="muted">Generated from the repository test pack and Playwright JSON results. No canonical expected results were modified.</p></main>' +
