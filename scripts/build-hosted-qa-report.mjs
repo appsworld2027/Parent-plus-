@@ -243,7 +243,7 @@ const fixtureRows = fixtureSummary?.fixture_rows ?? [
   { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; no run-owned account manifest was supplied.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
   { role: 'Staff / assistant', email: 'qa-staff-20261203@example.test', display_name: 'Fictional Staff', academy: 'QA Academy 20261203', child: 'N/A', age: 'N/A', batch: 'N/A', class: 'N/A', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Provision only if the role is supported; requires secure Auth Admin provisioning.' }
 ];
-const fixtureHeaders = ['role','email','display_name','academy','child','age','batch','class','account_status','credential_status','blocker'];
+const fixtureHeaders = Object.keys(fixtureRows[0] ?? {});
 await fs.writeFile(path.join(reportDir, 'FIXTURE-PLAN.csv'), csvText(fixtureHeaders, fixtureRows));
 
 const counts = results.reduce((acc, row) => { acc[row.tester_status] = (acc[row.tester_status] || 0) + 1; return acc; }, {});
