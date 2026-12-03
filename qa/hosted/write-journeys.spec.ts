@@ -45,6 +45,7 @@ type Diagnostic = {
   pageErrors: string[];
   consoleErrors: string[];
   authMutationRequests: string[];
+  authLoginRequests: string[];
   blockedWrites: { method: string; origin: string; path: string }[];
   allowedWrites: string[];
   screenshotCount: number;
@@ -69,6 +70,7 @@ async function installGuard(page: Page) {
     pageErrors: [],
     consoleErrors: [],
     authMutationRequests: [],
+    authLoginRequests: [],
     blockedWrites: [],
     allowedWrites: [],
     screenshotCount: 0
@@ -84,6 +86,9 @@ async function installGuard(page: Page) {
       const url = new URL(request.url());
       if (url.origin === devOrigin && /^\/auth\/v1\/(signup|recover|resend)(?:$|\/)/.test(url.pathname)) {
         diagnostic.authMutationRequests.push(request.method() + ' ' + url.pathname);
+      }
+      if (url.origin === devOrigin && url.pathname === '/auth/v1/token' && request.method() === 'POST') {
+        diagnostic.authLoginRequests.push(request.method() + ' ' + url.pathname);
       }
     } catch { /* Non-HTTP browser requests are not authentication mutations. */ }
   });
@@ -211,6 +216,7 @@ test.afterEach(async ({}, info: TestInfo) => {
         page_errors: diagnostic.pageErrors,
         console_errors: diagnostic.consoleErrors,
         auth_mutation_requests: diagnostic.authMutationRequests,
+        auth_login_requests: diagnostic.authLoginRequests,
         blocked_writes: diagnostic.blockedWrites,
         allowed_write_paths: diagnostic.allowedWrites,
         screenshot_count: diagnostic.screenshotCount,
