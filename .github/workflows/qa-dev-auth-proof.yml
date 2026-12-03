@@ -114,18 +114,19 @@ jobs:
               const password = randomBytes(32).toString('base64url') + 'Aa1!';
               const result = {role, status:'FAIL', cleanup:'NOT RUN', deployed_sha:sha, target:target.origin};
               results.push(result);
-              let id, token, context;
+              let id, token, context, phase = 'provision';
               try {
                 const user = await admin('', 'POST', {email,password,email_confirm:true});
                 id = user.id;
                 if (!id || user.email !== email || !user.email_confirmed_at) throw Error('Unexpected fixture');
+                phase = 'browser login form';
                 context = await browser.newContext();
                 const page = await context.newPage();
                 await page.route('**/*', async route => {
                   const request = route.request(), url = new URL(request.url());
                   const method = request.method();
                   if (url.origin === target.origin && ['GET','HEAD','OPTIONS'].includes(method)) return route.continue();
-                  if (url.origin === dev && (['GET','HEAD','OPTIONS'].includes(method) || (method === 'POST' && ['/auth/v1/token','/auth/v1/logout'].includes(url.pathname)))) return route.continue();
+                  if (url.origin === dev && (['GET','HEAD','OPTIONS'].includes(method) || (method === 'POST' && ['/auth/v1/token','/auth/v1/logout','/rest/v1/rpc/assistant_my_access'].includes(url.pathname)))) return route.continue();
                   return route.abort();
                 });
                 await page.goto(new URL(role === 'parent' ? '/parent' : '/',target).href,{waitUntil:'domcontentloaded'});
@@ -133,17 +134,19 @@ jobs:
                 await page.getByLabel('Password',{exact:true}).fill(password);
                 const tokenResponse = page.waitForResponse(r => r.url().startsWith(dev + '/auth/v1/token?') && r.request().method()==='POST',{timeout:20000});
                 await page.getByRole('button',{name:'Sign in',exact:true}).click();
+                phase = 'password authentication';
                 const response = await tokenResponse;
                 if (!response.ok()) throw Error('Browser password sign-in HTTP ' + response.status());
                 const session = await response.json(); token = session.access_token;
                 if (!token || session.user?.id !== id) throw Error('Unexpected browser login identity');
+                phase = 'onboarding screen';
                 const marker = role === 'coach' ? page.getByRole('heading',{name:'Your academy, your way.'}) : page.getByText('Your family, your space',{exact:true});
                 await expect(marker).toBeVisible({timeout:25000});
                 await page.screenshot({path:'qa-auth-evidence/'+role+'-onboarding.png',fullPage:true});
                 result.status='PASS';
                 console.log('PASS: actual '+role+' browser sign-in and fresh onboarding screen');
               } catch {
-                console.log('FAIL: '+role+' browser flow (details suppressed to protect credentials)');
+                console.log('FAIL: '+role+' browser flow at '+phase+' (details suppressed to protect credentials)');
               } finally {
                 await context?.close();
                 try {
@@ -155,6 +158,7 @@ jobs:
                   if (id) {
                     await admin('/'+id,'DELETE');
                     result.cleanup='PASS';
+                    console.log('PASS: '+role+' run-owned fixture cleanup');
                   }
                 }
               }
