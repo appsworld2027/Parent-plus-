@@ -5,6 +5,7 @@ on:
 permissions:
   contents: read
   deployments: read
+  statuses: read
 concurrency:
   group: parent-plus-dev-auth-proof-${{ github.sha }}
   cancel-in-progress: false
