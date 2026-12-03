@@ -16,6 +16,8 @@
 - Expected M02: Enter your password. Observed both inline and notification message `Enter your password.` The app stayed on the sign-in screen.
 - Manual observation: PASS. Current browser screenshot captured in chat, not exported to this dated folder; therefore formal screenshot-linked headless certification remains outstanding. No credentials were provided, no account created, and source validation returns before Auth requests.
 
+- Canonical ID `login-signup-password-rules-X-011` (SU-11): filled both password fields with an unregistered fictional string, verified Show password revealed both fields and Hide password obscured them again. Both states were captured in chat screenshots. Partial evidence only: clipboard paste, autofill, and password-manager integration were not tested. No account creation was submitted.
+
 ## Historical supplied trace
 Legacy test TILE-03, e2e/coach-v3-topbar-today.spec.ts:83. The attached screenshot is the final real trace frame from the founder-supplied Playwright trace, not a newly executed hosted test. The trace used fictional mocked transport, and the deployed SHA could not be recovered from the trace alone.
 - Expected: 0 attended (0 late) · 1 absent · 0 excused · 1 class.
