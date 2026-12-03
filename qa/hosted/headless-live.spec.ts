@@ -19,13 +19,13 @@ function safeText(value: string) {
 }
 async function screenshot(page: import('@playwright/test').Page, label: string, info: import('@playwright/test').TestInfo) {
   await fs.mkdir(screenshotDir, { recursive: true });
-  const scenario = info.title.match(/^([a-z0-9-]+-X-\d{3})/i);
-  const prefix = scenario ? scenario[1] : 'SUPPLEMENTAL';
+  const firstToken = info.title.trim().split(/\s+/, 1)[0];
+  const prefix = /^[a-z0-9][a-z0-9-]+-[a-z]*\d+$/i.test(firstToken) ? firstToken : 'SUPPLEMENTAL-' + slug(info.title);
   const index = (screenshotCounts.get(info.testId) ?? 0) + 1;
-  screenshotCounts.set(info.testId, index);
   const filename = prefix + '--' + slug(label) + '-' + index + '.png';
   const filepath = path.join(screenshotDir, filename);
   await page.screenshot({ path: filepath, fullPage: true, animations: 'disabled', timeout: 20000 });
+  screenshotCounts.set(info.testId, index);
   await info.attach(label, { path: filepath, contentType: 'image/png' });
 }
 async function open(page: import('@playwright/test').Page, route: string) {
@@ -67,7 +67,7 @@ test.beforeEach(async ({ page }, info) => {
 });
 
 test.afterEach(async ({ page }, info) => {
-  try { await screenshot(page, 'final-screen', info); } catch { /* Preserve the original assertion result. */ }
+  try { await screenshot(page, 'final-screen', info); } catch { /* Prior successful, scenario-linked screenshots remain valid evidence. */ }
   const diagnostic = diagnosticByTest.get(info.testId);
   const current = new URL(page.url());
   current.search = '';
@@ -82,10 +82,12 @@ test.afterEach(async ({ page }, info) => {
       page_errors: diagnostic?.pageErrors ?? [],
       console_errors: diagnostic?.consoleErrors ?? [],
       auth_mutation_requests: diagnostic?.authMutations ?? [],
+      screenshot_count: screenshotCounts.get(info.testId) ?? 0,
       note: 'Request paths only; no request bodies, cookies, headers, passwords, tokens or email-link codes are recorded.'
     }, null, 2) + '\n'
   );
   expect(diagnostic?.authMutations ?? [], 'This UI-only run must not create accounts, sign in, or send recovery emails').toEqual([]);
+  expect(screenshotCounts.get(info.testId) ?? 0, 'Every executed browser test must have at least one successfully captured scenario-linked screenshot').toBeGreaterThan(0);
 });
 
 test('login-signup-password-rules-X-013 Coach signup opens on the deployed Vercel app', async ({ page }) => {

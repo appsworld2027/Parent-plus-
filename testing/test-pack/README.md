@@ -6,6 +6,15 @@ Vercel web preview is the primary functional test interface for both Coach Plus 
 
 The founder authorizes adding, updating and deleting **fictional test data** on the dev project. Use a unique run identifier and owned fixtures, record their identifiers, verify role access, preserve unrelated records and clean up only run-owned data after dependent cases finish. Use supported verified test-account provisioning; do not bypass authorization, send real communications or store credentials in results. Use local/disposable services for security/load cases and simulated external side effects.
 
+
+## Mandatory screenshot evidence — founder directive, 3 Dec 2026
+
+- Use real headless Playwright against the verified non-production Vercel preview as the primary UI QA method. Every executed UI scenario must capture at least one real screenshot linked to its **exact canonical test ID**; capture relevant state before and after the action, and each distinct validation or failure state where applicable.
+- Name evidence `<test_id>--<state>-<sequence>.png`. Preserve images, diagnostics, exact tested/deployed SHA, data/fixture IDs, actual results and expected results in the standard dated HTML/Excel/CSV report. For a failed test, capture the actual failure state; never reuse an unrelated image or fabricate evidence.
+- An assertion result alone is insufficient for a certified UI scenario: a PASS without a valid matching screenshot must be BLOCKED pending screenshot evidence. An uncaptured failure must remain visible as an attempted failed assertion and an evidence blocker. A screenshot alone does not prove the expected result. Partial flows stay BLOCKED even when an image is present.
+- Every canonical scenario, including unexecuted ones, must appear in the per-scenario screenshot coverage register; mark missing evidence explicitly instead of silently treating it as coverage. Report the screenshot coverage numerator and denominator separately from raw screenshot count. Never claim full screenshot coverage until all required scenarios are actually executed and evidenced.
+- Non-UI security, database, load, integration and device scenarios require their real test method and independently verifiable raw evidence. Where a truthful screenshot can show a relevant actual result, include it; do not substitute a screenshot for technical assertions or claim browser coverage for non-browser checks. Report remaining evidence gaps.
+
 ## Files
 - Coach_Plus_Test_Pack.xlsx: master (Summary, Scenarios, Test_Data, Features, Test_Type_Guide, Earlier_QA_Audit)
 - scenarios.csv and test_data.csv: the same Scenarios and Test_Data as plain text

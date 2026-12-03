@@ -57,16 +57,16 @@ async function walkFiles(directory) {
     return result;
   } catch { return []; }
 }
-function collectTests(suites, out) {
+function collectTests(suites, out, canonicalIds) {
   for (const suite of suites ?? []) {
     for (const spec of suite.specs ?? []) {
       for (const test of spec.tests ?? []) {
         const result = (test.results ?? []).slice(-1)[0] ?? {};
         const title = spec.title ?? test.title ?? '';
-        const match = title.match(/([a-z0-9-]+-X-\d{3})/i);
+        const candidate = title.trim().split(/\s+/, 1)[0];
         out.push({
           title,
-          scenarioId: match?.[1] ?? '',
+          scenarioId: canonicalIds.has(candidate) ? candidate : '',
           status: safeStatus(result.status),
           rawStatus: result.status ?? 'unknown',
           duration: result.duration ?? null,
@@ -75,7 +75,7 @@ function collectTests(suites, out) {
         });
       }
     }
-    collectTests(suite.suites, out);
+    collectTests(suite.suites, out, canonicalIds);
   }
 }
 
@@ -104,12 +104,30 @@ const scenarios = parseCsv(scenariosText);
 const dataRows = parseCsv(dataText);
 const playwright = await readJson(resultsFile, { suites: [] });
 const tests = [];
-collectTests(playwright.suites, tests);
-const screenshotFiles = (await walkFiles(sourceScreenshots)).filter(file => file.toLowerCase().endsWith('.png'));
+const canonicalIds = new Set(scenarios.map(row => row.test_id));
+collectTests(playwright.suites, tests, canonicalIds);
+// Treat only real, nonempty PNGs with a valid image header and dimensions as evidence.
+// A name alone, a broken image, or an empty placeholder must never certify a scenario.
+const screenshotFiles = [];
+const rejectedScreenshots = [];
+for (const file of (await walkFiles(sourceScreenshots)).filter(file => file.toLowerCase().endsWith('.png'))) {
+  try {
+    const bytes = await fs.readFile(file);
+    const valid = bytes.length >= 45 && bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10]))
+      && bytes.readUInt32BE(8) === 13 && bytes.toString('ascii', 12, 16) === 'IHDR'
+      && bytes.readUInt32BE(16) > 0 && bytes.readUInt32BE(20) > 0
+      && bytes.toString('ascii', bytes.length - 8, bytes.length - 4) === 'IEND';
+    if (valid) screenshotFiles.push(file); else rejectedScreenshots.push(path.basename(file));
+  } catch { rejectedScreenshots.push(path.basename(file)); }
+}
 const screenshotNames = screenshotFiles.map(file => path.basename(file));
 const screenshotFor = id => screenshotNames.filter(name => name.startsWith(id + '--') || (id === 'SUPPLEMENTAL' && name.startsWith('SUPPLEMENTAL--')));
 const testByScenario = new Map();
-for (const result of tests) if (result.scenarioId) testByScenario.set(result.scenarioId, result);
+const duplicateScenarioIds = new Set();
+for (const result of tests) if (result.scenarioId) {
+  if (testByScenario.has(result.scenarioId)) duplicateScenarioIds.add(result.scenarioId);
+  testByScenario.set(result.scenarioId, result);
+}
 
 await fs.mkdir(path.join(reportDir, 'screenshots'), { recursive: true });
 await fs.mkdir(path.join(reportDir, 'diagnostics'), { recursive: true });
@@ -135,7 +153,15 @@ const results = scenarios.map(scenario => {
   } else if (found) {
     status = found.status;
     const shots = screenshotFor(scenario.test_id);
-    if (status === 'PASS' && partialCoverage[scenario.test_id]) {
+    if (duplicateScenarioIds.has(scenario.test_id)) {
+      status = 'BLOCKED';
+      actual = 'Multiple executable results use this canonical ID. Resolve the ambiguous mapping before certification.';
+    } else if (['PASS', 'FAIL'].includes(status) && shots.length === 0) {
+      // Retain the raw failure/pass in the explanation; no terminal result is certified without screenshot evidence.
+      actual = 'BLOCKED: browser assertion result was ' + found.status + ', but no valid screenshot is linked to this exact scenario ID. '
+        + (found.error ? 'Original error: ' + found.error : 'Test: ' + found.title);
+      status = 'BLOCKED';
+    } else if (status === 'PASS' && partialCoverage[scenario.test_id]) {
       status = 'BLOCKED';
       actual = 'Partial coverage only: ' + partialCoverage[scenario.test_id];
     } else if (status === 'PASS') {
@@ -172,6 +198,42 @@ const results = scenarios.map(scenario => {
 
 const headers = Object.keys(scenarios[0] ?? {});
 await fs.writeFile(path.join(reportDir, 'SCENARIO-RESULTS.csv'), csvText(headers, results));
+const screenshotCoverage = results.map(row => {
+  const found = testByScenario.get(row.test_id);
+  const shots = screenshotFor(row.test_id);
+  return {
+    test_id: row.test_id, feature: row.feature, priority: row.priority,
+    tester_status: row.tester_status, raw_browser_status: found?.status ?? 'NOT RUN',
+    screenshot_count: shots.length, screenshot_paths: shots.map(name => 'screenshots/' + name).join('; '),
+    evidence_status: shots.length && found && !duplicateScenarioIds.has(row.test_id)
+      ? (['PASS','FAIL'].includes(row.tester_status) ? 'VERIFIED RESULT' : 'PARTIAL EVIDENCE')
+      : 'NO VERIFIED SCENARIO SCREENSHOT',
+    remaining_gap: ['PASS','FAIL'].includes(row.tester_status) && shots.length
+      ? '' : row.actual_result,
+    commit_sha: deployedCommit, date: runDate
+  };
+});
+const coverageHeaders = Object.keys(screenshotCoverage[0] ?? {});
+await fs.writeFile(path.join(reportDir, 'SCREENSHOT-COVERAGE.csv'), csvText(coverageHeaders, screenshotCoverage));
+const coverageMetrics = {
+  canonical_total: scenarios.length,
+  canonical_with_linked_screenshot: screenshotCoverage.filter(r => r.evidence_status !== 'NO VERIFIED SCENARIO SCREENSHOT').length,
+  canonical_verified_result_with_screenshot: screenshotCoverage.filter(r => r.evidence_status === 'VERIFIED RESULT').length,
+  canonical_partial_screenshot: screenshotCoverage.filter(r => r.evidence_status === 'PARTIAL EVIDENCE').length,
+  canonical_without_verified_screenshot: screenshotCoverage.filter(r => r.evidence_status === 'NO VERIFIED SCENARIO SCREENSHOT').length,
+  executed_canonical_without_verified_screenshot: screenshotCoverage.filter(r => r.raw_browser_status !== 'NOT RUN' && r.evidence_status === 'NO VERIFIED SCENARIO SCREENSHOT').length,
+  rejected_screenshot_files: rejectedScreenshots,
+  duplicated_scenario_ids: [...duplicateScenarioIds]
+};
+const screenshotAudit = [
+  '# Scenario screenshot evidence audit', '',
+  'Strict rule: each certified UI scenario has a real screenshot tied to its exact canonical ID; screenshots are not evidence of unexecuted or unrelated scenarios.',
+  '',
+  ...Object.entries(coverageMetrics).map(([k,v]) => '- ' + k + ': ' + (Array.isArray(v) ? (v.join(', ') || 'none') : v)),
+  '', 'Full screenshot coverage: ' + (coverageMetrics.canonical_without_verified_screenshot === 0 && coverageMetrics.canonical_partial_screenshot === 0 ? 'COMPLETE' : 'INCOMPLETE'),
+  '', 'See SCREENSHOT-COVERAGE.csv for every scenario. Unexecuted, partially executed and non-browser cases retain their real scope; no screenshots are fabricated.'
+].join('\n') + '\n';
+await fs.writeFile(path.join(reportDir, 'SCREENSHOT-AUDIT.md'), screenshotAudit);
 const fixtureRows = [
   { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
   { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
@@ -205,6 +267,7 @@ const metadata = {
   executed_playwright_tests: tests.length,
   supplemental_tests: supplemental.length,
   screenshot_count: screenshotFiles.length,
+  screenshot_coverage: coverageMetrics,
   auth_mutation_requests: totalAuthMutationRequests,
   scenario_status_counts: counts,
   account_provisioning: accountProvisioning,
@@ -229,7 +292,14 @@ const tableRows = results.map(row => {
     '<td>' + htmlEscape(row.actual_result) + '<div class="evidence">' + htmlEscape(row.tester_evidence) + '</div></td>' +
     '<td class="screens">' + shotHtml + '</td></tr>';
 }).join('\n');
-const supplementalRows = supplemental.map(item => '<tr><td>' + htmlEscape(item.title) + '</td><td>' + htmlEscape(item.status) + '</td><td>' + htmlEscape(item.error || 'Completed; see screenshot gallery.') + '</td></tr>').join('\n');
+const supplementalRows = supplemental.map(item => {
+  const token = item.title.trim().split(/\s+/, 1)[0];
+  const prefix = /^[a-z0-9][a-z0-9-]+-[a-z]*\d+$/i.test(token) ? token : 'SUPPLEMENTAL-' + (item.title.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'screen');
+  const shots = screenshotFor(prefix);
+  const status = ['PASS','FAIL'].includes(item.status) && !shots.length ? 'BLOCKED' : item.status;
+  const evidence = shots.map(name => '<a href="screenshots/' + htmlEscape(name) + '">' + htmlEscape(name) + '</a>').join('<br>');
+  return '<tr><td>' + htmlEscape(item.title) + '</td><td>' + htmlEscape(status) + '</td><td>' + htmlEscape(shots.length ? (item.error || 'Completed with linked screenshots.') : 'No valid scenario-linked screenshot; raw result: ' + item.status + (item.error ? '. ' + item.error : '')) + '</td><td>' + (evidence || 'No screenshot') + '</td></tr>';
+}).join('\n');
 const summaryCards = ['PASS','FAIL','BLOCKED','NOT RUN'].map(status =>
   '<div class="card"><b>' + (counts[status] || 0) + '</b><span>' + status + '</span></div>'
 ).join('');
@@ -239,10 +309,10 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 '<style>body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f7f9;color:#17202a}header{background:#17202a;color:#fff;padding:28px 4vw}header h1{margin:0 0 8px;font-size:24px}header p{margin:4px 0;color:#dbe3eb}.wrap{padding:24px 4vw}.cards{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:14px}.card b{display:block;font-size:26px}.card span{color:#56616e}.panel{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:18px;margin:16px 0}.warn{border-left:4px solid #d69e2e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}input,select{padding:9px;border:1px solid #b9c2cc;border-radius:7px;min-width:180px}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:10px;border-bottom:1px solid #e2e6eb;text-align:left;vertical-align:top}th{background:#eef1f4;position:sticky;top:0}td{max-width:460px}.status{font-weight:700}.pass{color:#18794e}.fail{color:#b42318}.blocked{color:#9a6700}.not-run{color:#667085}.evidence{font-size:12px;color:#667085;margin-top:6px;word-break:break-word}.thumb{width:110px;max-height:160px;object-fit:cover;border:1px solid #dce2e8;border-radius:5px;margin:3px}.screens{min-width:125px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.shot{display:flex;flex-direction:column;gap:5px;color:#344054;text-decoration:none;font-size:11px;word-break:break-word}.shot img{width:100%;height:160px;object-fit:contain;background:#e9edf2;border:1px solid #dce2e8;border-radius:6px}.muted{color:#667085}code{font-size:12px;word-break:break-word}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}table{font-size:12px}.wrap{padding:16px}.panel{overflow-x:auto}}</style></head><body>' +
 '<header><h1>Parent Plus — Hosted Headless QA</h1><p>Run: ' + htmlEscape(runId) + ' · Completed: ' + htmlEscape(ist) + ' IST</p><p>Environment: ' + htmlEscape(deployedUrl) + ' · Preview verified: ' + (deploymentVerified ? 'YES' : 'NO') + ' · Browser: ' + htmlEscape(metadata.browser) + '</p><p>Backend: ' + htmlEscape(metadata.backend_target) + '</p><p>Deployed commit: ' + htmlEscape(deployedCommit) + ' · Harness commit: ' + htmlEscape(harnessCommit) + '</p></header><main class="wrap">' +
 '<section class="cards">' + summaryCards + '</section>' +
-'<section class="panel"><h2>Execution summary</h2><p>Preview gate verified: <b>' + (deploymentVerified ? 'YES' : 'NO') + '</b>. Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
+'<section class="panel"><h2>Execution summary</h2><p>Preview gate verified: <b>' + (deploymentVerified ? 'YES' : 'NO') + '</b>. Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p><b>Scenario screenshot coverage:</b> ' + coverageMetrics.canonical_with_linked_screenshot + ' / ' + coverageMetrics.canonical_total + ' with linked screenshots; ' + coverageMetrics.canonical_verified_result_with_screenshot + ' certified result(s); ' + coverageMetrics.canonical_partial_screenshot + ' partial; ' + coverageMetrics.canonical_without_verified_screenshot + ' without verified screenshot evidence. <a href="SCREENSHOT-COVERAGE.csv">Per-scenario screenshot audit</a> · <a href="SCREENSHOT-AUDIT.md">Coverage summary</a>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
 '<section class="panel warn"><h2>Important limitations</h2><ul>' + limitations.map(item => '<li>' + htmlEscape(item) + '</li>').join('') + '</ul><p>This report does not certify launch readiness.</p></section>' +
 '<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
-'<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
+'<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th><th>Screenshots</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
 '<section class="panel"><h2>Fictional account provisioning</h2><p>' + htmlEscape(accountProvisioning) + ' Passwords and tokens are never stored in repository reports.</p></section>' +
 '<p class="muted">Generated from the repository test pack and Playwright JSON results. No canonical expected results were modified.</p></main>' +
@@ -262,6 +332,12 @@ const summary = [
   '- Screenshots: ' + screenshotFiles.length,
   '- Auth mutation requests: ' + totalAuthMutationRequests,
   '',
+  '## Screenshot coverage',
+  '- Canonical with actual linked screenshots: ' + coverageMetrics.canonical_with_linked_screenshot + ' / ' + coverageMetrics.canonical_total,
+  '- Certified result with screenshot: ' + coverageMetrics.canonical_verified_result_with_screenshot,
+  '- Partial screenshot evidence: ' + coverageMetrics.canonical_partial_screenshot,
+  '- No verified screenshot: ' + coverageMetrics.canonical_without_verified_screenshot,
+  '- See SCREENSHOT-COVERAGE.csv and SCREENSHOT-AUDIT.md', '',
   '## Scenario status counts',
   ...Object.entries(counts).map(([key, value]) => '- ' + key + ': ' + value),
   '',
