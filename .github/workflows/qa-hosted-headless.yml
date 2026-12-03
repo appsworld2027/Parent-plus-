@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: parent-plus-qa-report-archive
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   hosted-headless:
