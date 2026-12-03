@@ -256,7 +256,8 @@ test.beforeEach(async ({ page }, info) => {
   const id = info.title.trim().split(/\s+/, 1)[0];
   const completed = await completedScenarios();
   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));
-  test.skip(missing.length > 0, 'Blocked by incomplete fixture prerequisite: ' + missing.join(', '));
+  // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.
+  if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));
   await installGuard(page);
 });
 
