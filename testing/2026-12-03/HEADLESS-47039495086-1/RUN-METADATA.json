@@ -1,0 +1,48 @@
+{
+  "run_id": "HEADLESS-47039495086-1",
+  "date_ist": "2026-12-03",
+  "completed_at_ist": "2026-12-03, 10:41:36",
+  "started_at": "2026-12-03T05:01:20Z",
+  "completed_at": "2026-12-03T05:11:36.926Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "MM/development",
+  "harness_commit": "f1b8fb24ed503f05ae046a0d092791b58e72c9b8",
+  "deployed_url": "UNVERIFIED",
+  "deployed_commit": "UNVERIFIED",
+  "backend_target": "UNVERIFIED — checked-out source config references parentplus-dev; deployed backend was not verified",
+  "browser": "NOT STARTED — preview gate blocked before Playwright",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 0,
+  "supplemental_tests": 0,
+  "screenshot_count": 0,
+  "auth_mutation_requests": 0,
+  "scenario_status_counts": {
+    "BLOCKED": 1821,
+    "NOT RUN": 537
+  },
+  "account_provisioning": "NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.",
+  "data_mutation": "NONE. Preview gate blocked before browser execution; no Auth requests or Supabase row mutations occurred.",
+  "limitations": [
+    "Vercel preview discovery did not complete; Playwright did not start.",
+    "Zero browser tests, zero screenshots and zero Auth mutation requests were executed.",
+    "The production alias shown in the original report was a fallback string only and was never visited.",
+    "Deployed URL, deployed commit and deployed backend are UNVERIFIED.",
+    "The checked-out source config references parentplus-dev, but the deployed backend was not verified.",
+    "No production or development Supabase rows were changed."
+  ],
+  "report_correction": {
+    "corrected_at": "2026-12-03",
+    "original_reported_deployed_url": "https://parent-plus-varcel.vercel.app/",
+    "original_reported_backend_target": "parentplus-dev (zcgcnycnanqkbdlwojln), checked against the deployed commit config/public-client.json",
+    "original_reported_browser": "Playwright Chromium headless",
+    "reason": "QA_DEPLOYMENT_URL was absent; the original report generator substituted the production alias as a display default.",
+    "actual_browser_tests": 0,
+    "screenshots": 0,
+    "auth_mutation_requests": 0,
+    "production_url_visited": false,
+    "deployed_commit": "UNVERIFIED",
+    "deployed_backend": "UNVERIFIED"
+  }
+}
