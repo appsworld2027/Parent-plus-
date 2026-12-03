@@ -62,3 +62,113 @@ jobs:
             }
           }
           JS
+
+  hosted-auth:
+    if: github.repository == 'appsworld2027/Parent-plus-' && (github.event_name == 'push' || (github.event.deployment_status.state == 'success' && github.event.deployment.production_environment == false && (github.event.deployment.ref == 'MM/development' || github.event.deployment.ref == 'refs/heads/MM/development')))
+    needs: auth-proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx playwright install --with-deps chromium
+      - name: Verify real Coach and Parent browser sign-in
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+          QA_EVENT: ${{ github.event_name }}
+          QA_PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+          QA_PREVIEW_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          node --input-type=module <<'JS'
+          import { randomUUID, randomBytes } from 'node:crypto';
+          import { chromium, expect } from '@playwright/test';
+          import fs from 'node:fs/promises';
+          const key = process.env.QA_SECRET;
+          if (!key?.startsWith('sb_secret_')) throw Error('Missing DEV QA secret');
+          const dev = 'https://zcgcnycnanqkbdlwojln.supabase.co';
+          const publishable = 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5';
+          const preview = process.env.QA_EVENT === 'deployment_status';
+          const target = new URL(preview ? process.env.QA_PREVIEW_URL : 'https://parent-plus-varcel.vercel.app/');
+          const sha = preview ? process.env.QA_PREVIEW_SHA : '301c3989cb9c5ccfa060766de6f3ecf4caf57625';
+          if (target.protocol !== 'https:' || target.username || target.password || target.port || !/^[a-f0-9]{40}$/.test(sha) || (preview && !/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(target.hostname))) throw Error('Unapproved hosted target');
+          console.log('Target: ' + target.origin + ' deployed commit: ' + sha + (preview ? '' : ' (historical founder-approved baseline; not branch certification)'));
+          const env = {...process.env}; delete env.QA_SECRET;
+          delete process.env.QA_SECRET;
+          const browser = await chromium.launch({env});
+          await fs.mkdir('qa-auth-evidence',{recursive:true});
+          const results = [];
+          async function admin(path, method, body) {
+            const response = await fetch(dev + '/auth/v1/admin/users' + path, {method, redirect:'error', headers:{apikey:key,'Content-Type':'application/json'}, ...(body ? {body:JSON.stringify(body)} : {}), signal:AbortSignal.timeout(20000)});
+            if (!response.ok) throw Error('Admin ' + method + ' HTTP ' + response.status);
+            return response.status === 204 ? {} : await response.json();
+          }
+          try {
+            for (const role of ['coach','parent']) {
+              const email = 'qa-' + role + '-' + randomUUID() + '@example.test';
+              const password = randomBytes(32).toString('base64url') + 'Aa1!';
+              const result = {role, status:'FAIL', cleanup:'NOT RUN', deployed_sha:sha, target:target.origin};
+              results.push(result);
+              let id, token, context;
+              try {
+                const user = await admin('', 'POST', {email,password,email_confirm:true});
+                id = user.id;
+                if (!id || user.email !== email || !user.email_confirmed_at) throw Error('Unexpected fixture');
+                context = await browser.newContext();
+                const page = await context.newPage();
+                await page.route('**/*', async route => {
+                  const request = route.request(), url = new URL(request.url());
+                  const method = request.method();
+                  if (url.origin === target.origin && ['GET','HEAD','OPTIONS'].includes(method)) return route.continue();
+                  if (url.origin === dev && (['GET','HEAD','OPTIONS'].includes(method) || (method === 'POST' && ['/auth/v1/token','/auth/v1/logout'].includes(url.pathname)))) return route.continue();
+                  return route.abort();
+                });
+                await page.goto(new URL(role === 'parent' ? '/parent' : '/',target).href,{waitUntil:'domcontentloaded'});
+                await page.getByLabel('Email address',{exact:true}).fill(email);
+                await page.getByLabel('Password',{exact:true}).fill(password);
+                const tokenResponse = page.waitForResponse(r => r.url().startsWith(dev + '/auth/v1/token?') && r.request().method()==='POST',{timeout:20000});
+                await page.getByRole('button',{name:'Sign in',exact:true}).click();
+                const response = await tokenResponse;
+                if (!response.ok()) throw Error('Browser password sign-in HTTP ' + response.status());
+                const session = await response.json(); token = session.access_token;
+                if (!token || session.user?.id !== id) throw Error('Unexpected browser login identity');
+                const marker = role === 'coach' ? page.getByRole('heading',{name:'Your academy, your way.'}) : page.getByText('Your family, your space',{exact:true});
+                await expect(marker).toBeVisible({timeout:25000});
+                await page.screenshot({path:'qa-auth-evidence/'+role+'-onboarding.png',fullPage:true});
+                result.status='PASS';
+                console.log('PASS: actual '+role+' browser sign-in and fresh onboarding screen');
+              } catch {
+                console.log('FAIL: '+role+' browser flow (details suppressed to protect credentials)');
+              } finally {
+                await context?.close();
+                try {
+                  if (token) {
+                    const logout = await fetch(dev+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(20000)});
+                    if (!logout.ok) throw Error('Sign-out failed');
+                  }
+                } finally {
+                  if (id) {
+                    await admin('/'+id,'DELETE');
+                    result.cleanup='PASS';
+                  }
+                }
+              }
+            }
+          } finally {
+            await browser.close();
+            await fs.writeFile('qa-auth-evidence/results.json',JSON.stringify(results,null,2));
+          }
+          if (results.length!==2 || results.some(r=>r.status!=='PASS'||r.cleanup!=='PASS')) process.exitCode=1;
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-auth-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: qa-auth-evidence/
+          if-no-files-found: warn
+          retention-days: 30
