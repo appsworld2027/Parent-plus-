@@ -25,6 +25,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - name: Validate authenticated write-journey harness (list only; no credentials or backend writes)
+        env:
+          QA_DEPLOYMENT_URL: https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app
+          QA_RUN_ID: PR-VALIDATION
+        run: |
+          node --check scripts/qa-hosted-write-journeys.mjs
+          node --check scripts/build-hosted-qa-report.mjs
+          npx playwright test --list --config qa/hosted/write-journeys.config.ts
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/qa-hosted-write-journeys.yml"); puts "Write-journey workflow YAML parses successfully."'
       - name: Database lab — 1,000 personas through real RPCs + RLS
         run: npx vitest run -c qa/lab/vitest.lab.config.mts --reporter=default --reporter=json --outputFile=qa-results/lab-db.json
         continue-on-error: true
