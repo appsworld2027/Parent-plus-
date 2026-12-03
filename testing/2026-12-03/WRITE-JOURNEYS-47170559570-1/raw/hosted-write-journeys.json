@@ -1,0 +1,981 @@
+{
+  "config": {
+    "argv": [
+      "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+      "/home/runner/work/Parent-plus-/Parent-plus-/app/node_modules/.bin/playwright",
+      "test",
+      "--config",
+      "qa/hosted/write-journeys.config.ts"
+    ],
+    "configFile": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.config.ts",
+    "rootDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "ci": {
+        "commitHref": "https://github.com/appsworld2027/Parent-plus-/commit/a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+        "commitHash": "a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+        "buildHref": "https://github.com/appsworld2027/Parent-plus-/actions/runs/47170559570"
+      },
+      "gitCommit": {
+        "shortHash": "4aab30a",
+        "hash": "4aab30abb4ec76e60bd6d010c10c67c676dbf0e6",
+        "subject": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203",
+        "body": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203\n\ndocs: home tutor scope and feature status",
+        "author": {
+          "name": "Anuman",
+          "email": "spngmm@gmail.com",
+          "time": 1796319747000
+        },
+        "committer": {
+          "name": "GitHub",
+          "email": "noreply@github.com",
+          "time": 1796319747000
+        },
+        "branch": "HEAD"
+      },
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/appsworld2027/Parent-plus-/commit/a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+            "commitHash": "a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+            "buildHref": "https://github.com/appsworld2027/Parent-plus-/actions/runs/47170559570"
+          },
+          "gitCommit": {
+            "shortHash": "4aab30a",
+            "hash": "4aab30abb4ec76e60bd6d010c10c67c676dbf0e6",
+            "subject": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203",
+            "body": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203\n\ndocs: home tutor scope and feature status",
+            "author": {
+              "name": "Anuman",
+              "email": "spngmm@gmail.com",
+              "time": 1796319747000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796319747000
+            },
+            "branch": "HEAD"
+          },
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted",
+        "testIgnore": [],
+        "testMatch": [
+          "/write-journeys\\.spec\\.ts$/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "ci": {
+            "commitHref": "https://github.com/appsworld2027/Parent-plus-/commit/a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+            "commitHash": "a0ae568e0e90d8dbd2af7f3ea74a702a800d47d9",
+            "buildHref": "https://github.com/appsworld2027/Parent-plus-/actions/runs/47170559570"
+          },
+          "gitCommit": {
+            "shortHash": "4aab30a",
+            "hash": "4aab30abb4ec76e60bd6d010c10c67c676dbf0e6",
+            "subject": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203",
+            "body": "Merge pull request #148 from appsworld2027/docs/home-tutor-scope-20261203\n\ndocs: home tutor scope and feature status",
+            "author": {
+              "name": "Anuman",
+              "email": "spngmm@gmail.com",
+              "time": 1796319747000
+            },
+            "committer": {
+              "name": "GitHub",
+              "email": "noreply@github.com",
+              "time": 1796319747000
+            },
+            "branch": "HEAD"
+          },
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted",
+        "snapshotDir": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 90000,
+        "use": {
+          "baseURL": "https://parent-plus-varcel-mwjglktts-appsworld2027.vercel.app",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json",
+        {
+          "outputFile": "../../qa-results/write-journeys/results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "write-journeys.spec.ts",
+      "file": "write-journeys.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "core-academy-onboarding-X-001 coach sign-in opens academy onboarding",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2997,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:11.391Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "coach-academy-onboarding",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-academ-99f08-in-opens-academy-onboarding/attachments/coach-academy-onboarding-121738516679ab65492a2375e56449bb4d7f4ea8.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-academ-99f08-in-opens-academy-onboarding/attachments/final-screen-0-92c7a39751f262e84ca51b046f660f197de93e73.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-13ce4cb7dea39267bddf",
+          "file": "write-journeys.spec.ts",
+          "line": 321,
+          "column": 1
+        },
+        {
+          "title": "core-academy-onboarding-X-002 coach creates a new academy in DEV",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4682,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:18.397Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "academy-form-before-save",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-academ-0eeab-reates-a-new-academy-in-DEV/attachments/academy-form-before-save-e85a86e37eee353c62ebc437fdf7e2a9100b1b85.png"
+                    },
+                    {
+                      "name": "academy-created-with-INR-and-IST",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-academ-0eeab-reates-a-new-academy-in-DEV/attachments/academy-created-with-INR-and-IST-f8bed150cab25bc83c243b3abfc19a4dc6744751.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-academ-0eeab-reates-a-new-academy-in-DEV/attachments/final-screen-0-efd2a8cb7d97c66554d3b4b5e76253059f07d730.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-e5d4470fce4c5662c3a7",
+          "file": "write-journeys.spec.ts",
+          "line": 328,
+          "column": 1
+        },
+        {
+          "title": "core-roster-X-001 coach opens the student roster",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1596,
+                  "error": {
+                    "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 119,
+                      "line": 312
+                    },
+                    "snippet": "  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 119,
+                        "line": 312
+                      },
+                      "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:23.090Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "roster-open",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-214f2-ch-opens-the-student-roster/attachments/roster-open-d8b407229b621c2fe3280299598b3bfd8c5113a3.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-214f2-ch-opens-the-student-roster/attachments/final-screen-0-186dc6cf3b20557dbc1c5caad58ed38114de4557.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-214f2-ch-opens-the-student-roster/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 119,
+                    "line": 312
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-c9c8124ca2a33e0eec37",
+          "file": "write-journeys.spec.ts",
+          "line": 352,
+          "column": 1
+        },
+        {
+          "title": "core-roster-X-002 coach creates a batch and enrols a fictional student",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6470,
+                  "error": {
+                    "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 119,
+                      "line": 312
+                    },
+                    "snippet": "  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 119,
+                        "line": 312
+                      },
+                      "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:24.996Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "batch-form-before-save",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/batch-form-before-save-df0aa080ab35d9832218c20a8c492fa3c9552c38.png"
+                    },
+                    {
+                      "name": "fee-enabled-batch-saved",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/fee-enabled-batch-saved-a41e2d3a4276d1208d9ef01c22cf54060b10fa81.png"
+                    },
+                    {
+                      "name": "student-enrolment-before-save",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/student-enrolment-before-save-208444ae928889a72dad40d7d0cc19d967faa727.png"
+                    },
+                    {
+                      "name": "student-enrolment-saved",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/student-enrolment-saved-d6770c6f6387d10570df8fa279d0ee9e7f53d9e7.png"
+                    },
+                    {
+                      "name": "student-and-second-unassigned-batch-created",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/student-and-second-unassigned-batch-created-6e39032bc1ae6303f8e66d0dbc7798c4ce149e64.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/attachments/final-screen-0-9da1dd3f7ad2d9a868c4afedb53cced4c5018f88.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-roster-d3f18--enrols-a-fictional-student/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 119,
+                    "line": 312
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-2deafee6dbb506c81c46",
+          "file": "write-journeys.spec.ts",
+          "line": 360,
+          "column": 1
+        },
+        {
+          "title": "core-classes-attendance-X-001 coach opens the class schedule",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 1939,
+                  "error": {
+                    "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 119,
+                      "line": 312
+                    },
+                    "snippet": "  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 119,
+                        "line": 312
+                      },
+                      "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  310 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  311 |   }\n> 312 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  313 |   if (info.status === 'passed') {\n  314 |     const completed = await completedScenarios();\n  315 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:312:119"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:31.851Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "schedule-open",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-classe-d0f68-ch-opens-the-class-schedule/attachments/schedule-open-2e080c1b0ff321b780dc58cc5cfb37380df7d528.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-classe-d0f68-ch-opens-the-class-schedule/attachments/final-screen-0-c737a4325b1d15f856e40e2dd529749a4989967e.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-classe-d0f68-ch-opens-the-class-schedule/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 119,
+                    "line": 312
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-068bd76af07f25c88d16",
+          "file": "write-journeys.spec.ts",
+          "line": 394,
+          "column": 1
+        },
+        {
+          "title": "core-classes-attendance-X-002 coach creates a class and saves attendance",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 79,
+                  "error": {
+                    "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002",
+                    "stack": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 29,
+                      "line": 267
+                    },
+                    "snippet": "  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 29,
+                        "line": 267
+                      },
+                      "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n\n  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:34.186Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-classe-b1178--class-and-saves-attendance/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 29,
+                    "line": 267
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-a7e07b04ab5825e465cb",
+          "file": "write-journeys.spec.ts",
+          "line": 402,
+          "column": 1
+        },
+        {
+          "title": "core-parent-workspace-X-001 parent sign-in opens the private family setup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1640,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:34.656Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "parent-family-onboarding",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-b5541-ns-the-private-family-setup/attachments/parent-family-onboarding-ab657eb9ae002fbdae06e854cdd464bba1ea5d0c.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-b5541-ns-the-private-family-setup/attachments/final-screen-0-80cd372c69454e9684f71b40f31321bb053bf8c9.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-46c083a2aa69035987ce",
+          "file": "write-journeys.spec.ts",
+          "line": 426,
+          "column": 1
+        },
+        {
+          "title": "core-parent-workspace-X-002 parent creates a family and adds a fictional child",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4972,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:36.375Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "family-form-before-save",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-9c640--and-adds-a-fictional-child/attachments/family-form-before-save-d868444134ff445aad86d75c8f8ac1e4ce1b85db.png"
+                    },
+                    {
+                      "name": "parent-family-child-and-reminder-saved",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-9c640--and-adds-a-fictional-child/attachments/parent-family-child-and-reminder-saved-21a18bceb02f67ddcb2d89f82c5da978066cd258.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-9c640--and-adds-a-fictional-child/attachments/final-screen-0-a9a3986af8746ae319438d28b1ae89417a241c25.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-aa31a91e72edcf8e57d7",
+          "file": "write-journeys.spec.ts",
+          "line": 433,
+          "column": 1
+        },
+        {
+          "title": "core-parent-identity-X-001 parent claims the coach invitation and requests approval",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 73,
+                  "error": {
+                    "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002",
+                    "stack": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 29,
+                      "line": 267
+                    },
+                    "snippet": "  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 29,
+                        "line": 267
+                      },
+                      "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n\n  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:41.361Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-4cdff-ation-and-requests-approval/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 29,
+                    "line": 267
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-5ae09c979366f3d2c4f6",
+          "file": "write-journeys.spec.ts",
+          "line": 455,
+          "column": 1
+        },
+        {
+          "title": "core-parent-identity-X-002 coach approves the parent and the parent sees the connection",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 110,
+                  "error": {
+                    "message": "Error: Blocked by incomplete fixture prerequisite: core-parent-identity-X-001",
+                    "stack": "Error: Blocked by incomplete fixture prerequisite: core-parent-identity-X-001\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 29,
+                      "line": 267
+                    },
+                    "snippet": "  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 29,
+                        "line": 267
+                      },
+                      "message": "Error: Blocked by incomplete fixture prerequisite: core-parent-identity-X-001\n\n  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:41.746Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-parent-47893--parent-sees-the-connection/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 29,
+                    "line": 267
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-65c74e9b65508f7a6bb6",
+          "file": "write-journeys.spec.ts",
+          "line": 487,
+          "column": 1
+        },
+        {
+          "title": "core-fees-X-001 coach opens the Fees screen without errors",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:42.320Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "fees-screen-open",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-fees-X-b2024--Fees-screen-without-errors/attachments/fees-screen-open-3ed21c7ab3bb695e2744228246b8b1d6de153e69.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-fees-X-b2024--Fees-screen-without-errors/attachments/final-screen-0-5d3cefba6bc4e1b378c681a6831a19fb336be6f8.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-a271f2efcaa848414b4d",
+          "file": "write-journeys.spec.ts",
+          "line": 506,
+          "column": 1
+        },
+        {
+          "title": "core-fees-X-002 coach creates an invoice, records a synthetic payment, reverses it and voids the invoice",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 68,
+                  "error": {
+                    "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002",
+                    "stack": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 29,
+                      "line": 267
+                    },
+                    "snippet": "  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 29,
+                        "line": 267
+                      },
+                      "message": "Error: Blocked by incomplete fixture prerequisite: core-roster-X-002\n\n  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:44.922Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-core-fees-X-2b11d-es-it-and-voids-the-invoice/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 29,
+                    "line": 267
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-4ca55b79875ccc6e73f4",
+          "file": "write-journeys.spec.ts",
+          "line": 514,
+          "column": 1
+        },
+        {
+          "title": "staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 72,
+                  "error": {
+                    "message": "Error: Blocked by incomplete fixture prerequisite: core-classes-attendance-X-002",
+                    "stack": "Error: Blocked by incomplete fixture prerequisite: core-classes-attendance-X-002\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29",
+                    "location": {
+                      "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                      "column": 29,
+                      "line": 267
+                    },
+                    "snippet": "  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                        "column": 29,
+                        "line": 267
+                      },
+                      "message": "Error: Blocked by incomplete fixture prerequisite: core-classes-attendance-X-002\n\n  265 |   const missing = (prerequisites[id] || []).filter(dep => !completed.includes(dep));\n  266 |   // Fail closed with a precise prerequisite diagnosis, preserving the contract gate.\n> 267 |   if (missing.length) throw new Error('Blocked by incomplete fixture prerequisite: ' + missing.join(', '));\n      |                             ^\n  268 |   await installGuard(page);\n  269 | });\n  270 |\n    at /home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts:267:29"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-03T18:11:45.289Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa-results/write-journeys/test-results/write-journeys-staff-assis-d6084-only-for-the-assigned-batch/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/runner/work/Parent-plus-/Parent-plus-/app/qa/hosted/write-journeys.spec.ts",
+                    "column": 29,
+                    "line": 267
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-9d4f90d6521b6a2ef5fa",
+          "file": "write-journeys.spec.ts",
+          "line": 561,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-03T18:11:10.988Z",
+    "duration": 34494.174,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 8,
+    "flaky": 0
+  }
+}

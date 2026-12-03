@@ -1,0 +1,6 @@
+suite,total,passed,failed,skipped,feature_mapped_tests,feature_unmapped_tests,exact_canonical_scenario_ids,execution_scope,notes
+Browserless Unit and in-memory DB,1717,1717,0,0,697,1020,0,Local browserless unit/in-memory DB/component execution,Feature alias mapping is not canonical scenario certification.
+Browserless Component render,437,437,0,0,47,390,0,Local browserless unit/in-memory DB/component execution,Feature alias mapping is not canonical scenario certification.
+Hosted Playwright (mocked backend),458,452,3,3,320,138,0,Hosted Vercel UI + fictional mocked transport; no DEV data writes,Feature alias mapping is not canonical scenario certification.
+Hosted DEV write journeys,13,5,8,0,12,1,12,Hosted Vercel UI + real parentplus-dev Auth/RLS writes,Feature alias mapping is not canonical scenario certification.
+Browserless TypeScript check,1,1,0,0,0,1,0,Static type check; no runtime journey,Feature alias mapping is not canonical scenario certification.
