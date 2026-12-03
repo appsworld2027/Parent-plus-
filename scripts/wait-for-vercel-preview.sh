@@ -2,53 +2,53 @@
 set -euo pipefail
 
 : "${QA_TARGET_SHA:?QA_TARGET_SHA is required}"
-: "${GITHUB_REPOSITORY:?GITHUB_REPOSITORY is required}"
-: "${GH_TOKEN:?GH_TOKEN is required}"
 : "${GITHUB_ENV:?GITHUB_ENV is required}"
+: "${VERCEL_TOKEN:?VERCEL_TOKEN secret is required}"
+: "${VERCEL_TEAM_ID:?VERCEL_TEAM_ID is required}"
 
-MAX_ATTEMPTS="${QA_DEPLOY_WAIT_ATTEMPTS:-60}"
+PROJECT_ID="${VERCEL_PROJECT_ID:-prj_tsZh07nxIY6ndn6Enes99YS21dGw}"
+MAX_ATTEMPTS="${QA_DEPLOY_WAIT_ATTEMPTS:-12}"
 SLEEP_SECONDS="${QA_DEPLOY_WAIT_SLEEP_SECONDS:-15}"
-API="repos/${GITHUB_REPOSITORY}"
 
 is_preview_url() {
   node --input-type=module - "$1" <<'JS'
-const value = process.argv[2];
-const url = new URL(value);
+const url = new URL(process.argv[2]);
 if (url.protocol !== 'https:' || url.username || url.password || url.port) process.exit(1);
 if (url.hostname === 'parent-plus-varcel.vercel.app') process.exit(1);
-if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname)) process.exit(1);
+if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\\.vercel\\.app$/.test(url.hostname)) process.exit(1);
 JS
 }
 
 for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
-  deployments="$(gh api -H 'Accept: application/vnd.github+json' "${API}/deployments?sha=${QA_TARGET_SHA}&per_page=100")"
-  ids="$(jq -r --arg sha "$QA_TARGET_SHA" '.[] | select(.sha == $sha) | select((.environment | ascii_downcase | contains("production")) | not) | .id' <<<"$deployments")"
+  response="$(curl --fail --silent --show-error \
+    -H "Authorization: Bearer $VERCEL_TOKEN" \
+    "https://api.vercel.com/v6/deployments?projectId=$PROJECT_ID&teamId=$VERCEL_TEAM_ID&target=preview&limit=100")"
+  match="$(jq -c --arg sha "$QA_TARGET_SHA" '
+    [.deployments[]? | select(.meta.githubCommitSha == $sha)
+      | select(.readyState == "READY")
+      | select(.target == "preview" or .target == null)
+      | select(.url != null)][0] // empty
+  ' <<<"$response")"
 
-  while IFS= read -r deployment_id; do
-    [[ -z "$deployment_id" ]] && continue
-    statuses="$(gh api -H 'Accept: application/vnd.github+json' "${API}/deployments/${deployment_id}/statuses?per_page=10")"
-    latest_state="$(jq -r '.[0].state // empty' <<<"$statuses")"
-    [[ "$latest_state" == "success" ]] || continue
-    url="$(jq -r '.[0].environment_url // empty' <<<"$statuses")"
-    [[ -n "$url" ]] || continue
-
-    if is_preview_url "$url"; then
+  if [[ -n "$match" ]]; then
+    url="https://$(jq -r '.url' <<<"$match")"
+    deployed_sha="$(jq -r '.meta.githubCommitSha' <<<"$match")"
+    if [[ "$deployed_sha" == "$QA_TARGET_SHA" ]] && is_preview_url "$url"; then
       {
         echo "QA_DEPLOYMENT_URL=$url"
         echo "PLAYWRIGHT_BASE_URL=$url"
-        echo "QA_DEPLOYMENT_ID=$deployment_id"
-        echo "QA_DEPLOYED_COMMIT=$QA_TARGET_SHA"
+        echo "QA_DEPLOYMENT_ID=$(jq -r '.uid' <<<"$match")"
+        echo "QA_DEPLOYED_COMMIT=$deployed_sha"
       } >> "$GITHUB_ENV"
-      echo "Found successful Vercel preview for exact commit $QA_TARGET_SHA"
+      echo "Found READY Vercel preview for exact commit $QA_TARGET_SHA"
       echo "Preview host: $(node -p "new URL(process.argv[1]).hostname" "$url")"
       exit 0
     fi
-  done <<<"$ids"
-
-  echo "Waiting for successful Vercel preview for $QA_TARGET_SHA ($attempt/$MAX_ATTEMPTS)"
+  fi
+  echo "Waiting for READY Vercel preview for $QA_TARGET_SHA ($attempt/$MAX_ATTEMPTS)"
   sleep "$SLEEP_SECONDS"
 done
 
-echo "BLOCKED: no successful, approved Parent Plus Vercel preview was found for exact commit $QA_TARGET_SHA." >&2
-echo "The workflow will not fall back to the production alias or an older deployment." >&2
+echo "BLOCKED: no READY, approved Parent Plus preview found for exact commit $QA_TARGET_SHA." >&2
+echo "Production alias and older deployments are prohibited." >&2
 exit 1
