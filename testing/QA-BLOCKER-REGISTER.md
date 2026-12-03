@@ -54,3 +54,24 @@ PR #126, branch qa/headless-hosted-2026-12-03 → MM/development, initial parent
 - No QA-prefixed academies, families, students or batches were present at the time of the read-only preflight.
 - Supabase advisor warnings were observed and left unchanged as separate security/performance debt; no schema or security change was made in this recovery packet.
 - No production deployment, real communication, payment or non-QA data deletion occurred.
+
+
+## Latest execution evidence — 3 Dec 2026
+
+- PR #126 current head `77cfc90f24868f9588229c8451ca2d63ac7e3ef5`; `MM/development` tip `b8108803d0847a95c293b63f1a0f0d99f76c4cea`; 37 commits ahead, 0 behind.
+- Full validation run 47035930284: 455 E2E passed; 29/29 real PostgreSQL concurrency cases passed; prototype trace 54/54 with zero trace problems; browserless report and web/Android export completed.
+- QA lab run 47035930276: database 16/16; browser 14/20. Job is intentionally report-only (`continue-on-error: true`), so job conclusion SUCCESS does not mean all scenarios passed.
+- Six browser failures are recorded in [issue #129](https://github.com/appsworld2027/Parent-plus-/issues/129): three second-student journey timeouts; Schedule heading mismatch; keyboard activation failure; serious unnamed ARIA progressbar on Fees. Do not weaken assertions; inspect artifacts and classify app vs harness defects.
+- A fresh preview build for exact QA branch SHA is in progress: [deployment](https://vercel.com/appsworld2027/parent-plus-varcel/dpl_C8kGCM3r2A5bKtXxxMYUSMZY13cj). Expected preview host `parent-plus-varcel-nj9ahayiw-appsworld2027.vercel.app`. Not yet PASS until READY + HTTP + dev backend checks.
+- PR #126's hosted headless check was intentionally skipped; only the post-merge development deployment can prove the real hosted browser flow.
+
+
+## Post-merge deployment and CI evidence — 3 Dec 2026
+
+- PR #126 merged into `MM/development`: `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`.
+- Exact merge-commit Vercel preview `https://parent-plus-varcel-owjsbbvgg-appsworld2027.vercel.app` is READY and returns HTTP 200.
+- Post-merge runs: DEV Auth `47039495623`, full validation `47039495099`, hosted headless `47039495086`. Auth API provisioning passed; hosted browser jobs were still waiting for GitHub deployment discovery at last check.
+- The deployment wait script polls GitHub Deployments API despite Vercel showing the exact deployment READY. This is a QA automation integration defect; convert the two hosted workflows to event-driven `deployment_status` triggers and consume the event's exact SHA + environment URL.
+- The earlier preview from QA commit `77cfc90f24868f9588229c8451ca2d63ac7e3ef5` also reached READY and HTTP 200, but the authoritative post-merge preview is the `MM/development` deployment above.
+- Six report-only QA Lab failures remain tracked in [issue #129](https://github.com/appsworld2027/Parent-plus-/issues/129); 30/36 passed (DB 16/16, browser 14/20).
+- Old branch `qa/headless-hosted-2026-12-03` is superseded after PR #126 merge and post-merge checkpoint updates. The post-merge docs are being re-applied from fresh `qa/post-merge-preview-discovery-2026-12-03`; retain old branch for assessment, do not delete now.
