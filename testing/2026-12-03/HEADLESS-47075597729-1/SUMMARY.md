@@ -29,3 +29,6 @@
 - No real messages or payments are sent; no production data is used.
 
 Report: index.html
+
+## Separate same-commit authenticated smoke evidence
+[Coach and Parent sign-in/onboarding screenshots and successful fixture cleanup](AUTH-PROOF.md). Original canonical outcomes unchanged.

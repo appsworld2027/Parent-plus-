@@ -14,3 +14,9 @@ Strict rule: each certified UI scenario has a real screenshot tied to its exact 
 Full screenshot coverage: INCOMPLETE
 
 See SCREENSHOT-COVERAGE.csv for every scenario. Unexecuted, partially executed and non-browser cases retain their real scope; no screenshots are fabricated.
+
+## Separate authenticated proof
+Two additional screenshots from a real same-commit browser workflow are [archived here](AUTH-PROOF.md). Companion support is marked separately in the per-scenario register, not included in the canonical screenshot coverage or promoted to PASS.
+
+## Remaining blockers
+Authenticated journeys need full run-owned fixture setup, actual UI assertion implementations and cleanup; the public-entry suite deliberately blocks backend writes. The 2,358-scenario inventory also disagrees with per-feature workbooks (see WORKBOOK-RECONCILIATION.csv). No full-journey certification or launch readiness is implied.
