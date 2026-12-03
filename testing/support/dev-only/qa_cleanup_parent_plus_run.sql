@@ -46,6 +46,13 @@ begin
     raise exception 'Staff ID is not a run-owned QA account' using errcode = '42501';
   end if;
 
+  if p_academy is not null and p_coach is null then
+    raise exception 'Coach ID is required when cleaning an academy' using errcode = '22023';
+  end if;
+  if p_family is not null and p_parent is null then
+    raise exception 'Parent ID is required when cleaning a family' using errcode = '22023';
+  end if;
+
   if p_academy is not null and exists (select 1 from public.academies a where a.id = p_academy) then
     if p_coach is null or not exists (
       select 1 from public.academies a
