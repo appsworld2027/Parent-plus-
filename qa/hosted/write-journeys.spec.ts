@@ -438,6 +438,8 @@ test('core-parent-identity-X-002 coach approves the parent and the parent sees t
   await expect(parentPage.getByText('Coach’s student record: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
   await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
   await capture(parentPage, 'core-parent-identity-X-002', 'parent-sees-approved-student-connection');
+});
+
 test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch', async ({ page, browser }) => {
   await signIn(page, 'coach');
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
@@ -479,4 +481,3 @@ test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-si
   await capture(staffPage, 'staff-assistant-invite-X-001', 'staff-access-persists-after-fresh-sign-in');
 });
 
-});
