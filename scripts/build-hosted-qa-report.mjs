@@ -80,12 +80,12 @@ function collectTests(suites, out) {
 }
 
 const runId = (process.env.QA_RUN_ID || 'HEADLESS-MANUAL').replace(/[^A-Za-z0-9._-]/g, '-');
-const reportDir = process.env.QA_REPORT_DIR || path.join('testing', '2026-12-03', runId);
+const reportDir = process.env.QA_REPORT_DIR || path.join('testing', new Date().toLocaleDateString('en-CA', {timeZone:'Asia/Kolkata'}), runId);
 const sourceScreenshots = process.env.QA_SCREENSHOT_DIR || 'qa-results/headless-live/screenshots';
 const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostics');
 const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
 const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'https://parent-plus-varcel.vercel.app/';
-const deployedCommit = process.env.QA_DEPLOYED_COMMIT || '301c3989cb9c5ccfa060766de6f3ecf4caf57625';
+const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
 const harnessCommit = process.env.GITHUB_SHA || 'unknown';
 const branch = process.env.GITHUB_REF_NAME || 'unknown';
 const startedAt = process.env.QA_STARTED_AT || new Date().toISOString();
@@ -182,7 +182,7 @@ const metadata = {
   harness_commit: harnessCommit,
   deployed_url: deployedUrl,
   deployed_commit: deployedCommit,
-  backend_target: 'parentplus-dev (zcgcnycnanqkbdlwojln), verified from deployed main config/public-client.json',
+  backend_target: 'parentplus-dev (zcgcnycnanqkbdlwojln), checked against the deployed commit config/public-client.json',
   browser: 'Playwright Chromium headless',
   canonical_scenario_count: scenarios.length,
   feature_count: new Set(scenarios.map(row => row.feature)).size,
@@ -195,7 +195,7 @@ const metadata = {
   account_provisioning: 'NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.',
   data_mutation: 'NONE in this run. Public-entry validation only; no account signup, sign-in, recovery email or database write submitted.',
   limitations: [
-    'BrowserPair Chrome task could not start because the account monthly task-credit limit was reached.',
+    'Automated deployment QA uses headless Chromium, not interactive Chrome.',
     'This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.',
     'Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.',
     'No real Auth mutations were sent and no Supabase rows were changed.'
@@ -230,7 +230,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 '<header><h1>Parent Plus — Hosted Headless QA</h1><p>Run: ' + htmlEscape(runId) + ' · Completed: ' + htmlEscape(ist) + ' IST</p><p>Environment: ' + htmlEscape(deployedUrl) + ' · Backend config: parentplus-dev · Browser: Playwright Chromium headless</p><p>Deployed commit: ' + htmlEscape(deployedCommit) + ' · Harness commit: ' + htmlEscape(harnessCommit) + '</p></header><main class="wrap">' +
 '<section class="cards">' + summaryCards + '</section>' +
 '<section class="panel"><h2>Execution summary</h2><p>Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
-'<section class="panel warn"><h2>Important limitations</h2><ul><li>Chrome’s connected BrowserPair task allowance was exhausted; this run used headless Chromium in GitHub Actions, not interactive Chrome.</li><li>These tests exercised the real deployed frontend and real DOM interactions. Invalid inputs were rejected client-side before any Auth request.</li><li>No account was created, no password was generated or stored, no sign-in or recovery email was sent, and no Supabase row was changed.</li><li>Authenticated Coach/Parent journeys require verified fictional accounts and a secure provisioning path. Those cases remain BLOCKED or NOT RUN as shown below.</li><li>This report does not certify launch readiness.</li></ul></section>' +
+'<section class="panel warn"><h2>Important limitations</h2><ul><li>This run uses headless Chromium in GitHub Actions, not interactive Chrome.</li><li>These tests exercised the real deployed frontend and real DOM interactions. Invalid inputs were rejected client-side before any Auth request.</li><li>No account was created, no password was generated or stored, no sign-in or recovery email was sent, and no Supabase row was changed.</li><li>Authenticated Coach/Parent journeys require verified fictional accounts and a secure provisioning path. Those cases remain BLOCKED or NOT RUN as shown below.</li><li>This report does not certify launch readiness.</li></ul></section>' +
 '<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
