@@ -259,10 +259,10 @@ const featureRows = features.map(feature => {
   const e = featureEvidence.get(feature);
   const suites = ['unit', 'component', 'e2e', 'write'].filter(k => e[k].total > 0);
   let level = 'NO_EXECUTION_EVIDENCE';
-  if (s.PASS > 0 || e.write.pass > 0) level = 'HOSTED_DEV_RLS';
+  if (e.unit.fail + e.component.fail + e.e2e.fail + e.write.fail > 0 || s.FAIL > 0) level = 'ATTENTION_FAILURES';
+  else if (s.PASS > 0 || e.write.pass > 0) level = 'HOSTED_DEV_RLS';
   else if (e.e2e.pass > 0) level = 'HOSTED_UI_MOCKED';
   else if (e.unit.pass + e.component.pass > 0) level = 'BROWSERLESS_ONLY';
-  else if (e.unit.fail + e.component.fail + e.e2e.fail + e.write.fail > 0) level = 'ATTENTION_FAILURES';
   return {
     feature, canonical_scenarios: s.total, canonical_pass: s.PASS, canonical_fail: s.FAIL,
     canonical_blocked: s.BLOCKED, canonical_not_run: s['NOT RUN'],
@@ -333,6 +333,10 @@ for (const item of crosswalk.filter(t => t.suite === 'Hosted Playwright (mocked 
   }
 }
 
+const suiteSummary = name => {
+  const s = suiteStats.get(name);
+  return s ? { total: s.total, passed: s.pass, failed: s.fail, skipped: s.skipped, feature_mapped_tests: s.mapped, feature_unmapped_tests: s.unmapped, exact_canonical_scenario_ids: [...s.scenarioIds] } : null;
+};
 const summary = {
   generated_at: new Date().toISOString(),
   run_id: process.env.QA_RUN_ID || '',
@@ -342,10 +346,10 @@ const summary = {
   features_with_hosted_ui_evidence: totals.featuresWithHostedUi,
   features_with_dev_rls_evidence: totals.featuresWithDevRls,
   features_without_evidence: totals.featuresWithoutEvidence,
-  hosted_playwright: suiteStats.get('Hosted Playwright (mocked backend)') || null,
-  browserless_unit: suiteStats.get('Browserless Unit and in-memory DB') || null,
-  browserless_component: suiteStats.get('Browserless Component render') || null,
-  hosted_write: suiteStats.get('Hosted DEV write journeys') || null,
+  hosted_playwright: suiteSummary('Hosted Playwright (mocked backend)'),
+  browserless_unit: suiteSummary('Browserless Unit and in-memory DB'),
+  browserless_component: suiteSummary('Browserless Component render'),
+  hosted_write: suiteSummary('Hosted DEV write journeys'),
   feature_screenshot_count: copiedShots.size,
   mapping_rule: 'Exact canonical scenario IDs are kept separate. Other tests map to features only through explicit file/title aliases.'
 };
