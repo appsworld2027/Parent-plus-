@@ -87,9 +87,12 @@ const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/res
 const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL discovered';
 const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
 const deploymentVerified = /^https:\/\/parent-plus-varcel-git-mm-development-appsworld2027\.vercel\.app\/?$/.test(deployedUrl) && /^[a-f0-9]{40}$/.test(deployedCommit);
-const accountProvisioning = deploymentVerified
-  ? 'NOT PERFORMED by this hosted UI report. The separate DEV QA Auth workflow owns the run-specific Auth lifecycle; no credentials are stored in this report.'
-  : 'NOT ATTEMPTED: the approved non-production preview gate did not pass; no Auth account was created and no password was generated.';
+const fixtureSummary = process.env.QA_FIXTURE_SUMMARY_FILE
+  ? await readJson(process.env.QA_FIXTURE_SUMMARY_FILE, null)
+  : null;
+const accountProvisioning = fixtureSummary?.account_provisioning ?? (deploymentVerified
+  ? 'NOT PERFORMED by this hosted UI report. No credentials are stored in this report.'
+  : 'NOT ATTEMPTED: the approved non-production preview gate did not pass; no Auth account was created and no password was generated.');
 const limitations = deploymentVerified
   ? ['Automated deployment QA uses headless Chromium, not interactive Chrome.', 'This report records only scenario-level browser evidence produced against the verified MM/development preview.', 'No real messages or payments are sent; no production data is used.']
   : ['Approved non-production Vercel preview and exact deployed SHA were not verified; the Playwright browser suite was not started.', 'No production alias or older deployment was used as a fallback.', 'No Auth mutations or Supabase rows were changed.'];
@@ -234,10 +237,10 @@ const screenshotAudit = [
   '', 'See SCREENSHOT-COVERAGE.csv for every scenario. Unexecuted, partially executed and non-browser cases retain their real scope; no screenshots are fabricated.'
 ].join('\n') + '\n';
 await fs.writeFile(path.join(reportDir, 'SCREENSHOT-AUDIT.md'), screenshotAudit);
-const fixtureRows = [
-  { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
-  { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
-  { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
+const fixtureRows = fixtureSummary?.fixture_rows ?? [
+  { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; no run-owned account manifest was supplied.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
+  { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; no run-owned account manifest was supplied.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
+  { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; no run-owned account manifest was supplied.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
   { role: 'Staff / assistant', email: 'qa-staff-20261203@example.test', display_name: 'Fictional Staff', academy: 'QA Academy 20261203', child: 'N/A', age: 'N/A', batch: 'N/A', class: 'N/A', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Provision only if the role is supported; requires secure Auth Admin provisioning.' }
 ];
 const fixtureHeaders = ['role','email','display_name','academy','child','age','batch','class','account_status','credential_status','blocker'];
@@ -271,7 +274,7 @@ const metadata = {
   auth_mutation_requests: totalAuthMutationRequests,
   scenario_status_counts: counts,
   account_provisioning: accountProvisioning,
-  data_mutation: 'NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.',
+  data_mutation: fixtureSummary?.data_mutation ?? 'NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.',
   limitations
 };
 await fs.writeFile(path.join(reportDir, 'RUN-METADATA.json'), JSON.stringify(metadata, null, 2) + '\n');
