@@ -64,7 +64,7 @@ jobs:
           const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           const deployedSha = process.env.QA_DEPLOYED_COMMIT || '';
           if (url.protocol !== 'https:' || url.username || url.password || url.port) throw new Error('Invalid preview URL');
-          if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error(`Unapproved or production Vercel host ${url.hostname}`);
+          if (!/^parent-plus-varcel-[a-z0-9-]+-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error(`Unapproved or production Vercel host ${url.hostname}`);
           if (!/^[a-f0-9]{40}$/.test(deployedSha) || deployedSha !== process.env.QA_TARGET_SHA || sha !== deployedSha) throw new Error('Preview, deployment event and checkout SHA do not match');
           const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview app does not point to parentplus-dev');
