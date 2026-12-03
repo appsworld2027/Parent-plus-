@@ -90,7 +90,12 @@ function fixtureRow(role, account, extras, cleanupStatus) {
     cleanup_status: account ? cleanupStatus : 'NOT CREATED',
     auth_user_id: account?.id || '',
     academy_id: extras.academyId || '',
-    family_id: extras.familyId || ''
+    family_id: extras.familyId || '',
+    entity_type: '',
+    entity_id: '',
+    created_by_scenario: '',
+    consumed_by_scenarios: '',
+    notes: ''
   };
 }
 async function provision() {
@@ -160,6 +165,7 @@ async function cleanup() {
 
   let academy = null, family = null;
   let students = [], batches = [], sessions = [], children = [], links = [], requests = [];
+  let attendanceRows = [], enrolments = [], feeInvoices = [], feePayments = [], feeReversals = [];
   let assistantRows = [], assistantInvites = [];
   let cleanupRpc = 'NOT RUN', residualRows = 'NOT RUN', sessionRevocation = 'NOT RUN', authCleanup = 'NOT RUN';
   let failure = '';
@@ -190,12 +196,17 @@ async function cleanup() {
     }
     if (academy) {
       const id = academy.id;
-      [students, batches, sessions, links, requests] = await Promise.all([
+      [students, batches, sessions, links, requests, attendanceRows, enrolments, feeInvoices, feePayments, feeReversals] = await Promise.all([
         rows('students', { academy_id: 'eq.' + id, select: 'id,name' }),
-        rows('batches', { academy_id: 'eq.' + id, select: 'id,name' }),
+        rows('batches', { academy_id: 'eq.' + id, select: 'id,name,monthly_fee_paise' }),
         rows('class_sessions', { academy_id: 'eq.' + id, select: 'id' }),
         rows('parent_coach_links', { academy_id: 'eq.' + id, select: 'id' }),
-        rows('parent_connection_requests', { academy_id: 'eq.' + id, select: 'id' })
+        rows('parent_connection_requests', { academy_id: 'eq.' + id, select: 'id' }),
+        rows('attendance', { academy_id: 'eq.' + id, select: 'id,student_id,class_session_id' }),
+        rows('enrolments', { academy_id: 'eq.' + id, select: 'id,student_id,batch_id' }),
+        rows('fee_invoices', { academy_id: 'eq.' + id, select: 'id,student_id,amount_paise' }),
+        rows('fee_payments', { academy_id: 'eq.' + id, select: 'id,invoice_id,amount_paise' }),
+        rows('fee_payment_reversals', { academy_id: 'eq.' + id, select: 'id,payment_id' })
       ]);
       if (staff) {
         [assistantRows, assistantInvites] = await Promise.all([
@@ -315,10 +326,34 @@ async function cleanup() {
   };
   const staffExtras = { academyName: academy?.name || '', academyId: academy?.id || '', familyId: '', childName: 'N/A' };
   const fixtureCleanupStatus = failure ? 'CLEANUP NEEDS ATTENTION' : 'DELETED + VERIFIED';
+  const fixtureEntityRow = (entityType, entityId, createdBy, consumedBy, notes = '') => ({
+    role: 'QA data fixture', email: '', display_name: entityType,
+    academy: academy?.name || '', child: '',
+    account_status: 'NOT APPLICABLE', credential_status: 'NOT APPLICABLE',
+    cleanup_status: entityId ? fixtureCleanupStatus : 'NOT CREATED',
+    auth_user_id: '', academy_id: academy?.id || '', family_id: family?.id || '',
+    entity_type: entityType, entity_id: entityId || '',
+    created_by_scenario: createdBy, consumed_by_scenarios: consumedBy, notes
+  });
   const fixtureRows = [
     fixtureRow('Coach', coach, coachExtras, fixtureCleanupStatus),
     fixtureRow('Parent', parent, parentExtras, fixtureCleanupStatus),
-    fixtureRow('Staff', staff, staffExtras, fixtureCleanupStatus)
+    fixtureRow('Staff', staff, staffExtras, fixtureCleanupStatus),
+    fixtureEntityRow('Academy', academy?.id, 'core-academy-onboarding-X-002', 'core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002', 'Created through Coach onboarding; Asia/Kolkata; INR'),
+    ...students.map(item => fixtureEntityRow('Student / Child', item.id, 'core-roster-X-002', 'core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002', item.name)),
+    ...batches.map(item => fixtureEntityRow('Batch', item.id, 'core-roster-X-002', 'core-classes-attendance-X-002; core-fees-X-002', item.name + '; monthly fee paise=' + (item.monthly_fee_paise ?? 'unknown'))),
+    ...enrolments.map(item => fixtureEntityRow('Enrollment', item.id, 'core-roster-X-002', 'core-classes-attendance-X-002; core-fees-X-002', 'student=' + item.student_id + '; batch=' + item.batch_id)),
+    ...sessions.map(item => fixtureEntityRow('Class session', item.id, 'core-classes-attendance-X-002', 'core-classes-attendance-X-002; staff-assistant-invite-X-001')),
+    ...attendanceRows.map(item => fixtureEntityRow('Attendance', item.id, 'core-classes-attendance-X-002', 'core-parent-workspace-X-002; staff-assistant-invite-X-001', 'student=' + item.student_id + '; class=' + item.class_session_id)),
+    ...children.map(item => fixtureEntityRow('Parent family child', item.id, 'core-parent-workspace-X-002', 'core-parent-identity-X-001; core-parent-identity-X-002', item.name)),
+    ...(family ? [fixtureEntityRow('Parent family', family.id, 'core-parent-workspace-X-002', 'core-parent-identity-X-001; core-parent-identity-X-002', family.name)] : []),
+    ...links.map(item => fixtureEntityRow('Parent coach link', item.id, 'core-parent-identity-X-002', 'core-parent-workspace-X-002')),
+    ...requests.map(item => fixtureEntityRow('Parent connection request', item.id, 'core-parent-identity-X-001', 'core-parent-identity-X-002')),
+    ...feeInvoices.map(item => fixtureEntityRow('Fee invoice', item.id, 'core-fees-X-002', 'core-fees-X-002', 'student=' + item.student_id + '; amount paise=' + item.amount_paise)),
+    ...feePayments.map(item => fixtureEntityRow('Synthetic manual fee payment', item.id, 'core-fees-X-002', 'core-fees-X-002 reversal', 'invoice=' + item.invoice_id + '; amount paise=' + item.amount_paise)),
+    ...feeReversals.map(item => fixtureEntityRow('Synthetic fee payment reversal', item.id, 'core-fees-X-002', 'core-fees-X-002 audit history', 'payment=' + item.payment_id)),
+    ...assistantRows.map(item => fixtureEntityRow('Staff academy assignment', item.id, 'staff-assistant-invite-X-001', 'staff-assistant-invite-X-001', 'staff user=' + item.user_id)),
+    ...assistantInvites.map(item => fixtureEntityRow('Staff invite', item.id, 'staff-assistant-invite-X-001', 'staff-assistant-invite-X-001 redemption'))
   ];
   const summary = {
     run_id: runId,
@@ -343,6 +378,11 @@ async function cleanup() {
       student_ids: students.map(item => item.id),
       batch_ids: batches.map(item => item.id),
       class_session_ids: sessions.map(item => item.id),
+      attendance_ids: attendanceRows.map(item => item.id),
+      enrolment_ids: enrolments.map(item => item.id),
+      fee_invoice_ids: feeInvoices.map(item => item.id),
+      fee_payment_ids: feePayments.map(item => item.id),
+      fee_payment_reversal_ids: feeReversals.map(item => item.id),
       family_id: family?.id || null,
       parent_child_ids: children.map(item => item.id),
       parent_link_ids: links.map(item => item.id),
