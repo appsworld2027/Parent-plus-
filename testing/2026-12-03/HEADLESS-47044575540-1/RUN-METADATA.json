@@ -1,0 +1,33 @@
+{
+  "run_id": "HEADLESS-47044575540-1",
+  "date_ist": "2026-12-03",
+  "completed_at_ist": "2026-12-03, 11:12:58",
+  "started_at": "2026-12-03T05:42:54Z",
+  "completed_at": "2026-12-03T05:42:58.333Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "MM/development",
+  "harness_commit": "4147a385b0943b5c7381f8852717532261be3795",
+  "deployed_url": "https://parent-plus-varcel.vercel.app/",
+  "deployed_commit": "UNVERIFIED",
+  "backend_target": "parentplus-dev (zcgcnycnanqkbdlwojln), checked against the deployed commit config/public-client.json",
+  "browser": "Playwright Chromium headless",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 0,
+  "supplemental_tests": 0,
+  "screenshot_count": 0,
+  "auth_mutation_requests": 0,
+  "scenario_status_counts": {
+    "BLOCKED": 1821,
+    "NOT RUN": 537
+  },
+  "account_provisioning": "NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.",
+  "data_mutation": "NONE in this run. Public-entry validation only; no account signup, sign-in, recovery email or database write submitted.",
+  "limitations": [
+    "Automated deployment QA uses headless Chromium, not interactive Chrome.",
+    "This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.",
+    "Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.",
+    "No real Auth mutations were sent and no Supabase rows were changed."
+  ]
+}

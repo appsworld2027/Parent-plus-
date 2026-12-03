@@ -1,0 +1,33 @@
+{
+  "run_id": "HEADLESS-47063936509-2",
+  "date_ist": "2026-12-03",
+  "completed_at_ist": "2026-12-03, 14:14:28",
+  "started_at": "2026-12-03T08:43:36Z",
+  "completed_at": "2026-12-03T08:44:28.075Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "MM/development",
+  "harness_commit": "e61b36df059137d8199812c56124ca12a11821c4",
+  "deployed_url": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app",
+  "deployed_commit": "e61b36df059137d8199812c56124ca12a11821c4",
+  "backend_target": "parentplus-dev (zcgcnycnanqkbdlwojln), verified from the exact checked-out commit whose Vercel status succeeded",
+  "browser": "Playwright Chromium headless",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 16,
+  "supplemental_tests": 2,
+  "screenshot_count": 57,
+  "auth_mutation_requests": 0,
+  "scenario_status_counts": {
+    "BLOCKED": 1815,
+    "NOT RUN": 533,
+    "PASS": 10
+  },
+  "account_provisioning": "NOT PERFORMED by this hosted UI report. The separate DEV QA Auth workflow owns the run-specific Auth lifecycle; no credentials are stored in this report.",
+  "data_mutation": "NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.",
+  "limitations": [
+    "Automated deployment QA uses headless Chromium, not interactive Chrome.",
+    "This report records only scenario-level browser evidence produced against the verified MM/development preview.",
+    "No real messages or payments are sent; no production data is used."
+  ]
+}

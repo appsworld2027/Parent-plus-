@@ -1,0 +1,16 @@
+[
+  {
+    "role": "coach",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "deployed_sha": "a78d5c3089332533650871dab443ad824b3bd22c",
+    "target": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app"
+  },
+  {
+    "role": "parent",
+    "status": "PASS",
+    "cleanup": "PASS",
+    "deployed_sha": "a78d5c3089332533650871dab443ad824b3bd22c",
+    "target": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app"
+  }
+]

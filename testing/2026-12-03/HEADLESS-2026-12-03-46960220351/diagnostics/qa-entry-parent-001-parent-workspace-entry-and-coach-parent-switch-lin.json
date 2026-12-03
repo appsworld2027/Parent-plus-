@@ -1,0 +1,9 @@
+{
+  "test_title": "QA-ENTRY-PARENT-001 Parent workspace entry and Coach/Parent switch links work",
+  "status": "timedOut",
+  "page_url": "https://parent-plus-varcel.vercel.app/parent",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "note": "Request paths only; no request bodies, cookies, headers, passwords, tokens or email-link codes are recorded."
+}

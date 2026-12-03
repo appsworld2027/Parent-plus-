@@ -1,0 +1,3 @@
+sequence,entity_type,entity_id,created_by_scenario,consumed_by_scenarios,cleanup_status,notes
+1,Academy,f8d95e7a-7aab-44bd-aa70-8c8a43a3060d,core-academy-onboarding-X-002,core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,CLEANUP NEEDS ATTENTION,Created through Coach onboarding; Asia/Kolkata; INR
+7,Parent family,245d7016-c7d0-43a9-9841-04ad0f89ca7c,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47142522956-1-Family
