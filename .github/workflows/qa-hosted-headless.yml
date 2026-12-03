@@ -138,6 +138,7 @@ jobs:
           node scripts/build-hosted-qa-report.mjs
           cp qa-results/workbook-reconciliation/WORKBOOK-RECONCILIATION.csv "$QA_REPORT_DIR/" || true
           cp qa-results/workbook-reconciliation/WORKBOOK-RECONCILIATION.json "$QA_REPORT_DIR/" || true
+          python3 -m pip install --disable-pip-version-check openpyxl==3.1.5
           python3 scripts/build-hosted-qa-xlsx.py --report-dir "$QA_REPORT_DIR"
 
       - name: Upload dated HTML, Excel, CSV and screenshot evidence
