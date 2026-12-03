@@ -40,7 +40,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:workspace:postgres": "node scripts/test-workspace-concurrency.mjs",
-    "test:services:guards": "node --test tests/local-supabase/guards.check.mjs",
+    "test:services:guards": "node --test tests/local-supabase/guards.check.mjs tests/local-supabase/migrations.check.mjs",
     "test:services": "node scripts/local-supabase.mjs run",
     "test:services:up": "node scripts/local-supabase.mjs up",
     "test:services:run": "node scripts/local-supabase.mjs test",
