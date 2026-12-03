@@ -15,6 +15,13 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'playwright.config.ts'
+  workflow_dispatch:
+    inputs:
+      allow_dev_mutations:
+        description: 'Explicitly authorize run-scoped fictional writes and cleanup in parentplus-dev'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -27,9 +34,9 @@ concurrency:
 
 jobs:
   hosted-write-journeys:
-    if: github.repository == 'appsworld2027/Parent-plus-' && github.event_name == 'push' && github.ref == 'refs/heads/MM/development' && vars.QA_ALLOW_FICTIONAL_EMAILS != 'false'
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.ref == 'refs/heads/MM/development' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[run-dev-qa]')) || (github.event_name == 'workflow_dispatch' && inputs.allow_dev_mutations == true))
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       QA_TARGET_SHA: ${{ github.sha }}
       QA_TARGET_REF: ${{ github.ref_name }}
@@ -38,7 +45,7 @@ jobs:
       QA_RESULTS_FILE: qa-results/write-journeys/results.json
       QA_FIXTURE_DIR: qa-results/write-journeys/private
       QA_FIXTURE_SUMMARY_FILE: qa-results/write-journeys/fixture-summary.json
-      QA_ALLOW_FICTIONAL_EMAILS: ${{ vars.QA_ALLOW_FICTIONAL_EMAILS || 'true' }}
+      QA_ALLOW_FICTIONAL_EMAILS: 'true'
       EXPO_NO_TELEMETRY: '1'
 
     steps:
@@ -64,13 +71,13 @@ jobs:
           cache: npm
           cache-dependency-path: app/package-lock.json
 
-      - name: Wait for the Vercel preview for this exact commit
+      - name: Wait for the immutable Vercel preview for this exact commit
         working-directory: app
         env:
           GH_TOKEN: ${{ github.token }}
           QA_DEPLOY_WAIT_ATTEMPTS: '30'
           QA_DEPLOY_WAIT_SLEEP_SECONDS: '10'
-        run: bash scripts/wait-for-vercel-preview.sh
+        run: bash scripts/wait-for-vercel-immutable-preview.sh
 
       - name: Verify exact preview, commit and parentplus-dev backend
         working-directory: app
@@ -85,7 +92,8 @@ jobs:
           const checkedOut = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
           const deployed = process.env.QA_DEPLOYED_COMMIT || '';
           if (process.env.QA_TARGET_REF !== 'MM/development') throw new Error('QA may run only for MM/development');
-          if (url.protocol !== 'https:' || url.username || url.password || url.port || url.hostname !== 'parent-plus-varcel-git-mm-development-appsworld2027.vercel.app') throw new Error('Unapproved or production preview URL');
+          if (url.protocol !== 'https:' || url.username || url.password || url.port || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\\.vercel\\.app$/.test(url.hostname)) throw new Error('Unapproved, mutable alias or production preview URL');
+          if (!/^\\d+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
           if (!/^[a-f0-9]{40}$/.test(deployed) || deployed !== process.env.QA_TARGET_SHA || checkedOut !== deployed) throw new Error('Preview status, checkout and target SHA do not match');
           const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
           if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview does not target parentplus-dev');
