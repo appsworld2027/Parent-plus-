@@ -6,11 +6,13 @@ const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
   testDir: './e2e',
+  outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
   fullyParallel: false,
   use: {
     baseURL: hostedURL ?? 'http://127.0.0.1:18081',
     viewport: { width: 412, height: 915 },
     trace: 'retain-on-failure',
+    screenshot: process.env.QA_CAPTURE_E2E_SHOTS === 'true' ? 'on' : 'off',
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {},
   },
