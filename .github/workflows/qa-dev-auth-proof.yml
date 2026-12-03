@@ -82,8 +82,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Wait for the Vercel preview for this exact commit
         env:
-          GH_TOKEN: ${{ github.token }}
-          QA_DEPLOY_WAIT_ATTEMPTS: '40'
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TEAM_ID: team_yXoRSptkqdzudrEdDaeROE8F
+          VERCEL_PROJECT_ID: prj_tsZh07nxIY6ndn6Enes99YS21dGw
+          QA_DEPLOY_WAIT_ATTEMPTS: '12'
           QA_DEPLOY_WAIT_SLEEP_SECONDS: '15'
         run: bash scripts/wait-for-vercel-preview.sh
       - name: Verify preview URL, deployed SHA and development backend
