@@ -54,3 +54,13 @@ PR #126, branch qa/headless-hosted-2026-12-03 → MM/development, initial parent
 - No QA-prefixed academies, families, students or batches were present at the time of the read-only preflight.
 - Supabase advisor warnings were observed and left unchanged as separate security/performance debt; no schema or security change was made in this recovery packet.
 - No production deployment, real communication, payment or non-QA data deletion occurred.
+
+
+## Latest execution evidence — 3 Dec 2026
+
+- PR #126 current head `77cfc90f24868f9588229c8451ca2d63ac7e3ef5`; `MM/development` tip `b8108803d0847a95c293b63f1a0f0d99f76c4cea`; 37 commits ahead, 0 behind.
+- Full validation run 47035930284: 455 E2E passed; 29/29 real PostgreSQL concurrency cases passed; prototype trace 54/54 with zero trace problems; browserless report and web/Android export completed.
+- QA lab run 47035930276: database 16/16; browser 14/20. Job is intentionally report-only (`continue-on-error: true`), so job conclusion SUCCESS does not mean all scenarios passed.
+- Six browser failures are recorded in [issue #129](https://github.com/appsworld2027/Parent-plus-/issues/129): three second-student journey timeouts; Schedule heading mismatch; keyboard activation failure; serious unnamed ARIA progressbar on Fees. Do not weaken assertions; inspect artifacts and classify app vs harness defects.
+- A fresh preview build for exact QA branch SHA is in progress: [deployment](https://vercel.com/appsworld2027/parent-plus-varcel/dpl_C8kGCM3r2A5bKtXxxMYUSMZY13cj). Expected preview host `parent-plus-varcel-nj9ahayiw-appsworld2027.vercel.app`. Not yet PASS until READY + HTTP + dev backend checks.
+- PR #126's hosted headless check was intentionally skipped; only the post-merge development deployment can prove the real hosted browser flow.
