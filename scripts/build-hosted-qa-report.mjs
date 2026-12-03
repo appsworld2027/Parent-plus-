@@ -84,8 +84,15 @@ const reportDir = process.env.QA_REPORT_DIR || path.join('testing', new Date().t
 const sourceScreenshots = process.env.QA_SCREENSHOT_DIR || 'qa-results/headless-live/screenshots';
 const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostics');
 const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
-const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL was discovered';
+const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL discovered';
 const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
+const deploymentVerified = /^https:\/\/parent-plus-varcel-git-mm-development-appsworld2027\.vercel\.app\/?$/.test(deployedUrl) && /^[a-f0-9]{40}$/.test(deployedCommit);
+const accountProvisioning = deploymentVerified
+  ? 'NOT PERFORMED by this hosted UI report. The separate DEV QA Auth workflow owns the run-specific Auth lifecycle; no credentials are stored in this report.'
+  : 'NOT ATTEMPTED: the approved non-production preview gate did not pass; no Auth account was created and no password was generated.';
+const limitations = deploymentVerified
+  ? ['Automated deployment QA uses headless Chromium, not interactive Chrome.', 'This report records only scenario-level browser evidence produced against the verified MM/development preview.', 'No real messages or payments are sent; no production data is used.']
+  : ['Approved non-production Vercel preview and exact deployed SHA were not verified; the Playwright browser suite was not started.', 'No production alias or older deployment was used as a fallback.', 'No Auth mutations or Supabase rows were changed.'];
 const harnessCommit = process.env.GITHUB_SHA || 'unknown';
 const branch = process.env.GITHUB_REF_NAME || 'unknown';
 const startedAt = process.env.QA_STARTED_AT || new Date().toISOString();
@@ -121,7 +128,11 @@ const results = scenarios.map(scenario => {
   let status = 'NOT RUN';
   let actual = '';
   let evidence = '';
-  if (found) {
+  if (!deploymentVerified) {
+    status = 'BLOCKED';
+    actual = 'BLOCKED: the approved non-production preview URL and exact deployed SHA were not verified; the browser suite was not started. No production alias or older deployment was used.';
+    evidence = 'Run ' + runId + '; preview gate did not pass; zero browser tests and zero Auth mutation requests.';
+  } else if (found) {
     status = found.status;
     const shots = screenshotFor(scenario.test_id);
     if (status === 'PASS' && partialCoverage[scenario.test_id]) {
@@ -151,7 +162,9 @@ const results = scenarios.map(scenario => {
     actual_result: actual,
     tester_evidence: evidence,
     issue_id: '',
-    environment: 'Headless Chromium against hosted Vercel URL; deployed config points to parentplus-dev; no Auth mutation requests permitted',
+    environment: deploymentVerified
+      ? 'Headless Chromium against verified MM/development preview; exact Vercel commit status matched; parentplus-dev source config verified; no Auth mutation requests from this browser suite'
+      : 'UNVERIFIED: no approved preview or deployed SHA; browser suite not started; checked-out source config points to parentplus-dev but deployed backend is unverified; no Auth mutation requests',
     commit_sha: deployedCommit,
     date: runDate
   };
@@ -160,9 +173,9 @@ const results = scenarios.map(scenario => {
 const headers = Object.keys(scenarios[0] ?? {});
 await fs.writeFile(path.join(reportDir, 'SCENARIO-RESULTS.csv'), csvText(headers, results));
 const fixtureRows = [
-  { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
-  { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
-  { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Requires verified mailbox or Supabase Auth Admin provisioning through a secure secret; no password stored in repository.' },
+  { role: 'Coach owner', email: 'qa-coach-owner-20261203@example.test', display_name: 'Fictional Coach Owner', academy: 'QA Academy 20261203', child: 'Test Aarav 01', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
+  { role: 'Second Coach / isolation', email: 'qa-coach-isolation-20261203@example.test', display_name: 'Fictional Second Coach', academy: 'QA Isolation Academy 20261203', child: 'Test Anaya 02', age: '6', batch: 'Art Juniors', class: 'QA Class 02', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
+  { role: 'Parent', email: 'qa-parent-20261203@example.test', display_name: 'Fictional Parent', academy: 'QA Academy 20261203', child: 'Test Vivaan 03', age: '5', batch: 'Clay Juniors', class: 'QA Class 01', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: deploymentVerified ? 'Not provisioned in this report; run-owned Auth lifecycle is handled by the separate DEV QA Auth workflow.' : 'Not provisioned because the approved preview gate did not pass; no Auth request was sent.' },
   { role: 'Staff / assistant', email: 'qa-staff-20261203@example.test', display_name: 'Fictional Staff', academy: 'QA Academy 20261203', child: 'N/A', age: 'N/A', batch: 'N/A', class: 'N/A', account_status: 'NOT CREATED', credential_status: 'NOT GENERATED', blocker: 'Provision only if the role is supported; requires secure Auth Admin provisioning.' }
 ];
 const fixtureHeaders = ['role','email','display_name','academy','child','age','batch','class','account_status','credential_status','blocker'];
@@ -182,8 +195,10 @@ const metadata = {
   harness_commit: harnessCommit,
   deployed_url: deployedUrl,
   deployed_commit: deployedCommit,
-  backend_target: 'parentplus-dev (zcgcnycnanqkbdlwojln), checked against the deployed commit config/public-client.json',
-  browser: 'Playwright Chromium headless',
+  backend_target: deploymentVerified
+    ? 'parentplus-dev (zcgcnycnanqkbdlwojln), verified from the exact checked-out commit whose Vercel status succeeded'
+    : 'UNVERIFIED: checked-out config points to parentplus-dev, but no exact Vercel deployment was verified',
+  browser: deploymentVerified ? 'Playwright Chromium headless' : 'NOT STARTED: preview verification gate blocked before Playwright',
   canonical_scenario_count: scenarios.length,
   feature_count: new Set(scenarios.map(row => row.feature)).size,
   test_data_rows_available: dataRows.length,
@@ -192,14 +207,9 @@ const metadata = {
   screenshot_count: screenshotFiles.length,
   auth_mutation_requests: totalAuthMutationRequests,
   scenario_status_counts: counts,
-  account_provisioning: 'NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.',
-  data_mutation: 'NONE in this run. Public-entry validation only; no account signup, sign-in, recovery email or database write submitted.',
-  limitations: [
-    'Automated deployment QA uses headless Chromium, not interactive Chrome.',
-    'This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.',
-    'Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.',
-    'No real Auth mutations were sent and no Supabase rows were changed.'
-  ]
+  account_provisioning: accountProvisioning,
+  data_mutation: 'NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.',
+  limitations
 };
 await fs.writeFile(path.join(reportDir, 'RUN-METADATA.json'), JSON.stringify(metadata, null, 2) + '\n');
 
@@ -227,14 +237,14 @@ const features = [...new Set(results.map(row => row.feature))].sort();
 const featureOptions = features.map(feature => '<option value="' + htmlEscape(feature) + '">' + htmlEscape(feature) + '</option>').join('');
 const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parent Plus Headless QA ' + htmlEscape(runId) + '</title>' +
 '<style>body{font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;background:#f6f7f9;color:#17202a}header{background:#17202a;color:#fff;padding:28px 4vw}header h1{margin:0 0 8px;font-size:24px}header p{margin:4px 0;color:#dbe3eb}.wrap{padding:24px 4vw}.cards{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:12px;margin:18px 0}.card{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:14px}.card b{display:block;font-size:26px}.card span{color:#56616e}.panel{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:18px;margin:16px 0}.warn{border-left:4px solid #d69e2e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}input,select{padding:9px;border:1px solid #b9c2cc;border-radius:7px;min-width:180px}table{border-collapse:collapse;width:100%;background:#fff}th,td{padding:10px;border-bottom:1px solid #e2e6eb;text-align:left;vertical-align:top}th{background:#eef1f4;position:sticky;top:0}td{max-width:460px}.status{font-weight:700}.pass{color:#18794e}.fail{color:#b42318}.blocked{color:#9a6700}.not-run{color:#667085}.evidence{font-size:12px;color:#667085;margin-top:6px;word-break:break-word}.thumb{width:110px;max-height:160px;object-fit:cover;border:1px solid #dce2e8;border-radius:5px;margin:3px}.screens{min-width:125px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.shot{display:flex;flex-direction:column;gap:5px;color:#344054;text-decoration:none;font-size:11px;word-break:break-word}.shot img{width:100%;height:160px;object-fit:contain;background:#e9edf2;border:1px solid #dce2e8;border-radius:6px}.muted{color:#667085}code{font-size:12px;word-break:break-word}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}table{font-size:12px}.wrap{padding:16px}.panel{overflow-x:auto}}</style></head><body>' +
-'<header><h1>Parent Plus — Hosted Headless QA</h1><p>Run: ' + htmlEscape(runId) + ' · Completed: ' + htmlEscape(ist) + ' IST</p><p>Environment: ' + htmlEscape(deployedUrl) + ' · Backend config: parentplus-dev · Browser: Playwright Chromium headless</p><p>Deployed commit: ' + htmlEscape(deployedCommit) + ' · Harness commit: ' + htmlEscape(harnessCommit) + '</p></header><main class="wrap">' +
+'<header><h1>Parent Plus — Hosted Headless QA</h1><p>Run: ' + htmlEscape(runId) + ' · Completed: ' + htmlEscape(ist) + ' IST</p><p>Environment: ' + htmlEscape(deployedUrl) + ' · Preview verified: ' + (deploymentVerified ? 'YES' : 'NO') + ' · Browser: ' + htmlEscape(metadata.browser) + '</p><p>Backend: ' + htmlEscape(metadata.backend_target) + '</p><p>Deployed commit: ' + htmlEscape(deployedCommit) + ' · Harness commit: ' + htmlEscape(harnessCommit) + '</p></header><main class="wrap">' +
 '<section class="cards">' + summaryCards + '</section>' +
-'<section class="panel"><h2>Execution summary</h2><p>Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
-'<section class="panel warn"><h2>Important limitations</h2><ul><li>This run uses headless Chromium in GitHub Actions, not interactive Chrome.</li><li>These tests exercised the real deployed frontend and real DOM interactions. Invalid inputs were rejected client-side before any Auth request.</li><li>No account was created, no password was generated or stored, no sign-in or recovery email was sent, and no Supabase row was changed.</li><li>Authenticated Coach/Parent journeys require verified fictional accounts and a secure provisioning path. Those cases remain BLOCKED or NOT RUN as shown below.</li><li>This report does not certify launch readiness.</li></ul></section>' +
+'<section class="panel"><h2>Execution summary</h2><p>Preview gate verified: <b>' + (deploymentVerified ? 'YES' : 'NO') + '</b>. Canonical scenarios: <b>' + scenarios.length + '</b> across <b>' + metadata.feature_count + '</b> features. Test-data rows available: <b>' + dataRows.length + '</b>. Headless Playwright tests executed: <b>' + tests.length + '</b>. Screenshots captured: <b>' + screenshotFiles.length + '</b>. Auth mutation requests: <b>' + totalAuthMutationRequests + '</b>.</p><p>Scenario-level outcomes are recorded in <a href="SCENARIO-RESULTS.csv">SCENARIO-RESULTS.csv</a>. Synthetic role fixture plan: <a href="FIXTURE-PLAN.csv">FIXTURE-PLAN.csv</a>. Run metadata: <a href="RUN-METADATA.json">RUN-METADATA.json</a>.</p></section>' +
+'<section class="panel warn"><h2>Important limitations</h2><ul>' + limitations.map(item => '<li>' + htmlEscape(item) + '</li>').join('') + '</ul><p>This report does not certify launch readiness.</p></section>' +
 '<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional Parent workspace checks and are not canonical scenario IDs.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
-'<section class="panel"><h2>Fictional account provisioning</h2><p>No accounts were provisioned. The fixture plan uses reserved <code>example.test</code> identities for later secure setup. Passwords are intentionally absent from the repository and report. To enable the authenticated phase, provide a verified test mailbox or configure a Supabase Auth Admin provisioning secret in GitHub Actions.</p></section>' +
+'<section class="panel"><h2>Fictional account provisioning</h2><p>' + htmlEscape(accountProvisioning) + ' Passwords and tokens are never stored in repository reports.</p></section>' +
 '<p class="muted">Generated from the repository test pack and Playwright JSON results. No canonical expected results were modified.</p></main>' +
 '<script>const rows=[...document.querySelectorAll("#cases tbody tr")];function filter(){const q=document.querySelector("#search").value.toLowerCase();const s=document.querySelector("#status").value;const f=document.querySelector("#feature").value;let n=0;for(const r of rows){const ok=(!q||r.innerText.toLowerCase().includes(q))&&(!s||r.dataset.status===s)&&(!f||r.dataset.feature===f);r.hidden=!ok;if(ok)n++;}document.querySelector("#visibleCount").textContent=n+" of "+rows.length+" scenarios shown";}for(const id of ["search","status","feature"])document.getElementById(id).addEventListener("input",filter);filter();</script></body></html>';
 await fs.writeFile(path.join(reportDir, 'index.html'), html);
