@@ -30,18 +30,14 @@ test('AP-10 a failed load hides the card and Today still works', async ({ page }
   await expect(page.getByText('Attendance alerts', { exact: true })).toHaveCount(0);
   await expect(page.getByText('Your teaching workspace', { exact: true })).toBeVisible();
 });
-test('AP-12 Message parent opens WhatsApp with a prefilled check-in', async ({ page, context }) => {
-  await context.route('https://wa.me/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: 'ok' }));
+test('AP-12 attendance alert stays in the app: no WhatsApp control', async ({ page }) => {
   await open(page, ['absent', 'absent', 'absent'], false, '+919999900001');
-  const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'Message parent of Fictional Ria on WhatsApp', exact: true }).click();
-  const url = (await popup).url();
-  expect(url).toContain('https://wa.me/919999900001?text=');
-  const text = decodeURIComponent(url.split('text=')[1]);
-  expect(text).toContain('missed Fictional Ria in the last 3 Fictional Clay Class classes');
+  await expect(page.getByText('Attendance alerts', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Message parent of Fictional Ria on WhatsApp', exact: true })).toHaveCount(0);
+  await expect(page.getByText(/stays inside the app/)).toBeVisible();
 });
-test('AP-13 no phone number on file shows guidance instead of a button', async ({ page }) => {
+test('AP-13 with no phone on file the alert still shows the in-app note and no button', async ({ page }) => {
   await open(page, ['absent', 'absent', 'absent'], false, '');
-  await expect(page.getByText(/No phone number on file/)).toBeVisible();
+  await expect(page.getByText(/stays inside the app/)).toBeVisible();
   await expect(page.getByRole('button', { name: /Message parent of/ })).toHaveCount(0);
 });
