@@ -2,7 +2,7 @@
 
 Goal: turn "built on dev" into "ready for a founder-approved release".
 Entry: waves 0 to 5 merged.
-Founder gates: S3.2 payment gateway (paid, deferred), S5.2 support operations process, lawyer-reviewed parent-consent text before any real family, `/approve` for release to `main`, leaked-password protection switch (DEBT-04), Firebase key for native push (DEBT-05).
+Founder gates: S3.2 payment gateway (paid, deferred), S5.2 support operations process, lawyer-reviewed parent-consent text before any real family (parked as DEBT-19; build never waits for it, launch does), `/approve` for release to `main`, leaked-password protection switch (DEBT-04), Firebase key for native push (DEBT-05).
 
 ## W6-T1 Account states and role matrix
 Sub-features: S1.1, S1.2. Files: `src/auth/*`, `src/staff/rules.ts`; define account states (active, suspended, closing, closed) and enforce them in RLS and in the client.

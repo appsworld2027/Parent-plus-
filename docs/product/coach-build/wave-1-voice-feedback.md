@@ -1,8 +1,8 @@
 # Wave 1: voice feedback (record, split by child, approve) plus minimum parent receive path
 
 Goal: a tutor speaks up to 180 seconds for a batch; the app drafts one note per child; the tutor edits and approves; each parent sees only their child's note in Parent Plus.
-Entry: wave 0 merged, provider approved and key stored (W0-T5). Design: `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md`. Task detail for T3 to T7 is in the voice plan (`docs/superpowers/plans/2026-12-04-coach-home-tutor-voice-feedback.md`, Tasks 4, 5, 7); this file only fixes order, names and acceptance.
-Founder gates: none besides provider key. Package install of `expo-audio` may be blocked: try first (W1-T2); if refused, tell the founder in one line that a network setting must allow package installs, and meanwhile build the web path and an "upload a recording" fallback.
+Entry: wave 0 merged. No provider key is needed to build (DEBT-17 parked): develop and test against a fake transcriber behind the adapter; the live provider run is NOT RUN until the key exists. Design: `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md`. Task detail for T3 to T7 is in the voice plan (`docs/superpowers/plans/2026-12-04-coach-home-tutor-voice-feedback.md`, Tasks 4, 5, 7); this file only fixes order, names and acceptance.
+Founder gates: none (provider key parked as DEBT-17). Package install of `expo-audio` may be blocked: try first (W1-T2); if refused, tell the founder in one line that a network setting must allow package installs, and meanwhile build the web path and an "upload a recording" fallback.
 
 ## W1-T1 Parent receive path (minimum)
 Sub-features: P3.3 / P7.4 minimum, C8.2. Files: `src/parent/*` (18 files; start with the screen that lists coach updates, see `tests/progress-timeline.test.ts`, `parent-model.test.ts`). Reuse reviewed feedback already shown to parents via `queue_parent_feedback`.
@@ -26,7 +26,7 @@ Done when: pure function tests pass; Paid adapter exists but `selectTranscriber`
 ## W1-T5 voice-draft Edge Function (voice plan Task 5, part 2)
 Pattern: copy the structure of `supabase/functions/scan-roster/handler.ts` (bearer check, owner check, streamed byte cap, `AbortSignal.timeout`, monthly limit RPC, no content logging). File: (new) `supabase/functions/voice-draft/handler.ts` exporting `createVoiceHandler(deps)`; `index.ts` wires deps.
 Test first: `tests/voice-draft-handler.test.ts`: 401 without bearer; 403 for non-owner; 413 over byte cap; 504 on timeout; transcript and draft written; audio object deleted after success; logs contain no transcript text.
-Done when: tests pass; function deployed to `parentplus-dev`; one fictional end-to-end run recorded in the checkpoint (provider response quality, latency).
+Done when: tests pass; function deployed to `parentplus-dev` with the fake transcriber; the live-provider run (quality, latency) is recorded as NOT RUN under DEBT-17.
 
 ## W1-T6 Tutor recorder and upload (voice plan Task 7, part 1)
 Sub-features: C12.1, C8.1. Files: (new) `src/voice/Recorder.tsx`, `src/voice/service.ts` with `createAndUploadVoiceNote(batchId, audio): Promise<{voiceNoteId: string}>` and `requestVoiceDraft(voiceNoteId): Promise<Draft>`; entry point button on the batch screen in `src/observations/ObservationsScreen.tsx` ("Speak feedback").

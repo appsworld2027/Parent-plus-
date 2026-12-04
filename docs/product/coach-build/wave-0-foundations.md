@@ -2,7 +2,7 @@
 
 Goal: nothing a parent can read about a child leaves the app by WhatsApp or push text; repo and dev project are in a known state before new features land.
 Entry: README read; `MM/development` green (`npm run check`). Write checkpoint `docs/product/checkpoints/<date>-coach-wave-0.md` first.
-Founder gates: (a) which other WhatsApp messages naming a child stay (inventory from W0-T3); (b) Vercel previews on or off (DEBT-15); (c) free transcription provider and key (W0-T5, needed before wave 1 T5).
+Founder gates: none block this wave. Parked as debt on 4 Dec 2026: (a) WhatsApp decision = DEBT-18, apply the default in W0-T3; (b) Vercel previews (DEBT-15): leave as is; (c) provider and key = DEBT-17, W0-T5 is limited to writing the memo.
 Parallel: T1 and T2 are independent; T3, T4 are independent.
 
 ## W0-T1 Keep child content out of WhatsApp
@@ -21,7 +21,7 @@ Done when: tests pass; Edge Function redeployed to `parentplus-dev` after a pre-
 
 ## W0-T3 WhatsApp inventory and decision
 Sub-features: C9.3, C5.3, C6.1, C10.3.
-Do: grep `wa.me|whatsapp` (list in README). For each hit write a row in `docs/product/coach-build/whatsapp-inventory.md` (new): file, what text it sends, contains child name or progress (yes/no), proposed action (remove / keep / move in-app). Present the list to the founder as one decision (the founder gate (a)); apply the answer. Default if the founder has not answered: keep fee reminders and trial replies (no progress content), move make-up offers, attendance alerts and check-ins that name a child in-app.
+Do: grep `wa.me|whatsapp` (list in README). For each hit write a row in `docs/product/coach-build/whatsapp-inventory.md` (new): file, what text it sends, contains child name or progress (yes/no), proposed action (remove / keep / move in-app). Do not ask the founder (parked as DEBT-18); apply this default and record it: keep fee reminders and trial replies (no progress content), move make-up offers, attendance alerts and check-ins that name a child in-app.
 Test first: component tests for each changed screen assert the control is absent or in-app.
 Done when: inventory merged; every row has an action and a test or "kept by founder decision <date>".
 
@@ -33,8 +33,8 @@ Done when: hosted-state file exists with evidence (migration list output summary
 
 ## W0-T5 Free transcription provider memo and gate
 Sub-features: C12.2. Detail: voice plan Task 6.
-Do: shortlist free providers that allow audio transcription via API without retaining or training on audio; record quota, price after quota, languages (English and Hindi test with fictional clips), data-retention terms with source links, in `docs/superpowers/plans/…` memo (new file `docs/product/coach-build/provider-memo.md`). Present one recommendation and one fallback. Founder approves and supplies the key through the secure form (never in chat, repo or logs). Store as Edge Function secret via `create_edge_function_secret`.
-Done when: memo merged; founder approval recorded in the wave checkpoint with date; secret exists (verify by name only).
+Do: shortlist free providers that allow audio transcription via API without retaining or training on audio; record quota, price after quota, languages (English and Hindi test with fictional clips), data-retention terms with source links, in `docs/superpowers/plans/…` memo (new file `docs/product/coach-build/provider-memo.md`). Present one recommendation and one fallback. Approval and key are parked as DEBT-17: do not wait for them. When the founder later supplies a key through the secure form (never in chat, repo or logs), store it as an Edge Function secret via `create_edge_function_secret`.
+Done when: memo merged. The approval and secret are tracked in DEBT-17, not in this task.
 
 ## Wave 0 acceptance (fresh reviewer checks)
 1. No UI path sends child feedback, report or media text to WhatsApp. 2. Push body is constant. 3. Inventory complete; decisions recorded. 4. Hosted state documented. 5. `npm run check` green at wave end; branch register reconciled.
