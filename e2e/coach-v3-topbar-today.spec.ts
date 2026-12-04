@@ -5,10 +5,10 @@ import {academyDay,academyMonthStart,addDaysTo,testNow} from './support/academyD
 // UI_PARITY=1 also saves screenshots beside the V3 captures: docs/product/coach-plus/ui-parity/current/.
 test.use({viewport:{width:390,height:844}});
 const out='docs/product/coach-plus/ui-parity';
-async function open(page:Page,withData=true,pastMark?:'present'|'absent'|'excused'){
+async function open(page:Page,withData=true,pastMark?:'present'|'absent'|'excused',seedTodayClass=true){
   const now=testNow(),today=academyDay(now),month=academyMonthStart(now),inTwoDays=new Date(now.getTime()+2*864e5).toISOString(),fiveAgo=new Date(now.getTime()-5*864e5).toISOString(),dueDay=addDaysTo(today,-3);
   if(process.env.E2E_NOW)await page.clock.setFixedTime(now);
-  await backend(page,{academy:true,readyClass:true});
+  await backend(page,{academy:true,readyClass:seedTodayClass});
   if(withData)await page.addInitScript(({inTwoDays,fiveAgo,dueDay,month})=>{
     const fx=(window as any).__coachFixture;
     fx.classes.push({id:'00000000-0000-0000-0000-000000000099',batch_id:fx.roster.batches[0]?.id??'x',starts_at:inTwoDays,ends_at:inTwoDays,room:'Room 1',status:'scheduled',attendance_revision:0});
@@ -76,7 +76,10 @@ test('TILE-02 a tile opens its Definition view with source records; back returns
   await expect(page.getByRole('tab',{name:'Fees',exact:true})).toHaveAttribute('aria-current','page');
 });
 test('TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data',async({page})=>{
-  await open(page,true,'absent');
+  // Keep the default class out of the rolling attendance window so the 30-day
+  // fixture always contains exactly the one marked session below, regardless
+  // of the wall-clock time when CI runs.
+  await open(page,true,'absent',false);
   await expect(page.getByRole('button',{name:/^Attendance: 0%/})).toBeVisible(); // a real all-absent 0%
   await page.getByRole('button',{name:/^Attendance/}).click();
   await expect(page.getByText(/Last 30 days/).first()).toBeVisible();
