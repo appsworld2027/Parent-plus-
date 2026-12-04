@@ -51,6 +51,8 @@ Every working branch records parent, purpose, starting SHA, destination in a reg
 
 ## 6. Where the detail lives
 
+- **Task-level plan for Claude Code: `docs/product/coach-build/README.md` (read first), `FEATURE_MAP.md`, and `wave-0` to `wave-6` files.** Every Coach sub-feature and the Shared items the Coach app needs have named tasks, files, tests to write first and acceptance.
+
 - Design: `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md`
 - Voice implementation tasks 1 to 8: `docs/superpowers/plans/2026-12-04-coach-home-tutor-voice-feedback.md` (PR #161)
 - Status per sub-feature: `docs/product/PRD_STATUS_MAP.md`

@@ -46,10 +46,10 @@ Founder: free transcription provider and key; whether other WhatsApp messages na
 Measured figures not available; none recorded. Session grew long and was compacted once. Execution mode: native (single session, then fresh reviewer per wave).
 
 ## 9. Next action
-Open a code session. Read this file and `docs/product/BUILD_PLAN.md`. Merge PR #161 and PR #163 into `MM/development` after checks, then start Wave 0: branch from `MM/development`, register the branch, write a wave checkpoint, implement voice plan Task 1 test-first.
+Open a code session. Read this file, then `docs/product/coach-build/README.md` (task protocol and facts), then only the wave file you are in; `docs/product/BUILD_PLAN.md` is the overview. Merge PR #161 and PR #163 into `MM/development` after checks, then start Wave 0: branch from `MM/development`, register the branch, write a wave checkpoint, implement voice plan Task 1 test-first.
 
 ## 10. Memory updates
 Founder prefers speed and go-to-market over staged scope; plans must reuse built code; Coach side first, Parent after.
 
 ## Ready-to-paste prompt for the next session
-"Use my anuman-operating-system skill. Repo appsworld2027/Parent-plus-. Read docs/product/checkpoints/2026-12-04-session-handover.md and docs/product/BUILD_PLAN.md, verify against the repo, then build the full Coach side end to end in the wave order in the plan, starting with Wave 0 (voice plan Task 1). Work natively, test first, merge each branch into MM/development by PR with tests before and after, write a checkpoint per wave, never touch main, ask me only for decisions listed in section 7."
+"Use my anuman-operating-system skill. Repo appsworld2027/Parent-plus-. Read docs/product/checkpoints/2026-12-04-session-handover.md, then docs/product/coach-build/README.md and wave-0-foundations.md (load other wave files only when you reach them), verify against the repo, then build the full Coach side end to end in the wave order in the plan, starting with Wave 0 (voice plan Task 1). Work natively, test first, merge each branch into MM/development by PR with tests before and after, write a checkpoint per wave, never touch main, ask me only for decisions listed in section 7."
