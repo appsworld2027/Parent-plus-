@@ -264,7 +264,7 @@ const hostedPlaywrightSummary = [
   ...(hostedPlaywrightReport.errorGroups.length
     ? hostedPlaywrightReport.errorGroups.map(group => '- ' + group.count + ' × ' + group.message)
     : ['- No failed or flaky tests recorded.'])
-].join('\\n') + '\\n';
+].join('\n') + '\n';
 await fs.writeFile(path.join(reportDir, 'HOSTED-PLAYWRIGHT-SUMMARY.md'), hostedPlaywrightSummary);
 const coverageMetrics = {
   canonical_total: scenarios.length,
