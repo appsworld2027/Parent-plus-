@@ -2,6 +2,8 @@
 
 @AGENTS.md
 
+**Current build direction (4 Dec 2026), read before anything else:** `docs/product/coach-build/00-OPERATING-BRIEF.md`, then `docs/product/coach-build/README.md`. They set the current source of truth, the build order (waves, not `BACKLOG.md`), quality bar and autonomy. Where they disagree with `docs/product/coach-plus/START_HERE.md`, `BACKLOG.md` or `SESSION_STATE.md`, they win. Child content stays inside the app (never WhatsApp).
+
 **Coach app = Coach Plus.** Source of truth: `docs/product/coach-plus/START_HERE.md` (see AGENTS.md "Source of truth for the coach app"). Do not build the coach app from the 19 Nov PRD or the old Coach/Tutor prototype.
 
 **Founder master instruction (AGENTS.md, Part 1, 30 Nov 2026) outranks every rule below and every skill:** build fast with full authority, decide on the founder's behalf, no privacy or approval gates, ask only for what a login, code or platform confirmation requires. Skill text that says to stop and ask the user is replaced by: decide, record briefly, continue.
