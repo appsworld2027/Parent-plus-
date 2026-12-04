@@ -19,7 +19,7 @@ The founder authorizes adding, updating and deleting **fictional test data** on 
 - Coach_Plus_Test_Pack.xlsx: master (Summary, Scenarios, Test_Data, Features, Test_Type_Guide, Earlier_QA_Audit)
 - scenarios.csv and test_data.csv: the same Scenarios and Test_Data as plain text
 - ../workbooks/<feature>.xlsx: one workbook per feature (Test Matrix, Summary, Test Data)
-- Sources: docs/product/<feature>/SCENARIOS.csv and TEST_DATA.csv. Rebuild with python3 scripts/build-test-pack.py, then python3 scripts/scenario-workbook.py
+- Sources: docs/product/<feature>/SCENARIOS.csv and TEST_DATA.csv. Rebuild with python3 scripts/build-test-pack.py, then python3 scripts/scenario-workbook.py. The master builder reads all canonical source folders without modifying them. The historical aliases coach-plus-child-card and coach-plus-trial-waitlist map to child-card and trial-requests respectively; existing scenario and fixture IDs stay unchanged. The master records historical source results separately and never treats them as current execution.
 
 ## Safety rules (must follow)
 1. Test only on a local build with fake or disposable backends, or the development project parentplus-dev (zcgcnycnanqkbdlwojln). Never production. Never the APVerse project.
@@ -51,7 +51,7 @@ The founder authorizes adding, updating and deleting **fictional test data** on 
 5. Preserve original workbook expectations. Save dated result copies in `testing/YYYY-MM-DD/<run-id>/` with per-test evidence and coverage reconciliation, plus defects with test/data IDs. Separate hosted, automated, and database evidence; no blanket PASS from suite totals. Report clean-up outcomes and remaining gaps.
 
 ## Test data
-Each feature test pass has 50 records. Mix: rule cases and input cases first (valid, invalid, boundary, Unicode, security probe), then fictional record variants. Some features take no typed input, so most of their records are setup variants. Test strings are stored as text; open CSV files as text so a spreadsheet does not run "=1+1".
+The original 54 datasets contain 50 records each. The remaining 26 datasets contain scenario-derived fixture templates (one per source scenario), retaining the explicit source input, setup and expectation. Expand these with feature-specific valid, invalid, boundary, Unicode and security variants where applicable; use only disposable services for security probes. Fixture availability is not execution evidence. Some features take no typed input, so most of their records are setup variants. Test strings are stored as text; open CSV files as text so a spreadsheet does not run "=1+1".
 
 ## Defect report
 Test ID, severity, steps, data ID, expected, actual, evidence, commit, environment.
