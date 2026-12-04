@@ -229,13 +229,19 @@ function localDateAndTime(offsetMinutes = -60) {
 }
 async function createAdditionalClass(page: Page, batch: string, offsetMinutes: number) {
   await page.getByRole('button', { name: 'Add a class', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
   await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batch });
   const timing = localDateAndTime(offsetMinutes);
   await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
   await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
   await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
   await page.getByRole('button', { name: 'Save class', exact: true }).click();
-  await expect(page.getByRole('button', { name: new RegExp('Open attendance for ' + batch + ' on') }).first()).toBeVisible({ timeout: 30000 });
+  // A future class is Scheduled, not Missing attendance. Verify the saved day card
+  // by its batch and exact start time for both past and future classes.
+  const savedClass = page.getByRole('button', { name: 'Attendance for ' + batch + ' at ' + timing.startTime, exact: true });
+  await expect(savedClass).toBeVisible({ timeout: 30000 });
+  await expect(savedClass).toBeEnabled({ timeout: 30000 });
+  return timing;
 }
 
 // A failure blocks only scenarios that actually consume its fixtures, not unrelated roles.
@@ -404,14 +410,7 @@ test('core-classes-attendance-X-001 coach opens the class schedule', async ({ pa
 test('core-classes-attendance-X-002 coach creates a class and saves attendance', async ({ page }) => {
   await signIn(page, 'coach');
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
-  await page.getByRole('button', { name: 'Add a class', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
-  await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batchName });
-  const timing = localDateAndTime(-60);
-  await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
-  await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
-  await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
-  await page.getByRole('button', { name: 'Save class', exact: true }).click();
+  await createAdditionalClass(page, batchName, -60);
   await createAdditionalClass(page, batchName, 30);
   await createAdditionalClass(page, unassignedBatchName, 90);
   const attendanceButton = page.getByRole('button', { name: new RegExp('Open attendance for ' + batchName + ' on') }).first();
@@ -477,7 +476,8 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   await parentPage.getByLabel('Coach invitation code', { exact: true }).fill(inviteCode);
   await parentPage.getByRole('button', { name: 'Review coach invitation', exact: true }).click();
   await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
-  await expect(parentPage.getByText(studentName, { exact: true })).toBeVisible();
+  // The confirmation intentionally binds both identities on one line.
+  await expect(parentPage.getByText('Coach student: ' + studentName + ' → Your child: ' + childName, { exact: true })).toBeVisible();
   await parentPage.getByRole('checkbox', { name: 'This is the right coach and child', exact: true }).click();
   await parentPage.getByRole('button', { name: 'Request coach approval', exact: true }).click();
   await expect(parentPage.getByText(/Connection request sent\./)).toBeVisible({ timeout: 25000 });
@@ -606,7 +606,9 @@ test('QA-SCH-CONTRAST-001 capture Schedule Not marked chip contrast and enlarged
   await signIn(page, 'coach');
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
   await createAdditionalClass(page, batchName, -90);
-  const chip = page.getByText('Not marked', { exact: true }).last();
+  const missingClass = page.getByRole('button', { name: new RegExp('^Open attendance for ' + batchName + ' on') }).filter({ hasText: 'Not marked' });
+  await expect(missingClass).toHaveCount(1, { timeout: 30000 });
+  const chip = missingClass.getByText('Not marked', { exact: true });
   await expect(chip).toBeVisible({ timeout: 30000 });
   await expect(chip).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(chip.locator('..')).toHaveCSS('background-color', 'rgb(242, 213, 138)');
