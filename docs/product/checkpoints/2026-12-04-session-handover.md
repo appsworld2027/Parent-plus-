@@ -40,6 +40,7 @@ Documents reviewed by independent reviewers; corrections applied (monthly report
 - Provider quotas, price and Hindi quality unverified; `pg_cron` availability unknown.
 
 ## 7. Open decisions
+Update 4 Dec 2026 14:19 IST: the founder parked the three decisions below as debt (DEBT-17 provider and key, DEBT-18 WhatsApp confirmation with default applied, DEBT-19 lawyer-reviewed consent) to solve once the app is fully ready. They do not block the build. Remaining list, for reference:
 Founder: free transcription provider and key; whether other WhatsApp messages naming a child stay; Vercel previews; seat hold on trial accept (I-7); sign-in and pricing conflicts (I-10); lawyer review before real families. The founder has directed "build full Coach end to end", which counts as scope approval for `BUILD_PLAN.md`.
 
 ## 8. Resource consumption
