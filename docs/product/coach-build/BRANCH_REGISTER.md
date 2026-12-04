@@ -41,5 +41,11 @@ Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/
 | claude/sharp-hopper-nlzzzs | other | MM/development | unverified | unknown | #173 | IN PROGRESS (not ours; counts toward limit) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | unverified | other tool | #156 | IN PROGRESS (counts) |
 | qa/coach-keyboard-contract-20261203 | QA | MM/development | unverified | other tool | #137 | IN PROGRESS (counts) |
+| ai/coach-w1-recorder | L2 voice | MM/development | n/a | PP \| Coach \| wave-0 foundations \| 04Dec | #174 | IN PROGRESS (other session owns; do not duplicate) |
+| ai/coach-w1-voice-draft | L2 voice | MM/development | n/a | same | #175 | IN PROGRESS |
+| ai/coach-w1-voice-db | L2 voice | MM/development | n/a | same | #176 | IN PROGRESS |
 | ai/coach-w0-whatsapp-gate, ai/coach-w0-hygiene, ai/coach-w0-content-free-push, docs/v4-roadmap-20261204 | W0 | MM/development | n/a | n/a | #171 #170 #169 #172 | MERGED |
-Active count: 4 of 5. Lane branches L1 to L8 are created when their phase starts (name `ai/v4-<lane>-<task>`), recorded here with SHA.
+Active count: 7 of 5 (limit exceeded by open PRs #173, #156, #137, #174, #175, #176 plus this docs branch). Rule: no new lane branch until the count is at or below 4; this docs branch merges first to free its slot. Lane branches L1 to L8 are created when their phase starts (name `ai/v4-<lane>-<task>`), recorded here with SHA.
+
+## Coordination note (4 Dec 2026)
+Session `PP | Coach | wave-0 foundations | 04Dec` already runs W1 (voice: recorder, voice-draft function, voice DB, parent receive path). Lane L2 voice and the minimum parent receive path belong to it; the V4 orchestrator does not start them. V4 orchestrator takes V1 shell (after slots free), the V0 audit, gates, and the register. Before any task, check open PRs and branches to avoid duplicate work.
