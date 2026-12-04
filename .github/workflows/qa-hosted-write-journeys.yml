@@ -46,7 +46,7 @@ jobs:
       QA_FIXTURE_DIR: qa-results/write-journeys/private
       QA_FIXTURE_SUMMARY_FILE: qa-results/write-journeys/fixture-summary.json
       QA_E2E_RESULTS_FILE: qa-results/hosted-e2e/results.json
-      QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/test-results
+      QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/preview-test-results
       QA_UNIT_RESULTS_FILE: reports/unit.json
       QA_COMPONENT_RESULTS_FILE: reports/component.json
       QA_TEST_REPORT_FILE: reports/test-report.md
@@ -237,6 +237,7 @@ jobs:
         shell: bash
         env:
           QA_TARGET_ENV: production
+          QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/production-ss12-test-results
         run: |
           mkdir -p qa-results/hosted-e2e
           set +e
