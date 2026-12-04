@@ -43,7 +43,7 @@ test('AC-05 a failed save keeps the taps and says so; retry then saves', async (
   await page.getByRole('button', { name: 'Save notes', exact: true }).click();
   await expect(page.getByText(/Saved 1 private note/)).toBeVisible();
 });
-test('AC-06/09/10 draft, preview and share: group text has no child name; the link is wa.me with the text; nothing is sent before Share', async ({ page }) => {
+test('AC-06/09/10 draft, preview and share: group text has no child name; there is no WhatsApp share; the update stays in the app', async ({ page }) => {
   await open(page); await saveAttendance(page);
   await expect(page.getByRole('button', { name: 'Share on WhatsApp' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Draft update' }).click();
@@ -52,10 +52,8 @@ test('AC-06/09/10 draft, preview and share: group text has no child name; the li
   await page.getByRole('button', { name: 'Preview update' }).click();
   await expect(page.getByTestId('update-preview')).toBeVisible();
   await expect((await box.inputValue())).not.toContain('Fictional Ria');
-  await page.getByRole('button', { name: 'Share on WhatsApp' }).click();
-  const opened = await page.evaluate(() => (window as any).__opened as string[]); expect(opened).toHaveLength(1);
-  expect(opened[0].startsWith('https://wa.me/?text=')).toBe(true); expect(decodeURIComponent(opened[0])).toContain('1 child joined today');
-  expect(opened[0]).not.toContain('Ria');
+  await expect(page.getByRole('button', { name: 'Share on WhatsApp' })).toHaveCount(0); await expect(page.getByText(/stay inside the app/)).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__opened.length)).toBe(0);
 });
 test('AC-07/08 empty text, 501 characters and a child name are refused with no link', async ({ page }) => {
   await open(page); await saveAttendance(page);
@@ -67,12 +65,12 @@ test('AC-07/08 empty text, 501 characters and a child name are refused with no l
   await box.fill('a'.repeat(501)); await expect(page.getByText('Use up to 500 characters.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Preview update' })).toBeDisabled();
   expect(await page.evaluate(() => (window as any).__opened.length)).toBe(0);
 });
-test('AC-10 unsafe characters are encoded in the link, not interpreted', async ({ page }) => {
+test('AC-10 unsafe characters never open an outside link', async ({ page }) => {
   await open(page); await saveAttendance(page);
   await page.getByLabel('Class update text').fill('<script>alert(1)</script> & 100% fun');
-  await page.getByRole('button', { name: 'Preview update' }).click(); await page.getByRole('button', { name: 'Share on WhatsApp' }).click();
-  const opened = await page.evaluate(() => (window as any).__opened as string[]);
-  expect(opened[0]).not.toContain('<'); expect(decodeURIComponent(opened[0].split('text=')[1])).toBe('<script>alert(1)</script> & 100% fun');
+  await page.getByRole('button', { name: 'Preview update' }).click();
+  await expect(page.getByRole('button', { name: 'Share on WhatsApp' })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__opened.length)).toBe(0);
 });
 test('AC-11 a rapid double tap on Save notes records one observation', async ({ page }) => {
   await open(page); await saveAttendance(page);

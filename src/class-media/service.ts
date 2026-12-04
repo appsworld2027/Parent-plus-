@@ -38,5 +38,5 @@ export async function uploadClassMedia(academy: string, session: string, pending
 }
 export function mediaSetupError(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
-  return ['42P01','PGRST205','PGRST202'].includes(code) ? 'Class media and Parent handoff are not enabled for this workspace yet. Existing feedback and WhatsApp remain available.' : 'This action could not be confirmed. Keep your review and retry. Check guardian permission for everyone pictured.';
+  return ['42P01','PGRST205','PGRST202'].includes(code) ? 'Class media and Parent handoff are not enabled for this workspace yet. Existing feedback remains available inside the app.' : 'This action could not be confirmed. Keep your review and retry. Check guardian permission for everyone pictured.';
 }

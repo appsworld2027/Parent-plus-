@@ -1,11 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { whatsappLink } from '../observations/whatsapp';
 import { localParts } from './model';
-import { MAX_CANDIDATES, WINDOW_DAYS, checkMakeupTime, completeMakeupOffer, makeupCandidates, makeupText, offerMakeup, replyMakeup, type Member, type MakeupOffer, type RpcLike } from './makeup';
+import { MAX_CANDIDATES, WINDOW_DAYS, checkMakeupTime, completeMakeupOffer, makeupCandidates, offerMakeup, replyMakeup, type Member, type MakeupOffer, type RpcLike } from './makeup';
 
 // Make-up classes for one batch (G3). Private to the coach. A make-up never changes attendance or the original class.
 type Client = RpcLike & { from: (t: string) => any };
@@ -35,7 +34,6 @@ export function MakeupCard({ academy, academyName, batch, batchName, timezone, m
   }
   const name = (id: string) => members.find(m => m.id === id)?.name ?? 'Student';
   const day = (iso: string) => localParts(iso, timezone).date;
-  const wa = (phone: string | null, label: string, t: string) => { const l = phone ? whatsappLink(phone, t) : null; return l ? <Btn label={label} soft onPress={() => { void Linking.openURL(l); }} /> : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up classes</Text><Text accessibilityRole="alert" style={s.err}>Make-up classes could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!data) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up classes</Text><Text style={s.small}>Loading…</Text></View>;
   const all = makeupCandidates(data.sessions, data.attendance, members, data.offers, new Date(), timezone, MAX_CANDIDATES + 1), cands = all.slice(0, MAX_CANDIDATES), sessionDate = (id: string) => { const x = data.sessions.find(q => q.id === id); return x ? day(x.starts_at) : ''; };
@@ -49,12 +47,11 @@ export function MakeupCard({ academy, academyName, batch, batchName, timezone, m
     {cands.map(k => { const d = day(k.startsAt), key = `${k.sessionId}|${k.student.id}`; return <View key={key} style={s.row}>
       <Text style={s.bold}>{k.student.name} · {k.reason === 'excused' ? 'excused' : 'class cancelled'} · {d}</Text>
       <TextInput accessibilityLabel={`Make-up time for ${k.student.name} on ${d}`} value={timeBy[key] ?? ''} onChangeText={v => setTimeBy(m => ({ ...m, [key]: v.slice(0, 120) }))} placeholder="Make-up day and time, e.g. Saturday 4 pm" style={s.input} />
-      <Btn label={`Offer make-up to ${k.student.name} for ${d}`} disabled={busy} onPress={() => { const t = timeBy[key] ?? ''; const bad = checkMakeupTime(t); if (bad) { setError(bad); return; } void act(() => offerMakeup(client, k.sessionId, k.student.id, t), `Make-up offered to ${k.student.name}. Send the message, then log the reply.`, () => setTimeBy(m => ({ ...m, [key]: '' }))); }} />
+      <Btn label={`Offer make-up to ${k.student.name} for ${d}`} disabled={busy} onPress={() => { const t = timeBy[key] ?? ''; const bad = checkMakeupTime(t); if (bad) { setError(bad); return; } void act(() => offerMakeup(client, k.sessionId, k.student.id, t), `Make-up offered to ${k.student.name}. The offer stays inside the app. Log the family's reply when you hear it.`, () => setTimeBy(m => ({ ...m, [key]: '' }))); }} />
     </View>; })}
-    {data.offers.map(o => { const m = members.find(x => x.id === o.student_id), n = name(o.student_id), d = sessionDate(o.original_session_id); return <View key={o.id} style={s.row}>
+    {data.offers.map(o => { const n = name(o.student_id), d = sessionDate(o.original_session_id); return <View key={o.id} style={s.row}>
       <Text style={s.bold}>{n} · {STATUS[o.status]}</Text><Text style={s.small}>{o.proposed_time}{d ? ` (for ${d})` : ''}</Text>
-      {o.status === 'offered' && <View>{wa(m?.phone ?? null, `Send make-up offer to ${n} on WhatsApp`, makeupText({ academy: academyName, batch: batchName, child: n, missed: d || 'the missed class', time: o.proposed_time }))}
-        <Btn label={`Family said yes to make-up for ${n}`} soft disabled={busy} onPress={() => { void act(() => replyMakeup(client, o.id, 'accepted'), `${n}'s family said yes.`); }} />
+      {o.status === 'offered' && <View><Btn label={`Family said yes to make-up for ${n}`} soft disabled={busy} onPress={() => { void act(() => replyMakeup(client, o.id, 'accepted'), `${n}'s family said yes.`); }} />
         <Btn label={`Family said no to make-up for ${n}`} soft disabled={busy} onPress={() => { void act(() => replyMakeup(client, o.id, 'declined'), `${n}'s family said no. The offer is closed.`); }} /></View>}
       {o.status === 'accepted' && <Btn label={`Make-up done for ${n}`} disabled={busy} onPress={() => { void act(() => completeMakeupOffer(client, o.id), `Make-up marked done for ${n}.`); }} />}
     </View>; })}

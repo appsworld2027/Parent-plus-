@@ -103,6 +103,6 @@ test('missing new database update blocks media/parent holding and leaves ordinar
   await expect(page.getByRole('alert')).toContainText('not enabled for this workspace yet');
   await expect(page.getByRole('button',{name:'Choose consented class video',exact:true})).toHaveCount(0);
   await feedback(page);await page.getByRole('button',{name:'Review and share to Parent',exact:true}).click();
-  await expect(page.getByRole('alert').filter({hasText:'Existing feedback and WhatsApp remain available'})).toBeVisible();
+  await expect(page.getByRole('alert').filter({hasText:'Existing feedback remains available inside the app'})).toBeVisible();
   expect(await page.evaluate(()=>window.__mediaFixture.handoffs.length)).toBe(0);
 });

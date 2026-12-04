@@ -24,14 +24,14 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('MakeupCard', () => {
   it('MK-08 empty state', async () => { await mount(client({ sessions: [], attendance: [], offers: [] }, () => ({ data: null, error: null }))); expect(text()).toContain('No missed classes to make up.'); });
-  it('MK-01/02 a cancelled class lists both students; blank time is refused without a call; a valid offer calls once and offers WhatsApp', async () => {
+  it('MK-01/02 a cancelled class lists both students; blank time is refused without a call; a valid offer calls once and keeps the offer in the app', async () => {
     const calls: [string, any][] = []; const s = [{ id: 's1', starts_at: recent(3), status: 'cancelled' }]; const d = dateOf(s[0].starts_at); const offers: any[] = [];
     await mount(client({ sessions: s, attendance: [], offers }, (n, a) => { calls.push([n, a]); if (n === 'offer_makeup') offers.push({ id: 'o1', student_id: 'a', original_session_id: 's1', reason: 'cancelled', proposed_time: 'Saturday 4 pm', status: 'offered' }); return { data: 'o1', error: null }; }));
     expect(text()).toContain('Fictional Ria'); expect(text()).toContain('Fictional Ben');
     await click(`Offer make-up to Fictional Ria for ${d}`); expect(text()).toContain('Enter a day and time'); expect(calls).toEqual([]);
     await type(`Make-up time for Fictional Ria on ${d}`, 'Saturday 4 pm'); await click(`Offer make-up to Fictional Ria for ${d}`);
     expect(calls).toEqual([['offer_makeup', { target_session: 's1', target_student: 'a', proposed_in: 'Saturday 4 pm' }]]);
-    expect(el('Send make-up offer to Fictional Ria on WhatsApp')).toBeTruthy(); expect(el(`Offer make-up to Fictional Ria for ${d}`)).toBeNull();
+    expect(el('Send make-up offer to Fictional Ria on WhatsApp')).toBeNull(); expect(el('Family said yes to make-up for Fictional Ria')).toBeTruthy(); expect(el(`Offer make-up to Fictional Ria for ${d}`)).toBeNull();
   });
   it('MK-04/05 reply buttons then Make-up done only after yes; the original class is not touched (no attendance call)', async () => {
     const calls: string[] = []; const offers = [{ id: 'o1', student_id: 'a', original_session_id: 's1', reason: 'excused', proposed_time: 'Sat', status: 'offered' }];
