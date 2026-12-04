@@ -1,0 +1,22 @@
+{
+  "test_title": "core-academy-onboarding-X-002 coach creates a new academy in DEV",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-kc6rb01jo-appsworld2027.vercel.app/",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "auth_login_requests": [
+    "POST /auth/v1/token"
+  ],
+  "blocked_writes": [],
+  "allowed_write_paths": [
+    "POST /auth/v1/token",
+    "POST /rest/v1/rpc/assistant_my_access",
+    "POST /rest/v1/rpc/create_academy",
+    "POST /rest/v1/rpc/get_coach_feedback_reactions",
+    "POST /rest/v1/rpc/list_message_inbox",
+    "POST /rest/v1/rpc/get_coach_parent_requests"
+  ],
+  "screenshot_count": 3,
+  "note": "Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded."
+}

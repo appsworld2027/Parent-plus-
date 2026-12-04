@@ -1,0 +1,42 @@
+
+Running 1 test using 1 worker
+
+[1/1] e2e/acceptance/login-session-stability.spec.ts:307:1 › SS-12 the production build sign-in screen has no developer preview button or preview data
+  1) e2e/acceptance/login-session-stability.spec.ts:307:1 › SS-12 the production build sign-in screen has no developer preview button or preview data 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  getByRole('button', { name: /preview/i })
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" getByRole('button', { name: /preview/i }) with timeout 5000ms
+      - waiting for getByRole('button', { name: /preview/i })
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      322 |     await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();
+      323 |     await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+    > 324 |     await expect(page.getByRole('button', { name: /preview/i })).toHaveCount(0);
+          |                                                                  ^
+      325 |     await expect(page.getByText(/Development preview|interface preview/i)).toHaveCount(0);
+      326 |     await expect(page.getByText(/Fictional|Demo|Sample/)).toHaveCount(0);
+      327 |   } finally { server?.close(); }
+        at /home/runner/work/Parent-plus-/Parent-plus-/app/e2e/acceptance/login-session-stability.spec.ts:324:66
+
+    Error Context: qa-results/hosted-e2e/test-results/acceptance-login-session-s-3bd6c-view-button-or-preview-data/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    qa-results/hosted-e2e/test-results/acceptance-login-session-s-3bd6c-view-button-or-preview-data/trace.zip
+    Usage:
+
+        npx playwright show-trace qa-results/hosted-e2e/test-results/acceptance-login-session-s-3bd6c-view-button-or-preview-data/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    e2e/acceptance/login-session-stability.spec.ts:307:1 › SS-12 the production build sign-in screen has no developer preview button or preview data 
