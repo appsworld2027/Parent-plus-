@@ -7,7 +7,6 @@ import type { Academy } from '../auth/AuthProvider';
 import type { ClassSession } from '../classes/model';
 import { localParts } from '../classes/model';
 import { ParentModuleReview } from './ParentModuleReview';
-import { WhatsAppReview } from './WhatsAppReview';
 import { PhotoControl } from '../photos/PhotoControl';
 import { SelectField } from '../ui/SelectField';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -215,7 +214,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
 
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
-    <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app or WhatsApp.</Text>
+    <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.</Text>
     {!draft && <>
       <Button title="Refresh observations" disabled={busy} soft action={() => { void run(async () => { await refresh(); publish('Observations refreshed.', { kind: 'success', title: 'Refreshed' }); }); }} />
       {(stored || storageBlocked) && <View style={s.card}>
@@ -286,7 +285,6 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Button title={draft.status === 'recorded' ? 'Save feedback changes' : 'Save feedback'} disabled={disabled} action={() => {
         void run(() => save(true));
       }} />
-      {draft.status === 'recorded' && <WhatsAppReview key={`whatsapp:${draft.id}`} academy={academy.id} academyName={academy.name} observation={draft.id} revision={draft.revision} disabled={disabled || dirty || draft.note !== versions[0]?.note} />}
       {draft.status === 'recorded' && <ParentModuleReview key={`parent:${draft.id}`} academy={academy.id} observation={draft.id} revision={draft.revision} disabled={busy || photoBusy || storageBlocked || dirty || draft.note !== versions[0]?.note} onWorking={setParentBusy} />}
       <Button title="Start a new update" soft disabled={busy || parentBusy} action={() => { void run(async () => {
         if (current.current) await persist(current.current); setDraft(null); setVersions([]); onViewChange();

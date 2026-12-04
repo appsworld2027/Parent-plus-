@@ -1,10 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { wallTime } from '../classes/model';
-import { whatsappLink } from '../observations/whatsapp';
 import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
 
 // Monthly progress report for one child (M2-23). Built only from attendance and recorded observations the coach already saved.
@@ -48,9 +47,8 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
   }
   const shown = view && view.student === student ? view : null;
   const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next, shown.others) : null;
-  const link = report && phone ? whatsappLink(phone, report.text) : null;
   return <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
-    <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. It goes only to this child's family, and only when you share it. Only notes you wrote for this child alone are included; nothing is sent until you choose to share it. Read the text before sharing.</Text>
+    <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.</Text>
     <View style={s.row}>{[thisMonth, previousMonth(thisMonth)].map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Prepare ${monthLabel(m)} report`} disabled={busy || disabled} onPress={() => { void prepare(m); }} style={s.btn}><Text style={s.btnText}>{monthLabel(m)}</Text></Pressable>)}</View>
     <TextInput accessibilityLabel="What the class works on next (optional)" value={next} onChangeText={v => setNext(cutChars(v, 120))} placeholder="What the class works on next (optional)" style={s.input} />
     {stages.length > 0 && <View style={s.row}>{stages.map(g => <Pressable key={g} accessibilityRole="button" accessibilityLabel={`Use stage ${g} as next`} onPress={() => setNext(cutChars(g, 120))} style={s.btn}><Text style={s.btnText}>{g}</Text></Pressable>)}</View>}
@@ -60,7 +58,7 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {report && <><Text style={s.report} selectable>{report.text}</Text>
       {report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}
-      {!report.empty && (link ? <Pressable accessibilityRole="button" accessibilityLabel="Share report on WhatsApp" onPress={() => { void Linking.openURL(link); }} style={s.btn}><Text style={s.btnText}>Share on WhatsApp</Text></Pressable> : <Text style={s.body}>Add a guardian phone number with country code (for example +91…) to share on WhatsApp. You can also copy the text above.</Text>)}</>}
+      {!report.empty && <Text style={s.body}>This report stays inside the app. Delivery to the family in the Parent app is coming; it is not sent by WhatsApp.</Text>}</>}
   </View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 10 }, title: { fontSize: 16, fontWeight: '800', color: c.text }, body: { fontSize: 13, color: c.muted ?? c.text },

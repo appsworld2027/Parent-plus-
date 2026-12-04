@@ -18,7 +18,7 @@ async function record(page: Page) {
 test('one tap saves reviewed student feedback privately and enables sharing without another save approval',async({page})=>{
  await compose(page);
  await page.getByRole('button',{name:'Save feedback',exact:true}).click();
- await expect(page.getByRole('button',{name:'Review WhatsApp message',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Review WhatsApp message',exact:true})).toHaveCount(0);
  await expect(page.getByRole('button',{name:'Save feedback changes',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>window.__coachFixture.observations[0]?.status)).toBe('recorded');
  expect(await page.evaluate(()=>window.__coachFixture.calls.some(call=>call.includes('queue_parent_feedback')))).toBe(false);

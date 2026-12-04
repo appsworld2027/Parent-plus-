@@ -89,7 +89,7 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
       });
       await test.step('8. Tap the item → Feedback for parents (AC-09) and the screen explains its purpose', async () => {
         await page.getByRole('button', { name: /needs? feedback/ }).click();
-        await screenMatchesDocs(page, { heading: 'Post update', must: [/review and share it to the Parent app or WhatsApp/] });
+        await screenMatchesDocs(page, { heading: 'Post update', must: [/review and share it to the Parent app/] });
         await shot(page, '08-feedback');
       });
       await test.step('9. Everything the coach entered reached the backend exactly once (no duplicates, no losses)', async () => {
