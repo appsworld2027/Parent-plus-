@@ -1,0 +1,387 @@
+name: Parent Plus DEV authenticated write journeys
+
+on:
+  push:
+    branches: [MM/development]
+    paths:
+      - 'src/**'
+      - 'App.tsx'
+      - 'supabase/**'
+      - 'config/public-client.json'
+      - 'qa/hosted/**'
+      - 'scripts/**'
+      - '.github/workflows/qa-hosted-write-journeys.yml'
+      - 'testing/test-pack/**'
+      - 'testing/qa-runs/requests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'playwright.config.ts'
+  workflow_dispatch:
+    inputs:
+      allow_dev_mutations:
+        description: 'Explicitly authorize run-scoped fictional writes and cleanup in parentplus-dev'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  statuses: read
+
+concurrency:
+  group: parent-plus-qa-report-archive
+  cancel-in-progress: false
+
+jobs:
+  hosted-write-journeys:
+    if: github.repository == 'appsworld2027/Parent-plus-' && github.ref == 'refs/heads/MM/development' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[run-dev-qa]')) || (github.event_name == 'workflow_dispatch' && inputs.allow_dev_mutations == true))
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      QA_RUN_REQUEST_FILE: testing/qa-runs/requests/hosted-write.json
+      QA_TARGET_REF: ${{ github.ref_name }}
+      QA_RUN_ID: WRITE-JOURNEYS-${{ github.run_id }}-${{ github.run_attempt }}
+      QA_SCREENSHOT_DIR: qa-results/write-journeys/screenshots
+      QA_RESULTS_FILE: qa-results/write-journeys/results.json
+      QA_FIXTURE_DIR: qa-results/write-journeys/private
+      QA_FIXTURE_SUMMARY_FILE: qa-results/write-journeys/fixture-summary.json
+      QA_E2E_RESULTS_FILE: qa-results/hosted-e2e/results.json
+      QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/preview-test-results
+      QA_UNIT_RESULTS_FILE: reports/unit.json
+      QA_COMPONENT_RESULTS_FILE: reports/component.json
+      QA_TEST_REPORT_FILE: reports/test-report.md
+      QA_ALLOW_FICTIONAL_EMAILS: 'true'
+      EXPO_NO_TELEMETRY: '1'
+
+    steps:
+      - name: Checkout one-time run request
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: request
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Load and validate founder-approved run request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const file = 'request/' + process.env.QA_RUN_REQUEST_FILE;
+          const request = JSON.parse(fs.readFileSync(file, 'utf8'));
+          if (request.founder_approved !== true) throw new Error('The QA run request is not explicitly founder-approved.');
+          if (request.project_id !== 'zcgcnycnanqkbdlwojln') throw new Error('QA request does not target parentplus-dev.');
+          if (request.branch !== 'MM/development' || request.environment !== 'parentplus-dev') throw new Error('QA request branch/environment is not the approved DEV target.');
+          if (typeof request.request_id !== 'string' || !request.request_id.trim()) throw new Error('QA request ID is missing.');
+          if (!Array.isArray(request.allowed_writes) || !request.allowed_writes.includes('synthetic-application-journeys')) throw new Error('QA request does not authorize the defined synthetic journey scope.');
+          if (!/^[a-f0-9]{40}$/.test(request.target_sha || '')) throw new Error('QA request target SHA is invalid.');
+          if (!/^dpl_[A-Za-z0-9]+$/.test(request.vercel_deployment_id || '')) throw new Error('QA request Vercel deployment ID is invalid.');
+          const url = new URL(request.deployment_url || '');
+          if (url.protocol !== 'https:' || url.pathname !== '/' || url.search || url.hash || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('QA request must name an immutable non-production Vercel origin without extra path or query.');
+          execFileSync('git', ['-C', 'request', 'merge-base', '--is-ancestor', request.target_sha, process.env.GITHUB_SHA], { stdio: 'ignore' });
+          const branchRef = JSON.parse(execFileSync('gh', ['api', 'repos/' + process.env.GITHUB_REPOSITORY + '/git/ref/heads/MM/development'], { encoding: 'utf8' }));
+          if (branchRef.object?.sha !== process.env.GITHUB_SHA) throw new Error('MM/development advanced after the one-time run request commit; refusing stale execution.');
+          fs.appendFileSync(process.env.GITHUB_ENV, [
+            'QA_TARGET_SHA=' + request.target_sha,
+            'QA_DEPLOYMENT_URL=' + url.origin,
+            'QA_VERCEL_DEPLOYMENT_ID=' + request.vercel_deployment_id,
+            'QA_REQUEST_ID=' + request.request_id
+          ].join(String.fromCharCode(10)) + String.fromCharCode(10));
+          console.log('Founder-approved QA request loaded for target ' + request.target_sha + ' and deployment ' + request.vercel_deployment_id + '.');
+          JS
+
+      - name: Checkout exact deployed application commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          path: app
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check out exact deployed source
+        working-directory: app
+        shell: bash
+        run: |
+          git checkout --detach "$QA_TARGET_SHA"
+          test "$(git rev-parse HEAD)" = "$QA_TARGET_SHA"
+
+      - name: Set dated report path
+        shell: bash
+        run: |
+          RUN_DATE="$(TZ=Asia/Kolkata date +%F)"
+          echo "QA_REPORT_DIR=testing/$RUN_DATE/$QA_RUN_ID" >> "$GITHUB_ENV"
+          echo "QA_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Install Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Verify the founder-approved immutable Vercel preview
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_DEPLOY_WAIT_ATTEMPTS: '30'
+          QA_DEPLOY_WAIT_SLEEP_SECONDS: '10'
+        run: bash scripts/wait-for-vercel-immutable-preview.sh
+
+      - name: Verify exact preview, commit and parentplus-dev backend
+        working-directory: app
+        env:
+          QA_EXPECTED_DEV_PROJECT: zcgcnycnanqkbdlwojln
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const url = new URL(process.env.QA_DEPLOYMENT_URL || '');
+          const checkedOut = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+          const deployed = process.env.QA_DEPLOYED_COMMIT || '';
+          if (process.env.QA_TARGET_REF !== 'MM/development') throw new Error('QA may run only for MM/development');
+          if (url.protocol !== 'https:' || url.username || url.password || url.port || !/^parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app$/.test(url.hostname)) throw new Error('Unapproved, mutable alias or production preview URL');
+          if (!/^dpl_[A-Za-z0-9]+$/.test(process.env.QA_VERCEL_DEPLOYMENT_ID || '')) throw new Error('Immutable Vercel deployment ID was not verified');
+          if (!/^[a-f0-9]{40}$/.test(deployed) || deployed !== process.env.QA_TARGET_SHA || checkedOut !== deployed) throw new Error('Preview status, checkout and target SHA do not match');
+          const config = JSON.parse(fs.readFileSync('config/public-client.json', 'utf8'));
+          if (!String(config.supabaseUrl || '').includes(process.env.QA_EXPECTED_DEV_PROJECT)) throw new Error('Preview does not target parentplus-dev');
+          if (!String(process.env.QA_SECRET || '').startsWith('sb_secret_')) throw new Error('DEV QA secret is unavailable');
+          const response = await fetch(url.origin, { redirect: 'error', signal: AbortSignal.timeout(15000) });
+          if (!response.ok) throw new Error('Preview HTTP ' + response.status);
+          console.log(JSON.stringify({ preview: url.origin, deployedCommit: deployed, backend: 'parentplus-dev', httpStatus: response.status }));
+          JS
+
+      - name: Install application dependencies
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+
+      - name: Install headless Chromium
+        working-directory: app
+        run: npx playwright install --with-deps chromium
+
+      - name: Provision run-scoped fictional Coach, Parent and Staff identities
+        id: provision
+        working-directory: app
+        continue-on-error: true
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        run: node scripts/qa-hosted-write-journeys.mjs provision
+
+      - name: Run authenticated Coach, Parent and Staff application journeys
+        id: browser
+        if: steps.provision.outcome == 'success'
+        working-directory: app
+        continue-on-error: true
+        env:
+          QA_COACH_USER_ID: ${{ steps.provision.outputs.coach_user_id }}
+          QA_COACH_EMAIL: ${{ steps.provision.outputs.coach_email }}
+          QA_COACH_PASSWORD: ${{ steps.provision.outputs.coach_password }}
+          QA_PARENT_USER_ID: ${{ steps.provision.outputs.parent_user_id }}
+          QA_PARENT_EMAIL: ${{ steps.provision.outputs.parent_email }}
+          QA_PARENT_PASSWORD: ${{ steps.provision.outputs.parent_password }}
+          QA_STAFF_USER_ID: ${{ steps.provision.outputs.staff_user_id }}
+          QA_STAFF_EMAIL: ${{ steps.provision.outputs.staff_email }}
+          QA_STAFF_PASSWORD: ${{ steps.provision.outputs.staff_password }}
+        run: |
+          mkdir -p "$QA_SCREENSHOT_DIR" qa-results/write-journeys/diagnostics
+          npx playwright test --config qa/hosted/write-journeys.config.ts
+
+      - name: Clean up run-owned DEV records and Auth users
+        id: cleanup
+        if: always()
+        working-directory: app
+        continue-on-error: true
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        run: node scripts/qa-hosted-write-journeys.mjs cleanup
+
+      - name: Run unit, business and component suites (Browserless)
+        id: browserless
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        run: |
+          set +e
+          npm run test:report
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Browserless suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Run full hosted Playwright suite with fictional transport
+        id: hosted_e2e
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        env:
+          PLAYWRIGHT_BASE_URL: ${{ env.QA_DEPLOYMENT_URL }}
+          QA_TARGET_ENV: preview
+          QA_CAPTURE_E2E_SHOTS: 'true'
+          QA_E2E_OUTPUT_DIR: ${{ env.QA_E2E_OUTPUT_DIR }}
+        run: |
+          mkdir -p "$(dirname "$QA_E2E_OUTPUT_DIR")"
+          set +e
+          npx playwright test --grep-invert 'SS-12' --reporter=json > "$QA_E2E_RESULTS_FILE"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Verify locked SS-12 against an isolated local production build (no production deployment)
+        id: production_ss12
+        continue-on-error: true
+        working-directory: app
+        shell: bash
+        env:
+          QA_TARGET_ENV: production
+          QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/production-ss12-test-results
+          EXPO_PUBLIC_APP_ENV: production
+          EXPO_NO_DOTENV: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example_public_test_key
+        run: |
+          mkdir -p qa-results/hosted-e2e
+          set +e
+          export_dir=qa-results/hosted-e2e/production-web
+          npx expo export --platform web --output-dir "$export_dir" > qa-results/hosted-e2e/production-export.log 2>&1
+          build_code=$?
+          if [ "$build_code" -ne 0 ]; then
+            echo "Local production export failed (exit $build_code)." > qa-results/hosted-e2e/production-ss12.log
+            cat qa-results/hosted-e2e/production-export.log >> qa-results/hosted-e2e/production-ss12.log
+            echo "exit_code=$build_code" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$export_dir" > qa-results/hosted-e2e/production-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "Local production build server did not become ready." > qa-results/hosted-e2e/production-ss12.log
+            echo "exit_code=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 npx playwright test e2e/acceptance/login-session-stability.spec.ts --grep 'SS-12' --reporter=line > qa-results/hosted-e2e/production-ss12.log 2>&1
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          echo "Local production SS-12 exit code: $code" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+
+      - name: Build full canonical scenario report and dated workbook
+        id: report
+        if: always()
+        working-directory: app
+        continue-on-error: true
+        run: |
+          mkdir -p qa-results/write-journeys
+          node scripts/build-hosted-qa-report.mjs
+          node scripts/build-feature-coverage.mjs
+          if [ -f qa-results/hosted-e2e/production-ss12.log ]; then
+            cp qa-results/hosted-e2e/production-ss12.log "$QA_REPORT_DIR/PRODUCTION-SS12.log"
+          fi
+          for evidence in production-export.log production-server.log; do
+            if [ -f "qa-results/hosted-e2e/$evidence" ]; then
+              cp "qa-results/hosted-e2e/$evidence" "$QA_REPORT_DIR/$evidence"
+            fi
+          done
+          if [ -f "$QA_FIXTURE_SUMMARY_FILE" ]; then
+            cp "$QA_FIXTURE_SUMMARY_FILE" "$QA_REPORT_DIR/FIXTURE-SUMMARY.json"
+          fi
+          python3 -m pip install --disable-pip-version-check openpyxl==3.1.5
+          python3 scripts/build-hosted-qa-xlsx.py --report-dir "$QA_REPORT_DIR"
+
+      - name: Upload dated report and browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parent-plus-write-journeys-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            app/testing/**/WRITE-JOURNEYS-${{ github.run_id }}-${{ github.run_attempt }}
+            app/qa-results/hosted-e2e/**
+            app/reports/unit.json
+            app/reports/component.json
+            app/reports/test-report.md
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Checkout persistent report archive
+        if: always()
+        uses: actions/checkout@v5
+        with:
+          ref: qa/reports
+          path: report-archive
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Commit dated evidence to report archive
+        id: archive
+        if: always()
+        shell: bash
+        run: |
+          if [ ! -d "app/$QA_REPORT_DIR" ]; then
+            echo "No dated report directory was generated; archive skipped."
+            exit 0
+          fi
+          mkdir -p "report-archive/$(dirname "$QA_REPORT_DIR")"
+          rm -rf "report-archive/$QA_REPORT_DIR"
+          cp -a "app/$QA_REPORT_DIR" "report-archive/$QA_REPORT_DIR"
+          cd report-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$QA_REPORT_DIR"
+          if ! git diff --cached --quiet; then
+            git commit -m "test: archive authenticated write QA $QA_RUN_ID"
+            pushed=false
+            for attempt in 1 2 3; do
+              git fetch origin qa/reports
+              git rebase origin/qa/reports
+              if git push origin HEAD:qa/reports; then pushed=true; break; fi
+              sleep 3
+            done
+            if [ "$pushed" != true ]; then
+              echo "Could not archive report after three conflict-safe attempts." >&2
+              exit 1
+            fi
+          fi
+
+      - name: Preserve QA and cleanup outcomes
+        if: always()
+        run: |
+          if [ "${{ steps.provision.outcome }}" != "success" ]; then
+            echo "Fictional account provisioning failed or was disabled."
+            exit 1
+          fi
+          if [ "${{ steps.browserless.outputs.exit_code }}" != "0" ]; then
+            echo "Browserless suite failed; inspect the reconciled suite report."
+            exit 1
+          fi
+          if [ "${{ steps.hosted_e2e.outputs.exit_code }}" != "0" ]; then
+            echo "Hosted Playwright suite failed; inspect the reconciled suite report."
+            exit 1
+          fi
+          if [ "${{ steps.production_ss12.outputs.exit_code }}" != "0" ]; then
+            echo "Locked SS-12 failed against the local production build; inspect PRODUCTION-SS12.log."
+            exit 1
+          fi
+          if [ "${{ steps.browser.outcome }}" != "success" ]; then
+            echo "Authenticated browser journeys failed."
+            exit 1
+          fi
+          if [ "${{ steps.cleanup.outcome }}" != "success" ]; then
+            echo "Run-owned DEV cleanup failed; do not claim completion."
+            exit 1
+          fi
+          if [ "${{ steps.report.outcome }}" != "success" ]; then
+            echo "Dated QA evidence report or workbook generation failed."
+            exit 1
+          fi
+          if [ "${{ steps.archive.outcome }}" != "success" ]; then
+            echo "Dated QA evidence could not be archived to qa/reports."
+            exit 1
+          fi

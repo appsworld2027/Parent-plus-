@@ -1,3 +1,5 @@
+> **Superseded for build order (4 Dec 2026).** It describes the academy-first prototype and allows WhatsApp sharing; founder decisions of 3 and 4 Dec (home tutors, in-app only for child content, voice feedback) override it where they differ. Current build direction: `docs/product/coach-build/00-OPERATING-BRIEF.md`.
+
 # Coach Plus: build instructions for Claude Code
 
 Written 29 Nov 2026. Coach Plus is the new name of the coach app. The parent app stays "Parent Plus".

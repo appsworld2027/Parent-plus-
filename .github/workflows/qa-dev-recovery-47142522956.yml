@@ -1,0 +1,141 @@
+name: Parent Plus one-time DEV QA fixture recovery 47142522956
+
+on:
+  push:
+    branches: [MM/development]
+    paths:
+      - '.github/workflows/qa-dev-recovery-47142522956.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: parent-plus-qa-report-archive
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    if: >-
+      github.repository == 'appsworld2027/Parent-plus-' && github.ref == 'refs/heads/MM/development' && github.event.head_commit.message == 'fix(qa): recover failed run 47142522956 [recover-dev-qa-47142522956]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      QA_RUN_ID: WRITE-JOURNEYS-47142522956-1
+      QA_DEV_SUPABASE_URL: https://zcgcnycnanqkbdlwojln.supabase.co
+      QA_FIXTURE_DIR: ${{ github.workspace }}/app/qa-results/write-recovery/private
+      QA_FIXTURE_SUMMARY_FILE: ${{ github.workspace }}/app/qa-results/write-recovery/RECOVERY-SUMMARY.json
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: app
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Checkout exact archived failure record
+        uses: actions/checkout@v5
+        with:
+          path: historical
+          ref: 543f8ede5d8461bb8712910ef039a79c9054213a
+          sparse-checkout: testing/2026-12-03/WRITE-JOURNEYS-47142522956-1/FIXTURE-SUMMARY.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify only the three prior fictional identities and recover temporary sessions
+        id: prepare
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import { randomBytes } from 'node:crypto';
+          const runId = 'WRITE-JOURNEYS-47142522956-1';
+          const project = 'zcgcnycnanqkbdlwojln';
+          const base = 'https://' + project + '.supabase.co';
+          const key = process.env.QA_SECRET || '';
+          if (process.env.QA_RUN_ID !== runId || process.env.QA_DEV_SUPABASE_URL !== base || !key.startsWith('sb_secret_')) throw new Error('DEV recovery guard failed.');
+          const archived = JSON.parse(await fs.readFile('historical/testing/2026-12-03/' + runId + '/FIXTURE-SUMMARY.json', 'utf8'));
+          if (archived.run_id !== runId || archived.project_id !== project || archived.cleanup_status !== 'FAIL' || archived.account_count !== 3) throw new Error('Expected exact recorded failed-run fixture scope.');
+          const roles = ['coach', 'parent', 'staff'];
+          const manifest = { run_id: runId, project_id: project, email_domain: 'example.test', accounts: {} };
+          const recovered = { started_roles: [], sessions: {} };
+          async function auth(endpoint, method = 'GET', body) {
+            const response = await fetch(base + '/auth/v1' + endpoint, {
+              method, redirect: 'error', headers: { apikey: key, 'Content-Type': 'application/json' },
+              ...(body === undefined ? {} : { body: JSON.stringify(body) }), signal: AbortSignal.timeout(20000)
+            });
+            if (!response.ok) throw new Error('DEV Auth recovery ' + method + ' returned HTTP ' + response.status + '.');
+            return response.json();
+          }
+          const ids = roles.map(role => archived.fixture_ids?.[role + '_user_id']);
+          if (new Set(ids).size !== 3 || ids.some(id => !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id || ''))) throw new Error('Invalid or duplicated archived user IDs.');
+          // Verify EVERY identity via direct exact-ID GET before performing any mutation.
+          for (const [index, role] of roles.entries()) {
+            const id = ids[index];
+            const email = 'qa-' + role + '-' + runId.toLowerCase() + '@example.test';
+            const user = await auth('/admin/users/' + id);
+            if (user.id !== id || user.email !== email || !user.email_confirmed_at) throw new Error('Exact fictional identity guard failed for ' + role + '.');
+            manifest.accounts[role] = { id, email, emailConfirmed: true };
+          }
+          await fs.mkdir(process.env.QA_FIXTURE_DIR, { recursive: true });
+          await fs.writeFile(path.join(process.env.QA_FIXTURE_DIR, 'fixtures.json'), JSON.stringify(manifest), { mode: 0o600 });
+          try {
+            for (const role of roles) {
+              const { id, email } = manifest.accounts[role];
+              const password = randomBytes(32).toString('base64url') + 'Aa1!';
+              const changed = await auth('/admin/users/' + id, 'PUT', { password });
+              if (changed.id !== id || changed.email !== email) throw new Error('Recovered identity does not match.');
+              const signed = await auth('/token?grant_type=password', 'POST', { email, password });
+              if (signed.user?.id !== id || !signed.access_token || !signed.refresh_token) throw new Error('Recovery sign-in did not match exact anticipated user.');
+              recovered.started_roles.push(role);
+              recovered.sessions[role] = { access_token: signed.access_token, refresh_token: signed.refresh_token };
+              await fs.writeFile(path.join(process.env.QA_FIXTURE_DIR, 'sessions.json'), JSON.stringify(recovered), { mode: 0o600 });
+              console.log('Verified recovery session for exact fictional ' + role + ' identity.');
+            }
+          } catch (error) {
+            // Revoke any recovery sessions already established if preparation fails.
+            for (const session of Object.values(recovered.sessions)) {
+              await fetch(base + '/auth/v1/logout?scope=global', { method: 'POST', redirect: 'error', headers: { apikey: key, Authorization: 'Bearer ' + session.access_token }, signal: AbortSignal.timeout(20000) }).catch(() => {});
+            }
+            throw error;
+          }
+          JS
+      - name: Run existing restricted relational cleanup and global session revocation
+        if: steps.prepare.outcome == 'success'
+        working-directory: app
+        env:
+          QA_SECRET: ${{ secrets.SUPABASE_DEV_QA_SECRET_KEY }}
+        run: node scripts/qa-hosted-write-journeys.mjs cleanup
+      - name: Archive sanitized recovery outcome without replacing original evidence
+        if: always()
+        uses: actions/checkout@v5
+        with:
+          ref: qa/reports
+          path: report-archive
+          fetch-depth: 0
+          token: ${{ github.token }}
+      - name: Preserve the separate recovery result
+        if: always()
+        shell: bash
+        run: |
+          destination="report-archive/testing/2026-12-03/$QA_RUN_ID/RECOVERY-SUMMARY.json"
+          if [ -f "$QA_FIXTURE_SUMMARY_FILE" ]; then
+            cp "$QA_FIXTURE_SUMMARY_FILE" "$destination"
+          else
+            printf '%s\n' '{"run_id":"WRITE-JOURNEYS-47142522956-1","cleanup_status":"FAIL","reason":"Recovery preparation or cleanup did not produce a verified summary."}' > "$destination"
+          fi
+          cd report-archive
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "testing/2026-12-03/$QA_RUN_ID/RECOVERY-SUMMARY.json"
+          if ! git diff --cached --quiet; then
+            git commit -m "test: archive scoped recovery for failed DEV run 47142522956"
+            git fetch origin qa/reports
+            git rebase origin/qa/reports
+            git push origin HEAD:qa/reports
+          fi
+      - name: Remove ephemeral recovery session material
+        if: always()
+        shell: bash
+        run: rm -rf "$QA_FIXTURE_DIR"
