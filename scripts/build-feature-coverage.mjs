@@ -52,8 +52,8 @@ function statusName(value) {
   return 'UNKNOWN';
 }
 function exactScenarioId(text, scenarioIds) {
-  const matches = String(text || '').match(/[a-z0-9]+(?:-[a-z0-9]+)*-X-\d{3}/gi) || [];
-  return matches.find(id => scenarioIds.has(id.toLowerCase())) || '';
+  const tokens = String(text || '').match(/[a-z0-9]+(?:[.-][a-z0-9]+)*/gi) || [];
+  return tokens.find(id => scenarioIds.has(id.toLowerCase())) || '';
 }
 function escapeHtml(value) {
   return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -73,7 +73,7 @@ for (const s of scenarios) {
 }
 for (const r of scenarioResults) {
   const f = r.Feature || r.feature;
-  const status = String(r.Status || r.status || '').toUpperCase();
+  const status = String(r.tester_status || r.Status || r.status || '').toUpperCase();
   if (scenarioCounts.has(f) && Object.prototype.hasOwnProperty.call(scenarioCounts.get(f), status)) scenarioCounts.get(f)[status]++;
 }
 
@@ -87,10 +87,10 @@ const aliases = {
   'class-instructor': ['class-instructor', 'instructor'],
   'class-reminders': ['class-reminders', 'class-reminder'],
   'coach-needs-you': ['coach-needs-you', 'needs-you'],
-  'coach-plus-child-card': ['coach-plus-child-card', 'child-card'],
+  'child-card': ['coach-plus-child-card', 'child-card'],
   'coach-plus-class-share': ['coach-plus-class-share', 'class-share'],
   'coach-plus-coach-page': ['coach-plus-coach-page', 'coach-page'],
-  'coach-plus-trial-waitlist': ['coach-plus-trial-waitlist', 'trial-waitlist'],
+  'trial-requests': ['coach-plus-trial-waitlist', 'trial-waitlist', 'trial-requests'],
   'coach-plus-week-fees-unwell': ['coach-plus-week-fees-unwell', 'week-fees-unwell'],
   'coach-spotlight': ['coach-spotlight', 'spotlight'],
   'core-academy-onboarding': ['core-academy-onboarding', 'academy-onboarding'],
@@ -132,7 +132,6 @@ const aliases = {
   'signal-attendance': ['signal-attendance'],
   'smart-attendance-defaults': ['smart-attendance-defaults', 'smart-attendance'],
   'teaching-path': ['teaching-path'],
-  'trial-requests': ['trial-requests'],
   'web-push': ['web-push']
 };
 function matchFeatures(text) {
@@ -247,7 +246,7 @@ const totals = {
       (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) > 0;
   }).length,
   featuresWithHostedUi: features.filter(f => featureEvidence.get(f).e2e.pass + featureEvidence.get(f).e2e.fail + featureEvidence.get(f).write.pass + featureEvidence.get(f).write.fail > 0).length,
-  featuresWithDevRls: features.filter(f => featureEvidence.get(f).write.pass + featureEvidence.get(f).write.fail > 0 || (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) > 0).length,
+  featuresWithDevRls: features.filter(f => featureEvidence.get(f).write.pass + featureEvidence.get(f).write.fail > 0).length,
   featuresWithoutEvidence: features.filter(f => {
     const e = featureEvidence.get(f);
     return e.unit.pass + e.unit.fail + e.component.pass + e.component.fail + e.e2e.pass + e.e2e.fail + e.write.pass + e.write.fail === 0 && (scenarioCounts.get(f)?.PASS || 0) + (scenarioCounts.get(f)?.FAIL || 0) === 0;
@@ -260,12 +259,13 @@ const featureRows = features.map(feature => {
   const suites = ['unit', 'component', 'e2e', 'write'].filter(k => e[k].total > 0);
   let level = 'NO_EXECUTION_EVIDENCE';
   if (e.unit.fail + e.component.fail + e.e2e.fail + e.write.fail > 0 || s.FAIL > 0) level = 'ATTENTION_FAILURES';
-  else if (s.PASS > 0 || e.write.pass > 0) level = 'HOSTED_DEV_RLS';
+  else if (e.write.pass > 0) level = 'HOSTED_DEV_RLS';
   else if (e.e2e.pass > 0) level = 'HOSTED_UI_MOCKED';
+  else if (s.PASS > 0) level = 'HOSTED_SCENARIO_EVIDENCE';
   else if (e.unit.pass + e.component.pass > 0) level = 'BROWSERLESS_ONLY';
   return {
     feature, canonical_scenarios: s.total, canonical_pass: s.PASS, canonical_fail: s.FAIL,
-    canonical_blocked: s.BLOCKED, canonical_not_run: s['NOT RUN'],
+    canonical_blocked: s.BLOCKED, canonical_not_run: s['NOT RUN'], canonical_not_applicable: s['NOT APPLICABLE'],
     hosted_playwright_tests: e.e2e.total, hosted_playwright_pass: e.e2e.pass, hosted_playwright_fail: e.e2e.fail, hosted_playwright_skipped: e.e2e.skipped,
     browserless_unit_tests: e.unit.total, browserless_unit_pass: e.unit.pass, browserless_unit_fail: e.unit.fail,
     browserless_component_tests: e.component.total, browserless_component_pass: e.component.pass, browserless_component_fail: e.component.fail,

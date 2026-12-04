@@ -143,6 +143,7 @@ for (const file of screenshotFiles) await fs.copyFile(file, path.join(reportDir,
 for (const file of await walkFiles(sourceDiagnostics)) await fs.copyFile(file, path.join(reportDir, 'diagnostics', path.basename(file)));
 
 const partialCoverage = {
+  'core-classes-attendance-X-030': 'A single Not marked chip contrast and text-enlargement diagnostic; broader Schedule accessibility checks are not covered.',
   'login-signup-password-rules-X-011': 'Reveal/hide was verified. Paste, autofill and third-party password-manager integration were not fully exercised.',
   'login-signup-password-rules-X-036': 'Keyboard navigation and validation were exercised. Visible-focus styling and dialog focus trapping/return were not fully verified.',
   'login-signup-password-rules-X-037': 'Automated axe scan was executed. Manual screen-reader announcement testing was not performed.',
@@ -150,6 +151,7 @@ const partialCoverage = {
 };
 const runDate = ist.slice(0, 10);
 const results = scenarios.map(scenario => {
+  const diagnostic = scenario.test_id === 'core-classes-attendance-X-030' ? tests.find(t => t.title.startsWith('QA-SCH-CONTRAST-001 ')) : undefined;
   const found = testByScenario.get(scenario.test_id);
   let status = 'NOT RUN';
   let actual = '';
@@ -182,12 +184,16 @@ const results = scenarios.map(scenario => {
       actual = 'Test did not complete: ' + found.title;
     }
     evidence = 'Headless Chromium on ' + deployedUrl + (shots.length ? '; screenshots: ' + shots.join('; ') : '');
+  } else if (diagnostic) {
+    status = 'BLOCKED';
+    actual = 'Partial coverage only: ' + partialCoverage[scenario.test_id] + ' Diagnostic outcome: ' + diagnostic.status + (diagnostic.error ? '; ' + diagnostic.error : '');
+    evidence = 'Headless Chromium on ' + deployedUrl + '; supplemental diagnostic QA-SCH-CONTRAST-001; screenshots: ' + screenshotFor(scenario.test_id).join('; ');
   } else {
     const needsIdentity = /signed in|signed-in|verified (coach|parent|account)|test account|parent account|coach account|email link|real inbox|test database|authenticated/i.test((scenario.preconditions || '') + ' ' + (scenario.steps || ''));
     const identitiesAvailable = Number(fixtureSummary?.account_count || 0) > 0;
     if (needsIdentity && !identitiesAvailable) {
       status = 'BLOCKED';
-      actual = 'BLOCKED: this scenario requires an authenticated role fixture, but this run did not provision a verified fictional account. See FIXTURE-SUMMARY.json for the provisioning failure.';
+      actual = fixtureSummary ? 'BLOCKED: this scenario requires an authenticated role fixture, but this run did not provision a verified fictional account. See FIXTURE-SUMMARY.json for provisioning status.' : 'BLOCKED: this scenario requires authentication or a test database; this read-only run deliberately did not provision identities. Run authenticated DEV or the appropriate disposable-backend test method.';
     } else {
       actual = 'NOT RUN: no executable Playwright result with this exact canonical scenario ID was produced in this run. Existing unit, component and legacy E2E checks are not mapped to this scenario and cannot certify it.';
     }
@@ -210,7 +216,7 @@ const results = scenarios.map(scenario => {
 const headers = Object.keys(scenarios[0] ?? {});
 await fs.writeFile(path.join(reportDir, 'SCENARIO-RESULTS.csv'), csvText(headers, results));
 const screenshotCoverage = results.map(row => {
-  const found = testByScenario.get(row.test_id);
+  const found = testByScenario.get(row.test_id) || (row.test_id === 'core-classes-attendance-X-030' ? tests.find(t => t.title.startsWith('QA-SCH-CONTRAST-001 ')) : undefined);
   const shots = screenshotFor(row.test_id);
   return {
     test_id: row.test_id, feature: row.feature, priority: row.priority,
