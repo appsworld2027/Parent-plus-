@@ -245,6 +245,7 @@ const prerequisites: Record<string, string[]> = {
   'core-roster-X-002': ['core-academy-onboarding-X-002'],
   'core-classes-attendance-X-001': ['core-academy-onboarding-X-002'],
   'core-classes-attendance-X-002': ['core-roster-X-002'],
+  'QA-SCH-CONTRAST-001': ['core-classes-attendance-X-002'],
   'core-parent-identity-X-001': ['core-roster-X-002', 'core-parent-workspace-X-002'],
   'core-parent-identity-X-002': ['core-parent-identity-X-001'],
   'core-fees-X-001': ['core-academy-onboarding-X-002'],
@@ -600,3 +601,38 @@ test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-si
   await capture(staffPage, 'staff-assistant-invite-X-001', 'staff-access-persists-after-fresh-sign-in');
 });
 
+// The diagnostic creates an additional class; run it after the Staff fixture count checks.
+test('QA-SCH-CONTRAST-001 capture Schedule Not marked chip contrast and enlarged text evidence', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await createAdditionalClass(page, batchName, -90);
+  const chip = page.getByText('Not marked', { exact: true }).last();
+  await expect(chip).toBeVisible({ timeout: 30000 });
+  await expect(chip).toHaveCSS('color', 'rgb(0, 0, 0)');
+  await expect(chip.locator('..')).toHaveCSS('background-color', 'rgb(242, 213, 138)');
+  const linear = (channel: number) => {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);
+  };
+  const luminance = (rgb: number[]) => 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2]);
+  const foregroundLuminance = luminance([0, 0, 0]);
+  const backgroundLuminance = luminance([242, 213, 138]);
+  const contrastRatio = (backgroundLuminance + 0.05) / (foregroundLuminance + 0.05);
+  expect(contrastRatio, 'Rendered black-on-sun chip contrast must meet WCAG AA').toBeGreaterThanOrEqual(4.5);
+  await capture(page, 'core-classes-attendance-X-030', 'not-marked-chip-default');
+
+  const className = await chip.getAttribute('class');
+  const textClass = (className || '').split(/\s+/).find(Boolean);
+  expect(textClass).toBeTruthy();
+  await page.addStyleTag({ content: '.' + textClass + ' { font-size: 22px !important; line-height: 28px !important; }' });
+  await expect(chip).toHaveCSS('font-size', '22px');
+  const textBox = await chip.boundingBox();
+  const chipBox = await chip.locator('..').boundingBox();
+  expect(textBox).not.toBeNull();
+  expect(chipBox).not.toBeNull();
+  expect(textBox!.x).toBeGreaterThanOrEqual(chipBox!.x - 1);
+  expect(textBox!.x + textBox!.width).toBeLessThanOrEqual(chipBox!.x + chipBox!.width + 1);
+  expect(textBox!.y).toBeGreaterThanOrEqual(chipBox!.y - 1);
+  expect(textBox!.y + textBox!.height).toBeLessThanOrEqual(chipBox!.y + chipBox!.height + 1);
+  await capture(page, 'core-classes-attendance-X-030', 'not-marked-chip-enlarged');
+});
