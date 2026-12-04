@@ -94,7 +94,11 @@ test('PAR-CON-02 add a different child keeps the invitation and uses one identit
   expect(writes).toHaveLength(2);expect(new Set(writes).size).toBe(1);
   await page.getByRole('button',{name:'Retry loading child profiles',exact:true}).click();
   expect(await page.evaluate(()=>window.__parentFixture.writes.filter(value=>value.startsWith('family_children:')))).toEqual(writes);
-  const target=await page.getByRole('combobox',{name:'Child receiving this feedback',exact:true}).inputValue();expect(target).not.toBe('first');expect(target).not.toBe('second');
+  const childControl=page.getByRole('combobox',{name:'Child receiving this feedback',exact:true});
+  const expectedChild=await page.evaluate(()=>window.__parentFixture.children.find(row=>row.name==='Fictional new family child')?.id??'');
+  expect(expectedChild).not.toBe('');
+  await expect(childControl).toHaveValue(expectedChild);
+  const target=await childControl.inputValue();expect(target).not.toBe('first');expect(target).not.toBe('second');
   await page.getByRole('button',{name:'Review coach invitation',exact:true}).click();
   await expect(page.getByText('Coach student: Fictional Ria → Your child: Fictional new family child',{exact:true})).toBeVisible();
   await page.getByRole('checkbox',{name:'This is the right coach and child',exact:true}).check();await page.getByRole('button',{name:'Request coach approval',exact:true}).click();
