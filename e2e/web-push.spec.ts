@@ -49,5 +49,5 @@ test('WPN-07 a coach announcement asks the server to push to that batch', async 
   await page.getByRole('button', { name: 'Post announcement', exact: true }).click();
   await expect(page.getByText(/Posted to/)).toBeVisible();
   await expect.poll(async () => (await fixture(page)).calls.length).toBeGreaterThan(0);
-  const call = (await fixture(page)).calls[0]; expect(call.message).toBe('Fictional: no class on Monday'); expect(call.batch_id).toMatch(/^[0-9a-f-]{36}$/);
+  const call = (await fixture(page)).calls[0]; expect(call.message).toBeUndefined(); /* W0-T2: push is content-free */ expect(call.batch_id).toMatch(/^[0-9a-f-]{36}$/);
 });
