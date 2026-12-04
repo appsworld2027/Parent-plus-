@@ -1,0 +1,57 @@
+scenario_id,test_file,test_title,exact_match_count,raw_test_status,execution_evidence,scenario_certification,run_id,commit
+M2-18-SC-015,tests/spotlight.test.ts,"ranks never-noted by name, then oldest note; caps at 3",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-016,tests/spotlight.test.ts,breaks ties between equal note times by name,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-018,tests/spotlight.test.ts,"counts calendar days, including across a month end",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-018,tests/spotlight.test.ts,"words 0, 1, many and never",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-019,tests/spotlight.test.ts,shows no rows and flags everyone-noted-today when all have a note today,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-019,tests/spotlight.test.ts,one child without a note today keeps the rows (the noted child ranks last),1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-020,tests/spotlight.test.ts,handles no candidates and does not mutate its input,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-022,tests/spotlight.test.ts,"ranks 20,000 children quickly",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-023,tests/spotlight.test.ts,"keeps the newest recorded note per child, only for requested children, and reads recorded notes only",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-024,tests/spotlight.test.ts,reads recipients in chunks of 100 observation ids,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-025,tests/spotlight.test.ts,pages observations past 500 rows,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-18-SC-027,tests/spotlight.test.ts,fails closed without a client,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-019,tests/overdue-rows.test.ts,"orders students by their oldest overdue date, ties by name",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-020,tests/overdue-rows.test.ts,"merges one student's invoices: sorted unique months, unique batches, summed balance",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-021,tests/overdue-rows.test.ts,keeps an enrolment that ends today and drops one that ended yesterday,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-022,tests/overdue-rows.test.ts,"excludes: due today, future, zero or negative balance, voided, archived, ended, not yet started, unknown enrolment",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-023,tests/overdue-rows.test.ts,returns nothing for no invoices and does not mutate its inputs,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-024,tests/overdue-rows.test.ts,"counts a student once and handles 5,000 invoices quickly",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-025,tests/overdue-rows.test.ts,formats every month and keeps unknown input readable,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-026,tests/needs-you-service.test.ts,throws when the client is unavailable,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-029,tests/needs-you-service.test.ts,"feedback fails, fees ok: keeps invoices and flags feedback, empty feedback data",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-030,tests/needs-you-service.test.ts,recipient read failure also counts as a feedback failure,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-031,tests/needs-you-service.test.ts,both feedback and fees failing fails the whole card,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-032,tests/needs-you-service.test.ts,a missing roster fails the whole card even when fees and feedback load,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-033,tests/needs-you-service.test.ts,"pages overdue invoices past 500 rows (1,201 rows = 3 pages) and stops on a short page",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+M2-41-SC-035,tests/needs-you-service.test.ts,"asks only for this academy's unpaid, unvoided invoices due before today",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-001,tests/safety-notes-candidate.test.ts,SN-01 the owning coach saves a note and reads it back,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-002,tests/safety-notes-candidate.test.ts,SN-02 saving again replaces: still one row,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-003,tests/safety-notes-candidate.test.ts,"SN-03 a linked parent can never read the note (table, direct write, or function)",1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-004,tests/safety-notes-candidate.test.ts,SN-04 another academy coach cannot read or write it (fail closed),1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-005,tests/safety-notes-candidate.test.ts,SN-05 anonymous cannot execute the function,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+safety-notes-SC-007,tests/safety-notes-candidate.test.ts,SN-07 a blank note clears it; an unknown student is refused,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-003,tests/parent-reactions-candidate.test.ts,PR-03 reacting again replaces: still one row,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-004,tests/parent-reactions-candidate.test.ts,PR-04 the parent can remove their reaction; the coach then sees none,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-007,tests/parent-reactions-candidate.test.ts,PR-07 an unlinked user cannot react or read,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-008,tests/parent-reactions-candidate.test.ts,PR-08 feedback not yet shared with the parent cannot be reacted to,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-009,tests/parent-reactions-candidate.test.ts,PR-09 unknown reaction kinds and direct table writes are refused,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-reactions-SC-010,tests/parent-reactions-candidate.test.ts,PR-10 a disconnected parent loses the ability to react,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-quick-signals-SC-010,tests/parent-quick-signals-candidate.test.ts,QS-10 an unlinked user cannot send or read,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-quick-signals-SC-011,tests/parent-quick-signals-candidate.test.ts,QS-07 the owning coach sees it; QS-11 another academy coach does not,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-quick-signals-SC-012,tests/parent-quick-signals-candidate.test.ts,QS-02/12 a class not today is refused; unknown signal kinds are refused,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+class-announcements-SC-007,tests/class-announcements-candidate.test.ts,CA-07 a batch the child is not in stays hidden; strangers see nothing,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+class-announcements-SC-009,tests/class-announcements-candidate.test.ts,CA-09 announcements older than 7 days are not shown to parents,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+class-announcements-SC-011,tests/class-announcements-candidate.test.ts,CA-11 direct writes are refused,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+class-announcements-SC-012,tests/class-announcements-candidate.test.ts,CA-12 a parent cannot post,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-attendance-SC-001,tests/parent-attendance-projection.test.ts,returns only approved child sessions and treats missing attendance as unrecorded,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-attendance-SC-002,tests/parent-attendance-projection.test.ts,returns saved attendance without changing it,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-attendance-SC-008,tests/parent-attendance-projection.test.ts,does not disclose another parent child or a guessed child,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-001,tests/signal-attendance.test.ts,SA-01 each signal maps to one mark,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-002,tests/signal-attendance.test.ts,SA-02 never overrides a mark the coach already set,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-003,tests/signal-attendance.test.ts,SA-03 children not eligible for this class are ignored,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-004,tests/signal-attendance.test.ts,SA-04 the newest signal per child wins,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-005,tests/signal-attendance.test.ts,SA-05 unknown kinds and an empty list suggest nothing,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+signal-attendance-SC-006,tests/signal-attendance.test.ts,SA-06 wording states what parents said and that nothing is saved yet,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+parent-notification-badge-SC-007,tests/parent-unseen.test.ts,NB-08 same instant in +00:00 and Z form is not counted as new,1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
+child-progress-timeline-SC-010,tests/progress-timeline.test.ts,CT-08 newest first even when formats differ (+00:00 vs Z),1,passed,PASS,REVIEW_REQUIRED,47272108290,6e278d046c3a491041ae056aed1b1e4fba985dc4
