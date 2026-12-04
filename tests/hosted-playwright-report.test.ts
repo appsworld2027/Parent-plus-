@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { collectHostedPlaywrightResults } from "../scripts/hosted-playwright-report.mjs";
 
@@ -113,4 +115,10 @@ describe("hosted Playwright report evidence", () => {
     });
     expect(result.counts).toEqual({ total: 1, pass: 0, fail: 1, flaky: 0, skipped: 0, notRun: 0 });
     expect(result.rows[0].status).toBe("FAIL");
+  });
+
+
+  it("keeps the production QA report builder and parser syntactically valid", () => {
+    execFileSync(process.execPath, ["--check", resolve(process.cwd(), "scripts/build-hosted-qa-report.mjs")]);
+    execFileSync(process.execPath, ["--check", resolve(process.cwd(), "scripts/hosted-playwright-report.mjs")]);
   });
