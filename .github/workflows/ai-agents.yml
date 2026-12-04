@@ -41,10 +41,10 @@ jobs:
         (github.event_name == 'workflow_dispatch' && (inputs.mode == '' || inputs.mode == 'agent') && inputs.number != '0') ||
         ((github.event_name == 'issues' || github.event_name == 'pull_request') && startsWith(github.event.label.name, 'ai:'))
       )
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-worker.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-worker.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
       number: ${{ github.event.issue.number || github.event.pull_request.number || inputs.number }}
-      handbook_ref: ec920ade1e6bf174c7fadeff5967b1a739503381
+      handbook_ref: 599c3f779d010043c5f25c1c9bfb500f431049b6
     # Provider credentials are consumed by the canonical AI Org route policy.
     secrets:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
@@ -54,24 +54,24 @@ jobs:
   resume:
     # Resume eligible free-model tasks on the hourly schedule.
     if: github.event_name == 'schedule'
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-resume.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/agent-resume.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     secrets:
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 
   loop-advance:
     if: (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'advance'))
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
       mode: advance
-      handbook_ref: ec920ade1e6bf174c7fadeff5967b1a739503381
+      handbook_ref: 599c3f779d010043c5f25c1c9bfb500f431049b6
     secrets:
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
   loop-next:
     if: github.event_name == 'workflow_dispatch' && inputs.mode == 'next'
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
       mode: next
-      handbook_ref: ec920ade1e6bf174c7fadeff5967b1a739503381
+      handbook_ref: 599c3f779d010043c5f25c1c9bfb500f431049b6
     secrets:
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
   loop-command:
@@ -79,10 +79,10 @@ jobs:
       github.event_name == 'issue_comment' &&
       (startsWith(github.event.comment.body, '/approve') || startsWith(github.event.comment.body, '/changes') ||
        startsWith(github.event.comment.body, '/next') || startsWith(github.event.comment.body, '/stop'))
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/ai-loop.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
       mode: command
-      handbook_ref: ec920ade1e6bf174c7fadeff5967b1a739503381
+      handbook_ref: 599c3f779d010043c5f25c1c9bfb500f431049b6
       comment_id: ${{ format('{0}', github.event.comment.id) }}
     secrets:
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}

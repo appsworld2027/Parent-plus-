@@ -7,8 +7,8 @@ permissions:
 
 jobs:
   verify:
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/handbook-connectivity.yml@ec920ade1e6bf174c7fadeff5967b1a739503381
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/handbook-connectivity.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
-      handbook_ref: ec920ade1e6bf174c7fadeff5967b1a739503381
+      handbook_ref: 599c3f779d010043c5f25c1c9bfb500f431049b6
     secrets:
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
