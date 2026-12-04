@@ -38,7 +38,9 @@ export function collectHostedPlaywrightResults(report = {}) {
           const outcome = String(test.outcome || "").toLowerCase();
           let status = "NOT RUN";
           if (rawStatus === "skipped" || outcome === "skipped") status = "SKIP";
-          else if (rawStatus === "passed" && (outcome === "flaky" || earlierFailure)) status = "FLAKY";
+          else if (outcome === "flaky" || (rawStatus === "passed" && earlierFailure)) status = "FLAKY";
+          else if (outcome === "unexpected") status = "FAIL";
+          else if (outcome === "expected") status = "PASS";
           else if (rawStatus === "passed") status = "PASS";
           else if (["failed", "timedOut", "interrupted"].includes(rawStatus)) status = "FAIL";
 
