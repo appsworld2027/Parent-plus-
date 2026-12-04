@@ -35,6 +35,7 @@ const readOnlyRpcs = new Set([
   'assistant_my_access',
   'get_coach_parent_requests',
   'student_safety_flags',
+  'get_student_safety_card', // STABLE SECURITY DEFINER SELECT; authenticated owner-only, email-verified; anon execution revoked.
   'preview_parent_link',
   'get_parent_coach_connections',
   'get_parent_media_permissions',
