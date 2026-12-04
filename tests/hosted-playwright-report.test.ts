@@ -78,7 +78,7 @@ describe("hosted Playwright report evidence", () => {
           title: "sign-in is covered",
           tests: [
             { outcome: "skipped", results: [{ status: "skipped", duration: 0 }] },
-            { outcome: "expected", results: [] }
+            { results: [] }
           ]
         }]
       }]
