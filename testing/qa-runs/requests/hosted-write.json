@@ -1,16 +1,16 @@
 {
-  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-6e278d-CORE",
+  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-05027-CORE",
   "founder_approved": true,
   "project_id": "zcgcnycnanqkbdlwojln",
   "environment": "parentplus-dev",
   "branch": "MM/development",
-  "target_sha": "6e278d046c3a491041ae056aed1b1e4fba985dc4",
-  "vercel_deployment_id": "dpl_G6Cv4h1gLvC62Qia34STHGhBrKBV",
-  "deployment_url": "https://parent-plus-varcel-6l2txqkws-appsworld2027.vercel.app/",
+  "target_sha": "05027c36d051d1cb703365cd2f536fca3b79e1f9",
+  "vercel_deployment_id": "dpl_DMTtnwiz4ExumYkFqdcSc22jp93C",
+  "deployment_url": "https://parent-plus-varcel-d7xp18u4t-appsworld2027.vercel.app/",
   "allowed_writes": [
     "synthetic-application-journeys"
   ],
-  "approval_reference": "Founder authorization in the 3 Dec 2026 QA handover permits fictional DEV data creation, modification and cleanup. On 4 Dec founder explicitly directed completion of all Step 3 QA work, including authenticated Coach, Parent and Staff journeys. This one-time request is bound to the exact verified DEV commit and immutable preview; only synthetic application journeys and run-owned cleanup are approved.",
+  "approval_reference": "Founder authorization on 3 Dec 2026 permits synthetic fictional DEV records and cleanup. Founder explicitly directed completion of all Step 3 QA work on 4 Dec 2026. This one-time request is bound to the exact current MM/development commit and verified immutable Vercel Preview. Scope is limited to synthetic Coach, Parent and Staff application journeys and run-owned cleanup.",
   "scope": [
     "Run-owned confirmed Coach, Parent and Staff Auth users using reserved example.test identities",
     "Owner-created academy and fee-enabled batch; fictional student/child and enrollment",
