@@ -1,0 +1,123 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { delimiter, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+
+const runnerPath = fileURLToPath(new URL('../scripts/test-report.mjs', import.meta.url));
+const tempDirs: string[] = [];
+
+const fakeNpxSource = [
+  '#!/usr/bin/env node',
+  "const fs = require('node:fs');",
+  "const path = require('node:path');",
+  'const args = process.argv.slice(2);',
+  "if (args[0] === 'tsc') process.exit(0);",
+  "if (args[0] !== 'vitest') { console.error('unexpected command'); process.exit(2); }",
+  "const suite = args.includes('-c') ? 'COMPONENT' : 'UNIT';",
+  "const outputArg = args.find((arg) => arg.startsWith('--outputFile='));",
+  "if (!outputArg) { console.error('missing output file'); process.exit(2); }",
+  "const outputFile = outputArg.slice('--outputFile='.length);",
+  "const shouldWrite = process.env['FAKE_' + suite + '_WRITE'] !== 'false';",
+  'if (shouldWrite) {',
+  "  const assertionFailed = process.env['FAKE_' + suite + '_ASSERTION_FAIL'] === 'true';",
+  '  const report = {',
+  '    numTotalTests: 1,',
+  '    numPassedTests: assertionFailed ? 0 : 1,',
+  '    numFailedTests: assertionFailed ? 1 : 0,',
+  '    numPendingTests: 0,',
+  '    numTodoTests: 0,',
+  "    testResults: [{ name: suite.toLowerCase() + '.test.ts', assertionResults: [{ fullName: suite + ' fake assertion', status: assertionFailed ? 'failed' : 'passed', failureMessages: assertionFailed ? ['assertion failed'] : [] }] }],",
+  '  };',
+  '  fs.mkdirSync(path.dirname(outputFile), { recursive: true });',
+  '  fs.writeFileSync(outputFile, JSON.stringify(report));',
+  '}',
+  "process.exit(Number(process.env['FAKE_' + suite + '_EXIT'] || 0));",
+].join('\n');
+
+function makeSandbox(overrides: Record<string, string> = {}) {
+  const cwd = mkdtempSync(join(tmpdir(), 'parent-plus-test-report-'));
+  tempDirs.push(cwd);
+  const bin = join(cwd, 'bin');
+  mkdirSync(bin, { recursive: true });
+  const fakeNpx = join(bin, 'npx');
+  writeFileSync(fakeNpx, fakeNpxSource, 'utf8');
+  chmodSync(fakeNpx, 0o755);
+  mkdirSync(join(cwd, 'reports'), { recursive: true });
+
+  return {
+    cwd,
+    env: {
+      ...process.env,
+      CI: 'false',
+      GITHUB_STEP_SUMMARY: '',
+      PATH: `${bin}${delimiter}${process.env.PATH || ''}`,
+      ...overrides,
+    },
+  };
+}
+
+function executeReport(overrides: Record<string, string> = {}) {
+  const sandbox = makeSandbox(overrides);
+  const result = spawnSync(process.execPath, [runnerPath], {
+    cwd: sandbox.cwd,
+    env: sandbox.env,
+    encoding: 'utf8',
+    timeout: 30000,
+  });
+  const report = readFileSync(join(sandbox.cwd, 'reports', 'test-report.md'), 'utf8');
+  return { ...sandbox, result, report };
+}
+
+afterEach(() => {
+  for (const directory of tempDirs.splice(0)) {
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+describe('test-report runner integrity', () => {
+  it('passes only when typecheck and both fresh Vitest reports succeed', () => {
+    const { result, report } = executeReport();
+    expect(result.error).toBeUndefined();
+    expect(result.status).toBe(0);
+    expect(report).toContain('Overall: PASS');
+    expect(report).toContain('| **All** | | **3** | **3** | **0** | **0** | **PASS** | |');
+  });
+
+  it('does not reuse a stale passing JSON report when the current runner fails before writing output', () => {
+    const sandbox = makeSandbox({ FAKE_UNIT_WRITE: 'false', FAKE_UNIT_EXIT: '9' });
+    writeFileSync(
+      join(sandbox.cwd, 'reports', 'unit.json'),
+      JSON.stringify({ numTotalTests: 1, numPassedTests: 1, numFailedTests: 0, testResults: [] }),
+      'utf8',
+    );
+    const result = spawnSync(process.execPath, [runnerPath], {
+      cwd: sandbox.cwd,
+      env: sandbox.env,
+      encoding: 'utf8',
+      timeout: 30000,
+    });
+    const report = readFileSync(join(sandbox.cwd, 'reports', 'test-report.md'), 'utf8');
+
+    expect(result.status).toBe(1);
+    expect(report).toContain('No fresh JSON report was produced');
+    expect(report).toContain('process exited with code 9');
+    expect(report).toContain('Overall: FAIL');
+  });
+
+  it('fails when Vitest exits non-zero even if it writes a passing JSON summary', () => {
+    const { result, report } = executeReport({ FAKE_UNIT_EXIT: '17' });
+    expect(result.status).toBe(1);
+    expect(report).toContain('process exited with code 17');
+    expect(report).toContain('Runner | Exit code');
+    expect(report).toContain('Overall: FAIL');
+  });
+
+  it('fails when the JSON summary contains failed assertions even if the process exits zero', () => {
+    const { result, report } = executeReport({ FAKE_UNIT_ASSERTION_FAIL: 'true' });
+    expect(result.status).toBe(1);
+    expect(report).toContain('assertion failed');
+    expect(report).toContain('Overall: FAIL');
+  });
+});

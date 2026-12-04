@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { collectHostedPlaywrightResults } from './hosted-playwright-report.mjs';
 
 function parseCsv(input) {
   const rows = [];
@@ -86,6 +87,8 @@ const reportDir = process.env.QA_REPORT_DIR || path.join('testing', new Date().t
 const sourceScreenshots = process.env.QA_SCREENSHOT_DIR || 'qa-results/headless-live/screenshots';
 const sourceDiagnostics = path.join(path.dirname(sourceScreenshots), 'diagnostics');
 const resultsFile = process.env.QA_RESULTS_FILE || 'qa-results/headless-live/results.json';
+const hostedPlaywrightResultsFile = process.env.QA_E2E_RESULTS_FILE || 'qa-results/hosted-e2e/results.json';
+const hostedPlaywrightOutputDir = process.env.QA_E2E_OUTPUT_DIR || 'qa-results/hosted-e2e/preview-test-results';
 const deployedUrl = process.env.QA_DEPLOYMENT_URL || 'UNVERIFIED — no approved preview URL discovered';
 const deployedCommit = process.env.QA_DEPLOYED_COMMIT || 'UNVERIFIED';
 const immutablePreview = /^https:\/\/parent-plus-varcel-(?!git-)[a-z0-9]{6,20}-appsworld2027\.vercel\.app\/?$/.test(deployedUrl)
@@ -111,6 +114,8 @@ const dataText = await fs.readFile('testing/test-pack/test_data.csv', 'utf8');
 const scenarios = parseCsv(scenariosText);
 const dataRows = parseCsv(dataText);
 const playwright = await readJson(resultsFile, { suites: [] });
+const hostedPlaywright = await readJson(hostedPlaywrightResultsFile, { suites: [] });
+const hostedPlaywrightReport = collectHostedPlaywrightResults(hostedPlaywright);
 const tests = [];
 const canonicalIds = new Set(scenarios.map(row => row.test_id));
 collectTests(playwright.suites, tests, canonicalIds);
@@ -232,6 +237,35 @@ const screenshotCoverage = results.map(row => {
 });
 const coverageHeaders = Object.keys(screenshotCoverage[0] ?? {});
 await fs.writeFile(path.join(reportDir, 'SCREENSHOT-COVERAGE.csv'), csvText(coverageHeaders, screenshotCoverage));
+
+// Keep the legacy hosted-browser suite distinct from canonical scenario certification.
+// Preserve a complete, sanitized failure register in qa/reports and retain the
+// actual screenshots/traces in the separate GitHub Actions artifact directories.
+const hostedHeaders = ['file','suite','test_title','project','status','raw_status','duration_ms','retry_count','error','attachments'];
+await fs.writeFile(path.join(reportDir, 'HOSTED-PLAYWRIGHT-RESULTS.csv'), csvText(hostedHeaders, hostedPlaywrightReport.rows));
+const hostedFailures = hostedPlaywrightReport.rows.filter(row => row.status === 'FAIL' || row.status === 'FLAKY');
+await fs.writeFile(path.join(reportDir, 'HOSTED-PLAYWRIGHT-FAILURES.csv'), csvText(hostedHeaders, hostedFailures));
+const hostedPlaywrightSummary = [
+  '# Hosted Playwright suite',
+  '',
+  '- Tests recorded: ' + hostedPlaywrightReport.counts.total,
+  '- PASS: ' + hostedPlaywrightReport.counts.pass,
+  '- FAIL: ' + hostedPlaywrightReport.counts.fail,
+  '- FLAKY: ' + hostedPlaywrightReport.counts.flaky,
+  '- SKIP: ' + hostedPlaywrightReport.counts.skipped,
+  '- NOT RUN: ' + hostedPlaywrightReport.counts.notRun,
+  '- Preview screenshot/trace directory in CI artifact: ' + hostedPlaywrightOutputDir,
+  '- Complete results: HOSTED-PLAYWRIGHT-RESULTS.csv',
+  '- Failures and flaky tests: HOSTED-PLAYWRIGHT-FAILURES.csv',
+  '',
+  'This suite uses the legacy mocked-backend E2E harness. Its feature-level results do not certify canonical scenario IDs unless an exact scenario crosswalk is independently recorded.',
+  '',
+  '## Repeated failure messages',
+  ...(hostedPlaywrightReport.errorGroups.length
+    ? hostedPlaywrightReport.errorGroups.map(group => '- ' + group.count + ' × ' + group.message)
+    : ['- No failed or flaky tests recorded.'])
+].join('\n') + '\n';
+await fs.writeFile(path.join(reportDir, 'HOSTED-PLAYWRIGHT-SUMMARY.md'), hostedPlaywrightSummary);
 const coverageMetrics = {
   canonical_total: scenarios.length,
   canonical_with_linked_screenshot: screenshotCoverage.filter(r => r.evidence_status !== 'NO VERIFIED SCENARIO SCREENSHOT').length,
@@ -309,6 +343,8 @@ const metadata = {
   auth_signup_recovery_resend_requests: totalAuthMutationRequests,
   auth_login_requests: totalAuthLoginRequests,
   scenario_status_counts: counts,
+  hosted_playwright: hostedPlaywrightReport.counts,
+  hosted_playwright_output_dir: hostedPlaywrightOutputDir,
   account_provisioning: accountProvisioning,
   data_mutation: fixtureSummary?.data_mutation ?? 'NONE in this run. No Auth mutation requests or Supabase row writes were made by the hosted browser suite.',
   fixture_cleanup_status: fixtureSummary?.cleanup_status ?? 'NOT RUN',
@@ -356,6 +392,7 @@ const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta n
 '<section class="panel warn"><h2>Important limitations</h2><ul>' + limitations.map(item => '<li>' + htmlEscape(item) + '</li>').join('') + '</ul><p>This report does not certify launch readiness.</p></section>' +
 '<section class="panel"><h2>All canonical test cases (' + scenarios.length + ')</h2><div class="filters"><input id="search" placeholder="Search ID, feature, expected result…"><select id="status"><option value="">All statuses</option><option>PASS</option><option>FAIL</option><option>BLOCKED</option><option>NOT RUN</option></select><select id="feature"><option value="">All features</option>' + featureOptions + '</select></div><div class="muted" id="visibleCount"></div><table id="cases"><thead><tr><th>Test ID</th><th>Feature</th><th>Priority</th><th>Status</th><th>Type</th><th>Expected result</th><th>Actual result / evidence</th><th>Screenshots</th></tr></thead><tbody>' + tableRows + '</tbody></table></section>' +
 '<section class="panel"><h2>Supplemental browser tests</h2><p class="muted">These are additional role-specific and legacy browser checks. They are not canonical scenario IDs unless an explicit scenario crosswalk is recorded.</p><table><thead><tr><th>Test</th><th>Status</th><th>Result</th><th>Screenshots</th></tr></thead><tbody>' + supplementalRows + '</tbody></table></section>' +
+'<section class="panel"><h2>Hosted legacy Playwright suite</h2><p>Recorded: <b>' + hostedPlaywrightReport.counts.total + '</b> · PASS: <b>' + hostedPlaywrightReport.counts.pass + '</b> · FAIL: <b>' + hostedPlaywrightReport.counts.fail + '</b> · FLAKY: <b>' + hostedPlaywrightReport.counts.flaky + '</b> · SKIP: <b>' + hostedPlaywrightReport.counts.skipped + '</b>.</p><p><a href="HOSTED-PLAYWRIGHT-SUMMARY.md">Suite summary</a> · <a href="HOSTED-PLAYWRIGHT-RESULTS.csv">All results</a> · <a href="HOSTED-PLAYWRIGHT-FAILURES.csv">Failure register</a>. Full screenshots and traces are retained in the CI artifact under ' + htmlEscape(hostedPlaywrightOutputDir) + '.</p><p class="muted">Legacy mocked-backend results are not canonical scenario certification.</p></section>' +
 '<section class="panel"><h2>Screen interaction screenshots (' + screenshotFiles.length + ')</h2><div class="gallery">' + screenshotGallery + '</div></section>' +
 '<section class="panel"><h2>Fictional account provisioning</h2><p>' + htmlEscape(accountProvisioning) + ' Passwords and tokens are never stored in repository reports.</p></section>' +
 '<p class="muted">Generated from the repository test pack and Playwright JSON results. No canonical expected results were modified.</p></main>' +
@@ -373,6 +410,8 @@ const summary = [
   '- Test-data rows: ' + dataRows.length,
   '- Executed Playwright tests: ' + tests.length,
   '- Screenshots: ' + screenshotFiles.length,
+  '- Hosted legacy Playwright: ' + hostedPlaywrightReport.counts.pass + ' PASS, ' + hostedPlaywrightReport.counts.fail + ' FAIL, ' + hostedPlaywrightReport.counts.flaky + ' FLAKY, ' + hostedPlaywrightReport.counts.skipped + ' SKIP',
+  '- Hosted Playwright evidence: HOSTED-PLAYWRIGHT-SUMMARY.md, HOSTED-PLAYWRIGHT-RESULTS.csv, HOSTED-PLAYWRIGHT-FAILURES.csv',
   '- Password sign-in requests: ' + totalAuthLoginRequests,
   '- Signup/recovery/resend requests: ' + totalAuthMutationRequests,
   '',
