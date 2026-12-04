@@ -230,7 +230,7 @@ jobs:
           echo "Hosted Playwright suite exit code: $code" >> "$GITHUB_STEP_SUMMARY"
           exit 0
 
-      - name: Verify locked SS-12 against a local production build (no production deployment)
+      - name: Verify locked SS-12 against an isolated local production build (no production deployment)
         id: production_ss12
         continue-on-error: true
         working-directory: app
@@ -238,10 +238,36 @@ jobs:
         env:
           QA_TARGET_ENV: production
           QA_E2E_OUTPUT_DIR: qa-results/hosted-e2e/production-ss12-test-results
+          EXPO_PUBLIC_APP_ENV: production
+          EXPO_NO_DOTENV: '1'
+          EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_example_public_test_key
         run: |
           mkdir -p qa-results/hosted-e2e
           set +e
-          npx playwright test e2e/acceptance/login-session-stability.spec.ts --grep 'SS-12' --reporter=line > qa-results/hosted-e2e/production-ss12.log 2>&1
+          export_dir=qa-results/hosted-e2e/production-web
+          npx expo export --platform web --output-dir "$export_dir" > qa-results/hosted-e2e/production-export.log 2>&1
+          build_code=$?
+          if [ "$build_code" -ne 0 ]; then
+            echo "Local production export failed (exit $build_code)." > qa-results/hosted-e2e/production-ss12.log
+            cat qa-results/hosted-e2e/production-export.log >> qa-results/hosted-e2e/production-ss12.log
+            echo "exit_code=$build_code" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "$export_dir" > qa-results/hosted-e2e/production-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:4173/ > /dev/null; then ready=true; break; fi
+            sleep 1
+          done
+          if [ "$ready" != true ]; then
+            echo "Local production build server did not become ready." > qa-results/hosted-e2e/production-ss12.log
+            echo "exit_code=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PLAYWRIGHT_BASE_URL=http://127.0.0.1:4173 npx playwright test e2e/acceptance/login-session-stability.spec.ts --grep 'SS-12' --reporter=line > qa-results/hosted-e2e/production-ss12.log 2>&1
           code=$?
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           echo "Local production SS-12 exit code: $code" >> "$GITHUB_STEP_SUMMARY"
@@ -259,6 +285,11 @@ jobs:
           if [ -f qa-results/hosted-e2e/production-ss12.log ]; then
             cp qa-results/hosted-e2e/production-ss12.log "$QA_REPORT_DIR/PRODUCTION-SS12.log"
           fi
+          for evidence in production-export.log production-server.log; do
+            if [ -f "qa-results/hosted-e2e/$evidence" ]; then
+              cp "qa-results/hosted-e2e/$evidence" "$QA_REPORT_DIR/$evidence"
+            fi
+          done
           if [ -f "$QA_FIXTURE_SUMMARY_FILE" ]; then
             cp "$QA_FIXTURE_SUMMARY_FILE" "$QA_REPORT_DIR/FIXTURE-SUMMARY.json"
           fi
