@@ -1,10 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
-import { whatsappLink } from '../observations/whatsapp';
 import { addDismissed, checkinMessage, dismissKey, parseDismissed, visibleCheckins } from './streakRules';
 import { loadCheckins, type CheckinRow } from './service';
 
@@ -13,8 +12,8 @@ type Store = { get: (k: string) => Promise<string | null>; set: (k: string, v: s
 const defaultStore = (): Store => ({ get: k => Promise.resolve(deviceStorage.getItem(k)).then(v => v ?? null), set: async (k, v) => { await deviceStorage.setItem(k, v); } });
 const Btn = ({ label, onPress, soft }: { label: string; onPress: () => void; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.btn, soft && s.soft]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export function CheckinsCard({ academy, academyName, timezone, load, store, openLink = (u: string) => Linking.openURL(u), shareText = (m: string) => Share.share({ message: m }) }: {
-  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store; openLink?: (u: string) => unknown; shareText?: (m: string) => unknown;
+export function CheckinsCard({ academy, academyName, timezone, load, store }: {
+  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store;
 }) {
   const st = store ?? defaultStore(), key = `checkins-dismissed:${academy}`;
   const [rows, setRows] = useState<CheckinRow[] | null>(null), [dismissed, setDismissed] = useState<string[]>([]), [failed, setFailed] = useState(false), [note, setNote] = useState('');
@@ -33,11 +32,11 @@ export function CheckinsCard({ academy, academyName, timezone, load, store, open
     <Text accessibilityRole="header" style={s.title}>Worth a kind check-in</Text>
     <Text style={s.small}>Only a fact: missed the last 2 recorded classes. The app does not guess why or who will leave. Only you see this.</Text>
     {!!note && <Text accessibilityRole="alert" style={s.small}>{note}</Text>}
-    {shown.map(r => { const msg = checkinMessage(academyName, r.name, r.batch), link = r.phone ? whatsappLink(r.phone, msg) : null;
+    {shown.map(r => { const msg = checkinMessage(academyName, r.name, r.batch);
       return <View key={dismissKey(r)} style={s.row}>
         <Text style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
         <View style={s.wrap}>
-          {link ? <Btn label={`Open in WhatsApp for ${r.name}`} onPress={() => { Promise.resolve().then(() => openLink(link)).catch(() => setNote('Could not open WhatsApp. You can share the message instead.')); }} /> : <><Text style={s.small}>We have no WhatsApp number saved for this family. You can share the message instead.</Text><Btn label={`Share message for ${r.name}`} onPress={() => { Promise.resolve(shareText(msg)).catch(() => setNote('Sharing is not available here.')); }} /></>}
+          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.</Text>
           <Btn label={`Dismiss for ${r.name}`} soft onPress={() => { void dismiss(r); }} />
         </View>
       </View>; })}

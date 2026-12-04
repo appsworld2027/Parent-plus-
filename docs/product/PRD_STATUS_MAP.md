@@ -88,7 +88,7 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | C7.1 | Built and tested (dev) | Attendance with excused status; tests/attendance-excused.test.ts |
 | C7.2 | Built and tested (dev) | Correction with history; tests/attendance-history.test.ts, e2e/attendance-correction.spec.ts |
 | C8.1 | Partial | Typed post form; no voice |
-| C8.2 | Partial | Per-child reviewed audience; WhatsApp sharing still exists |
+| C8.2 | Partial | Per-child reviewed audience; WhatsApp sharing removed from the screens 4 Dec 2026 (W0-T1) |
 | C8.3 | Partial | Class media built; hosted enablement unconfirmed |
 | C9.1 | Partial | In-app threads; no delivery state |
 | C9.2 | Partial | Announcements and reminders |
@@ -120,7 +120,7 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 ## New sub-features
 | ID | Name | Status | Evidence or gap |
 |---|---|---|---|
-| P7.4 | Private-only reports | Partial | In-app feed built; WhatsApp sharing still in code |
+| P7.4 | Private-only reports | Partial | In-app feed built; WhatsApp share controls removed 4 Dec 2026 (W0-T1); builders kept for in-app use |
 | P9.3 | Pay by UPI link | Not touched | None |
 | P10.3 | Content-free notifications | Partial | Push exists; batch notice sends free text |
 | P12.1 | Refer a family | Not touched | None |

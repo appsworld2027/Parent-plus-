@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
@@ -7,7 +7,7 @@ import { diagnostics } from '../diagnostics';
 import { saveObservation } from '../observations/service';
 import { loadLastNotes } from '../today/spotlightService';
 import type { Marks } from '../classes/model';
-import { MAX_UPDATE, QUICK_TAPS, observationIdFor, tapNote, draftUpdate, noticeCandidates, saveTapNotes, shareLink, templateDrafter, templateUpdate, validateUpdate, type UpdateDrafter } from './plan';
+import { MAX_UPDATE, QUICK_TAPS, observationIdFor, tapNote, draftUpdate, noticeCandidates, saveTapNotes, templateDrafter, templateUpdate, validateUpdate, type UpdateDrafter } from './plan';
 
 type Child = { id: string; name: string };
 export type KitProps = {
@@ -21,7 +21,7 @@ function Btn({ title, onPress, disabled = false }: { title: string; onPress: () 
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[s.btn, disabled && s.off]}><Text style={s.btnText}>{title}</Text></Pressable>;
 }
 // Shown only after the coach has saved attendance. It never writes attendance; AI/template only drafts; nothing is sent by the app.
-export function ClassCloseKit({ academy, session, className, date, roster, marks, allNames, loadNotes = loadLastNotes, saveNote, drafter = templateDrafter, open = url => { void Linking.openURL(url); } }: KitProps) {
+export function ClassCloseKit({ academy, session, className, date, roster, marks, allNames, loadNotes = loadLastNotes, saveNote, drafter = templateDrafter }: KitProps) {
   const present = roster.filter(r => marks[r.id] === 'present' || marks[r.id] === 'late');
   const presentKey = present.map(p => p.id).join(',');
   const [rows, setRows] = useState<{ id: string; name: string }[] | null>(present.length ? null : []);
@@ -62,12 +62,6 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     try { const out = await draftUpdate({ ...facts, topic: '' }, drafter, names); if (out.source === 'draft') setText(out.text); setDraftMsg(out.source === 'draft' ? 'Draft ready. Edit it, then preview. Nothing is shared yet.' : out.message); }
     finally { setBusy(false); }
   }
-  function share() {
-    if (busy || working.current) return; const message = validateUpdate(text, names, [academy.name, className]); const link = message ? null : shareLink(text);
-    if (!link) { setShareMsg(message ?? 'Write the class update first.'); return; }
-    working.current = true; setBusy(true); setShareMsg('WhatsApp opened with your text. Choose the group there; the app sends nothing itself.');
-    try { open(link); } finally { setTimeout(() => { working.current = false; setBusy(false); }, 800); }
-  }
   return <View testID="class-close-kit" accessibilityLabel="One-minute class close" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>One-minute class close</Text>
     <Text style={s.muted}>Attendance is saved. Notice a few children, then share a group update.</Text>
@@ -90,7 +84,7 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     {!!problem && <Text accessibilityRole="alert" style={s.err}>{problem}</Text>}
     <Btn title="Preview update" disabled={!text.trim() || !!problem} onPress={() => setPreview(true)} />
     {preview && !problem && <View testID="update-preview" style={s.preview}><Text style={s.sub}>Preview</Text><Text accessibilityLabel="Update preview text" style={s.name}>{text}</Text>
-      <Btn title="Share on WhatsApp" disabled={busy} onPress={share} /></View>}
+      <Text style={s.muted}>Class updates stay inside the app. They are not sent to WhatsApp.</Text></View>}
     {!!shareMsg && <Text accessibilityRole="alert" style={s.muted}>{shareMsg}</Text>}
   </View>;
 }

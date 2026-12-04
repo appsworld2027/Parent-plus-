@@ -19,15 +19,10 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('CheckinsCard', () => {
   it('CK-01 nothing to show renders nothing', async () => { await mount({ load: async () => [], store: memory().store }); expect(host.textContent).toBe(''); });
-  it('CK-02/03 shows the fixed fact-only message; nothing opens until the coach taps', async () => {
-    const open = vi.fn(); await mount({ load: async () => [row('a', 'Fictional Ria', '+919800000001')], store: memory().store, openLink: open });
-    expect(text()).toContain('Worth a kind check-in'); expect(text()).toContain('No reply needed if you are busy.'); expect(text()).toContain('does not guess why'); expect(open).not.toHaveBeenCalled();
-    await click('Open in WhatsApp for Fictional Ria'); expect(open).toHaveBeenCalledTimes(1); expect(String(open.mock.calls[0][0])).toContain('https://wa.me/919800000001?text=');
-  });
-  it('CK-03 no phone: says so and offers Share; a share failure is readable', async () => {
-    const share = vi.fn(async () => { throw new Error('no'); }); await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, shareText: share });
-    expect(text()).toContain('no WhatsApp number saved'); expect(el('Open in WhatsApp for Fictional Ria')).toBeNull();
-    await click('Share message for Fictional Ria'); expect(share).toHaveBeenCalledTimes(1); expect(text()).toContain('Sharing is not available here.');
+  it('CK-02/03 shows the fixed fact-only message and no outside-app control (W0-T3: stays in the app)', async () => {
+    await mount({ load: async () => [row('a', 'Fictional Ria', '+919800000001')], store: memory().store });
+    expect(text()).toContain('Worth a kind check-in'); expect(text()).toContain('No reply needed if you are busy.'); expect(text()).toContain('does not guess why');
+    expect(el('Open in WhatsApp for Fictional Ria')).toBeNull(); expect(el('Share message for Fictional Ria')).toBeNull(); expect(text()).toContain('inside the app');
   });
   it('CK-04 dismiss hides on this device and persists; a newer absence returns; corrupt storage is ignored', async () => {
     const { m, store } = memory(); await mount({ load: async () => [row('a', 'Fictional Ria', null), row('b', 'Fictional Tara', null)], store });
