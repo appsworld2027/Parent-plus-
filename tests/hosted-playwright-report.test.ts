@@ -96,3 +96,21 @@ describe("hosted Playwright report evidence", () => {
     expect(result.errorGroups).toEqual([{ message: "locator timed out after 30000ms", count: 2 }]);
   });
 });
+
+
+  it("does not promote an unexpected pass to PASS when Playwright expected a failure", () => {
+    const result = collectHostedPlaywrightResults({
+      suites: [{
+        specs: [{
+          file: "e2e/negative.spec.ts",
+          title: "invalid input is rejected",
+          tests: [{
+            outcome: "unexpected",
+            results: [{ status: "passed", duration: 200 }]
+          }]
+        }]
+      }]
+    });
+    expect(result.counts).toEqual({ total: 1, pass: 0, fail: 1, flaky: 0, skipped: 0, notRun: 0 });
+    expect(result.rows[0].status).toBe("FAIL");
+  });
