@@ -4,7 +4,7 @@ Date 4 Dec 2026. Branch `ai/v4-v0-audit` (parent `MM/development`, start SHA 367
 Method: module mapping is by directory and file names, existing-test mapping by grep. Neither was run line by line; each row is verified when its phase starts (Feature Contract step). Test results are not claimed here.
 
 Counts: 94 v4 views (6 new in v4: speak, families, pview, upi, stories, journeys), 103 features (A7 B6 C6 D12 E7 F18 G6 H6 I9 J8 K5 L4 M7 N2, reconciles to `06-feature-list.md`), 46 scenarios (reconciles to `05-scenarios.md`).
-WhatsApp child hand-offs: 6 `src` files carry `wa.me` links, to be replaced in V1 (list in section 1 notes).
+WhatsApp child hand-offs: the literal `wa.me` appears in 2 src files (`src/classshare/plan.ts`, `src/observations/whatsapp.ts`); 16 src files mention WhatsApp in some form. V1 sizes its static test from a fresh grep of both patterns. Rows below that cite other files for WhatsApp are mention-based, not confirmed `wa.me` links.
 
 ## 1. Views
 
