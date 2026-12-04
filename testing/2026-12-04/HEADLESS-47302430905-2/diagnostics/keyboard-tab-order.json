@@ -1,0 +1,30 @@
+[
+  {
+    "tag": "BODY",
+    "type": "",
+    "label": "",
+    "name": "",
+    "text": "Loading Coach Plus…"
+  },
+  {
+    "tag": "A",
+    "type": "",
+    "label": "Sign up as a Coach",
+    "name": "",
+    "text": "Sign up as a Coach"
+  },
+  {
+    "tag": "A",
+    "type": "",
+    "label": "Sign up as a Parent",
+    "name": "",
+    "text": "Sign up as a Parent"
+  },
+  {
+    "tag": "INPUT",
+    "type": "email",
+    "label": "Email address",
+    "name": "",
+    "text": ""
+  }
+]
