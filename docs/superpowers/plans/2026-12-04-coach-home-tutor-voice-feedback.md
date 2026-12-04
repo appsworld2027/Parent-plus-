@@ -8,7 +8,7 @@
 
 **Tech Stack:** Expo/React Native (web and Android), TypeScript, Supabase (Postgres, RLS, Storage, Edge Functions on Deno), Vitest (unit, PGlite database, component tests), Playwright.
 
-**Spec:** `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md` (approved by the founder 4 Dec 2026). Product context: `docs/product/PRD_STATUS_MAP.md`, `PRD.md` section 6A.
+**Spec:** `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md` (approved by the founder 4 Dec 2026; Free provider for now). Product context: `docs/product/PRD_STATUS_MAP.md`, `PRD.md` section 6A.
 
 ## Global Constraints
 
@@ -16,7 +16,7 @@
 - Test first: show the test failing, then passing. Independent review by someone who did not build the change before merge.
 - Database changes are additive only, on the development project `parentplus-dev` only. Write the candidate under `supabase/candidates/`, write a checkpoint BEFORE applying, read back AFTER (SECURITY DEFINER, empty `search_path`, anon/public cannot execute, RLS on), and add a row to `docs/engineering/DATABASE_CHANGES.md`. Every new table has RLS and an RLS test.
 - Fictional data only; no real child data in the repo or database. No secrets in the repo; provider keys only as Edge Function secrets supplied by the founder.
-- No paid service starts without founder approval of provider, key and monthly cap. Paid stays disabled by default.
+- Use the Free provider for now (founder decision, 4 Dec 2026). No paid service starts without founder approval of provider, key and monthly cap; Paid stays built but disabled by default and is not evaluated now.
 - Audio retention: deleted on approve or discard, and at most 24 hours after upload. Unapproved transcripts and drafts deleted after 7 days. Recording length at most 3 minutes (180 seconds).
 - Voice drafts may only contain text taken from the transcript. The system never adds praise or observations.
 - Fee reminders on WhatsApp are not changed in this plan.
@@ -140,17 +140,17 @@ Failure modes the spec implies that no single task owns; each has a test named i
 - [ ] **Step 5:** Run tests and `npm run check`; expected PASS. Do not deploy yet.
 - [ ] **Step 6:** Commit `feat: voice draft function with swappable transcriber`.
 
-### Task 6: Provider decision memo (founder gate) and Free provider
+### Task 6: Free provider memo (founder gate) and Free provider
 
 **Files:**
 - Create: `docs/product/home-tutor/voice-provider-memo.md`
 - Modify (only after approval): `supabase/functions/voice-draft/providers.ts`, `.env.example` (names only)
 - Test: `tests/voice-provider-free.test.ts`
 
-- [ ] **Step 1:** Write the memo comparing at least three Free candidates (a free-tier cloud speech service, an open speech model on a free tier, and on-device dictation). For each, from the provider's own terms pages: does it keep or train on audio (hard pass or fail, privacy condition 2), free quota, languages (Hindi, English, mixed), maximum audio length, data location, key handling. Mark anything unverified as unverified. Include the fictional test set plan (10 adult-spoken samples, Hindi, English, mixed, 3 noisy) and the pass rule: names correctly matched in at least 9 of 10 and no more than one in five drafts needing correction.
-- [ ] **Step 2:** Present the memo to the founder with one Recommended provider, the Paid alternative and a proposed monthly cap. **Stop here until the founder approves a provider and supplies the key through the secure route.** Do not proceed on assumption.
+- [ ] **Step 1:** Write a short memo comparing at least three Free candidates (a free-tier cloud speech service, an open speech model on a free tier, and on-device dictation). For each, from the provider's own terms pages: does it keep or train on audio (hard pass or fail, privacy condition 2), free quota, languages (Hindi, English, mixed), maximum audio length, data location, key handling. Mark anything unverified as unverified. Include the fictional test set plan (10 adult-spoken samples, Hindi, English, mixed, 3 noisy) and the pass rule: names correctly matched in at least 9 of 10 and no more than one in five drafts needing correction.
+- [ ] **Step 2:** Present the memo to the founder with one Recommended Free provider. Do not research Paid options or propose a cap now. **Stop here until the founder approves the Free provider and supplies its key through the secure route.** Do not proceed on assumption.
 - [ ] **Step 3:** After approval: failing test `voice-provider-free.test.ts` using mocked `fetch` (no real network): request carries the key only in the provider's expected header, returns text, maps provider errors to `PROVIDER`, honours the abort signal. Implement in `providers.ts` and set `selectTranscriber('free')`. Set the key as an Edge Function secret (founder step); document the name in `.env.example`.
-- [ ] **Step 4:** Run the founder's quality test using the fictional recordings; record results in the memo, including NOT RUN for anything not done. If Free fails the gate, report the Paid option and its cost to the founder; do not enable Paid.
+- [ ] **Step 4:** Run the founder's quality test using the fictional recordings; record results in the memo, including NOT RUN for anything not done. If Free fails the gate, report it to the founder and only then bring Paid options with cost; do not enable Paid.
 - [ ] **Step 5:** Deploy `voice-draft` to `parentplus-dev` (checkpoint before, read back after, record). Commit `feat: free speech provider behind the adapter`.
 
 ### Task 7: Tutor flow: record, review, approve, delete audio
@@ -184,7 +184,7 @@ These get their own detailed plan once Tasks 1 to 7 are merged and the founder h
 Phone OTP, referrals, workshops and camps, kit fees stay out of scope.
 
 ## Open decisions for the founder (carried from the spec)
-1. Free provider key and any Paid provider, key and monthly cap (Task 6, gate).
+1. Approve the Free provider and supply its key (Task 6, gate). Paid is parked.
 2. Whether other WhatsApp messages that name a child (check-ins, make-up offers, attendance alerts, trial replies, fee reminders) stay as they are.
 3. A lawyer review of the privacy conditions before any real family uses voice.
 
