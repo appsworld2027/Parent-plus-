@@ -12,9 +12,9 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | Side | Sub-features | Built and tested (dev) | Good to go in prod | Partial | Not touched |
 |---|---|---|---|---|---|
 | Parent (P1-P11) | 30 | 3 | 0 | 22 | 5 |
-| Coach (C1-C11) | 31 | 5 | 0 | 26 | 0 |
+| Coach (C1-C11) | 31 | 2 | 0 | 29 | 0 |
 | Shared (S1-S6) | 13 | 0 | 0 | 7 | 6 |
-| **Total** | 74 | 8 | 0 | 55 | 11 |
+| **Total** | 74 | 5 | 0 | 58 | 11 |
 
 ## New sub-features from the home tutor additions (section 6A)
 | Side | New sub-features | Built and tested (dev) | Good to go in prod | Partial | Not touched |
@@ -27,16 +27,16 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | Side | Sub-features | Built and tested (dev) | Good to go in prod | Partial | Not touched |
 |---|---|---|---|---|---|
 | Parent | 34 | 3 | 0 | 24 | 7 |
-| Coach | 40 | 5 | 0 | 29 | 6 |
+| Coach | 40 | 2 | 0 | 32 | 6 |
 | Shared | 13 | 0 | 0 | 7 | 6 |
-| **Total** | 87 | 8 | 0 | 60 | 19 |
+| **Total** | 87 | 5 | 0 | 63 | 19 |
 
 ## Parent side
 | ID | Status | Evidence or gap |
 |---|---|---|
 | P1.1 | Partial | Email and password sign-in; PRD wants phone OTP |
 | P1.2 | Partial | Recovery built; no OTP |
-| P1.3 | Built and tested (dev) | Family and child setup; src/parent, tests/parent-database.test.ts |
+| P1.3 | Built and tested (dev) | Family and child setup; tests/parent-identity-database.test.ts |
 | P1.4 | Partial | Coach/Parent space switch built; multiple guardians not built |
 | P2.1 | Partial | New-from-coach banner; no action queue |
 | P2.2 | Partial | Home shows real week totals; no provider summary |
@@ -51,7 +51,7 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | P5.2 | Partial | Coach responds; parent view limited |
 | P5.3 | Partial | Trial enrolment, pause and resume on coach side |
 | P6.1 | Partial | Static activity catalogue |
-| P6.2 | Built and tested (dev) | Private together-time logs; tests/parent-database.test.ts |
+| P6.2 | Built and tested (dev) | Private together-time logs; tests/parent-model.test.ts, e2e/parent-workspace.spec.ts |
 | P7.1 | Partial | Timeline built; attendance view is behind a non-production flag |
 | P7.2 | Partial | Reviewed feedback and reactions; home activity is a manual line |
 | P7.3 | Not touched | No development-history sharing found |
@@ -68,14 +68,14 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 ## Coach side
 | ID | Status | Evidence or gap |
 |---|---|---|
-| C1.1 | Built and tested (dev) | Sign-up, sign-in, recovery; hosted auth proof passed |
+| C1.1 | Partial | Sign-in proven on hosted; recovery and real email delivery not run |
 | C1.2 | Partial | Profile and verification; locked acceptance tests |
 | C1.3 | Partial | Listing screen; label mismatch noted |
 | C2.1 | Partial | One academy only |
 | C2.2 | Partial | Assistant role, attendance only |
 | C2.3 | Partial | Staff lifecycle tests; suspension not built |
-| C3.1 | Built and tested (dev) | Batches create, edit, archive, restore; tests/classes.test.ts |
-| C3.2 | Built and tested (dev) | Roster, scan import, pause, leave; tests/roster.test.ts |
+| C3.1 | Partial | Batches create, edit, archive, restore built (tests/roster-lifecycle.test.ts); founder checks 35-36 not run |
+| C3.2 | Partial | Roster and scan import built; pause and resume migration is a candidate, not applied |
 | C4.1 | Partial | Today built; parts of prototype missing |
 | C4.2 | Partial | Needs-you, end of day, follow-ups |
 | C4.3 | Partial | Today tiles and reports |
@@ -85,8 +85,8 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | C6.1 | Partial | Trial requests built |
 | C6.2 | Partial | Propose time built |
 | C6.3 | Partial | Enrol after trial; accepting does not hold a seat |
-| C7.1 | Built and tested (dev) | Attendance with excused status; e2e/classes.spec.ts |
-| C7.2 | Built and tested (dev) | Correction with history; tests/attendance-history.test.ts |
+| C7.1 | Built and tested (dev) | Attendance with excused status; tests/attendance-excused.test.ts |
+| C7.2 | Built and tested (dev) | Correction with history; tests/attendance-history.test.ts, e2e/attendance-correction.spec.ts |
 | C8.1 | Partial | Typed post form; no voice |
 | C8.2 | Partial | Per-child reviewed audience; WhatsApp sharing still exists |
 | C8.3 | Partial | Class media built; hosted enablement unconfirmed |
