@@ -8,12 +8,14 @@ const contractLock = read("../.github/workflows/contract-lock.yml");
 const protectedPaths = read("../.github/workflows/protected-paths.yml");
 const handbookRef = JSON.parse(read("../.ai-org/manifest.json")).handbook.ref;
 
-describe("Parent Plus AI Org integration security", () => {
-  it("requires a private repository and explicit unattended opt-in for autonomous agents", () => {
-    expect(aiAgents).toContain("vars.UNATTENDED_AGENTS == 'on'");
-    expect(aiAgents).toContain("github.event.repository.private == true");
+describe("Parent Plus AI Org integration", () => {
+  it("starts the canonical worker for registered issue events in a public repository", () => {
+    expect(aiAgents).toContain("startsWith(github.event.label.name, 'ai:')");
+    expect(aiAgents).not.toContain("vars.UNATTENDED_AGENTS");
+    expect(aiAgents).not.toContain("github.event.repository.private == true");
     expect(aiAgents).toContain("AI_ORG_HANDBOOK_SSH_KEY");
     expect(aiAgents).toContain("GROQ_API_KEY");
+    expect(aiAgents).toContain("AI_ORG_PROVIDER_CREDENTIALS");
     expect(aiAgents).not.toContain("NVIDIA_NIM_API_KEY");
     expect(aiAgents).not.toContain("ANTHROPIC_API_KEY");
     expect(aiAgents).not.toContain("OPENAI_API_KEY");
