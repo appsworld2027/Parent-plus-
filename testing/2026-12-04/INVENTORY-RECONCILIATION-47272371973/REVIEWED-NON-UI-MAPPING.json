@@ -1,0 +1,343 @@
+{
+  "date": "2026-12-04",
+  "scope": "Reviewed browserless test mapping candidates; no current scenario results assigned until raw exact-commit results are available. Not hosted UI or screenshot proof.",
+  "target_run": 47272108290,
+  "target_commit": "6e278d046c3a491041ae056aed1b1e4fba985dc4",
+  "inventory_pr_155": "4f694747b891ae9686fc0de871cd18eda39613c9",
+  "unit_scenario_mapping": {
+    "M2-18-SC-015": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "ranks never-noted by name, then oldest note; caps at 3"
+      ]
+    },
+    "M2-18-SC-016": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "breaks ties between equal note times by name"
+      ]
+    },
+    "M2-18-SC-018": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "counts calendar days, including across a month end",
+        "words 0, 1, many and never"
+      ]
+    },
+    "M2-18-SC-019": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "shows no rows and flags everyone-noted-today when all have a note today",
+        "one child without a note today keeps the rows (the noted child ranks last)"
+      ]
+    },
+    "M2-18-SC-020": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "handles no candidates and does not mutate its input"
+      ]
+    },
+    "M2-18-SC-022": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "ranks 20,000 children quickly"
+      ]
+    },
+    "M2-18-SC-023": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "keeps the newest recorded note per child, only for requested children, and reads recorded notes only"
+      ]
+    },
+    "M2-18-SC-024": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "reads recipients in chunks of 100 observation ids"
+      ]
+    },
+    "M2-18-SC-025": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "pages observations past 500 rows"
+      ]
+    },
+    "M2-18-SC-027": {
+      "file": "tests/spotlight.test.ts",
+      "titles": [
+        "fails closed without a client"
+      ]
+    },
+    "M2-41-SC-019": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "orders students by their oldest overdue date, ties by name"
+      ]
+    },
+    "M2-41-SC-020": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "merges one student's invoices: sorted unique months, unique batches, summed balance"
+      ]
+    },
+    "M2-41-SC-021": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "keeps an enrolment that ends today and drops one that ended yesterday"
+      ]
+    },
+    "M2-41-SC-022": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "excludes: due today, future, zero or negative balance, voided, archived, ended, not yet started, unknown enrolment"
+      ]
+    },
+    "M2-41-SC-023": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "returns nothing for no invoices and does not mutate its inputs"
+      ]
+    },
+    "M2-41-SC-024": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "counts a student once and handles 5,000 invoices quickly"
+      ]
+    },
+    "M2-41-SC-025": {
+      "file": "tests/overdue-rows.test.ts",
+      "titles": [
+        "formats every month and keeps unknown input readable"
+      ]
+    },
+    "M2-41-SC-026": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "throws when the client is unavailable"
+      ]
+    },
+    "M2-41-SC-029": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "feedback fails, fees ok: keeps invoices and flags feedback, empty feedback data"
+      ]
+    },
+    "M2-41-SC-030": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "recipient read failure also counts as a feedback failure"
+      ]
+    },
+    "M2-41-SC-031": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "both feedback and fees failing fails the whole card"
+      ]
+    },
+    "M2-41-SC-032": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "a missing roster fails the whole card even when fees and feedback load"
+      ]
+    },
+    "M2-41-SC-033": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "pages overdue invoices past 500 rows (1,201 rows = 3 pages) and stops on a short page"
+      ]
+    },
+    "M2-41-SC-035": {
+      "file": "tests/needs-you-service.test.ts",
+      "titles": [
+        "asks only for this academy's unpaid, unvoided invoices due before today"
+      ]
+    },
+    "safety-notes-SC-001": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-01 the owning coach saves a note and reads it back"
+      ]
+    },
+    "safety-notes-SC-002": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-02 saving again replaces: still one row"
+      ]
+    },
+    "safety-notes-SC-003": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-03 a linked parent can never read the note (table, direct write, or function)"
+      ]
+    },
+    "safety-notes-SC-004": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-04 another academy coach cannot read or write it (fail closed)"
+      ]
+    },
+    "safety-notes-SC-005": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-05 anonymous cannot execute the function"
+      ]
+    },
+    "safety-notes-SC-007": {
+      "file": "tests/safety-notes-candidate.test.ts",
+      "titles": [
+        "SN-07 a blank note clears it; an unknown student is refused"
+      ]
+    },
+    "parent-reactions-SC-003": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-03 reacting again replaces: still one row"
+      ]
+    },
+    "parent-reactions-SC-004": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-04 the parent can remove their reaction; the coach then sees none"
+      ]
+    },
+    "parent-reactions-SC-007": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-07 an unlinked user cannot react or read"
+      ]
+    },
+    "parent-reactions-SC-008": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-08 feedback not yet shared with the parent cannot be reacted to"
+      ]
+    },
+    "parent-reactions-SC-009": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-09 unknown reaction kinds and direct table writes are refused"
+      ]
+    },
+    "parent-reactions-SC-010": {
+      "file": "tests/parent-reactions-candidate.test.ts",
+      "titles": [
+        "PR-10 a disconnected parent loses the ability to react"
+      ]
+    },
+    "parent-quick-signals-SC-010": {
+      "file": "tests/parent-quick-signals-candidate.test.ts",
+      "titles": [
+        "QS-10 an unlinked user cannot send or read"
+      ]
+    },
+    "parent-quick-signals-SC-011": {
+      "file": "tests/parent-quick-signals-candidate.test.ts",
+      "titles": [
+        "QS-07 the owning coach sees it; QS-11 another academy coach does not"
+      ]
+    },
+    "parent-quick-signals-SC-012": {
+      "file": "tests/parent-quick-signals-candidate.test.ts",
+      "titles": [
+        "QS-02/12 a class not today is refused; unknown signal kinds are refused"
+      ]
+    },
+    "class-announcements-SC-007": {
+      "file": "tests/class-announcements-candidate.test.ts",
+      "titles": [
+        "CA-07 a batch the child is not in stays hidden; strangers see nothing"
+      ]
+    },
+    "class-announcements-SC-009": {
+      "file": "tests/class-announcements-candidate.test.ts",
+      "titles": [
+        "CA-09 announcements older than 7 days are not shown to parents"
+      ]
+    },
+    "class-announcements-SC-011": {
+      "file": "tests/class-announcements-candidate.test.ts",
+      "titles": [
+        "CA-11 direct writes are refused"
+      ]
+    },
+    "class-announcements-SC-012": {
+      "file": "tests/class-announcements-candidate.test.ts",
+      "titles": [
+        "CA-12 a parent cannot post"
+      ]
+    },
+    "parent-attendance-SC-001": {
+      "file": "tests/parent-attendance-projection.test.ts",
+      "titles": [
+        "returns only approved child sessions and treats missing attendance as unrecorded"
+      ]
+    },
+    "parent-attendance-SC-002": {
+      "file": "tests/parent-attendance-projection.test.ts",
+      "titles": [
+        "returns saved attendance without changing it"
+      ]
+    },
+    "parent-attendance-SC-008": {
+      "file": "tests/parent-attendance-projection.test.ts",
+      "titles": [
+        "does not disclose another parent child or a guessed child"
+      ]
+    },
+    "signal-attendance-SC-001": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-01 each signal maps to one mark"
+      ]
+    },
+    "signal-attendance-SC-002": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-02 never overrides a mark the coach already set"
+      ]
+    },
+    "signal-attendance-SC-003": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-03 children not eligible for this class are ignored"
+      ]
+    },
+    "signal-attendance-SC-004": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-04 the newest signal per child wins"
+      ]
+    },
+    "signal-attendance-SC-005": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-05 unknown kinds and an empty list suggest nothing"
+      ]
+    },
+    "signal-attendance-SC-006": {
+      "file": "tests/signal-attendance.test.ts",
+      "titles": [
+        "SA-06 wording states what parents said and that nothing is saved yet"
+      ]
+    },
+    "parent-notification-badge-SC-007": {
+      "file": "tests/parent-unseen.test.ts",
+      "titles": [
+        "NB-08 same instant in +00:00 and Z form is not counted as new"
+      ]
+    },
+    "child-progress-timeline-SC-010": {
+      "file": "tests/progress-timeline.test.ts",
+      "titles": [
+        "CT-08 newest first even when formats differ (+00:00 vs Z)"
+      ]
+    }
+  },
+  "local_reconciliation": {
+    "source_folders": 80,
+    "distinct_scenarios": 2974,
+    "fixtures": 3210,
+    "matching_workbooks": 80,
+    "problem_count": 0
+  },
+  "independent_review": "Pending"
+}
