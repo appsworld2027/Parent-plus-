@@ -224,7 +224,7 @@ function localDateAndTime(offsetMinutes: number, anchor: Date) {
   const starts = new Date(anchor.getTime() + offsetMinutes * 60000);
   const ends = new Date(starts.getTime() + 45 * 60000);
   const start = format(starts), end = format(ends);
-  const day = new Intl.DateTimeFormat('en-GB', { timeZone: scheduleTimeZone, weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(starts);
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: scheduleTimeZone, weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(starts);
   const part = (name: string) => day.find(value => value.type === name)!.value;
   return { today: start.date, startTime: start.time, endDate: end.date, endTime: end.time, dayLabel: part('weekday') + ', ' + part('day') + ' ' + part('month') };
 }
@@ -242,6 +242,8 @@ async function createAdditionalClass(page: Page, batch: string, timing: ReturnTy
   await page.getByRole('button', { name: 'Save class', exact: true }).click();
   // A future class is Scheduled, not Missing attendance. Verify the saved day card
   // by its batch and exact start time for both past and future classes.
+  await expect(page.getByRole('button', { name: timing.dayLabel, exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 30000 });
+  await expect(page.getByRole('heading', { name: timing.dayLabel, exact: true })).toBeVisible();
   const savedClass = page.getByRole('button', { name: 'Attendance for ' + batch + ' at ' + timing.startTime, exact: true });
   await expect(savedClass).toBeVisible({ timeout: 30000 });
   await expect(savedClass).toBeEnabled({ timeout: 30000 });
