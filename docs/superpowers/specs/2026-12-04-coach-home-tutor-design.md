@@ -1,6 +1,6 @@
 # Coach Plus for home tutors: design (4 December 2026)
 
-Status: DRAFT for founder approval (decisions of 4 Dec 2026 included). Nothing is built. Based on code at 752505b (`MM/development`), the PRD status map and a read-only integration review by Ravi. Hosted database state was not queried.
+Status: APPROVED by the founder on 4 Dec 2026. Update 4 Dec 2026: use the Free provider for now; Paid stays built but off and is not being evaluated yet. Nothing is built. Based on code at 752505b (`MM/development`), the PRD status map and a read-only integration review by Ravi. Hosted database state was not queried.
 
 ## Intent and why
 Home tutors (phonics, art, craft, in societies) must be able to give each child's parent useful feedback in well under a minute per batch. Today feedback is typed per child. The founder wants the tutor to speak once, review, and approve. Parent Plus must be the secure place where tutors and parents share; child reports must not go to WhatsApp.
@@ -84,6 +84,6 @@ Hide WhatsApp sharing of child content (class-close share, per-child feedback, m
 Screen layouts within the existing V3 navigation; table column names; exact limits and timeouts; test sample set content; deletion schedule mechanism (needs checking, no scheduler in repo today).
 
 ## Open decisions for the founder
-1. Free provider key and any Paid provider, key and monthly cap (step 3), chosen only from providers that meet the privacy conditions.
+1. Approve the Free provider (chosen only from providers that meet the privacy conditions) and supply its key. Paid provider, key and monthly cap are parked until Free fails the quality gate or the founder asks.
 2. Whether fee reminders may stay on WhatsApp.
 3. Whether the quality gate above is right.
