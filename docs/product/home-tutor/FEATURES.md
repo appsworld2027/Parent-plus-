@@ -58,3 +58,5 @@ Value proposition: speak briefly after class; parents see their child's progress
 
 ## Validation proposed before building voice
 8-10 tutors send voice notes for two weeks, processed manually, with consent and without storing real child data in the repo or development database. Proposed pass marks: 70% of classes get feedback; at least half the tutors say they would pay. Not run.
+
+PRD section 6A and the full sub-feature status map: [PRD status map](../PRD_STATUS_MAP.md).
