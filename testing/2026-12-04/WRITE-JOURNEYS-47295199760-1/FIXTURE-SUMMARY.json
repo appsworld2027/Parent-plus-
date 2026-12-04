@@ -1,0 +1,10 @@
+{
+  "run_id": "WRITE-JOURNEYS-47295199760-1",
+  "project_id": "zcgcnycnanqkbdlwojln",
+  "fictional_email_domain": "example.test",
+  "account_provisioning": "No fictional accounts were provisioned in this run.",
+  "data_mutation": "No QA fixture mutation was recorded.",
+  "cleanup_status": "NOT REQUIRED",
+  "session_revocation": "NOT REQUIRED",
+  "fixture_rows": []
+}
