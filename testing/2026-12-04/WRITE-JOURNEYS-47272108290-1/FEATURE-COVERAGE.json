@@ -1,0 +1,70 @@
+{
+  "generated_at": "2026-12-04T05:43:50.184Z",
+  "run_id": "WRITE-JOURNEYS-47272108290-1",
+  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-6e278d-CORE",
+  "features": 55,
+  "features_with_any_evidence": 47,
+  "features_with_hosted_ui_evidence": 43,
+  "features_with_dev_rls_evidence": 6,
+  "features_without_evidence": [
+    "coach-plus-trial-waitlist",
+    "core-profile-photos",
+    "core-shell-diagnostics",
+    "core-whatsapp-share",
+    "excused-attendance",
+    "monthly-progress-report",
+    "quick-start-safety-card",
+    "restore-archived"
+  ],
+  "hosted_playwright": {
+    "total": 457,
+    "passed": 381,
+    "failed": 73,
+    "skipped": 3,
+    "feature_mapped_tests": 319,
+    "feature_unmapped_tests": 138,
+    "exact_canonical_scenario_ids": []
+  },
+  "browserless_unit": {
+    "total": 1717,
+    "passed": 1717,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 697,
+    "feature_unmapped_tests": 1020,
+    "exact_canonical_scenario_ids": []
+  },
+  "browserless_component": {
+    "total": 439,
+    "passed": 439,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 47,
+    "feature_unmapped_tests": 392,
+    "exact_canonical_scenario_ids": []
+  },
+  "hosted_write": {
+    "total": 13,
+    "passed": 9,
+    "failed": 4,
+    "skipped": 0,
+    "feature_mapped_tests": 12,
+    "feature_unmapped_tests": 1,
+    "exact_canonical_scenario_ids": [
+      "core-academy-onboarding-X-001",
+      "core-academy-onboarding-X-002",
+      "core-roster-X-001",
+      "core-roster-X-002",
+      "core-classes-attendance-X-001",
+      "core-classes-attendance-X-002",
+      "core-parent-workspace-X-001",
+      "core-parent-workspace-X-002",
+      "core-parent-identity-X-001",
+      "core-parent-identity-X-002",
+      "core-fees-X-001",
+      "core-fees-X-002"
+    ]
+  },
+  "feature_screenshot_count": 0,
+  "mapping_rule": "Exact canonical scenario IDs are kept separate. Other tests map to features only through explicit file/title aliases."
+}

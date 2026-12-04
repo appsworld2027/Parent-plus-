@@ -1,0 +1,17 @@
+{
+  "test_title": "core-parent-workspace-X-001 parent sign-in opens the private family setup",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-6l2txqkws-appsworld2027.vercel.app/parent",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "auth_login_requests": [
+    "POST /auth/v1/token"
+  ],
+  "blocked_writes": [],
+  "allowed_write_paths": [
+    "POST /auth/v1/token"
+  ],
+  "screenshot_count": 2,
+  "note": "Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded."
+}

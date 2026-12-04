@@ -1,0 +1,14 @@
+sequence,entity_type,entity_id,created_by_scenario,consumed_by_scenarios,cleanup_status,notes
+1,Academy,7d936b1a-e387-4b59-8720-13eada6688f6,core-academy-onboarding-X-002,core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,DELETED + VERIFIED,Created through Coach onboarding; Asia/Kolkata; INR
+3,Batch,92facb3c-f513-4395-99c9-3d59bbca7393,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47272108290-1-Batch; monthly fee paise=250000
+3,Batch,31eee85a-a043-4cef-baa0-e3d43ad46c92,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47272108290-1-Unassigned-Batch; monthly fee paise=100000
+2,Student / Child,7920d2e3-12a9-4bd5-b71e-a62a957a1dc8,core-roster-X-002,core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,DELETED + VERIFIED,QA Student WRITE-JOURNEYS-47272108290-1
+4,Enrollment,6b5e0d32-20ef-4cf1-837c-70efbdf1e886,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,student=7920d2e3-12a9-4bd5-b71e-a62a957a1dc8; batch=92facb3c-f513-4395-99c9-3d59bbca7393
+5,Class session,9d3c661a-49d1-4982-ab97-6ef2ee99ec39,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+5,Class session,d124b625-6aab-4198-9327-1720435b1039,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+5,Class session,6695704d-7356-4b2f-887a-5a11659049a4,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+8,Parent family child,8085f3e0-5830-4ec7-83ad-5157cf20bd84,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,DELETED + VERIFIED,QA Child WRITE-JOURNEYS-47272108290-1
+7,Parent family,e6ac515f-810a-4b60-943b-4bfc67af940a,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47272108290-1-Family
+11,Fee invoice,c927c60b-0280-430a-8667-b9d0654bd32a,core-fees-X-002,core-fees-X-002,DELETED + VERIFIED,enrolment=6b5e0d32-20ef-4cf1-837c-70efbdf1e886; student=QA Student WRITE-JOURNEYS-47272108290-1; amount paise=250000
+12,Synthetic manual fee payment,3e9c3d2e-f531-4cd0-a2d7-852d0bbfff0a,core-fees-X-002,core-fees-X-002 reversal,DELETED + VERIFIED,invoice=c927c60b-0280-430a-8667-b9d0654bd32a; amount paise=100000
+13,Synthetic fee payment reversal,3e9c3d2e-f531-4cd0-a2d7-852d0bbfff0a,core-fees-X-002,core-fees-X-002 audit history,DELETED + VERIFIED,payment=3e9c3d2e-f531-4cd0-a2d7-852d0bbfff0a

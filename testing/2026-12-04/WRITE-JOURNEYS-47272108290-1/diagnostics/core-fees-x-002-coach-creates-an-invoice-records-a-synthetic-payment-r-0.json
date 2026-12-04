@@ -1,0 +1,36 @@
+{
+  "test_title": "core-fees-X-002 coach creates an invoice, records a synthetic payment, reverses it and voids the invoice",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-6l2txqkws-appsworld2027.vercel.app/",
+  "page_errors": [],
+  "console_errors": [
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()",
+    "Failed to load resource: the server responded with a status of 404 ()"
+  ],
+  "auth_mutation_requests": [],
+  "auth_login_requests": [
+    "POST /auth/v1/token"
+  ],
+  "blocked_writes": [],
+  "allowed_write_paths": [
+    "POST /auth/v1/token",
+    "POST /rest/v1/rpc/get_coach_feedback_reactions",
+    "POST /rest/v1/rpc/list_message_inbox",
+    "POST /rest/v1/rpc/get_coach_parent_requests",
+    "POST /rest/v1/rpc/create_fee_invoice",
+    "POST /rest/v1/rpc/get_fee_invoice",
+    "POST /rest/v1/rpc/record_manual_fee_payment",
+    "POST /rest/v1/rpc/get_fee_invoice",
+    "POST /rest/v1/rpc/reverse_manual_fee_payment",
+    "POST /rest/v1/rpc/get_fee_invoice",
+    "POST /rest/v1/rpc/void_fee_invoice",
+    "POST /rest/v1/rpc/get_fee_invoice",
+    "POST /rest/v1/rpc/get_coach_feedback_reactions",
+    "POST /rest/v1/rpc/list_message_inbox",
+    "POST /rest/v1/rpc/get_coach_parent_requests",
+    "POST /rest/v1/rpc/get_fee_invoice"
+  ],
+  "screenshot_count": 7,
+  "note": "Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded."
+}
