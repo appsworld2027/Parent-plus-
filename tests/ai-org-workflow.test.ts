@@ -37,4 +37,8 @@ describe("Parent Plus AI Org integration", () => {
     expect(connectivity).toContain("AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}");
     expect(contractLock).toContain("AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}");
   });
+
+  it("grants the reusable contract check its required read-only pull request permission", () => {
+    expect(contractLock).toMatch(/permissions:\s*\n\s+contents:\s*read\s*\n\s+pull-requests:\s*read/);
+  });
 });
