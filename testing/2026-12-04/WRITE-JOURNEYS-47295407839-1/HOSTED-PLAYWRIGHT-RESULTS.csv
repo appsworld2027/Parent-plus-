@@ -1,0 +1,459 @@
+file,suite,test_title,project,status,raw_status,duration_ms,retry_count,error,attachments
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-01 two students overdue show ""2 fees overdue"" with ""₹5,500 pending"", wallet icon and chevron",,PASS,passed,1076,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-02 feedback item comes first, then the fees item",,PASS,passed,941,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-03 tapping the fees item opens Fees; the ""Overdue · all months"" chip lists each overdue invoice, any month",,PASS,passed,1034,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-16 a fee overdue only from last month shows on Today and under the Fees ""Overdue · all months"" chip",,PASS,passed,1040,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-04 no overdue fees and no feedback needed shows ""All caught up""",,PASS,passed,2399,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,AC-05 an overdue fee for an ended enrolment is not counted,,PASS,passed,2587,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,AC-06 an overdue fee for an archived student is not counted,,PASS,passed,2481,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-07 offline shows the whole-card error ""Needs you list could not load. Reference: <ref>""",,PASS,passed,8161,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-08 while any data is still loading the card shows ""Checking…"", never an early ""All caught up""",,PASS,passed,1926,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-17 fees fail, feedback loads: feedback item plus ""Fees could not load. Reference: <ref>""",,PASS,passed,800,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-18 feedback fails, fees load: fees item plus ""Feedback could not load. Reference: <ref>""",,PASS,passed,923,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-09 600 overdue students across 4 batches show ""600 fees overdue"" with ""₹4,23,00,000 pending""",,PASS,passed,915,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-10 a student with an overdue fee who also needs feedback: both items, each opening its own screen",,PASS,passed,1203,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-11 one student overdue shows ""1 fee overdue"" with ""₹1,500 pending""",,PASS,passed,928,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,AC-12 an invoice due today (Asia/Kolkata) is not overdue,,PASS,passed,2565,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,AC-13 a voided overdue invoice is not counted,,PASS,passed,2543,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,AC-14 a test receipt (mode = test) never counts as paid,,PASS,passed,858,0,,screenshot:test-finished-1.png
+coach-needs-you-fees-overdue.spec.ts,acceptance/coach-needs-you-fees-overdue.spec.ts,"AC-15 two partly paid overdue invoices for one student: ""1 fee overdue"" with ""₹1,500 pending""",,PASS,passed,867,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-01 Today shows a ""Needs you"" heading above ""Your teaching workspace""",,PASS,passed,889,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-02 one enrolled child with no feedback shows ""1 child needs feedback""",,PASS,passed,785,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-03 two enrolled children without feedback show ""2 children need feedback""",,PASS,passed,925,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,AC-04 a child with recorded feedback today is not counted,,PASS,passed,1077,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-05 when every child has recent recorded feedback, Today shows ""All caught up""",,PASS,passed,2617,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,AC-06 a draft (not recorded) feedback does not count,,PASS,passed,985,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,AC-07 recorded feedback older than 7 days does not count,,PASS,passed,1061,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,AC-08 archived students and ended enrolments are not counted,,PASS,passed,847,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-09 tapping the feedback item opens ""Post update""",,PASS,passed,741,0,,screenshot:test-finished-1.png
+coach-needs-you.spec.ts,acceptance/coach-needs-you.spec.ts,"AC-10 an academy with no students shows ""All caught up""",,PASS,passed,2155,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-01 a class today with enrolled children shows the ""Spotlight today"" heading",,PASS,passed,624,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-02 a never-noted child shows the child, the class and ""No note yet""",,PASS,passed,625,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-03 five candidates: the 2 never-noted by name, then the child noted longest ago; only 3 shown",,PASS,passed,1123,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-04 wording: 3 days ago, 1 day ago, today",,PASS,passed,845,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-05 a child in a batch with no class today is not listed,,PASS,passed,847,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-06 when today's only class is cancelled there is no Spotlight card,,PASS,passed,1781,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-07 an archived child and a child whose enrolment ended are not listed,,PASS,passed,739,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-08 a draft note does not count,,PASS,passed,758,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-09 tapping a row opens ""Post update""",,PASS,passed,803,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-10 with no class today there is no Spotlight card,,PASS,passed,1747,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-11 when everyone has a note today a muted line replaces the rows,,PASS,passed,868,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-12 if notes cannot be read one error line shows and the rest of Today still works,,PASS,passed,923,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,SP-13 a child in two classes today is listed once,,PASS,passed,875,0,,screenshot:test-finished-1.png
+coach-spotlight.spec.ts,acceptance/coach-spotlight.spec.ts,"SP-14 600 candidates, 580 never noted: exactly the first 3 never-noted by name",,PASS,passed,953,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-01 a verified coach with no academy sees the academy setup screen on first sign-in,,PASS,passed,659,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,"AI-02 creating the workspace opens an empty Today with the academy name, Asia/Kolkata and INR",,PASS,passed,913,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-03 the app accepts 1 and 100 characters,,PASS,passed,690,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-03 the app accepts a one-character academy name and a 100-character owner name,,PASS,passed,709,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-03 the app refuses spaces-only names without calling the database,,PASS,passed,838,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-03 the app refuses a 101-character academy or owner name without calling the database,,PASS,passed,642,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,"AI-04 a failed save shows M15, keeps the entries and leaves Sign out available",,PASS,passed,747,0,,screenshot:test-finished-1.png
+login-academy-isolation.spec.ts,acceptance/login-academy-isolation.spec.ts,AI-04 after a failed save the coach can retry with the kept entries and reach Today,,PASS,passed,846,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-01 a known and an unknown email get the same screen and M12,,PASS,passed,1037,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,"RC-02 the newest valid link in the same browser removes the code from the address bar and shows ""Choose a new password.""",,PASS,passed,1204,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-03 reload keeps the new-password screen and never opens the workspace,,PASS,passed,1070,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-03 Back keeps the new-password screen and never opens the workspace,,PASS,passed,887,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-03 opening the app again in the same tab keeps the new-password screen and never opens the workspace,,PASS,passed,1068,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-04 Cancel returns to sign-in with no session left,,PASS,passed,1229,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,"RC-05 a 15+ character password saves: M14, the workspace opens, the new password works and the old one fails",,PASS,passed,1339,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,"RC-05 exactly 15 characters, spaces and Unicode are accepted unchanged",,PASS,passed,992,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-06 after a password change another device cannot renew its old session,,PASS,passed,1788,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-07 an expired link changes nothing and shows M13 with a request-again button,,PASS,passed,927,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-07 an used link changes nothing and shows M13 with a request-again button,,PASS,passed,913,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-07 an altered link changes nothing and shows M13 with a request-again button,,PASS,passed,938,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-07 an superseded link changes nothing and shows M13 with a request-again button,,PASS,passed,1159,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-08 a link opened in a different browser or device changes nothing and shows M13,,PASS,passed,1310,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-09 a link carrying a raw access token is ignored,,PASS,passed,983,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,RC-09 a link with a foreign host is ignored,,PASS,passed,493,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,"RC-10 a password under 15 characters shows M03, saves nothing and keeps the entries",,PASS,passed,926,0,,screenshot:test-finished-1.png
+login-recovery.spec.ts,acceptance/login-recovery.spec.ts,"RC-10 a mismatched confirmation shows M04, saves nothing and keeps the entries",,PASS,passed,958,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-01 a token renewal for the same coach keeps the half-filled form, the screen and never shows ""Opening your workspace…""",,PASS,passed,4338,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,SS-02 an open dialog stays open when the token renews,,PASS,passed,3731,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-03 a stored valid session shows ""Opening your workspace…"" and no workspace content until the user check passes",,PASS,passed,1955,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,SS-04 when the service ends the session the coach sees M18 on the sign-in screen and no private data,,PASS,passed,721,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-05 after the session ended, the same coach signing in again gets the unsent drafts restored",,PASS,passed,2166,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-06 after the session ended, a different coach signing in sees none of the drafts and they are deleted",,PASS,passed,2074,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-07 choosing Sign out then ""Remove drafts and sign out"" deletes the drafts and ends the session",,PASS,passed,2242,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-08 choosing Sign out then ""Keep editing"" changes nothing",,PASS,passed,2554,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,"SS-09 opening offline shows ""Let’s reconnect."" with Retry and Sign out, never an empty workspace or academy setup",,PASS,passed,1027,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,SS-10 a signed-in coach opening a bad or expired email link sees M13 and stays signed in,,PASS,passed,1078,0,,screenshot:test-finished-1.png
+login-session-stability.spec.ts,acceptance/login-session-stability.spec.ts,SS-11 a second tab signing in as another coach does not change the first tab’s account or data,,PASS,passed,1693,0,,screenshot:test-finished-2.png; screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-01 a verified coach with correct credentials reaches the workspace,,PASS,passed,813,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-01 a verified coach with no academy reaches academy setup,,PASS,passed,672,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-02 a wrong password and an unknown email show the identical M08 and create no session,,PASS,passed,1158,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-03 an unverified account shows M09 with a working Resend action and opens no workspace,,PASS,passed,762,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-04 an older account with a 10-character password signs in and is not forced to change it,,PASS,passed,702,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-04 an older account with a 14-character password signs in and is not forced to change it,,PASS,passed,719,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-05 an empty password shows M02 and sends nothing,,PASS,passed,677,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"SI-06 a lost connection shows M11, keeps the entries, and retry works once online",,PASS,passed,895,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"SI-06 a request taking over 15 seconds shows M11, keeps the entries, and retry works once online",,PASS,passed,841,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"SI-07 too many attempts show M10 and create no session, even with the right password",,PASS,passed,2437,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed sign-in (wrong credentials) shows a reference code and no raw service error,,PASS,passed,629,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed sign-in (unverified email) shows a reference code and no raw service error,,PASS,passed,832,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed sign-in (rate limit) shows a reference code and no raw service error,,PASS,passed,626,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed sign-in (lost connection) shows a reference code and no raw service error,,PASS,passed,647,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed sign-in (raw 500 service error) shows a reference code and no raw service error,,PASS,passed,647,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-08 a failed Resend request shows a reference code and no raw service error,,PASS,passed,696,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"SI-09 Resend on the Check-your-email panel sends a new email (simulated delivery), then waits 60 seconds with a countdown",,PASS,passed,1013,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-09 the Resend wait started at sign-in survives a reload,,PASS,passed,1220,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"SI-10 Resend after M09 shows the same neutral M17 whether the email is unverified, already verified or unknown",,PASS,passed,2110,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png; screenshot:test-finished-3.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-10 Resend on the Check-your-email panel shows the same M17 for a new and an already verified email,,PASS,passed,1606,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-11 the confirmation link opened on the same device signs the coach in and reaches academy setup (simulated delivery),,PASS,passed,843,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-12 a confirmation link opened on another device shows M16 with Sign in and never says the email is unverified,,PASS,passed,1335,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-12 an expired confirmation link shows M16 with Sign in,,PASS,passed,922,0,,screenshot:test-finished-1.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,SI-12 an already used confirmation link shows M16 with Sign in and never says the email is unverified,,PASS,passed,1398,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signin-verification.spec.ts,acceptance/login-signin-verification.spec.ts,"Login-wide: no password, token or email code appears in console logs, diagnostics, storage, screen or page URL after failed sign-ins",,PASS,passed,1393,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-01 signing out on this device leaves no private data or session, also after Back, reload and reopen",,PASS,passed,2680,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-02 signing out with unsent drafts shows the warning first and changes nothing yet,,PASS,passed,2066,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-03 Settings has ""Sign out of all devices""",,PASS,passed,893,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-04 ""Sign out of all devices"" shows M19, and Cancel changes nothing",,PASS,passed,3182,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-05 confirming signs out every device: this one is cleared and another device cannot renew,,PASS,passed,3344,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-06 signing out offline either clears this device or says it did not complete, never a false success",,PASS,passed,3960,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-07 coach B signing in after coach A on one device sees none of A’s data, cache, drafts or child selection",,PASS,passed,5113,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-08 Settings has ""Change password"" with current, new and confirm fields",,PASS,passed,1061,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-09 (D2) a wrong current password shows M20 and nothing changes,,PASS,passed,3401,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,"SO-10 a valid change shows M14, the old password fails, the new one works and this device stays signed in",,PASS,passed,2289,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-11 after a valid change another device cannot renew its session,,PASS,passed,1974,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-12 a new password of 14 characters shows the exact message and nothing changes,,PASS,passed,1085,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-12 a new password of a different confirmation shows the exact message and nothing changes,,PASS,passed,1052,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-12 a new password of 25 Hindi letters (75 bytes) shows the exact message and nothing changes,,PASS,passed,1100,0,,screenshot:test-finished-1.png
+login-signout-change-password.spec.ts,acceptance/login-signout-change-password.spec.ts,SO-12 a new password of 73 ASCII characters shows the exact message and nothing changes,,PASS,passed,1072,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-01 a new email and a 15-character password show M07 on a ""Check your email"" panel, clear both password fields and create an unverified account",,PASS,passed,584,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-02 a 14-character password shows M03, keeps the entries and sends nothing",,PASS,passed,599,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-03 exactly 15 lowercase letters with no digit or symbol are accepted,,PASS,passed,751,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-04 a mismatched confirmation shows M04 and sends nothing,,PASS,passed,739,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-05 a malformed email ""new-coach@example"" shows M01 and sends nothing",,PASS,passed,627,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-05 a malformed email ""new-coach.example.test"" shows M01 and sends nothing",,PASS,passed,667,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-05 a malformed email ""new coach@example.test"" shows M01 and sends nothing",,PASS,passed,615,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-05 a malformed email ""new-coach@@example.test"" shows M01 and sends nothing",,PASS,passed,575,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-06 (D1) a password of 73 ASCII characters shows M21, is not cut and creates no account",,PASS,passed,633,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-06 (D1) a password of 25 Hindi letters (75 bytes) shows M21, is not cut and creates no account",,PASS,passed,642,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-06 (D1) a password of a 15-character mix over 72 bytes shows M21, is not cut and creates no account",,PASS,passed,662,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-06 (D1) a password of 72 ASCII characters is accepted and sent unchanged,,PASS,passed,653,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-06 (D1) a password of 24 Hindi letters (72 bytes) is accepted and sent unchanged,,PASS,passed,659,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-06 (D1) a password of spaces and Unicode within 72 bytes is accepted and sent unchanged,,PASS,passed,672,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-07 a pasted over-long value is kept whole (no silent cut at 200) so it can be refused with M21,,PASS,passed,793,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-08 an email that already has an account gets the same screen and M07 as a new email, no second account and an unchanged password",,PASS,passed,1112,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,SU-09 the same email in different letter case creates no second account,,PASS,passed,728,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-10 a breached or common password refused by the service (weak_password) shows M05, not ""check your connection""",,PASS,passed,703,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-11 sign-up password fields: Show password reveals and hides, paste works and autofill hints are set",,PASS,passed,977,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-11 the sign-in password field: Show password reveals and hides, paste works and the autofill hint is current-password",,PASS,passed,707,0,,screenshot:test-finished-1.png
+login-signup-password-rules.spec.ts,acceptance/login-signup-password-rules.spec.ts,"SU-12 when the app is bypassed, the service refuses a 14-character password sent straight to it",,SKIP,skipped,0,0,,
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,"LP-01 a coach who is not Verified (draft) is blocked with ""Get verified first"" and a link to Profile",,PASS,passed,988,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,"LP-01 a coach who is not Verified (pending) is blocked with ""Get verified first"" and a link to Profile",,PASS,passed,964,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,"LP-01 a coach who is not Verified (rejected) is blocked with ""Get verified first"" and a link to Profile",,PASS,passed,958,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-02 a Verified coach sees an empty draft form with status Draft,,PASS,passed,886,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,"LP-03 invalid or missing fields: nothing saves, field errors show, entries stay",,PASS,passed,1024,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-04 a valid draft persists after reload and on another device,,PASS,passed,2254,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-05 an incomplete draft cannot be published; the listing says what is missing and stays Draft,,PASS,passed,1104,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-06 publishing a complete draft shows Published with the date and says it is not publicly visible,,PASS,passed,1155,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-07 a Published listing is unreachable to another user by screen or direct call (browser level),,PASS,passed,886,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-08 an admin sees Published listings read-only,,PASS,passed,1924,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-09 editing a Published listing persists and the status stays Published,,PASS,passed,1482,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-10 Unpublish returns the listing to Draft and keeps its content,,PASS,passed,1477,0,,screenshot:test-finished-1.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-11 when verification is revoked the listing becomes Draft and cannot be republished,,PASS,passed,2520,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-listing-publish.spec.ts,acceptance/provider-listing-publish.spec.ts,LP-12 a coach cannot publish or edit another coach's listing; nothing changes,,PASS,passed,876,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-01 a verified-email coach opens Profile: form for name, phone, bio, sports, experience; status Not submitted",,PASS,passed,986,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-02 empty or invalid fields: nothing saves, field errors show, entries stay",,PASS,passed,1030,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,PV-03 a valid profile persists after reload and on another device,,PASS,passed,2176,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-04 one photo ID and one qualification (JPG, PNG or PDF) attach and show with file names",,PASS,passed,1154,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-05 a wrong type, oversize or empty file is refused with a clear message and nothing is stored",,PASS,passed,1635,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-06 submit is refused, naming what is missing, when profile or a document is missing",,PASS,passed,1209,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,PV-07 submitting a complete profile makes it Pending review and locks fields and documents,,PASS,passed,1583,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-08 an admin sees the pending profile and both documents, and can Approve or Reject (reject needs a reason)",,PASS,passed,2322,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png; screenshot:test-finished-3.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,PV-09 after approval the coach reopens the app and sees Verified with the approval date,,PASS,passed,2515,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,"PV-10 after rejection the coach sees Rejected with the reason, can edit and resubmit",,PASS,passed,2682,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,PV-11 another user cannot reach the documents; links are private and short-lived (browser level),,PASS,passed,851,0,,screenshot:test-finished-1.png
+provider-profile-verification.spec.ts,acceptance/provider-profile-verification.spec.ts,PV-12 a coach has no approve control and a direct decision call is refused; status unchanged (browser level),,PASS,passed,1655,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+attendance-correction.spec.ts,attendance-correction.spec.ts,"EX-E2E-01 a child can be marked excused, saved and shown in the count",,PASS,passed,1291,0,,screenshot:test-finished-1.png
+attendance-correction.spec.ts,attendance-correction.spec.ts,"HIST-E2E-01 correcting a saved mark needs a reason, saves, and the history shows it",,PASS,passed,1239,0,,screenshot:test-finished-1.png
+attendance-correction.spec.ts,attendance-correction.spec.ts,"HIST-E2E-02 a failed correction keeps the edit and the reason, and nothing changes on the server",,PASS,passed,1108,0,,screenshot:test-finished-1.png
+attendance-correction.spec.ts,attendance-correction.spec.ts,HIST-E2E-03 history of a class with no corrections lists first marks only; unsaved class has no history control,,PASS,passed,993,0,,screenshot:test-finished-1.png
+attendance-correction.spec.ts,attendance-correction.spec.ts,"HIST-E2E-04 a history load failure is shown as a failure, not as an empty history",,PASS,passed,975,0,,screenshot:test-finished-1.png
+attendance-patterns.spec.ts,attendance-patterns.spec.ts,AP-01 three absences in a row shows an alert,,PASS,passed,752,0,,screenshot:test-finished-1.png
+attendance-patterns.spec.ts,attendance-patterns.spec.ts,AP-02 two absences show nothing; AP-08 no card,,PASS,passed,2191,0,,screenshot:test-finished-1.png
+attendance-patterns.spec.ts,attendance-patterns.spec.ts,AP-10 a failed load hides the card and Today still works,,PASS,passed,2192,0,,screenshot:test-finished-1.png
+attendance-patterns.spec.ts,attendance-patterns.spec.ts,AP-12 Message parent opens WhatsApp with a prefilled check-in,,PASS,passed,844,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+attendance-patterns.spec.ts,attendance-patterns.spec.ts,AP-13 no phone number on file shows guidance instead of a button,,PASS,passed,720,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,sign-in validates inputs without losing the form,,PASS,passed,626,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,failed login shows a safe reference and retains email,,PASS,passed,609,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,sign-up and recovery use neutral messages and return to sign-in,,PASS,passed,815,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,"a verified session loads its academy, survives reload, and clears on sign-out",,PASS,passed,1277,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,new owners see onboarding and can safely retry failed academy creation,,PASS,passed,891,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,workspace loading failure cannot reveal the signed-in app,,PASS,passed,730,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,an unverified account cannot open the academy workspace,,PASS,passed,683,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,a recovery code opens password update and removes the code from browser history,,PASS,passed,929,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,a recovery email can open a new tab in the requesting browser,,PASS,passed,1005,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+auth.spec.ts,auth.spec.ts,recovery preserves its exact email flow after removing sensitive URL parameters,,PASS,passed,870,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,a Parent recovery email returns to Parent in a new tab,,PASS,passed,989,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+auth.spec.ts,auth.spec.ts,the direct recovery address opens a usable email-request form without a broken-link error,,PASS,passed,672,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,another account recovering in a second tab cannot replace this tab’s signed-in workspace,,PASS,passed,1524,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+auth.spec.ts,auth.spec.ts,an earlier Coach recovery keeps Coach intent after a later Parent recovery request,,PASS,passed,1108,0,,screenshot:test-finished-1.png
+auth.spec.ts,auth.spec.ts,signing out one tab cannot erase another tab’s pending recovery email proof,,PASS,passed,1671,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png; screenshot:test-finished-3.png
+child-progress-timeline.spec.ts,child-progress-timeline.spec.ts,"CT-01/02/03 two months, newest first, with a count",,PASS,passed,1429,0,,screenshot:test-finished-1.png
+child-progress-timeline.spec.ts,child-progress-timeline.spec.ts,CT-04 no feedback shows no timeline headings or count,,PASS,passed,2887,0,,screenshot:test-finished-1.png
+class-announcements.spec.ts,class-announcements.spec.ts,CA-01/02/03 coach posts to a batch; blank is refused,,PASS,passed,855,0,,screenshot:test-finished-1.png
+class-announcements.spec.ts,class-announcements.spec.ts,CA-05 a failed post keeps the text and retry posts once,,PASS,passed,878,0,,screenshot:test-finished-1.png
+class-announcements.spec.ts,class-announcements.spec.ts,CA-06 parent sees the coach announcement on the child card,,PASS,passed,1060,0,,screenshot:test-finished-1.png
+class-announcements.spec.ts,class-announcements.spec.ts,CA-08 parent with no announcements sees no coach area,,PASS,passed,1919,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,"CAN-E2E-01 cancelling shows how many families are affected, needs a reason, cancels and tells families",,PASS,passed,1118,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,"CAN-E2E-02 ""Keep class"" changes nothing; a failed cancel keeps the reason and the class",,PASS,passed,1181,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,CAN-E2E-03 restoring a cancelled class removes the reason,,PASS,passed,1123,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,INS-E2E-01 a batch instructor shows on the class; a class override replaces it; blank returns to the batch,,PASS,passed,1138,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,INS-E2E-02 a failed instructor save still saves the class and says what failed; an over-long name is refused first,,PASS,passed,911,0,,screenshot:test-finished-1.png
+class-lifecycle.spec.ts,class-lifecycle.spec.ts,INS-E2E-03 the batch form saves an instructor and the batch card shows it,,PASS,passed,899,0,,screenshot:test-finished-1.png
+class-reminders.spec.ts,class-reminders.spec.ts,CR-02 one tap posts the reminder to the batch,,PASS,passed,847,0,,screenshot:test-finished-1.png
+class-reminders.spec.ts,class-reminders.spec.ts,CR-03 a cancelled class has no reminder button,,PASS,passed,1770,0,,screenshot:test-finished-1.png
+class-reminders.spec.ts,class-reminders.spec.ts,CR-04 a failed post is reported and the retry posts once,,PASS,passed,919,0,,screenshot:test-finished-1.png
+class-safety.spec.ts,class-safety.spec.ts,"SC-01 a child with a safety note appears on the card at attendance, marked private to the coach",,PASS,passed,754,0,,screenshot:test-finished-1.png
+class-safety.spec.ts,class-safety.spec.ts,"SC-02 no note, no card",,PASS,passed,787,0,,screenshot:test-finished-1.png
+class-safety.spec.ts,class-safety.spec.ts,"SC-03 a failed load warns the coach and never reads as ""no notes""",,PASS,passed,809,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"AC-01/02 the kit is hidden until the coach saves attendance, and opening it marks no one present",,PASS,passed,892,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"AC-03/04/05/11 notice a present child, tap chips, save a private note once",,PASS,passed,1033,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,AC-05 a failed save keeps the taps and says so; retry then saves,,PASS,passed,1092,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"AC-06/09/10 draft, preview and share: group text has no child name; the link is wa.me with the text; nothing is sent before Share",,PASS,passed,1043,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"AC-07/08 empty text, 501 characters and a child name are refused with no link",,PASS,passed,1063,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"AC-10 unsafe characters are encoded in the link, not interpreted",,PASS,passed,1018,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,AC-11 a rapid double tap on Save notes records one observation,,PASS,passed,1023,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,"DEV kit fits 320, 390, 768 and 1440 px without sideways scrolling",,PASS,passed,1152,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,A11Y chips and buttons work from the keyboard,,PASS,passed,1008,0,,screenshot:test-finished-1.png
+class-share.spec.ts,class-share.spec.ts,REG attendance stays saved and unchanged after using the kit; reopening shows the same marks,,PASS,passed,1124,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,"creates, edits and cancels a dated class without deleting the occurrence",,PASS,passed,1496,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,attendance draft survives restart; saving it updates actual Today figures,,PASS,passed,1546,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,failed attendance save retains device draft and lost response reconciles without duplicate save,,PASS,passed,1297,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,stale draft requires an explicit comparison before replacing server attendance,,PASS,passed,1070,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,sign-out clears private attendance drafts,,PASS,passed,1131,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,unsaved class edits are guarded before navigating away,,PASS,passed,924,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,missing classes migration shows a setup error instead of a fake empty schedule,,PASS,passed,729,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,a moved class cannot accept attendance from the old open screen,,PASS,passed,991,0,,screenshot:test-finished-1.png
+classes.spec.ts,classes.spec.ts,a new enrolled child is not silently missed when old marks already match,,PASS,passed,1072,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,coach-plus-trial-waitlist-X-001 visitor asks for a trial from the shared page and the coach sees and acknowledges the request,,PASS,passed,1891,0,,visitor-public-coach-page; visitor-request-confirmation; coach-trial-request-inbox; coach-trial-request-seen; screenshot:test-finished-2.png; screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,"CP-01/13 the page starts Off with no link; the field is called Activity, never Sport",,PASS,passed,879,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,CP-02 an unverified coach is told to get verified first and cannot share,,PASS,passed,1059,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,"CP-03/04 invalid fields and an address-like area are refused, entries stay, nothing is saved",,PASS,passed,959,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,CP-05 a child from the roster named on the page is refused,,PASS,passed,978,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,CP-14 preview shows what parents will see and publishes nothing,,PASS,passed,924,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,"CP-06/07/09 share gives a link a parent can open, with only the page content; Stop sharing kills it",,PASS,passed,1809,0,,screenshot:test-finished-1.png; screenshot:test-finished-2.png
+coach-page.spec.ts,coach-page.spec.ts,CP-08 an unknown link shows the same plain message,,PASS,passed,485,0,,screenshot:test-finished-1.png
+coach-page.spec.ts,coach-page.spec.ts,"CP-12 a failed save keeps the entries, says so, and never claims success",,PASS,passed,1049,0,,screenshot:test-finished-1.png
+coach-parent-journey.spec.ts,coach-parent-journey.spec.ts,one login: class feedback → review/share → family and child setup → explicit connection → Parent update and reload,,PASS,passed,3462,0,,screenshot:test-finished-1.png
+coach-parent-journey.spec.ts,coach-parent-journey.spec.ts,existing own connection selects the linked child without another invitation or sign-in,,PASS,passed,1997,0,,screenshot:test-finished-1.png
+coach-parent-journey.spec.ts,coach-parent-journey.spec.ts,same-login shortcut cannot open or replace another parent’s connection,,PASS,passed,1329,0,,screenshot:test-finished-1.png
+coach-parent-journey.spec.ts,coach-parent-journey.spec.ts,opening Parent locks sibling actions and cancellation until the connection check finishes,,PASS,passed,1378,0,,screenshot:test-finished-1.png
+coach-parent-journey.spec.ts,coach-parent-journey.spec.ts,sign-out clears a pending feedback connection and requires normal authentication again,,PASS,passed,1097,0,,screenshot:test-finished-1.png
+coach-priority.spec.ts,coach-priority.spec.ts,Today creates a no-fee batch and schedules a class directly from its roster,,PASS,passed,1442,0,,screenshot:test-finished-1.png
+coach-priority.spec.ts,coach-priority.spec.ts,empty schedule creates a batch inline without leaving or losing the class date,,PASS,passed,994,0,,screenshot:test-finished-1.png
+coach-priority.spec.ts,coach-priority.spec.ts,Today opens the real class directly and saved attendance prepares reviewed feedback for present students,,PASS,passed,957,0,,screenshot:test-finished-1.png
+coach-priority.spec.ts,coach-priority.spec.ts,saved feedback previews only the intended parent and requires confirmation before WhatsApp,,PASS,passed,1180,0,,screenshot:test-finished-1.png
+coach-priority.spec.ts,coach-priority.spec.ts,unsaved feedback changes block sharing and local numbers cannot silently select a country,,PASS,passed,1263,0,,screenshot:test-finished-1.png
+coach-today-messages.spec.ts,coach-today-messages.spec.ts,MSG-T01 the slot shows the unread count and the next action,,PASS,passed,700,0,,screenshot:test-finished-1.png
+coach-today-messages.spec.ts,coach-today-messages.spec.ts,MSG-T02 tapping a message opens that student profile,,PASS,passed,768,0,,screenshot:test-finished-1.png
+coach-today-messages.spec.ts,coach-today-messages.spec.ts,MSG-T03 no messages is an honest empty state,,PASS,passed,687,0,,screenshot:test-finished-1.png
+coach-today-messages.spec.ts,coach-today-messages.spec.ts,"MSG-T04 a load failure shows an error with Try again, not silence",,PASS,passed,734,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,"MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root",,PASS,passed,1015,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,MENU-02 rows open their existing screens,,PASS,passed,1142,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,"MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu",,PASS,passed,1183,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,MENU-04 a row with no screen yet says Not built yet and is never a dead tap,,PASS,passed,1100,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,"MENU-05 connection status, diagnostics and the font licence are under Support and safety",,PASS,passed,842,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,"MENU-06 Settings, Sign out and holidays are under Settings and account",,PASS,passed,809,0,,screenshot:test-finished-1.png
+coach-v3-menu.spec.ts,coach-v3-menu.spec.ts,MENU-07 the Signed in toast goes away by itself,,PASS,passed,5043,0,,screenshot:test-finished-1.png
+coach-v3-nav.spec.ts,coach-v3-nav.spec.ts,"NAV-01 bottom navigation is Today, Schedule, Post, Students, Fees with the active tab marked aria-current",,PASS,passed,779,0,,screenshot:test-finished-1.png
+coach-v3-nav.spec.ts,coach-v3-nav.spec.ts,NAV-02 the Post button does not cover its own label,,PASS,passed,788,0,,screenshot:test-finished-1.png
+coach-v3-nav.spec.ts,coach-v3-nav.spec.ts,"NAV-03 Profile and Listing are reachable from the menu, not as tabs",,PASS,passed,866,0,,screenshot:test-finished-1.png
+coach-v3-nav.spec.ts,coach-v3-nav.spec.ts,TODAY-01 Today has an empty slot for the Parent messages inbox item,,PASS,passed,700,0,,screenshot:test-finished-1.png
+coach-v3-nav.spec.ts,coach-v3-nav.spec.ts,"TODAY-02 the nav sits below the scrolling content, not over it",,PASS,passed,735,0,,screenshot:test-finished-1.png
+coach-v3-screens.spec.ts,coach-v3-screens.spec.ts,SCR-01 Schedule screen is titled Schedule with the V3 subtitle,,PASS,passed,835,0,,screenshot:test-finished-1.png
+coach-v3-screens.spec.ts,coach-v3-screens.spec.ts,SCR-02 Students screen is titled Students and counts children and batches,,PASS,passed,734,0,,screenshot:test-finished-1.png
+coach-v3-screens.spec.ts,coach-v3-screens.spec.ts,"SCR-03 Students rows show the attendance line, falling back safely with no marks",,PASS,passed,656,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TOP-01 top bar shows Coach Plus, academy and role, bell with count and menu; no back on Today",,PASS,passed,640,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,TOP-02 back arrow returns to Today from another tab; bell opens Today from anywhere,,PASS,passed,843,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,TOP-03 menu still opens Setup and support (every existing function reachable),,PASS,passed,746,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TILE-01 Today shows Fees collected, Attendance and Children updated tiles with honest values",,PASS,passed,671,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,TILE-02 a tile opens its Definition view with source records; back returns to Today,,PASS,passed,869,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data",,PASS,passed,822,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TILE-03b a failed attendance read shows Not available, never 0%",,PASS,passed,978,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,TILE-03c no classes in 30 days shows No data (empty case),,PASS,passed,720,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TILE-04 a failed fees load shows Not available, never 0%",,PASS,passed,952,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,HERO-01 Next class hero shows the next scheduled class and Open goes to Schedule,,PASS,passed,820,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,HERO-02 no upcoming class means no hero (empty case),,PASS,passed,655,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,TOP-04 a failed Needs you load never says nothing needs you and shows no count,,PASS,passed,981,0,,screenshot:test-finished-1.png
+coach-v3-topbar-today.spec.ts,coach-v3-topbar-today.spec.ts,"TOP-05 while Needs you is still loading the bell says Checking, never Nothing needs you; then shows the count",,PASS,passed,3741,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,"batch lists its students, adds existing profiles without duplication, and creates a new student inside it",,PASS,passed,1717,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,creating a batch inside a new student form preserves inputs and selects the new batch,,PASS,passed,1059,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,fees starts with complete unbilled totals; batch/student payment needs no invoice creation and updates totals,,PASS,passed,1010,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,student photo saves privately and reopens; upload failure retains existing photo,,PASS,passed,1098,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,historical observation photo stays private and read-only while new media uses consented classes,,PASS,passed,1544,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,direct fee receipt retries after restart without creating a second charge or receipt,,PASS,passed,1217,0,,screenshot:test-finished-1.png
+coach-workflows.spec.ts,coach-workflows.spec.ts,"student profile shows age and proficiency, joins another batch, and retains details after reopening",,PASS,passed,1518,0,,screenshot:test-finished-1.png
+end-of-day-queue.spec.ts,end-of-day-queue.spec.ts,EQ-01/03 a started class with no attendance is listed and opens Schedule,,PASS,passed,676,0,,screenshot:test-finished-1.png
+end-of-day-queue.spec.ts,end-of-day-queue.spec.ts,EQ-02/03 feedback drafts are listed and open Feedback,,PASS,passed,718,0,,screenshot:test-finished-1.png
+end-of-day-queue.spec.ts,end-of-day-queue.spec.ts,EQ-05 nothing pending shows no card,,PASS,passed,2187,0,,screenshot:test-finished-1.png
+end-of-day-queue.spec.ts,end-of-day-queue.spec.ts,EQ-06 a failed load hides the card; Today still works,,PASS,passed,2194,0,,screenshot:test-finished-1.png
+fee-receipts.spec.ts,fee-receipts.spec.ts,FR-10 receipt can be sent on WhatsApp to the parent on file,,PASS,passed,1431,0,,screenshot:test-finished-2.png; screenshot:test-finished-1.png
+fee-receipts.spec.ts,fee-receipts.spec.ts,FR-10 without a phone number the receipt explains and Share remains,,PASS,passed,1152,0,,screenshot:test-finished-1.png
+fee-receipts.spec.ts,fee-receipts.spec.ts,FR-01/02/08 a recorded payment can show and hide its receipt,,PASS,passed,1260,0,,screenshot:test-finished-1.png
+fee-reminders.spec.ts,fee-reminders.spec.ts,FRM-05 an overdue invoice opens WhatsApp to the parent with the reminder,,PASS,passed,1145,0,,screenshot:test-finished-2.png; screenshot:test-finished-1.png
+fee-reminders.spec.ts,fee-reminders.spec.ts,FRM-06 without a phone number a note explains and nothing opens,,PASS,passed,1258,0,,screenshot:test-finished-1.png
+fee-reminders.spec.ts,fee-reminders.spec.ts,FRM-04 an invoice that is not yet due has no reminder button,,PASS,passed,2130,0,,screenshot:test-finished-1.png
+feedback.spec.ts,feedback.spec.ts,save notification remains fully visible when scrolled and identical saves notify again,,PASS,passed,1250,0,,screenshot:test-finished-1.png
+feedback.spec.ts,feedback.spec.ts,failed archive closes its confirmation and shows a persistent visible failure,,PASS,passed,1690,0,,screenshot:test-finished-1.png
+feedback.spec.ts,feedback.spec.ts,"device draft, confirmed class save and failure have distinct visible feedback",,PASS,passed,1036,0,,screenshot:test-finished-1.png
+feedback.spec.ts,feedback.spec.ts,an earlier success is cleared while a new server save is pending,,PASS,passed,1050,0,,screenshot:test-finished-1.png
+fees-v3-invoice.spec.ts,fees-v3-invoice.spec.ts,"FV3-08 invoice header: ""Student · YYYY-MM"", batch · amount fixed · due day, Paid / Balance chips",,PASS,passed,1023,0,,screenshot:test-finished-1.png
+fees-v3-invoice.spec.ts,fees-v3-invoice.spec.ts,"FV3-09 receipts list shows amount, date and ""UPI (outside app)""; Reverse needs a reason and keeps the original",,PASS,passed,1059,0,,screenshot:test-finished-1.png
+fees-v3-invoice.spec.ts,fees-v3-invoice.spec.ts,FV3-10 corrections: void needs reversed receipts; dispute open and resolve; preview receipt,,PASS,passed,1307,0,,screenshot:test-finished-1.png
+fees-v3-invoice.spec.ts,fees-v3-invoice.spec.ts,"FV3-10v void with a reason; dispute shows an honest ""not available yet"" when the database update is missing",,PASS,passed,1090,0,,screenshot:test-finished-1.png
+fees-v3-invoice.spec.ts,fees-v3-invoice.spec.ts,"FV3-10r a failed dispute read is NOT ""not available yet"": it says it could not load, offers Retry, keeps dispute buttons hidden, and Retry recovers",,PASS,passed,940,0,,screenshot:test-finished-1.png
+fees-v3-monthly.spec.ts,fees-v3-monthly.spec.ts,"FV3-11 monthly invoices: month chips, ""N invoice(s) · total"", one Create button; created invoices show in Fees; a second visit is empty",,PASS,passed,1124,0,,screenshot:test-finished-1.png
+fees-v3-monthly.spec.ts,fees-v3-monthly.spec.ts,"FV3-11f a failed save creates nothing, says so, and offers the exact retry",,PASS,passed,1057,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,FV3-01 month chips replace the billing-month field; choosing one loads that month,,PASS,passed,812,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,"FV3-02 headline shows collected of total, a progress bar and the Due / Overdue line",,PASS,passed,776,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,"FV3-03 each student row shows avatar initial, ""batch · month · amount"", balance when part paid, and a status chip; tapping opens the invoice",,PASS,passed,851,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,FV3-04 filter chips All / Overdue · all months / Due / Paid / Voided; Overdue spans months (K3),,PASS,passed,1080,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,"FV3-05 ""Review all overdue follow-ups"" applies the Overdue filter",,PASS,passed,839,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,"FV3-06/07 subtitle, helper cards gone from the top, bottom row has Create monthly invoices and Fee plan",,PASS,passed,930,0,,screenshot:test-finished-1.png
+fees-v3.spec.ts,fees-v3.spec.ts,"FV3-03e empty and failure states: no invoices, and a failed read says so instead of showing an empty list",,PASS,passed,829,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,"invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history",,PASS,passed,1954,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,lost payment response survives restart and exact retry creates only one payment,,PASS,passed,1636,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,"manual correction retains original history, then unpaid invoice can be voided and replaced",,PASS,passed,1957,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,validation and navigation guards preserve entries; busy save blocks leaving and duplicate taps,,PASS,passed,1431,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,missing fees update is actionable and never looks like an empty successful list,,PASS,passed,737,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,device storage failure sends no payment; retry and changed-balance rejection retain the editable form,,PASS,passed,1918,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,invoice pagination retains equal timestamps even when another device inserts a newer invoice,,PASS,passed,1285,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,unreadable recovery record blocks new fee writes instead of silently losing its retry identity,,PASS,passed,1098,0,,screenshot:test-finished-1.png
+fees.spec.ts,fees.spec.ts,preserved manual and gateway test receipts are labelled TEST and excluded from real outstanding,,PASS,passed,1125,0,,screenshot:test-finished-1.png
+foundation.spec.ts,foundation.spec.ts,native component shell supports all five destinations without fake records,,PASS,passed,792,0,,screenshot:test-finished-1.png
+foundation.spec.ts,foundation.spec.ts,"error report stays safe, can be cleared, and app remains usable",,PASS,passed,832,0,,screenshot:test-finished-1.png
+foundation.spec.ts,foundation.spec.ts,screen error boundary recovers and preserves only a sanitized error code,,PASS,passed,966,0,,screenshot:test-finished-1.png
+foundation.spec.ts,foundation.spec.ts,safe diagnostics survive reload and deliberate clearing persists,,PASS,passed,1655,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,MR-09 the coach prepares this month and sees attendance facts,,PASS,passed,949,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,MR-10 a month with nothing recorded says so and offers no sharing,,PASS,passed,896,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,MR-13 a prepared report has no coach-notes section when only batch notes exist,,PASS,passed,877,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,CC-04/06 child card: one class is a short update; the coach adds what the class works on next and it appears in the text,,PASS,passed,954,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,CC-07 an empty month ignores a typed next line and offers no sharing,,PASS,passed,939,0,,screenshot:test-finished-1.png
+monthly-report.spec.ts,monthly-report.spec.ts,CC-08/11 a Next line with a deadline is left out with a message; an emoji at the cut does not crash the card,,PASS,passed,933,0,,screenshot:test-finished-1.png
+needs-you-fees.spec.ts,needs-you-fees.spec.ts,AC-11 one overdue student shows singular wording and the amount,,PASS,passed,692,0,,screenshot:test-finished-1.png
+needs-you-fees.spec.ts,needs-you-fees.spec.ts,AC-02/10 feedback and fees items appear together,,PASS,passed,665,0,,screenshot:test-finished-1.png
+needs-you-fees.spec.ts,needs-you-fees.spec.ts,AC-12 an invoice due today is not overdue,,PASS,passed,713,0,,screenshot:test-finished-1.png
+needs-you-fees.spec.ts,needs-you-fees.spec.ts,AC-03 tapping the fees item opens Fees,,PASS,passed,799,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,one tap saves reviewed student feedback privately and enables sharing without another save approval,,PASS,passed,1044,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,"private note autosaves locally, survives restart, records and retains immutable students on text edits",,PASS,passed,2234,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,draft save is distinct from recording and widening an individual note needs confirmation,,PASS,passed,1153,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,lost record response restores the confirmed server copy without duplicate history,,PASS,passed,1327,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,failure retains draft and shows safe persistent feedback; sign-out warns and removes it,,PASS,passed,1290,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,changed server revision requires comparison and can copy device text to a new draft,,PASS,passed,2379,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,missing database update explains setup without showing a false empty history,,PASS,passed,817,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,device storage failure never claims a saved draft or sends an unprotected request,,PASS,passed,1815,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,an unreadable private draft blocks replacement until explicitly discarded,,PASS,passed,1163,0,,screenshot:test-finished-1.png
+observations.spec.ts,observations.spec.ts,history pagination retains equal-timestamp notes and roster reads cross the response cap,,PASS,passed,1395,0,,screenshot:test-finished-1.png
+parent-attendance.spec.ts,parent-attendance.spec.ts,Parent sees unrecorded attendance; a failed refresh never becomes a false empty schedule,,PASS,passed,873,0,,screenshot:test-finished-1.png
+parent-attendance.spec.ts,parent-attendance.spec.ts,Parent sees excused and make-up attendance outcomes without rewriting them,,PASS,passed,869,0,,screenshot:test-finished-1.png
+parent-attendance.spec.ts,parent-attendance.spec.ts,switching children ignores a late previous-child response,,PASS,passed,1156,0,,screenshot:test-finished-1.png
+parent-connections.spec.ts,parent-connections.spec.ts,PAR-CON-01 invitation requires an explicit sibling choice and an uncertain claim retries the same child,,PASS,passed,2163,0,,screenshot:test-finished-1.png
+parent-connections.spec.ts,parent-connections.spec.ts,PAR-CON-04 an explicitly rejected child save can be corrected without losing the invitation,,PASS,passed,1788,0,,screenshot:test-finished-1.png
+parent-connections.spec.ts,parent-connections.spec.ts,PAR-CON-05 impossible calendar birth dates are rejected before starting a child save,,PASS,passed,1488,0,,screenshot:test-finished-1.png
+parent-connections.spec.ts,parent-connections.spec.ts,PAR-CON-02 add a different child keeps the invitation and uses one identity across lost saves and refresh failure,,PASS,passed,1905,0,,screenshot:test-finished-1.png
+parent-connections.spec.ts,parent-connections.spec.ts,PAR-CON-03 pending academy B does not hide approved academy A updates or expose a sibling feed,,PASS,passed,1757,0,,screenshot:test-finished-1.png
+parent-feedback.spec.ts,parent-feedback.spec.ts,media capture is blocked before consent; a lost video-upload result retries one immutable object,,PASS,passed,1751,0,,screenshot:test-finished-1.png
+parent-feedback.spec.ts,parent-feedback.spec.ts,"parent approval saves a held per-child feedback snapshot with consented video, persists and cancels",,PASS,passed,2689,0,,screenshot:test-finished-1.png
+parent-feedback.spec.ts,parent-feedback.spec.ts,lost parent approval freezes the exact review and retries without another held record,,PASS,passed,1403,0,,screenshot:test-finished-1.png
+parent-feedback.spec.ts,parent-feedback.spec.ts,missing new database update blocks media/parent holding and leaves ordinary feedback usable,,PASS,passed,1346,0,,screenshot:test-finished-1.png
+parent-identity.spec.ts,parent-identity.spec.ts,forwarded invitation is refused for the wrong verified email before student details are shown,,PASS,passed,1585,0,,screenshot:test-finished-1.png
+parent-identity.spec.ts,parent-identity.spec.ts,pending request can be rejected by coach and never creates a readable connection,,PASS,passed,2639,0,,screenshot:test-finished-1.png
+parent-identity.spec.ts,parent-identity.spec.ts,missing security update pauses linking and feed while preserving private family records,,PASS,passed,1212,0,,screenshot:test-finished-1.png
+parent-notification-badge.spec.ts,parent-notification-badge.spec.ts,"NB-01/02/03 banner counts new updates, clears on Mark as read and stays cleared after reload",,PASS,passed,2520,0,,screenshot:test-finished-1.png
+parent-notification-badge.spec.ts,parent-notification-badge.spec.ts,NB-05 no updates means no banner,,PASS,passed,2665,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,"QS-01/03/04/05/06 parent sends, changes, undoes and sees the signal after reload",,PASS,passed,1512,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,QS-02 no class today shows a note and no buttons,,PASS,passed,1044,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,QS-13 a failed class lookup offers retry and never reports an empty schedule,,PASS,passed,977,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,"QS-09 a failed send shows a retry message, is not marked sent, and retry creates one signal",,PASS,passed,1138,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,QS-07 coach sees today's parent signals newest first,,PASS,passed,791,0,,screenshot:test-finished-1.png
+parent-quick-signals.spec.ts,parent-quick-signals.spec.ts,QS-08 coach with no signals sees no signals area,,PASS,passed,2729,0,,screenshot:test-finished-1.png
+parent-reactions.spec.ts,parent-reactions.spec.ts,"PR-01/02/03/04 parent reacts, changes it, sees it after reload, and undoes it",,PASS,passed,1903,0,,screenshot:test-finished-1.png
+parent-reactions.spec.ts,parent-reactions.spec.ts,PR-06 a failed send shows a retry message and is not marked sent; retry works,,PASS,passed,1359,0,,screenshot:test-finished-1.png
+parent-workspace.spec.ts,parent-workspace.spec.ts,"Aurora Parent workspace creates family and children, logs real private time/reminders and persists across reload",,PASS,passed,2931,0,,screenshot:test-finished-1.png
+parent-workspace.spec.ts,parent-workspace.spec.ts,"a lost family memory save keeps one record on retry, and unsaved child edits require review before discard",,PASS,passed,1477,0,,screenshot:test-finished-1.png
+parent-workspace.spec.ts,parent-workspace.spec.ts,coach invitation explicitly links an independently named family child and exposes only reviewed feedback,,PASS,passed,4373,0,,screenshot:test-finished-1.png
+parent-workspace.spec.ts,parent-workspace.spec.ts,missing Parent database setup is explained without creating a Coach academy or fake family records,,PASS,passed,823,0,,screenshot:test-finished-1.png
+parent-workspace.spec.ts,parent-workspace.spec.ts,"Parent password recovery reuses the existing callback and returns to Parent, without academy onboarding",,PASS,passed,1086,0,,screenshot:test-finished-1.png
+prototype-visuals.spec.ts,prototype-visuals.spec.ts,VIS-01 Coach auth and controls match the final prototype palette and loaded font,,PASS,passed,1117,0,,screenshot:test-finished-1.png
+prototype-visuals.spec.ts,prototype-visuals.spec.ts,"VIS-02 Coach heading, literal pastel stats, floating navigation and SVG match the reference",,PASS,passed,2357,0,,screenshot:test-finished-1.png
+prototype-visuals.spec.ts,prototype-visuals.spec.ts,"VIS-03 Parent final Aurora surface, type, selected child and floating navigation match the reference",,PASS,passed,2425,0,,screenshot:test-finished-1.png
+prototype-visuals.spec.ts,prototype-visuals.spec.ts,VIS-04 desktop phone dimensions and modal containment preserve prototype geometry,,PASS,passed,2943,0,,screenshot:test-finished-1.png
+provider-revoke.spec.ts,provider-revoke.spec.ts,admin revokes a verified coach with a reason; the coach is Rejected and the listing returns to Draft,,PASS,passed,1013,0,,screenshot:test-finished-1.png
+quick-start.spec.ts,quick-start.spec.ts,QS-01/04/06 a new coach starts a first class and lands on attendance with nobody marked; the form is gone afterwards,,PASS,passed,1009,0,,screenshot:test-finished-1.png
+quick-start.spec.ts,quick-start.spec.ts,QS-02 a coach who already has a class does not see the form,,PASS,passed,686,0,,screenshot:test-finished-1.png
+quick-start.spec.ts,quick-start.spec.ts,QS-03 invalid answers are refused with a plain message and nothing is created,,PASS,passed,988,0,,screenshot:test-finished-1.png
+quick-start.spec.ts,quick-start.spec.ts,"QS-05 a failed step says so, and tapping again finishes without creating anything twice",,PASS,passed,951,0,,screenshot:test-finished-1.png
+quick-start.spec.ts,quick-start.spec.ts,"QS-05 after a partial failure, leaving Today and coming back still offers the unfinished class with the answers kept",,PASS,passed,1142,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,RST-E2E-01 an archived student is restored to the active list with an honest notice,,PASS,passed,1401,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,RST-E2E-02 a failed restore keeps the student archived and says so,,PASS,passed,1045,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,RST-E2E-03 a batch with no upcoming classes can be archived and restored,,PASS,passed,1076,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,RST-E2E-04 a batch with an upcoming class cannot be archived and the reason is shown,,PASS,passed,926,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,RST-E2E-05 restoring a batch whose name is now used by an active batch is refused,,PASS,passed,932,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,"END-E2E-01 leaving one batch ends only that enrolment, after validating the date",,PASS,passed,1154,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,END-E2E-02 a date before an already-marked class is refused with a plain reason; nothing changes,,PASS,passed,1063,0,,screenshot:test-finished-1.png
+roster-lifecycle.spec.ts,roster-lifecycle.spec.ts,END-E2E-03 a failed leave keeps the form and the other batch untouched,,PASS,passed,997,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,"fresh Today setup creates a batch, populates reviewed profiles, changes batch and reopens persisted roster and details",,PASS,passed,2031,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,an unknown save locks review and retries the exact import without duplicate profiles or another scan,,PASS,passed,1144,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,confirmed import with failed roster refresh retries only the refresh and then opens its saved profile,,PASS,passed,1161,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,cancelled photo selection and a failed scan retain the created batch and permit manual student entry,,PASS,passed,1366,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,"linking an existing profile adds only selected membership and preserves age, level and guardian",,PASS,passed,1439,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,names-only OCR automatically populates review without another scan or invented profile fields,,PASS,passed,1010,0,,screenshot:test-finished-1.png
+roster-scan.spec.ts,roster-scan.spec.ts,monthly scan quota refusal leaves manual entry available and saves no students,,PASS,passed,972,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,UX-BAT-02 duplicate batch names are caught before a second batch is saved,,PASS,passed,1048,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,UX-BAT-01 load all saved batches includes clearly labelled archived batches without editing them,,PASS,passed,989,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,"batch and student can be created, edited, reloaded, searched, and archived",,PASS,passed,2304,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,failed and lost-response saves preserve input and reuse the same student identity,,PASS,passed,1057,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,unsaved forms require confirmation before leaving through navigation,,PASS,passed,1147,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,a long student form keeps its back/discard confirmation in the viewport,,PASS,passed,998,0,,screenshot:test-finished-1.png
+roster.spec.ts,roster.spec.ts,missing database update is explained and does not display a fake empty roster,,PASS,passed,794,0,,screenshot:test-finished-1.png
+safety-notes.spec.ts,safety-notes.spec.ts,"SN-01/02/03/07 coach saves, sees after reload, changes and clears a private note",,PASS,passed,1342,0,,screenshot:test-finished-1.png
+safety-notes.spec.ts,safety-notes.spec.ts,SN-06 a note over 500 characters is refused with a message and nothing is saved,,PASS,passed,957,0,,screenshot:test-finished-1.png
+safety-notes.spec.ts,safety-notes.spec.ts,"SN-08 a failed save keeps the text and says so; a failed load never reads as ""no note""",,PASS,passed,915,0,,screenshot:test-finished-1.png
+safety-notes.spec.ts,safety-notes.spec.ts,"SN-09 when the note cannot load, the coach is warned and no editor or ""No safety note"" shows",,PASS,passed,853,0,,screenshot:test-finished-1.png
+schedule-changes.spec.ts,schedule-changes.spec.ts,"SC-04/SC-01/SC-02 holiday cancels the day, then one class can be restored",,PASS,passed,1141,0,,screenshot:test-finished-1.png
+schedule-changes.spec.ts,schedule-changes.spec.ts,SC-07 declining the holiday dialog changes nothing and tells no one,,PASS,passed,910,0,,screenshot:test-finished-1.png
+schedule-changes.spec.ts,schedule-changes.spec.ts,"SN-06 failed notice is reported, retry sends only the failed notice",,PASS,passed,1021,0,,screenshot:test-finished-1.png
+signal-attendance.spec.ts,signal-attendance.spec.ts,"SA-07 a ""Missing today"" signal is offered as absent; tapping fills it without saving",,PASS,passed,907,0,,screenshot:test-finished-1.png
+signal-attendance.spec.ts,signal-attendance.spec.ts,SA-08 no signals means no button,,PASS,passed,2371,0,,screenshot:test-finished-1.png
+signal-attendance.spec.ts,signal-attendance.spec.ts,"SA-09 if the signals cannot load, no suggestion shows and the coach can still mark manually",,PASS,passed,2443,0,,screenshot:test-finished-1.png
+signal-attendance.spec.ts,signal-attendance.spec.ts,SA-10 a class whose attendance is already saved offers no suggestion,,PASS,passed,2375,0,,screenshot:test-finished-1.png
+smart-defaults.spec.ts,smart-defaults.spec.ts,SD-09 a regular attender is suggested; tapping fills present without saving,,PASS,passed,806,0,,screenshot:test-finished-1.png
+smart-defaults.spec.ts,smart-defaults.spec.ts,SD-10 a child who missed last time gets no suggestion,,PASS,passed,2300,0,,screenshot:test-finished-1.png
+smart-defaults.spec.ts,smart-defaults.spec.ts,SD-11 no history means no button,,PASS,passed,2337,0,,screenshot:test-finished-1.png
+smart-defaults.spec.ts,smart-defaults.spec.ts,HC-06 a holiday day shows a prompt but never cancels by itself,,PASS,passed,876,0,,screenshot:test-finished-1.png
+teaching-path-parent.spec.ts,teaching-path-parent.spec.ts,"TP-22 the parent sees the coach's shared teaching path, framed as a guide and not a deadline",,PASS,passed,1066,0,,screenshot:test-finished-1.png
+teaching-path-parent.spec.ts,teaching-path-parent.spec.ts,TP-20 with nothing shared the parent sees no teaching path area,,PASS,passed,1971,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,"TP-14 a coach describes teaching, edits the draft, approves; it survives a reload; parents are told nothing is shared yet",,PASS,passed,1604,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,TP-02 a blank description is refused with a message,,PASS,passed,892,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,TP-07 approving with an empty stage name is refused and nothing is approved,,PASS,passed,1096,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,"TP-06 editing after approval keeps version 1 in view until approved again, then shows version 2",,PASS,passed,1276,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,"TP-16 the coach adds a second stage by hand, names it, and approves two stages",,PASS,passed,1430,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,TP-30 approving shares the approved stages (never a draft) with the batch and says so,,PASS,passed,1128,0,,screenshot:test-finished-1.png
+teaching-path.spec.ts,teaching-path.spec.ts,"TP-32 if sharing fails the path stays approved on the device, the coach is told, and Share with parents retries once",,PASS,passed,1173,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,"TR-01 empty state, then the coach logs a request and nothing is held",,PASS,passed,1062,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,TR-02 a blank name is refused and nothing is saved,,PASS,passed,1089,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,"TR-03 accept: decision saved, no seat held, no enrolment; a WhatsApp reply is offered",,PASS,passed,1363,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,TR-04 waitlist gives numbered places in order; decline works,,PASS,passed,1417,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,TR-05 a failed save keeps the form text and a retry saves once,,PASS,passed,1119,0,,screenshot:test-finished-1.png
+trial-requests.spec.ts,trial-requests.spec.ts,"TR-06 if the list cannot load the coach is told, nothing is changed, and Try again recovers",,PASS,passed,974,0,,screenshot:test-finished-1.png
+ui-parity-capture.spec.ts,ui-parity-capture.spec.ts,capture V3,,SKIP,skipped,0,0,,
+ui-parity-capture.spec.ts,ui-parity-capture.spec.ts,capture current app,,SKIP,skipped,0,0,,
+web-push.spec.ts,web-push.spec.ts,"WPN-01/02/06 parent turns alerts on, then off",,PASS,passed,1305,0,,screenshot:test-finished-1.png
+web-push.spec.ts,web-push.spec.ts,WPN-03 denied permission shows guidance and saves nothing,,PASS,passed,1149,0,,screenshot:test-finished-1.png
+web-push.spec.ts,web-push.spec.ts,WPN-05 unsupported browser shows no card,,PASS,passed,2563,0,,screenshot:test-finished-1.png
+web-push.spec.ts,web-push.spec.ts,WPN-07 a coach announcement asks the server to push to that batch,,PASS,passed,856,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"MW-01 Today shows My week with the class, tagged with the academy name",,PASS,passed,719,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"UN-02/03 unwell: review shows the exact family notice, then confirm cancels the class and tells families",,PASS,passed,970,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,UN-03 a failed family notice is shown with Retry and is never reported as sent,,PASS,passed,1008,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"UN-03 review: the retry list survives a second Review, and the week updates after the cancel",,PASS,passed,940,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,UN-02 review: editing the date or note after Review clears the preview so Confirm cannot act on a stale plan,,PASS,passed,931,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"UN-03 review: a class-cancel failure cancels nothing and tells no family, and says so",,PASS,passed,932,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"UN-10 a class-cancel failure midway: the cancelled class family is told, the other class stays scheduled, and the message says so",,PASS,passed,956,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,UN-04 a date with no classes says so and offers nothing to cancel,,PASS,passed,941,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,UN-01 a class that has already started today is not offered,,PASS,passed,846,0,,screenshot:test-finished-1.png
+week-fees-unwell.spec.ts,week-fees-unwell.spec.ts,"FP-01/05/06 the fee plan helper proposes an amount, refuses bad input, and saves nothing",,PASS,passed,933,0,,screenshot:test-finished-1.png
+workspace-entry.spec.ts,workspace-entry.spec.ts,website offers role-specific signup and returning-user login,,PASS,passed,1192,0,,screenshot:test-finished-1.png
+workspace-entry.spec.ts,workspace-entry.spec.ts,signed-in Coach opens Parent setup and returns to the dashboard with the same session,,PASS,passed,1521,0,,screenshot:test-finished-1.png
+workspace-entry.spec.ts,workspace-entry.spec.ts,"Parent space is offered from the Menu account area only, and leaving a dirty Coach form asks first",,PASS,passed,980,0,,screenshot:test-finished-1.png

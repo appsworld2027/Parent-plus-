@@ -1,0 +1,103 @@
+{
+  "run_id": "WRITE-JOURNEYS-47295407839-1",
+  "date_ist": "2026-12-04",
+  "completed_at_ist": "2026-12-04, 13:52:01",
+  "started_at": "2026-12-04T08:11:52Z",
+  "completed_at": "2026-12-04T08:22:01.804Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "MM/development",
+  "harness_commit": "0f0221fda394df4b77c156553fe0ee36a912eb79",
+  "deployed_url": "https://parent-plus-varcel-nvy0j7qkq-appsworld2027.vercel.app",
+  "deployed_commit": "c16fe2a012c405927d7738fc9475f93e98e85eca",
+  "vercel_deployment_id": "dpl_8V66paw1S4iA2d3CjJ9e3VERY4tg",
+  "qa_request_id": "FOUNDER-20261204-DEV-COACHPLUS-c16fe2a-R4",
+  "workflow_trigger_commit": "0f0221fda394df4b77c156553fe0ee36a912eb79",
+  "preview_kind": "immutable-deployment-url",
+  "backend_target": "parentplus-dev (zcgcnycnanqkbdlwojln), verified from the exact checked-out commit whose Vercel status succeeded",
+  "browser": "Playwright Chromium headless",
+  "canonical_scenario_count": 2974,
+  "feature_count": 80,
+  "test_data_rows_available": 3210,
+  "executed_playwright_tests": 14,
+  "supplemental_tests": 2,
+  "screenshot_count": 33,
+  "screenshot_coverage": {
+    "canonical_total": 2974,
+    "canonical_with_linked_screenshot": 11,
+    "canonical_verified_result_with_screenshot": 11,
+    "canonical_partial_screenshot": 0,
+    "canonical_without_verified_screenshot": 2963,
+    "executed_canonical_without_verified_screenshot": 2,
+    "rejected_screenshot_files": [],
+    "duplicated_scenario_ids": []
+  },
+  "auth_mutation_requests": 0,
+  "auth_signup_recovery_resend_requests": 0,
+  "auth_login_requests": 12,
+  "scenario_status_counts": {
+    "NOT RUN": 2961,
+    "PASS": 9,
+    "FAIL": 2,
+    "BLOCKED": 2
+  },
+  "hosted_playwright": {
+    "total": 458,
+    "pass": 455,
+    "fail": 0,
+    "flaky": 0,
+    "skipped": 3,
+    "notRun": 0
+  },
+  "hosted_playwright_output_dir": "qa-results/hosted-e2e/preview-test-results",
+  "account_provisioning": "Run-scoped fictional Coach, Parent and Staff accounts were created directly in parentplus-dev with email_confirm=true through the Supabase Admin API. No email was sent. Passwords and session tokens were temporary and are not included in this report.",
+  "data_mutation": "Fictional run-owned DEV records were created through the application and removed through the restricted cleanup RPC. No unrelated records were targeted.",
+  "fixture_cleanup_status": "PASS",
+  "session_revocation": "PASS: coach, parent",
+  "auth_user_cleanup": "PASS",
+  "fixture_ids": {
+    "coach_user_id": "8fb07eb5-8882-4ea8-9530-317d956bd5ca",
+    "parent_user_id": "cf32713e-4dff-4efd-9391-a39266e49b1c",
+    "staff_user_id": "fbf02051-503e-499f-aeed-edcfc41a0aef",
+    "academy_id": "b1a8190e-1ba6-4c63-8dce-a80a1a3b0c09",
+    "student_ids": [
+      "fdd1eba2-16d5-4a99-84ad-907975b0e8f5"
+    ],
+    "batch_ids": [
+      "dd7564fd-c134-42d1-812f-b1ff89bd299e",
+      "ff9e9b3e-c65b-4e4a-9515-6f9a5f403972"
+    ],
+    "class_session_ids": [
+      "89882e11-d84a-4b8f-9315-a872ed00ffe1",
+      "ab3c88f4-aa5a-4fd1-80d0-f830e9759d6f",
+      "b0120320-3a97-4835-ac1a-1ab693e3fbd8"
+    ],
+    "attendance_ids": [],
+    "enrolment_ids": [
+      "c66ae24d-5baa-4741-bce8-fdf2ac2db24a"
+    ],
+    "fee_invoice_ids": [
+      "f1bd9526-f656-48a1-a521-e95a46b23807"
+    ],
+    "fee_payment_ids": [
+      "bb215ab8-ae6e-48f4-bf30-2c66298ead70"
+    ],
+    "fee_payment_reversal_ids": [
+      "bb215ab8-ae6e-48f4-bf30-2c66298ead70"
+    ],
+    "family_id": "4eda950d-dda7-423a-87ae-1c54caef3b83",
+    "parent_child_ids": [
+      "6f032475-c8b3-4ca0-b6f3-553194eba207"
+    ],
+    "parent_link_ids": [],
+    "parent_request_ids": [],
+    "assistant_ids": [],
+    "assistant_invite_ids": []
+  },
+  "limitations": [
+    "Automated deployment QA uses headless Chromium, not interactive Chrome.",
+    "Write-enabled journeys use the immutable Vercel deployment URL for the exact MM/development commit; the separate read-only workflow may use its verified branch alias.",
+    "Browser sign-in uses run-owned, pre-confirmed fictional Auth users; no signup, recovery or resend email is requested.",
+    "Application writes are restricted to run-scoped synthetic records in parentplus-dev and are cleaned up with residual-row, session-revocation and Auth-deletion checks.",
+    "No real messages or payments are sent; no production data is used."
+  ]
+}

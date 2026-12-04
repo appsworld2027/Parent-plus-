@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] e2e/acceptance/login-session-stability.spec.ts:307:1 › SS-12 the production build sign-in screen has no developer preview button or preview data
+  1 passed (699ms)
