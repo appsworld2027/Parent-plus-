@@ -9,7 +9,7 @@ permissions:
   contents: read
 jobs:
   contract-lock:
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@c6b024ac0cf317ce90d18d477deffb6b3c52f927
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@aa81c77e1625b7aeae292c0c59e9fe6eefb45209
     with:
       locked-paths: e2e/acceptance/
     secrets:
