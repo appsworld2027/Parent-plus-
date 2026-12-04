@@ -1,3 +1,5 @@
+> **Superseded for build order (4 Dec 2026).** This list is history: its Coach Plus items are built; do not use it as the work queue. Current build direction: `docs/product/coach-build/00-OPERATING-BRIEF.md`.
+
 # Product backlog — what the AI Org builds next
 
 > A ticked line means that slice was built, not that it matches the whole Coach Plus prototype. See coach-plus/PROTOTYPE_TRACE.md.

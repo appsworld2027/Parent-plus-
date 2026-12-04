@@ -1,3 +1,5 @@
+> **Superseded for build order (4 Dec 2026).** This is the 3 Dec QA state, not the current plan. Current build direction: `docs/product/coach-build/00-OPERATING-BRIEF.md`.
+
 # Current checkpoint — 3 December 2026
 
 ## Parent Plus QA execution state
