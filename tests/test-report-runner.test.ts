@@ -51,6 +51,7 @@ function makeSandbox(overrides: Record<string, string> = {}) {
     env: {
       ...process.env,
       CI: 'false',
+      GITHUB_STEP_SUMMARY: '',
       PATH: `${bin}${delimiter}${process.env.PATH || ''}`,
       ...overrides,
     },
