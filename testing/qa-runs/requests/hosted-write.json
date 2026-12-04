@@ -1,12 +1,12 @@
 {
-  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-05027-CORE",
+  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-05027-CORE-R2",
   "founder_approved": true,
   "project_id": "zcgcnycnanqkbdlwojln",
   "environment": "parentplus-dev",
   "branch": "MM/development",
   "target_sha": "05027c36d051d1cb703365cd2f536fca3b79e1f9",
-  "vercel_deployment_id": "dpl_DMTtnwiz4ExumYkFqdcSc22jp93C",
-  "deployment_url": "https://parent-plus-varcel-d7xp18u4t-appsworld2027.vercel.app/",
+  "vercel_deployment_id": "dpl_CJmgjBVJCJK8ohnHje3u6hVjxpJx",
+  "deployment_url": "https://parent-plus-varcel-kc6rb01jo-appsworld2027.vercel.app/",
   "allowed_writes": [
     "synthetic-application-journeys"
   ],
