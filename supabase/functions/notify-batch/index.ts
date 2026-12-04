@@ -1,9 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
+import { pushPayload } from './payload.ts';
 
 // Parent Plus web push (deployed to parentplus-dev as notify-batch, verify_jwt on). Two jobs, signed-in users only:
 //  {action:'key'}      -> public VAPID key (created on first use; the private half stays in public.push_settings, service role only)
-//  {batch_id, message} -> the coach who owns the batch pushes a short message to linked parents' browsers
+//  {batch_id}          -> the coach who owns the batch pushes a content-free alert to linked parents' browsers (any message is ignored)
 const url = Deno.env.get('SUPABASE_URL')!;
 const anon = Deno.env.get('SUPABASE_ANON_KEY')!;
 const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -44,8 +45,7 @@ Deno.serve(async (req: Request) => {
   try {
     const keys = await vapid(admin);
     if (body.action === 'key') return json({ publicKey: keys.pub });
-    const message = String(body.message ?? '').trim();
-    if (!/^[0-9a-f-]{36}$/i.test(String(body.batch_id ?? '')) || message.length < 1 || message.length > 500) return json({ error: 'Invalid request' }, 400);
+    if (!/^[0-9a-f-]{36}$/i.test(String(body.batch_id ?? ''))) return json({ error: 'Invalid request' }, 400);
     // Only the coach who owns this batch (row-level security on batches) may push to its families.
     const batch = await caller.from('batches').select('id,name').eq('id', body.batch_id!).maybeSingle();
     if (batch.error || !batch.data) return json({ error: 'Not available' }, 403);
@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     if (targets.error) throw targets.error;
     const list = ((targets.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]).filter(t => safeEndpoint(t.endpoint)).slice(0, 1000);
     webpush.setVapidDetails('https://github.com/appsworld2027/parent-plus-', keys.pub, keys.priv);
-    const payload = JSON.stringify({ title: String(batch.data.name ?? 'Your coach'), body: message, url: '/parent' });
+    const payload = JSON.stringify(pushPayload());
     let sent = 0, failed = 0;
     await Promise.all(list.map(async t => {
       try { await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { TTL: 86400, timeout: 10000 }); sent++; }
