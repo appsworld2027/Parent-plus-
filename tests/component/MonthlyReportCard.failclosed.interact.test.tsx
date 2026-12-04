@@ -3,6 +3,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
 vi.mock('../../src/auth/client', async () => { const { fakeSupabase } = await import('../support/fakeSupabase'); return { supabase: fakeSupabase(c => c.table === 'students' ? { error: new Error('students down') } : { data: [] }).client }; });
 import { MonthlyReportCard } from '../../src/reports/MonthlyReportCard';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
