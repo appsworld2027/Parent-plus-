@@ -36,6 +36,35 @@ for (const s of suites.filter(s => s.files.length)) {
 }
 if (!ok) { lines.push('## Failures', '', ...suites.flatMap(s => s.failures).flatMap(f => [`- **${f.name}**`, '  ```', ...f.message.split('\n').slice(0, 8).map(l => `  ${l}`), '  ```'])); lines.push(''); }
 lines.push('## Not covered by this report', '', '- Browser journeys (Playwright), real devices, hosted database, real email: run separately; never counted here.', '- Skipped tests are listed above, not treated as passes.');
+// Read-only audit of the exact installed lockfile in CI. Advisory debt is independent of test PASS.
+if (process.env.CI === 'true') {
+  const audit = spawnSync('npm', ['audit', '--json', '--ignore-scripts', '--fetch-retries=0', '--fetch-timeout=60000'], {
+    encoding: 'utf8', shell: false, timeout: 75000, maxBuffer: 8 * 1024 * 1024,
+  });
+  let report;
+  try { report = JSON.parse(audit.stdout || '{}'); } catch { report = null; }
+  lines.push('', '## Dependency security audit (advisory; not a test PASS)', '');
+  if (report?.metadata?.vulnerabilities && report.vulnerabilities) {
+    const counts = report.metadata.vulnerabilities;
+    const findings = Object.entries(report.vulnerabilities).map(([name, v]) => ({
+      package: name, severity: v.severity, direct: Boolean(v.isDirect), range: v.range,
+      affected_paths: v.nodes || [], via: (v.via || []).map(item => typeof item === 'string' ? item : {
+        title: item.title, url: item.url, severity: item.severity, range: item.range,
+      }),
+      fix_available: v.fixAvailable,
+    }));
+    const evidence = { commit: process.env.GITHUB_SHA ?? 'local', counts, findings };
+    writeFileSync('reports/dependency-audit.json', JSON.stringify(evidence, null, 2) + '\n');
+    const auditSummary = 'Counts: ' + JSON.stringify(counts);
+    lines.push(auditSummary, '', ...findings.map(f => '- ' + f.package + ' (' + f.severity + ', ' + (f.direct ? 'direct' : 'transitive') + '): ' + f.range + '; fix: ' + JSON.stringify(f.fix_available) + '; via: ' + JSON.stringify(f.via)));
+    console.log('Dependency audit:', JSON.stringify(evidence));
+  } else {
+    const unavailable = { commit: process.env.GITHUB_SHA ?? 'local', status: 'UNAVAILABLE', reason: 'npm audit did not return a valid registry advisory report' };
+    writeFileSync('reports/dependency-audit.json', JSON.stringify(unavailable, null, 2) + '\n');
+    lines.push('UNAVAILABLE: registry advisory report could not be obtained; not a clean audit.');
+    console.log('Dependency audit:', JSON.stringify(unavailable));
+  }
+}
 const md = lines.join('\n');
 writeFileSync('reports/test-report.md', md);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');

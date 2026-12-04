@@ -6,21 +6,23 @@ import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.worksheet.datavalidation import DataValidation
 
-TEMPLATE = 'testing/test-matrix.xlsx'
+TEMPLATE = 'testing/test-matrix.csv'
 STATUSES = ['PASS', 'FAIL', 'BLOCKED', 'NOT RUN', 'NOT APPLICABLE']
 COLORS = {'PASS': 'C6EFCE', 'FAIL': 'FFC7CE', 'BLOCKED': 'FFC7CE', 'NOT RUN': 'D9D9D9', 'NOT APPLICABLE': 'EDEDED'}
 
 def build(slug):
     src = f'docs/product/{slug}/SCENARIOS.csv'
     rows = list(csv.DictReader(open(src, encoding='utf-8')))
-    header = [c.value for c in openpyxl.load_workbook(TEMPLATE).active[1]]
+    with open(TEMPLATE, encoding='utf-8', newline='') as template: header = next(csv.reader(template))
     for r in rows:
         missing = [h for h in header if h not in r]
         if missing: sys.exit(f'{src}: missing columns {missing}')
         if r['status'] not in STATUSES: sys.exit(f"{src}: bad status {r['status']} for {r['test_id']}")
     wb = openpyxl.Workbook(); ws = wb.active; ws.title = 'Test Matrix'
     ws.append(header)
-    for r in rows: ws.append([r[h] for h in header])
+    for r in rows:
+        ws.append([r[h] for h in header])
+        for c in ws[ws.max_row]: c.data_type = 's'  # preserve literal test inputs, never formulas
     head = PatternFill('solid', fgColor='1F3864')
     for c in ws[1]: c.font = Font(bold=True, color='FFFFFF'); c.fill = head; c.alignment = Alignment(wrap_text=True, vertical='center')
     widths = dict(zip(header, [12, 38, 18, 30, 44, 28, 40, 34, 36, 12, 10, 26, 12, 12]))

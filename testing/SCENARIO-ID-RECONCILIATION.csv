@@ -1,0 +1,3 @@
+previous_id,new_id,reason,steps,historical_evidence
+coach-v3-schedule-post-SCH-U-02,coach-v3-schedule-post-SCH-U-05,Distinct second row had reused identifier; first row retains original ID,Missing attendance includes classes ended today; hand-completed class with no attendance is Not marked and listed; capped overview never says No upcoming class,tests/schedule-view.test.ts
+coach-v3-schedule-post-SCH-C-02,coach-v3-schedule-post-SCH-C-03,Distinct second row had reused identifier; first row retains original ID,Retry after a failed load; first-500 message; +N more past 10 missing; class ended today listed,tests/component/ScheduleHome.interact.test.tsx
