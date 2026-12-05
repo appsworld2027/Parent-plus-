@@ -1,0 +1,6 @@
+{
+  "test_id": "QA-X5-P03",
+  "screen": "Parent Home",
+  "viewport": "1280x800",
+  "reachError": "TimeoutError: locator.click: Timeout 15000ms exceeded."
+}

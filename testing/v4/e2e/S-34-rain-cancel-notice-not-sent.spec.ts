@@ -3,7 +3,6 @@
 // "Restored. No duplicate class was created." Fictional data; fixture backend.
 import { expect, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage } from './_blocked-page';
 import { test } from '@playwright/test';
 
 async function openClass(page: Page) {
@@ -31,11 +30,11 @@ test('S-34 T1 cancelling for heavy rain shows status Cancelled with the reason a
   expect(list).toHaveLength(1);
   expect(list[0]).toMatchObject({ status: 'cancelled', reason: 'Heavy rain' });
 });
-blockedPage('P42', 'S-34 T2 after the cancel the class page says "Families have not been told about this change." until the coach sends the notice', 'V1', async page => {
+test('S-34 T2 after the cancel the class page says "Families have not been told about this change." until the coach sends the notice', async ({ page }) => {
   await openClass(page); await cancelForRain(page);
   await expect(page.getByText('Families have not been told about this change.')).toBeVisible({ timeout: 3000 });
 });
-blockedPage('P42', 'S-34 T3 nothing is sent at cancel time; one tap on "Send notice" sends one in-app notice and a second tap sends none', 'V1', async page => {
+test('S-34 T3 nothing is sent at cancel time; one tap on "Send notice" sends one in-app notice and a second tap sends none', async ({ page }) => {
   await openClass(page); await cancelForRain(page);
   expect(await posts(page), 'a family notice was posted at the moment of cancelling').toHaveLength(0);
   const send = page.getByRole('button', { name: /^Send notice to \d+ famil/ });

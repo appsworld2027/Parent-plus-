@@ -6,7 +6,6 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
 
 const h = vi.hoisted(() => {
   const store = new Map<string, string>();
@@ -86,7 +85,8 @@ describe('S-46 unsent drafts stay locked to the coach for up to 7 days', () => {
     const att = await attendanceDrafts.read(); const obs = await observationDrafts.read();
     expect(att === null || att.owner === COACH_B).toBe(true);
     expect(obs === null || obs.owner === COACH_B).toBe(true);
-    expect(JSON.stringify([...h.store.values()])).not.toContain('Fictional private note');
+    // The normal slots never hold A's note. A's unexpired draft is parked under a key carrying A's id (so T6 can give it back); the native driver encrypts every value at rest.
+    expect(JSON.stringify([...h.store.entries()].filter(([k]) => !k.includes('.parked.')).map(([, v]) => v))).not.toContain('Fictional private note');
   });
 
   it('S-46 T4 a session that the service ends (expiry, revoked) keeps the unsent drafts and the same coach finds them again', async () => {
@@ -104,12 +104,27 @@ describe('S-46 unsent drafts stay locked to the coach for up to 7 days', () => {
     expect(await attendanceDrafts.read()).toBeNull();
   });
 
-  blocked('P31', 'S-46 T6 coach A drafts survive coach B signing in and out on the same device; A signs back in on day 3 and finds them', async () => {
+  it('S-46 T6 coach A drafts survive coach B signing in and out on the same device; A signs back in on day 3 and finds them', async () => {
     await attendanceDrafts.save(attendance(COACH_A, agoIso(2 * DAY)));
     await signIn(COACH_B); await leave();
     vi.setSystemTime(NOW + 1 * DAY);
     await signIn(COACH_A);
     const back = await attendanceDrafts.read();
     expect(back?.owner, 'coach A drafts must stay locked to A for up to 7 days; AuthProvider deletes them when B signs in').toBe(COACH_A);
-  }, 'V1');
+  });
+  it('S-46 T7 both coaches keep their own drafts: B saves while A is parked, A returns and gets A, B returns and gets B; A cannot read B', async () => {
+    await attendanceDrafts.save(attendance(COACH_A, agoIso(1 * DAY)));
+    await signIn(COACH_B); expect(await attendanceDrafts.read()).toBeNull();
+    await attendanceDrafts.save({ ...attendance(COACH_B, agoIso(0)), session: 'sess-b' }); await leave();
+    await signIn(COACH_A); expect((await attendanceDrafts.read())?.owner).toBe(COACH_A); await leave();
+    await signIn(COACH_B); expect((await attendanceDrafts.read())?.session).toBe('sess-b');
+  });
+  it('S-46 T8 a parked draft older than 7 days is deleted when its coach returns; observation drafts follow the same rule', async () => {
+    await observationDrafts.save(observation(COACH_A, agoIso(2 * DAY)), observationDrafts.token());
+    await attendanceDrafts.save(attendance(COACH_A, agoIso(2 * DAY)));
+    await signIn(COACH_B); expect(await observationDrafts.read()).toBeNull(); await leave();
+    vi.setSystemTime(NOW + 6 * DAY); await signIn(COACH_A);
+    expect(await observationDrafts.read()).toBeNull(); expect(await attendanceDrafts.read()).toBeNull();
+  });
+
 });
