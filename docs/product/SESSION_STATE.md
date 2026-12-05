@@ -40,11 +40,11 @@ Provisional product decisions (open to reversal by the founder):
 **Not in M1:** live voice provider (DEBT-17), real UPI app, real families (DEBT-19), V3 two-device push, V7 card/camp polish, V8 hardening; release to `main` (needs `/approve`).
 **M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
 
-## 2d. Pending at the 5 Dec pause (logged 21:05 IST by P28; no new sessions until the founder's 21:19 IST review)
-**Founder:** merge clicks (contract-lock red, each independently reviewed): #227 S-46 drafts (P71) → #245 G6 fixes (P72) → #253 D-04 owner-only staff (P75) → #248 S-05 v4 talk flow (P73) → #252 S-34 notice flow (P77); approve the Supabase prompt in the P76 session (migration `account_requests_verification_202612051900`); decide SU-10 vs S-01 (recommended: founder-requested ai:contract PR changing only SU-10's example password so the app refuses 'password'/'123456'/'qwerty' locally).
-**Reviews running:** P80 sixth G1 review on MM + #260 + #227 + #252.
-**Lanes and their next step:** P70 L1: #260 after P80; S-01 local check after SU-10 decision · P74 L4: G4 fixes from P79 (F2 claim_broadcast in 1850 via fresh PR replacing #236, S-37 button name, S-16 B1/B5-B8, S-15 T8 and S-38 G1-G4 copy or PM exception, S-33/34/37 screens), then third G4 review · P69 L6: merge #245/#253 after founder clicks, then G6 final review · P54 L7: #248 and #244 (portfolio) after clicks, card/camp screenshots, then G7 review · P76 L8: #265 S-45 (needs the Supabase approval), S-44 · P45 test integrity: register refresh and flips after merges · V3 (G3): needs a NEW successor for the two-device run and v4 screenshots (P56 closed after #266) · QA pool (separate): #249, #259, #262, #263, #267 open.
-**Base:** MM/development foundation red only on SS-06 until #227 merges.
+## 2d. Paused 5 Dec 2026, 21:19 IST (handover by P28)
+**Merged today after the founder's approval (21:00 IST):** #227 S-46 drafts, #248 S-05, #252 S-34 notice flow, #260 Today/unwell/mounts (P80 sixth G1 review: no code defects), #265 S-45, #266 V3 connect push, #268. Gates: G2 PASS, G5 PASS; G1 passes once S-01 T25/T26 move to the launch set (founder decision: easy sign-up until launch, DEBT-21) and Today screens are re-captured; G4 FAIL x2 (5 fixes with L4); G6 fixes reviewed (#245, #253 need a re-merge of MM/development); G3 needs the two-device run; G7 needs the v4 monthly card, mounts and screenshots; V8: S-43, S-45 merged, S-44 #273 open.
+**Founder:** turn off 'Confirm email' (Supabase Auth > Sign In / Providers > User Signups) on `parentplus-dev`; approve the Supabase prompt in the P76 session after P76 re-applies the adjusted S-45 migration.
+**Resume order (AI):** merge #269 (decision record), #245 then #253 (P69 re-merges), #236 replacement (L4 F2); P45 moves S-01 T25/T26 and S-45 T7/T23 to `testing/v4/launch/`; L1 re-captures Today and mounts Workshops/Skills/Portfolio; L4 G4 fixes then third G4 review; new G3 successor (two-device run, screens); L7 v4 monthly card; L8 S-44 and adjusted S-45 + hosted apply; then G1/G4/G6/G7 final reviews and the M1 preview (section 2c).
+**Paused lanes (Active, resume these):** P28 orchestrator, P45 test integrity, P54 L7, P69 L6, P70 L1, P74 L4, P76 L8; QA pool sessions are separate.
 
 ## 3. Next actions
 | Who | Action |

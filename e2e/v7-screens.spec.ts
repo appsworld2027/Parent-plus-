@@ -2,6 +2,7 @@
 // Only runs the capture; assertions are minimal. Output: testing/v4/runs/2026-12-05-v7/screens/app-*.png (fictional data).
 import { expect, test } from '@playwright/test';
 import { backend, login } from './support/backend';
+import type { Page } from '@playwright/test';
 const out = (n: string) => `testing/v4/runs/2026-12-05-v7/screens/app-${n}.png`;
 test('V7 screens: talk step and approved path', async ({ page }) => {
   await backend(page, { academy: true, readyClass: true }); await login(page);
@@ -18,4 +19,31 @@ test('V7 screens: talk step and approved path', async ({ page }) => {
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
   await expect(page.getByText('Approved version 1')).toBeVisible();
   await page.screenshot({ path: out('paths') });
+});
+
+// Monthly child card on the student profile (v4 view `card`). Fixture helper copied from monthly-report.spec.ts.
+const BATCH = '00000000-0000-0000-0000-000000000031', STUDENT = '00000000-0000-0000-0000-000000000021', PAST = '00000000-0000-0000-0000-000000000902';
+const IST = 5.5 * 3_600_000;
+function classStart(now: number) {
+  const local = new Date(now + IST);
+  return new Date(Math.max(now - 2 * 3_600_000, Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), 1) - IST));
+}
+async function open(page: Page, withClass: boolean) {
+  // Two hours ago, but never before this month began in the academy's time zone (IST, +05:30):
+  // otherwise, just after midnight on the 1st, the class belongs to last month.
+  const start = classStart(Date.now());
+  const classes = withClass ? [{ id: PAST, batch_id: BATCH, starts_at: start.toISOString(), ends_at: new Date(start.getTime() + 3_600_000).toISOString(), room: 'Room 1', status: 'scheduled', attendance_revision: 1 }] : [];
+  await page.addInitScript(([c, a]) => { if (!sessionStorage.getItem('__fictional_classes')) sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes: c, attendance: a })); }, [classes, { [PAST]: { [STUDENT]: 'present' } }] as const);
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'View profile for Fictional Ria', exact: true }).click();
+}
+test('V7 screens: monthly child card', async ({ page }) => {
+  await open(page, true);
+  await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible();
+  await page.getByText('This card compares no child with another.').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: out('card') });
+  await page.getByRole('button', { name: 'Approve card', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Reopen to edit', exact: true })).toBeVisible();
+  await page.screenshot({ path: out('card-approved') });
 });

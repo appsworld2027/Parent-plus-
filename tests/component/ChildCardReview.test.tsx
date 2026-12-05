@@ -1,5 +1,6 @@
 // DEF-B5 independent-review fixes: other scripts, short names, promise precision, fail-closed reads (CC-21..27).
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 import { flagged, mentionsOtherChild, monthlyReport } from '../../src/reports/monthlyReport';
