@@ -29,13 +29,17 @@ blockedPage('P31', 'S-33 T1 Today offers a button named "I cannot teach today" (
   await expect(page.getByRole('button', { name: 'I cannot teach today', exact: true })).toBeVisible({ timeout: 3000 });
 });
 blockedPage('P31', 'S-33 T2 the screen lists the classes left today and says no message goes out until sent, with no health word and no date or note field', 'V1', async page => {
-  await openUnwell(page);
+  await openToday(page);
+  const textBoxesBefore = await page.getByRole('textbox').count(); // other Today cards have inputs; the unwell screen must add none
+  const opener = page.getByRole('button', { name: 'I cannot teach today', exact: true });
+  await expect(opener).toBeVisible({ timeout: 3000 });
+  await opener.click();
   await expect(page.getByRole('heading', { name: 'I cannot teach today', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('One action for every class left today. No reason about your health is shared.')).toBeVisible({ timeout: 3000 });
   const preview = page.getByTestId('unwell-preview');
   await expect(preview).toContainText('1 class will be cancelled. No message goes out until you send it.', { timeout: 3000 });
   expect(await preview.innerText()).not.toMatch(/\b(unwell|ill|illness|sick|fever|health|doctor|hospital|medic\w*|covid|cough|injur\w*|migraine)\b/i);
-  await expect(page.getByRole('textbox')).toHaveCount(0); // no date field, no free-text note
+  await expect(page.getByRole('textbox')).toHaveCount(textBoxesBefore); // no date field, no free-text note appeared
   expect(await posts(page)).toHaveLength(0);
   expect(await status(page)).toBe('scheduled');
 });
