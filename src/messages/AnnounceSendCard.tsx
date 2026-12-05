@@ -6,7 +6,6 @@ import { supabase } from '../auth/client';
 import { announcementLimit } from '../today/announcementRules';
 import { loadAudience, retryFailedDeliveries, sendBatchAnnouncement, type Audience, type RpcLike } from './announcementService';
 
-// S-39 coach screen: who will be told, children with no connected parent, send once (same key on retry), retry failed only. Group text never names a child; families are told in the app.
 const newKey = () => (globalThis.crypto && 'randomUUID' in globalThis.crypto ? globalThis.crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-4000-8000-${Math.random().toString(16).slice(2, 14).padEnd(12, '0')}`);
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} aria-disabled={!!disabled} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
@@ -36,13 +35,15 @@ export function AnnounceSendCard({ batch, client = supabase as unknown as RpcLik
     {!!aud && !aud.children.length && <Text style={s.small}>No children in this class yet.</Text>}
     {!!aud && aud.children.length > 0 && <View>
       <Text style={s.bold}>{plural(aud.recipients, 'family', 'families')} will be told in the app.</Text>
-      {aud.unconnected.length > 0 && <Text style={s.small}>{plural(aud.unconnected.length, 'child has', 'children have')} no connected parent and will not receive it: {aud.unconnected.map(u => u.name).join(', ')}.</Text>}
+      <Text style={s.small}>{aud.recipients} connected guardians</Text>
+      {aud.unconnected.length > 0 && <Text style={s.small}>{aud.unconnected.length} {aud.unconnected.length === 1 ? 'child has no connected parent and will not receive it' : 'children have no connected parent and will not receive it'}: {aud.unconnected.map(u => u.name).join(', ')}.</Text>}
     </View>}
     <TextInput accessibilityLabel="Announcement text" multiline value={text} onChangeText={edit} placeholder="Write one message for the whole class. Do not name a child." style={s.input} />
     <Text style={s.small}>{text.length} of {announcementLimit}</Text>
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     <Btn label="Send announcement" disabled={busy || !!sentId || !aud} onPress={() => { void send(); }} />
+    {!!sentId && <Text style={s.small}>Retry failed only: families already told are never sent it twice.</Text>}
     {!!sentId && <Btn label="Retry failed deliveries" soft disabled={busy} onPress={() => { void retry(); }} />}
   </View>;
 }

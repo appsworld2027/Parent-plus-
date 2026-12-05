@@ -6,17 +6,28 @@ import { supabase } from '../auth/client';
 import { deviceStorage } from '../deviceStorage';
 import { addDismissed, checkinMessage, dismissKey, parseDismissed, visibleCheckins } from './streakRules';
 import { loadCheckins, type CheckinRow } from './service';
+import { sendCheckIn } from './rules';
 
 // Kind check-in (G6, CK-01..05). A fact, never a prediction. Nothing is sent until the coach taps; only the coach sees this.
 type Store = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> };
 const defaultStore = (): Store => ({ get: k => Promise.resolve(deviceStorage.getItem(k)).then(v => v ?? null), set: async (k, v) => { await deviceStorage.setItem(k, v); } });
 const Btn = ({ label, onPress, soft }: { label: string; onPress: () => void; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.btn, soft && s.soft]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
-export function CheckinsCard({ academy, academyName, timezone, load, store }: {
-  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store;
+type SendResult = { ok: true } | { ok: false; reason: string };
+// Default in-app send: finds the child's active parent link, then sends the shown text through the family thread (never WhatsApp, no phone read).
+async function sendInApp(academy: string, r: CheckinRow, text: string): Promise<SendResult> {
+  if (!supabase) return { ok: false, reason: 'Not available right now.' };
+  try {
+    const q = await (supabase as never as { from: (t: string) => any }).from('parent_coach_links').select('id,active').eq('academy_id', academy).eq('student_id', r.studentId).eq('active', true).order('linked_at', { ascending: false }).limit(1).maybeSingle();
+    if (q.error) throw q.error; if (!q.data?.id) return { ok: false, reason: `${r.name}'s family is not connected yet, so nothing was sent.` };
+    return await sendCheckIn(supabase as never, q.data.id as string, text);
+  } catch { return { ok: false, reason: 'Could not send the check-in. Nothing was sent.' }; }
+}
+export function CheckinsCard({ academy, academyName, timezone, load, store, send }: {
+  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store; send?: (r: CheckinRow, text: string) => Promise<SendResult>;
 }) {
   const st = store ?? defaultStore(), key = `checkins-dismissed:${academy}`;
-  const [rows, setRows] = useState<CheckinRow[] | null>(null), [dismissed, setDismissed] = useState<string[]>([]), [failed, setFailed] = useState(false), [note, setNote] = useState('');
+  const [rows, setRows] = useState<CheckinRow[] | null>(null), [dismissed, setDismissed] = useState<string[]>([]), [failed, setFailed] = useState(false), [note, setNote] = useState(''), [sending, setSending] = useState<string | null>(null);
   const fetchAll = useCallback(async () => {
     try {
       const run = load ?? (() => supabase ? loadCheckins(supabase as never, academy, timezone) : Promise.reject(new Error('offline')));
@@ -28,6 +39,11 @@ export function CheckinsCard({ academy, academyName, timezone, load, store }: {
   if (!rows) return null;
   const shown = visibleCheckins(rows, dismissed); if (!shown.length && !note) return null;
   const dismiss = async (r: CheckinRow) => { const next = addDismissed(dismissed, dismissKey(r)); setDismissed(next); try { await st.set(key, JSON.stringify(next)); } catch { setNote('Hidden for now. It may return after you reopen the app.'); } };
+  const sendOne = async (r: CheckinRow, msg: string) => {
+    if (sending) return; setSending(dismissKey(r)); setNote('');
+    const res = await (send ?? ((x, t) => sendInApp(academy, x, t)))(r, msg); setSending(null);
+    if (res.ok) { setNote(`Check-in sent to ${r.name}'s family in Parent Plus.`); await dismiss(r); } else setNote(res.reason);
+  };
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Worth a kind check-in</Text>
     <Text style={s.small}>Only a fact: missed the last 2 recorded classes. The app does not guess why or who will leave. Only you see this.</Text>
@@ -36,7 +52,8 @@ export function CheckinsCard({ academy, academyName, timezone, load, store }: {
       return <View key={dismissKey(r)} style={s.row}>
         <Text style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
         <View style={s.wrap}>
-          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.</Text>
+          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp.</Text>
+          <Btn label={`Send in Parent Plus to ${r.name}`} onPress={() => { void sendOne(r, msg); }} />
           <Btn label={`Dismiss for ${r.name}`} soft onPress={() => { void dismiss(r); }} />
         </View>
       </View>; })}

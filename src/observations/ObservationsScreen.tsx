@@ -15,10 +15,9 @@ import { observationDrafts } from './localDrafts';
 import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
-import { Recorder } from '../voice/Recorder';
 import { createAndUploadVoiceNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
-import { DraftFailed } from '../voice/DraftFailed';
-import { ReviewDraft } from '../voice/ReviewDraft';
+import { SpeakScreen } from '../voice/SpeakScreen';
+import { loadFamilies } from '../roster/familiesService';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
 
 const emptyContext: ObservationContext = { batches: [], students: [], enrolments: [], sessions: [] };
@@ -43,7 +42,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
-  const [capNote, setCapNote] = useState(false);   // S-25: say why a recording stopped at the cap, also after the draft opens
+  const [linkedIds, setLinkedIds] = useState<ReadonlySet<string> | undefined>(undefined);   // family-link status for the Speak delivery pill; unknown stays unknown
   // S-24 N5: offline, say so before any upload is attempted; the recording stays on the phone until Try again.
   const [, setNetTick] = useState(0); const online = (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
   useEffect(() => {
@@ -52,19 +51,19 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     g.addEventListener?.('online', sync); g.addEventListener?.('offline', sync);
     return () => { g.removeEventListener?.('online', sync); g.removeEventListener?.('offline', sync); };
   }, []);
-  const [voiceStatus, setVoiceStatus] = useState('');
-  const [reviewing, setReviewing] = useState<PendingDraft | null>(null);
-  const [failedNote, setFailedNote] = useState<{ id: string; message: string } | null>(null);
-  // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3).
-  const makeDraft = (id: string) => {
-    setFailedNote(null); setVoiceStatus('Making a draft…');
-    void requestVoiceDraft(id).then(async made => {
-      const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
-      if (!mounted.current) return;
-      if (found) { setReviewing(found); setSpeaking(false); setVoiceStatus(''); }
-      else setVoiceStatus('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
-    }).catch(e => { if (mounted.current) { setVoiceStatus(''); setFailedNote({ id, message: e instanceof Error ? e.message : 'The draft could not be made. Your recording is kept. Try again.' }); } });
+  // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3); the Speak screen owns that flow.
+  const makeDraft = async (id: string): Promise<PendingDraft> => {
+    const made = await requestVoiceDraft(id).catch(e => { throw new Error(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.'); });
+    const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
+    if (!found) throw new Error('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
+    return found;
   };
+  useEffect(() => {
+    if (!speaking) return;
+    let live = true;
+    void loadFamilies(academy.id).then(rows => { if (live) setLinkedIds(new Set(rows.filter(r => r.status === 'connected').map(r => r.student_id))); }).catch(() => { if (live) setLinkedIds(undefined); });
+    return () => { live = false; };
+  }, [speaking, academy.id]);
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -239,6 +238,12 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const names = (ids: string[]) => ids.map(id => context.students.find(student => student.id === id)?.name ?? 'Student no longer available').join(', ');
   const disabled = busy || photoBusy || parentBusy || storageBlocked;
 
+  // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
+  if (speaking && draft?.batch) {
+    const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}`} batchName={context.batches.find(b => b.id === draft.batch)?.name ?? 'This class'} students={kids} online={online} linkedIds={linkedIds}
+      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
+  }
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
     <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.</Text>
@@ -288,15 +293,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
       {draft.status === 'draft' && <>
-        <Button title={speaking ? 'Close recorder' : 'Speak feedback'} soft disabled={disabled || !draft.batch} action={() => { setSpeaking(v => !v); setVoiceStatus(''); setCapNote(false); }} />
+        <Button title="Speak feedback" soft disabled={disabled || !draft.batch} action={() => setSpeaking(true)} />
         {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
-        {capNote && <Text style={s.body}>Reached 180 seconds. We used what was said.</Text>}
-        {speaking && !!draft.batch && !online && <Text style={s.body}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
-        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onCapped={() => setCapNote(true)} onUploaded={id => { setVoiceStatus('Recording saved. Making a draft…'); makeDraft(id); }} />}
-        {!!failedNote && <DraftFailed noteId={failedNote.id} message={failedNote.message} onRetry={makeDraft} onDiscarded={() => { setFailedNote(null); setVoiceStatus('Recording deleted.'); }} />}
-        {!!voiceStatus && <Text style={s.body}>{voiceStatus}</Text>}
-        {!!reviewing && <ReviewDraft key={reviewing.draftId} draft={reviewing} students={eligibleRecipients(context, reviewing.batchId, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }))}
-          onFinished={result => { setReviewing(null); setVoiceStatus(result === 'sent' ? 'Sent to each child\'s parent in the app.' : 'Recording and draft discarded.'); }} />}
       </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
