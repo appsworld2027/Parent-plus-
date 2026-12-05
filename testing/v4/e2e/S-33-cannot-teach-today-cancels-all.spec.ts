@@ -24,7 +24,7 @@ async function openUnwell(page: Page) {
   await opener.click();
 }
 
-blockedPage('P31', 'S-33 T1 Today offers a button named "I cannot teach today" (prototype wording; the coach never has to type or tap a health word)', 'V1', async page => {
+test('S-33 T1 Today offers a button named "I cannot teach today" (prototype wording; the coach never has to type or tap a health word)', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   await openToday(page);
   await expect(page.getByRole('button', { name: 'I cannot teach today', exact: true })).toBeVisible({ timeout: 3000 });
 });
@@ -39,7 +39,7 @@ blockedPage('P31', 'S-33 T2 the screen lists the classes left today and says no 
   expect(await posts(page)).toHaveLength(0);
   expect(await status(page)).toBe('scheduled');
 });
-blockedPage('P42', 'S-33 T3 after "Cancel today’s classes" the class is Cancelled and no notice has gone out; the coach sends each notice herself, once', 'V1', async page => {
+test('S-33 T3 after "Cancel today’s classes" the class is Cancelled and no notice has gone out; the coach sends each notice herself, once', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   await openUnwell(page);
   await expect(page.getByRole('button', { name: 'Cancel today’s classes', exact: true })).toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Cancel today’s classes', exact: true }).click();
@@ -54,7 +54,7 @@ blockedPage('P42', 'S-33 T3 after "Cancel today’s classes" the class is Cancel
   await expect(page.getByRole('button', { name: /^Send notice to / })).toHaveCount(0);
   expect(await posts(page)).toHaveLength(1);
 });
-blockedPage('P31', 'S-33 T4 tapping the confirm button twice cancels the day once (one whole-day call) and sends nothing', 'V1', async page => {
+test('S-33 T4 tapping the confirm button twice cancels the day once (one whole-day call) and sends nothing', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   await openUnwell(page);
   await expect(page.getByRole('button', { name: 'Cancel today’s classes', exact: true })).toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Cancel today’s classes', exact: true }).dblclick();
@@ -63,7 +63,7 @@ blockedPage('P31', 'S-33 T4 tapping the confirm button twice cancels the day onc
   expect(cancels).toBe(1);
   expect(await posts(page)).toHaveLength(0);
 });
-blockedPage('P31', 'S-33 T5 when the cancel call fails nothing is cancelled, no family is told and the screen says so', 'V1', async page => {
+test('S-33 T5 when the cancel call fails nothing is cancelled, no family is told and the screen says so', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   await openToday(page);
   await page.evaluate(() => { (window as any).__failRpc = ['cancel_class', 'cancel_classes_for_day']; });
   const opener = page.getByRole('button', { name: 'I cannot teach today', exact: true });
@@ -75,7 +75,7 @@ blockedPage('P31', 'S-33 T5 when the cancel call fails nothing is cancelled, no 
   expect(await status(page)).toBe('scheduled');
   expect(await posts(page)).toHaveLength(0);
 });
-blockedPage('P31', 'S-33 T6 with the day already past the class (clock after 16:00 India time) the screen says "No classes left to cancel today." and offers no confirm button', 'V1', async page => {
+test('S-33 T6 with the day already past the class (clock after 16:00 India time) the screen says "No classes left to cancel today." and offers no confirm button', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   const dayIst = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   await page.clock.setFixedTime(new Date(`${dayIst}T20:00:00+05:30`));
   await page.addInitScript(() => { (window as any).__announceFixture = { posts: [], fails: 0 }; });
