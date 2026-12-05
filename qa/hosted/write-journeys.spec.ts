@@ -25,36 +25,40 @@ const childName = 'QA Child ' + runId;
 const screenshotDir = process.env.QA_SCREENSHOT_DIR || 'qa-results/write-journeys/screenshots';
 const diagnosticsDir = path.join(path.dirname(screenshotDir), 'diagnostics');
 
-const allowedRpcs = new Set([
-  // Verified in parentplus-dev: STABLE SQL, SELECT-only, role-scoped RPCs.
-  // Supabase sends these reads as POST; permit only these exact endpoints.
+// Exact read RPCs use POST transport. Keep them out of mutation evidence.
+const readOnlyRpcs = new Set([
   'get_coach_feedback_reactions',
   'list_message_inbox',
   'get_parent_today_signals',
   'get_parent_announcements',
   'get_parent_teaching_paths',
   'assistant_my_access',
-  'create_academy',
-  'save_student_profile',
-  'save_class_session',
-  'save_class_attendance_checked',
   'get_coach_parent_requests',
-  'student_safety_flags', // STABLE SECURITY DEFINER SELECT; owner/active-assistant scoped in DEV.
-  'issue_parent_link_invite',
+  'student_safety_flags',
+  'get_student_safety_card', // STABLE SECURITY DEFINER SELECT; authenticated owner-only, email-verified; anon execution revoked.
   'preview_parent_link',
-  'claim_parent_link',
-  'review_parent_connection_request',
   'get_parent_coach_connections',
   'get_parent_media_permissions',
   'get_parent_connection_requests',
   'list_assistants',
   'list_assistant_invites',
-  'create_assistant_invite',
-  'redeem_assistant_invite',
   'assistant_classes',
   'assistant_class_roster',
-  'assistant_save_attendance',
   'get_fee_invoice',
+  'get_parent_attendance_sessions'
+]);
+const allowedRpcs = new Set([
+  ...readOnlyRpcs,
+  'create_academy',
+  'save_student_profile',
+  'save_class_session',
+  'save_class_attendance_checked',
+  'issue_parent_link_invite',
+  'claim_parent_link',
+  'review_parent_connection_request',
+  'create_assistant_invite',
+  'redeem_assistant_invite',
+  'assistant_save_attendance',
   'create_fee_invoice',
   'record_manual_fee_payment',
   'reverse_manual_fee_payment',
@@ -73,6 +77,7 @@ type Diagnostic = {
   authMutationRequests: string[];
   authLoginRequests: string[];
   blockedWrites: { method: string; origin: string; path: string }[];
+  allowedReads: string[];
   allowedWrites: string[];
   screenshotCount: number;
 };
@@ -100,6 +105,7 @@ async function installGuard(page: Page) {
     authMutationRequests: [],
     authLoginRequests: [],
     blockedWrites: [],
+    allowedReads: [],
     allowedWrites: [],
     screenshotCount: 0
   };
@@ -143,7 +149,9 @@ async function installGuard(page: Page) {
       if (method === 'POST' && url.pathname.startsWith('/rest/v1/rpc/')) {
         const rpc = url.pathname.slice('/rest/v1/rpc/'.length);
         if (allowedRpcs.has(rpc)) {
-          diagnostic.allowedWrites.push(method + ' ' + url.pathname);
+          const request = method + ' ' + url.pathname;
+          if (readOnlyRpcs.has(rpc)) diagnostic.allowedReads.push(request);
+          else diagnostic.allowedWrites.push(request);
           await route.continue();
           return;
         }
@@ -310,6 +318,7 @@ test.afterEach(async ({}, info: TestInfo) => {
         auth_mutation_requests: diagnostic.authMutationRequests,
         auth_login_requests: diagnostic.authLoginRequests,
         blocked_writes: diagnostic.blockedWrites,
+        allowed_read_paths: diagnostic.allowedReads,
         allowed_write_paths: diagnostic.allowedWrites,
         screenshot_count: diagnostic.screenshotCount,
         note: 'Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded.'
@@ -424,8 +433,9 @@ test('core-classes-attendance-X-002 coach creates a class and saves attendance',
   await createAdditionalClass(page, batchName, ended);
   await createAdditionalClass(page, batchName, localDateAndTime(30, anchor));
   await createAdditionalClass(page, unassignedBatchName, localDateAndTime(90, anchor));
-  const attendanceButton = page.getByRole('button', { name: 'Open attendance for ' + batchName + ' on ' + ended.dayLabel, exact: true });
-  await expect(attendanceButton).toHaveCount(1, { timeout: 30000 });
+  // The Missing-attendance list is sorted by start time and its label carries only batch and day, so a
+  // +30 minute class that has ended by now would share the name. The -60 class always starts first: take .first().
+  const attendanceButton = page.getByRole('button', { name: 'Open attendance for ' + batchName + ' on ' + ended.dayLabel, exact: true }).first();
   await expect(attendanceButton).toBeVisible({ timeout: 30000 });
   await expect(attendanceButton).toBeEnabled({ timeout: 30000 });
   await attendanceButton.click();
