@@ -155,7 +155,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         const result = await supabase.from('academies').select('id,name,timezone,currency').eq('owner_id', user.data.user.id).maybeSingle();
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
-        const staff = result.data ? null : await loadStaffAcademy(supabase);
+        const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
         if (active) setAcademy(result.data ? { ...result.data, role: 'owner' } : staff);
       } catch {
         if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
