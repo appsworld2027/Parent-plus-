@@ -67,3 +67,21 @@ export const inboxTabs = () => [
   { key: 'schedule', label: 'Schedule', empty: 'No classes scheduled yet. Class times from your coach appear here.' },
   { key: 'receipts', label: 'Receipts', empty: 'No receipts yet. Payments you make appear here.' },
 ] as const;
+
+// v4 view "families": one row per batch, "c of t connected" with a percent. Counts each enrolled child once per batch;
+// left children and children not on the families list are not counted. Batches with nobody enrolled show 0 of 0.
+export type BatchMembership = { batches: readonly { id: string; name: string }[]; enrolments: readonly { student_id: string; batch_id: string }[] };
+export type BatchConnection = { batch_id: string; name: string; connected: number; total: number; percent: number };
+export function batchConnections(rows: readonly FamilyRow[], m: BatchMembership): BatchConnection[] {
+  const status = new Map(rows.filter(r => r.status !== 'left').map(r => [r.student_id, r.status]));
+  return m.batches.map(b => {
+    const kids = [...new Set(m.enrolments.filter(e => e.batch_id === b.id && status.has(e.student_id)).map(e => e.student_id))];
+    const connected = kids.filter(k => status.get(k) === 'connected').length;
+    return { batch_id: b.id, name: b.name, connected, total: kids.length, percent: kids.length ? Math.round(connected / kids.length * 100) : 0 };
+  });
+}
+// "What this parent sees" heading: the child's first batch (v4 "<Name> · <batch>").
+export function batchNameFor(student: string, m: BatchMembership | undefined): string | null {
+  const e = m?.enrolments.find(x => x.student_id === student);
+  return (e && m?.batches.find(b => b.id === e.batch_id)?.name) || null;
+}
