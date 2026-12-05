@@ -42,7 +42,7 @@ for (const r of rows) {
   counts[st]++;
   (byPhase[r.phase || '?'] ??= Object.fromEntries(STATUSES.map((s) => [s, 0])))[st]++;
   if (r.spec_file && !existsSync(join(root, r.spec_file))) bad(`${r.id}: spec_file ${r.spec_file} does not exist`);
-  if (r.v4_test && !existsSync(join(root, r.v4_test))) bad(`${r.id}: v4_test ${r.v4_test} does not exist`);
+  for (const t of r.v4_test.split(';').map((x) => x.trim()).filter(Boolean)) if (!existsSync(join(root, t))) bad(`${r.id}: v4_test ${t} does not exist`);
   if (st === 'pass') {
     if (!r.evidence_path) { bad(`${r.id}: PASS without evidence_path (a run folder testing/v4/runs/<date>-<phase>/ with results.csv)`); continue; }
     if (!r.evidence_path.startsWith('testing/v4/runs/')) bad(`${r.id}: evidence_path must be under testing/v4/runs/`);
