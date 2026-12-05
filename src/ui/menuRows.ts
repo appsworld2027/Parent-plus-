@@ -39,7 +39,9 @@ export const NEW_IN_V3: MenuRow[] = [
 // V3 filters: Profile, Listing, Activity are Owner only; Coach has no Messages or Trials. Staff (P70, D-04): Owner manages; Admin may open it read-only
 // ("Only the owner manages staff."). The pinned Owner and Coach lists are unchanged.
 export function menuRowsFor(role: MenuRole): MenuRow[] {
-  return MENU_ROWS.filter(r => {
+  // G6 P82 N3: an Admin's Staff row says what the page shows (read-only), not actions the Admin cannot take.
+  const adminStaff = (r: MenuRow): MenuRow => role === 'Admin' && r.key === 'staff' ? { ...r, subtitle: 'Only the owner manages staff' } : r;
+  return MENU_ROWS.map(adminStaff).filter(r => {
     if (role !== 'Owner' && ['profile', 'listing', 'activity'].includes(r.key)) return false;
     if (role === 'Coach' && r.key === 'staff') return false;
     if (role === 'Coach' && ['messages', 'trials'].includes(r.key)) return false;
