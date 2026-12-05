@@ -1,0 +1,44 @@
+name: Ensure Vercel preview for the exact commit
+
+# Blocker PQB-04: Vercel stopped building pushes to MM/development on 5 Dec 2026 (cause unknown).
+# This job makes the preview deterministic: if the normal Git build has not produced a Vercel success
+# status within about 80 seconds, it creates the preview for that exact commit through the Vercel API.
+# Preview only, never production. Needs the repository secret VERCEL_TOKEN.
+
+on:
+  push:
+    branches:
+      - MM/development
+    paths-ignore:
+      - docs/product/SESSION_STATE.md
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character commit on MM/development (default is the branch tip)
+        required: false
+
+permissions:
+  contents: read
+  statuses: read
+
+concurrency:
+  group: ensure-vercel-preview-${{ github.event.inputs.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  ensure:
+    if: github.repository == 'appsworld2027/Parent-plus-'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the script
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.sha || github.sha }}
+          persist-credentials: false
+      - name: Ensure a READY preview and Vercel status for this commit
+        env:
+          ENSURE_SHA: ${{ github.event.inputs.sha || github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: bash scripts/ensure-vercel-preview.sh

@@ -14,7 +14,7 @@ test('TP-14 a coach describes teaching, edits the draft, approves; it survives a
   await expect(page.getByText('Only you can see this for now. Parents do not see it yet.')).toBeVisible();
   await expect(page.getByText('No teaching path yet')).toBeVisible();
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill('First month we roll and pinch clay. Then pinch pots.');
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('First month we roll and pinch clay. Then pinch pots.');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByText(/Template draft/)).toBeVisible();
   await page.getByLabel('Stage 1 name', { exact: true }).fill('Fictional first month');
@@ -32,7 +32,7 @@ test('TP-02 a blank description is refused with a message', async ({ page }) => 
 test('TP-07 approving with an empty stage name is refused and nothing is approved', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.');
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('We roll clay.');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await page.getByLabel('Stage 1 name', { exact: true }).fill('');
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
@@ -40,7 +40,7 @@ test('TP-07 approving with an empty stage name is refused and nothing is approve
 });
 test('TP-06 editing after approval keeps version 1 in view until approved again, then shows version 2', async ({ page }) => {
   await openBatch(page);
-  const make = async (name: string) => { await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.'); await page.getByRole('button', { name: 'Draft my path', exact: true }).click(); await page.getByLabel('Stage 1 name', { exact: true }).fill(name); };
+  const make = async (name: string) => { await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('We roll clay.'); await page.getByRole('button', { name: 'Draft my path', exact: true }).click(); await page.getByLabel('Stage 1 name', { exact: true }).fill(name); };
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click(); await make('Fictional v1');
   await page.getByRole('button', { name: 'Approve path', exact: true }).click(); await expect(page.getByText('Approved version 1')).toBeVisible();
   await page.getByRole('button', { name: 'Describe changes to how you teach', exact: true }).click(); await make('Fictional v2');
@@ -53,7 +53,7 @@ test('TP-06 editing after approval keeps version 1 in view until approved again,
 test('TP-16 the coach adds a second stage by hand, names it, and approves two stages', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.');
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('We roll clay.');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await page.getByRole('button', { name: 'Add stage', exact: true }).click();
   await page.getByLabel('Stage 4 name', { exact: true }).fill('Fictional extra stage');
@@ -63,7 +63,7 @@ test('TP-16 the coach adds a second stage by hand, names it, and approves two st
 
 async function approveOne(page: Page, name: string) {
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill('We roll clay.');
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('We roll clay.');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await page.getByLabel('Stage 1 name', { exact: true }).fill(name);
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
@@ -84,4 +84,44 @@ test('TP-32 if sharing fails the path stays approved on the device, the coach is
   await expect(page.getByText('Shared with parents of this batch.', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Share with parents', exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__pathFixture.published.length)).toBe(1);
+});
+test('S-05 the four questions come one at a time with the speak-or-type hint; the draft keeps the coach words and parents are told nothing is shared', async ({ page }) => {
+  await openBatch(page);
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await expect(page.getByText('Speak in English, Hindi or a mix. You can also type.', { exact: false })).toBeVisible();
+  await expect(page.getByText('Question 1 of 4', { exact: false })).toBeVisible();
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('Pehle mahine mein bachche ko mitti se dosti karne dete hain.');
+  await page.getByRole('button', { name: 'Next question', exact: true }).click();
+  await expect(page.getByText('Question 2 of 4', { exact: false })).toBeVisible();
+  await page.getByLabel('What tells you a child is ready for the next thing?', { exact: true }).fill('Jab bachcha khud bole main yeh banaunga.');
+  await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
+  await expect(page.getByLabel('Stage 1 activities', { exact: true })).toHaveValue('Pehle mahine mein bachche ko mitti se dosti karne dete hain.');
+  await expect(page.getByLabel('Stage 1 signs', { exact: true })).toHaveValue('Jab bachcha khud bole main yeh banaunga.');
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(page.getByText('Approved version 1')).toHaveCount(0);
+});
+test('S-06 a stage that reads as a promise is refused with the exact wording and nothing is approved', async ({ page }) => {
+  await openBatch(page);
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('We roll clay.');
+  await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
+  await page.getByLabel('Stage 1 name', { exact: true }).fill('will master by age 6');
+  await page.getByRole('button', { name: 'Approve path', exact: true }).click();
+  await expect(page.getByText('This reads as a promise about a child. Say what the class works on instead.')).toBeVisible();
+  await expect(page.getByText('Approved version 1')).toHaveCount(0);
+  await page.getByLabel('Stage 1 name', { exact: true }).fill('Rolls a coil');
+  await page.getByRole('button', { name: 'Approve path', exact: true }).click();
+  await expect(page.getByText('Approved version 1')).toBeVisible();
+});
+test('S-05 v4 talk screen: Skip moves on, the sample route labels the draft as not expert reviewed, and nothing is approved until the coach approves', async ({ page }) => {
+  await openBatch(page);
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await expect(page.getByText('Tell us how you teach', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(page.getByText(/Question 2 of 4/)).toBeVisible();
+  await page.getByRole('button', { name: 'I would rather start from a sample', exact: true }).click();
+  await expect(page.getByText('Samples are starting points. No expert has reviewed them. Cut and change anything.')).toBeVisible();
+  await page.getByRole('button', { name: 'Use Clay and craft', exact: true }).click();
+  await expect(page.getByText(/Sample: Clay and craft \(not reviewed by an expert\)/)).toBeVisible();
+  await expect(page.getByText('Approved version 1')).toHaveCount(0);
 });

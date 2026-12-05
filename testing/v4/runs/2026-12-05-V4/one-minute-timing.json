@@ -1,0 +1,12 @@
+{
+ "seconds": 1.567,
+ "limit": 60,
+ "steps": {
+  "class opened": 0.408,
+  "6 children marked": 1.069,
+  "attendance saved": 1.235,
+  "2 notices tapped": 1.487,
+  "notes saved": 1.567
+ },
+ "note": "fixture backend, Chromium headless, no network latency"
+}
