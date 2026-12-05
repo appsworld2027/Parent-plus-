@@ -75,3 +75,11 @@ describe('S-03 duplicate first names keep separate ids across a retry', () => {
     expect(again.childIds).toEqual(first.childIds);
   });
 });
+
+describe('S-03 class name already used', () => {
+  it('a class name that already exists is refused (any case)', () => {
+    const base = { batchName: 'Saturday Art', startTime: '16:30', childText: 'Aarav' };
+    expect(validateQuickStart({ ...base, existingClassNames: ['saturday art'] })).toBe('A class with this name already exists.');
+    expect(validateQuickStart({ ...base, existingClassNames: ['Sunday Clay'] })).toBeNull();
+  });
+});

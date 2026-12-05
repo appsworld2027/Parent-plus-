@@ -1,7 +1,7 @@
 // Coach Plus slice A: quick start. One short form creates a batch, its children and today's class, then opens attendance.
 // Pure rules + a resumable runner (stable ids make a retry safe: nothing is created twice).
 export const MAX_QUICK_CHILDREN = 12;
-export type QuickInput = { batchName: string; startTime: string; childText: string };
+export type QuickInput = { batchName: string; startTime: string; childText: string; existingClassNames?: string[] };
 export type Parsed = { names: string[]; error: string | null; warnings: string[] };
 // Same names are all kept (two real children can share a first name) and the coach is warned; nothing is merged (S-03).
 export function parseChildNames(text: string): Parsed {
@@ -18,6 +18,7 @@ export function parseChildNames(text: string): Parsed {
 }
 export function validateQuickStart(i: QuickInput): string | null {
   if (!i.batchName.trim() || i.batchName.trim().length > 100) return 'Enter a class name, up to 100 characters.';
+  if ((i.existingClassNames ?? []).some(n => n.trim().toLowerCase() === i.batchName.trim().toLowerCase())) return 'A class with this name already exists.';
   const m = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(i.startTime.trim());
   if (!m) return 'Enter the start time as hours and minutes, for example 16:30.';
   if (Number(m[1]) > 22) return 'Start the class before 23:00 so it ends the same day.';
