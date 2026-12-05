@@ -71,3 +71,6 @@ Workspace foundation candidates 015-021 and the account-eligibility / attendance
 
 ## Original records (kept, not rewritten)
 [docs/product/checkpoints/](../product/checkpoints/) (hosted-change entries), [2026-11-27-to-29-session-state-log.md](../product/checkpoints/2026-11-27-to-29-session-state-log.md) ("Hosted DB log"), [docs/product/coach-plus/DECISIONS_LOG.md](../product/coach-plus/DECISIONS_LOG.md).
+
+## 4 Dec 2026: notify-batch redeployed (wave 0, W0-T2)
+Edge Function `notify-batch` on parentplus-dev now version 6 (index.ts + payload.ts, verify_jwt on): push body is the constant content-free payload; coach text and batch name are never sent. Verified with `get_edge_function` (files match MM/development, sha256 1f80c692…). No schema change.
