@@ -27,6 +27,9 @@ Founder request 5 Dec 2026: an AI QA module that writes full scenarios (types, d
 ## 6. Known traps
 Blocker-register positions are from the founder's 4 Dec summary and are unverified today. Branch limit exceeded (6 of 5). `qa-lab.yml` change needs the protected-paths PR route.
 
+## 6b. CI on PR #185 (read 5 Dec)
+contract-lock, guard, workspace-concurrency, validate, mirror: success. `lab` (qa-lab.yml): **failure at its first gate step**, "Verify Vercel commit status for the exact base commit": base 7e95465 has no Vercel status. Not caused by this diff; it is blocker QA-04. foundation and browserless-report still running when last read. Status: IN PROGRESS, not merged.
+
 ## 7. Open decisions
 Founder: allow the sixth branch (recommended yes). Product: none.
 
@@ -34,4 +37,4 @@ Founder: allow the sixth branch (recommended yes). Product: none.
 Model: Sonnet 5.5. Token metrics: not measured here (Unknown).
 
 ## 9. Next action
-Open PR into `MM/development`, read CI, merge when green, update register with merge SHA. Then first real run: V1 gate scenarios S-01, S-02, S-33, S-34, S-46 against the exact-SHA preview, using `templates/QA_AGENT_PROMPT.md` in a fresh session.
+PR #185 is open. Get a Vercel preview for the MM/development tip (or accept the `lab` failure as the pre-existing QA-04 blocker), wait for foundation and browserless-report, merge, update register with merge SHA. Then first real run: V1 gate scenarios S-01, S-02, S-33, S-34, S-46 against the exact-SHA preview, using `templates/QA_AGENT_PROMPT.md` in a fresh session.
