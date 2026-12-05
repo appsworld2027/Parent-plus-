@@ -1,5 +1,7 @@
 # Coach Plus test pack: instructions for the testing AI
 
+**Rules for every AI tool are in [`qa/ai-qa/README.md`](../../qa/ai-qa/README.md) section 0** (cloud-only route, two layers, remark columns, this file as the single scenario index). Remark columns `remark_category`, `remark`, `suggestion`, `impact`, `effort`, `remark_evidence`, `remark_by` hold expert quality feedback and never change `tester_status`.
+
 ## Founder testing direction — 2 Dec 2026
 
 Vercel web preview is the primary functional test interface for both Coach Plus and Parent Plus, using only the verified `parentplus-dev` project (`zcgcnycnanqkbdlwojln`). Run every applicable feature through the deployed browser UI; use Playwright, Vitest, component, database and other automated tests as complementary evidence, not as substitutes for hosted journey coverage. Record the exact deployment commit separately from branch head and automated-run commit. An older preview may be tested, but do not certify newer code from it.

@@ -49,6 +49,42 @@ Secrets in place (founder confirmed 5 Dec 2026): `VERCEL_TOKEN`, `SUPABASE_DEV_Q
 | Known blockers and their fixes | `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md` |
 | Live session and branch state | `docs/product/SESSION_STATE.md` |
 
+### 0.5 Cloud only, and the execution route (in this order)
+Everything runs in the cloud. Nothing needs the founder's computer, and nothing costs money.
+1. **Claude Code cloud session, Playwright with headless Chromium** (default). Proven 5 Dec 2026: the cloud sandbox reached the `MM/development` preview (HTTP 200) and Supabase Dev, and headless Chromium loaded and screenshotted the app. Use `executablePath: '/usr/bin/google-chrome'` if the Playwright browser download is blocked.
+2. **GitHub Actions** (`qa-hosted-headless.yml` on every push to MM/development; `qa-hosted-write-journeys.yml` for signed-in writes) when a session's sandbox cannot reach the app, and for repeatable regression runs.
+3. **Chrome screen control** (Claude in Chrome, the desktop app's browser) is the **last resort**, only when 1 and 2 both fail; say why in the run record.
+Codex and similar tools follow the same order if their sandbox can reach the app; chat-only tools stay in the "no repo" row of 0.1.
+
+### 0.6 Two layers of testing (both on every scenario a tester touches)
+| Layer | Who does it | Result |
+|---|---|---|
+| 1. Contract check | Playwright steps against the expected result (scripted in CI, or driven live by the AI) | `tester_status`: PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN, with `tester_evidence` |
+| 2. Expert review | The AI acting as a senior QA engineer and product manager, using the app hands-on in a real browser: navigation, timing, network, console, keyboard, sizes, wording | Remark columns below. **Never changes `tester_status`.** |
+
+Explore, then pin: every defect or important behaviour found in layer 2 becomes a scripted browser test so it is checked on every merge.
+
+**Remark columns** (master pack `testing/test-pack/scenarios.csv` and its Excel; one remark per row, more remarks go in the run's `REMARKS.csv` keyed by `test_id`):
+| Column | Allowed values |
+|---|---|
+| `remark_category` | Usability and flow · Visual and prototype parity · Content and wording · Accessibility · Performance and reliability · Trust, privacy and safety |
+| `remark` | What the reviewer observed, one or two sentences |
+| `suggestion` | The concrete improvement (for example: move "Show password" into an eye icon inside the password field) |
+| `impact` | High · Medium · Low (for the user, not for the code) |
+| `effort` | Small · Medium · Large (best estimate) |
+| `remark_evidence` | Screenshot or trace file that shows it; no remark without evidence |
+| `remark_by` | Tool and session, for example `Claude Code Q7` |
+
+Rules: suggestions are "not separately approved"; the founder decides which become work. The same remark across many scenarios is merged once per feature in the run's improvement list, not repeated.
+
+### 0.7 Single source of scenarios and their index
+- **The master index is `testing/test-pack/scenarios.csv` (Excel: `Coach_Plus_Test_Pack.xlsx`).** Every AI tool reads scenarios from here. Index = `test_id` (unique), grouped by `area` and `feature`; `test_type`, `priority`, `expected_basis` and `preconditions` say what and why.
+- It is generated, never hand-edited: authors edit `docs/product/<feature>/SCENARIOS.csv` and `TEST_DATA.csv`, then run `python3 scripts/build-test-pack.py`. V4 contracts `testing/v4/scenarios/S-xx-*.md` are the oracle for the V4 features and must each be traced to pack rows.
+- Scenarios are written with the feature (AGENTS.md C1), not by QA after the fact. QA's job is to check completeness against V4 and the PRD (`npm run qa:ai:coverage`), fill gaps in the feature folders, and test.
+
+### 0.8 Orchestration (Claude Code only)
+One QA orchestrator session (QA chain, `Claude QA | Q<n> | QA Orchestrator`, record in `testing/QA_SESSION_STATE.md`, separate from the P28 build chain) owns the cycle: it picks the exact commit, checks preconditions, splits work into nested QA sessions with disjoint features, merges their PRs one at a time, rebuilds the pack, runs the independent review and writes the executive dashboard. Nested sessions each test a slice hands-on (both layers) and return evidence; none of them exists only to write scenarios.
+
 Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templates/QA_AGENT_PROMPT.md).
 
 ## 1. The chain that must hold (every run)
