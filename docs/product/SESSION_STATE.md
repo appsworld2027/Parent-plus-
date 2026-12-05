@@ -36,13 +36,14 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | **AI tool (orchestrator P28)** | Merge green PRs one at a time; P31 gets G1 through a fresh reviewer; P35 closes the 14 red voice cases, then a fresh G2 re-review; when G1 passes start the money (L5) and growth (L6) lanes within the five-branch limit; keep this record current. |
 | **Founder** | One click when convenient: in the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag, not a credential); until then the voice function answers "setup needed". Optional: delete merged branches; send the `contract-lock` workflow change (#156 part) as your own PR. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P37)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P38)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P35 | **Active** | ↳ `Active \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P36 | **Active** | ↳ `Active \| P36 \| V5 money lane` | Phase V5 money, gate G5: UPI link, fee plans, claims, credit notes, reconciliation (lane L5) | created by P28; owns src/fees, migrations 1400-1499, testing/v4/{unit,db}/money; branch ai/v5-money-20261205 |
+| P37 | **Active** | ↳ `Active \| P37 \| V5 money screens and G5` | Successor of P36: finish V5 screens, merge #194, G5 reviewer | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
 | P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | PR #187 MERGED b868832; hosted run NOT RUN (needs hosted secrets) |
@@ -51,7 +52,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
-P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 4 (P28, P31, P35, P36).
+P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 5 (P28, P31, P35, P36, P37).
 
 ## Wave 1 finish (P29, 5 Dec 2026, PR #184, branch ai/coach-w1-finish-20261205 from 73c222c)
 **State: code, tests, docs and parentplus-dev changes done; PR into MM/development (see Pull requests); the wave is "Testing complete" and merged (#184 413f44f, #186 7bd6ca9). Not "Ready for founder testing" until (1) the dev-only secret below is entered and (2) the Today lane wires the Needs-you row.**
