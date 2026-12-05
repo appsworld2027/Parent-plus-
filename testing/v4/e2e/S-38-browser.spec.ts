@@ -7,7 +7,6 @@
 // stub for parent_coach_links, family_messages, family_thread_states and the four thread RPCs on top of it (installed after backend()).
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedTest } from './blocked';
 
 const STUDENT = '00000000-0000-0000-0000-000000000021';
 const BATCH = '00000000-0000-0000-0000-000000000031';
@@ -213,14 +212,14 @@ test('S-38 N5 while blocked the coach cannot send: the server refuses even a lat
   expect(s.msgs.map(m => m.body)).not.toContain('Fictional draft typed before the block');
 });
 
-// Prototype v4 copy not in the product yet (P42): the block question, the "Reported · case opened" pill and the "Reported privately." toast.
-blockedTest('P42', 'S-38 G1 prototype block question reads "No new messages either way."', 'V4', async ({ page }) => {
+// Prototype v4 copy (G4 review P79, built by P74): the block question, the "Reported · case opened" pill and the "Reported privately." toast.
+test('S-38 G1 prototype block question reads "No new messages either way."', async ({ page }) => {
   await openThread(page);
   await btn(page, 'Block conversation').click();
   await expect(page.getByText('No new messages either way.', { exact: false })).toBeVisible({ timeout: 3000 });
 });
 
-blockedTest('P42', 'S-38 G2 after reporting, the thread shows the pill "Reported · case opened" and the toast "Reported privately."', 'V4', async ({ page }) => {
+test('S-38 G2 after reporting, the thread shows the pill "Reported · case opened" and the toast "Reported privately."', async ({ page }) => {
   await openThread(page);
   await btn(page, 'Report conversation').click();
   await page.getByRole('textbox', { name: 'Reason for report', exact: true }).fill(REASON);
@@ -229,7 +228,7 @@ blockedTest('P42', 'S-38 G2 after reporting, the thread shows the pill "Reported
   await expect(page.getByText('Reported privately.', { exact: true })).toBeVisible({ timeout: 3000 });
 });
 
-blockedTest('P42', 'S-38 G3 once reported, the Report action is replaced so the same thread cannot be reported twice by tapping again', 'V4', async ({ page }) => {
+test('S-38 G3 once reported, the Report action is replaced so the same thread cannot be reported twice by tapping again', async ({ page }) => {
   await openThread(page);
   await btn(page, 'Report conversation').click();
   await page.getByRole('textbox', { name: 'Reason for report', exact: true }).fill(REASON);
@@ -251,7 +250,7 @@ test('S-38 N6 offline: Block is not applied and no success message appears', asy
   expect((await fx(page))?.calls ?? []).not.toContain('block');
 });
 
-blockedTest('P42', 'S-38 G4 offline block says "You are offline. Nothing was changed or sent."', 'V4', async ({ page, context }) => {
+test('S-38 G4 offline block says "You are offline. Nothing was changed or sent."', async ({ page, context }) => {
   await openThread(page);
   await btn(page, 'Block conversation').click();
   await context.setOffline(true);
