@@ -20,6 +20,10 @@ export async function feesBackend(page: Page, options: { missing?: boolean } = {
     window.fetch = async (input, init) => {
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, window.location.origin);
       const path = url.pathname;
+      // V5 money screens: a spec may set window.__v5Mock = { <endpoint name>: <json> } to serve those calls (screenshots, success states).
+      const v5 = (window as unknown as { __v5Mock?: Record<string, unknown> }).__v5Mock;
+      const hit = v5 && url.hostname.endsWith('.supabase.co') ? Object.keys(v5).find(k => path.endsWith(`/${k}`)) : undefined;
+      if (hit) return new Response(JSON.stringify(v5![hit]), { status: 200, headers: { 'Content-Type': 'application/json' } });
       if (!url.hostname.endsWith('.supabase.co') || !/fee_invoice_balances|fee_invoice_disputes|\/rpc\/(create_fee_invoice|record_manual_fee_payment|reverse_manual_fee_payment|void_fee_invoice|get_fee_invoice|collect_student_fee|set_fee_invoice_dispute)$/.test(path)) return original(input,init);
       const payload = JSON.parse(String(init?.body ?? '{}'));
       const response = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
