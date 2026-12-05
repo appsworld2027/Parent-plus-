@@ -1,4 +1,16 @@
-# V4 class day (lane L4, gate G4): author evidence, 5 Dec 2026 (P59, branch ai/v4-classday3-20261205)
+# V4 class day (lane L4, gate G4): author evidence, 5 Dec 2026
+
+## P68 fixes after the first independent G4 review (P65 FAILED), branch ai/v4-classday-notice-20261205
+| P65 item | Fix | Evidence |
+|---|---|---|
+| F1 security: `send_batch_announcement` had no broadcast rate limit | Candidate 202612051860 adds `coach_private.claim_broadcast` to new sends (repeat key claims nothing); applied to parentplus-dev only after checkpoint 7a5d24c, read back | `testing/v4/db/classday/s39-send-rate-limit.db.test.ts` 6 PASS (4 shown failing first); PR for branch ai/v4-classday-ratelimit-20261205; `docs/engineering/DATABASE_CHANGES.md` |
+| F2 drift: PR #236 open and dirty | Merged origin/MM/development into ai/v4-classday4-20261205 (fixtures take MM's fixed 2027-03-10 date), pushed bf702f0 | class-day DB tests 99 PASS; merge waits for a green `foundation` (base MM/development is red from other lanes) |
+| Screens S-35 = S-39 (same top-of-page image) | `snap(page, name, focus)` scrolls the card into view; S-35 and S-39 retaken on their cards; new app screens S-17, S-18, S-19, S-36; prototype screens S-17, S-18, S-19 from coach-plus-prototype-v4.html | `screens/` (md5 differ, see PR body) |
+| S-15 control differs from v4 | **PROVISIONAL PM exception (P68, reversible):** keep "first date + number of weeks (1 to 12)" for G4. Reason: the v4 promise (preview lists dates, skips holidays and existing classes, retry creates no duplicates, a changed rule needs a new preview) is met and tested (S-15 B1 to B3, unit); day chips, start/end and "Generate up to" change only how the rule is typed. Options: (A) keep, recommended for G4; (B) build the v4 chips control next in lane L4. Founder may choose B; it is a UI-only change | this row |
+| S-33 T1/T3, S-34 T2/T3 browser legs blocked | Cancelling sends nothing; "I cannot teach today" reviews today in one tap; each held notice has its own Send button (send once per key, in the app only) and flips `notice_state` via `mark_class_notice_sent`; the class page says "Families have not been told about this change." with "Send notice to N families", then "In-app notice queued once for connected guardians." | oracles flipped blockedPage to test (listed in PR body); `tests/classes-cancel-notice.test.ts`, `tests/component/UnwellCard.interact.test.tsx`; older specs UN-02/03/10 and CAN-E2E-01 updated to the v4 rule |
+| S-16 B1, S-37 B1 need Today data | Spec sent to P61 (owner of src/today and App.tsx): both cards are mounted; S-16 needs an own-slot (private lesson) source passed to buildWeek, S-37 needs fixture rows with two recorded absences | still blockedPage until P61 merges |
+
+## Earlier author evidence (P59, branch ai/v4-classday3-20261205)
 
 Author evidence only. The independent G4 reviewer is requested through P28 after this PR merges. Earlier P58 evidence is in the history of this file (git log).
 
@@ -13,7 +25,11 @@ Author evidence only. The independent G4 reviewer is requested through P28 after
 ## Prototype comparison (screens/, app on the left name, `prototype-*` from coach-plus-prototype-v4.html)
 | Screen | App | Prototype | Difference |
 |---|---|---|---|
-| S-15 repeat | S-15-repeat-preview.png | prototype-S-15-repeat.png | App takes first date + number of weeks and shows the dated list; prototype uses day chips, start/end pickers and "Generate up to". Same promise (preview first, retry creates no duplicates). Founder/PM to decide whether to match the chips |
+| S-15 repeat | S-15-repeat-preview.png | prototype-S-15-repeat.png | App takes first date + number of weeks and shows the dated list; prototype uses day chips, start/end pickers and "Generate up to". Same promise (preview first, retry creates no duplicates). PROVISIONAL PM exception recorded above (P68) |
+| S-17 attendance | S-17-attendance-marked.png | prototype-S-17.png | nobody pre-marked; Save button in view |
+| S-18 one-minute | S-18-one-minute-notice.png | prototype-S-18.png | three suggested children, absent ones not offered |
+| S-19 offline | S-19-offline-draft.png | prototype-S-19.png | offline refusal shown, draft kept, no success |
+| S-36 venue | S-36-venue-ends.png | prototype-S-36-venues.png | "Ends within 45 days" on the batch venue card |
 | S-35 make-up | S-35-makeup-propose.png | prototype-S-35-makeups.png | states and 7 of 8 / full copy match; layout simpler |
 | S-38 block / report | S-38-block-confirm.png, S-38-report-receipt.png | prototype-S-38-messages.png | confirm and receipt copy follow the pack |
 | S-39 announce | S-39-announce.png | prototype-S-39-announce.png | count, unconnected child, retry copy present |

@@ -2,7 +2,6 @@
 // No reason about your health is shared.", confirm "Cancel today’s classes", then "Send each notice yourself.". Fictional data; fixture backend.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage } from './_blocked-page';
 
 // The fixture class starts 10:30 UTC today; fix the clock before it so it is still "left today" whenever the suite runs.
 async function openToday(page: Page) {
@@ -15,7 +14,7 @@ async function openToday(page: Page) {
 const posts = (page: Page) => page.evaluate(() => (window as any).__announceFixture.posts as string[]);
 const status = (page: Page) => page.evaluate(() => (window as any).__coachFixture.classes[0].status as string);
 
-blockedPage('P31', 'S-33 T1 Today offers a button named "I cannot teach today" (prototype wording; the coach never has to type or tap a health word)', 'V1', async page => {
+test('S-33 T1 Today offers a button named "I cannot teach today" (prototype wording; the coach never has to type or tap a health word)', async ({ page }) => {
   await openToday(page);
   await expect(page.getByRole('button', { name: 'I cannot teach today', exact: true })).toBeVisible({ timeout: 3000 });
 });
@@ -29,7 +28,7 @@ test('S-33 T2 reviewing the day lists the class and a family notice with no heal
   expect(await posts(page)).toHaveLength(0);
   expect(await status(page)).toBe('scheduled');
 });
-blockedPage('P42', 'S-33 T3 after "Cancel today’s classes" the class is Cancelled but NO notice has gone out; the coach sends each notice herself', 'V1', async page => {
+test('S-33 T3 after "Cancel today’s classes" the class is Cancelled but NO notice has gone out; the coach sends each notice herself', async ({ page }) => {
   await openToday(page);
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
