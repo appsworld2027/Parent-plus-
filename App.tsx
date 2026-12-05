@@ -51,6 +51,7 @@ import { overdueRows } from './src/today/overdueFees';
 import { CoachMessagesToday } from './src/messages/inboxToday';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
 import { NeedsYou } from './src/today/NeedsYou';
+import { CheckinsCard } from './src/checkins/CheckinsCard';
 import { VoiceDraftsRow } from './src/today/VoiceDraftsRow';
 import { loadPendingDrafts, type PendingDraft } from './src/voice/service';
 import { OfflineNote } from './src/ui/NoConnect';
@@ -247,6 +248,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
           {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
           {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} />}
+          {auth.academy && <CheckinsCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>
             <NeedsYou
