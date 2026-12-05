@@ -12,20 +12,20 @@ describe('S-34 database leg', () => {
     const before = await count();
     await m.cancel(C.c1, 'Heavy rain');
     expect(await m.classRow(C.c1)).toEqual({ status: 'cancelled', cancel_reason: 'Heavy rain' });
-    await m.save(C.c1, A.b1, '2026-12-05', 10, 'scheduled');
+    await m.save(C.c1, A.b1, '2027-03-10', 10, 'scheduled');
     expect(await m.classRow(C.c1)).toEqual({ status: 'scheduled', cancel_reason: null });
     expect(await count()).toBe(before);
   });
   it('S-34 D2 cancel, restore, cancel again and restore again keep one row for the class (no duplicates, same id)', async () => {
     const before = await count();
-    for (let i = 0; i < 2; i++) { await m.cancel(C.c2, 'Heavy rain'); await m.save(C.c2, A.b2, '2026-12-05', 14, 'scheduled'); }
+    for (let i = 0; i < 2; i++) { await m.cancel(C.c2, 'Heavy rain'); await m.save(C.c2, A.b2, '2027-03-10', 14, 'scheduled'); }
     expect(await count()).toBe(before);
     expect(Number((await m.one('select count(*)::int n from public.class_sessions where id=$1', [C.c2])).n)).toBe(1);
   });
   it('S-34 D3 cancelling twice is refused so one cancel stays one cancel; the plain class save cannot cancel without a reason', async () => {
     await m.cancel(C.c1, 'Heavy rain');
     expect(await m.accepted('select public.cancel_class($1,$2)', [C.c1, 'Heavy rain'])).toBe(false);
-    expect(await m.accepted('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [A.academy, C.c3, A.b3, '2026-12-05T17:00:00Z', '2026-12-05T18:00:00Z', 'Room 1', 'cancelled'])).toBe(false);
+    expect(await m.accepted('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [A.academy, C.c3, A.b3, '2027-03-10T17:00:00Z', '2027-03-10T18:00:00Z', 'Room 1', 'cancelled'])).toBe(false);
     expect((await m.classRow(C.c3)).status).toBe('scheduled');
   });
   it('S-34 D4 another academy owner and a parent cannot cancel or restore the class', async () => {
@@ -33,7 +33,7 @@ describe('S-34 database leg', () => {
     for (const u of [U.otherCoach, U.parent]) {
       await m.as(u);
       expect(await m.accepted('select public.cancel_class($1,$2)', [C.c2, 'Not mine'])).toBe(false);
-      expect(await m.accepted('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [A.academy, C.c1, A.b1, '2026-12-05T10:00:00Z', '2026-12-05T11:00:00Z', 'Room 1', 'scheduled'])).toBe(false);
+      expect(await m.accepted('select public.save_class_session($1,$2,$3,$4::timestamptz,$5::timestamptz,$6,$7)', [A.academy, C.c1, A.b1, '2027-03-10T10:00:00Z', '2027-03-10T11:00:00Z', 'Room 1', 'scheduled'])).toBe(false);
     }
     await m.as(U.coach);
     expect((await m.classRow(C.c1)).status).toBe('cancelled');
