@@ -72,7 +72,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     const draft = reminder(academy.name ?? 'Your academy', inv, today); if (!draft) return;
     const phone = await phoneFor(inv.enrolment_id); const link = phone ? whatsappLink(phone, draft.text) : null;
     if (link) { setReceiptNote(''); void Linking.openURL(link); } else setReceiptNote('No parent phone number on file. Add one in Students to send a reminder.');
-    try { await recordReminder(academy.id, inv.id, draft.level, reminderChannel(!!link), randomUUID()); } catch { /* the log is a record only; the reminder itself already went */ }
+    if (link) try { await recordReminder(academy.id, inv.id, draft.level, reminderChannel(true), randomUUID()); } catch { /* the log is a record only; the reminder itself already went */ }
   }
   async function loadReceiptPhone(enrolmentId: string) {
     setReceiptPhone(null);
@@ -204,10 +204,12 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     lock.current = true; setBusy(true); setBulk(null); error(''); notice('');
     let made = 0;
     try {
-      try { await applyDueFeePlans(academy.id); } catch { /* billing continues with the fee on the batch; the invoice screen shows what was billed */ }
-      for (const row of plan.rows) {
+      let rows = plan.rows;
+      // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
+      try { await applyDueFeePlans(academy.id); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { /* billing continues; the server rejects a stale amount instead of billing it */ }
+      for (const row of rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: `${plan.month}-10`, amount: row.amount } };
-        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${plan.rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
+        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
         setPending(snapshot); setPendingDurable(true);
         try { await executeFee(academy.id, snapshot.operation); }
         catch (failure) {

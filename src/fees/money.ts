@@ -39,6 +39,7 @@ export function reconciliationLines(r: Reconciliation): ReconLine[] {
     { kind: 'amount', label: 'Expected', value: formatFee(r.expected_paise) }, { kind: 'amount', label: 'Credit notes', value: formatFee(r.credit_paise) },
     { kind: 'amount', label: 'Received', value: formatFee(r.received_paise) }, { kind: 'amount', label: 'Still to collect', value: formatFee(r.outstanding_paise) }];
   const n = r.awaiting_confirmation.length, v = r.reversed.length, d = r.open_disputes.length;
+  if (r.excess_paise > 0) lines.push({ kind: 'amount', label: 'Received above the fee', value: formatFee(r.excess_paise) });
   if (n) lines.push({ kind: 'item', label: `${n} ${n === 1 ? 'family says' : 'families say'} paid, waiting for your check` });
   if (v) lines.push({ kind: 'item', label: `${v} ${v === 1 ? 'receipt' : 'receipts'} reversed` });
   if (d) lines.push({ kind: 'item', label: `${d} open ${d === 1 ? 'dispute' : 'disputes'}` });

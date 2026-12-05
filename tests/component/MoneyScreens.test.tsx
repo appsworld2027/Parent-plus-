@@ -13,7 +13,7 @@ import { reminder } from '../../src/fees/reminder';
 let root: Root, host: HTMLElement;
 beforeEach(() => { vi.clearAllMocks(); document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
   svc.loadPaymentSettings.mockResolvedValue(null); svc.savePaymentSettings.mockResolvedValue(undefined); svc.setFeePlan.mockResolvedValue(undefined);
-  svc.loadReconciliation.mockResolvedValue({ month: '2026-11', expected_paise: 500000, credit_paise: 10000, received_paise: 300000, outstanding_paise: 190000, excess_paise: 0,
+  svc.loadReconciliation.mockResolvedValue({ month: '2026-11', expected_paise: 500000, credit_paise: 10000, received_paise: 300000, outstanding_paise: 190000, excess_paise: 25000,
     awaiting_confirmation: [{ claim_id: 'c1', invoice_id: 'i1', claimed_at: '2026-12-01' }], reversed: [{ payment_id: 'p1', invoice_id: 'i2', amount_paise: 50000, reason: 'Wrong amount' }], open_disputes: ['d1'] }); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 const show = async (el: React.ReactElement) => { await act(async () => { root.render(el); }); await act(async () => {}); };
@@ -63,9 +63,9 @@ describe('FeePlanVersionCard', () => {
 describe('ReconciliationCard', () => {
   it('lists expected vs received first and the mismatches separately, and asks for the follow-up through the callback', async () => {
     const onFollowup = vi.fn(); await show(<ReconciliationCard academy="a1" month="2026-11" onOpenInvoice={onFollowup} />);
-    const t = host.textContent ?? ''; expect(t).toContain('Expected'); expect(t).toContain('₹5,000'); expect(t).toContain('Still to collect'); expect(t).toContain('1 family says paid'); expect(t).toContain('1 receipt reversed'); expect(t).toContain('1 open dispute');
+    const t = host.textContent ?? ''; expect(t).toContain('Expected'); expect(t).toContain('₹5,000'); expect(t).toContain('Still to collect'); expect(t).toContain('1 family says paid'); expect(t).toContain('1 receipt reversed'); expect(t).toContain('1 open dispute'); expect(t).toContain('Received above the fee: ₹250'); expect(t).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}/);
     expect(t.indexOf('Expected')).toBeLessThan(t.indexOf('family says paid'));
-    await act(async () => { btn('Open invoice i1').click(); }); expect(onFollowup).toHaveBeenCalledWith('i1');
+    await act(async () => { btn('Open paid claim 1 of 1').click(); }); expect(onFollowup).toHaveBeenCalledWith('i1');
   });
   it('a failed load shows a retry, never zeros', async () => {
     svc.loadReconciliation.mockRejectedValue(new Error('x')); await show(<ReconciliationCard academy="a1" month="2026-11" onOpenInvoice={() => {}} />);

@@ -52,8 +52,8 @@ export function ReconciliationCard({ academy, month, onOpenInvoice }: { academy:
   if (!data) return <View style={s.card}><Text style={s.body}>Loading…</Text></View>;
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Reconciliation {data.month}</Text>
     {reconciliationLines(data).map(l => <Text key={l.label} style={s.body}>{l.kind === 'amount' ? `${l.label}: ${l.value}` : l.label}</Text>)}
-    {data.awaiting_confirmation.map(a => <Btn key={a.claim_id} label={`Open invoice ${a.invoice_id}`} onPress={() => onOpenInvoice(a.invoice_id)} />)}
-    {data.reversed.map(r => <Btn key={r.payment_id} label={`Open invoice ${r.invoice_id}`} onPress={() => onOpenInvoice(r.invoice_id)} />)}</View>;
+    {data.awaiting_confirmation.map((a, i) => <Btn key={a.claim_id} label={`Open paid claim ${i + 1} of ${data.awaiting_confirmation.length}`} onPress={() => onOpenInvoice(a.invoice_id)} />)}
+    {data.reversed.map((r, i) => <Btn key={r.payment_id} label={`Open reversed receipt ${i + 1} of ${data.reversed.length}`} onPress={() => onOpenInvoice(r.invoice_id)} />)}</View>;
 }
 function Btn({ label, onPress, disabled = false }: { label: string; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={onPress} style={[s.button, disabled && { opacity: 0.5 }]}><Text style={s.buttonText}>{label}</Text></Pressable>;
