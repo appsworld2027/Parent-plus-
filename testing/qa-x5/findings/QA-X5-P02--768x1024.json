@@ -1,0 +1,11 @@
+{
+  "test_id": "QA-X5-P02",
+  "screen": "Parent signup",
+  "viewport": "768x1024",
+  "url": "http://127.0.0.1:18081/parent/signup",
+  "loadMs": 770,
+  "axe": [],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 0
+}
