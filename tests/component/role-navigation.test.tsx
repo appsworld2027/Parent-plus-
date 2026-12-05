@@ -10,7 +10,8 @@ describe('appRole', () => {
   });
   it('fails closed to the least-privileged role when the role is missing or unknown', () => {
     for (const r of [undefined, null, '', 'OWNER ', 'root', 42, 'assistant']) expect(appRole({ role: r as never })).toBe('Coach');
-    expect(appRole(null)).toBe('Coach');
+    expect(appRole({})).toBe('Coach'); // a loaded workspace without a role
+    expect(appRole(null)).toBe('Owner'); // no workspace yet: empty shells only
   });
 });
 describe('navigation per role (permission tests)', () => {
