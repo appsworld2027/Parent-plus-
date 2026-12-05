@@ -16,7 +16,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q8 | Not started | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 |
 | Q9 | Not started | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted | branch qa/coach-v5-v8 |
 | Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
-| Q11 | Not started | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting |
+| Q11 | Done (5 Dec) | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting; see Q11 section |
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
@@ -56,7 +56,9 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | QA-DEF-202 | S4 | "Families could not load" on Today under fixture transport | seen, fixture-backed | Open, likely fixture gap |
 | QA-DEF-301 | S2 tooling | `qa_cleanup_parent_plus_run` misses academy_payment_settings, fee_plan_versions | - | Open; additive RPC fix |
 | QA-DEF-302 | S3 | Menu rows route to existing tabs instead of v4 dedicated views | - | Suspected |
-| QA-DEF-505/507/508 | S3 | ⚡ overlaps first tab; Fees month chips; Post layout vs v4 | - | Open |
+| QA-DEF-505 | S3 | ⚡ overlaps first tab | no ⚡ on 48a0139b (Q11) | **No longer reproduces**; regression check pinned |
+| QA-DEF-507 | S3 | Fees month chips Nov·Dec·Jan (v4: Oct·Nov·Dec) | still reproduces (Q11) | Open |
+| QA-DEF-508 | S3 | Post layout vs v4 | copy now matches v4; layout still differs (Q11) | Open (layout only) |
 
 Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No horizontal overflow, no unlabeled controls, keyboard sign-in fully operable.
 
@@ -75,3 +77,20 @@ Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No ho
 1. Merge #249 → #262 → #267 → #263 → #259 when CI shows only SS-06 / S-16 B1 (known base failures; independent review recorded above).
 2. Lanes Q7-Q11 run; each records here on its own branch section.
 3. After lanes: rebuild pack, dashboard (HTML + Excel) under testing/2026-12-05/, Q12 independent evidence review.
+
+## Q11 Lane E cross-cutting (5 Dec 2026)
+**Target:** `MM/development` @ `48a0139b7a8feecab9eb4098151fddac67073c60`; preview READY `dpl_A7cJbLRWfQpWQeyVY3eaP6VBQxp5` (githubCommitSha verified via Vercel connector). Headless Chrome in the cloud session, fixture transport, fictional data, no backend writes. Evidence: `testing/2026-12-05/Q11-cross-cutting/`.
+
+**Runs:** `e2e/qa-hosted/cross-cutting.spec.ts` 12/12 passed (11 screens × 4 sizes, findings recorded); new `e2e/qa-hosted/q11-cross-cutting.spec.ts` 13 tests: 8 pass, 5 pinned defects fail as expected (test.fail).
+**Pack rows (accessibility, performance, responsive, visual, device: 399):** PASS 114 · FAIL 104 · NOT RUN 181 (row needs feature-specific steps or a deeper screen). `Q11-results.csv`. Mapping is screen-level (feature → screen sweep); NOT RUN rows keep their reason.
+
+**Re-checks of open defects:** 502 still reproduces (Parent Home/Explore unreachable at 1280x800) · 503 still reproduces (aria-required-children, critical, 2 nodes each Parent screen) · 504 still reproduces (label-content-name-mismatch: Coach Today 5, Schedule 1, Students 1, Parent Home 4, Explore 3) · **505 no longer reproduces** (no ⚡ button) · 507 still reproduces (Nov·Dec·Jan) · 508 copy fixed, layout gap remains · 509 still reproduces (Coach Today 1, Parent Home 5). 506/201 duplicate "My week" loading card still seen on every Coach tab.
+
+**Measured:** no colour-contrast violations, no horizontal overflow, no unlabeled controls at any size; reach-to-screen 0.5-1.5 s; tab switch 44-247 ms with 0 requests; keyboard-only sign-in (Enter submits) and tab activation work, focus ring visible. Slow network (400 kbps, 400 ms): sign-in usable after 16.5 s; one 1.76 MB JS bundle (479 KB compressed) serves both apps.
+
+| ID | Sev | Summary | Status |
+|---|---|---|---|
+| QA-DEF-1101 | S3 perf | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-PERF-01/02 | Open, build lane |
+| QA-DEF-1102 | S4 | "Signed in · Opening your workspace" toast stays over the Coach header after the workspace is open (covers bell/menu row on 390x844). Evidence Q11-PAR-01--app-coach-*.png | Open |
+
+**Not run:** screen reader (no AT in sandbox), real devices, deeper screens (Menu, Settings, Trials, Staff, Reports, Path, Parent Week/Together), hosted write journeys. Self-run: independent review pending (Q12).
