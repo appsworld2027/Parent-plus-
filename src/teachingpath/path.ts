@@ -6,7 +6,10 @@ export type PathVersion = { version: number; stages: Stage[]; approvedAt: string
 export type TeachingPath = { batchId: string; draft: { stages: Stage[]; source: string } | null; versions: PathVersion[] };
 export type DraftResult = { stages: Stage[]; source: string };
 // A real model is plugged in behind this interface (server function only, never a key in the app).
-export interface PathDrafter { draft(input: { talk: string }): Promise<DraftResult> }
+export interface PathDrafter { draft(input: { talk: string; answers?: string[] }): Promise<DraftResult> }
+// The four prototype questions (v4 "talk" view), asked one at a time. Answers may be spoken (transcribed elsewhere) or typed.
+export const TALK_QUESTIONS = ['What do you do with a new child in the first month?', 'What tells you a child is ready for the next thing?', 'What do your children usually enjoy or find hard?', 'What might a parent notice after three months of regular classes?'] as const;
+export const TALK_HINT = 'Speak in English, Hindi or a mix. You can also type.';
 
 export const MAX_STAGES = 6, MAX_ITEMS = 6, MAX_TEXT = 120, MAX_VERSIONS = 20;
 const copy = (s: Stage[]): Stage[] => s.map(x => ({ name: x.name, when: x.when, acts: [...x.acts], signs: [...x.signs] }));
@@ -39,24 +42,20 @@ export const stageNames = (p: TeachingPath): string[] => (p.versions[p.versions.
 // What a parent may see: only the latest approved version, never a draft.
 export function parentView(p: TeachingPath): PathVersion | null { const v = p.versions[p.versions.length - 1]; return v ? { ...v, stages: copy(v.stages) } : null; }
 
-const TEMPLATES: Record<string, Stage[]> = {
-  clay: [
-    { name: 'Making friends with clay', when: 'First 1–3 months of regular classes', acts: ['Roll, press and pinch freely', 'Clean-up routine'], signs: ['Touches clay without hesitation', 'Rolls a coil or ball'] },
-    { name: 'Shaping with a plan', when: 'Often months 3–6', acts: ['Pinch pots', 'Joining two pieces'], signs: ['Says what they want to make', 'Joins pieces so they stay'] },
-    { name: 'My own piece', when: 'Often from month 6', acts: ['Plan, make and paint one piece'], signs: ['Finishes a piece over two classes', 'Tells the story of their piece'] }],
-  dance: [
-    { name: 'Finding the beat', when: 'First 1–3 months of regular classes', acts: ['Clap and walk to a beat', 'Warm-up moves'], signs: ['Claps with the music', 'Joins the warm-up'] },
-    { name: 'Joining steps', when: 'Often months 3–6', acts: ['Short two or three step sequences'], signs: ['Joins a short sequence', 'Remembers a step next class'] },
-    { name: 'Showing a dance', when: 'Often from month 6', acts: ['A short group piece'], signs: ['Completes the piece with the group'] }],
-};
 const clip = (t: string) => t.length > MAX_TEXT ? t.slice(0, MAX_TEXT - 1) + '…' : t;
-// Stand-in used when no AI key exists: picks a sample by keyword, else a generic path that quotes the coach's own words.
+// Used when no AI key exists. Never swaps in canned sample text: stages, activities and signs quote the coach's own words (S-05).
+// Positional answers follow TALK_QUESTIONS: 1 first month (activities), 2 ready for next (signs), 3 enjoy or find hard (later activities), 4 what a parent may notice (later signs).
 export const templateDrafter: PathDrafter = {
-  async draft({ talk }) {
+  async draft({ talk, answers }) {
     const text = talk.trim(); if (!text) throw new Error('Describe how you teach, in a few sentences.');
-    const key = Object.keys(TEMPLATES).find(k => new RegExp(`\\b${k}\\b`, 'i').test(text));
-    if (key) return { stages: copy(TEMPLATES[key]), source: 'Template draft (sample for ' + key + ')' };
     const lines = text.split(/(?<=[.!?])\s+|\n/).map(s => s.trim()).filter(Boolean);
+    const pos = answers ? answers.map(a => a.trim()) : text.split('\n').map(a => a.trim());
+    if (pos.filter(Boolean).length >= 2 && (answers || text.includes('\n'))) {
+      const [a0 = '', a1 = '', a2 = '', a3 = ''] = pos; const one = (t: string) => t ? [clip(t)] : [];
+      const stages: Stage[] = [{ name: 'Getting started', when: 'First 1–3 months of regular classes', acts: one(a0), signs: one(a1) }];
+      if (a2 || a3) stages.push({ name: 'Building up', when: 'Often months 3–6', acts: one(a2), signs: one(a3) });
+      return { stages, source: 'Template draft (built from your words)' };
+    }
     const quote = (i: number) => clip(lines[Math.min(i, lines.length - 1)]);
     return { source: 'Template draft (built from your words)', stages: [
       { name: 'Getting started', when: 'First 1–3 months of regular classes', acts: [quote(0)], signs: ['Joins in with the group'] },
@@ -65,8 +64,8 @@ export const templateDrafter: PathDrafter = {
   },
 };
 // A failed draft must leave a manual path: one blank stage to type into.
-export async function draftWithFallback(d: PathDrafter, talk: string): Promise<DraftResult & { failed: boolean }> {
-  try { return { ...(await d.draft({ talk })), failed: false }; }
+export async function draftWithFallback(d: PathDrafter, talk: string, answers?: string[]): Promise<DraftResult & { failed: boolean }> {
+  try { return { ...(await d.draft({ talk, answers })), failed: false }; }
   catch { return { stages: [{ name: '', when: '', acts: [], signs: [] }], source: 'Written by you', failed: true }; }
 }
 

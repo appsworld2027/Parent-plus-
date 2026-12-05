@@ -2,7 +2,7 @@
 // Oracle: 05-scenarios.md S-05; 08-rules-states-data.md ("Teaching path: Draft to Approved v(n); editing an Approved path creates a new Draft while parents keep seeing the last approved version");
 // 09-ai-privacy-safeguarding.md; prototype v4 views talk / path (QS questions, REC answers).
 import { describe, expect, it } from 'vitest';
-import { blocked, readText } from '../../helpers';
+import { readText } from '../../helpers';
 import { approvePath, draftWithFallback, emptyPath, parentView, saveDraft, templateDrafter, type PathDrafter, type Stage } from '../../../../src/teachingpath/path';
 
 const ANSWERS = [
@@ -16,10 +16,10 @@ const allText = (stages: Stage[]) => stages.flatMap(s => [s.name, s.when, ...s.a
 const NOW = new Date('2026-12-10T10:00:00Z');
 
 describe('S-05 spoken answers to a draft path, hidden until approved', () => {
-  blocked('P44', 'S-05 T1 the four prototype answers (they mention "clay") make a draft that quotes the coach own first-month answer, not a canned clay sample', async () => {
+  it('S-05 T1 the four prototype answers (they mention "clay") make a draft that quotes the coach own first-month answer, not a canned clay sample', async () => {
     const r = await templateDrafter.draft({ talk });
     expect(allText(r.stages), 'a keyword ("clay") swaps the coach words for the built-in sample').toContain('Pehle mahine mein bachche ko mitti se dosti karne dete hain.');
-  }, 'V7');
+  });
 
   it('S-05 T1b without a sample keyword the draft is built from the coach words: up to 6 stages, the first answer quoted exactly, source says so', async () => {
     const plain = ['Pehle mahine mein bachche ko rang aur kagaz se dosti karne dete hain.', 'Jab bachcha khud bole “main yeh banaunga”.', 'Unhe kaam karna pasand hai.'];
@@ -29,18 +29,18 @@ describe('S-05 spoken answers to a draft path, hidden until approved', () => {
     expect(r.source).toBe('Template draft (built from your words)');
   });
 
-  blocked('P44', 'S-05 T2 the answer to "What tells you a child is ready for the next thing?" becomes a sign: "Jab bachcha khud bole" appears under signs', async () => {
+  it('S-05 T2 the answer to "What tells you a child is ready for the next thing?" becomes a sign: "Jab bachcha khud bole" appears under signs', async () => {
     const r = await templateDrafter.draft({ talk });
     const signs = r.stages.flatMap(s => s.signs).join(' | ');
     expect(signs, 'signs are fixed template text, not the coach words').toContain('Jab bachcha khud bole');
-  }, 'V7');
+  });
 
-  blocked('P44', 'S-05 T3 the four prototype questions exist in the app, one at a time, with "Speak in English, Hindi or a mix. You can also type."', () => {
+  it('S-05 T3 the four prototype questions exist in the app, one at a time, with "Speak in English, Hindi or a mix. You can also type."', () => {
     const src = ['src/teachingpath/TeachingPathCard.tsx', 'src/teachingpath/path.ts'].map(readText).join('\n');
     for (const q of ['What do you do with a new child in the first month?', 'What tells you a child is ready for the next thing?', 'What do your children usually enjoy or find hard?', 'What might a parent notice after three months of regular classes?'])
       expect(src, q).toContain(q);
     expect(src).toContain('Speak in English, Hindi or a mix. You can also type.');
-  }, 'V7');
+  });
 
   it('S-05 T4 a draft is invisible to parents: parentView is null for an unapproved draft and for an empty path', () => {
     const p = saveDraft(emptyPath('batch-1'), [{ name: 'Getting started', when: 'First 1–3 months', acts: ['Pinch pots'], signs: ['Joins in'] }], 'Template draft');

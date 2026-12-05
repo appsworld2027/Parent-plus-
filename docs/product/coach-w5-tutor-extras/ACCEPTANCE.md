@@ -9,13 +9,13 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | Card approval and changing records | (a) approval stays; (b) approval tied to a fingerprint of the month's records, withdrawn when they change, recheck needed | (b) `src/reports/childCard.ts` |
 | Home ideas | (a) AI-generated; (b) rule-based from ticked skills (data table), none when nothing ticked | (b) `src/teachingpath/skills.ts` |
 | Workshop model | (a) new session model; (b) pure model first (capacity, fee, kit as separate lines, in-app cancel notices, refund only for coach review); database after a checkpoint | (b) `src/workshops/model.ts`; DB candidate in range 1600-1699 is the next step |
-| Talk step | (a) AI draft; (b) stages and signs built from the four answers in the coach's own words | (b) `src/teachingpath/talk.ts` |
+| Talk step | (a) AI draft; (b) stages and signs built from the four answers in the coach's own words | (b) `templateDrafter` and `TALK_QUESTIONS` in `src/teachingpath/path.ts`, UI in `TeachingPathCard.tsx` (four prototype questions one at a time) |
 
 ## Criteria
 | ID | Then | Test |
 |---|---|---|
-| TX-01 (S-05) | Four answers give a draft in the coach's words (Roman Hindi kept); fewer than four or a blank answer refused; parents see nothing before approval; an edit after approval is a new version | `testing/v4/unit/progress/s05-talk-path.test.ts` |
-| TX-02 (S-06) | A stage, sign or activity that reads as a promise (English, Hindi, Roman Hindi, any case) is refused at approval and stays Draft | `s06-promise-guard.test.ts` |
+| TX-01 (S-05) | Four answers give a draft in the coach's words (Roman Hindi kept); fewer than four or a blank answer refused; parents see nothing before approval; an edit after approval is a new version | `testing/v4/unit/teachingpath/S-05-spoken-answers-draft-path.test.ts` and `e2e/teaching-path.spec.ts` |
+| TX-02 (S-06) | A stage, sign or activity that reads as a promise (English, Hindi, Roman Hindi, any case) is refused at approval and stays Draft | `testing/v4/unit/teachingpath/S-06-promise-language-refused.test.ts`, `testing/v4/unit/progress/s06-promise-guard.test.ts`, `e2e/teaching-path.spec.ts` |
 | TX-03 (S-27) | Thin month says little was recorded and implies nothing; empty month cannot be approved; card visible to the family only when approved; any change to attendance or notes withdraws approval until recheck; promise words refuse approval | `s27-monthly-card.test.ts` |
 | TX-04 (S-28) | Home ideas only from ticked skills, none when none ticked, unticking removes, unknown skills ignored, tick history kept | `s28-skills-home-ideas.test.ts` |
 | TX-05 (S-42) | Fee and kit are separate lines, kit optional, capacity enforced, cancel makes in-app content-free notices and refunds to review only | `s42-camp-kit-fee.test.ts` |
