@@ -22,8 +22,8 @@ test('G4 timed: open class, mark 6 children one by one, save, 2 notice taps, sav
   await backend(page, { academy: true, readyClass: true }); await login(page);
   const t0 = Date.now(), steps: Record<string, number> = {}; const lap = (n: string) => { steps[n] = (Date.now() - t0) / 1000; };
   await openClassFromSchedule(page); lap('class opened');
-  for (const k of SIX) await mark(page, k.name, MARKS[k.name]); lap('6 children marked'); await snap(page, 'class-day-attendance-marked');
-  await saveButton(page).click(); await expect(page.getByTestId('class-close-kit')).toBeVisible(); lap('attendance saved'); await snap(page, 'class-day-close-kit');
+  for (const k of SIX) await mark(page, k.name, MARKS[k.name]); lap('6 children marked'); await snap(page, 'class-day-attendance-marked'); await snap(page, 'S-17-attendance-marked', saveButton(page));
+  await saveButton(page).click(); await expect(page.getByTestId('class-close-kit')).toBeVisible(); lap('attendance saved'); await snap(page, 'class-day-close-kit'); await snap(page, 'S-18-one-minute-notice', page.getByTestId('notice-row').first());
   await expect(page.getByTestId('notice-row')).toHaveCount(3);
   await page.getByRole('button', { name: 'Fictional Kiara: Joined in' }).click(); await page.getByRole('button', { name: 'Fictional Ria: Focused well' }).click(); lap('2 notices tapped');
   await page.getByRole('button', { name: 'Save notes', exact: true }).click(); await expect(page.getByText(/Saved 2 private notes/)).toBeVisible(); lap('notes saved');
