@@ -115,7 +115,7 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
     <Pressable accessibilityRole="button" accessibilityLabel="Send to parents" disabled={!ready || busy} onPress={() => { void send(); }} style={[s.button, (!ready || busy) && s.off]}>
       <Text style={s.buttonText}>{busy ? 'Working…' : 'Approve and send in app'}</Text>
     </Pressable>
-    {sending > 0 && !busy && <Text style={s.hint}>{`Sends ${sending} ${sending === 1 ? 'note' : 'notes'}.`}</Text>}
+    {sending > 0 && !busy && <Text style={s.hint}>{`Send ${sending} ${sending === 1 ? 'note' : 'notes'} to parents when you approve.`}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Discard recording and draft" disabled={busy} onPress={() => { void discard(); }} style={s.link}><Text style={s.linkText}>Discard all</Text></Pressable>
     <Text style={s.hint}>Approving sends one update per child, inside Parent Plus only. Parents see only their own child. Audio is deleted.</Text>
     {!!message && <Text accessibilityRole="alert" style={s.hint}>{message}</Text>}

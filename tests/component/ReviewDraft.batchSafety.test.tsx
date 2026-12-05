@@ -32,7 +32,7 @@ describe('ReviewDraft batch note and safety flags', () => {
     await mount({ draft, client: fake().c });
     expect(text()).toMatch(/Safety note/i); expect(text()).toMatch(/not sent to parents/i);
     expect(el('Include Diya Fiction')).toBeNull();
-    expect(text()).toContain('Sends 2 notes.');
+    expect(text()).toContain('Send 2 notes to parents');
   });
   it('RDB-03 sending creates the child note and the group note but nothing for the safety note; the group note reaches both children', async () => {
     const f = fake(); await mount({ draft, client: f.c });
