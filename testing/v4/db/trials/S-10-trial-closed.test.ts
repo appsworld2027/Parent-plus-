@@ -28,17 +28,17 @@ describe('S-10 trial lifecycle at database level', () => {
       expect(await actionsAllowed(r), `actions allowed on ${s}`).toEqual([]); expect((await status(db, r)).status).toBe(s);
     }
   });
-  blocked('P41', 'S-10 T7 Expired and Cancelled exist as stored statuses and are closed: every action refused', async () => {
+  it('S-10 T7 Expired and Cancelled exist as stored statuses and are closed: every action refused', async () => {
     for (const s of ['expired', 'cancelled']) {
       const r = await mk(db, `Closed ${s}`);
       await db.exec('reset role'); expect(await failure(db, `update public.trial_requests set status='${s}' where id='${r}'`), `status '${s}' is rejected by the table`).toBeNull();
       expect(await actionsAllowed(r), `actions allowed on ${s}`).toEqual([]); expect((await status(db, r)).status).toBe(s);
     }
-  }, 'V6');
-  blocked('P41', 'S-10 T8 proposing a time moves a Requested request to Proposed', async () => {
+  });
+  it('S-10 T8 proposing a time moves a Requested request to Proposed', async () => {
     const r = await mk(db, 'Aditya'); expect(await propose(db, r)).toBe(true);
     expect((await status(db, r)).status).toBe('proposed');
-  }, 'V6');
+  });
   blocked('P41', 'S-10 T9 a Proposed request with no reply expires: after the window the coach accept is refused and the status reads Expired', async () => {
     const r = await mk(db, 'Aditya'); expect(await propose(db, r)).toBe(true);
     await db.exec('reset role');

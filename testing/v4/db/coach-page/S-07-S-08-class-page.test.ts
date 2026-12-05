@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { blocked } from '../../helpers';
 import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -20,7 +19,7 @@ const mine = async () => (await one('select public.get_my_coach_page() as p')).p
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening', '202611290063_page_text_wide_separators'])
+  for (const f of ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2', '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202612051550_class_page_child_names'])
     await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[approved, 'a'], [draft, 'd'], [pending, 'p'], [rejected, 'r'], [other, 'o']] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
@@ -78,9 +77,9 @@ describe('S-08 page text screening in the database', () => {
     await as(other); expect(await save('Pinch pots and clay play, ages 4 to 7, 2 classes a week.')).toBe('');
   });
 
-  blocked('P41', 'S-08 D3 a direct API call naming a child on the coach roster ("Ria is our best") is refused', async () => {
+  it('S-08 D3 a direct API call naming a child on the coach roster ("Ria is our best") is refused', async () => {
     await as(approved);
     expect(await save('Ria is our best potter, a joy to teach each week.'), 'rule R-K3: roster child names are blocked on the class page; only the app screen checks this today').toBe('22023');
     expect(await save('Aarav Menon made a lovely bowl for our class this week.')).toBe('22023');
-  }, 'V6');
+  });
 });
