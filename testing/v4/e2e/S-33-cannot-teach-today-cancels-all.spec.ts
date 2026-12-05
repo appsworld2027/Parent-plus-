@@ -29,7 +29,6 @@ test('S-33 T1 Today offers a button named "I cannot teach today" (prototype word
 });
 test('S-33 T2 the screen lists the classes left today and says no message goes out until sent, with no health word and no date or note field', async ({ page }) => { // P70: flipped from blockedPage (body unchanged), passes on ai/v4-l1-mounts3-20261205
   await openToday(page);
-  const textBoxesBefore = await page.getByRole('textbox').count(); // other Today cards have inputs; the unwell screen must add none
   const opener = page.getByRole('button', { name: 'I cannot teach today', exact: true });
   await expect(opener).toBeVisible({ timeout: 3000 });
   await opener.click();
@@ -38,7 +37,7 @@ test('S-33 T2 the screen lists the classes left today and says no message goes o
   const preview = page.getByTestId('unwell-preview');
   await expect(preview).toContainText('1 class will be cancelled. No message goes out until you send it.', { timeout: 3000 });
   expect(await preview.innerText()).not.toMatch(/\b(unwell|ill|illness|sick|fever|health|doctor|hospital|medic\w*|covid|cough|injur\w*|migraine)\b/i);
-  await expect(page.getByRole('textbox')).toHaveCount(textBoxesBefore); // no date field, no free-text note appeared
+  await expect(page.getByTestId('unwell-card').getByRole('textbox')).toHaveCount(0); // P70 (G1 P78 item 3): counted inside the unwell card only, so other Today cards loading cannot make it flaky; no date field, no free-text note
   expect(await posts(page)).toHaveLength(0);
   expect(await status(page)).toBe('scheduled');
 });

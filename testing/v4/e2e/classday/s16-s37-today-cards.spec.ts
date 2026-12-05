@@ -17,7 +17,7 @@ blockedPage('P42', 'S-16 B1 My Week on Today names a clash and a short gap betwe
 });
 test('S-37 B1 a child who missed the last 2 recorded classes shows "Worth a kind check-in", sends in the app and then disappears; Dismiss hides it', async ({ page }) => { // P70: flipped from blockedPage (passes strict on ai/v4-l1-mounts3-20261205)
   await backend(page, { academy: true, readyClass: true, checkinHistory: true }); await login(page); // P70: opt-in fixture with two recorded absences (agreed with P45)
-  await expect(page.getByRole('heading', { name: 'Worth a kind check-in', exact: true }), 'CheckinsCard is not mounted on Today (P52)').toBeVisible({ timeout: 5000 });
+  await expect(page.getByRole('heading', { name: 'Worth a kind check-in', exact: true }), 'the "Worth a kind check-in" card is not shown on Today').toBeVisible({ timeout: 5000 });
   await snap(page, 'S-37-checkin');
   await expect(page.getByRole('button', { name: /^Send in Parent Plus to / }).first()).toBeVisible();
   expect(await page.locator('a[href*="wa.me"], a[href*="whatsapp"]').count()).toBe(0);

@@ -51,8 +51,8 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
     for (const id of t.sessions) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* the family was told; the record can lag */ } }
     setState(t.batchId, 'sent');
   });
-  if (!open) return <View style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="I cannot teach today" onPress={start} style={s.secondary}><Text style={s.secondaryLabel}>I cannot teach today</Text></Pressable></View>;
-  if (tell) return <View style={s.card}>
+  if (!open) return <View testID="unwell-card" style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="I cannot teach today" onPress={start} style={s.secondary}><Text style={s.secondaryLabel}>I cannot teach today</Text></Pressable></View>;
+  if (tell) return <View testID="unwell-card" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Today is cancelled</Text>
     <Text style={s.body}>Send each notice yourself.</Text>
     {!!message && <Text testID="unwell-message" style={s.body}>{message}</Text>}
@@ -64,7 +64,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
       </>}
     </View>)}
   </View>;
-  return <View style={s.card}>
+  return <View testID="unwell-card" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>I cannot teach today</Text>
     <Text style={s.body}>One action for every class left today. No reason about your health is shared.</Text>
     {!plan && !message && <Text style={s.body}>Loading today’s classes…</Text>}

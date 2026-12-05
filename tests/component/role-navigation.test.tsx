@@ -19,7 +19,7 @@ describe('navigation per role (permission tests)', () => {
     expect(navTabsFor('Owner')).toContain('Fees'); expect(navTabsFor('Admin')).toContain('Fees'); expect(navTabsFor('Coach')).not.toContain('Fees');
     const keys = (r: Parameters<typeof menuRowsFor>[0]) => menuRowsFor(r).map(x => x.key);
     for (const k of ['profile', 'listing', 'activity']) { expect(keys('Owner')).toContain(k); expect(keys('Admin')).not.toContain(k); expect(keys('Coach')).not.toContain(k); }
-    // V6 S-40 / BR-05 (P70, PROVISIONAL D-04): an Admin opens Staff and roles to add Coaches; only the owner adds Admins (the card says so). Coaches never see it.
+    // D-04 (founder; P69 #253): an Admin may open Staff and roles read-only ("Only the owner manages staff."); Coaches never see it.
     expect(keys('Owner')).toContain('staff'); expect(keys('Admin')).toContain('staff'); expect(keys('Coach')).not.toContain('staff');
     for (const k of ['messages', 'trials']) { expect(keys('Admin')).toContain(k); expect(keys('Coach')).not.toContain(k); }
   });

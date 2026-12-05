@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// P70: the Staff and roles page mounts the Admin/Coach card (S-40, BR-05; PROVISIONAL D-04) above the assistants card. Fictional data only.
+// P70: the Staff and roles page. Founder decision D-04 (P69 #253): only the owner manages staff; an Admin may open the page but it is read-only. Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -15,17 +15,18 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 const mount = async (academy: any) => { await act(async () => { root.render(<StaffView academy={academy} client={client} loadBatches={async () => []} />); }); await tick(); return host.textContent ?? ''; };
 
 describe('Staff and roles page', () => {
-  it('an Admin sees the Admin and coaches card, told that only the owner adds Admins, and the assistants card', async () => {
+  it('an Admin may open the page but it is read-only: it says only the owner manages staff and offers no add or remove', async () => {
     const t = await mount({ id: 'a1', role: 'admin' });
-    expect(t).toContain('Staff and roles'); expect(t).toContain('Admin and coaches'); expect(t).toContain('Only the owner can add Admins.'); expect(t).toContain('Assistants for a1');
+    expect(t).toContain('Staff and roles'); expect(t).toContain('Only the owner manages staff.');
+    expect(t).not.toContain('Admin and coaches'); expect(t).not.toContain('Add person'); expect(t).not.toContain('Assistants for a1');
+    expect(host.querySelector('input')).toBeNull();
   });
-  it('the owner sees the full card (can add Admins)', async () => {
+  it('the owner sees the full card (can add Admins and Coaches) and the assistants card', async () => {
     const t = await mount({ id: 'a1', role: 'owner' });
-    expect(t).toContain('Admin and coaches'); expect(t).not.toContain('Only the owner can add Admins.');
+    expect(t).toContain('Admin and coaches'); expect(t).toContain('Assistants for a1'); expect(t).not.toContain('Only the owner manages staff.');
   });
-  it('fails closed: a Coach or a missing role never sees the Admin and coaches card', async () => {
-    expect(await mount({ id: 'a1', role: 'coach' })).not.toContain('Admin and coaches');
-    expect(await mount({ id: 'a1' })).not.toContain('Admin and coaches');
+  it('fails closed: a Coach or a missing role never sees the Admin and coaches card or the assistants card', async () => {
+    for (const a of [{ id: 'a1', role: 'coach' }, { id: 'a1' }]) { const t = await mount(a); expect(t).not.toContain('Admin and coaches'); expect(t).not.toContain('Assistants for'); }
   });
   it('without a workspace it asks to sign in and loads nothing', async () => {
     const t = await mount(null); expect(t).toContain('Sign in to manage staff.'); expect(t).not.toContain('Assistants for');

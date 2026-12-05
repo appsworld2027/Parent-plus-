@@ -15,7 +15,7 @@ describe('Coach Plus V3 menu rows', () => {
   it('hides Profile, Listing, Staff and Activity from non-Owners, and Messages and Trials from Coach (V3 filter)', () => {
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Activity history');
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Listing');
-    expect(menuRowsFor('Admin').map(r => r.title)).toContain('Staff and roles'); // P70: an Admin adds Coaches (S-40, BR-05)
+    expect(menuRowsFor('Admin').map(r => r.title)).toContain('Staff and roles'); // P70: an Admin may open it read-only (D-04, only the owner manages staff)
     expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
   });
   it('lists New in v3 in V3 order, and the Coach sees only three', () => {

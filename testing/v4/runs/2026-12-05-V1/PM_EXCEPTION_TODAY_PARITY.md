@@ -25,3 +25,7 @@ Status: PROVISIONAL decisions by the AI under AGENTS.md A5/C11; open to reversal
 
 ## Not run
 Screenshots versus v4 for the new Today block: NOT RUN (Playwright browser download and hosted egress are blocked in this workspace; the Vercel preview of the PR is the founder's check).
+
+## Screens re-captured (P70, G1 review P78 item 2)
+`screens/app-today.png` (fixture, clock pinned at 10:00 India time, sign-in toast dismissed) beside `screens/v4-today.png` (prototype opened with its own "Start at Today" button). Order matches v4 down to Families. Differences come from the fictional fixture, not the screen: no "Timing clash today" row (no private-lesson source yet, D2), no "A kind check-in may help" row (the default fixture has no recorded absences; S-37 B1 uses the opt-in `checkinHistory` fixture), "Families could not load" (the fixture serves no family links), tiles show "No data" (no fees or attendance in the fixture).
+
