@@ -8,7 +8,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
+
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { SupportCasesCard } from '../../../../src/support/SupportCasesCard';
 import { SafetyBanner } from '../../../../src/roster/ProfileCards';
@@ -59,26 +59,26 @@ describe('S-44 support and safeguarding cases', () => {
     await act(async () => { root.render(<SafetyBanner studentId="s1" load={async () => { throw new Error('x'); }} />); }); await tick();
     expect(text()).toContain('Safety facts could not load. Do not assume there are none.'); expect(text()).not.toContain('not provided');
   });
-  blocked('P28', 'S-44 T6 the support screen always says "Not an emergency service. In immediate danger, call 112."', async () => {
+  it('S-44 T6 the support screen always says "Not an emergency service. In immediate danger, call 112."', async () => {
     await mount(client([], () => ({ data: null, error: null })));
     expect(text().includes(NOT_EMERGENCY), `missing "${NOT_EMERGENCY}"`).toBe(true);
-  }, 'V8');
-  blocked('P28', 'S-44 T7 urgent case saved but the alert to the owner failed: the coach sees "Call them now. In immediate danger, call 112." and the case stays listed', async () => {
+  });
+  it('S-44 T7 urgent case saved but the alert to the owner failed: the coach sees "Call them now. In immediate danger, call 112." and the case stays listed', async () => {
     const rows: any[] = [];
     await mount(client(rows, () => { rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'failed' }, error: null }; }));
     await openUrgent();
     expect(text().includes(CALL_NOW), `missing "${CALL_NOW}"`).toBe(true);
     expect(text()).toContain('Urgent · safety: Child was hurt at pick-up');
     expect(text()).not.toContain('Case CASE-105 opened.');
-  }, 'V8');
-  blocked('P28', 'S-44 T8 urgent case and alert sent: the coach sees the reference "Case CASE-105 opened." and no "Call them now"', async () => {
+  });
+  it('S-44 T8 urgent case and alert sent: the coach sees the reference "Case CASE-105 opened." and no "Call them now"', async () => {
     const rows: any[] = [];
     await mount(client(rows, () => { rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'sent' }, error: null }; }));
     await openUrgent();
     expect(text().includes('Case CASE-105 opened.'), 'reference line missing').toBe(true);
     expect(/call them now/i.test(text())).toBe(false);
-  }, 'V8');
-  blocked('P28', 'S-44 T9 after a failed alert, "Send alert again" repeats the alert once and, when it works, replaces "Call them now" with the reference', async () => {
+  });
+  it('S-44 T9 after a failed alert, "Send alert again" repeats the alert once and, when it works, replaces "Call them now" with the reference', async () => {
     const calls: string[] = []; const rows: any[] = [];
     await mount(client(rows, (n) => { calls.push(n); if (n === 'open_support_case') { rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'failed' }, error: null }; } return { data: true, error: null }; }));
     await openUrgent();
@@ -86,10 +86,10 @@ describe('S-44 support and safeguarding cases', () => {
     await click('Send alert again');
     expect(calls.filter(n => n === 'alert_case_owner')).toHaveLength(1);
     expect(text().includes('Case CASE-105 opened.')).toBe(true); expect(/call them now/i.test(text())).toBe(false);
-  }, 'V8');
-  blocked('P28', 'S-44 T10 an urgent case that cannot be saved at all also tells the coach to call now (nobody was alerted)', async () => {
+  });
+  it('S-44 T10 an urgent case that cannot be saved at all also tells the coach to call now (nobody was alerted)', async () => {
     await mount(client([], () => ({ data: null, error: { message: 'x' } })));
     await openUrgent();
     expect(text().includes(CALL_NOW), `missing "${CALL_NOW}"`).toBe(true);
-  }, 'V8');
+  });
 });
