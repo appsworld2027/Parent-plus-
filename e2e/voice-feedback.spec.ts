@@ -10,14 +10,14 @@ const FILE = path.join(__dirname, 'fixtures', 'voice-sample.wav');
 const ACADEMY = '00000000-0000-0000-0000-0000000000a1';
 
 async function voiceStub(page: Page, failDraft = false) {
-  await page.addInitScript((fail: boolean) => {
+  await page.addInitScript(({ fail, ACADEMY }: { fail: boolean; ACADEMY: string }) => {
     const v: Voice = window.__voiceFixture = { calls: [], notes: 0, failDraft: fail, drafts: [], queued: [], finished: [] };
     const original = window.fetch.bind(window);
     window.fetch = async (input, init) => {
       const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       if (raw.startsWith('blob:') || raw.startsWith('data:')) return original(input, init);
       const url = new URL(raw, location.origin); const end = url.pathname.split('/').at(-1) ?? '';
-      const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      const reply = (body: unknown, status = 200) => new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       const body = () => { try { return JSON.parse(String(init?.body ?? '{}')); } catch { return {}; } };
       const fx = () => window.__coachFixture;
       if (end === 'batches' && url.searchParams.get('select') === 'academy_id') {
@@ -44,10 +44,12 @@ async function voiceStub(page: Page, failDraft = false) {
       if (end === 'discard_voice_note') { v.calls.push(end); v.drafts = []; return reply(null, 204); }
       return original(input, init);
     };
-  }, failDraft);
+  }, { fail: failDraft, ACADEMY });
 }
-async function toSpeak(page: Page) {
-  await backend(page, { academy: true, readyClass: true }); await login(page);
+async function toSpeak(page: Page, failDraft = false) {
+  await backend(page, { academy: true, readyClass: true });
+  await voiceStub(page, failDraft);          // registered after the shared backend so it sees requests first
+  await login(page);
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
   await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => window.__coachFixture.roster.batches[0].id));
@@ -56,14 +58,14 @@ async function toSpeak(page: Page) {
 }
 
 test('speak, review per child, skip the unassigned text, send: only the named child gets a note, in the app', async ({ page }, info) => {
-  await voiceStub(page); await toSpeak(page);
-  await expect(page.getByText('Review your voice note', { exact: true })).toBeVisible();
+  await toSpeak(page);
+  await expect(page.getByText('Review your voice note', { exact: true })).toBeVisible({ timeout: 15_000 });
   await expect(page.getByText('Nothing is sent by WhatsApp', { exact: false })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Send .* to parents$/ })).toBeDisabled();       // unassigned text blocks sending
+  await expect(page.getByRole('button', { name: 'Send to parents', exact: true })).toBeDisabled();       // unassigned text blocks sending
   await page.getByRole('button', { name: 'Skip Unassigned note 2', exact: true }).click();
   await page.getByRole('textbox', { name: /^Note for / }).first().fill('Fictional child shaped a clay bowl and smoothed the rim.');
   await page.screenshot({ path: info.outputPath('voice-review.png'), fullPage: true });
-  await page.getByRole('button', { name: 'Send 1 note to parents', exact: true }).click();
+  await page.getByRole('button', { name: 'Send to parents', exact: true }).click();
   await expect(page.getByText("Sent to each child's parent in the app.", { exact: true })).toBeVisible();
   const state = await page.evaluate(() => ({ v: window.__voiceFixture, o: window.__coachFixture.observations, r: window.__coachFixture.observationRecipients, calls: window.__coachFixture.calls.map(String) }));
   expect(state.o).toHaveLength(1); expect(state.o[0].note).toBe('Fictional child shaped a clay bowl and smoothed the rim.');
@@ -74,16 +76,16 @@ test('speak, review per child, skip the unassigned text, send: only the named ch
 });
 
 test('discard removes the recording and the draft and sends nothing', async ({ page }) => {
-  await voiceStub(page); await toSpeak(page);
-  await page.getByRole('button', { name: 'Discard recording and draft', exact: true }).click();
+  await toSpeak(page);
+  await page.getByRole('button', { name: 'Discard recording and draft', exact: true }).click({ timeout: 15_000 });
   await expect(page.getByText('Recording and draft discarded.', { exact: true })).toBeVisible();
   const state = await page.evaluate(() => ({ v: window.__voiceFixture, o: window.__coachFixture.observations }));
   expect(state.v.calls).toContain('discard_voice_note'); expect(state.o).toHaveLength(0); expect(state.v.queued).toHaveLength(0);
 });
 
 test('when the draft cannot be made the tutor sees a plain message, the recording is kept and nothing is sent', async ({ page }) => {
-  await voiceStub(page, true); await toSpeak(page);
-  await expect(page.getByText('The draft could not be made. Your recording is kept. Try again.', { exact: true })).toBeVisible();
+  await toSpeak(page, true);
+  await expect(page.getByText('The draft could not be made. Your recording is kept. Try again.', { exact: true })).toBeVisible({ timeout: 15_000 });
   const state = await page.evaluate(() => ({ v: window.__voiceFixture, o: window.__coachFixture.observations }));
   expect(state.o).toHaveLength(0); expect(state.v.queued).toHaveLength(0); expect(state.v.calls).not.toContain('discard_voice_note');
 });

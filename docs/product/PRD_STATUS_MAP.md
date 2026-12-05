@@ -125,9 +125,9 @@ Basis: reading code, tests and existing records on `MM/development` at 4203dea. 
 | P10.3 | Content-free notifications | Partial | Push exists; batch notice sends free text |
 | P12.1 | Refer a family | Not touched | None |
 | C10.4 | UPI payment link | Not touched | None |
-| C12.1 | Voice capture per batch | Not touched | None |
-| C12.2 | AI draft split by child | Not touched | None |
-| C12.3 | Review and approve voice drafts | Not touched | None |
+| C12.1 | Voice capture per batch | Partial | Web recorder and upload fallback; tests/component/Recorder.interact.test.tsx, tests/voice-service.test.ts, e2e/voice-feedback.spec.ts. Native microphone not built; live provider NOT RUN (DEBT-17) |
+| C12.2 | AI draft split by child | Partial | Splitter and function: tests/voice-split.test.ts, tests/voice-draft-handler.test.ts, tests/voice-notes-database.test.ts; deployed on parentplus-dev with fake transcriber flag pending; live provider NOT RUN |
+| C12.3 | Review and approve voice drafts | Partial | tests/voice-approve.test.ts, tests/voice-approve-database.test.ts, tests/component/ReviewDraft.interact.test.tsx, e2e/voice-feedback.spec.ts. Needs-you row not wired (shell lane) |
 | C13.1 | Subject skill checklists | Partial | Fixed skill tags |
 | C13.2 | Child portfolio and reading clips | Partial | Photos with feedback |
 | C13.3 | Home practice suggestions | Partial | Manual try-at-home line |
