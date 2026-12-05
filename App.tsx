@@ -110,6 +110,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
+  // Menu "My Class Page" opens Listing straight on its Class Page section (S-07 T10); leaving Listing resets it.
+  const [listingSection,setListingSection]=useState<'listing'|'page'>('listing');
   const [launchStudent,setLaunchStudent]=useState<string|null>(null);
   const [classLaunch,setClassLaunch]=useState<{batch?:string;session?:string}|null>(null);
   const [feedbackLaunch,setFeedbackLaunch]=useState<{session:import('./src/classes/model').ClassSession;students:string[]}|null>(null);
@@ -194,6 +196,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
+    if (next !== 'Listing') setListingSection('listing');
     setScreen(next); setNotice('');
   }
   // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
@@ -202,6 +205,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     const target = menuTarget(row.key);
     if (target.type === 'screen') {
       if (row.key === 'batches') setLaunchBatch(false);
+      if (target.screen === 'Listing') setListingSection(row.key === 'classpage' ? 'page' : 'listing');
       navigate(target.screen);
     } else if (target.type === 'view') setMenuView(target.view);
     else { setNotBuiltTitle(row.title); setMenuView('notBuilt'); }
@@ -373,7 +377,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Text style={styles.emptyBody}>This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.</Text>
             <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
           </View>
-        </>) : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={auth.session.user.id} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+        </>) : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>

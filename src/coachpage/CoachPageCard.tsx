@@ -8,11 +8,13 @@ import { loadChildNames, loadMyPage, publishPage, savePage, sharedUrl, unpublish
 function Button({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[s.button, secondary && s.secondary, disabled && s.disabled]}><Text style={[s.buttonLabel, secondary && s.secondaryLabel]}>{label}</Text></Pressable>;
 }
-export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () => void; initial?: MyPage }) {
+// previewRequest: a counter from the parent screen (My Class Page "Preview as a parent"); any value above 0 opens the preview.
+export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { onOpenProfile: () => void; initial?: MyPage; previewRequest?: number }) {
   const [page, setPage] = useState<MyPage | null>(initial ?? null), [values, setValues] = useState<PageValues>(initial?.values ?? emptyValues()), [errors, setErrors] = useState<Partial<Record<keyof PageValues, string>>>({});
-  const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
+  const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(previewRequest > 0), lock = useRef(false);
   const setMessage = (text: string, ok = false) => setNote({ text, ok }), message = note.text;
   useEffect(() => { if (initial) return; let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
+  useEffect(() => { if (previewRequest > 0) setPreview(true); }, [previewRequest]);
   const checked = useRef(false);
   useEffect(() => {
     if (initial || !page || page.status !== 'shared' || checked.current) return; checked.current = true; let alive = true;
