@@ -13,3 +13,17 @@ export function familiesFailure(error: unknown): string {
     ? 'The Families list is not enabled on the shared database yet. Your records are unchanged.'
     : 'The Families list could not be loaded. Check your connection and try again.';
 }
+
+import { updatesFromHandoffs, type PreviewUpdate } from './families';
+// Coach-side read of the updates already delivered for one child (rule: the academy owner policy on the handoffs table).
+export async function loadDeliveredUpdates(academy: string, student: string): Promise<PreviewUpdate[]> {
+  if (!supabase) throw new Error('Unavailable');
+  const r = await supabase.from('parent_feedback_handoffs').select('id,state,reviewed_at,snapshot').eq('academy_id', academy).eq('student_id', student).eq('state', 'available_to_parent').order('reviewed_at', { ascending: false }).limit(100);
+  if (r.error) throw r.error;
+  return updatesFromHandoffs((r.data ?? []) as never);
+}
+export async function disconnectFamily(linkId: string): Promise<void> {
+  if (!supabase) throw new Error('Unavailable');
+  const r = await supabase.rpc('disconnect_parent_link', { target_link: linkId });
+  if (r.error) throw r.error;
+}

@@ -50,3 +50,18 @@ export function parentPreview(input: { status: FamilyStatus; childName: string; 
     empty: input.delivered.length ? null : 'No updates yet.', footer: `Only ${input.childName}’s information is shown. Nothing about other families.`,
   };
 }
+
+export const DISCONNECT_CONFIRM = 'Parent access ends at once. Held updates are not delivered.';
+
+type HandoffRow = { id: string; state: string; reviewed_at: string; snapshot: { note?: string } };
+// Only updates already delivered to the parent (never held, expired or cancelled), newest first.
+export const updatesFromHandoffs = (rows: readonly HandoffRow[]): PreviewUpdate[] =>
+  rows.filter(r => r.state === 'available_to_parent').sort((a, b) => b.reviewed_at.localeCompare(a.reviewed_at))
+    .map(r => ({ id: r.id, kind: 'feedback', date: r.reviewed_at.slice(0, 10), text: r.snapshot?.note ?? '' }));
+
+// Parent inbox minimum. Schedule and receipts arrive with waves 4 and 5; until then they say so honestly.
+export const inboxTabs = () => [
+  { key: 'updates', label: 'Updates', empty: 'No updates yet. Reviewed updates from your coach appear here.' },
+  { key: 'schedule', label: 'Schedule', empty: 'No classes scheduled yet. Class times from your coach appear here.' },
+  { key: 'receipts', label: 'Receipts', empty: 'No receipts yet. Payments you make appear here.' },
+] as const;
