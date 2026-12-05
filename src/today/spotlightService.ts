@@ -1,6 +1,7 @@
 import { supabase } from '../auth/client';
 import { loadClasses } from '../classes/service';
-import { pickSpotlight, spotlightCandidates, type Spotlight } from './spotlight';
+import { suggestChildren, type Candidate } from '../followups/oneMinute';
+import { spotlightCandidates, type Spotlight } from './spotlight';
 
 // Last recorded note per child (drafts never count). Paged to stay under the row cap.
 export async function loadLastNotes(academy: string, studentIds: Set<string>): Promise<Map<string, string>> {
@@ -27,10 +28,23 @@ export async function loadLastNotes(academy: string, studentIds: Set<string>): P
   }
   return last;
 }
+// Children marked absent in today's classes. Reads only today's session ids, in chunks, never a whole attendance table.
+export async function loadAbsentToday(academy: string, sessionIds: string[]): Promise<Set<string>> {
+  if (!supabase) throw new Error('Client unavailable');
+  const absent = new Set<string>();
+  for (let i = 0; i < sessionIds.length; i += 100) {
+    const result = await supabase.from('attendance').select('student_id').eq('academy_id', academy).eq('status', 'absent').in('session_id', sessionIds.slice(i, i + 100));
+    if (result.error) throw result.error;
+    for (const row of (result.data ?? []) as { student_id: string }[]) absent.add(row.student_id);
+  }
+  return absent;
+}
+// P58's one-minute rule: an absent child cannot be noticed, so they are dropped before ranking.
+export const spotlightFor = (candidates: Candidate[], notes: Map<string, string>, absent: Set<string>, timezone: string, now: Date = new Date()): Spotlight => suggestChildren(candidates, notes, absent, timezone, now);
 export async function loadSpotlight(academy: string, date: string, timezone: string): Promise<Spotlight> {
   const context = await loadClasses(academy, date, timezone);
   const candidates = spotlightCandidates(context, timezone);
   if (!candidates.length) return { rows: [], candidates: 0, everyoneNotedToday: false };
-  const notes = await loadLastNotes(academy, new Set(candidates.map(c => c.id)));
-  return pickSpotlight(candidates, notes, timezone);
+  const [notes, absent] = await Promise.all([loadLastNotes(academy, new Set(candidates.map(c => c.id))), loadAbsentToday(academy, context.sessions.filter(x => x.status !== 'cancelled').map(x => x.id))]);
+  return spotlightFor(candidates, notes, absent, timezone);
 }
