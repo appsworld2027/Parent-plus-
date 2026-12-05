@@ -24,7 +24,7 @@ A tool that cannot execute writes `NOT RUN`, never `PASS`. Saying "this should p
 | 4 | Backend is `parentplus-dev` | `config/public-client.json` ref matches; QA secrets are `SUPABASE_DEV_QA_SECRET_KEY` | Stop writes; report once |
 | 5 | Test data | Fictional, run-scoped, from `docs/product/<feature>/TEST_DATA.csv`; created by the run and removed after | Create it yourself |
 | 6 | Browser | Headless Chromium. In a sandbox without Playwright downloads use the installed Chrome (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome`) | Install or use the hosted workflow |
-| 7 | Network | Sandboxes may block `vercel.app` and `supabase.co`; hosted browser runs go through GitHub Actions (`qa-hosted-headless.yml`) | Use the workflow; do not mark tests BLOCKED for this |
+| 7 | Network | Claude Code cloud sandbox reached the preview (HTTP 200) and Supabase Dev on 5 Dec 20:45 IST; real headless Chromium ran against the preview there. If a session's sandbox blocks them, use the hosted workflow (`qa-hosted-headless.yml`) | Do not mark tests BLOCKED for this |
 
 Secrets in place (founder confirmed 5 Dec 2026): `VERCEL_TOKEN`, `SUPABASE_DEV_QA_SECRET_KEY`, `GITLAB_TOKEN`. Never ask for them again and never print them.
 
@@ -35,6 +35,7 @@ Secrets in place (founder confirmed 5 Dec 2026): `VERCEL_TOKEN`, `SUPABASE_DEV_Q
 4. **Self-unblock**: fix the link in section 1 yourself. Ask the founder only for what section 3 lists as founder-only, once, in one message, after all other work.
 5. **One layer**: reuse what exists (section 9). Do not create a new scenario store, runner, register or report format.
 6. **Independence**: QA does not change product code to make a test pass; it files the defect with evidence for a builder lane.
+8. **Zero budget**: never propose a paid service, paid API key or paid plan as an option; reject it yourself and use the free route (AGENTS.md founder directive, 5 Dec 2026).
 7. **Exact statuses only**: PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN, each non-PASS with a reason.
 
 ### 0.4 Where things live (the only places)
