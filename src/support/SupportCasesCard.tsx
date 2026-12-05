@@ -70,9 +70,14 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
     } finally { shareLock.current = false; }
   }
   async function shareInner() {
-    // Only the confirmed preview leaves when one was prepared; otherwise the typed text must already pass the refusal check.
-    const body = preview || (checkProblemText(problem) ? '' : buildProblemReport(problem, build));
-    if (!body) { setPErr(checkProblemText(problem) ?? 'Describe what went wrong.'); setPMsg(''); return; }
+    // Only the confirmed preview leaves when one was prepared. Otherwise the typed text must pass the refusal check and is then
+    // scrubbed of names the app knows (defence in depth, P87 review); if those names cannot be read, nothing leaves (fail closed).
+    let body = preview;
+    if (!body) {
+      const bad = checkProblemText(problem); if (bad) { setPErr(bad); setPMsg(''); return; }
+      const known = await knownNames(); if (!known) { setPErr('Student names could not be checked. Tap Prepare report and check it first.'); setPMsg(''); return; }
+      body = buildProblemReport(scrubProblemText(problem.trim(), known), build);
+    }
     setPErr(''); const ok = await deliver('coach-plus-problem.txt', body); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); setPreview(''); setPNote(''); } else setPErr('Could not open sharing. Nothing was sent.');
   }
   const report = <View style={s.sub}>
