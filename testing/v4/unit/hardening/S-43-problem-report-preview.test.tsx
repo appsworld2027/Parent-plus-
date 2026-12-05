@@ -5,7 +5,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
+
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { SupportCasesCard } from '../../../../src/support/SupportCasesCard';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,7 +37,7 @@ describe('S-43 report a problem: nothing leaves before the coach confirms', () =
     await mount(); await click('Share problem report');
     expect(text()).toContain('Describe what went wrong.'); expect(delivered).toHaveLength(0);
   });
-  blocked('P28', 'S-43 T17 "Prepare report" shows a read-only scrubbed preview ([email] in place of the address) and delivers nothing yet', async () => {
+  it('S-43 T17 "Prepare report" shows a read-only scrubbed preview ([email] in place of the address) and delivers nothing yet', async () => {
     await mount(); await type('Problem description', 'Login failed for aarav@x.com');
     expect(el('Prepare report'), 'no "Prepare report" button on the problem form').not.toBeNull();
     await click('Prepare report');
@@ -46,12 +46,12 @@ describe('S-43 report a problem: nothing leaves before the coach confirms', () =
     expect(preview!.value).toContain('[email]'); expect(preview!.value).not.toContain('aarav@x.com');
     expect(text()).toContain('(Check it yourself: other personal details may remain.)');
     expect(delivered).toHaveLength(0);
-  }, 'V8');
-  blocked('P28', 'S-43 T18 only the confirmed preview is delivered, and the delivered text holds no address', async () => {
+  });
+  it('S-43 T18 only the confirmed preview is delivered, and the delivered text holds no address', async () => {
     await mount(); await type('Problem description', 'Login failed for aarav@x.com');
     expect(el('Prepare report'), 'no "Prepare report" button on the problem form').not.toBeNull();
     await click('Prepare report'); await click('Share problem report');
     expect(delivered).toHaveLength(1);
     expect(delivered[0][1]).toContain('[email]'); expect(delivered[0][1]).not.toContain('aarav@x.com');
-  }, 'V8');
+  });
 });

@@ -33,7 +33,34 @@ export function checkProblemText(t: string): string | null {
   const n = t.trim(); if (!n) return 'Describe what went wrong.'; if ([...n].length > 500) return 'Keep it to 500 characters or fewer.';
   const w = n.normalize('NFKC');
   if (/[^\s@]+@[^\s@]+/.test(w) || /https?:|www\./i.test(w) || phoneLike(n)) return 'Remove emails and phone numbers before sharing.';
-  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(w) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(w) || /[A-Za-z0-9]{32,}/.test(w)) return 'Remove keys and tokens before sharing.';
+  if (/\beyJ[\w-]+\.[\w-]+\.[\w-]+/.test(w) || /\b(?:sk|pk|rk)_(?:live|test)_\w{8,}/i.test(w) || /\bsb_(?:secret|publishable)_\w{8,}/i.test(w) || /[A-Za-z0-9]{32,}/.test(w)) return 'Remove keys and tokens before sharing.';
   return null;
 }
 export const buildProblemReport = (note: string, build: string) => `Coach Plus problem report\nBuild: ${build}\n\n${note.trim()}`;
+// S-43: the coach taps "Prepare report" and checks a scrubbed copy before anything is shared. Order: e-mails, tokens, phone numbers, names.
+// Names known to the app (students, guardians) are replaced as whole words in any script, full name and each part of 3+ letters.
+const EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.\p{L}{2,}/gu;
+const TOKEN = /\beyJ[\w-]+\.[\w-]+\.[\w-]+|\b(?:sk|pk|rk)_(?:live|test)_\w{8,}|\bsb_(?:secret|publishable)_\w{8,}|[A-Za-z0-9_-]{32,}/gi;
+// Dates and times are matched first so they are kept; any other run of 10 to 13 digits that starts like a phone number is replaced.
+const DIGITS = /(\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}:\d{2}\b)|\+?\p{Nd}(?:[\s().,/_\u2010-\u2015-]{0,3}\p{Nd}){9,}/gu;
+const looksLikePhone = (m: string) => {
+  const d = m.normalize('NFKC').replace(/\P{Nd}/gu, ''); if (d.length < 10 || d.length > 13) return false;
+  return m.startsWith('+') || /[^0-9]/.test(d) || /^(?:91|0)?[6-9]/.test(d) || /^0/.test(d);
+};
+const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+function nameTerms(names: string[]): string[] {
+  const out = new Set<string>();
+  for (const raw of names) {
+    const full = raw.normalize('NFC').trim().replace(/\s+/g, ' '); if (!full) continue; out.add(full);
+    for (const part of full.split(' ')) if ([...part].length >= 3) out.add(part);
+  }
+  return [...out].sort((a, b) => [...b].length - [...a].length);
+}
+export function scrubProblemText(text: string, names: string[]): string {
+  let t = text.normalize('NFC').replace(EMAIL, '[email]').replace(TOKEN, '[token]').replace(DIGITS, (m, keep) => (keep ? m : looksLikePhone(m) ? '[number]' : m));
+  for (const n of nameTerms(names)) {
+    if (['name', 'email', 'number', 'token'].includes(n.toLowerCase())) continue; // placeholders stay stable
+    t = t.replace(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(n).replace(/ /g, '\\s+')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'), '[name]');
+  }
+  return t;
+}
