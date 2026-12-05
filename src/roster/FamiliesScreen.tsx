@@ -13,6 +13,7 @@ export function FamiliesScreen({ academy, onOpenStudent, now = () => new Date() 
   if (error) return <View style={s.card}><Text accessibilityRole="alert" style={s.body}>{error}</Text><Pressable accessibilityRole="button" onPress={() => { void load(); }} style={s.button}><Text style={s.label}>Try again</Text></Pressable></View>;
   if (!rows) return <View style={s.card}><Text style={s.body}>Loading families…</Text></View>;
   const sum = summarizeFamilies(rows), todo = notConnected(rows);
+  const connected = rows.filter(r => r.status === 'connected').sort((a, b) => a.student_name.localeCompare(b.student_name));
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.title}>Families connected</Text>
     <Text style={s.body}>Updates are only visible inside Parent Plus.</Text>
@@ -27,6 +28,12 @@ export function FamiliesScreen({ academy, onOpenStudent, now = () => new Date() 
     {todo.map(r => <Pressable key={r.student_id} accessibilityRole="button" accessibilityLabel={`Invite ${r.student_name}'s family`} onPress={() => onOpenStudent(r.student_id)} style={s.item}>
       <View style={{ flex: 1 }}><Text style={s.strong}>{r.student_name}</Text><Text style={s.body}>{familyStatusLabel(r.status)}{r.held_count ? ` · ${r.held_count} held` : ''}</Text>{r.held_count > 0 && <Text style={s.small}>{heldNote(r.held_count, r.oldest_held_expires_at, now())}</Text>}</View>
       <Text style={s.link}>Invite ›</Text>
+    </Pressable>)}
+    {/* v4 invite view, state Approved: "What this parent sees" and Disconnect open from the connected family (decision P81, 5 Dec). */}
+    {connected.length > 0 && <Text accessibilityRole="header" style={s.h2}>Connected</Text>}
+    {connected.map(r => <Pressable key={r.student_id} accessibilityRole="button" accessibilityLabel={`Open ${r.student_name}'s family`} onPress={() => onOpenStudent(r.student_id)} style={s.item}>
+      <View style={{ flex: 1 }}><Text style={s.strong}>{r.student_name}</Text><Text style={s.body}>{familyStatusLabel(r.status)}</Text></View>
+      <Text style={s.link}>Open ›</Text>
     </Pressable>)}
   </View>;
 }

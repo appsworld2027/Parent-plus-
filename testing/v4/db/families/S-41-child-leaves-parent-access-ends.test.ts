@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
-import { blocked } from '../../helpers';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [coach, parent, otherCoach] = [1, 2, 3].map(id);
@@ -32,6 +31,8 @@ const endsOn = async (b = batchClay) => { await db.exec('reset role'); return (a
 beforeAll(async () => {
   db = await supabaseDatabase();
   await db.exec(readFileSync('supabase/candidates/202611290034_coach_plus_p5.sql', 'utf8'));
+  // V3 rules applied on parentplus-dev: left child ends access (1200) at the moment the end date is saved (1202).
+  for (const f of ['202612051200_families_held_left.sql', '202612051202_left_ends_access_now.sql']) { await db.exec('reset role'); await db.exec(readFileSync(`supabase/migrations/${f}`, 'utf8')); }
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'coach'], [parent, PARENT_EMAIL.split('@')[0]], [otherCoach, 'other']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, e.includes('@') ? e : `${e}@example.test`]);
 }, 120_000);
@@ -76,13 +77,13 @@ describe('S-41 child leaves: end date rules and history', () => {
 });
 
 describe('S-41 parent access when the child leaves', () => {
-  blocked('P43', 'S-41 T6 after the only enrolment ends on 2026-11-30 the parent link is no longer active and the parent sees no connection', async () => {
+  it('S-41 T6 after the only enrolment ends on 2026-11-30 the parent link is no longer active and the parent sees no connection', async () => {
     const link = await connect();
     expect(await parentSees()).toHaveLength(1);
     await as(coach); await db.query('select public.end_enrolment($1,$2,$3::date)', [ria, batchClay, '2026-11-30']);
     expect(await linkActive(link), 'parent_coach_links.active stays true after the child left').toBe(false);
     expect(await parentSees()).toHaveLength(0);
-  }, 'V3');
+  });
   it('S-41 T7 leaving one of two batches keeps the parent connection (access ends only when no enrolment remains)', async () => {
     await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2026-10-01')`, [academy, ria, batchPaint]);
     const link = await connect();
