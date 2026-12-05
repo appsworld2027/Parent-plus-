@@ -43,3 +43,7 @@ export async function createRepeats(academy: string, items: RepeatItem[], timezo
   }
   return { created, failed, firstError };
 }
+
+// A preview belongs to the exact rule it was made from. Any change to the rule makes it stale: the coach must preview again before Create.
+export const repeatKey = (i: RepeatInput) => JSON.stringify([i.batch, i.startDate, i.startTime, i.endTime, i.room.trim(), i.weeks]);
+export const previewMatches = (previewKey: string | null, i: RepeatInput) => previewKey !== null && previewKey === repeatKey(i);
