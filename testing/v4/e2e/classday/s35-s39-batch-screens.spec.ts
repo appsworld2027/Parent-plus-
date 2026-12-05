@@ -16,6 +16,7 @@ async function openBatch(page: Page, opts: { booked?: number; failPropose?: bool
       const body = init?.body ? JSON.parse(String(init.body)) : {};
       if (u.pathname.endsWith('/makeup_requests')) return json([{ id: 'r1', student_id: '00000000-0000-0000-0000-000000000021', original_session_id: 's1', reason: 'excused', status: f.reqStatus, slot_id: f.slotId, expires_at: null }]);
       if (u.pathname.endsWith('/makeup_slots')) return json(f.slots);
+      if (u.pathname.endsWith('/batch_venue_notes')) { const row = { venue: 'Fictional Community Hall', rent_note: 'Fictional rent, paid monthly', rent_ends_on: new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10) }; return json(String(init?.headers?.Accept ?? init?.headers?.accept ?? '').includes('pgrst.object') ? row : [row]); }
       if (u.pathname.endsWith('/rpc/propose_makeup_slot')) { f.rpcs.push(['propose_makeup_slot', body]); if (o.failPropose) return json({ message: 'full' }, 400); f.reqStatus = 'proposed'; f.slotId = body.target_slot; return json('2030-12-21T10:30:00Z'); }
       if (u.pathname.endsWith('/rpc/announcement_audience')) return json([{ student_id: '00000000-0000-0000-0000-000000000021', student_name: 'Ria Shah', connected: true }, { student_id: 'x2', student_name: 'Cal Nair', connected: false }]);
       if (u.pathname.endsWith('/rpc/send_batch_announcement')) { f.rpcs.push(['send_batch_announcement', body]); if (f.sendFails > 0) { f.sendFails--; return json({ message: 'x' }, 500); } const dup = f.keys.includes(body.key_in); f.keys.push(body.key_in); return json([{ announcement_id: 'an1', duplicate: dup, recipients: 1 }]); }
@@ -33,7 +34,7 @@ const calls = (page: Page) => page.evaluate(() => (window as any).__cd.rpcs as [
 
 test('S-35 coach proposes a class with room: shows 7 of 8, proposes once, families told in the app only', async ({ page }) => {
   await openBatch(page);
-  await expect(page.getByText('7 of 8 booked').first()).toBeVisible(); await snap(page, 'S-35-makeup-propose');
+  await expect(page.getByText('7 of 8 booked').first()).toBeVisible(); await snap(page, 'S-35-makeup-propose', page.getByText('7 of 8 booked').first());
   await page.getByRole('button', { name: 'Propose this class to Fictional Ria: 7 of 8 booked', exact: true }).click();
   await expect(page.getByText('Proposed. The family sees it in the app only.')).toBeVisible();
   expect(await calls(page)).toEqual([['propose_makeup_slot', { target_request: 'r1', target_slot: 'sl1' }]]);
@@ -54,7 +55,7 @@ test('S-35 a refused proposal says so and keeps the request', async ({ page }) =
 test('S-39 announcement: count and unconnected child shown, sent once, failure keeps text and reuses the key', async ({ page }) => {
   await openBatch(page, { failSendOnce: true });
   await expect(page.getByText('1 family will be told in the app.')).toBeVisible();
-  await expect(page.getByText(/1 child has no connected parent.*Cal Nair/)).toBeVisible(); await snap(page, 'S-39-announce');
+  await expect(page.getByText(/1 child has no connected parent.*Cal Nair/)).toBeVisible(); await snap(page, 'S-39-announce', page.getByLabel('Announcement text', { exact: true }));
   await page.getByLabel('Announcement text', { exact: true }).fill('Class starts at 5 pm sharp');
   await page.getByRole('button', { name: 'Send announcement', exact: true }).click();
   await expect(page.getByText('Could not send. Your text is kept. Try again.')).toBeVisible();
@@ -73,4 +74,10 @@ test('S-39 a group message naming a child is refused with no send call', async (
   await page.getByRole('button', { name: 'Send announcement', exact: true }).click();
   await expect(page.getByText('A group message cannot name a child. Remove the child name.')).toBeVisible();
   expect((await calls(page)).filter(c => c[0] === 'send_batch_announcement')).toEqual([]);
+});
+test('S-36 the batch venue card warns "Ends within 45 days" when the hall rental ends in 20 days (private to the coach)', async ({ page }) => {
+  await openBatch(page);
+  const warn = page.getByText('Ends within 45 days', { exact: true });
+  await expect(warn).toBeVisible(); await snap(page, 'S-36-venue-ends', warn);
+  await expect(page.getByText('Private to you. Families never see this note.')).toBeVisible();
 });
