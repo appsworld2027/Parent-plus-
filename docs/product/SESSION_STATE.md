@@ -37,11 +37,13 @@ Provisional product decisions (open to reversal by the founder):
 | **AI tool (orchestrator P28)** | Merge green PRs one at a time; P31 gets G1 through a fresh reviewer; P35 closes the 14 red voice cases, then a fresh G2 re-review; when G1 passes start the money (L5) and growth (L6) lanes within the five-branch limit; keep this record current. |
 | **Founder** | One click when convenient: in the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag, not a credential); until then the voice function answers "setup needed". Optional: delete merged branches; send the `contract-lock` workflow change (#156 part) as your own PR. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P36)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P39)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
+| P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
+| P37 | Closed | ↳ `Closed \| P37 \| G2 voice re-review` | Independent G2 re-review of c42ce8d: verdict FAIL (retention, push, orphan audio, ogg, per-child note; shell Needs-you row) | child of P28; read-only; a NEW reviewer must re-review after P38 |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
@@ -79,6 +81,10 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Exact next steps for the V1 successor (session `Active | PP | V4 orchestrator L1 shell | 04Dec`, continuing):** (1) capture v4 Today: in the prototype, `A` and `nav` are inside a closure, so click through a journey stage or inject a `window.__A` hook into a copy of the HTML in the scratchpad (never edit the prototype); save side by side in `testing/v4/runs/2026-12-05-V1/screens/`; (2) Today parity list and PM record for differences; (3) build the one-minute-class card and Today's classes section; (4) unwell wording to 'unavailable' (PROVISIONAL) in `src/classes`, with test; (5) wire `OfflineNote` and `menuSectionsFor`; (6) fresh-reviewer G1 check (criteria in `V4-ROADMAP-WITH-GATES.md`), then report once; (7) then start lanes L5 money and L6 growth in parallel (briefs per `BRANCH_REGISTER.md`), max five sessions and five branches. Use subagents named `PP-V4 · L1 · <task>`; never edit `e2e/acceptance/**`; run `npm run check` and the named e2e specs (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` = the `chromium_headless_shell-1243` binary) before each PR.
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
+## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
+Decisions (PROVISIONAL, reversible): (a) retention = a `voice-retention` Edge Function (purge, then delete every queued blob through the Storage API, clear a queue row only after the blob is gone) run hourly by pg_cron+pg_net; a failed delete in `voice-draft` is queued, not swallowed; (b) failed draft keeps the recording and shows Try again / Delete this recording (discard queues the blob); (c) after approve one content-free push (`NotificationPayload`, body "New update from your coach") and one `UpdateDeliveryRecord` per child per approved note (returned, not stored: no table exists yet); (d) `audio/ogg` accepted (column, RPC, bucket) and codec parameters stripped on the client; (e) one parent note per child, safety sentences stay a separate coach-only item; (f) a note for one family that names another child of the class is refused.
+Evidence before the hosted step: unit and component suites PASS (`npm run check`), `V4_STRICT=1` eval and G2 privacy 86/86, `e2e/voice-feedback.spec.ts` 4/4. Shell lane (P31) item: show `voiceDraftsNeedsYou(await loadPendingDrafts())` and `voiceSafetyGlance(...)` from `src/voice/service.ts` in Needs you / safety glance (not done by P38; src/today is not ours).
+
 ## Next action
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
@@ -88,6 +94,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
+   ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire

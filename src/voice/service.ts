@@ -1,4 +1,6 @@
 import { supabase } from '../auth/client';
+import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
+import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
 export const MAX_VOICE_SECONDS = 180;
 export type RecordedAudio = { blob: Blob; seconds: number; mime: string };
@@ -27,15 +29,27 @@ export function defaultVoiceClient(): VoiceClient {
   };
 }
 
+// The five recording types the voice_notes table and private bucket accept (Firefox records audio/ogg). Browsers add codec parameters
+// ('audio/ogg;codecs=opus') and use other spellings, so the type is normalised before anything is created; anything else is refused.
+export const VOICE_MIMES = ['audio/webm', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/ogg'] as const;
+const MIME_ALIASES: Record<string, (typeof VOICE_MIMES)[number]> = { 'audio/x-m4a': 'audio/mp4', 'audio/m4a': 'audio/mp4', 'audio/aac': 'audio/mp4', 'audio/mp3': 'audio/mpeg', 'audio/x-mpeg': 'audio/mpeg', 'audio/x-wav': 'audio/wav', 'audio/wave': 'audio/wav', 'audio/vnd.wave': 'audio/wav', 'application/ogg': 'audio/ogg' };
+export function normalizeVoiceMime(mime?: string | null): (typeof VOICE_MIMES)[number] | null {
+  const base = (mime ?? '').split(';')[0].trim().toLowerCase();
+  if ((VOICE_MIMES as readonly string[]).includes(base)) return base as (typeof VOICE_MIMES)[number];
+  return MIME_ALIASES[base] ?? null;
+}
+
 export async function createAndUploadVoiceNote(batchId: string, audio: RecordedAudio, client: VoiceClient = defaultVoiceClient()): Promise<{ voiceNoteId: string }> {
   if (audio.seconds > MAX_VOICE_SECONDS) throw new Error(`Recordings can be at most ${MAX_VOICE_SECONDS} seconds.`);
+  const mime = normalizeVoiceMime(audio.mime);
+  if (!mime) throw new Error('This recording type is not supported. Record in the app or upload a webm, ogg, mp3, m4a or wav file.');
   let id: string; let academy: string;
   try {
     const found = await client.batchAcademy(batchId); if (!found) throw new Error('no academy'); academy = found;
-    const made = await client.rpc('create_voice_note', { target_academy: academy, target_batch: batchId, target_session: null, seconds: Math.max(1, Math.ceil(audio.seconds)), note_mime: audio.mime });
+    const made = await client.rpc('create_voice_note', { target_academy: academy, target_batch: batchId, target_session: null, seconds: Math.max(1, Math.ceil(audio.seconds)), note_mime: mime });
     if (typeof made !== 'string') throw new Error('no id'); id = made;
   } catch { throw new Error('The recording could not be saved. Try again.'); }
-  try { await client.upload(`${academy}/${id}.audio`, audio.blob, audio.mime); } // path rule of the voice_notes candidate
+  try { await client.upload(`${academy}/${id}.audio`, audio.blob, mime); } // path rule of the voice_notes candidate
   catch { throw new Error('The recording could not be uploaded. Try again.'); }
   return { voiceNoteId: id };
 }
@@ -52,11 +66,16 @@ export type PendingDraft = { draftId: string; noteId: string; academyId: string;
 export type ReviewClient = {
   rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; error: unknown }>;
   pending(): Promise<PendingDraft[]>;
+  // Best-effort content-free push after approval (the in-app update is the source of truth). Carries the batch id and the contract payload only.
+  notify?(batchId: string, payload: NotificationPayload): Promise<void>;
+  coachId?(): Promise<string | null>;
 };
 export function defaultReviewClient(): ReviewClient {
   const client = supabase;
   if (!client) return { rpc: unavailable, pending: unavailable };
   return {
+    async notify(batchId) { await client.functions.invoke('notify-batch', { body: { batch_id: batchId } }); }, // payload is fixed server-side and equal to the contract (tests/contracts-notification.test.ts)
+    async coachId() { const { data } = await client.auth.getUser(); return data.user?.id ?? null; },
     rpc: async (name, args) => { const r = await (client.rpc(name, args) as any); return { data: r.data, error: r.error }; },
     async pending() {
       const { data, error } = await client.from('voice_drafts')
@@ -92,7 +111,7 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 
 // Each approved child gets one recorded note with only that child as recipient (observation id = request id = draft item id, so a retry
 // or a second tap repeats the same call and cannot create a second note or handoff), then the draft is closed. Nothing leaves the app.
-export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[] }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[] }> {
+export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
   if (approve.some(i => isSafetyFlag(i.flag))) throw new Error('A safety note is never sent to parents. Skip it and follow up yourself.');
@@ -102,6 +121,11 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
   if (groups.some(i => named(i.text) || nameLike(i.text))) throw new Error('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
+  // A note for one family never names another child of the class (full name, or a first name that is not the child's own). Fail closed: reword or skip.
+  const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+  const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
+  const namesOther = (i: ReviewItem) => { const own = kids.find(k => k.id === i.studentId); return kids.some(k => k.id !== i.studentId && (nameRe(k.name.trim()).test(i.text) || (!!givenOf(k.name) && givenOf(k.name).toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(givenOf(k.name)).test(i.text)))); };
+  if (approve.some(i => i.scope !== 'batch' && namesOther(i))) throw new Error('A note for one family cannot name another child. Remove the name or skip it.');
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
@@ -109,6 +133,10 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
     catch { throw new Error('Could not assign a note to that child. Nothing was sent to parents. Try again.'); }
   }
   let sent = 0;
+  const deliveries: UpdateDeliveryRecord[] = [];
+  const stamp = a.now ?? new Date().toISOString();
+  // One academy per tutor (founder decision, 3-4 Dec 2026), so the academy id stands in for the coach when the session user is unknown.
+  const coach = a.coachId ?? (await client.coachId?.().catch(() => null)) ?? a.academy;
   const partial = (fallback: string) => new Error(sent > 0 ? 'Some notes were already sent to parents. Tap send again to finish; nothing is sent twice.' : fallback);
   for (const i of approve) {
     const note = i.text.trim(); const batchNote = i.scope === 'batch'; const who = batchNote ? kids.map(k => k.id) : [i.studentId];
@@ -124,13 +152,20 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       if (queued.error || !Array.isArray(queued.data) || queued.data.length !== who.length) throw new Error('not confirmed');
     } catch { throw partial('Could not send to parents. Try again.'); }
     sent += 1;
+    // Identifiers and timestamps only; the note text never enters the record (contract rule).
+    for (const child of who as string[]) deliveries.push(createDeliveryRecord({ id: `${i.id}:${child}`, updateId: i.id, childId: child, coachId: coach, kind: 'feedback' }, stamp));
   }
   const approved = approve.map(i => i.id); const skipped = skip.map(i => i.id);
   try {
     const done = await client.rpc('finish_voice_draft', { target_draft: a.draftId, approved_items: approved, skipped_items: skipped });
     if (done.error) throw new Error('x');
   } catch { throw new Error('Sent to parents, but the draft could not be closed. Tap send again; nothing is sent twice.'); }
-  return { approved, skipped };
+  if (sent > 0 && client.notify) {
+    // Content-free by construction: the contract payload is the only thing a push may be, and it is checked before use.
+    const payload = buildNotificationPayload(); assertNotificationPayload(payload);
+    try { await client.notify(a.batch, payload); } catch { /* the in-app update is already saved; a missed push is not a failure */ }
+  }
+  return { approved, skipped, deliveries };
 }
 
 export async function discardVoiceNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<void> {
