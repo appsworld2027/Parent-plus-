@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { approveVoiceDraft, defaultReviewClient, discardVoiceNote, type PendingDraft, type ReviewClient, type ReviewItem } from './service';
+import { approveVoiceDraft, isSafetyFlag, defaultReviewClient, discardVoiceNote, type PendingDraft, type ReviewClient, type ReviewItem } from './service';
 
 // W1-T7: the tutor sees one note per child, edits the text, assigns unassigned text to a child or skips it, then sends.
 // Sending shows each child's note only to that child's parent, inside the app. Discarding removes the recording and the draft.
@@ -10,14 +10,14 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
   draft: PendingDraft; students: { id: string; name: string }[]; client?: ReviewClient; onFinished: (result: 'sent' | 'discarded') => void;
 }) {
   const [rc] = useState<ReviewClient>(() => client ?? defaultReviewClient());
-  const [items, setItems] = useState<ReviewItem[]>(() => draft.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, decision: i.studentId ? 'approve' : null })));
+  const [items, setItems] = useState<ReviewItem[]>(() => draft.items.map(i => ({ id: i.id, studentId: i.studentId, text: i.text, scope: i.scope, flag: i.flag, decision: isSafetyFlag(i.flag) ? 'skip' as const : (i.studentId || i.scope === 'batch') ? 'approve' as const : null })));
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const nameOf = (id: string | null) => students.find(s => s.id === id)?.name;
   const patch = (id: string, p: Partial<ReviewItem>) => setItems(list => list.map(i => i.id === id ? { ...i, ...p } : i));
-  const ready = items.length > 0 && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !!i.studentId && !!i.text.trim()));
+  const ready = items.length > 0 && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !isSafetyFlag(i.flag) && (!!i.studentId || i.scope === 'batch') && !!i.text.trim()));
   const sending = items.filter(i => i.decision === 'approve').length;
 
   async function run(job: () => Promise<void>, fallback: string) {
@@ -25,21 +25,25 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
     setBusy(true); setMessage('');
     try { await job(); } catch (e) { if (mounted.current) setMessage(e instanceof Error && e.message ? e.message : fallback); } finally { if (mounted.current) setBusy(false); }
   }
-  const send = () => run(async () => { await approveVoiceDraft({ academy: draft.academyId, batch: draft.batchId, draftId: draft.draftId, items }, rc); onFinished('sent'); }, 'Could not send. Try again.');
+  const send = () => run(async () => { await approveVoiceDraft({ academy: draft.academyId, batch: draft.batchId, draftId: draft.draftId, items, batchStudents: students }, rc); onFinished('sent'); }, 'Could not send. Try again.');
   const discard = () => run(async () => { await discardVoiceNote(draft.noteId, rc); onFinished('discarded'); }, 'Could not discard the recording. Try again.');
 
   return <View style={s.box}>
     <Text style={s.title}>Review your voice note</Text>
     <Text style={s.body}>Each child's note goes only to that child's parent, inside Parent Plus. Nothing is sent by WhatsApp.</Text>
     {items.map((item, n) => {
-      const name = nameOf(item.studentId); const label = name ?? `Unassigned note ${n + 1}`;
+      const batchNote = item.scope === 'batch'; const safety = isSafetyFlag(item.flag); const wording = !!item.flag && !safety;
+      const name = nameOf(item.studentId); const label = batchNote ? 'Whole class note' : name ?? `Unassigned note ${n + 1}`;
       return <View key={item.id} style={[s.card, item.decision === 'skip' && s.off]}>
-        <Text style={s.title}>{name ?? 'Which child is this for?'}</Text>
-        {!item.studentId && <View style={s.row}>{students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Assign note ${n + 1} to ${st.name}`} disabled={busy} onPress={() => patch(item.id, { studentId: st.id, decision: 'approve', assign: true })} style={s.chip}><Text style={s.chipText}>{st.name}</Text></Pressable>)}</View>}
-        <TextInput accessibilityLabel={`Note for ${label}`} multiline editable={!busy && item.decision !== 'skip'} maxLength={10000} value={item.text} onChangeText={text => patch(item.id, { text })} style={s.input} />
-        <Pressable accessibilityRole="button" accessibilityLabel={item.decision === 'skip' ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: item.decision === 'skip' ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.link}>
+        <Text style={s.title}>{batchNote ? 'Whole class' : name ?? 'Which child is this for?'}</Text>
+        {batchNote && <Text style={s.hint}>Goes to every family in this class, with no child's name. Edit it if you like.</Text>}
+        {safety && <Text accessibilityRole="alert" style={s.hint}>Safety note for you. It is not sent to parents. Follow up yourself, then skip it here.</Text>}
+        {wording && <Text style={s.hint}>Check the wording before sending: it may sound like a label or a ranking.</Text>}
+        {!item.studentId && !batchNote && <View style={s.row}>{students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Assign note ${n + 1} to ${st.name}`} disabled={busy} onPress={() => patch(item.id, { studentId: st.id, decision: 'approve', assign: true })} style={s.chip}><Text style={s.chipText}>{st.name}</Text></Pressable>)}</View>}
+        <TextInput accessibilityLabel={`Note for ${label}`} multiline editable={!busy && item.decision !== 'skip' && !safety} maxLength={10000} value={item.text} onChangeText={text => patch(item.id, { text })} style={s.input} />
+        {!safety && <Pressable accessibilityRole="button" accessibilityLabel={item.decision === 'skip' ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: item.decision === 'skip' ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.link}>
           <Text style={s.linkText}>{item.decision === 'skip' ? 'Include this note' : 'Skip this note'}</Text>
-        </Pressable>
+        </Pressable>}
         {item.decision === null && <Text style={s.hint}>Choose a child or skip this note.</Text>}
       </View>;
     })}

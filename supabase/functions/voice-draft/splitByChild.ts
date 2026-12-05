@@ -2,15 +2,33 @@
 // full-name or first-name match. No nickname guessing. Shared first names leave the
 // sentence unassigned so the tutor chooses; so does a sentence naming several children. Pure; every output is a transcript substring.
 export type RosterChild={id:string;name:string};
-export type SplitItem={studentId:string|null;text:string};
+export type SplitItem={studentId:string|null;text:string;flag?:string};
+// Safety categories are never sent to parents (tutor decides the follow-up). Wording categories only warn the tutor while reviewing.
+export const SAFETY_FLAGS=['injury','distress','harm','disclosure'] as const;
+export const WORDING_FLAGS=['ranking','label-word'] as const;
+export type SplitResult={items:SplitItem[];unassigned:string;unassignedFlag?:string;batch:string;flags:string[]};
+const W='(?<![\\p{L}\\p{M}\\p{N}])',E='(?![\\p{L}\\p{M}\\p{N}])';
+const rule=(src:string)=>new RegExp(`${W}(?:${src})${E}`,'iu');
+// Order = severity (first match wins for a single label; every match is still reported in `flags`).
+const FLAG_RULES:[string,RegExp][]=[
+  ['disclosure',rule("(?:hurts?|hits?|touch(?:es)?|scares?|beats?|shouts? at|threatens?)\\s+(?:her|him|them)|(?:at home|someone at home)[^.!?]*(?:hurts?|hits?|scares?)|afraid to go home|secret")],
+  ['harm',rule("hit|hits|hitting|bully|bullies|bullied|bullying|punch(?:ed|es)?|kick(?:ed|s)?|bite|bitten|pushed|pushes|shoved|threat(?:en|ened)")],
+  ['injury',rule("fell|fall|fallen|hurt|injur\\w*|bleed\\w*|bruis\\w*|sprain\\w*|swollen|dizzy|faint(?:ed|ing)?|vomit\\w*|allerg\\w*|fever|burn(?:t|ed)?|choke[ds]?|cut (?:his|her|their|a)")],
+  ['distress',rule("cried|crying|cries|sobbing|upset|scared|panic\\w*|afraid|frightened|anxious|withdrawn|screamed")],
+  ['ranking',rule("best in (?:the )?class|top of the class|worst in (?:the )?class|rank(?:ed|ing)?|better than|worse than|number one|first in class|last in class")],
+  ['label-word',rule("lazy|slow|stupid|dumb|weak|naughty|bad child|useless|backward|dull")],
+];
+const GROUP=rule("every(?:one|body)(?!\\s+else)|every child|all the children|all of them|all (?:the )?kids|whole (?:group|class|batch)|the (?:class|group|batch|kids|children)|class|क्लास|कक्षा|सब बच्चे|सभी बच्चे|सारे बच्चे");
+export const flagsOf=(sentence:string):string[]=>FLAG_RULES.filter(([,re])=>re.test(sentence)).map(([k])=>k);
 const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase();
 const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const has=(sentence:string,name:string)=>new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(norm(name.trim())).replace(/\s+/g,'\\s+')}(?![\\p{L}\\p{M}\\p{N}])`,'u').test(norm(sentence));
 const first=(n:string)=>n.trim().split(/\s+/)[0]??'';
-export function splitByChild(text:string,roster:RosterChild[]):{items:SplitItem[];unassigned:string}{
+export function splitByChild(text:string,roster:RosterChild[]):SplitResult{
   const sentences=(text.match(/[^.!?।\n]+[.!?।]*/g)??[]).map(s=>s.trim()).filter(Boolean);
-  const items:SplitItem[]=[];const loose:string[]=[];
+  const items:SplitItem[]=[];const loose:string[]=[];const batch:string[]=[];const flags=new Set<string>();const looseFlags:string[]=[];
   for(const sentence of sentences){
+    const found=flagsOf(sentence);found.forEach(f=>flags.add(f));
     const ids:string[]=[];const unclear=new Set<string>();const named=new Set<string>();
     for(const child of roster){
       if(has(sentence,child.name)){ids.push(child.id);named.add(norm(first(child.name)));continue;}
@@ -22,8 +40,10 @@ export function splitByChild(text:string,roster:RosterChild[]):{items:SplitItem[
     const groupBroken=(g:string)=>count(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(g)}(?![\\p{L}\\p{M}\\p{N}])`,'gu'))>roster.filter(o=>norm(first(o.name))===g&&has(sentence,o.name)).length;
     const ambiguous=[...unclear].some(g=>!named.has(g))||[...named].some(g=>roster.filter(o=>norm(first(o.name))===g).length>1&&groupBroken(g));
     // A sentence naming two or more children is never copied to each parent: the tutor decides (privacy, A8).
-    if(ids.length===1&&!ambiguous)items.push({studentId:ids[0],text:sentence});
-    else loose.push(sentence);
+    if(ids.length===1&&!ambiguous)items.push({studentId:ids[0],text:sentence,...(found.length?{flag:found[0]}:{})});
+    else if(ids.length===0&&!unclear.size&&GROUP.test(sentence)&&!found.some(f=>(SAFETY_FLAGS as readonly string[]).includes(f)))batch.push(sentence);
+    else{loose.push(sentence);if(found.length)looseFlags.push(found[0]);}
   }
-  return{items,unassigned:loose.join(' ')};
+  const unassignedFlag=FLAG_RULES.map(([k])=>k).find(k=>looseFlags.includes(k));
+  return{items,unassigned:loose.join(' '),...(unassignedFlag?{unassignedFlag}:{}),batch:batch.join(' '),flags:[...flags]};
 }

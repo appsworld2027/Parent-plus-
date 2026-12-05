@@ -49,6 +49,7 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | ai/docs-consolidation-20261205 | L0 docs | MM/development | Governance orchestrator | #179 | MERGED 73c222c; removed |
 | ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
 | ai/coach-w1-finish-20261205 | L2 voice | MM/development (start 73c222c) | W1 finish (P29, child of orchestrator) | #184 #186 | MERGED (413f44f, 7bd6ca9, 5 Dec); 0 commits ahead; owns src/voice, src/observations, voice candidate and function, docs/product/coach-w1-voice-feedback |
+| ai/coach-w1-gap-20261205 | L2 voice | MM/development (start a1dfded) | W1 / G2 gap: batch note for group remarks and coach-only safety flags (P35, child of orchestrator P28); destination MM/development by PR | (PR pending) | ACTIVE; owns src/voice, src/observations, voice-draft function, candidate 202612050030_voice_batch_safety.sql |
 | ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
 | ai/v4-test-author-20261205 | L0 tests (testing/v4) | MM/development | P30 independent test author | #183 | MERGED 34e9e16 (was ACTIVE since 5 Dec @ 36c834c; purpose: scenario specs, REGISTER, eval set, G1/G2 checks; owns `testing/v4/**` and test-config include globs only; destination MM/development by PR) |
 | qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
