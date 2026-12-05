@@ -10,9 +10,9 @@ test('V7 screens: talk step and approved path', async ({ page }) => {
   await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Teaching path', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).scrollIntoViewIfNeeded();
+  await page.getByLabel('Your words (check and correct)', { exact: true }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: out('talk') });
-  await page.getByLabel('What do you do with a new child in the first month?', { exact: true }).fill('First month we roll and pinch clay.');
+  await page.getByLabel('Your words (check and correct)', { exact: true }).fill('First month we roll and pinch clay.');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByText(/Template draft/)).toBeVisible();
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
