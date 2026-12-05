@@ -145,6 +145,12 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote)
       : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote); return n ? [n] : []; });
     const failed = await sendNotices(notices);
+    // A holiday notice goes out at once: mark each cancelled class told only after its batch's notice was sent; a failed batch keeps "not told" and its send button.
+    if (holiday && status === 'cancelled') {
+      const toldIds = saved.filter(x => holidayNotices([x], names, academy.timezone, now).length > 0 && !failed.some(f => f.batchId === x.batch_id)).map(x => x.id);
+      for (const id of toldIds) await markNoticeSent(id);
+      if (toldIds.length) setSentHere(x => { const y = new Set(x); for (const id of toldIds) y.add(id); return y; });
+    }
     const told = noticeSummary(notices.length - failed.length, failed.length);
     if (failure) setError(classFailure(failure, 'The schedule change could not be saved. Refresh and retry.') + (saved.length ? ` ${saved.length} of ${sessions.length} were saved. ${told}` : ''));
     else { setNotice(`${done} ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Schedule updated' }); setFamilyNote(''); }
