@@ -41,7 +41,7 @@ describe('S-44 support and safeguarding cases', () => {
   });
   blocked('P88', 'S-44 T2 an urgent case is saved with urgency "urgent" and category "safety" in one call to open_support_case_v2, even on a double tap', async () => {
     const calls: any[] = []; const rows: any[] = [];
-    await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: 'c1', error: null }; }));
+    await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'sent' }, error: null }; })); // v2 shape for an urgent case
     await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Child was hurt at pick-up');
     const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick();
     expect(calls).toEqual([['open_support_case_v2', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Child was hurt at pick-up' }]]);
