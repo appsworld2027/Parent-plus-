@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { AUTH_COPY, unsentSummary, signOutEverywhere } from '../../../../src/auth/flows';
+import { describe, expect, it } from 'vitest';
+import { AUTH_COPY, unsentSummary } from '../../../../src/auth/flows';
 
 describe('S-46 sign-out warning and sign out everywhere', () => {
   it('S-46 no unsent items means no warning', () => { expect(unsentSummary({ attendance: 0, observation: 0 })).toEqual({ warn: false, lines: [] }); });
@@ -12,14 +12,5 @@ describe('S-46 sign-out warning and sign out everywhere', () => {
   });
   it('S-46 sign out everywhere uses the exact M19 text', () => {
     expect(AUTH_COPY.M19).toBe('Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.');
-  });
-  it('S-46 sign out everywhere uses global scope', async () => {
-    const signOut = vi.fn(async () => ({ error: null }));
-    expect(await signOutEverywhere({ auth: { signOut } })).toEqual({ ok: true, message: '' });
-    expect(signOut).toHaveBeenCalledWith({ scope: 'global' });
-  });
-  it('S-46 sign out everywhere fails visibly when offline', async () => {
-    const signOut = vi.fn(async () => { throw new Error('offline'); });
-    expect(await signOutEverywhere({ auth: { signOut } })).toEqual({ ok: false, message: AUTH_COPY.M11 });
   });
 });

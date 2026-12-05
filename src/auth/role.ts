@@ -1,0 +1,10 @@
+import { menuRowsFor, newInV3For, type MenuKey, type MenuRole } from '../ui/menuRows';
+import { navTabsFor, type NavTab } from '../ui/CoachBottomNav';
+
+// Shell role from the signed-in membership. Anything missing or unknown becomes the least-privileged role: a wrong
+// value can hide a screen from an owner but can never show an owner screen to someone else.
+export function appRole(academy: { role?: unknown } | null | undefined): MenuRole {
+  switch (academy?.role) { case 'owner': return 'Owner'; case 'admin': return 'Admin'; case 'coach': return 'Coach'; default: return 'Coach'; }
+}
+export const canOpenTab = (role: MenuRole, tab: NavTab): boolean => navTabsFor(role).includes(tab);
+export const canOpenMenuKey = (role: MenuRole, key: MenuKey): boolean => [...menuRowsFor(role), ...newInV3For(role)].some(r => r.key === key);

@@ -64,7 +64,3 @@ export function unsentSummary(i: { attendance: number; observation: number; unre
   const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : [])];
   return { warn: lines.length > 0, lines };
 }
-export async function signOutEverywhere(client: { auth: { signOut: (a: { scope: 'global' }) => Promise<{ error: unknown }> } }): Promise<{ ok: boolean; message: string }> {
-  try { const r = await client.auth.signOut({ scope: 'global' }); return r.error ? { ok: false, message: AUTH_COPY.M11 } : { ok: true, message: '' }; }
-  catch { return { ok: false, message: AUTH_COPY.M11 }; }
-}

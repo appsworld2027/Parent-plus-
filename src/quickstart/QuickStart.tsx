@@ -8,14 +8,14 @@ import { failureMessage, nextPlan, parseChildNames, pendingStore, runQuickStart,
 // Shown on Today for a brand-new coach. Nothing is marked present here: it only creates the class and opens attendance.
 export function QuickStart({ deps, onReady, storeKey }: { deps: Deps; onReady: (classId: string) => void; storeKey?: string }) {
   const [batchName, setBatchName] = useState(''); const [startTime, setStartTime] = useState(''); const [childText, setChildText] = useState('');
-  const [busy, setBusy] = useState(false); const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false); const [error, setError] = useState(''); const [warning, setWarning] = useState('');
   const resumed = storeKey ? pendingStore.get(storeKey) : undefined;
   const plan = useRef<Plan | null>(resumed?.plan ?? null); const done = useRef<Set<string>>(resumed?.done ?? new Set());
   useEffect(() => { if (resumed) { setBatchName(resumed.plan.batchName); setStartTime(resumed.plan.startTime); setChildText(resumed.plan.names.join('\n')); } }, []);
   async function start() {
     if (busy) return;
     const problem = validateQuickStart({ batchName, startTime, childText }); if (problem) { setError(problem); return; }
-    const names = parseChildNames(childText).names;
+    const parsed = parseChildNames(childText); const names = parsed.names; setWarning(parsed.warnings.join(' '));
     plan.current = nextPlan(plan.current, { batchName, startTime, names }, randomUUID);
     setBusy(true); setError('');
     const result = await runQuickStart(plan.current!, deps, done.current);
@@ -33,6 +33,7 @@ export function QuickStart({ deps, onReady, storeKey }: { deps: Deps; onReady: (
     <TextInput accessibilityLabel="Start time today" value={startTime} onChangeText={v => { setStartTime(v); setError(''); }} placeholder="16:30" style={s.input} editable={!busy} />
     <Text style={s.label}>Children (one name per line)</Text>
     <TextInput accessibilityLabel="Children names" value={childText} onChangeText={v => { setChildText(v); setError(''); }} multiline placeholder={'Aarav\nBela'} style={[s.input, { minHeight: 90 }]} editable={!busy} />
+    {!!warning && <Text accessibilityLiveRegion="polite" style={s.hint}>{warning}</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Create class and take attendance" accessibilityState={{ disabled: busy }} disabled={busy} onPress={() => { void start(); }} style={[s.button, busy && { opacity: 0.6 }]}>
       <Text style={s.buttonText}>{busy ? 'Setting up…' : 'Create class and take attendance'}</Text></Pressable>
