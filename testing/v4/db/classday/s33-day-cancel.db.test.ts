@@ -5,9 +5,11 @@ import { A, C, U, classDb } from './_s33-s34-fixture';
 describe('whole-day cancel and notice state', () => {
   const m = classDb();
   it('cancels every class still left on the day in one call, skips the saved and the already cancelled one, stores a neutral reason and "not sent"', async () => {
+    // Classes that already ended are never cancelled (the rule is "left today"), so the expected set depends on the clock.
+    const ahead = (await m.rows<{ id: string }>(`select id from public.class_sessions where id = any($1::uuid[]) and ends_at > now()`, [[C.c1, C.c2, C.c3]])).map(r => r.id);
     const n = (await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2026-12-05') as n`, [A.academy])).n;
-    expect(n).toBe(3);
-    for (const c of [C.c1, C.c2, C.c3]) expect(await m.one(`select status, cancel_reason, notice_state from public.class_sessions where id=$1`, [c])).toEqual({ status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
+    expect(n).toBe(ahead.length);
+    for (const c of [C.c1, C.c2, C.c3]) expect(await m.one(`select status, cancel_reason, notice_state from public.class_sessions where id=$1`, [c])).toEqual(ahead.includes(c) ? { status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' } : { status: 'scheduled', cancel_reason: null, notice_state: 'none' });
     expect((await m.classRow(C.done)).status).toBe('scheduled'); expect((await m.classRow(C.tomorrow)).status).toBe('scheduled');
     expect((await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2026-12-05') as n`, [A.academy])).n).toBe(0);
   });
