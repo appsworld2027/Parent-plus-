@@ -12,6 +12,9 @@ Written by a session that does not write product code. Plan: `docs/product/coach
 | `runs/<date>-<phase>/` | Result summaries and evidence per run. |
 
 ## How to run
-- Normal (`npm run check`, `npm run test:e2e` include this folder): known gaps run as `it.fails`, so the suite stays green and **turns red the moment a builder fixes one**, telling them to remove the id from `eval/known-red.json` or the `blocked(...)` call.
-- Gate review (strict, every known gap is a plain red test): `V4_STRICT=1 npx vitest run testing/v4`.
-- A test title that ends `[BLOCKED-BY P27]` or `[BLOCKED-BY P29]` is a real product gap owned by that lane. Nothing is skipped.
+- `npm run check` (and CI) runs this folder: vitest (`unit`, `db`, `eval`), component tests, and `npm run check:v4-register`.
+- A known product gap is written with `blocked('P<n>', title, fn, '<phase>')` (browser: `blockedTest` in `e2e/blocked.ts`). In a normal run it must fail **by assertion** (right reason); a crash, wrong-reason failure or unexpected pass is red. Nothing is skipped: `it.fails`, `.skip`, `.todo`, `fixme` are refused by the register check.
+- A phase whose gate is `passed` in `gates.json` runs its blocked tests as plain tests inside `npm run check`, with no environment switch.
+- Reviewer's gate run: `npm run gate:v4` (everything strict, then the register report).
+- `npm run check:v4-register` prints counts per status and phase and fails if a PASS row has no evidence: `evidence_path` must be a folder `runs/<date>-<phase>/` whose `results.csv` has the row id, result and the exact command.
+- Browser journeys: `npx playwright test testing/v4/e2e` (included by `playwright.config.ts`).
