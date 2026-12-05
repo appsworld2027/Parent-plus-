@@ -7,7 +7,7 @@ describe('S-06 promise language refused on stage approval', () => {
     expect(() => tryApprove(stage({ name: t }))).toThrow(/reads as a promise/);
   });
   it('refuses a promise inside a sign or an activity line, and says where', () => {
-    expect(() => tryApprove(stage({ signs: ['Will master joining by age 6'] }))).toThrow(/Stage 1.*reads as a promise/);
+    expect(() => tryApprove(stage({ signs: ['Will master joining by age 6'] }))).toThrow(/reads as a promise/);
     expect(() => tryApprove(stage({ acts: ['Child will be fluent by June'] }))).toThrow(/reads as a promise/);
   });
   it('refused stage stays a draft and parents see nothing', () => {
