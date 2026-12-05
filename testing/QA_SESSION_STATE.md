@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 5 Dec 2026 (Q6) · **Base:** `MM/development` @ 8caff921 · **Preview under test:** READY `dpl_BKaPeJpxmZSNtvBfE2jU3m9vJbdV` (githubCommitSha 8caff921c288, verified via Vercel API) at https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app · **Next Q index:** Q12
+**Updated:** 5 Dec 2026 (Q6) · **Base:** `MM/development` @ 8caff921 · **Preview under test:** READY `dpl_BKaPeJpxmZSNtvBfE2jU3m9vJbdV` (githubCommitSha 8caff921c288, verified via Vercel API) at https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app · **Next Q index:** Q12 (Q12 = independent evidence reviewer)
 
 ## Sessions
 | # | Tag | Session title | Purpose | Note |
@@ -12,11 +12,11 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q3 | Done | `Claude QA \| Q3 \| Coach V5-V8 journeys` | 9 hosted write journeys | PR #262 |
 | Q5 | Done | `Claude QA \| Q5 \| Cross-cutting` | a11y/responsive/timing spec, parity, BASE-CI triage | PR #267 |
 | Q6 | **Active** | `Claude QA \| Q6 \| QA Orchestrator` | root of QA chain; integrator, lanes, dashboard | scheduled run 5 Dec |
-| Q7 | Scheduled by Q6 | `Claude QA \| Q7 \| Lane A scenario completeness` | V4 + PRD coverage by test type; S-xx trace | branch qa/test-pack-data |
-| Q8 | Scheduled by Q6 | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 |
-| Q9 | Scheduled by Q6 | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted | branch qa/coach-v5-v8 |
-| Q10 | Scheduled by Q6 | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
-| Q11 | Scheduled by Q6 | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting |
+| Q7 | Done (in-session subagent) | `Claude QA \| Q7 \| Lane A scenario completeness` | V4 + PRD coverage by test type; S-xx trace | branch qa/test-pack-data |
+| Q8 | Not started | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 |
+| Q9 | Not started | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted | branch qa/coach-v5-v8 |
+| Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
+| Q11 | Not started | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting |
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
@@ -59,6 +59,14 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | QA-DEF-505/507/508 | S3 | ⚡ overlaps first tab; Fees month chips; Post layout vs v4 | - | Open |
 
 Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No horizontal overflow, no unlabeled controls, keyboard sign-in fully operable.
+
+## Q6 run 1 outcome (5 Dec)
+- Nested sessions could not be created: a scheduled run may not create scheduled tasks without the founder's approval in a live turn. Lanes A and D ran as subagents in Q6; B, C, E carried by merged #263/#262/#267 plus Q6's hosted run.
+- **Merged into MM/development:** #249 (e9fc5605), #262 (85d2ace8), #267 (08b7922a), #263 (5ae719ee). CI on each: only SS-06 (and S-16 on #267) = known base failures. Opened #272 (qa/parent-app).
+- **Lane A (Q7):** pack 3,327 → 3,675 scenarios, 86 features, feature x 17 test types: 325 empty cells → 0 (20 N/A with reasons, testing/2026-12-05/Q7-not-applicable.csv). testing/test-pack/S_TRACE.csv traces all S-01..S-46 (23 new spec rows from testing/v4/scenarios). Caveat: the 325 gap rows use a standard wording per test type; refine against prototype before filing defects. pytest 6/6, vitest ai-qa-module 22/22. Workbooks per feature not regenerated.
+- **Lane D (Q10):** e2e/qa-hosted/parent-app.spec.ts, 13 journeys on preview 5ce2e185 (latest READY; no Vercel build for later QA-only merges): 11 PASS, 2 FAIL pinned with test.fail (QA-DEF-502, new QA-DEF-601 S3: empty child name also shows "Retry family connection"). Mutation check recorded.
+- **Dashboard:** testing/2026-12-05/QA_Executive_Dashboard.html + .xlsx (scripts/qa_dashboard.py). Hosted 47 run, 45 pass (96%), open S2 5, S3 7, S4 1. **Founder-testing readiness: NOT READY** (open S2: QA-DEF-501, 201, 502, 503, 301).
+- Not done: defect fixes (501/201/502 are product code for the build lane or a fix lane next run), Q3 write journeys hosted run, Q12 independent evidence review, per-feature workbook regeneration.
 
 ## Founder asks (batched)
 1. Retire `qa/consolidated-20261203` and `qa/reports` (and, if wanted, `qa/hosted-journey-assertion-repair-20261204`) by renaming to `Delete/qa/...`: the rename API is refused to agents.
