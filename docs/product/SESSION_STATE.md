@@ -19,6 +19,15 @@ History: `docs/archive/checkpoints/` (never current). Only wave and design repor
 | W6 Hardening | Acceptance, hosted verification, release readiness | ⏳ |
 Release to `main` only with your `/approve`; nothing is ready for production.
 
+## 2b. Gate register (V4 roadmap; reviewer must be a fresh session)
+| Gate | Phase | State | Evidence |
+|---|---|---|---|
+| G0 | V0 audit and delta | PASS | `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`; independent review 4 Dec |
+| G1 | V1 shell, privacy, v4 look | IN PROGRESS (P27) | needs push-body test, static `wa.me` test, Today screenshots, S-01 S-02 S-33 S-34 S-46 |
+| G2 | V2 voice | IN PROGRESS (P29, W1 finish) | needs S-20 to S-26, 60-case eval set, retention test |
+| G3 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
+Provisional product decisions (open to reversal by the founder): none logged yet.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
