@@ -2,15 +2,22 @@ name: Contract lock
 # AGENTS.md §7A rule 4 (AppsWorld AI Org): build PRs may not add, edit, delete, skip or focus
 # locked acceptance tests in e2e/acceptance/. Contract PRs (label ai:contract) may change only
 # docs/product/ and those tests.
+# Recognized assertion corrections outside the locked acceptance suite require a real,
+# independent GitHub approval on the exact current PR head; no self-approval or stale approval.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   contract-lock:
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@c6b024ac0cf317ce90d18d477deffb6b3c52f927
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@58d6dfb900ed464ce7d9077064b00e4052889d3d
     with:
       locked-paths: e2e/acceptance/
+      ai-org-ref: 58d6dfb900ed464ce7d9077064b00e4052889d3d
+      require-independent-review: true
     secrets:
       AI_ORG_HANDBOOK_SSH_KEY: ${{ secrets.AI_ORG_HANDBOOK_SSH_KEY }}
