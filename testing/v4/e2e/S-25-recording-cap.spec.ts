@@ -2,7 +2,6 @@
 // Oracle: 05-scenarios.md S-25; prototype v4 `speak`: "Reached 180 seconds. We used what was said." Unit twin: testing/v4/unit/voice/S-25-recording-cap.test.tsx.
 // The microphone and MediaRecorder are faked (no hardware); the app's own Recorder, upload and draft calls run for real against the fictional stub.
 import { expect, test } from '@playwright/test';
-import { blockedTest } from './blocked';
 import { openSpeak } from './voiceStub';
 
 async function recordFor(page: import('@playwright/test').Page, seconds: number) {
@@ -34,7 +33,7 @@ test('S-25 B3 N1 one second past the cap changes nothing: still exactly one note
   expect(await page.evaluate(() => window.__v4voice.noteIds)).toHaveLength(1);
 });
 
-blockedTest('P38', 'S-25 B4 the coach is told why it stopped: "Reached 180 seconds. We used what was said."', 'V2', async ({ page }) => {
+test('S-25 B4 the coach is told why it stopped: "Reached 180 seconds. We used what was said."', async ({ page }) => {
   await recordFor(page, 180);
   await expect(page.getByText('Reached 180 seconds. We used what was said.', { exact: false })).toBeVisible({ timeout: 3000 });
 });

@@ -27,3 +27,8 @@ export function buildWeek(academies: WeekAcademy[], start: string, ownSlots: Own
   const empty = !failed.length && days.every(d => !d.items.length);
   return { days, failed, empty, message: empty ? 'No classes this week.' : '' };
 }
+// "Mon 30 Nov" for a calendar date (UTC arithmetic on a date-only string, so the device time zone cannot shift the day).
+export function weekDayLabel(date: string): string {
+  const t = Date.parse(`${date}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '') : date;
+}

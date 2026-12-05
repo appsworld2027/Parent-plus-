@@ -47,14 +47,16 @@ async function durationOf(file: File): Promise<number> {
 }
 
 type Status = 'idle' | 'recording' | 'uploading' | 'failed';
-export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
+export function Recorder({ engine: given, upload, onUploaded, onCapped, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
   engine?: RecorderEngine | null; upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
-  onUploaded: (voiceNoteId: string) => void; maxSeconds?: number; allowFileUpload?: boolean;
+  onUploaded: (voiceNoteId: string) => void; onCapped?: () => void; maxSeconds?: number; allowFileUpload?: boolean;
 }) {
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [status, setStatus] = useState<Status>('idle');
   const [message, setMessage] = useState('');
   const [elapsed, setElapsed] = useState(0);
+  const [capped, setCapped] = useState(false);
+  const cappedRef = useRef(false);
   const held = useRef<RecordedAudio | null>(null);
   const stopping = useRef(false);
   const mounted = useRef(true);
@@ -75,9 +77,9 @@ export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_V
       const denied = e?.name === 'NotAllowedError' || e?.name === 'SecurityError' || e?.name === 'PermissionDeniedError';
       setStatus('idle'); setMessage(denied ? 'Microphone access was denied. Allow the microphone in your browser or phone settings, or upload a recording instead.' : 'Recording could not start. Try again, or upload a recording instead.'); return;
     }
-    stopping.current = false; setElapsed(0); setStatus('recording');
+    stopping.current = false; setElapsed(0); cappedRef.current = false; setCapped(false); setStatus('recording');
     timers.current.tick = setInterval(() => setElapsed(v => v + 1), 1000);
-    timers.current.cap = setTimeout(() => { void stop(); }, maxSeconds * 1000);
+    timers.current.cap = setTimeout(() => { cappedRef.current = true; setCapped(true); onCapped?.(); void stop(); }, maxSeconds * 1000);
   }
   async function stop() {
     if (!engine || stopping.current) return;
@@ -103,6 +105,7 @@ export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_V
       <Pressable accessibilityRole="button" accessibilityLabel="Stop recording" onPress={() => { void stop(); }} style={s.button}><Text style={s.buttonText}>Stop recording</Text></Pressable>
     </>}
     {status === 'uploading' && <Text style={s.body}>Saving your recording…</Text>}
+    {capped && status !== 'recording' && status !== 'idle' && <Text style={s.body}>Reached {maxSeconds} seconds. We used what was said.</Text>}
     {status === 'failed' && held.current && <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => { void send(held.current!); }} style={s.button}><Text style={s.buttonText}>Try again</Text></Pressable>}
     {!!message && <Text accessibilityRole="alert" style={s.body}>{message}</Text>}
     {allowFileUpload && Platform.OS === 'web' && !busy && React.createElement('input', {

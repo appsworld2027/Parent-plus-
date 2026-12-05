@@ -114,6 +114,22 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 
 // Each approved child gets one recorded note with only that child as recipient (observation id = request id = draft item id, so a retry
 // or a second tap repeats the same call and cannot create a second note or handoff), then the draft is closed. Nothing leaves the app.
+const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
+const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
+/** A note for one family never names another child of the class (full name, or a first name that is not the child's own). Fail closed: reword or skip.
+ *  Returns the coach-facing refusal ("Remove Aarav from Ria’s note. Nicknames are not detected, so please check.") or null. Used on screen as the coach types and again on approve. */
+export function otherChildRefusal(item: { studentId: string | null; text: string; scope?: string }, kids: { id: string; name: string }[]): string | null {
+  if (item.scope === 'batch' || !item.studentId) return null;
+  const own = kids.find(k => k.id === item.studentId);
+  for (const k of kids) {
+    if (k.id === item.studentId) continue;
+    const full = k.name.trim(); const g = givenOf(k.name);
+    const hit = full && nameRe(full).test(item.text) ? full : g && g.toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(g).test(item.text) ? g : null;
+    if (hit) return `Remove ${hit} from ${own?.name.trim() ?? 'this child'}’s note. Nicknames are not detected, so please check.`;
+  }
+  return null;
+}
+
 export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
@@ -125,12 +141,11 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
   if (groups.some(i => named(i.text) || nameLike(i.text))) throw new Error('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
-  // A note for one family never names another child of the class (full name, or a first name that is not the child's own). Fail closed: reword or skip.
-  const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
-  const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
-  const namesOther = (i: ReviewItem) => { const own = kids.find(k => k.id === i.studentId); return kids.some(k => k.id !== i.studentId && (nameRe(k.name.trim()).test(i.text) || (!!givenOf(k.name) && givenOf(k.name).toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(givenOf(k.name)).test(i.text)))); };
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
-  if (approve.some(i => i.scope !== 'batch' && namesOther(i))) throw new Error('A note for one family cannot name another child. Remove the name or skip it.');
+  for (const i of approve.filter(x => x.scope !== 'batch')) {
+    const refusal = otherChildRefusal(i, kids);
+    if (refusal) throw new Error(refusal);
+  }
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
