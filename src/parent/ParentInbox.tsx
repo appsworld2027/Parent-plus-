@@ -1,0 +1,19 @@
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Typography';
+import { prototypeColors as c } from '../ui/prototypeTheme';
+import { ChildFeedbackList } from './ChildFeedbackList';
+import { inboxTabs } from '../roster/families';
+import type { ParentFeedback } from './model';
+
+// Parent inbox minimum: this child's updates, schedule and receipts. Updates come from the child-scoped list; nothing for other children.
+export function ParentInbox({ feedback, childId, childName, timezone, focusedId, renderExtra }: { feedback: ParentFeedback[]; childId: string | undefined; childName: string; timezone?: string | null; focusedId?: string | null; renderExtra?: (item: ParentFeedback) => React.ReactNode }) {
+  const [tab, setTab] = useState<'updates' | 'schedule' | 'receipts'>('updates');
+  const tabs = inboxTabs(), cur = tabs.find(t => t.key === tab)!;
+  return <View style={s.wrap}>
+    <View accessibilityRole="tablist" style={s.row}>{tabs.map(t => <Pressable key={t.key} accessibilityRole="tab" accessibilityState={{ selected: t.key === tab }} onPress={() => setTab(t.key)} style={[s.tab, t.key === tab && s.on]}><Text style={s.label}>{t.label}</Text></Pressable>)}</View>
+    {tab === 'updates' ? <ChildFeedbackList feedback={feedback} childId={childId} timezone={timezone} focusedId={focusedId} renderExtra={renderExtra} /> : <Text style={s.muted}>{cur.empty}</Text>}
+    {tab === 'updates' && !childId && <Text style={s.muted}>Pick a child to see {childName ? `${childName}’s` : 'their'} updates.</Text>}
+  </View>;
+}
+const s = StyleSheet.create({ wrap: { gap: 10 }, row: { flexDirection: 'row', gap: 8 }, tab: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', borderRadius: 14, borderWidth: 1, borderColor: c.border }, on: { backgroundColor: c.surface }, label: { fontSize: 13.5, fontWeight: '800', color: c.text }, muted: { fontSize: 13, lineHeight: 20, color: c.muted } });

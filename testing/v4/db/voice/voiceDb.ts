@@ -12,7 +12,7 @@ export const byRosterId: Record<string, string> = { s0: KIDS.Ria, s1: KIDS.Aarav
 
 export async function openVoiceDb(): Promise<PGlite> {
   const db = await supabaseDatabase();
-  for (const f of ['202612040010_voice_notes.sql', '202612050030_voice_batch_safety.sql']) await db.exec(readFileSync(new URL(`../../../../supabase/candidates/${f}`, import.meta.url), 'utf8'));
+  for (const f of ['202612040010_voice_notes.sql', '202612050030_voice_batch_safety.sql', '202612051610_observation_other_child_guard.sql']) await db.exec(readFileSync(new URL(`../../../../supabase/candidates/${f}`, import.meta.url), 'utf8'));
   return db;
 }
 export const asUser = (db: PGlite, user: string | null) => db.exec(`reset role; ${user ? `set request.jwt.claim.sub='${user}'; set role authenticated;` : "set request.jwt.claim.sub=''; set role anon;"}`);

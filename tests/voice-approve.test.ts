@@ -151,7 +151,7 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
   });
   it('VP-02 nothing approved means no push', async () => {
     const { c, notify } = withNotify();
-    await approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c);
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c)).rejects.toThrow('There is nothing to send.');
     expect(notify).not.toHaveBeenCalled();
   });
   it('VP-03 a failed push never fails the approval (the in-app update is the source of truth)', async () => {
