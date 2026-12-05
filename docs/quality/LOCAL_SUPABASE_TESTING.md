@@ -4,7 +4,7 @@
 
 GitHub stores the pinned CLI dependency, test configuration, deployed migration source, synthetic integration journeys, existing application tests, coverage report and operating instructions. Another ChatGPT/Codex account needs access to this private repository and must check out **MM/development**. Account connections, a running workspace, Docker containers, local test mail, sessions and ignored files do not transfer automatically. A workspace with Node24, npm, Git and local Unix-socket Docker access can recreate the services with the commands below. A disconnected/replaced workspace can rerun setup; it needs no hosted Supabase credentials or extra hosted project.
 
-This setup does not change the live application, production Supabase, real accounts or main. The current app deployment is a separate release decision. [Feature coverage](FEATURE_COVERAGE.md) lists the built and missing product slices; passing these tests does not mean all58 roadmap items are finished.
+This setup does not change the live application, production Supabase, real accounts or main. The current app deployment is a separate release decision. [Feature coverage](../archive/quality/FEATURE_COVERAGE.md) lists the built and missing product slices; passing these tests does not mean all58 roadmap items are finished.
 
 ## Recreate and test
 
@@ -41,7 +41,7 @@ npm run export:web
 npm run export:android
 ```
 
-The PostgreSQL command requires the isolated empty test database described in [workspace validation](MULTI_WORKSPACE_VALIDATION.md). It must not point at the local Supabase database or production. In this managed Linux workspace, use the cache/browser settings in [developer guide](../engineering/development/DEVELOPER_GUIDE.md); Docker and child-process checks may need the execution tool's local permission grant.
+The PostgreSQL command requires the isolated empty test database described in [workspace validation](MULTI_WORKSPACE_VALIDATION.md). It must not point at the local Supabase database or production. In this managed Linux workspace, use the cache/browser settings in [developer guide](../archive/engineering/DEVELOPER_GUIDE.md); Docker and child-process checks may need the execution tool's local permission grant.
 
 ## Isolation and evidence
 
@@ -62,8 +62,8 @@ Still separate: actual app-browser→local-service end-to-end wiring, production
 
 ```text
 Continue appsworld2027/Parent-plus- on MM/development only.
-Read AGENTS.md, PROGRESS.md, docs/engineering/development/DEVELOPER_GUIDE.md,
-docs/quality/FEATURE_COVERAGE.md and LOCAL_SUPABASE_TESTING.md.
+Read AGENTS.md, PROGRESS.md, docs/archive/engineering/DEVELOPER_GUIDE.md,
+docs/archive/quality/FEATURE_COVERAGE.md and LOCAL_SUPABASE_TESTING.md.
 Confirm commands/Docker work. Run npm ci, test:services:guards and test:services.
 Use fictional accounts only. No hosted Supabase changes, real messages, main
 promotion, branch deletion or new feature claims are authorized by this handoff.

@@ -6,7 +6,7 @@ Written 4 Dec 2026 from founder direction in chat. It exists because older produ
 | Use as current | Treat as history (read only if a task points to it) |
 |---|---|
 | `PRD.md`: top addendum "3 December 2026: home tutor scope" and section 6A, plus sections 6 and 7 for the rest | `docs/product/BACKLOG.md` (every Coach Plus line is ticked; it is not a build queue) |
-| `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md` (approved 4 Dec) | `docs/product/SESSION_STATE.md` (3 Dec QA state; use only for the QA evidence it links) |
+| `docs/superpowers/specs/2026-12-04-coach-home-tutor-design.md` (approved 4 Dec) | the 3 Dec QA state formerly in SESSION_STATE.md (now in `docs/archive/checkpoints/`; `docs/product/SESSION_STATE.md` is the live record, rewritten 5 Dec) |
 | `docs/product/checkpoints/2026-12-04-session-handover.md` | `docs/product/coach-plus/START_HERE.md` and the prototype, except where a task cites a step (they describe an academy product with WhatsApp sharing) |
 | `docs/product/coach-build/*` (this folder): the build queue and task detail | `docs/product/OPEN_ISSUES.md`, `TECH_DEBT.md`: use as input lists; the wave files already name the items to act on |
 | `docs/product/PRD_STATUS_MAP.md`, `docs/product/home-tutor/FEATURES.md` | Anything dated before 3 Dec 2026 that disagrees with the above |

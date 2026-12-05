@@ -12,7 +12,7 @@ Sources: [AGENTS.md](../AGENTS.md), [PRD.md](../PRD.md), [docs/product/coach-plu
 ## Where the full requirements are
 - Whole product: [PRD.md](../PRD.md) (full requirements, still marked draft).
 - Parent app: [founders/product/PARENT_PRD.md](product/PARENT_PRD.md).
-- Coach Plus: [REQUIREMENTS.md](../docs/product/coach-plus/REQUIREMENTS.md), [REQUIREMENTS_LOGIN.md](../docs/product/coach-plus/REQUIREMENTS_LOGIN.md); its "Now" column is older than the code, use the [gap table](../docs/product/coach-plus/GAP_TABLE.md).
+- Coach Plus: [REQUIREMENTS.md](../docs/product/coach-plus/REQUIREMENTS.md), [REQUIREMENTS_LOGIN.md](../docs/product/coach-plus/REQUIREMENTS_LOGIN.md); its "Now" column is older than the code, use the [gap table](../docs/archive/product/coach-plus/GAP_TABLE.md).
 - Feature list and what is built: [docs/product/BACKLOG.md](../docs/product/BACKLOG.md) (29 of 29 lines ticked on 30 Nov 2026, each with its test or checkpoint).
 - Feature IDs: [founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md](product/CONSOLIDATED_PRODUCT_ROADMAP.md) (older, dated 17 Nov). The documents use several ID schemes (M2-, PP-F, P/C, PAR, LRN, Coach Plus); one map is still to be written (open issue).
 
