@@ -306,17 +306,30 @@ def _link(path, out_dir, root, base_url):
     return (base_url.rstrip("/") + "/" + path) if base_url else os.path.relpath(root / path, out_dir).replace(os.sep, "/")
 
 
-def render_html(data, out_dir: Path, root: Path, base_url=None, date=""):
+def _data_thumb(root, rel, w=220, cache={}):
+    import base64
+    from PIL import Image as PImage
+    if rel not in cache:
+        try:
+            im = PImage.open(root / rel).convert("RGB"); im.thumbnail((w, w * 2))
+            b = io.BytesIO(); im.save(b, "JPEG", quality=70); cache[rel] = "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+        except Exception:
+            cache[rel] = ""
+    return cache[rel]
+
+
+def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_thumbs=False):
     s = data["summary"]; L = lambda p: _link(p, out_dir, root, base_url); e = html.escape
+    T = (lambda p: _data_thumb(root, p) or L(p)) if embed_thumbs else L
     rows = [dict(id=r["test_id"], app=r["app"], area=r.get("area", ""), feature=r.get("feature", ""), type=r.get("test_type", ""),
                  pri=r.get("priority", ""), exp=r.get("expected_result", ""), act=r.get("actual_result", ""),
                  st=r["tester_status"], ev=r.get("tester_evidence", ""), commit=(r.get("commit_sha") or "")[:8], date=r.get("date", ""),
-                 defect=r.get("issue_id", ""), shots=[L(x) for x in r["screenshots"]],
+                 defect=r.get("issue_id", ""), shots=[[L(x), x] for x in r["screenshots"]],
                  rm=[dict(m, ev=[L(x) for x in png_refs(m["evidence"], root, {})]) for m in r["remarks"]]) for r in data["rows"]]
     def table(head, body):
         return "<table><thead><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr></thead><tbody>" + \
                "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body) + "</tbody></table>"
-    thumbs = lambda xs: " ".join(f'<a href="{e(L(x))}" target="_blank"><img loading="lazy" class="th" src="{e(L(x))}" alt="{e(Path(x).name)}"></a>' for x in xs) or '<span class="mute">none</span>'
+    thumbs = lambda xs: " ".join(f'<a href="{e(L(x))}" target="_blank"><img loading="lazy" class="th" src="{e(T(x))}" alt="{e(Path(x).name)}"></a>' for x in xs) or '<span class="mute">none</span>'
     cov = lambda c: table(["Group", "Executed", "Total", "PASS"], [[e(str(x[0])), x[1], x[2], x[3]] for x in c])
     st_cards = "".join(f'<div class="card s-{k.replace(" ", "")}"><b>{v}</b><span>{e(k)}</span></div>' for k, v in s["status"].items())
     defects = table(["ID", "Sev", "App", "Summary", "Steps", "Expected", "Actual", "Screenshot", "Suspected file", "Status", "Owner", "Retest / hosted"],
@@ -324,7 +337,7 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date=""):
                       e(d["expected"]), e(d["actual"]), thumbs(d["screenshots"][:3]), f"<code>{e(d['suspected_file'])}</code>", e(d["status"]), e(d["owner"]), e(d["retest"])] for d in data["defects"]])
     parity = table(["Screen", "Functional gaps", "Visual gaps", "Severity", "Defect", "Prototype vs app"],
                    [[f"<b>{e(p['screen'])}</b>", e(p["functional"]), e(p["visual"]), e(p["severity"]), e(p["defect"]),
-                     " ".join(f'<a href="{e(L(x))}" target="_blank"><img loading="lazy" class="wide" src="{e(L(x))}"></a>' for x in p["screenshots"]) or '<span class="mute">no side-by-side capture</span>'] for p in data["parity"]])
+                     " ".join(f'<a href="{e(L(x))}" target="_blank"><img loading="lazy" class="wide" src="{e(T(x))}"></a>' for x in p["screenshots"]) or '<span class="mute">no side-by-side capture</span>'] for p in data["parity"]])
     imps = table(["#", "Impact", "Effort", "Feature", "Category", "Remark", "Suggestion", "Seen in", "By"],
                  [[i + 1, e(g["impact"]), e(g["effort"]), e(g["feature"]), e(g["category"]), e(g["remark"]), e(g["suggestion"]),
                    f"{g['count']} scenario(s): {e(', '.join(g['test_ids'][:5]))}{' …' if g['count'] > 5 else ''}", e(g["by"])] for i, g in enumerate(data["improvements"])])
@@ -375,8 +388,9 @@ img.th{{width:96px;height:72px;object-fit:cover;object-position:top;border:1px s
 <h2 id="improvements">5. Improvement list</h2><p class="mute">Expert remarks merged per feature, deduplicated, sorted by impact then effort. Suggestions are not separately approved; the founder decides which become work.</p><div class="wrap">{imps}</div>
 </main>
 <script id="data" type="application/json">{json.dumps(rows).replace("</", "<\\/")}</script>
+<script id="thumbs" type="application/json">{json.dumps({x: T(x) for r in data["rows"] for x in r["screenshots"]}).replace("</", "<\\/")}</script>
 <script>
-const R=JSON.parse(document.getElementById('data').textContent);const $=id=>document.getElementById(id);let limit=300;
+const R=JSON.parse(document.getElementById('data').textContent),TH=JSON.parse(document.getElementById('thumbs').textContent);const $=id=>document.getElementById(id);let limit=300;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
 const ord={{FAIL:0,BLOCKED:1,PASS:2,'NOT APPLICABLE':3,'NOT RUN':4}};
 for(const [id,k] of [['fapp','app'],['farea','area'],['ftype','type']]){{[...new Set(R.map(r=>r[k]))].sort().forEach(v=>$(id).add(new Option(v,v)))}}
@@ -386,7 +400,7 @@ L.sort((a,b)=>so==='st'?(ord[a.st]??5)-(ord[b.st]??5)||a.id.localeCompare(b.id):
 $('count').textContent=`${{Math.min(limit,L.length)}} of ${{L.length}} rows`;$('more').style.display=L.length>limit?'':'none';
 $('sc').tBodies[0].innerHTML=L.slice(0,limit).map(r=>`<tr><td><b>${{esc(r.id)}}</b></td><td>${{esc(r.app)}}<br><span class=mute>${{esc(r.area)}} · ${{esc(r.feature)}}</span></td><td>${{esc(r.type)}} · ${{esc(r.pri)}}</td><td>${{esc(r.exp)}}</td><td>${{esc(r.act)}}</td>
 <td class="st-${{r.st.replace(/ /g,'')}}"><b>${{esc(r.st)}}</b></td><td><code>${{esc(r.commit)}}</code><br>${{esc(r.date)}}</td>
-<td>${{r.shots.map(s=>`<a href="${{esc(s)}}" target=_blank><img loading=lazy class=th src="${{esc(s)}}" alt="screenshot"></a>`).join(' ')||(r.ev?`<span class=mute>${{esc(r.ev)}}</span>`:'<span class=mute>none</span>')}}</td><td>${{esc(r.defect)}}</td>
+<td>${{r.shots.map(s=>`<a href="${{esc(s[0])}}" target=_blank><img loading=lazy class=th src="${{esc(TH[s[1]])}}" alt="screenshot"></a>`).join(' ')||(r.ev?`<span class=mute>${{esc(r.ev)}}</span>`:'<span class=mute>none</span>')}}</td><td>${{esc(r.defect)}}</td>
 <td>${{r.rm.map(m=>`<div class=rm><span class=pill>${{esc(m.category)}}</span><span class=pill>impact ${{esc(m.impact)}}</span><span class=pill>effort ${{esc(m.effort)}}</span><br>${{esc(m.remark)}}<br><i>→ ${{esc(m.suggestion)}}</i> ${{m.ev.map(s=>`<a href="${{esc(s)}}" target=_blank>evidence</a>`).join(' ')||`<span class=mute>${{esc(m.evidence)}}</span>`}} <span class=mute>· ${{esc(m.by)}}</span></div>`).join('')}}</td></tr>`).join('');}}
 ['q','fst','fapp','farea','ftype','fcat','fexec','sort'].forEach(i=>$(i).addEventListener('input',()=>{{limit=300;draw()}}));$('more').onclick=()=>{{limit+=300;draw()}};draw();
 </script></body></html>"""
@@ -474,11 +488,11 @@ def render_xlsx(data, path: Path, root: Path):
     wb.save(path)
 
 
-def generate(root, date=None, base_url=None, html_name="QA_Report.html"):
+def generate(root, date=None, base_url=None, html_name="QA_Report.html", embed_thumbs=False):
     root = Path(root); date = date or dt.date.today().isoformat()
     out = root / "testing/reports" / date; out.mkdir(parents=True, exist_ok=True)
     data = build(root)
-    (out / html_name).write_text(render_html(data, out, root, base_url, date), encoding="utf-8")
+    (out / html_name).write_text(render_html(data, out, root, base_url, date, embed_thumbs), encoding="utf-8")
     if not base_url:
         render_xlsx(data, out / "QA_Report.xlsx", root)
     return out
@@ -489,8 +503,9 @@ if __name__ == "__main__":
     ap.add_argument("--root", default=Path(__file__).resolve().parents[1])
     ap.add_argument("--date"); ap.add_argument("--base-url")
     ap.add_argument("--html-name", default="QA_Report.html")
+    ap.add_argument("--embed-thumbs", action="store_true", help="inline JPEG thumbnails (for a published copy)")
     a = ap.parse_args()
-    o = generate(a.root, a.date, a.base_url, a.html_name)
+    o = generate(a.root, a.date, a.base_url, a.html_name, a.embed_thumbs)
     s = build(Path(a.root))["summary"]
     print(f"Wrote {o}: {s['executed']}/{s['total']} executed, {s['status']}, UI PASS without screenshot: {len(s['ui_pass_without_screenshot'])}")
     print("Verdict:", s["verdict"])

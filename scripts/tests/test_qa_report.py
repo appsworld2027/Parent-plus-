@@ -129,3 +129,10 @@ def test_unmatched_remarks_kept_and_impact_normalised(repo):
     imp = qa.build(repo)["improvements"]
     g = [i for i in imp if i["remark"] == "Slow sign-in"][0]
     assert g["impact"] == "High" and g["effort"] == "Medium" and g["test_ids"] == ["Q11-PERF-01"]
+
+
+def test_embed_thumbs_inlines_images(repo):
+    out = qa.generate(repo, "2026-12-05", base_url="https://raw.example/", html_name="pub.html", embed_thumbs=True)
+    html = (out / "pub.html").read_text()
+    assert "data:image/jpeg;base64," in html and "https://raw.example/testing/run/shots/feat-A-001--01-open.png" in html
+    assert html.count("data:image/jpeg;base64,") == 1  # one thumbnail, stored once
