@@ -18,7 +18,6 @@ vi.mock('../../../../src/roster/service', () => ({ loadRoster: async () => ({ st
 vi.mock('../../../../src/observations/OpenParentFeedback', () => ({ OpenParentFeedback: () => null }));
 import { ParentModuleReview } from '../../../../src/observations/ParentModuleReview';
 import { canUseMedia } from '../../../../src/class-media/model';
-import { blocked } from '../../helpers';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 const consent = (student_id: string, photos: boolean, sharing: boolean) => ({ student_id, guardian_name: 'Fictional guardian', evidence_note: 'Written permission', allow_photos: photos, allow_videos: photos, allow_parent_sharing: sharing, recorded_at: '2026-12-01T00:00:00Z' });
@@ -81,16 +80,16 @@ describe('S-26 photo consent: the share screen', () => {
     expect(off(find('Include class photo 1', 'checkbox'))).toBe(true);
   });
 
-  blocked('P38', 'S-26 T6 the screen names the child without consent: "Media blocked. No recorded batch-sharing consent for Kiara."', async () => {
+  it('S-26 T6 the screen names the child without consent: "Media blocked. No recorded batch-sharing consent for Kiara."', async () => {
     await open();
     expect(text(), 'the block reason must name Kiara').toMatch(/Media blocked\. No recorded [a-z-]+ consent for Kiara\./);
     expect(text()).not.toMatch(/consent for Ria/);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-26 T7 a post that has a photo of a child without consent cannot be shared even when that child is the only recipient: Share stays disabled until the photo is removed or consent is recorded', async () => {
+  it('S-26 T7 a post that has a photo of a child without consent cannot be shared even when that child is the only recipient: Share stays disabled until the photo is removed or consent is recorded', async () => {
     h.recipients = ['s2']; h.media = [photo('m-kiara', ['s2'])]; await open();
     expect(off(find('Include class photo 1', 'checkbox'))).toBe(true);
     expect(text()).toMatch(/Kiara/);   // the reason must say whose consent is missing
     expect(text()).toMatch(/Media blocked/);
-  }, 'V2');
+  });
 });
