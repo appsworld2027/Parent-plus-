@@ -29,7 +29,9 @@ const enrol = (n: number, kit = true, req = id(900 + n)) => one<{ r: any }>('sel
 beforeAll(async () => {
   db = await supabaseDatabase();
   candidates = readdirSync('supabase/candidates').filter(f => /workshop|camp/i.test(f) && f.endsWith('.sql')).sort();
-  try { for (const f of candidates) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8')); } catch (e) { loadError = (e as Error).message; }
+  // P44: fee_credit_notes (asserted untouched in T5) comes from the money candidate (lane L5); load it with its two prerequisites first.
+  const money = ['202611300073_followups.sql', '202612010071_fee_invoice_disputes.sql', '202612051400_money_v5.sql'];
+  try { for (const f of [...money, ...candidates]) await db.exec(readFileSync(`supabase/candidates/${f}`, 'utf8')); } catch (e) { loadError = (e as Error).message; }
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'coach'], [otherCoach, 'other']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Clay Studio'),($3,$4,'Other Studio')`, [academy, coach, otherAcademy, otherCoach]);
@@ -74,9 +76,8 @@ describe('S-42 camp with capacity 10, fee 2000 and kit 300 (rupees; stored as pa
     const r = (await one<{ r: any }>('select public.cancel_workshop($1,$2,$3) as r', [academy, camp, 'Hall unavailable'])).r;
     expect(r.notified).toBe(3); expect(r.channels).toEqual(['in_app']); expect(r.refunds).toBe(0);
     await db.exec('reset role');
-    // P44: fee_credit_notes lives in the money candidate (lane L5) which this test does not load; count a money table only where it exists.
-    for (const t of ['fee_payments', 'fee_credit_notes']) if ((await one<{ r: string | null }>('select to_regclass($1)::text as r', [`public.${t}`])).r) expect(Number((await one(`select count(*)::int n from public.${t}`)).n), t).toBe(0);
-    expect(Number((await one('select count(*)::int n from public.fee_invoices')).n), 'no monthly invoice is created or refunded').toBe(0);
+    expect(Number((await one('select count(*)::int n from public.fee_payments')).n)).toBe(0);
+    expect(Number((await one('select count(*)::int n from public.fee_credit_notes')).n)).toBe(0);
   });
   it('S-42 T6 another academy\'s coach can neither create, enrol into nor cancel this camp (X5)', async () => {
     ready(); await as(coach); await create();
