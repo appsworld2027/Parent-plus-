@@ -48,7 +48,6 @@ Provisional product decisions (open to reversal by the founder):
 | P36 | Closed | ↳ `Closed \| P36 \| V5 money lane` | Fees, UPI link, receipts (G5); PR #194 | child of P28; child P40 `Active \| P40 \| V5 money screens and G5` (its own G5 review is NOT independent: fresh G5 reviewer after merge) |
 | P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Retention, push after approve, ogg, one note per child, cross-child guard (G2 FAIL items) | child of P28 |
 | P39 | **Active** | ↳ `Active \| P39 \| G1 shell gate review` | Independent G1 review of PR #196 | child of P28; read-only |
-| P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Trials, visitors, staff, Class Page (G6) | created 05:34 UTC; branch ai/v6-growth-20261205 |
 | P42 | **Active** | ↳ `Active \| P42 \| V4 class day lane` | Attendance, one-minute class, schedule changes (G4) | created 05:34 UTC; branch ai/v4-classday-20261205 |
 | P43 | **Active** | ↳ `Active \| P43 \| V3 families lane` | Invites, held updates, parent inbox (G3) | created 05:34 UTC; branch ai/v3-families-20261205 |
 | P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
@@ -60,9 +59,7 @@ Provisional product decisions (open to reversal by the founder):
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
 | P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | PR #187 MERGED b868832; hosted run NOT RUN (needs hosted secrets) |
-| P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: S-01 to S-46 specs, REGISTER, eval set, G1 and G2 checks | PR #183 merged (34e9e16) |
-| P29 | Closed | ↳ `Closed \| P29 \| W1 voice finish` | Wave 1 finish | PRs #184 #186 #189 merged |
-| P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
+| P30, P29, P27 | Closed | `Closed \| P30 \| V4 test author`, `Closed \| P29 \| W1 voice finish`, `Closed \| P27 \| V1 shell part 1` | Tests S-01..S-46 and G1/G2 checks; Wave 1 finish; V1 part 1 | PRs #183, #184 #186 #189, #181 merged |
 | P26, P25, P24 | Closed | `Closed \| P26 \| Coach W0-W1 build`, `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | W0-W1 build; timeline; branch merge | P26 flagged unpushed work: check before archiving |
 P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 
@@ -92,7 +89,6 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Open for G1 (not passed):** Today order and the one-minute-class card above Needs you (gap list above); Needs-you copy pinned by locked acceptance specs (differences need a PM record); S-46 7-day unsent-draft lock (voice lane); draft counts per item (`src/classes/localDrafts.ts`); `WhatsAppReview.tsx` and `feedbackMessage` unused legacy wa.me (observations lane to delete); push body test is W0 (WPN-07). NOT RUN: e2e, hosted, independent G1 review.
 **Exact next steps for the V1 successor (session `Active | PP | V4 orchestrator L1 shell | 04Dec`, continuing):** (1) capture v4 Today: in the prototype, `A` and `nav` are inside a closure, so click through a journey stage or inject a `window.__A` hook into a copy of the HTML in the scratchpad (never edit the prototype); save side by side in `testing/v4/runs/2026-12-05-V1/screens/`; (2) Today parity list and PM record for differences; (3) build the one-minute-class card and Today's classes section; (4) unwell wording to 'unavailable' (PROVISIONAL) in `src/classes`, with test; (5) wire `OfflineNote` and `menuSectionsFor`; (6) fresh-reviewer G1 check (criteria in `V4-ROADMAP-WITH-GATES.md`), then report once; (7) then start lanes L5 money and L6 growth in parallel (briefs per `BRANCH_REGISTER.md`), max five sessions and five branches. Use subagents named `PP-V4 · L1 · <task>`; never edit `e2e/acceptance/**`; run `npm run check` and the named e2e specs (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` = the `chromium_headless_shell-1243` binary) before each PR.
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
-
 ## Next action
 0. **P31 continues (P28 asked, 5 Dec; no P36 was started):** G1 remainder after PR #192 (Today capture and kind-check-in card DONE in PR #196): real role source for `App.tsx` (Coach/Admin nav); wire `createAccount`, `signOutEverywhere`, `unsentSummary` into AuthGate (S-46 needs unsent-draft counts from the voice lane); held-updates tile; S-33/S-34 database legs; then request a fresh G1 reviewer (last verdict FAIL at 4b22d9b, many items since fixed: see 'P31 fixes' above). Branch `ai/v4-v1-shell` restarts from `MM/development` c523ed7.
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
@@ -126,8 +122,7 @@ Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 - Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 - Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
 
-## 7. Last milestone: documentation framework (merged, PR #179)
-One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
+## 7. Last milestone: documentation framework (merged, PR #179). One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
 
 ## V5 money lane (P36, 5 Dec 2026) checkpoint
 Branch `ai/v5-money-20261205`, parent `MM/development`, start 8611f17, destination PR into `MM/development`. Slug `coach-w3-money`.
