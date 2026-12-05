@@ -11,5 +11,5 @@
     "V7": "open",
     "V8": "open"
   },
-  "specsRequired": false
+  "specsRequired": true
 }
