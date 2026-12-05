@@ -47,5 +47,9 @@ describe('ParentConnectionApprovals (v4 claim card)', () => {
     expect(rpc).toHaveBeenCalledWith('review_parent_connection_request', { target_request: 'r1', approve: false });
     expect(host.textContent).toContain('Rejected. Nothing became visible.');
   });
-  it('empty state: no claims waiting', async () => { requests.mockResolvedValue([]); await show(); expect(host.textContent).toContain('No claims waiting for you.'); });
+  it('empty state: neutral header "Parent connections" and no "Claim waiting for you" (P89 nit)', async () => {
+    requests.mockResolvedValue([]); await show();
+    expect(host.textContent).toContain('Parent connections'); expect(host.textContent).not.toContain('Claim waiting for you');
+    expect(host.textContent).toContain('No claims waiting for you.');
+  });
 });

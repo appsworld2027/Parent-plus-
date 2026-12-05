@@ -50,6 +50,13 @@ describe('FamiliesScreen', () => {
     act(() => root.unmount()); root = createRoot(host); await show();
     expect(host.textContent).not.toContain('connected50%'); expect(host.textContent).not.toContain('Clay Juniors');
   });
+  it('v4 ring: a mint arc proportional to connected families over a soft track (1 of 2 = half)', async () => {
+    load.mockResolvedValue([row('1', 'Ria', 'connected'), row('2', 'Aditya', 'invited')]); await show();
+    const arc = host.querySelector('[data-testid="families-ring-arc"]') as Element | null;
+    expect(arc, 'ring arc not drawn').not.toBeNull();
+    const [dash, gap] = (arc!.getAttribute('stroke-dasharray') ?? '').split(/[ ,]+/).map(Number);
+    expect(dash / (dash + gap)).toBeCloseTo(0.5, 2);
+  });
   it('empty state says everyone is connected', async () => {
     load.mockResolvedValue([row('1', 'Ria', 'connected')]); await show();
     expect(host.textContent).toContain('Everyone is connected.');

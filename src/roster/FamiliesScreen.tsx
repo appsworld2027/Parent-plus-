@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
+import Svg, { Circle } from 'react-native-svg';
 import { coachColors as c } from '../ui/coachTheme';
 import { familiesFailure, loadFamilies } from './familiesService';
 import { batchConnections, familyStatusLabel, heldLine, heldNote, notConnected, summarizeFamilies, summaryLine, type BatchMembership, type FamilyRow } from './families';
@@ -19,7 +20,7 @@ export function FamiliesScreen({ academy, onOpenStudent, membership, now = () =>
     <Text style={s.body}>Updates are only visible inside Parent Plus.</Text>
     <View style={s.card}>
       <View style={s.row}>
-        <View accessibilityLabel={`${sum.connected} of ${sum.total}`} style={[s.ring, { borderColor: sum.total && sum.connected === sum.total ? c.mint : c.sun }]}><Text style={s.ringText}>{sum.connected}/{sum.total}</Text></View>
+        <FamiliesRingArc connected={sum.connected} total={sum.total} />
         <View style={{ flex: 1 }}><Text style={s.strong}>{summaryLine(sum)}</Text><Text style={s.body}>{heldLine(sum)}</Text></View>
       </View>
     </View>
@@ -41,9 +42,21 @@ export function FamiliesScreen({ academy, onOpenStudent, membership, now = () =>
     </Pressable>)}
   </View>;
 }
+// v4 ring: a mint arc for connected families over a soft track, the count in the middle (prototype conic ring).
+const R = 35, LEN = 2 * Math.PI * R;
+function FamiliesRingArc({ connected, total }: { connected: number; total: number }) {
+  const part = total ? Math.min(1, connected / total) * LEN : 0;
+  return <View accessibilityLabel={`${connected} of ${total}`} style={s.ring}>
+    <Svg width={78} height={78} viewBox="0 0 78 78" style={StyleSheet.absoluteFill} accessible={false}>
+      <Circle cx={39} cy={39} r={R} fill="none" stroke={c.raised} strokeWidth={8} />
+      {part > 0 && <Circle testID="families-ring-arc" data-testid="families-ring-arc" cx={39} cy={39} r={R} fill="none" stroke={c.mint} strokeWidth={8} strokeDasharray={`${part.toFixed(2)} ${(LEN - part).toFixed(2)}`} transform="rotate(-90 39 39)" />}
+    </Svg>
+    <Text style={s.ringText}>{connected}/{total}</Text>
+  </View>;
+}
 const s = StyleSheet.create({
   wrap: { gap: 12 }, card: { padding: 14, gap: 12, borderRadius: 18, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 14 }, ring: { width: 78, height: 78, borderRadius: 39, borderWidth: 8, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 14 }, ring: { width: 78, height: 78, alignItems: 'center', justifyContent: 'center' },
   ringText: { fontSize: 16, fontWeight: '800', color: c.text }, title: { fontSize: 18, fontWeight: '800', color: c.text }, h2: { fontSize: 15, fontWeight: '700', color: c.text, marginTop: 6 },
   strong: { fontSize: 14, fontWeight: '700', color: c.text }, body: { fontSize: 13, lineHeight: 20, color: c.muted }, small: { fontSize: 12, lineHeight: 18, color: c.muted },
   item: { minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderRadius: 14, backgroundColor: c.surface, borderWidth: 1, borderColor: c.border },
