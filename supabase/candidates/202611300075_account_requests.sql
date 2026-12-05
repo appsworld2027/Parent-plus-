@@ -15,7 +15,6 @@ alter table public.account_requests add column if not exists verified_at timesta
 alter table public.account_requests add column if not exists verified_by uuid references auth.users(id);
 alter table public.account_requests drop constraint if exists account_requests_status_check;
 alter table public.account_requests add constraint account_requests_status_check check (status in ('received','verified'));
-alter table public.account_requests drop constraint if exists account_requests_verified_fields;
 create or replace function coach_private.stamp_account_request_verification() returns trigger language plpgsql set search_path = '' as $$
 begin
   if old.status = 'verified' and new.status <> 'verified' then raise exception 'A verified request stays verified' using errcode = '22023'; end if;
