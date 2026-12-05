@@ -53,24 +53,10 @@ Provisional product decisions (open to reversal by the founder):
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author: real scenarios, evidence, strict gate | created 05:34 UTC; branch ai/v4-test-integrity-20261205 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
-| P37 | Closed | ↳ `Closed \| P37 \| G2 voice re-review` | Independent G2 re-review of c42ce8d: verdict FAIL (retention, push, orphan audio, ogg, per-child note; shell Needs-you row) | child of P28; read-only; a NEW reviewer must re-review after P38 |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
-<<<<<<< HEAD
-| P36 | Closed | ↳ `Closed \| P36 \| V5 money lane` | Phase V5 money, gate G5: UPI link, fee plans, claims, credit notes, reconciliation (lane L5) | created by P28; owns src/fees, migrations 1400-1499, testing/v4/{unit,db}/money; branch ai/v5-money-20261205 |
-| P37 | **Active** | ↳ `Active \| P37 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
-| P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Phase V7 progress and tutor extras, gate G7 (lane L7): Teaching Path, card, home ideas, workshops, reports | child of P28; branch ai/v7-progress-20261205 (parent MM/development, start c523ed7); logic for S-05, S-06, S-27, S-28, S-42 built and unit-tested 5 Dec (check run before merge: 180 files PASS); screens, workshop database candidate, screenshots, fresh G7 review NOT RUN; PROVISIONAL decisions in docs/product/coach-w5-tutor-extras/ACCEPTANCE.md |
-=======
 | P40 | **Active** | ↳ `Active \| P40 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
+| P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Phase V6 growth and business rules, gate G6 (lane L6): seat holds, waitlist, expiry, four-role matrix, venue and My Week warnings | child of P28; owns src/trials, visitors, coachpage, provider, staff, migrations 1500-1599, testing/v4/{unit,db}/l6; branch ai/v6-growth-20261205 |
->>>>>>> origin/MM/development
-| P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
-| P29 | Closed | ↳ `Closed \| P29 \| W1 voice finish` | Wave 1 finish | PRs #184 #186 #189 merged |
-| P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
-| P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
-| P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
-P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
-
-## Wave 1 finish (P29): merged (#184, #186, #189); full text moved to `docs/archive/checkpoints/2026-12-05-wave-1-finish-p29.md`. Open: dev secret `VOICE_FAKE_TRANSCRIBER`, live provider (DEBT-17), purge job in wave 6.
 P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 ## Wave 1 finish (P29, 5 Dec 2026, PR #184, branch ai/coach-w1-finish-20261205 from 73c222c)
 **State: code, tests, docs and parentplus-dev changes done; PR into MM/development (see Pull requests); the wave is "Testing complete" and merged (#184 413f44f, #186 7bd6ca9). Not "Ready for founder testing" until (1) the dev-only secret below is entered and (2) the Today lane wires the Needs-you row.**
@@ -115,13 +101,9 @@ main                                   protected; release only by founder /appro
    ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
    ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
-<<<<<<< HEAD
-   ├─ ai/v5-money-20261205             ACTIVE  P36 (V5 money, G5); parent MM/development @ 8611f17
-   ├─ ai/v7-progress-20261205          ACTIVE  P44 (V7 progress, G7); parent MM/development, start c523ed7
-=======
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
+   ├─ ai/v7-progress-20261205          ACTIVE  P44 (V7 progress, G7); PR #205; parent MM/development
    ├─ ai/v6-growth-20261205            ACTIVE  P41 (V6 growth, G6); parent MM/development; start SHA c523ed7; destination MM/development by PR
->>>>>>> origin/MM/development
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
    ├─ ai/coach-w1-finish-20261205      MERGED  PR #184 #186 #189 (P29); ready to retire
@@ -138,6 +120,9 @@ Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
 - Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 - Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
+
+## 7. Last milestone: documentation framework (merged, PR #179)
+One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
 
 ## V5 money lane (P36, 5 Dec 2026) checkpoint
 Branch `ai/v5-money-20261205`, parent `MM/development`, start 8611f17, destination PR into `MM/development`. Slug `coach-w3-money`.
