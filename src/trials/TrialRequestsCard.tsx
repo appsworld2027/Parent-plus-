@@ -10,17 +10,17 @@ import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrol
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 const openWa = (phone: string, text: string) => { const l = whatsappLink(phone, text); if (l) void Linking.openURL(l); };
-const STATUS: Record<TrialRow['status'], string> = { requested: 'New request', waitlisted: 'Waitlisted', accepted: 'Accepted', declined: 'Declined', enrolled: 'Enrolled' };
+const STATUS: Record<TrialRow['status'], string> = { requested: 'New request', waitlisted: 'Waitlisted', accepted: 'Accepted', declined: 'Declined', enrolled: 'Enrolled', expired: 'Expired' };
 export function TrialRequestsCard({ academy, academyName, batch, batchName, client = supabase as unknown as (RpcLike & { from: (t: string) => any }) | null }: { academy: string; academyName: string; batch: string; batchName: string; client?: (RpcLike & { from: (t: string) => any }) | null }) {
   const [rows, setRows] = useState<TrialRow[] | null>(null), [loadFailed, setLoadFailed] = useState(false), [adding, setAdding] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState(''), [timeBy, setTimeBy] = useState<Record<string, string>>({}), [guardBy, setGuardBy] = useState<Record<string, string>>({});
   const load = useCallback(async () => {
     if (!client) { setLoadFailed(true); return; }
-    const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id').eq('academy_id', academy).eq('batch_id', batch);
+    const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id,hold_expires_at').eq('academy_id', academy).eq('batch_id', batch);
     try {
       // Open requests oldest-first (waitlist positions need the whole line); finished ones newest-first, only a few are shown.
       // DEF-A5: accepted requests still need action (family reply, enrol), so they are never cut off; only closed ones are limited.
-      const [o, a, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['declined', 'enrolled']).order('created_at', { ascending: false }).limit(20)]);
+      const [o, a, d] = await Promise.all([base().in('status', ['requested', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['declined', 'enrolled', 'expired']).order('created_at', { ascending: false }).limit(20)]);
       if (o.error || a.error || d.error) throw o.error ?? a.error ?? d.error;
       setRows([...((d.data ?? []) as TrialRow[]).slice().reverse(), ...((a.data ?? []) as TrialRow[]), ...((o.data ?? []) as TrialRow[])]); setLoadFailed(false);
     }
@@ -47,7 +47,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     lock.current = false; setBusy(false);
   }
   const extras = (r: TrialRow) => {
-    if (r.status === 'declined' || r.status === 'enrolled') return null;
+    if (r.status === 'declined' || r.status === 'enrolled' || r.status === 'expired') return null;
     const ph = r.guardian_phone; const wa = (t: string, label: string) => ph ? <Btn label={label} soft onPress={() => { openWa(ph!, t); }} /> : null;
     const time = timeBy[r.id] ?? '', guardian = guardBy[r.id] ?? '';
     return <View>
@@ -74,7 +74,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   const reachOut = (row: TrialRow) => { if (row.family_reply === 'declined') return null; const t = replyText({ academy: academyName, batch: batchName, child: row.child_name, decision: row.status as Decision, note: row.decision_note ?? '', position: waitlistPosition(rows ?? [], row.id) }); return row.guardian_phone ? whatsappLink(row.guardian_phone, t) : null; };
   if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text accessibilityRole="alert" style={s.err}>Trial requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!rows) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Trial requests</Text><Text style={s.small}>Loading…</Text></View>;
-  const open = rows.filter(r => r.status === 'requested' || r.status === 'waitlisted'), accepted = rows.filter(r => r.status === 'accepted'), closed = rows.filter(r => r.status === 'declined' || r.status === 'enrolled').slice(-5), done = [...accepted, ...closed];
+  const open = rows.filter(r => r.status === 'requested' || r.status === 'waitlisted'), accepted = rows.filter(r => r.status === 'accepted'), closed = rows.filter(r => r.status === 'declined' || r.status === 'enrolled' || r.status === 'expired').slice(-5), done = [...accepted, ...closed];
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Trial requests</Text>
     <Text style={s.small}>Private to you. Accepting a request does not hold a seat or enrol anyone.</Text>
