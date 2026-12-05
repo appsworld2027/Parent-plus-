@@ -48,7 +48,7 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | qa/coach-keyboard-contract-20261203 | QA | MM/development | other tool | #137 | MERGED 5 Dec; removed |
 | ai/docs-consolidation-20261205 | L0 docs | MM/development | Governance orchestrator | #179 | MERGED 73c222c; removed |
 | ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
-| ai/coach-w1-finish-20261205 | L2 voice | MM/development (start 73c222c) | W1 finish (P29, child of orchestrator) | #184 | IN PROGRESS until merged into MM/development; owns src/voice, src/observations, voice candidate and function, docs/product/coach-w1-voice-feedback |
+| ai/coach-w1-finish-20261205 | L2 voice | MM/development (start 73c222c) | W1 finish (P29, child of orchestrator) | #184 #186 | MERGED (413f44f, 7bd6ca9, 5 Dec); 0 commits ahead; owns src/voice, src/observations, voice candidate and function, docs/product/coach-w1-voice-feedback |
 | ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
 | ai/v4-test-author-20261205 | L0 tests (testing/v4) | MM/development | P30 independent test author | #183 | MERGED 34e9e16 (was ACTIVE since 5 Dec @ 36c834c; purpose: scenario specs, REGISTER, eval set, G1/G2 checks; owns `testing/v4/**` and test-config include globs only; destination MM/development by PR) |
 | ai/v4-contracts-20261205 | L0 contracts (src/contracts, tests/contracts-*, testing/v4/unit/contracts) | MM/development (start 413f44f) | P34 shared contracts lane (child of P28) | pending | ACTIVE: purpose typed cross-lane contracts (update delivery, held update, notification payload); destination MM/development by PR |
