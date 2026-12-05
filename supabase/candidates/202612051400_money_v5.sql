@@ -55,7 +55,8 @@ create policy owner_read on public.fee_credit_notes for select to authenticated 
 create or replace view public.fee_invoice_balances with (security_invoker = true) as
   select i.*, coalesce(p.paid_paise, 0)::bigint as paid_paise,
     coalesce(p.test_paise, 0)::bigint as test_paise,
-    greatest(i.amount_paise - coalesce(c.credit_paise, 0) - coalesce(p.paid_paise, 0), 0)::bigint as balance_paise,
+    -- A voided invoice owes nothing (prototype bal() returns 0 when voided); credit notes stay on record.
+    (case when i.voided_at is not null then 0 else greatest(i.amount_paise - coalesce(c.credit_paise, 0) - coalesce(p.paid_paise, 0), 0) end)::bigint as balance_paise,
     greatest(coalesce(p.paid_paise, 0) - (i.amount_paise - coalesce(c.credit_paise, 0)), 0)::bigint as excess_paise,
     coalesce(c.credit_paise, 0)::bigint as credit_paise
   from public.fee_invoices i
