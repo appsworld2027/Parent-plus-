@@ -5,14 +5,14 @@ import { A, C, U, classDb } from './_s33-s34-fixture';
 describe('whole-day cancel and notice state', () => {
   const m = classDb();
   it('cancels every class still left on the day in one call, skips the saved and the already cancelled one, stores a neutral reason and "not sent"', async () => {
-    const n = (await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2027-03-10') as n`, [A.academy])).n;
+    const n = (await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2035-03-10') as n`, [A.academy])).n;
     expect(n).toBe(3);
     for (const c of [C.c1, C.c2, C.c3]) expect(await m.one(`select status, cancel_reason, notice_state from public.class_sessions where id=$1`, [c])).toEqual({ status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
     expect((await m.classRow(C.done)).status).toBe('scheduled'); expect((await m.classRow(C.tomorrow)).status).toBe('scheduled');
-    expect((await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2027-03-10') as n`, [A.academy])).n).toBe(0);
+    expect((await m.one<{ n: number }>(`select public.cancel_classes_for_day($1,'2035-03-10') as n`, [A.academy])).n).toBe(0);
   });
   it('another academy owner and a parent cannot cancel the day', async () => {
-    for (const u of [U.otherCoach, U.parent]) { await m.as(u); expect(await m.accepted(`select public.cancel_classes_for_day($1,'2027-03-10')`, [A.academy])).toBe(false); }
+    for (const u of [U.otherCoach, U.parent]) { await m.as(u); expect(await m.accepted(`select public.cancel_classes_for_day($1,'2035-03-10')`, [A.academy])).toBe(false); }
     await m.as(U.coach); expect((await m.classRow(C.c1)).status).toBe('scheduled');
   });
   it('a single cancel leaves the notice "not sent"; telling families flips it once and a second call changes nothing; a restore clears it', async () => {
@@ -22,7 +22,7 @@ describe('whole-day cancel and notice state', () => {
     const at = (await m.one<{ t: string }>('select notice_sent_at::text t from public.class_sessions where id=$1', [C.c1])).t;
     expect((await m.one<{ r: boolean }>('select public.mark_class_notice_sent($1) as r', [C.c1])).r).toBe(false);
     expect((await m.one<{ t: string }>('select notice_sent_at::text t from public.class_sessions where id=$1', [C.c1])).t).toBe(at);
-    await m.save(C.c1, A.b1, '2027-03-10', 10, 'scheduled');
+    await m.save(C.c1, A.b1, '2035-03-10', 10, 'scheduled');
     expect(await m.one(`select notice_state, notice_sent_at from public.class_sessions where id=$1`, [C.c1])).toEqual({ notice_state: 'none', notice_sent_at: null });
   });
   it('another owner cannot flip the notice state of a cancelled class', async () => {
