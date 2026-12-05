@@ -102,3 +102,23 @@ describe('loadLastNotes', () => {
     await expect(loadLastNotes('a', new Set(['a']))).rejects.toEqual({ message: 'x' });
   });
 });
+
+// L1 mount of P58's one-minute rules: an absent child is never suggested; a note naming another child is refused before it is saved.
+import { loadAbsentToday, spotlightFor } from '../src/today/spotlightService';
+describe('loadAbsentToday', () => {
+  beforeEach(() => { holder.client = null; });
+  it('fails closed without a client', async () => { await expect(loadAbsentToday('a', ['s1'])).rejects.toThrow('Client unavailable'); });
+  it('returns children marked absent in today\'s classes only (excused and present stay eligible), reading just today\'s sessions', async () => {
+    const f = use(() => ({ data: [{ student_id: 'z' }] }));
+    expect([...await loadAbsentToday('acad', ['s1'])]).toEqual(['z']);
+    expect(f.calls[0].table).toBe('attendance');
+    expect(f.calls[0].filters).toEqual(expect.arrayContaining([['eq', 'academy_id', 'acad'], ['eq', 'status', 'absent'], ['in', 'session_id', ['s1']]]));
+  });
+  it('asks nothing when there are no classes today', async () => { const f = use(() => ({})); expect((await loadAbsentToday('a', [])).size).toBe(0); expect(f.calls).toHaveLength(0); });
+});
+describe('spotlightFor', () => {
+  it('drops an absent child before ranking so they are neither suggested nor counted', () => {
+    const s = spotlightFor([cand('a'), cand('z')], new Map(), new Set(['z']), TZ, NOW);
+    expect(s.rows.map(r => r.id)).toEqual(['a']); expect(s.candidates).toBe(1);
+  });
+});

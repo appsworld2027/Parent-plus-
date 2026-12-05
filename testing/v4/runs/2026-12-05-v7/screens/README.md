@@ -3,7 +3,7 @@ Prototype captures: `v4-*.png` from `coach-plus-prototype-v4.html` (412x915, fic
 
 | View | v4 | App | Result |
 |---|---|---|---|
-| talk | `v4-talk.png` | `app-talk.png` | PARTIAL. Same four questions, same hint, "Your own words" box, "Next question". Differences: v4 has its own screen titled "Tell us how you teach" with "question 1 of 4", a "Record answer" button (voice, lane P38), "Skip" and "I would rather start from a sample"; the app shows the step inside the batch page and also shows "Draft my path" and "Back" at question 1. |
+| talk | `v4-talk.png` | `app-talk.png` | CLOSER, still PARTIAL. Now matches: title "Tell us how you teach", "Question n of 4", hint, four questions, Next question, Skip, "I would rather start from a sample" (v4 sample list with the not-reviewed note, e2e S-05 v4). Remaining differences: the app shows the step inside the batch page, not its own screen; "Draft my path" and "Back" show at every question; "Record answer" is hidden until voice exists (lane P38, PROVISIONAL, 5 Dec 2026). |
 | paths | `v4-paths.png` | `app-paths.png` | CAPTURED, side by side comparison not written up. |
 | card | `v4-card.png` | NOT RUN | The monthly card sits on the student profile; no fixture flow written yet. |
 | camp | `v4-camp.png` | NOT RUN | `WorkshopsSection` is not mounted on any screen yet (Today/more is P52's). |
