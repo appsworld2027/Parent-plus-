@@ -14,14 +14,14 @@ Planned lanes (not yet started, see Blockers): Q2 Coach V1-V4 journeys · Q3 Coa
 ## QA branch tree (parent MM/development; cap 5 active)
 | Branch | Owner | Purpose | Start SHA | State |
 |---|---|---|---|---|
-| qa/test-pack-data | Q1 | QA-DEF-001: TEST_DATA.csv for 5 features so build-test-pack runs | f005c57f | PR open |
+| qa/test-pack-data | Q1 | QA-DEF-001 fix (PR #257 merged 5 Dec 14:02 UTC); now carries QA record updates | f005c57f | merged; reused for QA record |
 | qa/ai-qa-automation | earlier | PR #249 PRD trace + Parent scenarios | - | open, unmerged |
 | qa/hosted-journey-assertion-repair-20261204 | earlier | PR #156 journey assertions | - | open, unmerged |
 | qa/consolidated-20261203 | earlier | no open PR | - | unmerged, stale |
 | qa/reports | earlier | no open PR | - | unmerged |
 | qa/vercel-preview-ensure | earlier | merged into MM/development | - | merged (not counted) |
 
-Active count: 5 of 5 (cap reached).
+Active count: 4 of 5 unmerged after #257 merged (1 slot free).
 
 ## Gate / run register
 | Date | Run | Target | Result | Evidence |
@@ -37,7 +37,7 @@ Active count: 5 of 5 (cap reached).
 | ID | Sev | Summary | Status |
 |---|---|---|---|
 | QA-DEF-001 | S3 (tooling) | build-test-pack.py aborts: 5 Coach features lack TEST_DATA.csv | Fixed; PR #257 merged into MM/development (SS-06 known base red accepted as pre-existing) |
-| BASE-CI | S2 | CI foundation red on SS-06, S-05 B1/B2b/B3/B4, S-37 T2 (known 5 Dec) | Not yet triaged |
+| BASE-CI | S2 | CI foundation red on SS-06, S-05 B1/B2b/B3/B4, S-37 T2 (known 5 Dec) | SS-06 still red on #257 run 47527132386 (parked drafts 0 at login-session-stability.spec.ts:216); not caused by #257 (data/docs only); root cause not yet traced |
 
 ## Blockers
 - Lane branches: qa/* cap is 5 and all 5 slots are used. Q2-Q5 each need a branch. Unblock by merging #249 and #156 (needs green checks) and retiring qa/consolidated-20261203 and qa/reports (branch deletion needs founder authorisation per BRANCH_MANAGEMENT.md).
