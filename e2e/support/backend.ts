@@ -267,10 +267,18 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         data = (state.observationVersions[id] ?? []).slice(0,5);
       } else if (url.pathname.endsWith('/coach_private_lessons')) {
         // S-16 own slots (candidate 202612051870): with readyClass, one private lesson overlaps the 16:00-17:00 IST class at another place and one ends 20 minutes before it at a third place.
-        const lessons = options.readyClass ? [{ id: '00000000-0000-0000-0000-000000000061', lesson_date: today, start_time: '16:30:00', end_time: '17:30:00', place: 'Fictional Lake Park' },
-          { id: '00000000-0000-0000-0000-000000000062', lesson_date: today, start_time: '15:00:00', end_time: '15:40:00', place: 'Fictional Hill School' }] : [];
-        const gte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('gte.'))?.slice(4), lte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('lte.'))?.slice(4);
-        data = lessons.filter(l => (!gte || l.lesson_date >= gte) && (!lte || l.lesson_date <= lte));
+        // POST adds a slot (S-16 B5 "Add to My Week"); kept in sessionStorage so a reload still shows it.
+        type Lesson = { id: string; lesson_date: string; start_time: string; end_time: string; place: string };
+        const saved = JSON.parse(sessionStorage.getItem('__fictional_lessons') ?? 'null') as Lesson[] | null;
+        const lessons: Lesson[] = saved ?? (options.readyClass ? [{ id: '00000000-0000-0000-0000-000000000061', lesson_date: today, start_time: '16:30:00', end_time: '17:30:00', place: 'Fictional Lake Park' },
+          { id: '00000000-0000-0000-0000-000000000062', lesson_date: today, start_time: '15:00:00', end_time: '15:40:00', place: 'Fictional Hill School' }] : []);
+        if (method === 'POST') {
+          const row = { id: crypto.randomUUID(), lesson_date: String(payload.lesson_date), start_time: `${payload.start_time}:00`, end_time: `${payload.end_time}:00`, place: String(payload.place) };
+          lessons.push(row); sessionStorage.setItem('__fictional_lessons', JSON.stringify(lessons)); status = 201; data = row;
+        } else {
+          const gte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('gte.'))?.slice(4), lte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('lte.'))?.slice(4);
+          data = lessons.filter(l => (!gte || l.lesson_date >= gte) && (!lte || l.lesson_date <= lte));
+        }
       } else if (url.pathname.endsWith('/class_sessions')) {
         if (options.missingClassMigration) { status = 400; data = { code: '42703', message: 'Missing class column' }; }
         else {
