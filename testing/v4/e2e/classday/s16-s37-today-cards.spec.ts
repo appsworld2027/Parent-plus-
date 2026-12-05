@@ -1,0 +1,24 @@
+// S-16 and S-37 browser legs: the My Week card and the kind check-in card on the coach's Today screen.
+// BLOCKED until P52 mounts MyWeekCard and CheckinsCard on Today (src/today is P52's; neither card is mounted in the app yet). Until then each test
+// fails by an assertion that the card is not there (the right reason). Once mounted, remove blockedPage and run in strict mode.
+// Oracle: 05-scenarios.md S-16 / S-37 and prototype v4 `myweek` and `checkins`. Fictional data; fixture backend.
+import { expect } from '@playwright/test';
+import { backend, login } from '../../../../e2e/support/backend';
+import { blockedPage } from '../blockedPage';
+import { snap } from './screens';
+
+blockedPage('P42', 'S-16 B1 My Week on Today names a clash and a short gap between places in the exact prototype sentences', 'V4', async ({ page }) => {
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  const card = page.getByRole('heading', { name: 'My week', exact: true });
+  await expect(card, 'MyWeekCard is not mounted on Today (P52)').toBeVisible({ timeout: 5000 });
+  await snap(page, 'S-16-my-week');
+  await expect(page.getByText(/Clash: overlaps .+\./).first()).toBeVisible();
+  await expect(page.getByText(/Only \d+ minutes to reach the next place\./).first()).toBeVisible();
+});
+blockedPage('P42', 'S-37 B1 a child who missed the last 2 recorded classes shows "Worth a kind check-in", sends in the app and then disappears; Dismiss hides it', 'V4', async ({ page }) => {
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  await expect(page.getByRole('heading', { name: 'Worth a kind check-in', exact: true }), 'CheckinsCard is not mounted on Today (P52)').toBeVisible({ timeout: 5000 });
+  await snap(page, 'S-37-checkin');
+  await expect(page.getByRole('button', { name: /^Send in Parent Plus to / }).first()).toBeVisible();
+  await expect(page.getByText(/wa\.me|WhatsApp/)).toHaveCount(0);
+});

@@ -33,6 +33,7 @@ export function classDb() {
   beforeAll(async () => {
     db = await supabaseDatabase();
     await db.exec(readFileSync('supabase/candidates/202611290034_coach_plus_p5.sql', 'utf8'));
+    await db.exec(readFileSync('supabase/candidates/202612051820_cancel_day_notice_state.sql', 'utf8'));
     await db.query('insert into auth.users(id) values($1),($2),($3)', [U.coach, U.otherCoach, U.parent]);
   }, 120_000);
   afterAll(async () => { await db?.close(); });

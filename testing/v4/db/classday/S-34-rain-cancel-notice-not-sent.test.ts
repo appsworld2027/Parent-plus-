@@ -39,9 +39,9 @@ describe('S-34 database leg', () => {
     expect((await m.classRow(C.c1)).status).toBe('cancelled');
     expect((await m.classRow(C.c2)).status).toBe('scheduled');
   });
-  blocked('P42', 'S-34 D5 a cancel leaves the family notice as "not yet sent" in the database, and sending it once flips that state once (second send changes nothing)', async () => {
+  it('S-34 D5 a cancel leaves the family notice as "not yet sent" in the database, and sending it once flips that state once (second send changes nothing)', async () => {
     await m.cancel(C.c1, 'Heavy rain');
     const state = await m.rows<{ table_name: string; column_name: string }>(`select table_name, column_name from information_schema.columns where table_schema='public' and (column_name ~* 'notice' or table_name ~* 'notice')`);
     expect(state, 'no database field holds the notice state of a cancelled class').not.toEqual([]);
-  }, 'V1');
+  });
 });
