@@ -34,6 +34,12 @@ Provisional product decisions (open to reversal by the founder):
 | 5 Dec | P31 | Family notice says "unavailable" (no reason); same-name children kept with a warning; Spotlight card keeps its locked copy (v4 "Run one-minute class" pending G1 decision) |
 | 5 Dec | P54 | A monthly card already sent to a parent cannot be withdrawn yet (needs an RPC) |
 
+## 2c. Founder test milestone M1: "A home tutor runs a week" (set 5 Dec 2026)
+**Ready when (AI owns all of these):** (1) MM/development foundation green with the current queue merged (#227, #245, #253, #248, #244, #236, #247, #252, P70's Today PR); (2) gates G1, G2, G4, G5, G6 PASS by fresh reviewers (G2, G5 already PASS); (3) a Vercel preview of the integrated MM/development (MCP `create_deployment` workaround if pushes do not deploy) opening with fictional data only; (4) every row below present in `docs/product/FOUNDER_TEST_SCRIPT.md` with fictional data and an expected result. The AI posts the preview link and the row numbers in one message.
+**What the founder tests (about 30 minutes, phone browser):** sign up and quick start (S-01..S-03) · Today in v4 order (one-minute class, Speak, My week) · speak a class note, approve per child, see "New update from your coach" only (rows 173+) · attendance and offline save · "I cannot teach today": nothing goes to families until "Send notice" · fees: UPI link, "I paid", one receipt (row 174) · trial request: 48 h seat hold, waitlist offer · staff: Admin sees read-only "Only the owner manages staff" (rows 176-179) · parent side: invite, own child's updates only.
+**Not in M1:** live voice provider (DEBT-17), real UPI app, real families (DEBT-19), V3 two-device push, V7 card/camp polish, V8 hardening; release to `main` (needs `/approve`).
+**M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
