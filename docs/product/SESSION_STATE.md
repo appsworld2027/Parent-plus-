@@ -26,6 +26,7 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 | G1 | V1 shell, privacy, v4 look | IN PROGRESS (P27) | Reviewer checks written by P30 in `testing/v4/unit/g1-*.test.ts` (run `V4_STRICT=1 npx vitest run testing/v4/unit`). Push body test PASS. RED, owned by P27: `wa.me` in `src/observations/whatsapp.ts:10` and `src/classshare/plan.ts:56`; S-33 notice says "your coach is unwell". Still needs Today screenshots, S-02 and S-46 journeys; S-01 and S-34 unit legs PASS, browser legs NOT RUN |
 | G2 | V2 voice | IN PROGRESS (P29 merged #184 and #186; review by a fresh session pending) | P30's strict eval (`V4_STRICT=1 npx vitest run testing/v4/eval`) after my splitter fix: the zero-leak failures are gone (a sentence naming two children now goes to unassigned; shared-first-name rule tightened), 14 cases still RED and are NEW requirements not in the wave 1 file: batch note for group remarks (S-20, S-21, E-27, E-34 to E-37) and safety flags (E-45, E-55 to E-60). They need a product decision on where a batch note and a safety flag live (new column or table) before code: recommended next task for the voice lane. Retention contract and isolation PASS. S-20 to S-26 journeys and the live provider NOT RUN (DEBT-17) |
 | G3 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
+Phase 1b contracts (P34, branch ai/v4-contracts-20261205): `src/contracts/` has UpdateDeliveryRecord (sent/held/read/withdrawn, legal transitions), HeldUpdate (30 days, expiry rule) and NotificationPayload (literal types; body exactly "New update from your coach"; guard and assert reject extra fields). Tests `tests/contracts-*.test.ts`, `testing/v4/unit/contracts/`, REGISTER V4-CON-01..06 PASS. Independent review (C6, fresh agent) PASS on all three contracts; 5 Medium findings (guard bypass by hidden/symbol/inherited keys, extra-field leak in records, timezone-dependent timestamp parsing, clear error on bad state) fixed test first; weak static test V4-CON-03 is a name blacklist, accepted (literal types are the real guard). Low residuals: no monotonic timestamp check; delivery record and HeldUpdate are not coupled (held->sent after expiry is the caller's rule, expireHeldUpdates only filters). Also removed 13 now-passing ids from `testing/v4/eval/known-red.json` (P29 splitter fix; the file's own rule), which had turned the foundation check red on base.
 Provisional product decisions (open to reversal by the founder): none logged yet.
 
 ## 3. Next actions
@@ -41,6 +42,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
 | P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | child of P28; branch qa/hosted-journey-assertion-repair-split; hosted run NOT RUN (needs hosted secrets) |
 | P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
+| P34 | **Active** | ↳ `Active \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; owns src/contracts, tests/contracts-*, testing/v4/unit/contracts |
 | P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
@@ -79,6 +81,7 @@ main                                   protected; release only by founder /appro
 └─ MM/development                      integration parent
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      MERGED  W1 finish (P29); PR #184 and #186; awaiting founder rename/removal
+   ├─ ai/v4-contracts-20261205         ACTIVE  P34 contracts (parent MM/development, start 413f44f)
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   MERGED  PR #187 (b868832), ready to retire; P32 closed; hosted run NOT RUN
