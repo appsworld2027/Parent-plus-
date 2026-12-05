@@ -30,7 +30,7 @@ test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason
   expect(await saved()).toMatchObject({ status: 'cancelled', reason: 'Venue closed', posts: [] }); // P70, v4 S-34: nothing is sent at cancel time
   await expect(page.getByText('Families have not been told about this change.')).toBeVisible();
   await page.getByRole('button', { name: 'Send notice to 1 family', exact: true }).click();
-  await expect(page.getByText('In-app notice queued once for connected guardians')).toBeVisible();
+  await expect(page.getByText('In-app notice queued once for connected guardians').first()).toBeVisible();
   expect((await saved()).posts.join(' ')).toContain('Reason: Venue closed');
   await expect(page.getByText('Cancelled: Venue closed')).toBeVisible();
 });
@@ -61,7 +61,7 @@ test('CAN-E2E-05 the notice waits for the coach; a failed send marks nothing, a 
   await expect(page.getByRole('alert').first()).toContainText('could not be sent');
   expect(await state()).toMatchObject({ notice_state: 'not_sent' });
   await send.click();
-  await expect(page.getByText('In-app notice queued once for connected guardians')).toBeVisible();
+  await expect(page.getByText('In-app notice queued once for connected guardians').first()).toBeVisible();
   await expect.poll(async () => (await state()).notice_state).toBe('sent');
   await expect(send).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { __announceFixture: { posts: string[] } }).__announceFixture.posts)).toHaveLength(1);

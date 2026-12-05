@@ -11,7 +11,7 @@ declare global {
     __coachFixture: { academy: boolean; failCreate: boolean; calls: string[]; pkceMethods: string[]; roster: Roster; failStudent: boolean; loseStudentResponse: boolean; classes: ClassSession[]; attendance: Record<string, Marks>; failAttendance: boolean; loseAttendanceResponse: boolean; failClass: boolean; failArchive: boolean; holdAttendance: boolean; observations: Observation[]; observationRecipients: Record<string, string[]>; observationVersions: Record<string, { revision: number; note: string; status: string; saved_at: string }[]>; failObservation: boolean; loseObservationResponse: boolean; holdObservation: boolean };
   }
 }
-export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
+export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
   // A transport fixture installed before the real app/SDK loads. No Supabase
   // request can leave this browser; authentication and storage code are unchanged.
   await page.addInitScript(({ user, options }) => {
@@ -24,13 +24,14 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           batches: [{ id: batchId, name: 'Fictional Clay Class', room: 'Room 1', monthly_fee_paise: 250000, archived_at: null }],
           enrolments: [{ id: '00000000-0000-0000-0000-000000000041', student_id: studentId, batch_id: batchId, starts_on: '2020-01-01', ends_on: null }] }
       : { students: [], contacts: [], batches: [], enrolments: [] });
-    // S-37: two earlier recorded classes (7 and 14 days ago) where the fictional child was absent, so "Worth a kind check-in" has a fact to show.
-    // Appended after the ready class so classes[0] stays the class every other spec uses.
+    // S-37 (opt-in, `checkinHistory`): two earlier recorded classes (7 and 14 days ago) where the fictional child was absent, so "Worth a kind check-in"
+    // has a fact to show. Appended after the ready class so classes[0] stays the same; off by default so specs that count classes are unchanged.
+    const history = !!(options.readyClass && options.checkinHistory);
     const ago = (days: number, hhmm: string) => `${new Date(Date.parse(`${today}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10)}T${hhmm}:00.000Z`;
     const past = (n: number, days: number) => ({ id: `00000000-0000-0000-0000-00000000006${n}`, batch_id: batchId, starts_at: ago(days, '10:30'), ends_at: ago(days, '11:30'), room: 'Room 1', status: 'completed', attendance_revision: 1 });
     const teaching = JSON.parse(sessionStorage.getItem('__fictional_classes') ?? 'null') ?? {
-      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }, past(1, 7), past(2, 14)] : [],
-      attendance: options.readyClass ? { [past(1, 7).id]: { [studentId]: 'absent' }, [past(2, 14).id]: { [studentId]: 'absent' } } : {} };
+      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }, ...(history ? [past(1, 7), past(2, 14)] : [])] : [],
+      attendance: history ? { [past(1, 7).id]: { [studentId]: 'absent' }, [past(2, 14).id]: { [studentId]: 'absent' } } : {} };
     const notes = JSON.parse(sessionStorage.getItem('__fictional_observations') ?? 'null') ?? { observations: [], recipients: {}, versions: {} };
     window.__coachFixture = { academy: options.academy ?? false, failCreate: false, calls: [], pkceMethods: [], roster, failStudent: false, loseStudentResponse: false, classes: teaching.classes, attendance: teaching.attendance, failAttendance: false, loseAttendanceResponse: false, failClass: false, failArchive: false, holdAttendance: false, observations: notes.observations, observationRecipients: notes.recipients, observationVersions: notes.versions, failObservation: false, loseObservationResponse: false, holdObservation: false };
     const selectedAccount=options.secondaryAccount?{...user,id:'00000000-0000-0000-0000-000000000002',email:'second@example.test'}:user;
