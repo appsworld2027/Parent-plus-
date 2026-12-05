@@ -115,7 +115,6 @@ qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archiv
 ```
 Active 4 plus 2 held = 6 (P35 branch is short-lived; limit exception recorded) (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
-
 ## 6. Facts and traps
 - QA test fix: P32 restored `readOnlyRpcs`, `allowedReads` diagnostics and `get_student_safety_card`; X-002 uses `.first()` on the date-labelled Missing-attendance row (sorted by start, so the ended class). Independent review PASS on 4 points (5 Dec); `npm run check` PASS; hosted run NOT RUN. #156 untouched (its workflow edit is the founder's call).
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
