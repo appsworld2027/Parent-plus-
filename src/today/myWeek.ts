@@ -32,3 +32,12 @@ export function weekDayLabel(date: string): string {
   const t = Date.parse(`${date}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(t) ? new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '') : date;
 }
+
+// Warned classes on one calendar day, for the Today "Timing clash" row. Reads the exact sentence already built for each item: "Clash: ..." is a clash, anything else is a travel gap.
+export type WeekWarningCounts = { clash: number; travel: number };
+export function warningsOn(week: Week | null, date: string): WeekWarningCounts {
+  const out = { clash: 0, travel: 0 };
+  for (const i of week?.days.find(d => d.date === date)?.items ?? []) if (i.warning) out[i.warning.startsWith('Clash:') ? 'clash' : 'travel']++;
+  return out;
+}
+
