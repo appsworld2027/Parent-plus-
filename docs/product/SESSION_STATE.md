@@ -41,7 +41,7 @@ Provisional product decisions (open to reversal by the founder):
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
-| P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
+| P31 | Closed | ↳ `Closed \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
@@ -80,6 +80,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
 ## Next action
+0. **V1 successor (P36, fresh session, recommended):** G1 remainder after PR #192: re-capture Today with sample data and add the kind-check-in card before Needs you; real role source for `App.tsx` (Coach/Admin nav); wire `createAccount`, `signOutEverywhere`, `unsentSummary` into AuthGate (S-46 needs unsent-draft counts from the voice lane); held-updates tile; S-33/S-34 database legs; then request a fresh G1 reviewer (last verdict FAIL at 4b22d9b, many items since fixed: see 'P31 fixes' above). Branch `ai/v4-v1-shell` restarts from `MM/development` c523ed7.
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
 3. Shell lane: wire `voiceDraftsNeedsYou(await loadPendingDrafts())` into Needs you.
@@ -87,7 +88,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
-   ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
+   ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); restart the branch from MM/development for the G1 remainder
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
