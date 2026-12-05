@@ -67,5 +67,5 @@ describe('fee plan helper', () => {
   it('FP-05 no amount yet gives guidance, not an error', () => expect(text(renderToStaticMarkup(<FeePlanCard defaultOpen />))).toContain('Enter an amount to see the proposal.'));
 });
 describe('unwell entry', () => { it('is a single closed button until the coach opens it (no accidental cancellations)', () => {
-  const t = text(renderToStaticMarkup(<UnwellCard academy={{ id: 'a', timezone: tz }} today="2026-12-02" />)); expect(t).toContain('I am unwell'); expect(t).not.toContain('Cancel classes and notify families');
+  const t = text(renderToStaticMarkup(<UnwellCard academy={{ id: 'a', timezone: tz }} today="2026-12-02" />)); expect(t).toContain('I cannot teach today'); expect(t).not.toContain('Cancel today’s classes'); // P70: v4 wording (S-33 T1)
 }); });
