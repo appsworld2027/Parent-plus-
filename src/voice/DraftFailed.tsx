@@ -22,7 +22,8 @@ export function DraftFailed({ noteId, message, onRetry, onDiscarded, discard = d
   }
   return <View style={s.box}>
     <Text accessibilityRole="alert" style={s.body}>{message}</Text>
-    <Pressable accessibilityRole="button" accessibilityLabel="Try making the draft again" disabled={busy} onPress={() => onRetry(noteId)} style={[s.button, busy && s.off]}><Text style={s.buttonText}>Try again</Text></Pressable>
+    <Text style={s.body}>We could not turn this into text. The audio is kept up to 24 hours. Nothing was sent.</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Try again" disabled={busy} onPress={() => onRetry(noteId)} style={[s.button, busy && s.off]}><Text style={s.buttonText}>Try again</Text></Pressable>
     <Pressable accessibilityRole="button" accessibilityLabel="Delete this recording" disabled={busy} onPress={() => { void remove(); }} style={s.link}><Text style={s.linkText}>Delete this recording</Text></Pressable>
     {!!error && <Text accessibilityRole="alert" style={s.body}>{error}</Text>}
   </View>;

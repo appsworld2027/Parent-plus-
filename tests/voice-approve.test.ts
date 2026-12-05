@@ -195,7 +195,7 @@ describe('G2 fix 4: content-free push and one delivery record per child after ap
 describe('G2 fix 7: a child is never named into another family\'s note', () => {
   it('VX-01 a note for one child that names another child of the class is refused and nothing is sent', async () => {
     const { c, calls } = client();
-    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav shared his book with Diya today.', decision: 'approve' }] }, c)).rejects.toThrow(/another child/);
+    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav shared his book with Diya today.', decision: 'approve' }] }, c)).rejects.toThrow(/Remove Diya from Aarav Rao’s note\. Nicknames are not detected/);
     expect(calls).toEqual([]);
   });
   it('VX-02 a note naming only its own child (full or first name) still goes', async () => {

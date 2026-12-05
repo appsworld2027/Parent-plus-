@@ -15,11 +15,11 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('failed draft is never a dead end (G2 fix 3)', () => {
   it('DF-01 offers Try again and Delete recording and shows the message', async () => {
     await mount({ onRetry: vi.fn(), onDiscarded: vi.fn(), discard: vi.fn() });
-    expect(host.textContent).toContain('Your recording is kept'); expect(el('Try making the draft again')).not.toBeNull(); expect(el('Delete this recording')).not.toBeNull();
+    expect(host.textContent).toContain('Your recording is kept'); expect(el('Try again')).not.toBeNull(); expect(el('Delete this recording')).not.toBeNull();
   });
   it('DF-02 Try again asks the parent screen to request the draft for the same note', async () => {
     const onRetry = vi.fn(); await mount({ onRetry, onDiscarded: vi.fn(), discard: vi.fn() });
-    await click('Try making the draft again'); expect(onRetry).toHaveBeenCalledWith('n1');
+    await click('Try again'); expect(onRetry).toHaveBeenCalledWith('n1');
   });
   it('DF-03 Delete removes the recording on the server and then tells the screen', async () => {
     const discard = vi.fn(async () => {}); const onDiscarded = vi.fn(); await mount({ onRetry: vi.fn(), onDiscarded, discard });
