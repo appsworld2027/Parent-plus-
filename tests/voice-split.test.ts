@@ -33,8 +33,15 @@ describe('splitByChild',()=>{
     expect(r.items).toEqual([{studentId:'h',text:'आरव ने आज अच्छा किया।'}]);
     expect(r.unassigned).toBe('कक्षा शांत थी।');
   });
-  it('gives both children an item when one sentence names two',()=>{
-    expect(splitByChild('Aanya and Kabir worked together.',roster).items.map(i=>i.studentId)).toEqual(['a','k']);
+  it('a sentence naming two children goes to unassigned, never to both parents (tutor decides)',()=>{
+    const r=splitByChild('Aanya and Kabir worked together. Aanya hit Kabir.',roster);
+    expect(r.items).toEqual([]);
+    expect(r.unassigned).toBe('Aanya and Kabir worked together. Aanya hit Kabir.');
+  });
+  it('a two-child sentence does not stop other sentences being assigned',()=>{
+    const r=splitByChild('Aanya and Kabir worked together. Aanya did well.',roster);
+    expect(r.items).toEqual([{studentId:'a',text:'Aanya did well.'}]);
+    expect(r.unassigned).toBe('Aanya and Kabir worked together.');
   });
   it('empty roster and empty text',()=>{
     expect(splitByChild('Hello there.',[]).unassigned).toBe('Hello there.');

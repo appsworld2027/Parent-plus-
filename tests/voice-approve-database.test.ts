@@ -94,4 +94,27 @@ describe('voice approve database', () => {
     await db.query('select public.discard_voice_note($1)', [note]);
     await rejected('select public.finish_voice_draft($1,$2::uuid[],$3::uuid[])', [d, [], []]);
   });
+  it('VA-DB-07 assigning an unassigned item to a child of the batch lets the draft be approved, and the saved item carries that child', async () => {
+    const { d, items } = await drafted();
+    const loose = items.find(i => !i.student_id)!;
+    await db.query('select public.assign_voice_draft_item($1,$2)', [loose.id, kidA]);
+    const row = (await db.query<{ student_id: string; name_unclear: boolean }>('select student_id,name_unclear from public.voice_draft_items where id=$1', [loose.id])).rows[0];
+    expect(row).toEqual({ student_id: kidA, name_unclear: false });
+    await approveItem({ ...loose, student_id: kidA });
+    await db.query('select public.finish_voice_draft($1,$2::uuid[],$3::uuid[])', [d, items.map(i => i.id), []]);
+    expect((await db.query<{ status: string }>('select status from public.voice_drafts where id=$1', [d])).rows[0].status).toBe('approved');
+  });
+  it('VA-DB-08 assigning is refused for a child outside the batch, another coach, an approved draft, or an unknown item', async () => {
+    await db.query("insert into public.students(id,academy_id,name) values($1,$2,'Outside Fiction')", [id(80), academy]);   // not enrolled in this batch
+    const { d, items } = await drafted();
+    const loose = items.find(i => !i.student_id)!;
+    await rejected('select public.assign_voice_draft_item($1,$2)', [loose.id, id(80)]);
+    await rejected('select public.assign_voice_draft_item($1,$2)', [id(999), kidA]);
+    await asUser(other);
+    await rejected('select public.assign_voice_draft_item($1,$2)', [loose.id, kidA]);
+    await asUser(owner);
+    const all = items.filter(i => i.student_id).map(i => i.id);
+    await db.query('select public.finish_voice_draft($1,$2::uuid[],$3::uuid[])', [d, all, [loose.id]]);
+    await rejected('select public.assign_voice_draft_item($1,$2)', [loose.id, kidA]);
+  });
 });

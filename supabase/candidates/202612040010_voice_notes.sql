@@ -1,7 +1,7 @@
 -- CANDIDATE (Coach Plus, voice feedback W1-T3, 4 Dec 2026). NOT applied to any hosted database. Additive only; safe to run twice.
 -- Requires migrations 001-014 (owns_academy, academies, batches, class_sessions, students) and the Supabase storage schema.
 -- Validated on a disposable in-memory Postgres by tests/voice-notes-database.test.ts.
--- ROLLBACK: drop function public.create_voice_note(uuid,uuid,uuid,integer,text), public.reserve_voice_note(uuid), public.voice_note_roster(uuid), public.save_voice_draft(uuid,text,text,jsonb,text), public.finish_voice_draft(uuid,uuid[],uuid[]), public.discard_voice_note(uuid), public.purge_expired_voice_data(),
+-- ROLLBACK: drop function public.create_voice_note(uuid,uuid,uuid,integer,text), public.reserve_voice_note(uuid), public.voice_note_roster(uuid), public.save_voice_draft(uuid,text,text,jsonb,text), public.finish_voice_draft(uuid,uuid[],uuid[]), public.assign_voice_draft_item(uuid,uuid), public.discard_voice_note(uuid), public.purge_expired_voice_data(),
 -- coach_private.voice_path_allowed(text); drop policies voice_notes_audio_insert and voice_notes_audio_read on storage.objects.
 -- The tables may stay (inert without the functions). Audio is deleted by design after 24 h; unapproved drafts after 7 days.
 
@@ -188,6 +188,8 @@ begin
   select * into n from public.voice_notes where id = target_note for update;
   if n.id is null or n.state in ('discarded','approved') then raise exception 'Voice note unavailable' using errcode = '42501'; end if;
   if draft_items is null or pg_catalog.jsonb_typeof(draft_items) <> 'array' then raise exception 'Draft items must be a list' using errcode = '22023'; end if;
+  select id into d from public.voice_drafts where voice_note_id = n.id;
+  if d is not null then return d; end if;   -- a retried call returns the draft that already exists
   insert into public.voice_drafts(voice_note_id, academy_id, transcript, language) values (n.id, n.academy_id, transcript_text, detected_language) returning id into d;
   for it in select * from pg_catalog.jsonb_array_elements(draft_items) loop
     sid := nullif(it->>'studentId', '')::uuid;
@@ -200,6 +202,8 @@ begin
   if unassigned_text is not null and pg_catalog.length(pg_catalog.btrim(unassigned_text)) > 0 then
     insert into public.voice_draft_items(draft_id, academy_id, student_id, name_unclear, text) values (d, n.academy_id, null, true, unassigned_text);
   end if;
+  -- Safety net: queue the blob for removal in case the function's own delete fails (the wave 6 purge job removes queued blobs).
+  insert into coach_private.voice_object_deletions(path) values (n.storage_path) on conflict do nothing;
   update public.voice_notes set state = 'drafted', audio_deleted_at = coalesce(audio_deleted_at, pg_catalog.now()) where id = n.id;
   return d;
 end $$;
@@ -234,3 +238,23 @@ begin
 end $$;
 revoke all on function public.finish_voice_draft(uuid,uuid[],uuid[]) from public, anon;
 grant execute on function public.finish_voice_draft(uuid,uuid[],uuid[]) to authenticated;
+
+-- 6. Choosing a child for unassigned text (W1-T7 review fix) -----------------------------------------------------------
+-- The app calls this BEFORE sending anything to a parent, so finish_voice_draft sees the same child the parent got.
+create or replace function public.assign_voice_draft_item(target_item uuid, target_student uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare i public.voice_draft_items; b uuid;
+begin
+  select * into i from public.voice_draft_items where id = target_item for update;
+  if i.id is null or auth.uid() is null or not coach_private.owns_academy(i.academy_id) then
+    raise exception 'Voice draft unavailable' using errcode = '42501';
+  end if;
+  select n.batch_id into b from public.voice_drafts d join public.voice_notes n on n.id = d.voice_note_id where d.id = i.draft_id and d.status = 'draft';
+  if b is null then raise exception 'Voice draft is closed' using errcode = '22023'; end if;
+  if i.status <> 'pending' or target_student is null or not exists(select 1 from public.enrolments e where e.student_id = target_student and e.batch_id = b and e.academy_id = i.academy_id) then
+    raise exception 'Child is not in this batch' using errcode = '42501';
+  end if;
+  update public.voice_draft_items set student_id = target_student, name_unclear = false where id = i.id;
+end $$;
+revoke all on function public.assign_voice_draft_item(uuid,uuid) from public, anon;
+grant execute on function public.assign_voice_draft_item(uuid,uuid) to authenticated;

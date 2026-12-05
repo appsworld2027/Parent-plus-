@@ -40,7 +40,12 @@ async function voiceStub(page: Page, failDraft = false) {
         return reply(v.drafts.map(d => ({ id: d.id, created_at: new Date().toISOString(), academy_id: ACADEMY, voice_note_id: d.note, voice_notes: { batch_id: fx().roster.batches[0].id }, voice_draft_items: d.items })));
       }
       if (end === 'queue_parent_feedback') { const p = body(); v.calls.push(end); v.queued.push({ observation: p.target_observation, students: p.selected_students }); return reply([`h-${p.target_observation}`]); }
-      if (end === 'finish_voice_draft') { const p = body(); v.calls.push(end); v.finished.push({ approved: p.approved_items, skipped: p.skipped_items }); v.drafts = []; return reply(null, 204); }
+      if (end === 'assign_voice_draft_item') { const p = body(); v.calls.push(end); for (const d of v.drafts) for (const it of d.items) if (it.id === p.target_item) it.student_id = p.target_student; return reply(null, 204); }
+      if (end === 'finish_voice_draft') {   // same rule as the database: an approved item must already have its child saved
+        const p = body(); v.calls.push(end);
+        if (v.drafts.some(d => d.items.some(it => (p.approved_items as string[]).includes(it.id) && !it.student_id))) return reply({ code: '22023', message: 'Choose a child before approving' }, 400);
+        v.finished.push({ approved: p.approved_items, skipped: p.skipped_items }); v.drafts = []; return reply(null, 204);
+      }
       if (end === 'discard_voice_note') { v.calls.push(end); v.drafts = []; return reply(null, 204); }
       return original(input, init);
     };
@@ -88,4 +93,15 @@ test('when the draft cannot be made the tutor sees a plain message, the recordin
   await expect(page.getByText('The draft could not be made. Your recording is kept. Try again.', { exact: true })).toBeVisible({ timeout: 15_000 });
   const state = await page.evaluate(() => ({ v: window.__voiceFixture, o: window.__coachFixture.observations }));
   expect(state.o).toHaveLength(0); expect(state.v.queued).toHaveLength(0); expect(state.v.calls).not.toContain('discard_voice_note');
+});
+
+test('choosing a child for unassigned text saves the choice first, so both notes are sent and the draft closes', async ({ page }) => {
+  await toSpeak(page);
+  await expect(page.getByText('Review your voice note', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: /^Assign note 2 to / }).first().click();
+  await page.getByRole('button', { name: 'Send to parents', exact: true }).click();
+  await expect(page.getByText("Sent to each child's parent in the app.", { exact: true })).toBeVisible();
+  const state = await page.evaluate(() => ({ v: window.__voiceFixture, o: window.__coachFixture.observations }));
+  expect(state.o).toHaveLength(2); expect(state.v.finished).toHaveLength(1); expect(state.v.finished[0].skipped).toEqual([]);
+  expect(state.v.calls.indexOf('assign_voice_draft_item')).toBeLessThan(state.v.calls.indexOf('queue_parent_feedback'));
 });

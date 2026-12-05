@@ -98,6 +98,31 @@ describe('approve voice draft', () => {
   });
 });
 
+describe('review fixes from the independent review', () => {
+  it('VA-14 a child chosen for unassigned text is saved on the draft item BEFORE anything reaches a parent', async () => {
+    const { c, calls } = client();
+    await approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Someone was late.', decision: 'approve', assign: true }, ...items().slice(1)] }, c);
+    const order = calls.map(x => x.name);
+    expect(order[0]).toBe('assign_voice_draft_item');
+    expect(calls[0].args).toEqual({ target_item: 'x0', target_student: 'kidA' });
+    expect(order.indexOf('assign_voice_draft_item')).toBeLessThan(order.indexOf('save_observation'));
+  });
+  it('VA-15 a failed assignment stops before any note is saved or sent', async () => {
+    const seen: string[] = [];
+    const { c } = client({ rpc: vi.fn(async (name: string) => { seen.push(name); return name === 'assign_voice_draft_item' ? { data: null, error: new Error('x') } : ok(null); }) });
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 'x0', studentId: 'kidA', text: 'Late.', decision: 'approve', assign: true }, ...items()] }, c)).rejects.toThrow('Could not assign a note to that child. Nothing was sent to parents. Try again.');
+    expect(seen).toEqual(['assign_voice_draft_item']);
+  });
+  it('VA-16 if a later child fails after an earlier one was sent, the message says so and a retry is safe', async () => {
+    let n = 0;
+    const { c } = client({ rpc: vi.fn(async (name: string, args: any) => {
+      if (name === 'save_observation') { n += 1; return n === 2 ? { data: null, error: new Error('boom') } : ok({ id: args.target_observation, revision: 1, status: 'recorded' }); }
+      return name === 'queue_parent_feedback' ? ok(['h']) : ok(null);
+    }) });
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow('Some notes were already sent to parents. Tap send again to finish; nothing is sent twice.');
+  });
+});
+
 describe('pending drafts and Needs you', () => {
   const draft = (n: number): PendingDraft => ({ draftId: `d${n}`, noteId: `n${n}`, academyId: 'ac', batchId: 'ba', createdAt: '2026-12-05T10:00:00Z', items: [{ id: `i${n}`, studentId: null, text: 'x', nameUnclear: true }] });
   it('VA-12 loads the pending drafts from the client; an error becomes an empty, safe list', async () => {

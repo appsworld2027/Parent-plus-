@@ -43,7 +43,8 @@ export async function requestVoiceDraft(voiceNoteId: string, client: VoiceClient
 }
 
 // ---- Review, approve, discard (W1-T7) -----------------------------------------------------------------------------
-export type ReviewItem = { id: string; studentId: string | null; text: string; decision: 'approve' | 'skip' | null };
+// assign: the tutor chose the child on the screen (the saved draft item still has none), so it is saved before anything is sent.
+export type ReviewItem = { id: string; studentId: string | null; text: string; decision: 'approve' | 'skip' | null; assign?: boolean };
 export type PendingDraft = { draftId: string; noteId: string; academyId: string; batchId: string; createdAt: string; items: { id: string; studentId: string | null; text: string; nameUnclear: boolean }[] };
 export type ReviewClient = {
   rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; error: unknown }>;
@@ -84,6 +85,12 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
   if (approve.some(i => !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
+  for (const i of approve.filter(x => x.assign)) {
+    try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
+    catch { throw new Error('Could not assign a note to that child. Nothing was sent to parents. Try again.'); }
+  }
+  let sent = 0;
+  const partial = (fallback: string) => new Error(sent > 0 ? 'Some notes were already sent to parents. Tap send again to finish; nothing is sent twice.' : fallback);
   for (const i of approve) {
     const note = i.text.trim();
     let revision: number;
@@ -92,11 +99,12 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
       const v = (Array.isArray(saved.data) ? saved.data[0] : saved.data) as { id?: string; revision?: number; status?: string } | null;
       if (saved.error || !v || v.id !== i.id || v.status !== 'recorded' || !Number.isInteger(v.revision)) throw new Error('not confirmed');
       revision = v.revision as number;
-    } catch { throw new Error('Could not save the notes. Nothing was sent to parents. Try again.'); }
+    } catch { throw partial('Could not save the notes. Nothing was sent to parents. Try again.'); }
     try {
       const queued = await client.rpc('queue_parent_feedback', { target_academy: a.academy, target_observation: i.id, expected_revision: revision, target_request: i.id, selected_students: [i.studentId], selected_media: [] });
       if (queued.error || !Array.isArray(queued.data) || queued.data.length !== 1) throw new Error('not confirmed');
-    } catch { throw new Error('Could not send to parents. Try again.'); }
+    } catch { throw partial('Could not send to parents. Try again.'); }
+    sent += 1;
   }
   const approved = approve.map(i => i.id); const skipped = skip.map(i => i.id);
   try {

@@ -187,7 +187,17 @@ describe('voice notes database', () => {
     await seedKids(); await asUser(owner); const n = await create(); await asService();
     await rejected('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(3), text: 'x' }]), '']);
     await db.query('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(1), text: 'x' }]), '']);
-    await rejected('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([]), '']);
+    const first = (await db.query<{ d: string }>('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5) as d', [n, 't', 'en', JSON.stringify([{ studentId: kid(1), text: 'x' }]), ''])).rows[0].d;
+    const again = (await db.query<{ d: string }>('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5) as d', [n, 't', 'en', JSON.stringify([]), ''])).rows[0].d;
+    expect(again).toBe(first);   // a retried function call returns the existing draft, never a second one
+    await db.exec('reset role');
+    expect(await count('select count(*) c from public.voice_drafts')).toBe(1);
+  });
+  it('VN-DB-19 save_voice_draft queues the audio blob for removal even if the function misses deleting it', async () => {
+    await seedKids(); await asUser(owner); const n = await create(); await asService();
+    await db.query('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(1), text: 'x' }]), '']);
+    await db.exec('reset role');
+    expect((await db.query<{ path: string }>('select path from coach_private.voice_object_deletions')).rows).toEqual([{ path: `${academy}/${n}.audio` }]);
   });
   it('VN-DB-18 the owner can read their draft and items; another coach cannot', async () => {
     await seedKids(); await asUser(owner); const n = await create(); await asService();

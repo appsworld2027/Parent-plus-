@@ -43,6 +43,8 @@ describe('ReviewDraft', () => {
     expect(text()).toContain('Send 3 notes to parents');
     await click('Send to parents');
     expect(f.names.filter(n => n === 'save_observation')).toHaveLength(3);
+    expect(f.names.indexOf('assign_voice_draft_item')).toBeGreaterThanOrEqual(0);
+    expect(f.names.indexOf('assign_voice_draft_item')).toBeLessThan(f.names.indexOf('save_observation'));
     expect(done).toHaveBeenCalledWith('sent');
   });
   it('RD-04 edited text is what is sent', async () => {

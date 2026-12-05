@@ -35,7 +35,7 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
       const name = nameOf(item.studentId); const label = name ?? `Unassigned note ${n + 1}`;
       return <View key={item.id} style={[s.card, item.decision === 'skip' && s.off]}>
         <Text style={s.title}>{name ?? 'Which child is this for?'}</Text>
-        {!item.studentId && <View style={s.row}>{students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Assign note ${n + 1} to ${st.name}`} disabled={busy} onPress={() => patch(item.id, { studentId: st.id, decision: 'approve' })} style={s.chip}><Text style={s.chipText}>{st.name}</Text></Pressable>)}</View>}
+        {!item.studentId && <View style={s.row}>{students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Assign note ${n + 1} to ${st.name}`} disabled={busy} onPress={() => patch(item.id, { studentId: st.id, decision: 'approve', assign: true })} style={s.chip}><Text style={s.chipText}>{st.name}</Text></Pressable>)}</View>}
         <TextInput accessibilityLabel={`Note for ${label}`} multiline editable={!busy && item.decision !== 'skip'} maxLength={10000} value={item.text} onChangeText={text => patch(item.id, { text })} style={s.input} />
         <Pressable accessibilityRole="button" accessibilityLabel={item.decision === 'skip' ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: item.decision === 'skip' ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.link}>
           <Text style={s.linkText}>{item.decision === 'skip' ? 'Include this note' : 'Skip this note'}</Text>
