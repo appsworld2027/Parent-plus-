@@ -60,6 +60,8 @@ Closed (history in Git): P1 to P27, P29 to P40, P42, P43, P44, P47 to P51, P53, 
 ## AI QA module and Vercel (P46, 5 Dec)
 `qa/ai-qa/` (charter, authority, scenario template, agent prompt), `npm run qa:ai:gate|lint|target`, PR #185 merged (a9579e6). Blocker register `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md`. Vercel: push-triggered deployments did not fire after 19634af (cause unknown, likely the GitHub-to-Vercel webhook; dashboard settings were fine). Workaround: Vercel MCP `create_deployment` with gitSource {type github, ref MM/development, repoId 1454222493, sha <tip>} builds a preview in about 55 s. Playwright browser downloads and hosted egress (vercel.app, supabase.co) are blocked in this workspace; hosted screenshots run in GitHub Actions.
 
+Permanent preview fix (branch `qa/vercel-preview-ensure`, parent MM/development, start SHA 7bd6b03b, P46): `.github/workflows/vercel-preview-ensure.yml` + `scripts/ensure-vercel-preview.sh` create the exact-commit preview via the Vercel API when Vercel has not built it in about 80 s (preview only). Live run NOT RUN until merged. Branch retirement of `qa/ai-qa-module` (rename to `Delete/qa/ai-qa-module`) blocked by the API proxy; stays ready to retire.
+
 ## 5. Branches (each under its immediate parent)
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166)
