@@ -38,11 +38,12 @@ Branch limit note: open PRs above already exceed five active AI branches; this b
 **Remaining limits:** ChatGPT/Claude.ai/Gemini cannot load repo files by themselves (paste route only); coach v3 docs stay because `BASELINE.json` and locked tests pin them; per-feature folders (about 85) not audited line by line; PRD.md (1,570 lines) not shortened; `docs/engineering/architecture` and `features` are partly Nov-era reference.
 
 ## Evidence (this milestone)
-Filled in at close: see "Validation" in the PR body and the independent review result below.
+`npm run check` on this branch: typecheck OK; 158 unit files, 1,742 passed, 2 expected-fail; 55 component files, 443 passed; `check:docs` 0 problems over 440 Markdown files and 737 links; new tests DG-01..05 (DG-02 shown failing before the empty-repo guard was added). NOT RUN: e2e, export, hosted checks (docs-only change).
+Independent review (fresh agent, no prior context, 11 questions on the new framework): 8 PASS, 3 PARTIAL (stale 'idle' wording, the 4 Dec handover saying build not started, a missing BUILD_PLAN path), all fixed in this PR; it also reported the branch-limit exception as a needed record (done above). Not verified: how ChatGPT/Claude.ai behave with the paste route (simulated only).
 
 ## Next action
 1. Founder: decide Wave 1 (keep / roll back / continue a named part). Nothing else blocks.
-2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer; if none, report and idle rather than build.
+2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer. Until it comes, continue every authorized task that does not touch Wave 1 (waves 2 to 6 depend on wave 1 and wait; documentation, QA hygiene and anything the founder assigns do not).
 
 ## Handover
 Status: Saved locally. Updated to Synced / Verified after push and a fresh-session read-back (see below).

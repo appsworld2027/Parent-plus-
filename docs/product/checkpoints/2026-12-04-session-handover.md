@@ -1,3 +1,5 @@
+> **Superseded as a state record (5 Dec 2026):** wave 0 is merged and wave 1 is paused; the live state is `docs/product/SESSION_STATE.md`. This file stays for the home-tutor decisions it records.
+
 # Session handover: home tutor scope, Coach end-to-end build
 
 Product: Parent Plus / Coach Plus. Stage: planning complete, build not started. Responsible agent: Maya (AI PM) then build agents. Repo `appsworld2027/Parent-plus-`, integration branch `MM/development`, `main` untouched. Date 4 December 2026. Checkpoint status: Saved locally and pushed with this branch; not yet Verified by a fresh session.

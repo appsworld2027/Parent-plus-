@@ -19,7 +19,7 @@ STEP 2: READ (in this order, load only what you need)
 0. Both this prompt and the roadmap are already in the repo (docs/product/coach-build/) and CLAUDE.md points to them. Nothing needs attaching.
 1. docs/product/coach-plus-pm-pack/00-AI-PM-GUIDE.md then 01 to 11 in that folder.
 2. docs/product/coach-plus-pm-pack/prototype/coach-plus-prototype-v4.html: open it in a browser (Playwright and Chrome are available) and walk it. It is the UI and UX reference.
-3. docs/product/coach-build/V4-ROADMAP-WITH-GATES.md (your plan and gates), BUILD_PLAN.md, FEATURE_MAP.md, wave-0 to wave-6 files (task detail).
+3. docs/product/coach-build/V4-ROADMAP-WITH-GATES.md (your plan and gates), docs/product/BUILD_PLAN.md (task detail only; order is superseded), coach-build/FEATURE_MAP.md, wave-0 to wave-6 files (task detail).
 Authority order: founder decisions, the pack, PRD.md, code and tests, older Coach Plus docs. Older docs marked superseded are history only.
 
 STEP 3: AUDIT (phase V0)
