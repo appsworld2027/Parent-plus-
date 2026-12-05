@@ -39,10 +39,10 @@ describe('approve a batch note', () => {
     await expect(approveVoiceDraft({ ...base, batchStudents: [], items: [item({ id: 'b1', scope: 'batch' })] }, c)).rejects.toThrow();
     expect(calls).toEqual([]);
   });
-  it('VB-04 a skipped batch note sends nothing and still closes the draft', async () => {
+  it('VB-04 a skipped batch note alone is refused with "There is nothing to send." and closes nothing (S-20 N1)', async () => {
     const { c, calls } = client();
-    await approveVoiceDraft({ ...base, items: [item({ id: 'b1', scope: 'batch', decision: 'skip' })] }, c);
-    expect(calls.map(x => x.name)).toEqual(['finish_voice_draft']);
+    await expect(approveVoiceDraft({ ...base, items: [item({ id: 'b1', scope: 'batch', decision: 'skip' })] }, c)).rejects.toThrow('There is nothing to send.');
+    expect(calls).toEqual([]);
   });
 });
 
