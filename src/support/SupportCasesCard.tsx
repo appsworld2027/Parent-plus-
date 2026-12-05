@@ -38,7 +38,7 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
     setText(''); setUrgent(false);
     let done = 'Case added.';
     if (isUrgent && r.alert === 'sent') done = r.reference ? `Case ${r.reference} opened.` : 'Case opened. The case owner was alerted.';
-    else if (isUrgent) { setCallNow(`Case saved. ${r.alert === 'failed' ? 'The alert to the case owner failed.' : 'No alert was confirmed.'} ${CALL_NOW}`); setRetry({ id: r.id, reference: r.reference }); done = ''; }
+    else if (isUrgent) { setCallNow(`Case saved. ${r.alert === 'failed' ? 'The alert to the case owner failed.' : 'No alert was confirmed.'} ${CALL_NOW}`); setRetry({ id: r.id, reference: r.reference ?? null }); done = ''; }
     const listed = await load(); setNotice(done ? (listed ? done : `${done} The list could not refresh. Tap Try again below.`) : listed ? '' : 'The list could not refresh. Tap Try again below.');
     lock.current = false; setBusy(false);
   }

@@ -13,11 +13,14 @@ const fail = (reason: string) => ({ ok: false as const, reason });
 // S-44: for an urgent case the server may answer { id, reference, alert: 'sent' | 'failed' }. Anything but a confirmed 'sent' counts as not alerted (fail closed).
 export const CALL_NOW = 'Call them now. In immediate danger, call 112.';
 export const NOT_EMERGENCY = 'Not an emergency service. In immediate danger, call 112.';
-export type Opened = { ok: true; id: string | null; reference: string | null; alert: 'sent' | 'failed' | null };
+export type Opened = { ok: true; id: string | null; reference?: string; alert?: 'sent' | 'failed' };
 export function parseOpened(data: unknown): Opened {
-  if (typeof data === 'string') return { ok: true, id: data, reference: null, alert: null };
+  if (typeof data === 'string') return { ok: true, id: data };
   const o = (data && typeof data === 'object' ? data : {}) as { id?: unknown; reference?: unknown; alert?: unknown };
-  return { ok: true, id: typeof o.id === 'string' ? o.id : null, reference: typeof o.reference === 'string' && o.reference.trim() ? o.reference.trim().slice(0, 40) : null, alert: o.alert === 'sent' || o.alert === 'failed' ? o.alert : null };
+  const r: Opened = { ok: true, id: typeof o.id === 'string' ? o.id : null };
+  if (typeof o.reference === 'string' && o.reference.trim()) r.reference = o.reference.trim().slice(0, 40);
+  if (o.alert === 'sent' || o.alert === 'failed') r.alert = o.alert;
+  return r;
 }
 export async function alertCaseOwner(c: RpcLike | null | undefined, id: string | null): Promise<boolean> {
   if (!c || !id) return false;
