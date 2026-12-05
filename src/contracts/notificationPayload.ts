@@ -13,8 +13,11 @@ export const buildNotificationPayload = (): NotificationPayload => ({ title: 'Pa
 
 export function isNotificationPayload(x: unknown): x is NotificationPayload {
   if (typeof x !== 'object' || x === null || Array.isArray(x)) return false;
-  const keys = Object.keys(x).sort();
+  const proto = Object.getPrototypeOf(x);
+  if (proto !== Object.prototype && proto !== null) return false;
+  const keys = Reflect.ownKeys(x).map(String).sort();
   if (keys.length !== KEYS.length || keys.some((k, i) => k !== KEYS[i])) return false;
+  if (Reflect.ownKeys(x).some(k => typeof k === 'symbol')) return false;
   const o = x as Record<string, unknown>;
   return o.title === 'Parent Plus' && o.body === NOTIFICATION_BODY && o.url === '/parent';
 }

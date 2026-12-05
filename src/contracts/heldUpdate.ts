@@ -11,16 +11,21 @@ export type HeldUpdate = {
   readonly deliveredAt: string | null;
 };
 
-const ms = (at: string): number => { const t = Date.parse(at); if (Number.isNaN(t)) throw new Error('Invalid timestamp'); return t; };
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+function ms(at: string): number {
+  const t = ISO.test(at) ? Date.parse(at) : NaN;
+  if (Number.isNaN(t)) throw new Error('Invalid timestamp: use ISO-8601 with Z or an offset');
+  return t;
+}
 const DAY = 86_400_000;
 
 export function createHeldUpdate(n: Pick<HeldUpdate, 'id' | 'updateId' | 'childId'>, at: string): HeldUpdate {
   const t = ms(at);
-  return { ...n, heldAt: new Date(t).toISOString(), expiresAt: new Date(t + HELD_UPDATE_DAYS * DAY).toISOString(), deliveredAt: null };
+  return { id: n.id, updateId: n.updateId, childId: n.childId, heldAt: new Date(t).toISOString(), expiresAt: new Date(t + HELD_UPDATE_DAYS * DAY).toISOString(), deliveredAt: null };
 }
 
 export function heldUpdateStatus(h: HeldUpdate, now: string): HeldUpdateStatus {
-  if (h.deliveredAt) return 'delivered';
+  if (h.deliveredAt !== null) return 'delivered';
   return ms(now) >= ms(h.expiresAt) ? 'expired' : 'held';
 }
 
@@ -28,7 +33,7 @@ export function deliverHeldUpdate(h: HeldUpdate, now: string): HeldUpdate {
   const s = heldUpdateStatus(h, now);
   if (s === 'delivered') throw new Error('Held update already delivered');
   if (s === 'expired') throw new Error('Held update expired');
-  return { ...h, deliveredAt: new Date(ms(now)).toISOString() };
+  return { id: h.id, updateId: h.updateId, childId: h.childId, heldAt: h.heldAt, expiresAt: h.expiresAt, deliveredAt: new Date(ms(now)).toISOString() };
 }
 
 export const expireHeldUpdates = (hs: readonly HeldUpdate[], now: string): HeldUpdate[] => hs.filter(h => heldUpdateStatus(h, now) === 'expired');

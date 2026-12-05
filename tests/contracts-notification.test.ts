@@ -46,3 +46,14 @@ describe('static: no contract type can carry child content in a push', () => {
     }
   });
 });
+
+describe('guard hardening (review findings)', () => {
+  it('rejects hidden non-enumerable, symbol and inherited fields and non-plain objects', () => {
+    const hidden = buildNotificationPayload() as unknown as object; Object.defineProperty(hidden, 'childName', { value: 'Asha', enumerable: false });
+    expect(isNotificationPayload(hidden)).toBe(false);
+    const sym = { ...buildNotificationPayload(), [Symbol('x')]: 1 };
+    expect(isNotificationPayload(sym)).toBe(false);
+    const inh = Object.create({ childName: 'Asha' }); Object.assign(inh, buildNotificationPayload());
+    expect(isNotificationPayload(inh)).toBe(false);
+  });
+});

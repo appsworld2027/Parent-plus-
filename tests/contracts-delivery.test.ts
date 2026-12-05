@@ -56,3 +56,19 @@ describe('HeldUpdate', () => {
     expect(expireHeldUpdates([a, b, c], '2027-01-05T00:00:00.000Z').map(h => h.id)).toEqual(['a']);
   });
 });
+
+describe('review hardening', () => {
+  it('records drop untyped extra fields', () => {
+    const d = createDeliveryRecord({ ...base, childName: 'Asha' } as never, T0);
+    expect('childName' in d).toBe(false);
+    expect('childName' in transitionDelivery({ ...d, childName: 'Asha' } as never, 'read', T0)).toBe(false);
+    expect('childName' in createHeldUpdate({ id: 'h', updateId: 'u', childId: 'c', childName: 'Asha' } as never, T0)).toBe(false);
+  });
+  it('timestamps must be ISO-8601 with Z or offset (no local-time parsing)', () => {
+    for (const bad of ['2026-12-05T10:00:00', '1', 'Dec 5 2026', '']) expect(() => createDeliveryRecord(base, bad), bad).toThrow(/timestamp/i);
+    expect(createDeliveryRecord(base, '2026-12-05T15:30:00+05:30').sentAt).toBe(T0);
+  });
+  it('unknown target state gives a clear error', () => {
+    expect(() => transitionDelivery(createDeliveryRecord(base, T0), 'bogus' as never, T0)).toThrow(/illegal/i);
+  });
+});

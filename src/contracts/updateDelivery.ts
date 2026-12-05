@@ -27,11 +27,13 @@ const ALLOWED: Record<DeliveryState, readonly DeliveryState[]> = {
 };
 export const canTransition = (from: DeliveryState, to: DeliveryState): boolean => ALLOWED[from].includes(to);
 
-function iso(at: string): string {
-  const t = Date.parse(at);
-  if (Number.isNaN(t)) throw new Error('Invalid timestamp');
-  return new Date(t).toISOString();
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+function ms(at: string): number {
+  const t = ISO.test(at) ? Date.parse(at) : NaN;
+  if (Number.isNaN(t)) throw new Error('Invalid timestamp: use ISO-8601 with Z or an offset');
+  return t;
 }
+const iso = (at: string): string => new Date(ms(at)).toISOString();
 
 export function createDeliveryRecord(n: NewDelivery, at: string): UpdateDeliveryRecord {
   const now = iso(at);
@@ -40,7 +42,7 @@ export function createDeliveryRecord(n: NewDelivery, at: string): UpdateDelivery
 }
 
 export function transitionDelivery(r: UpdateDeliveryRecord, to: DeliveryState, at: string): UpdateDeliveryRecord {
-  if (!canTransition(r.state, to)) throw new Error(`Illegal delivery transition ${r.state} -> ${to}`);
+  if (!DELIVERY_STATES.includes(to) || !canTransition(r.state, to)) throw new Error(`Illegal delivery transition ${r.state} -> ${to}`);
   const now = iso(at);
-  return { ...r, state: to, sentAt: to === 'sent' ? now : r.sentAt, readAt: to === 'read' ? now : r.readAt, withdrawnAt: to === 'withdrawn' ? now : r.withdrawnAt };
+  return { id: r.id, updateId: r.updateId, childId: r.childId, coachId: r.coachId, kind: r.kind, heldAt: r.heldAt, state: to, sentAt: to === 'sent' ? now : r.sentAt, readAt: to === 'read' ? now : r.readAt, withdrawnAt: to === 'withdrawn' ? now : r.withdrawnAt };
 }
