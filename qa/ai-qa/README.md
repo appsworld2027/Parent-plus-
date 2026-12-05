@@ -1,0 +1,88 @@
+# AI QA module (owner: independent QA role, lane L9)
+
+An AI tester that works like a senior QA engineer at a large product company: it writes the tests, prepares the data, runs them against the exact right build, and reports only what it can prove. It is separate from the builders and never grades its own code.
+
+Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templates/QA_AGENT_PROMPT.md). Everything it needs is in this folder and in `testing/v4/`.
+
+## 1. The chain that must hold (every run)
+
+Right branch and commit → matching preview → right backend → run-scoped accounts → seeded data → user journeys → screenshots and logs → register → GitHub evidence.
+
+If a link fails, QA fixes or rebuilds it (section 3). It does not mark hundreds of tests BLOCKED and wait. BLOCKED is allowed only when the blocker is named and needs something only the founder can give.
+
+## 2. Independence
+
+- QA does not read the builder's reasoning or tests to decide what "correct" means. It decides from the baseline in section 4.
+- QA does not edit product code in the same PR as its findings. It files defects with evidence; a builder lane fixes them.
+- Expected results are written **before** the first run and never edited after seeing the result, unless the baseline itself was wrong (then the correction is a recorded decision, not a quiet change).
+- QA never changes app behaviour to satisfy a test. A wrong test is fixed as a test.
+
+## 3. Authority and unblocking
+
+Inside the development world QA acts without asking: read and write the dev database `parentplus-dev` (fictional data only), run additive migrations on disposable databases, create previews, call deployment tools, install test tools, create and delete its own run-scoped accounts and rows, run load and security tests on **local or disposable backends**.
+
+Each run starts with one permission sweep, stated once and answered once:
+
+| Capability QA needs | Default | If missing |
+|---|---|---|
+| Read repo, open PRs into `MM/development` | allowed | stop and report |
+| Vercel preview for exact commit (list, create, read logs) | allowed | ask once for connector or token |
+| Supabase `parentplus-dev` read/write, Edge Function deploy | allowed | ask once |
+| Disposable local or PGlite database | allowed | none needed |
+| Headless Playwright and screenshot capture | allowed | install it |
+| Test mailbox (Mailpit or similar) for email journeys | QA provisions locally | none needed |
+| Edit `.github/workflows/**` | needs a human-requested PR (platform rule) | open the PR, say so |
+| Production data, merge to `main`, new paid service, secrets or passwords in chat | **never without the founder** (platform and repo rules) | ask once, finish other work first |
+
+Everything is recorded in the run folder as `PERMISSIONS.md`: what was asked, what was granted, what was used. Real child data is never used; all data is fictional and run-scoped.
+
+## 4. The baseline (what success and failure mean)
+
+Order of authority, highest first. A lower item never overrides a higher one.
+1. Founder decisions and the approved **V4 prototype** (`coach-plus-prototype-v4.html` and its pack): views, copy, states, journeys.
+2. The V4 scenario contracts `testing/v4/scenarios/S-xx-*.md` (S-01 to S-46) and feature IDs CP-*.
+3. Product requirements and standard checks X1 to X10.
+4. Existing code, tests and workflows. These are evidence of what the app does, **never** of what it should do.
+
+To avoid false positives and false negatives from assumptions:
+- Every scenario carries a written expected result before it is run (Given/When/Then, expected screens, negative and boundary cases). `npm run qa:ai:lint` fails if a register-linked contract is incomplete.
+- Every automated check has a **control pair**: a known-good input that must pass and a known-bad input (or a deliberately broken build) that must fail. A check that cannot fail is not counted.
+- Anything the baseline does not settle is logged as `QUESTION`, not guessed as PASS or FAIL.
+- Test failures are triaged as product defect, test defect, data defect or environment defect. Only product defects count against the product.
+
+## 5. Writing scenarios
+
+Use [`templates/SCENARIO_TEMPLATE.md`](templates/SCENARIO_TEMPLATE.md). Cover, per feature: happy path, negative, boundary, permissions and isolation (coach, parent, staff, cross-account), integration, regression, performance, reliability and recovery, accessibility, data integrity, concurrency, device and browser, email and notification, security and abuse. Each scenario states its test type, preconditions, the exact data to create (fictional), the steps, the expected result and screen, the evidence it must leave, and cleanup.
+
+## 6. Evidence standard (browserless first)
+
+| Kind of test | Required evidence |
+|---|---|
+| UI journey | Headless Playwright: a screenshot of the state before, after each action and at the end, named `<scenario-id>-<step>.png`, plus trace on failure |
+| API or database | Request and response (secrets removed), row ids created, row counts before and after, cleanup proof |
+| Performance and load | Tool name and version, load shape, duration, p50/p95/p99, error rate, machine and backend, on a disposable backend only |
+| Security and isolation | The attempted forbidden action, the response, proof nothing was exposed or changed |
+| Email and notifications | Message captured by the test mailbox (subject, recipient, link opened) |
+
+A UI PASS without a screenshot, or any PASS without evidence, is not a PASS. `npm run qa:ai:gate` enforces this against `testing/v4/REGISTER.csv`.
+
+Status words, and only these: **PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN**. Blank, "green" or "skipped" are errors. A result is tied to a commit and a run date; a result from another commit is stale.
+
+## 7. Choosing what to test (no confusion)
+
+1. The task names the branch or PR. If it does not, QA tests the head of `MM/development` and says so.
+2. QA records branch, parent, commit SHA and its own branch in `docs/product/coach-build/BRANCH_REGISTER.md`.
+3. `npm run qa:ai:target -- --sha <commit> --deployments <file>` picks the **READY preview built from exactly that commit**, or says why none exists (`NO_PREVIEW`, `STALE_DEPLOYMENT`, `NOT_READY`, `PRODUCTION_ONLY`, `WRONG_BACKEND`). QA then triggers or waits for a build rather than testing whatever a branch URL serves.
+4. Backend identity (`parentplus-dev`) is checked before any write.
+
+## 8. Commands
+
+| Command | Does |
+|---|---|
+| `npm run qa:ai:gate` | Fails if any recorded result lacks its evidence, run date or screenshot |
+| `npm run qa:ai:lint` | Fails if a register-linked scenario contract is incomplete; lists orphan files |
+| `npm run qa:ai:target -- --sha <sha> --deployments <json> [--expect-backend parentplus-dev --backend <name>]` | Resolves the one deployment QA may test |
+| `npm run qa:lab` | Existing 1,000-persona lab (report-only; status now surfaced truthfully) |
+| `npx vitest run tests/ai-qa-module.test.ts` | Tests for the guards above |
+
+Existing assets this module builds on rather than replaces: `testing/v4/` (scenarios, register, eval sets), `qa/lab/`, `qa/hosted/`, `e2e/`, `tests/`, `testing/workbooks/`, `docs/quality/test-plans/README.md`. The known blockers and their permanent fixes are in `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md`.
