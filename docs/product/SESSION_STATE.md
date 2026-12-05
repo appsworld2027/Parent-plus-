@@ -84,6 +84,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
 ## Next action
+0. **P31 continues (P28 asked, 5 Dec; no P36 was started):** G1 remainder after PR #192 (Today capture and kind-check-in card DONE in PR #196): real role source for `App.tsx` (Coach/Admin nav); wire `createAccount`, `signOutEverywhere`, `unsentSummary` into AuthGate (S-46 needs unsent-draft counts from the voice lane); held-updates tile; S-33/S-34 database legs; then request a fresh G1 reviewer (last verdict FAIL at 4b22d9b, many items since fixed: see 'P31 fixes' above). Branch `ai/v4-v1-shell` restarts from `MM/development` c523ed7.
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
 3. Shell lane: wire `voiceDraftsNeedsYou(await loadPendingDrafts())` into Needs you.
@@ -91,7 +92,8 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
-   ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
+   ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); docs-only PR #195 carries this register
+   ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
