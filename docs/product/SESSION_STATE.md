@@ -75,6 +75,8 @@ Closed (history in Git): P1 to P27, P29 to P40, P42 to P44, P47 to P53, P55, P57
 
 Permanent preview fix (branch `qa/vercel-preview-ensure`, parent MM/development, start SHA 7bd6b03b, P46): `.github/workflows/vercel-preview-ensure.yml` + `scripts/ensure-vercel-preview.sh` create the exact-commit preview via the Vercel API when Vercel has not built it in about 80 s (preview only). Live run NOT RUN until merged. Branch retirement of `qa/ai-qa-module` (rename to `Delete/qa/ai-qa-module`) blocked by the API proxy; stays ready to retire.
 
+PRD trace (branch `qa/ai-qa-automation`, parent MM/development, start SHA 7c069e83, P46): `npm run qa:ai:coverage` found 27 of 87 PRD sub-features (all Parent, P1 to P11) with no scenario trace in docs/product/*; `--write` drafted 237 NOT RUN scenarios in the existing format at docs/product/parent-prd-trace/ (oracle: PRD requirement bullets). No new runner or store: the existing test pack and hosted screenshot report are reused. **Defect found, not mine to fix:** `scripts/build-test-pack.py` fails because coach-w1-families, coach-w1-voice-feedback, coach-w3-money, coach-w4-business and coach-w5-tutor-extras have no TEST_DATA.csv, so the master pack is stale until those lanes add it. Hosted screenshots for the new rows: NOT RUN.
+
 ## 5. Branches (each under its immediate parent)
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166)
