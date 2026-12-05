@@ -30,6 +30,7 @@
     "scheme": "parentplus-coach",
     "plugins": [
       "expo-secure-store",
+      ["expo-audio", { "microphonePermission": "Record spoken feedback about a class." }],
       [
         "expo-image-picker",
         {
