@@ -45,7 +45,12 @@ const readOnlyRpcs = new Set([
   'assistant_classes',
   'assistant_class_roster',
   'get_fee_invoice',
-  'get_parent_attendance_sessions'
+  'get_parent_attendance_sessions',
+  // Q3 V5-V8 journeys: read RPCs (STABLE or SELECT-only), owner-scoped.
+  'get_coach_families',
+  'fee_reconciliation',
+  'get_fee_payment_target',
+  'get_coach_teaching_path'
 ]);
 const allowedRpcs = new Set([
   ...readOnlyRpcs,
@@ -270,7 +275,16 @@ const prerequisites: Record<string, string[]> = {
   'core-parent-identity-X-002': ['core-parent-identity-X-001'],
   'core-fees-X-001': ['core-academy-onboarding-X-002'],
   'core-fees-X-002': ['core-roster-X-002'],
-  'staff-assistant-invite-X-001': ['core-classes-attendance-X-002']
+  'staff-assistant-invite-X-001': ['core-classes-attendance-X-002'],
+  'coach-v5-families-X-001': ['core-roster-X-002'],
+  'coach-v5-upi-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v5-recon-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v6-growth-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v6-classpage-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v6-feetypes-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v7-paths-X-001': ['core-roster-X-002'],
+  'coach-v7-cards-X-001': ['core-roster-X-002'],
+  'coach-v8-reports-X-001': ['core-academy-onboarding-X-002']
 };
 async function completedScenarios(): Promise<string[]> {
   try { return JSON.parse(await fs.readFile(completedFile, 'utf8')); }
@@ -671,4 +685,100 @@ test('QA-SCH-CONTRAST-001 capture Schedule Not marked chip contrast and enlarged
   expect(textBox!.y).toBeGreaterThanOrEqual(chipBox!.y - 1);
   expect(textBox!.y + textBox!.height).toBeLessThanOrEqual(chipBox!.y + chipBox!.height + 1);
   await capture(page, 'core-classes-attendance-X-030', 'not-marked-chip-enlarged');
+});
+
+// ---- Q3 lane: Coach Plus V5-V8 journeys (families, fees/UPI, growth, progress, reports) ----
+// Expected results are taken from docs/product/coach-plus-pm-pack/prototype/coach-plus-prototype-v4.html
+// (V.families, Fees plan/recon, V.more "New in v3", V.paths, V.cards, V.classpage, V.feetypes) and fixed before the first run.
+async function openMenu(page: Page) {
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'New in v3', exact: true })).toBeVisible({ timeout: 25000 });
+}
+async function openFeePlan(page: Page) {
+  await page.getByRole('tab', { name: 'Fees', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole('button', { name: 'Fee plan', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Payment details', exact: true })).toBeVisible({ timeout: 25000 });
+}
+
+test('coach-v5-families-X-001 coach opens Families connected from the menu (prototype V.families)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await capture(page, 'coach-v5-families-X-001', 'menu-open');
+  await page.getByRole('button', { name: 'Families', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Families connected', exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText('could not be loaded', { exact: false })).toHaveCount(0);
+  await capture(page, 'coach-v5-families-X-001', 'families-connected');
+});
+
+test('coach-v5-upi-X-001 invalid UPI id is refused before save (negative)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openFeePlan(page);
+  await page.getByLabel('UPI id', { exact: true }).fill('not-a-upi-id');
+  await page.getByLabel('Name families see', { exact: true }).fill('QA Coach ' + runId);
+  await page.getByRole('button', { name: 'Save payment details', exact: true }).click();
+  await expect(page.getByText('Enter a valid UPI id such as name@bank.', { exact: true })).toBeVisible();
+  await capture(page, 'coach-v5-upi-X-001', 'invalid-upi-refused');
+});
+
+// coach-v5-upi-X-002 (save UPI + reload) is held: QA-DEF-301, hosted qa_cleanup_parent_plus_run does not delete
+// academy_payment_settings (FK to academies, no cascade), so a save would make run cleanup fail. Re-add once cleanup covers it.
+
+test('coach-v5-recon-X-001 coach opens monthly Reconciliation', async ({ page }) => {
+  await signIn(page, 'coach');
+  await page.getByRole('tab', { name: 'Fees', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible({ timeout: 25000 });
+  await page.getByRole('button', { name: 'Reconciliation', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^Reconciliation \d{4}-\d{2}/ })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText('Reconciliation could not be loaded.', { exact: true })).toHaveCount(0);
+  await capture(page, 'coach-v5-recon-X-001', 'reconciliation-month');
+});
+
+test('coach-v6-growth-X-001 Owner menu lists every New in v3 entry from the prototype', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  for (const title of ['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start']) {
+    await expect(page.getByRole('button', { name: title, exact: true })).toBeVisible();
+  }
+  await capture(page, 'coach-v6-growth-X-001', 'new-in-v3-list');
+});
+
+test('coach-v6-classpage-X-001 My Class Page opens its own page (prototype V.classpage)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await page.getByRole('button', { name: 'My Class Page', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /My Class Page/ })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v6-classpage-X-001', 'class-page');
+});
+
+test('coach-v6-feetypes-X-001 Packs, terms and camps opens its records page (prototype V.feetypes)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Packs, terms, camps', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Packs, terms and camps/ })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v6-feetypes-X-001', 'fee-types');
+});
+
+test('coach-v7-paths-X-001 My Teaching Path opens the per-batch path list (prototype V.paths)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await page.getByRole('button', { name: 'My Teaching Path', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /Teaching Path/ })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v7-paths-X-001', 'teaching-path');
+});
+
+test('coach-v7-cards-X-001 Child cards opens the monthly card list (prototype V.cards)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Child cards', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /child cards/i })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v7-cards-X-001', 'child-cards');
+});
+
+test('coach-v8-reports-X-001 Reports opens from the menu without a load error', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openMenu(page);
+  await page.getByRole('button', { name: 'Reports', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v8-reports-X-001', 'reports');
 });
