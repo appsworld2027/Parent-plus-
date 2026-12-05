@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
+import { FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
 
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
@@ -38,3 +38,14 @@ describe('Coach Plus V3 menu rows', () => {
     expect(nextMenuView('root')).toBe('today');
   });
 });
+
+// P56 mount (L1): Families sits above the sections for every role and opens the Families screen; the pinned lists above are unchanged.
+describe('Families menu entry', () => {
+  it('has its own row that opens the Families screen and is not an unbuilt tag', () => {
+    expect(FAMILIES_ROW.title).toBe('Families');
+    expect(menuTarget('families')).toEqual({ type: 'screen', screen: 'Families' });
+    expect(NOT_BUILT_KEYS).not.toContain('families');
+    expect([...MENU_ROWS].map(r => r.key)).not.toContain('families');
+  });
+});
+
