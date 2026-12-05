@@ -15,7 +15,7 @@ async function openToday(page: Page, options: { clockBeforeClass?: boolean } = {
 test('MW-01 Today shows My week with the class, tagged with the academy name', async ({ page }) => {
   await openToday(page);
   await expect(page.getByRole('heading', { name: 'My week', exact: true })).toBeVisible();
-  await expect(page.getByTestId('week-item').first()).toContainText('Fictional Clay Class · Fictional Test Academy');
+  await expect(page.getByTestId('week-item').filter({ hasText: 'Fictional Clay Class' }).first()).toContainText('Fictional Clay Class · Fictional Test Academy') // P70: the fixture's private lessons (S-16) now sit beside the class;
 });
 // P70: v4 view `unwell` (S-33, S-34). "I cannot teach today" lists today's classes; "Cancel today’s classes" is one all-or-nothing call that sends nothing;
 // then the coach sends each notice herself ("Send each notice yourself."), and each class is recorded as told after its notice.
@@ -41,7 +41,7 @@ test('UN-02/03 the list shows today’s class; cancelling sends nothing; the coa
   await expect(sendClay(page)).toHaveCount(0);
   expect(await posts(page)).toHaveLength(1);
   expect(await page.evaluate(() => (window as any).__coachFixture.classes[0].notice_state)).toBe('sent');
-  await expect(page.getByTestId('week-item').first()).toContainText('cancelled');   // My week reloaded
+  await expect(page.getByTestId('week-item').filter({ hasText: 'Fictional Clay Class' }).first()).toContainText('cancelled');   // My week reloaded
 });
 test('UN-03 a failed send is shown, marks nothing, and a retry sends once', async ({ page }) => {
   await openToday(page);
