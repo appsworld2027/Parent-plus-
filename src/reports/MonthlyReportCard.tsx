@@ -42,6 +42,7 @@ export async function loadFacts(db: NonNullable<typeof supabase>, academy: strin
 export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[]; others: string[] } | null>(null), [next, setNext] = useState(''), [sending, setSending] = useState(false), [sent, setSent] = useState(false), [sendError, setSendError] = useState('');
   const ids = useRef<{ obs: string; req: string } | null>(null);
+  const [panelSent, setPanelSent] = useState<string | null>(null);
   const current = useRef(student); current.current = student;
   const thisMonth = monthKey(new Date().toISOString(), timezone);
   async function prepare(month: string) {
@@ -54,6 +55,7 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
   const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next, shown.others) : null;
   async function send() {
     if (!report || report.empty || sending || sent || !supabase) return;
+    if (shown && panelSent === shown.month) { setSendError('This month\'s card was already sent from the approved card. Nothing was sent again.'); return; }
     setSending(true); setSendError('');
     ids.current = ids.current ?? { obs: randomUUID(), req: randomUUID() };
     try {
@@ -67,7 +69,7 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     catch { setSendError('The report could not be sent. Nothing was lost. Check the connection and try again.'); }
     finally { setSending(false); }
   }
-  return <View style={{ gap: 10 }}>{!shown && <ChildCardPanel key={`panel-${student}`} academy={academy} academyName={academyName} timezone={timezone} student={student} name={name} disabled={disabled} />}
+  return <View style={{ gap: 10 }}>{!shown && <ChildCardPanel key={`panel-${student}`} academy={academy} academyName={academyName} timezone={timezone} student={student} name={name} disabled={disabled} onSent={setPanelSent} />}
   <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
     <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.</Text>
     <View style={s.row}>{[thisMonth, previousMonth(thisMonth)].map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Prepare ${monthLabel(m)} report`} disabled={busy || disabled} onPress={() => { void prepare(m); }} style={s.btn}><Text style={s.btnText}>{monthLabel(m)}</Text></Pressable>)}</View>
