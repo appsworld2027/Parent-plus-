@@ -93,6 +93,8 @@ Evidence: `npm run check` PASS (187 unit files 2163 passed; 65 component files 5
 Provisional decisions: make-up proposal expires after 7 days; excused absence does not count toward the check-in run.
 Next for the L4 successor: (1) candidates 1300-1399 (makeup request/accept, announcement delivery state) validated on PGlite, checkpoint, apply to parentplus-dev; (2) wire announcement and make-up flows in src/messages and src/classes; (3) ask P31 for the three src/today wires; (4) v4 screenshots; (5) fresh G4 reviewer via P28.
 
+CHECKPOINT before hosted change (P42): about to apply to parentplus-dev only, additive: `makeup_request_accept_202612051310`, `announcement_delivery_202612051320`; candidates validated on PGlite (testing/v4/db/classday 15 tests PASS). Read back afterwards.
+
 ## Next action
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
