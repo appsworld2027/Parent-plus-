@@ -11,6 +11,8 @@ export type CoachLink = { id:string;academy_id:string;student_id:string;child_id
 export type ParentPermission = { link_id:string;allow_photos:boolean;allow_videos:boolean;allow_parent_sharing:boolean;source:string;recorded_at:string };
 export type ParentFeedback = { id:string;child_id:string;reviewed_at:string;snapshot:{schema_version:number;note:string;academy_name:string;student_name:string;recorded_at:string;session_id:string|null;media_ids:string[]} };
 export type ParentData = { identityReady:boolean;connectionRequests:ParentRequest[]; children:Child[];moments:Moment[];todos:Todo[];events:FamilyEvent[];links:CoachLink[];permissions:ParentPermission[];feedback:ParentFeedback[] };
+// Reviewed feedback for one child only, newest first. No child selected means nothing is shown.
+export function feedbackForChild(feedback:ParentFeedback[],childId:string|undefined):ParentFeedback[] { return childId?feedback.filter(row=>row.child_id===childId).sort((a,b)=>b.reviewed_at.localeCompare(a.reviewed_at)):[]; }
 export function parentToday(timezone:string) { return localParts(new Date().toISOString(),timezone).date; }
 export function weekStart(today:string) { const date=new Date(`${today}T12:00:00Z`);date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));return date.toISOString().slice(0,10); }
 export function parentWeek(data:ParentData,child:string,today:string) {
