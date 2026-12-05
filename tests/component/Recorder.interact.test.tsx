@@ -51,4 +51,20 @@ describe('Recorder', () => {
     const e = engine(); await mount({ engine: e, upload: vi.fn(), onUploaded: vi.fn() });
     await click('Start recording'); await act(async () => { root.unmount(); }); expect(e.cancel).toHaveBeenCalled(); root = createRoot(host);
   });
+  it('an uploaded file whose length cannot be read still uploads (after 3 s) instead of hanging on Saving', async () => {
+    const g = globalThis as any; const realAudio = g.Audio; const realUrl = g.URL.createObjectURL;
+    g.Audio = class { preload = ''; onloadedmetadata: any = null; onerror: any = null; set src(_v: string) { /* never reports a length */ } };
+    g.URL.createObjectURL = () => 'blob:x'; g.URL.revokeObjectURL = () => {};
+    try {
+      const upload = vi.fn(async () => ({ voiceNoteId: 'vnf' })); const done = vi.fn();
+      await mount({ engine: null, upload, onUploaded: done, allowFileUpload: true });
+      const input = el('Upload a recording') as HTMLInputElement;
+      const file = new File(['x'], 'note.wav', { type: 'audio/wav' });
+      Object.defineProperty(input, 'files', { value: [file], configurable: true });
+      await act(async () => { input.dispatchEvent(new Event('change', { bubbles: true })); });
+      expect(upload).not.toHaveBeenCalled();
+      await act(async () => { vi.advanceTimersByTime(3000); }); await flush();
+      expect(upload).toHaveBeenCalledWith(expect.objectContaining({ seconds: 0, mime: 'audio/wav' })); expect(done).toHaveBeenCalledWith('vnf');
+    } finally { g.Audio = realAudio; g.URL.createObjectURL = realUrl; }
+  });
 });

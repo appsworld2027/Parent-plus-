@@ -37,8 +37,10 @@ async function durationOf(file: File): Promise<number> {
   try {
     return await new Promise<number>((resolve, reject) => {
       const a = new g.Audio(); const url = g.URL.createObjectURL(file);
-      a.preload = 'metadata'; a.onloadedmetadata = () => { g.URL.revokeObjectURL(url); resolve(Number.isFinite(a.duration) ? a.duration : 0); };
-      a.onerror = () => { g.URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+      // Some browsers never report a length for a file; do not leave the tutor on "Saving" (0 is sent as 1 second).
+      const timer = setTimeout(() => { g.URL.revokeObjectURL(url); resolve(0); }, 3000);
+      a.preload = 'metadata'; a.onloadedmetadata = () => { clearTimeout(timer); g.URL.revokeObjectURL(url); resolve(Number.isFinite(a.duration) ? a.duration : 0); };
+      a.onerror = () => { clearTimeout(timer); g.URL.revokeObjectURL(url); reject(new Error('unreadable')); };
       a.src = url;
     });
   } catch { return 0; }

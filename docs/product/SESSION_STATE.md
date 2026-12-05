@@ -4,14 +4,14 @@
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`.
 
 ## 1. Status
-🛠️ **Wave 1 is being finished and V1 shell is starting, in parallel (two sessions, separate files).** The documentation framework is merged. Nothing is live yet: the voice database change is not applied and the voice function is not deployed.
+🛠️ **Wave 1 is being finished and V1 shell is starting, in parallel (two sessions, separate files).** The documentation framework is merged. Wave 1 voice work is finished in PR #184 (open, awaiting the foundation check and merge); the voice database change and `voice-draft` v3 are applied on `parentplus-dev` only; nothing is live for families.
 
 ## 2. Roadmap (Coach side first, then Parent side; plan in `docs/product/coach-build/`)
 `W0 ✅ · W1 🛠️ (finishing) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
 | Wave | What | State |
 |---|---|---|
 | W0 Foundations | In-app-only child content, content-free push, hygiene | ✅ Done and merged |
-| W1 Voice feedback | Tutor speaks, AI drafts per child, tutor approves; parent sees own child's notes | 🛠️ Code merged (#174 #175 #176 #178). Open: fix database function names, review screen (T7), apply and deploy to `parentplus-dev`, e2e, founder test row |
+| W1 Voice feedback | Tutor speaks, AI drafts per child, tutor approves; parent sees own child's notes | 🛠️ Testing complete, PR #184 awaiting merge: contract fixed, review screen (T7), applied and deployed on `parentplus-dev`, e2e 4/4, founder test row 173. Open: Needs-you row (shell lane), dev secret `VOICE_FAKE_TRANSCRIBER`, live provider (DEBT-17) |
 | W2 Daily loop | Today, schedule, attendance edge cases, messaging | ⏳ Not started (needs W1) |
 | W3 Money | Fees, UPI link, disputes | ⏳ |
 | W4 Business rules | Trials, pause, staff, one academy | ⏳ |
@@ -24,7 +24,7 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 |---|---|---|---|
 | G0 | V0 audit and delta | PASS | `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`; independent review 4 Dec |
 | G1 | V1 shell, privacy, v4 look | IN PROGRESS (P27) | Reviewer checks written by P30 in `testing/v4/unit/g1-*.test.ts` (run `V4_STRICT=1 npx vitest run testing/v4/unit`). Push body test PASS. RED, owned by P27: `wa.me` in `src/observations/whatsapp.ts:10` and `src/classshare/plan.ts:56`; S-33 notice says "your coach is unwell". Still needs Today screenshots, S-02 and S-46 journeys; S-01 and S-34 unit legs PASS, browser legs NOT RUN |
-| G2 | V2 voice | IN PROGRESS (P29, W1 finish) | 60-case set and 5 prototype samples built by P30 (`testing/v4/eval/`, run `V4_STRICT=1 npx vitest run testing/v4/eval`). RED, owned by P29: splitter copies a sentence naming two children to both (zero-leak FAIL, E-05 E-11 E-26 E-31 E-32 E-41 to E-46 E-59), returns no batch note, no safety flags. Retention contract and no-audio-in-logs PASS. S-20 to S-26 journeys NOT RUN |
+| G2 | V2 voice | IN PROGRESS (P29, PR #184 merged or about to be) | P30's strict eval (`V4_STRICT=1 npx vitest run testing/v4/eval`) after my splitter fix: the zero-leak failures are gone (a sentence naming two children now goes to unassigned; shared-first-name rule tightened), 14 cases still RED and are NEW requirements not in the wave 1 file: batch note for group remarks (S-20, S-21, E-27, E-34 to E-37) and safety flags (E-45, E-55 to E-60). They need a product decision on where a batch note and a safety flag live (new column or table) before code: recommended next task for the voice lane. Retention contract and isolation PASS. S-20 to S-26 journeys and the live provider NOT RUN (DEBT-17) |
 | G3 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
 Provisional product decisions (open to reversal by the founder): none logged yet.
 
@@ -46,6 +46,16 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P24 | Closed | `Closed \| P24 \| Branch merge` | Branch merge | Run failed; superseded by branch policy |
 P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3.
 
+## Wave 1 finish (P29, 5 Dec 2026, PR #184, branch ai/coach-w1-finish-20261205 from 73c222c)
+**State: code, tests, docs and parentplus-dev changes done; PR into MM/development (see Pull requests); the wave is "Testing complete" and awaiting merge. Not "Ready for founder testing" until (1) the dev-only secret below is entered and (2) the Today lane wires the Needs-you row.**
+Built: contract aligned (candidate 202612040010 now has `reserve_voice_note`, `voice_note_roster`, `save_voice_draft`, `finish_voice_draft`, `assign_voice_draft_item`, `mime`, 5-argument `create_voice_note`; recorder and function use the tested names); W1-T7 (`src/voice/ReviewDraft.tsx`, approve/discard/assign service, wired into the Post screen); fake transcriber behind `VOICE_FAKE_TRANSCRIBER=true`; Recorder length-probe timeout (an uploaded file could hang on "Saving"); docs `docs/product/coach-w1-voice-feedback/` (ACCEPTANCE, SCENARIOS 39 rows with workbook `testing/workbooks/coach-w1-voice-feedback.xlsx`), founder test row 173, status map C12.1-C12.3 = Partial.
+Evidence: `npm run check` green on the branch (164 unit files, 1,830 passed, 2 expected fail; 59 component files, 467 passed; docs 0 problems) before the last splitter rule; rerun result in the PR. `e2e/voice-feedback.spec.ts` 4/4 PASS (local Chromium, stubbed backend). DB tests: voice-notes-database 19, voice-approve-database 8. Shown failing first: contract and approve SQL, service, splitter, fake transcriber, Recorder timeout; NOT shown failing first: ReviewDraft component tests (written after the component).
+Hosted (parentplus-dev only; checkpoints 6ce38eb and f9c2c54): migrations `voice_notes_202612040010` and `voice_notes_followup_202612050020`; Edge Function `voice-draft` v3. Read-only verification and the row in `docs/engineering/DATABASE_CHANGES.md`. pg_cron available, not installed.
+Independent review (C6, fresh agent): first pass SIGN OFF WITH FIXES (1 HIGH, 3 MEDIUM; all fixed test-first); re-review SIGN OFF WITH FIXES with only LOW residuals, one of which (bare shared first name after a full name) was fixed after. Accepted residual risk: retry with edited text after a partial send raises a revision error; `finish_voice_draft` is owner-callable and the app enforces 'handoff exists'; failed attempts count toward the monthly quota; queued blob deletions (`coach_private.voice_object_deletions`) have no consumer until the wave 6 purge job, so if the function's own blob delete fails the audio stays until then (Wave 1 acceptance item 2 is met by the database state, not yet by storage in that failure case).
+NOT RUN: live provider (DEBT-17); authenticated call of `voice-draft` on dev; `purge_expired_voice_data()` on dev; native microphone; Vercel preview; parent receive re-run beyond the full check (#178's tests are inside it); push content check on hosted.
+Decisions (one line each): purge scheduling by a scheduled Edge Function in wave 6, not by enabling pg_cron now; fake transcriber only with the explicit flag; Needs-you integration handed to the shell lane (`src/today` not touched): use `voiceDraftsNeedsYou(await loadPendingDrafts())` from `src/voice/service.ts`; sentences naming two children go to unassigned.
+**Founder/AI-blocked steps (one batch):** (1) in the Supabase dashboard for parentplus-dev, add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (the AI tool cannot enter values); without it `voice-draft` answers 503 SETUP, which is fail-closed. (2) `/approve` for any release to `main` (not requested here).
+
 ## V4 build, lane L1 shell (session `Active | PP | V4 orchestrator L1 shell | 04Dec`), 5 Dec 2026
 Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c, PR into `MM/development`). Gate G0 PASSED (fresh review, 4 Dec); plan in `docs/product/coach-build/V4_DELTA.md`, lanes in `BRANCH_REGISTER.md`, test register `testing/v4/REGISTER.csv`, V0 checkpoint `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`.
 | V1 item | Status | Evidence |
@@ -59,14 +69,15 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c, PR into `MM/dev
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
 ## Next action
-1. Founder: decide whether Wave 1 continues (T7, RPC alignment, then apply and deploy) and whether #156 may change the contract-lock workflow.
-2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer. Until it comes, continue every authorized task that does not touch Wave 1 (waves 2 to 6 depend on wave 1 and wait; documentation, QA hygiene and anything the founder assigns do not).
+1. P29: merge #184 on a green foundation check, reconcile this file, close the session.
+2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
+3. Shell lane: wire `voiceDraftsNeedsYou(await loadPendingDrafts())` into Needs you.
 ## 5. Branches (each under its immediate parent)
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
-   ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish session (to be created by that session)
+   ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish (P29); PR #184
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   HELD  review FAIL: weakens the write guard (see section 6)
