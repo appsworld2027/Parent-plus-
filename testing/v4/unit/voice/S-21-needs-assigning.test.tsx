@@ -81,7 +81,7 @@ describe('S-21 shared first name: the Needs assigning screen', () => {
 
   it('S-21 T8 X1 the service refuses an approved note with no child even if the screen is bypassed, and sends nothing', async () => {
     const f = fakeReview(); let error = '';
-    await approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items: [{ id: 'item-loose', studentId: null, text: 'Ria made a lovely flower.', decision: 'approve' }], batchStudents: rosterOf('P-2') }, f.client as any).catch(e => { error = e.message; });
+    await approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items: [{ id: 'item-loose', studentId: null, text: 'A lovely flower was made today.', decision: 'approve' }], batchStudents: rosterOf('P-2') }, f.client as any).catch(e => { error = e.message; });
     expect(error).toBe('Choose a child for every note you approve, or skip it.'); expect(f.calls).toEqual([]);
   });
 });
