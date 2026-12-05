@@ -4,7 +4,6 @@
 // the v4 card screen (thin sentence, Approve card, withdrawal) is not built: those journeys are BLOCKED-BY P44.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage as blockedTest } from './classday-support';
 
 const BATCH = '00000000-0000-0000-0000-000000000031', STUDENT = '00000000-0000-0000-0000-000000000021', PAST = '00000000-0000-0000-0000-000000000902', OBS = '00000000-0000-0000-0000-000000000903';
 const IST = 5.5 * 3_600_000;
@@ -57,12 +56,12 @@ test('S-27 B3 an empty month says nothing was recorded, offers no send button, a
 });
 
 // ---- The v4 card screen (prototype V.card): not built yet ----
-blockedTest('P44', 'S-27 B4 the card page for a thin month shows the exact sentence "Only a little was noted this month. This says nothing about how the child is doing."', 'V7', async ({ page }) => {
+test('S-27 B4 the card page for a thin month shows the exact sentence "Only a little was noted this month. This says nothing about how the child is doing."', async ({ page }) => {
   await open(page, { classes: false, note: 'Rolled a coil pot with help.' });
   await expect(page.getByText('This card compares no child with another.')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText(THIN_V4)).toBeVisible({ timeout: 3000 });
 });
-blockedTest('P44', 'S-27 B5 the coach approves the card: "Approved." is shown and the Approve card button is replaced by Reopen to edit', 'V7', async ({ page }) => {
+test('S-27 B5 the coach approves the card: "Approved." is shown and the Approve card button is replaced by Reopen to edit', async ({ page }) => {
   await open(page, { classes: true, note: 'Rolled a coil pot with help.' });
   await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Approve card', exact: true }).click();
@@ -70,7 +69,7 @@ blockedTest('P44', 'S-27 B5 the coach approves the card: "Approved." is shown an
   await expect(page.getByRole('button', { name: 'Reopen to edit', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toHaveCount(0);
 });
-blockedTest('P44', 'S-27 B6 after approval a later attendance change withdraws approval: exact warning shown and Approve card is back', 'V7', async ({ page }) => {
+test('S-27 B6 after approval a later attendance change withdraws approval: exact warning shown and Approve card is back', async ({ page }) => {
   await open(page, { classes: true, note: 'Rolled a coil pot with help.' });
   await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Approve card', exact: true }).click();
@@ -84,14 +83,14 @@ blockedTest('P44', 'S-27 B6 after approval a later attendance change withdraws a
   await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible();
   await expect(page.getByText(/^Approved\./)).toHaveCount(0);
 });
-blockedTest('P44', 'S-27 B7 a month with nothing recorded cannot be approved: "There is nothing recorded to share yet."', 'V7', async ({ page }) => {
+test('S-27 B7 a month with nothing recorded cannot be approved: "There is nothing recorded to share yet."', async ({ page }) => {
   await open(page, { classes: false });
   await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Approve card', exact: true }).click();
   await expect(page.getByText(NOTHING_TO_SHARE)).toBeVisible({ timeout: 3000 });
   await expect(page.getByText(/^Approved\./)).toHaveCount(0);
 });
-blockedTest('P44', 'S-27 B8 boundary on the card page: two facts (one class and one note) are not thin, so the thin sentence is absent while the card still shows', 'V7', async ({ page }) => {
+test('S-27 B8 boundary on the card page: two facts (one class and one note) are not thin, so the thin sentence is absent while the card still shows', async ({ page }) => {
   await open(page, { classes: true, note: 'Rolled a coil pot with help.' });
   await expect(page.getByText('This card compares no child with another.')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Rolled a coil pot with help.', { exact: false })).toBeVisible({ timeout: 3000 });

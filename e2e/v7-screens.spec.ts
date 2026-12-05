@@ -40,8 +40,10 @@ async function open(page: Page, withClass: boolean) {
 }
 test('V7 screens: monthly child card', async ({ page }) => {
   await open(page, true);
-  await page.getByRole('button', { name: /^Prepare \w+ \d{4} report$/ }).first().click();
-  await expect(page.getByText(/progress for Fictional Ria/)).toBeVisible();
-  await page.getByText(/progress for Fictional Ria/).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible();
+  await page.getByText('This card compares no child with another.').scrollIntoViewIfNeeded();
   await page.screenshot({ path: out('card') });
+  await page.getByRole('button', { name: 'Approve card', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Reopen to edit', exact: true })).toBeVisible();
+  await page.screenshot({ path: out('card-approved') });
 });
