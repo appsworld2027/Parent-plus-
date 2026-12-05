@@ -1,7 +1,7 @@
 -- CANDIDATE (Coach Plus, voice feedback W1-T3, 4 Dec 2026). NOT applied to any hosted database. Additive only; safe to run twice.
 -- Requires migrations 001-014 (owns_academy, academies, batches, class_sessions, students) and the Supabase storage schema.
 -- Validated on a disposable in-memory Postgres by tests/voice-notes-database.test.ts.
--- ROLLBACK: drop function public.create_voice_note(uuid,uuid,uuid,integer,text), public.reserve_voice_note(uuid), public.voice_note_roster(uuid), public.save_voice_draft(uuid,text,text,jsonb,text), public.discard_voice_note(uuid), public.purge_expired_voice_data(),
+-- ROLLBACK: drop function public.create_voice_note(uuid,uuid,uuid,integer,text), public.reserve_voice_note(uuid), public.voice_note_roster(uuid), public.save_voice_draft(uuid,text,text,jsonb,text), public.finish_voice_draft(uuid,uuid[],uuid[]), public.discard_voice_note(uuid), public.purge_expired_voice_data(),
 -- coach_private.voice_path_allowed(text); drop policies voice_notes_audio_insert and voice_notes_audio_read on storage.objects.
 -- The tables may stay (inert without the functions). Audio is deleted by design after 24 h; unapproved drafts after 7 days.
 
@@ -205,3 +205,32 @@ begin
 end $$;
 revoke all on function public.save_voice_draft(uuid,text,text,jsonb,text) from public, anon, authenticated;
 grant execute on function public.save_voice_draft(uuid,text,text,jsonb,text) to service_role;
+
+-- 5. Closing a reviewed draft (W1-T7) -------------------------------------------------------------------------------
+-- The app approves each child with the existing save_observation + queue_parent_feedback (item id = observation id = request id,
+-- so retries are safe), then calls this to mark every item approved or skipped. Every item must be decided, an approved item
+-- must have a child, and repeating the same call is a no-op. Only the owning coach.
+create or replace function public.finish_voice_draft(target_draft uuid, approved_items uuid[], skipped_items uuid[])
+returns void language plpgsql security definer set search_path = '' as $$
+declare d public.voice_drafts; total integer; decided integer;
+begin
+  select * into d from public.voice_drafts where id = target_draft for update;
+  if d.id is null or auth.uid() is null or not coach_private.owns_academy(d.academy_id) then
+    raise exception 'Voice draft unavailable' using errcode = '42501';
+  end if;
+  approved_items := coalesce(approved_items, '{}'); skipped_items := coalesce(skipped_items, '{}');
+  select count(*) into total from public.voice_draft_items where draft_id = d.id;
+  select count(*) into decided from public.voice_draft_items where draft_id = d.id and id = any(approved_items || skipped_items);
+  if cardinality(approved_items || skipped_items) <> total or decided <> total
+     or (select count(distinct x) from unnest(approved_items || skipped_items) x) <> total then
+    raise exception 'Decide every item before finishing' using errcode = '22023';
+  end if;
+  if exists(select 1 from public.voice_draft_items where id = any(approved_items) and student_id is null) then
+    raise exception 'Choose a child before approving' using errcode = '22023';
+  end if;
+  update public.voice_draft_items set status = case when id = any(approved_items) then 'approved' else 'skipped' end where draft_id = d.id;
+  update public.voice_drafts set status = 'approved' where id = d.id;
+  update public.voice_notes set state = 'approved' where id = d.voice_note_id and state <> 'discarded';
+end $$;
+revoke all on function public.finish_voice_draft(uuid,uuid[],uuid[]) from public, anon;
+grant execute on function public.finish_voice_draft(uuid,uuid[],uuid[]) to authenticated;
