@@ -9,7 +9,7 @@ describe('documentation governance', () => {
     expect(out).toMatch(/ 0 problems/);
   });
   it('DG-02 the check fails on a missing mandatory file (run in an empty git repo)', () => {
-    const r = spawnSync('bash', ['-c', 'd=$(mktemp -d) && cd "$d" && git init -q && git commit -q --allow-empty -m x && node "$OLDPWD/scripts/check-docs.mjs"'], { encoding: 'utf8' });
+    const r = spawnSync('bash', ['-c', 'd=$(mktemp -d) && cd "$d" && git init -q && node "$OLDPWD/scripts/check-docs.mjs"'], { encoding: 'utf8' });
     expect(r.status).toBe(1);
     expect(r.stdout).toContain('MISSING mandatory file AGENTS.md');
   });
