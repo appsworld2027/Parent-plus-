@@ -29,7 +29,7 @@ export async function createAndUploadVoiceNote(batchId: string, audio: RecordedA
   let id: string; let academy: string;
   try {
     const found = await client.batchAcademy(batchId); if (!found) throw new Error('no academy'); academy = found;
-    const made = await client.rpc('create_voice_note', { target_academy: academy, target_batch: batchId, target_session: null, seconds: Math.ceil(audio.seconds), note_mime: audio.mime });
+    const made = await client.rpc('create_voice_note', { target_academy: academy, target_batch: batchId, target_session: null, seconds: Math.max(1, Math.ceil(audio.seconds)), note_mime: audio.mime });
     if (typeof made !== 'string') throw new Error('no id'); id = made;
   } catch { throw new Error('The recording could not be saved. Try again.'); }
   try { await client.upload(`${academy}/${id}.audio`, audio.blob, audio.mime); } // path rule of the voice_notes candidate

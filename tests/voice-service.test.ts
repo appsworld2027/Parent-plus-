@@ -41,6 +41,11 @@ describe('voice service', () => {
     await createAndUploadVoiceNote('b1', { ...audio, seconds: 11.2 }, c);
     expect(c.rpc).toHaveBeenCalledWith('create_voice_note', expect.objectContaining({ seconds: 12 }));
   });
+  it('an unreadable length (0 seconds, e.g. an uploaded file) is sent as 1 second so the database accepts it', async () => {
+    const c = client();
+    await createAndUploadVoiceNote('b1', { ...audio, seconds: 0 }, c);
+    expect(c.rpc).toHaveBeenCalledWith('create_voice_note', expect.objectContaining({ seconds: 1 }));
+  });
   it('requests a draft via the voice-draft function', async () => {
     const c = client();
     expect((await requestVoiceDraft('vn1', c)).draftId).toBe('d1');
