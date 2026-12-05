@@ -1,0 +1,70 @@
+import { validateAuth, PASSWORD_WEAK } from './rules';
+
+// Pure, browserless auth flow logic with the exact v4 prototype wording (M-numbers from coach-plus-prototype-v4.html).
+export const RESEND_WAIT_MS = 60_000;
+export const AUTH_COPY = {
+  M3: 'Choose a password with at least 15 characters. A few unrelated words work well.',
+  M5: PASSWORD_WEAK,
+  M7: 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.',
+  M8: 'Check your email and password, then try again.',
+  M9: 'Open your confirmation email before signing in.',
+  M11: 'This request could not finish. Check your connection and try again.',
+  M12: 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.',
+  M17: 'If this email still needs confirming, a new message will arrive.',
+  M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
+  RATE: 'Too many attempts. Please wait a little before trying again.',
+  LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
+} as const;
+
+const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
+
+export function describeSignInFailure(code: unknown): { message: string; needsConfirm: boolean } {
+  const c = typeof code === 'string' ? code : '';
+  const message = c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5
+    : c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' ? AUTH_COPY.RATE : AUTH_COPY.M11;
+  return { message, needsConfirm: c === 'email_not_confirmed' };
+}
+
+type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
+// Validates first: a refused password never reaches the service, so no account is created.
+export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const invalid = validateAuth('signup', i.email, i.password, i.confirm);
+  if (invalid) return { ok: false, message: invalid };
+  try {
+    const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
+    if (r.error) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
+    return { ok: true, message: AUTH_COPY.M7 };
+  } catch { return { ok: false, message: AUTH_COPY.M11 }; }
+}
+
+export function resendState(until: number, now: number) {
+  const wait = Math.max(0, Math.ceil((until - now) / 1000));
+  return { wait, allowed: wait === 0, label: wait > 0 ? `Resend confirmation email in ${wait} s` : 'Resend confirmation email' };
+}
+// A stored wait survives a reload, but never longer than one wait period (a bad value cannot lock a coach out).
+export function restoreResendUntil(stored: string | null, now: number): number {
+  const t = Number(stored);
+  return Number.isFinite(t) && t > 0 ? Math.min(t, now + RESEND_WAIT_MS) : 0;
+}
+type ResendClient = { auth: { resend: (a: { type: 'signup'; email: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
+export async function resendConfirmation(client: ResendClient, i: { email: string; until: number; now: number; redirectTo: string }): Promise<{ ok: boolean; message: string; until: number }> {
+  if (!resendState(i.until, i.now).allowed) return { ok: false, message: '', until: i.until };
+  const started = i.now + RESEND_WAIT_MS;
+  try {
+    const r = await client.auth.resend({ type: 'signup', email: i.email.trim().toLowerCase(), options: { emailRedirectTo: i.redirectTo } });
+    // A send limit is only reached by an account that needs confirming; the neutral M17 never reveals that.
+    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(codeOf(r.error)).message, until: i.until };
+    return { ok: true, message: AUTH_COPY.M17, until: started };
+  } catch { return { ok: false, message: AUTH_COPY.M11, until: i.until }; }
+}
+
+const plural = (n: number, one: string) => `${n} unsent ${one} draft${n === 1 ? '' : 's'}`;
+export function unsentSummary(i: { attendance: number; observation: number; unreadable?: boolean }): { warn: boolean; lines: string[] } {
+  if (i.unreadable) return { warn: true, lines: ['Some device drafts could not be checked'] };
+  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : [])];
+  return { warn: lines.length > 0, lines };
+}
+export async function signOutEverywhere(client: { auth: { signOut: (a: { scope: 'global' }) => Promise<{ error: unknown }> } }): Promise<{ ok: boolean; message: string }> {
+  try { const r = await client.auth.signOut({ scope: 'global' }); return r.error ? { ok: false, message: AUTH_COPY.M11 } : { ok: true, message: '' }; }
+  catch { return { ok: false, message: AUTH_COPY.M11 }; }
+}
