@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
-import { blocked } from '../../helpers';
+
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, other, unverifiedOwner] = [1, 2, 3].map(id);
@@ -79,7 +79,7 @@ describe('S-45 requests are recorded once, by the owner, and delete nothing', ()
 });
 
 describe('S-45 verification (state model: received, then verified; nothing is deleted before it)', () => {
-  blocked('P28', 'S-45 T7 a requester whose e-mail is not confirmed is refused and nothing is recorded', async () => {
+  it('S-45 T7 a requester whose e-mail is not confirmed is refused and nothing is recorded', async () => {
     await as(unverifiedOwner);
     let refused = false; let code = '';
     await db.exec('savepoint v');
@@ -88,8 +88,8 @@ describe('S-45 verification (state model: received, then verified; nothing is de
     expect(refused, 'an owner with an unconfirmed e-mail was able to file a closure request').toBe(true);
     expect(code).toBe('42501');
     expect(await count('account_requests')).toBe(0);
-  }, 'V8');
-  blocked('P28', 'S-45 T8 a request can move from "received" to "verified" and even then no student, class or note is deleted', async () => {
+  });
+  it('S-45 T8 a request can move from "received" to "verified" and even then no student, class or note is deleted', async () => {
     await as(owner); const r = await request(academy, 'closure');
     await db.exec('reset role');
     let allowed = true; let why = '';
@@ -98,7 +98,7 @@ describe('S-45 verification (state model: received, then verified; nothing is de
     await db.exec('rollback to savepoint s; release savepoint s');
     expect(allowed, `status "verified" is not allowed by the table: ${why}`).toBe(true);
     expect(await count('students')).toBe(3);
-  }, 'V8');
+  });
   it('S-45 T9 no request function deletes or drops anything (retention rule D-27 is still open, so no deletion path may exist yet)', () => {
     const files = readdirSync('supabase/candidates').filter(f => /account_(requests|closure)/.test(f));
     expect(files.length).toBeGreaterThanOrEqual(2);
@@ -131,12 +131,12 @@ describe('S-45 closure request through the wired screen (request_account_closure
     await db.exec('reset role');
     expect(Number((await one('select count(*)::int n from public.account_closure_requests where academy_id=$1', [academy])).n)).toBe(2);
   });
-  blocked('P28', 'S-45 T23 an owner whose e-mail is not confirmed cannot file a closure request through the wired screen either', async () => {
+  it('S-45 T23 an owner whose e-mail is not confirmed cannot file a closure request through the wired screen either', async () => {
     await as(unverifiedOwner);
     let refused = false;
     await db.exec('savepoint v');
     try { await db.query('select public.request_account_closure($1)', [unverifiedAcademy]); } catch { refused = true; }
     await db.exec('rollback to savepoint v; release savepoint v');
     expect(refused, 'an owner with an unconfirmed e-mail filed a closure request').toBe(true);
-  }, 'V8');
+  });
 });

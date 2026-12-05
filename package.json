@@ -58,6 +58,7 @@
     "qa:lab": "npm run qa:lab:db; a=$?; npm run qa:lab:ui; b=$?; exit $((a || b))",
     "qa:ai:gate": "node qa/ai-qa/bin/qa.mjs gate",
     "qa:ai:lint": "node qa/ai-qa/bin/qa.mjs lint",
+    "qa:ai:coverage": "node qa/ai-qa/bin/qa.mjs coverage",
     "qa:ai:target": "node qa/ai-qa/bin/qa.mjs target",
     "test:component": "vitest run -c vitest.component.config.mts",
     "test:report": "node scripts/test-report.mjs",

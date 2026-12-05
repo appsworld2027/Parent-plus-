@@ -23,3 +23,11 @@ describe('data requests', () => {
   });
   it('ST-02 status wording', () => expect(statusLabel('received')).toBe('Received · awaiting verification'));
 });
+describe('S-45 verification wording', () => {
+  const err = (message: string) => ({ rpc: async () => ({ data: null, error: { message } }) });
+  it('a verified request reads "Verified"; an unconfirmed e-mail is told to confirm it, nothing recorded', async () => {
+    expect(statusLabel('verified')).toBe('Verified');
+    expect(await requestAction(err('Confirm your e-mail address first'), 'a', 'closure')).toEqual({ ok: false, reason: 'Confirm your e-mail address first. Nothing was recorded.' });
+    expect(await requestAction(err('boom'), 'a', 'closure')).toEqual({ ok: false, reason: 'Could not record the request. Nothing was changed.' });
+  });
+});
