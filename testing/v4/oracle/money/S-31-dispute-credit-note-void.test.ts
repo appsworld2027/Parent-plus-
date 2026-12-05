@@ -1,7 +1,7 @@
 // S-31 oracle (independent). Requirement: pack row S-31, prototype v4 view `inv` (Corrections): A.dispute, A.credit, A.void.
 // "Dispute opened; credit note of an amount not above balance; void only when all receipts reversed."
 import { describe, expect, it } from 'vitest';
-import { blocked, readText } from '../../helpers';
+import { readText } from '../../helpers';
 import { A, U, moneyDb } from './_fixture';
 
 describe('S-31 dispute, credit note and void (database)', () => {
@@ -66,10 +66,10 @@ describe('S-31 dispute, credit note and void (database)', () => {
     expect(r.outstanding_paise).toBe(0);
     expect(r.expected_paise).toBe(0);
   });
-  blocked('P36', 'S-31 T7b the invoice balance of a voided invoice is Rs 0 (prototype: bal() returns 0 when voided), so no screen can show it as owing', async () => {
+  it('S-31 T7b the invoice balance of a voided invoice is Rs 0 (prototype: bal() returns 0 when voided), so no screen can show it as owing', async () => {
     await m.one('select public.void_fee_invoice($1,$2,$3)', [A.academy, A.invoice, 'Issued in error']);
     expect((await m.balance()).balance).toBe(0);
-  }, 'V5');
+  });
   it('S-31 T8 a credit note after a receipt cannot let later receipts exceed what remains', async () => {
     await credit(100000, 'Fee waived');
     const rec = (amt: number) => m.accepted('select public.record_manual_fee_payment($1,$2,$3,$4::bigint,$5::date,$6,$7)', [A.academy, A.invoice, m.rid(), amt, '2026-11-05', 'cash', 'r']);

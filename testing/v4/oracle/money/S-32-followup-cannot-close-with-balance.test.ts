@@ -2,7 +2,6 @@
 // outcome "Paid, recorded" is refused with "The invoice still has a balance. Record the receipt first." while bal(invoice) > 0.
 import { describe, expect, it } from 'vitest';
 import { closeFollowup, OUTCOMES } from '../../../../src/followups/rules';
-import { blocked } from '../../helpers';
 import { A, U, moneyDb } from './_fixture';
 
 describe('S-32 follow-up cannot close with a balance (database)', () => {
@@ -81,10 +80,10 @@ describe('S-32 the coach is told why (prototype copy)', () => {
   it('S-32 T10 the four outcomes of the prototype are offered', () => {
     expect([...OUTCOMES]).toEqual(expect.arrayContaining(['Paid, recorded', 'Parent replied', 'No longer needed']));
   });
-  blocked('P36', 'S-32 T11 a refused "Paid, recorded" shows "The invoice still has a balance. Record the receipt first." not a generic failure', async () => {
+  it('S-32 T11 a refused "Paid, recorded" shows "The invoice still has a balance. Record the receipt first." not a generic failure', async () => {
     const rpc = () => Promise.resolve({ data: null, error: { message: 'A balance remains; record the payment first' } });
     const r = await closeFollowup({ rpc }, A.invoice, 'Paid, recorded');
     expect(r.ok).toBe(false);
     expect((r as { reason: string }).reason).toBe('The invoice still has a balance. Record the receipt first.');
-  }, 'V5');
+  });
 });

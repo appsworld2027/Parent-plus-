@@ -1,0 +1,23 @@
+# Feature Contract: Coach Wave 5 / phase V7, Progress and tutor extras (lane L7)
+
+AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**. Plan: `docs/product/coach-build/wave-5-tutor-extras.md` and `V4-ROADMAP-WITH-GATES.md` (V7, gate G7). Slug: `coach-w5-tutor-extras`. Owner: P44, lane L7 (`src/teachingpath`, `src/learning`, `src/reports`, `src/class-media`, `src/photos`, new `src/workshops`).
+
+## Options and recommendation (reversible; PROVISIONAL, logged for the founder)
+| Decision | Options | Taken |
+|---|---|---|
+| Promise guard location | (a) per screen; (b) one pure module used by stage approval, card approval and home ideas | (b) `src/teachingpath/promise.ts`; refusal text "reads as a promise" |
+| Card approval and changing records | (a) approval stays; (b) approval tied to a fingerprint of the month's records, withdrawn when they change, recheck needed | (b) `src/reports/childCard.ts` |
+| Home ideas | (a) AI-generated; (b) rule-based from ticked skills (data table), none when nothing ticked | (b) `src/teachingpath/skills.ts` |
+| Workshop model | (a) new session model; (b) pure model first (capacity, fee, kit as separate lines, in-app cancel notices, refund only for coach review); database after a checkpoint | (b) `src/workshops/model.ts`; DB candidate in range 1600-1699 is the next step |
+| Talk step | (a) AI draft; (b) stages and signs built from the four answers in the coach's own words | (b) `src/teachingpath/talk.ts` |
+
+## Criteria
+| ID | Then | Test |
+|---|---|---|
+| TX-01 (S-05) | Four answers give a draft in the coach's words (Roman Hindi kept); fewer than four or a blank answer refused; parents see nothing before approval; an edit after approval is a new version | `testing/v4/unit/progress/s05-talk-path.test.ts` |
+| TX-02 (S-06) | A stage, sign or activity that reads as a promise (English, Hindi, Roman Hindi, any case) is refused at approval and stays Draft | `s06-promise-guard.test.ts` |
+| TX-03 (S-27) | Thin month says little was recorded and implies nothing; empty month cannot be approved; card visible to the family only when approved; any change to attendance or notes withdraws approval until recheck; promise words refuse approval | `s27-monthly-card.test.ts` |
+| TX-04 (S-28) | Home ideas only from ticked skills, none when none ticked, unticking removes, unknown skills ignored, tick history kept | `s28-skills-home-ideas.test.ts` |
+| TX-05 (S-42) | Fee and kit are separate lines, kit optional, capacity enforced, cancel makes in-app content-free notices and refunds to review only | `s42-camp-kit-fee.test.ts` |
+| TX-06 (export guard) | CSV cells starting `= + - @` tab or CR are neutralised | `tests/reports-export.test.ts` (existing) |
+Not yet built (next increments): screens for talk, card and workshop; database candidate for workshops and approved cards; portfolio clip length and signed-URL checks (existing `tests/class-media.test.ts` covers consent); screenshots against v4; fresh G7 review.

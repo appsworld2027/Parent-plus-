@@ -20,8 +20,10 @@ describe('quick start rules (slice A)', () => {
     expect(validateQuickStart({ ...ok, startTime: '22:59' })).toBeNull(); expect(validateQuickStart({ ...ok, startTime: '23:00' })).toMatch(/before 23:00/);
     expect(parseChildNames('a'.repeat(100)).error).toBeNull(); expect(parseChildNames('a'.repeat(101)).error).toMatch(/100/);
   });
-  it('QS-04 names split on lines only (a comma stays in the name), are trimmed and de-duplicated ignoring case; max 12', () => {
-    expect(parseChildNames('Aarav\nbela\n  Bela \n\nChirag').names).toEqual(['Aarav', 'bela', 'Chirag']);
+  it('QS-04 names split on lines only (a comma stays in the name), are trimmed; same names are all kept with a warning (S-03); max 12', () => {
+    const dup = parseChildNames('Aarav\nbela\n  Bela \n\nChirag');
+    expect(dup.names).toEqual(['Aarav', 'bela', 'Bela', 'Chirag']); expect(dup.warnings).toEqual(['Two children are called "bela". Both are added and never merged; tell them apart later.']);
+    expect(parseChildNames('Aarav\nChirag').warnings).toEqual([]);
     expect(parseChildNames('Smith, John').names).toEqual(['Smith, John']);
     expect(parseChildNames(Array.from({ length: MAX_QUICK_CHILDREN }, (_, i) => `K${i}`).join('\n')).error).toBeNull();
     expect(parseChildNames(Array.from({ length: MAX_QUICK_CHILDREN + 1 }, (_, i) => `K${i}`).join('\n')).error).toMatch(/up to 12/);
@@ -61,5 +63,23 @@ describe('quick start retry safety (review findings 1-2)', () => {
     const plan = nextPlan(null, input, mk()); pendingStore.set('acad', { plan, done: new Set(['batch']) });
     expect(pendingStore.get('acad')?.plan.batchId).toBe(plan.batchId); expect(pendingStore.get('other')).toBeUndefined();
     pendingStore.clear('acad'); expect(pendingStore.get('acad')).toBeUndefined();
+  });
+});
+
+describe('S-03 duplicate first names keep separate ids across a retry', () => {
+  it('each child keeps its own id when the plan is rebuilt', () => {
+    let n = 0; const id = () => `id${n++}`;
+    const first = nextPlan(null, { batchName: 'Art', startTime: '16:30', names: ['Bela', 'Bela'] }, id);
+    expect(new Set(first.childIds).size).toBe(2);
+    const again = nextPlan(first, { batchName: 'Art', startTime: '16:30', names: ['Bela', 'Bela'] }, id);
+    expect(again.childIds).toEqual(first.childIds);
+  });
+});
+
+describe('S-03 class name already used', () => {
+  it('a class name that already exists is refused (any case)', () => {
+    const base = { batchName: 'Saturday Art', startTime: '16:30', childText: 'Aarav' };
+    expect(validateQuickStart({ ...base, existingClassNames: ['saturday art'] })).toBe('A class with this name already exists.');
+    expect(validateQuickStart({ ...base, existingClassNames: ['Sunday Clay'] })).toBeNull();
   });
 });
