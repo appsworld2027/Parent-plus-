@@ -35,10 +35,12 @@ export const NEW_IN_V3: MenuRow[] = [
   { key: 'quick', title: 'Quick start', subtitle: 'One class, a few names' },
 ];
 
-// V3 filters: Profile, Listing, Staff are Owner only; Activity is Owner only; Coach has no Messages or Trials.
+// V3 filters: Profile, Listing, Activity are Owner only; Coach has no Messages or Trials. Staff (P70, V6 S-40/BR-05, PROVISIONAL D-04): Owner and Admin
+// (an Admin adds Coaches; only the owner adds Admins). The pinned Owner and Coach lists are unchanged.
 export function menuRowsFor(role: MenuRole): MenuRow[] {
   return MENU_ROWS.filter(r => {
-    if (role !== 'Owner' && ['profile', 'listing', 'staff', 'activity'].includes(r.key)) return false;
+    if (role !== 'Owner' && ['profile', 'listing', 'activity'].includes(r.key)) return false;
+    if (role === 'Coach' && r.key === 'staff') return false;
     if (role === 'Coach' && ['messages', 'trials'].includes(r.key)) return false;
     return true;
   });

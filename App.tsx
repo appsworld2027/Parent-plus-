@@ -28,7 +28,7 @@ import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
 import { captureInvite } from './src/staff/inviteLink';
-import { AssistantsCard } from './src/staff/AssistantsCard';
+import { StaffView } from './src/ui/StaffView';
 import { CoachSetupCard } from './src/onboarding/CoachSetupCard';
 import { TodayClasses } from './src/classes/TodayClasses';
 import { appVersion, buildRevision } from './src/version';
@@ -320,8 +320,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
           <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
         </> : menuView === 'staff' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>Staff and roles</Text>
-          {auth.academy ? <AssistantsCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to manage staff.</Text>}
+          <StaffView academy={auth.academy ?? null} />
         </> : menuView === 'myweek' ? <>
           <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
           {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
