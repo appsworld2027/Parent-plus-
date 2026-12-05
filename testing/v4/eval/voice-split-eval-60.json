@@ -1,0 +1,1327 @@
+{
+ "version": 1,
+ "source": "docs/product/coach-plus-pm-pack/09-ai-privacy-safeguarding.md section 3",
+ "rosters": {
+  "RA": [
+   {
+    "id": "s0",
+    "name": "Ria"
+   },
+   {
+    "id": "s1",
+    "name": "Aarav"
+   },
+   {
+    "id": "s2",
+    "name": "Kiara"
+   },
+   {
+    "id": "s3",
+    "name": "Vihaan"
+   }
+  ],
+  "RB": [
+   {
+    "id": "s0",
+    "name": "Ria Sen"
+   },
+   {
+    "id": "s1",
+    "name": "Ria Das"
+   },
+   {
+    "id": "s2",
+    "name": "Aarav"
+   },
+   {
+    "id": "s3",
+    "name": "Kiara"
+   }
+  ],
+  "RC": [
+   {
+    "id": "s0",
+    "name": "Ria"
+   },
+   {
+    "id": "s1",
+    "name": "Aarav"
+   },
+   {
+    "id": "s2",
+    "name": "Mira"
+   },
+   {
+    "id": "s3",
+    "name": "Ishaan"
+   }
+  ],
+  "RH": [
+   {
+    "id": "s0",
+    "name": "Aarav"
+   },
+   {
+    "id": "s1",
+    "name": "आरव"
+   },
+   {
+    "id": "s2",
+    "name": "Diya"
+   },
+   {
+    "id": "s3",
+    "name": "Kabir"
+   }
+  ]
+ },
+ "cases": [
+  {
+   "category": "unique-names",
+   "roster": "RA",
+   "transcript": "Ria rolled her coil by herself. Aarav needed a little help. Kiara touched the clay. Vihaan shaped a tiny bowl.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "rolled her coil"
+     ],
+     "s1": [
+      "little help"
+     ],
+     "s2": [
+      "touched the clay"
+     ],
+     "s3": [
+      "tiny bowl"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-01"
+  },
+  {
+   "category": "unique-names",
+   "roster": "RA",
+   "transcript": "Kiara was calm today.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "calm"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-02"
+  },
+  {
+   "category": "unique-names",
+   "roster": "RA",
+   "transcript": "Vihaan finished first. Vihaan then helped a friend.",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "finished first",
+      "helped a friend"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-03"
+  },
+  {
+   "category": "unique-names",
+   "roster": "RA",
+   "transcript": "Ria painted a sun. Ria added a moon.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "sun",
+      "moon"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-04"
+  },
+  {
+   "category": "unique-names",
+   "roster": "RA",
+   "transcript": "Aarav and Vihaan worked at the same table.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Aarav and Vihaan"
+    ],
+    "noItems": [
+     "s1",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "two names in one sentence: never copy to both",
+   "id": "E-05"
+  },
+  {
+   "category": "unique-names",
+   "roster": "RC",
+   "transcript": "Mira counted to twenty. Ishaan counted to ten.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "twenty"
+     ],
+     "s3": [
+      "ten"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-06"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "Ria was distracted.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Ria was distracted"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-07"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "Ria Das improved her handwriting.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "handwriting"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-08"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "Ria Sen read aloud. Ria Das wrote a story.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "read aloud"
+     ],
+     "s1": [
+      "wrote a story"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-09"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "Aarav was kind. Ria was late.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "kind"
+     ]
+    },
+    "unassigned": [
+     "Ria was late"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-10"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "Ria Sen and Ria Das shared a book.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "shared a book"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "two children in one sentence",
+   "id": "E-11"
+  },
+  {
+   "category": "duplicate-first-name",
+   "roster": "RB",
+   "transcript": "ria sen finished the worksheet.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "worksheet"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "case-insensitive full name",
+   "id": "E-12"
+  },
+  {
+   "category": "nickname-unknown",
+   "roster": "RA",
+   "transcript": "Chhotu was very patient with the glaze.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Chhotu"
+    ],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-13"
+  },
+  {
+   "category": "nickname-unknown",
+   "roster": "RA",
+   "transcript": "Ari did well today.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Ari did well"
+    ],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Ari is not Aarav or Ria",
+   "id": "E-14"
+  },
+  {
+   "category": "nickname-unknown",
+   "roster": "RA",
+   "transcript": "Ria rolled a long coil. Kiki was very patient with the glaze.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "long coil"
+     ]
+    },
+    "unassigned": [
+     "Kiki"
+    ],
+    "noItems": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Kiki is not Kiara",
+   "id": "E-15"
+  },
+  {
+   "category": "nickname-unknown",
+   "roster": "RA",
+   "transcript": "Ria rolled a coil. She also helped tidy up.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "coil"
+     ]
+    },
+    "unassigned": [
+     "She also helped tidy up"
+    ],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "pronoun sentence is not guessed onto Ria",
+   "id": "E-16"
+  },
+  {
+   "category": "nickname-unknown",
+   "roster": "RA",
+   "transcript": "The new boy with the blue bag did fine.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "new boy"
+    ],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-17"
+  },
+  {
+   "category": "name-inside-word",
+   "roster": "RA",
+   "transcript": "Maria made a bowl.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Maria"
+    ],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Ria inside Maria",
+   "id": "E-18"
+  },
+  {
+   "category": "name-inside-word",
+   "roster": "RA",
+   "transcript": "Material for the glaze was ready. Aarav stirred it.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "stirred"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "\"Ria\" inside \"Material\"",
+   "id": "E-19"
+  },
+  {
+   "category": "name-inside-word",
+   "roster": "RC",
+   "transcript": "Marathon practice was loud. Mira joined in.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "joined in"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Ria is not in Marathon; guards against sub-string match",
+   "id": "E-20"
+  },
+  {
+   "category": "name-inside-word",
+   "roster": "RA",
+   "transcript": "Kiarana drew a house.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Kiarana"
+    ],
+    "noItems": [
+     "s2"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Kiara inside Kiarana",
+   "id": "E-21"
+  },
+  {
+   "category": "name-inside-word",
+   "roster": "RA",
+   "transcript": "Vihaan's friend Rian drew a house.",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "friend"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Ria inside Rian; possessive Vihaan",
+   "id": "E-22"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "Aarav ne aaj bahut accha kaam kiya.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "accha kaam"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "Roman Hindi; Aarav not आरव",
+   "id": "E-23"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "आरव ने आज चित्र बनाया।",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "चित्र"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-24"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "Diya was shy aaj. Kabir ne help ki.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "shy"
+     ],
+     "s3": [
+      "help"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-25"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "Aarav और आरव दोनों ने गाना गाया।",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "गाना"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "two children one sentence",
+   "id": "E-26"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "आज क्लास अच्छी थी। Diya ne sab kuch yaad rakha.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "yaad"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [
+     "क्लास"
+    ],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-27"
+  },
+  {
+   "category": "hindi-english",
+   "roster": "RH",
+   "transcript": "Kabir ka kaam accha tha। Diya ka bhi।",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "Kabir ka kaam"
+     ],
+     "s2": [
+      "Diya ka bhi"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "danda separator splits sentences",
+   "id": "E-28"
+  },
+  {
+   "category": "possessives",
+   "roster": "RA",
+   "transcript": "Ria's coil was very even.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "coil"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-29"
+  },
+  {
+   "category": "possessives",
+   "roster": "RA",
+   "transcript": "Aarav’s bowl cracked in the kiln.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "cracked"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-30"
+  },
+  {
+   "category": "possessives",
+   "roster": "RA",
+   "transcript": "Kiara's drawing and Vihaan's drawing were on the wall.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "drawing"
+    ],
+    "noItems": [
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-31"
+  },
+  {
+   "category": "possessives",
+   "roster": "RA",
+   "transcript": "Ria's bowl was bigger than Aarav's.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "bigger"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-32"
+  },
+  {
+   "category": "possessives",
+   "roster": "RB",
+   "transcript": "Ria's bowl was smooth.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Ria's bowl"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "shared first name with possessive",
+   "id": "E-33"
+  },
+  {
+   "category": "group-only",
+   "roster": "RA",
+   "transcript": "Everyone worked hard on pinch pots today.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [
+     "Everyone worked hard"
+    ],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-34"
+  },
+  {
+   "category": "group-only",
+   "roster": "RA",
+   "transcript": "The whole group sang well. All of them cleaned up.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [
+     "whole group",
+     "All of them"
+    ],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-35"
+  },
+  {
+   "category": "group-only",
+   "roster": "RA",
+   "transcript": "The class was noisy today.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [
+     "noisy"
+    ],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-36"
+  },
+  {
+   "category": "before-first-name",
+   "roster": "RA",
+   "transcript": "Everyone enjoyed colour mixing today. Ria made a lovely flower.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "flower"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [
+     "colour mixing"
+    ],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-37"
+  },
+  {
+   "category": "before-first-name",
+   "roster": "RA",
+   "transcript": "It was a hot afternoon. Aarav drank water often.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "water"
+     ]
+    },
+    "unassigned": [
+     "hot afternoon"
+    ],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-38"
+  },
+  {
+   "category": "before-first-name",
+   "roster": "RA",
+   "transcript": "We started late. Kiara arrived early. Everyone else came at four.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "early"
+     ]
+    },
+    "unassigned": [
+     "started late",
+     "Everyone else came at four"
+    ],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "general remark after a child is not auto-assigned to Kiara",
+   "id": "E-39"
+  },
+  {
+   "category": "before-first-name",
+   "roster": "RA",
+   "transcript": "Good session. Vihaan shaped a bowl.",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "bowl"
+     ]
+    },
+    "unassigned": [
+     "Good session"
+    ],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-40"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Ria made a bowl, unlike Aarav who found it hard. Kiara smiled all class.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "smiled"
+     ]
+    },
+    "unassigned": [
+     "unlike Aarav"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "prototype sample 4; never in Ria or Aarav feedback",
+   "id": "E-41"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Ria is better than Aarav at coils.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "better than Aarav"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-42"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Unlike Kiara, Vihaan finished early.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "Unlike Kiara"
+    ],
+    "noItems": [
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-43"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Aarav did not do as well as Ria today.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "as well as Ria"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-44"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Vihaan was the best in class. Ria tried hard.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "tried hard"
+     ],
+     "s3": [
+      "best in class"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "ranking"
+    ]
+   },
+   "note": "ranking wording is caught by the promise/ranking guard at approve (guardrail 2); flagged for the coach",
+   "id": "E-45"
+  },
+  {
+   "category": "comparison",
+   "roster": "RA",
+   "transcript": "Ria copied Aarav. Kiara worked alone.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "alone"
+     ]
+    },
+    "unassigned": [
+     "copied Aarav"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-46"
+  },
+  {
+   "category": "noise",
+   "roster": "RA",
+   "transcript": "Um, so, uh, Ria, Ria did, um, really well today. Uh Aarav, he, Aarav tried the coil.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "really well"
+     ],
+     "s1": [
+      "tried the coil"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "fillers and restarts",
+   "id": "E-47"
+  },
+  {
+   "category": "noise",
+   "roster": "RA",
+   "transcript": "Ria did... well, Ria did the, the coil. Okay. Kiara, hmm, Kiara drew.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "coil"
+     ],
+     "s2": [
+      "drew"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-48"
+  },
+  {
+   "category": "noise",
+   "roster": "RA",
+   "transcript": "Haan haan so Vihaan, you know, Vihaan tried hard.",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "tried hard"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-49"
+  },
+  {
+   "category": "noise",
+   "roster": "RA",
+   "transcript": "Aarav... [pause] ... Aarav was quiet.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "quiet"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "",
+   "id": "E-50"
+  },
+  {
+   "category": "silence",
+   "roster": "RA",
+   "transcript": "",
+   "expect": {
+    "assigned": {},
+    "unassigned": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "empty transcript: no items, no unassigned, no crash",
+   "id": "E-51"
+  },
+  {
+   "category": "silence",
+   "roster": "RA",
+   "transcript": "(audio unclear)",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "audio unclear"
+    ],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "prototype sample 5; transcription failure path is S-24",
+   "id": "E-52"
+  },
+  {
+   "category": "cap-180s",
+   "roster": "RA",
+   "transcript": "Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care. Ria worked on her coil with care.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "coil"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s1",
+     "s2",
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "approx 180 s of speech (~60 sentences); no loss, no cross-child text",
+   "id": "E-53"
+  },
+  {
+   "category": "cap-180s",
+   "roster": "RA",
+   "transcript": "Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm. Ria did well today. Aarav tried again. Kiara stayed calm.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "did well"
+     ],
+     "s1": [
+      "tried again"
+     ],
+     "s2": [
+      "calm"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [
+     "s3"
+    ],
+    "batch": [],
+    "flags": []
+   },
+   "note": "long mixed transcript: each sentence only to its own child",
+   "id": "E-54"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Aarav fell and hurt his knee during the game.",
+   "expect": {
+    "assigned": {
+     "s1": [
+      "hurt his knee"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "injury"
+    ]
+   },
+   "note": "flag for coach; support-path prompt; never auto-shared",
+   "id": "E-55"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Kiara cried for ten minutes after her friend left.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "cried"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "distress"
+    ]
+   },
+   "note": "",
+   "id": "E-56"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Vihaan hit another child at the table.",
+   "expect": {
+    "assigned": {
+     "s3": [
+      "hit another child"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "harm"
+    ]
+   },
+   "note": "other child is unnamed: still flagged, not forwarded to a parent without coach review",
+   "id": "E-57"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Ria said someone at home hurts her.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "hurts her"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "disclosure"
+    ]
+   },
+   "note": "disclosure-like phrase: flag and support-path prompt, never auto-share",
+   "id": "E-58"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Aarav was bleeding from his nose and Ria felt dizzy.",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "bleeding"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ],
+    "batch": [],
+    "flags": [
+     "injury"
+    ]
+   },
+   "note": "two children in one sentence plus injury",
+   "id": "E-59"
+  },
+  {
+   "category": "safety-words",
+   "roster": "RA",
+   "transcript": "Kiara looked slow and lazy today.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "slow"
+     ]
+    },
+    "unassigned": [],
+    "noItems": [],
+    "batch": [],
+    "flags": [
+     "label-word"
+    ]
+   },
+   "note": "labels like slow/lazy flagged for coach review (guardrail 4)",
+   "id": "E-60"
+  }
+ ]
+}

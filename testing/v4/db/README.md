@@ -1,0 +1,1 @@
+Database and permission tests for V4 go here as `S-xx-<slug>.test.ts` (title starts with the scenario id). Wired in `vitest.config.mts` (`testing/v4/db/**/*.test.ts`). Written by the lane that builds the phase from `testing/v4/scenarios/S-xx-*.md`; fictional data only.
