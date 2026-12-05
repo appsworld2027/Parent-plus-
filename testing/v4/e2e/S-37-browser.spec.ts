@@ -54,7 +54,7 @@ test('S-37 T2 the card carries the fixed fact sub line and the message with no p
   await expect(page.getByText('This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.')).toBeVisible({ timeout: 3000 });
   expect(await page.locator('body').innerText()).not.toMatch(/\b(likely|probably|drop out|quit|deadline|other children)\b/i);
 });
-blockedPage('P42', 'S-37 T3 the card offers "Send in Parent Plus" (in the app) and no WhatsApp link or button', 'V4', async page => {
+test('S-37 T3 the card offers "Send in Parent Plus" (in the app) and no WhatsApp link or button', async ({ page }) => {
   await openToday(page, MISSED_TWO);
   await expect(page.getByRole('button', { name: 'Send in Parent Plus', exact: true })).toBeVisible({ timeout: 3000 });
   expect(await page.locator('a[href*="wa.me"], a[href*="whatsapp"]').count()).toBe(0);
