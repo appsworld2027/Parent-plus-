@@ -1,18 +1,18 @@
 // Wires Supabase REST calls to the handler deps. Table/RPC shapes follow candidate
-// 202612040010_voice_notes.sql (parallel branch); RPCs voice_note_roster, save_voice_draft
-// and reserve_voice_note must exist there before deploy. Not deployed by this change.
+// 202612040010_voice_notes.sql (columns created_by, storage_path, mime; RPCs reserve_voice_note,
+// voice_note_roster, save_voice_draft, all service_role only). Apply that candidate before deploying.
 import {createVoiceHandler,type VoiceDeps,type VoiceNote} from './handler.ts';
 import {selectTranscriber} from './transcriber.ts';
 const url=Deno.env.get('SUPABASE_URL')??'',pub=Deno.env.get('SUPABASE_ANON_KEY')??'',svc=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
 const service={apikey:svc,Authorization:`Bearer ${svc}`,'Content-Type':'application/json'};
 const t=()=>AbortSignal.timeout(10000);
 const deps:VoiceDeps={
-  transcriber:selectTranscriber({VOICE_PAID_ENABLED:Deno.env.get('VOICE_PAID_ENABLED')??'',GROQ_API_KEY:Deno.env.get('GROQ_API_KEY')??'',DEEPGRAM_API_KEY:Deno.env.get('DEEPGRAM_API_KEY')??''}),
+  transcriber:selectTranscriber({VOICE_FAKE_TRANSCRIBER:Deno.env.get('VOICE_FAKE_TRANSCRIBER')??'',VOICE_PAID_ENABLED:Deno.env.get('VOICE_PAID_ENABLED')??'',GROQ_API_KEY:Deno.env.get('GROQ_API_KEY')??'',DEEPGRAM_API_KEY:Deno.env.get('DEEPGRAM_API_KEY')??''}),
   async verifyUser(token){const r=await fetch(`${url}/auth/v1/user`,{headers:{apikey:pub,Authorization:`Bearer ${token}`},signal:t()});return r.ok?await r.json():null;},
   async getNote(id,token){
-    const r=await fetch(`${url}/rest/v1/voice_notes?select=id,academy_id,owner_id,batch_id,session_date,audio_path,mime&id=eq.${id}`,{headers:{apikey:pub,Authorization:`Bearer ${token}`},signal:t()});
+    const r=await fetch(`${url}/rest/v1/voice_notes?select=id,academy_id,created_by,batch_id,storage_path,mime&id=eq.${id}`,{headers:{apikey:pub,Authorization:`Bearer ${token}`},signal:t()});
     if(!r.ok)return null;const [n]=await r.json();
-    return n?{id:n.id,academyId:n.academy_id,ownerId:n.owner_id,batchId:n.batch_id,sessionDate:n.session_date,audioPath:n.audio_path,mime:n.mime}:null;
+    return n?{id:n.id,academyId:n.academy_id,ownerId:n.created_by,batchId:n.batch_id,sessionDate:null,audioPath:n.storage_path,mime:n.mime}:null;
   },
   async reserveQuota(academy){
     const r=await fetch(`${url}/rest/v1/rpc/reserve_voice_note`,{method:'POST',headers:service,body:JSON.stringify({target_academy:academy}),signal:t()});

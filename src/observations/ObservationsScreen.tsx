@@ -16,7 +16,8 @@ import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, r
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
 import { Recorder } from '../voice/Recorder';
-import { createAndUploadVoiceNote, requestVoiceDraft } from '../voice/service';
+import { createAndUploadVoiceNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
+import { ReviewDraft } from '../voice/ReviewDraft';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
 
 const emptyContext: ObservationContext = { batches: [], students: [], enrolments: [], sessions: [] };
@@ -42,6 +43,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [parentBusy, setParentBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
+  const [reviewing, setReviewing] = useState<PendingDraft | null>(null);
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -269,10 +271,17 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
         {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onUploaded={id => {
           setVoiceStatus('Recording saved. Making a draft…');
-          void requestVoiceDraft(id).then(() => { if (mounted.current) { setVoiceStatus('Draft ready. Review is coming next; nothing was sent to parents.'); setSpeaking(false); } })
+          void requestVoiceDraft(id).then(async made => {
+            const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
+            if (!mounted.current) return;
+            if (found) { setReviewing(found); setSpeaking(false); setVoiceStatus(''); }
+            else setVoiceStatus('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
+          })
             .catch(e => { if (mounted.current) setVoiceStatus(e instanceof Error ? e.message : 'The draft could not be made.'); });
         }} />}
         {!!voiceStatus && <Text style={s.body}>{voiceStatus}</Text>}
+        {!!reviewing && <ReviewDraft key={reviewing.draftId} draft={reviewing} students={eligibleRecipients(context, reviewing.batchId, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }))}
+          onFinished={result => { setReviewing(null); setVoiceStatus(result === 'sent' ? 'Sent to each child\'s parent in the app.' : 'Recording and draft discarded.'); }} />}
       </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
