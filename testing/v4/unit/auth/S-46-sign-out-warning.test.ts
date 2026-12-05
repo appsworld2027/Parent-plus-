@@ -22,5 +22,4 @@ describe('S-46 sign-out warning and sign out everywhere', () => {
     const signOut = vi.fn(async () => { throw new Error('offline'); });
     expect(await signOutEverywhere({ auth: { signOut } })).toEqual({ ok: false, message: AUTH_COPY.M11 });
   });
-  it.todo('S-46 DEFERRED (voice lane): unsent drafts stay locked to the coach for up to 7 days');
 });
