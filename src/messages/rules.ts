@@ -7,6 +7,8 @@ export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => P
 export const checkBody = (t: string): string | null => { const n = t.trim(); if (!n) return 'Write a message first.'; if (n.length > MAX_BODY) return `Keep the message to ${MAX_BODY} characters or fewer.`; return null; };
 export const checkReason = (t: string): string | null => { const n = t.trim(); if (!n) return 'Tell us what happened.'; if (n.length > MAX_REASON) return `Keep the reason to ${MAX_REASON} characters or fewer.`; return null; };
 export const stateLine = (blockedBy: Side | null, me: Side): string | null => !blockedBy ? null : blockedBy === me ? 'You blocked this conversation. Unblock it to send messages.' : 'This conversation is blocked.';
+// S-38: a blocked thread allows no sends from either side; only the blocker unblocks.
+export const canSendMessage = (blockedBy: Side | null): boolean => blockedBy === null;
 export const timeLabel = (iso: string, tz: string) => { const p = localParts(iso, tz); return `${p.date} ${p.time}`; };
 type Done = { ok: true } | { ok: false; reason: string };
 const fail = (reason: string) => ({ ok: false as const, reason });

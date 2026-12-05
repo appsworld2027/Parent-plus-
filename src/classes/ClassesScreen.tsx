@@ -31,6 +31,9 @@ import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAtt
 import { RepeatClassesCard } from './RepeatClassesCard';
 import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
+import { unmarkedProblem } from './attendanceRules';
+import { decideSave } from './offlineSave';
+import { useOnline } from '../ui/useOnline';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
 import { holidayHint, nationalHoliday } from './nationalHolidays';
 
@@ -66,6 +69,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [discardStored, setDiscardStored] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
+  const online = useOnline();
   const [holidayAsk, setHolidayAsk] = useState(false);
   const [usual, setUsual] = useState<Marks>({});
   const [correctionReason, setCorrectionReason] = useState('');
@@ -255,7 +259,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   }
   async function submitAttendance() {
     if (!active || !context || busy) return;
-    if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setError('Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
+    const offline = decideSave({ online, revision: active.session.attendance_revision });
+    if (!offline.send) { setError(offline.message); onViewChange(); return; } // S-19: nothing sent, draft kept, no success message
+    if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setError(unmarkedProblem(active.marks, context, active.session, academy.timezone) ?? 'Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
     setBusy(true); setError(''); setNotice('');
     try { const revision = await saveAttendance(active.session, active.marks); await finishSaved(active, revision); }
     catch (failure) {
