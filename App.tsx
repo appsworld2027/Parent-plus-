@@ -258,11 +258,11 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {/* v4 Today order: Run one-minute class, Timing clash, Kind check-in, Speak feedback, Families, then the rest. */}
           {auth.academy && header && <OneMinuteCard next={header.next ?? null} onRun={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
           {auth.academy && role !== 'Coach' && <TimingClashRow counts={warningsOn(liveWeek, new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()))} onOpen={() => { navigate('Support'); setMenuView('myweek'); }} />}
-          {auth.academy && <CheckinsCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
+          {auth.academy && <CheckinsCard key={`checkins-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <SpeakFeedbackCard onOpen={() => navigate('Post')} />}
-          {auth.academy && <FamiliesRing key={auth.academy.id} academy={auth.academy.id} onOpen={() => navigate('Families')} />}
+          {auth.academy && <FamiliesRing key={`families-${auth.academy.id}`} academy={auth.academy.id} onOpen={() => navigate('Families')} />}
           {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
-          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} onWeek={setLiveWeek} />}
+          {auth.academy && <LiveMyWeek key={`week-${auth.academy.id}`} academy={auth.academy} reloadKey={weekKey} onWeek={setLiveWeek} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>
             <NeedsYou
@@ -290,7 +290,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && <CoachSignals academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <CoachReactions academyId={auth.academy.id} />}
           {auth.academy && <CoachAnnounce academyId={auth.academy.id} />}
-          {auth.academy && role !== 'Coach' && <UnwellCard key={auth.academy.id} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
+          {auth.academy && role !== 'Coach' && <UnwellCard key={`unwell-${auth.academy.id}`} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
           {auth.academy && <TodayClasses academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
           {auth.academy&&<ParentConnectionApprovals academy={auth.academy.id} disabled={formBusy} onWorking={setFormBusy} />}
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>
