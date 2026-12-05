@@ -21,9 +21,10 @@ describe('splitByChild',()=>{
   it('full name disambiguates a shared first name',()=>{
     expect(splitByChild('Riya Das improved.',roster).items).toEqual([{studentId:'r2',text:'Riya Das improved.'}]);
   });
-  it('text with no names goes to unassigned',()=>{
-    const r=splitByChild('The class was noisy.',roster);
-    expect(r.items).toEqual([]);expect(r.unassigned).toBe('The class was noisy.');
+  it('text with no names and no group word goes to unassigned; a group remark goes to the batch note (P35 decision)',()=>{
+    const r=splitByChild('Something happened at four.',roster);
+    expect(r.items).toEqual([]);expect(r.unassigned).toBe('Something happened at four.');expect(r.batch).toBe('');
+    expect(splitByChild('The class was noisy.',roster)).toMatchObject({items:[],unassigned:'',batch:'The class was noisy.'});
   });
   it('does not guess nicknames or partial words',()=>{
     expect(splitByChild('Kabbu and Aanyas friend did well.',roster).items).toEqual([]);
@@ -31,7 +32,7 @@ describe('splitByChild',()=>{
   it('handles Hindi',()=>{
     const r=splitByChild('आरव ने आज अच्छा किया। कक्षा शांत थी।',roster);
     expect(r.items).toEqual([{studentId:'h',text:'आरव ने आज अच्छा किया।'}]);
-    expect(r.unassigned).toBe('कक्षा शांत थी।');
+    expect(r.unassigned).toBe('');expect(r.batch).toBe('कक्षा शांत थी।');
   });
   it('a sentence naming two children goes to unassigned, never to both parents (tutor decides)',()=>{
     const r=splitByChild('Aanya and Kabir worked together. Aanya hit Kabir.',roster);
@@ -49,7 +50,7 @@ describe('splitByChild',()=>{
   });
   it('empty roster and empty text',()=>{
     expect(splitByChild('Hello there.',[]).unassigned).toBe('Hello there.');
-    expect(splitByChild('',roster)).toEqual({items:[],unassigned:''});
+    expect(splitByChild('',roster)).toEqual({items:[],unassigned:'',batch:'',flags:[]});
   });
 });
 
