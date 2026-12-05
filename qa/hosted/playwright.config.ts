@@ -3,8 +3,10 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   ...base,
-  testDir: '.',
-  testMatch: /headless-live\.spec\.ts$/,
+  // QA standard folder: every read-only, fixture-backed spec in e2e/qa-hosted runs against the preview (Q6, 5 Dec).
+  testDir: '../..',
+  testMatch: [/qa\/hosted\/headless-live\.spec\.ts$/, /e2e\/qa-hosted\/.*\.spec\.ts$/],
+  testIgnore: [],
   fullyParallel: false,
   workers: 1,
   timeout: 45000,

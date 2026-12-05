@@ -1,0 +1,11 @@
+{
+  "test_id": "QA-X5-C02",
+  "screen": "Coach signup",
+  "viewport": "1280x800",
+  "url": "http://127.0.0.1:18081/coach/signup",
+  "loadMs": 785,
+  "axe": [],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 0
+}

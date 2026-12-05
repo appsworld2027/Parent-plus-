@@ -131,3 +131,29 @@ today
     expect(r.missing).toEqual(expect.arrayContaining(['Fixtures', 'Expected screens', 'Negative and boundary cases', 'X1 to X10']));
   });
 });
+
+// @ts-ignore plain ESM
+import { parseFeatures, prdTitles, prdIdsIn, prdBullets, draftPrdScenarios } from '../qa/ai-qa/lib/coverage.mjs';
+
+describe('PRD trace and drafted scenarios', () => {
+  const prd = '#### P9.9 Sample feature\n\nIntro.\n\n- Enforce code expiry and attempt limits.\n- Show the approved result.\n\n#### P9.10 Other\n- x\n';
+  const map = '| P9.9 | Partial | gap |\n| P9.9 | Partial | dup |\n| C1.1 | Built | ok |';
+  it('parses unique feature ids, titles and requirement bullets', () => {
+    expect(parseFeatures(map).map((f: any) => f.id)).toEqual(['P9.9', 'C1.1']);
+    expect(prdTitles(prd).get('P9.9')).toBe('Sample feature');
+    expect(prdBullets(prd, ['P9.9']).get('P9.9')).toHaveLength(2);
+  });
+  it('finds PRD ids mentioned in a contract', () => {
+    expect([...prdIdsIn('covers P1.2 and C4.1b, not P12 or 3.4')].sort()).toEqual(['C4.1b', 'P1.2']);
+  });
+  it('drafts NOT RUN rows with unique ids, a data row each, and the requirement as the oracle', () => {
+    const f = parseFeatures(map).slice(0, 1);
+    const { scen, data } = draftPrdScenarios({ slug: 's', features: f, titles: prdTitles(prd), bullets: prdBullets(prd, ['P9.9']) });
+    expect(scen.length).toBe(2 + 5);
+    expect(new Set(scen.map((r: any) => r.test_id)).size).toBe(scen.length);
+    expect(data.length).toBe(scen.length);
+    expect(scen.every((r: any) => r.status === 'NOT RUN')).toBe(true);
+    expect(scen[0].expected_result).toBe('Enforce code expiry and attempt limits');
+    expect(scen[0].test_type).toBe('Validation');
+  });
+});

@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: '.',
   // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
   testMatch: ['e2e/**/*.spec.ts', 'testing/v4/e2e/**/*.spec.ts'],
+  // Q5 cross-cutting audit is long (11 screens x 4 sizes); it runs in qa/hosted/playwright.config.ts, not in CI e2e.
+  testIgnore: ['e2e/qa-hosted/**'],
   outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
   fullyParallel: false,
   use: {
