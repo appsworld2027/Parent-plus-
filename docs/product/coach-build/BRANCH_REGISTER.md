@@ -37,6 +37,7 @@ Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/
 ## Branch register
 | Branch | Lane | Parent | Start SHA | Session | PR | Status |
 |---|---|---|---|---|---|---|
+| ai/v4-v1-shell | L1 shell | MM/development | 73c222c | Active \| PP \| V4 orchestrator L1 shell \| 04Dec | pending | IN PROGRESS (purpose: V1 gate G1; destination MM/development by PR) |
 | ai/v4-v0-audit | L0 | MM/development | 3673597 | PP-V4 · orchestrator | pending | IN PROGRESS |
 | claude/sharp-hopper-nlzzzs | other | MM/development | unverified | unknown | #173 | IN PROGRESS (not ours; counts toward limit) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | unverified | other tool | #156 | IN PROGRESS (counts) |
@@ -49,3 +50,6 @@ Active count: 7 of 5 (limit exceeded by open PRs #173, #156, #137, #174, #175, #
 
 ## Coordination note (4 Dec 2026)
 Session `PP | Coach | wave-0 foundations | 04Dec` already runs W1 (voice: recorder, voice-draft function, voice DB, parent receive path). Lane L2 voice and the minimum parent receive path belong to it; the V4 orchestrator does not start them. V4 orchestrator takes V1 shell (after slots free), the V0 audit, gates, and the register. Before any task, check open PRs and branches to avoid duplicate work.
+
+## Update 5 Dec 2026
+Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179. Voice (src/voice, src/observations, voice DB and function) belongs to session `Active | PP | Coach | W1 finish: voice feedback | 05Dec`; L1 does not touch it. Pack R-G2 allows fee reminders to one family, trial replies and invite links on WhatsApp; Q1/Q2 provisional defaults keep those 1:1 and progress-free.
