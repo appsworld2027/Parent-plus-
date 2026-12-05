@@ -1,4 +1,7 @@
 import { loadStaffAcademy } from './membership';
+import { rotateDraftSlot } from './draftLock';
+import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
+import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
@@ -119,22 +122,16 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     if (recovery && userId) void deviceStorage.setItem(RECOVERY_KEY, userId).catch(() => undefined);
   }, [recovery, userId]);
 
-  // Unsent drafts belong to one coach. A different coach signing in deletes them (SS-06).
+  // Unsent drafts belong to one coach and stay locked to them for 7 days (S-46): another coach signing in parks them, never deletes them.
   useEffect(() => {
     if (!userId) return;
     setError(current => (current === SESSION_ENDED ? '' : current));
     void (async () => {
       try {
         sessionEndedByService.current = false;
-        // Remove only the exact draft that was read, so a draft the new coach saves
-        // in the meantime is never deleted. Drafts also expire after 7 days (SS-05).
-        const expired = (savedAt: string) => Date.now() - Date.parse(savedAt) > 7 * 24 * 60 * 60 * 1000;
-        const attendance = await attendanceDrafts.read();
-        if (attendance && (attendance.owner !== userId || expired(attendance.savedAt))) {
-          await attendanceDrafts.clear({ owner: attendance.owner, academy: attendance.academy, session: attendance.session });
-        }
-        const observation = await observationDrafts.read();
-        if (observation && (observation.owner !== userId || expired(observation.savedAt))) await observationDrafts.clear(observation);
+        const now = Date.now();
+        await rotateDraftSlot(deviceStorage, { key: ATTENDANCE_DRAFT_KEY, userId, now, parse: parseAttendanceDraft });
+        await rotateDraftSlot(deviceStorage, { key: OBSERVATION_DRAFT_KEY, userId, now, parse: parseDeviceObservation });
       } catch { /* Ownership is still checked before any draft is shown. */ }
     })();
   }, [userId]);

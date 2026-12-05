@@ -39,12 +39,32 @@ Deno.serve(async (req: Request) => {
   const caller = createClient(url, anon, { global: { headers: { Authorization: auth } } });
   const who = await caller.auth.getUser();
   if (who.error || !who.data.user) return json({ error: 'Sign in first' }, 401);
-  let body: { action?: string; batch_id?: string; message?: string };
+  let body: { action?: string; batch_id?: string; link_id?: string; message?: string };
   try { body = await req.json(); } catch { return json({ error: 'Bad request' }, 400); }
   const admin = createClient(url, service);
   try {
     const keys = await vapid(admin);
     if (body.action === 'key') return json({ publicKey: keys.pub });
+    webpush.setVapidDetails('https://github.com/appsworld2027/parent-plus-', keys.pub, keys.priv);
+    const payload = JSON.stringify(pushPayload());
+    const deliver = async (rows: { endpoint: string; p256dh: string; auth: string }[]) => {
+      const list = rows.filter(t => safeEndpoint(t.endpoint)).slice(0, 1000);
+      let sent = 0, failed = 0;
+      await Promise.all(list.map(async t => {
+        try { await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { TTL: 86400, timeout: 10000 }); sent++; }
+        catch (e) { failed++; const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await admin.rpc('push_forget', { dead_endpoint: t.endpoint }); }
+      }));
+      return json({ sent, failed });
+    };
+    // {action:'connected', link_id} -> after a coach approves a connection, tell that one parent once (only when updates were delivered).
+    if (body.action === 'connected') {
+      if (!/^[0-9a-f-]{36}$/i.test(String(body.link_id ?? ''))) return json({ error: 'Invalid request' }, 400);
+      const mine = await caller.from('parent_coach_links').select('id').eq('id', body.link_id!).eq('active', true).maybeSingle();
+      if (mine.error || !mine.data) return json({ error: 'Not available' }, 403);
+      const one = await admin.rpc('connect_push_targets', { target_link: body.link_id });
+      if (one.error) throw one.error;
+      return deliver((one.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]);
+    }
     if (!/^[0-9a-f-]{36}$/i.test(String(body.batch_id ?? ''))) return json({ error: 'Invalid request' }, 400);
     // Only the coach who owns this batch (row-level security on batches) may push to its families.
     const batch = await caller.from('batches').select('id,name').eq('id', body.batch_id!).maybeSingle();
@@ -54,14 +74,6 @@ Deno.serve(async (req: Request) => {
     if (claim.error) return json({ error: claim.error.code === '54000' ? 'Too many messages to this batch. Try again later.' : 'Not available' }, claim.error.code === '54000' ? 429 : 403);
     const targets = await admin.rpc('push_targets', { target_batch: body.batch_id });
     if (targets.error) throw targets.error;
-    const list = ((targets.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]).filter(t => safeEndpoint(t.endpoint)).slice(0, 1000);
-    webpush.setVapidDetails('https://github.com/appsworld2027/parent-plus-', keys.pub, keys.priv);
-    const payload = JSON.stringify(pushPayload());
-    let sent = 0, failed = 0;
-    await Promise.all(list.map(async t => {
-      try { await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload, { TTL: 86400, timeout: 10000 }); sent++; }
-      catch (e) { failed++; const code = (e as { statusCode?: number }).statusCode; if (code === 404 || code === 410) await admin.rpc('push_forget', { dead_endpoint: t.endpoint }); }
-    }));
-    return json({ sent, failed });
+    return deliver((targets.data ?? []) as { endpoint: string; p256dh: string; auth: string }[]);
   } catch { return json({ error: 'Could not send' }, 500); }
 });

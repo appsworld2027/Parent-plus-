@@ -16,7 +16,7 @@ async function openFutureSchedule(page: Page, mutate?: () => void) {
 const cancelButton = (page: Page) => page.getByRole('button', { name: /^Cancel class Fictional Clay Class at/ });
 const reasonField = (page: Page) => page.getByLabel('Reason for cancelling (families will see it)');
 
-test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason, cancels and tells families', async ({ page }) => {
+test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason, cancels, sends nothing, then the coach sends the notice once', async ({ page }) => {
   await openFutureSchedule(page);
   await cancelButton(page).click();
   await expect(page.getByText('1 enrolled student')).toBeVisible();
@@ -28,7 +28,12 @@ test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason
   await expect(page.getByRole('status')).toContainText('Class cancelled');
   const saved = await page.evaluate(() => ({ status: window.__coachFixture.classes[0].status, reason: (window.__coachFixture.classes[0] as unknown as { cancel_reason: string }).cancel_reason, posts: (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? [] }));
   expect(saved.status).toBe('cancelled'); expect(saved.reason).toBe('Venue closed');
-  expect(saved.posts.join(' ')).toContain('Reason: Venue closed');
+  expect(saved.posts).toHaveLength(0);   // S-34 (v4): nothing is sent at cancel time
+  await expect(page.getByText('Families have not been told about this change.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send notice to 1 family', exact: true }).click();
+  await expect(page.getByText('In-app notice queued once for connected guardians.', { exact: false }).first()).toBeVisible();
+  const posts = await page.evaluate(() => (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? []);
+  expect(posts).toHaveLength(1); expect(posts.join(' ')).toContain('Reason: Venue closed');
   await expect(page.getByText('Cancelled: Venue closed')).toBeVisible();
 });
 

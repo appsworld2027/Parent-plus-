@@ -8,3 +8,8 @@ export function portfolioFor(child: string, media: ClassMedia[], consents: Media
   return media.filter(x => x.state === 'ready' && approved.has(x.id) && x.subject_ids.includes(child) && canUseMedia(consents, x.subject_ids, x.kind, true))
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
+export type HandoffRow = { student_id: string; media_ids: string[]; state: string };
+/** A coach-reviewed handoff for this child (not cancelled) is the coach's approval of the media in it for this family. */
+export function approvedMediaIds(handoffs: HandoffRow[], child: string): Set<string> {
+  return new Set(handoffs.filter(x => x.student_id === child && x.state !== 'cancelled').flatMap(x => x.media_ids));
+}
