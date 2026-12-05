@@ -72,7 +72,7 @@ Status words, and only these: **PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN**. 
 
 1. The task names the branch or PR. If it does not, QA tests the head of `MM/development` and says so.
 2. QA records branch, parent, commit SHA and its own branch in `docs/product/coach-build/BRANCH_REGISTER.md`.
-3. `npm run qa:ai:target -- --sha <commit> --deployments <file>` picks the **READY preview built from exactly that commit**, or says why none exists (`NO_PREVIEW`, `STALE_DEPLOYMENT`, `NOT_READY`, `PRODUCTION_ONLY`, `WRONG_BACKEND`). If no preview exists, QA creates one for that exact commit with the Vercel connector (`create_deployment` with the GitHub source: repo id, ref, sha); this is routine and was proven on 5 Dec. It never tests whatever a branch URL happens to serve.
+3. `npm run qa:ai:target -- --sha <commit> --deployments <file>` picks the **READY preview built from exactly that commit**, or says why none exists (`NO_PREVIEW`, `STALE_DEPLOYMENT`, `NOT_READY`, `PRODUCTION_ONLY`, `WRONG_BACKEND`). If no preview exists, QA creates one for that exact commit with the Vercel connector (`create_deployment` with the GitHub source: repo id, ref, sha); this is routine and was proven on 5 Dec. On every push to `MM/development` the workflow `vercel-preview-ensure.yml` does the same automatically if Vercel has not built the commit within about 80 seconds. It never tests whatever a branch URL happens to serve.
 4. Backend identity (`parentplus-dev`) is checked before any write.
 
 ## 8. Commands

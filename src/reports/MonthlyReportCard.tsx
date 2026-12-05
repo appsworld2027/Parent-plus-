@@ -6,6 +6,7 @@ import { randomUUID } from 'expo-crypto';
 import { supabase } from '../auth/client';
 import { wallTime } from '../classes/model';
 import { isSentReport, sendMonthlyReportInApp } from './sendReport';
+import { approveCard, draftCard, factsFingerprint } from './childCard';
 import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
 
 // Monthly progress report for one child (M2-23). Built only from attendance and recorded observations the coach already saved.
@@ -54,7 +55,14 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     if (!report || report.empty || sending || sent || !supabase) return;
     setSending(true); setSendError('');
     ids.current = ids.current ?? { obs: randomUUID(), req: randomUUID() };
-    try { await sendMonthlyReportInApp(supabase as never, { academy, student, text: report.text, observationId: ids.current.obs, requestId: ids.current.req, previewed: true }); setSent(true); }
+    try {
+      // S-27: the send is the coach's approval. Approval is tied to the records that were previewed; if they changed, nothing is sent and the card is re-previewed.
+      const shownFacts = { marks: shown!.marks, notes: shown!.notes, others: shown!.others };
+      const fresh = await loadFacts(supabase, academy, student, shown!.month, timezone);
+      if (current.current !== student) return;
+      if (factsFingerprint(fresh) !== factsFingerprint(shownFacts)) { ids.current = null; setView({ month: shown!.month, student, marks: fresh.marks, notes: fresh.notes, others: fresh.others }); setSendError('The records changed since you previewed this report, so the approval was withdrawn and nothing was sent. Read the updated report, then send again.'); return; }
+      try { approveCard(draftCard(report, fresh, shown!.month, student), fresh, new Date()); } catch (e) { setSendError(e instanceof Error ? e.message : 'This report cannot be approved.'); return; }
+      await sendMonthlyReportInApp(supabase as never, { academy, student, text: report.text, observationId: ids.current.obs, requestId: ids.current.req, previewed: true }); setSent(true); }
     catch { setSendError('The report could not be sent. Nothing was lost. Check the connection and try again.'); }
     finally { setSending(false); }
   }

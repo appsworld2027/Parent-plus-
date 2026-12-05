@@ -25,6 +25,8 @@ beforeAll(async () => {
   db = await supabaseDatabase();
   await db.exec(readFileSync('supabase/candidates/202611290034_coach_plus_p5.sql', 'utf8'));
   await db.exec(readFileSync('supabase/candidates/202611300071_makeup_classes.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612051310_makeup_request_accept.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612051830_makeup_oracle_seams.sql', 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [otherCoach, 'o']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Studio'),($3,$4,'Other Studio')`, [academy, coach, otherAcademy, otherCoach]);
@@ -84,20 +86,20 @@ describe('S-35 make-up flow (database)', () => {
     await db.query(`select public.offer_makeup($1,$2,$3)`, [cancelled, kiara, 'x'.repeat(120)]);
   });
 
-  blocked('P42', 'S-35 T8 the parent can request a make-up and accept a proposed class: parent-callable request_makeup, propose_makeup and accept_makeup exist', async () => {
+  it('S-35 T8 the parent can request a make-up and accept a proposed class: parent-callable request_makeup, propose_makeup and accept_makeup exist', async () => {
     await db.exec('reset role');
     const r = await db.query<{ proname: string; ok: boolean }>(`select p.proname, has_function_privilege('authenticated', p.oid, 'execute') as ok from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('request_makeup','propose_makeup','accept_makeup') order by 1`);
     expect(r.rows.map(x => x.proname), 'the flow is coach-offer only today: no parent request or parent accept functions').toEqual(['accept_makeup', 'propose_makeup', 'request_makeup']);
     expect(r.rows.every(x => x.ok)).toBe(true);
-  }, 'V4');
-  blocked('P42', 'S-35 T9 a full make-up class (capacity 8 of 8) refuses and a class with 7 of 8 accepts: classes carry a capacity', async () => {
+  });
+  it('S-35 T9 a full make-up class (capacity 8 of 8) refuses and a class with 7 of 8 accepts: classes carry a capacity', async () => {
     await db.exec('reset role');
     const col = await db.query(`select column_name from information_schema.columns where table_schema='public' and table_name in ('batches','class_sessions') and column_name in ('capacity','seats','max_children')`);
     expect(col.rows.length, 'no capacity column on batches or class_sessions, so a full class cannot be refused').toBeGreaterThan(0);
-  }, 'V4');
-  blocked('P42', 'S-35 T10 an expired proposal cannot be accepted: an offer has an expiry state', async () => {
+  });
+  it('S-35 T10 an expired proposal cannot be accepted: an offer has an expiry state', async () => {
     await db.exec('reset role');
     const c = await db.query(`select pg_get_constraintdef(c.oid) as d from pg_constraint c join pg_class t on t.oid=c.conrelid where t.relname='makeup_offers' and c.contype='c' and pg_get_constraintdef(c.oid) like '%status%'`);
     expect((c.rows as { d: string }[]).map(r => r.d).join(' '), 'makeup_offers.status has no expired state').toContain('expired');
-  }, 'V4');
+  });
 });

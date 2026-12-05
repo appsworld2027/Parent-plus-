@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { deviceStorage } from '../deviceStorage';
 import { supabase } from '../auth/client';
 import { loadCoachPath, reconcileServer, sharePath, type RpcClient, type ServerPath } from './sync';
-import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, type PathDrafter, type Stage, type TeachingPath } from './path';
+import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, TALK_QUESTIONS, TALK_HINT, type PathDrafter, type Stage, type TeachingPath } from './path';
 import { loadPath, savePathLocal, type KV } from './store';
 
 const Btn = ({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) =>
@@ -52,7 +52,7 @@ export function StageEditor({ initial, source, busy, error, onChange, onApprove,
 type Mode = 'view' | 'talk' | 'edit';
 // Teaching path card for one batch (device storage only; B3 adds the database and parent view).
 export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV, drafter = templateDrafter, now = () => new Date(), client = supabase as unknown as RpcClient | null }: { academy: string; batch: string; storage?: KV; drafter?: PathDrafter; now?: () => Date; client?: RpcClient | null }) {
-  const [path, setPath] = useState<TeachingPath | null>(null); const [loadFailed, setLoadFailed] = useState(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const [mode, setMode] = useState<Mode>('view'); const [parents, setParents] = useState<ParentsState>({ kind: 'none' }); const [talk, setTalk] = useState('');
+  const [path, setPath] = useState<TeachingPath | null>(null); const [loadFailed, setLoadFailed] = useState(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const [mode, setMode] = useState<Mode>('view'); const [parents, setParents] = useState<ParentsState>({ kind: 'none' }); const [answers, setAnswers] = useState<string[]>(['', '', '', '']); const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false); const [sharing, setSharing] = useState(false); const latest = useRef<TeachingPath | null>(null); const [error, setError] = useState(''); const [notice, setNotice] = useState('');
   useEffect(() => { let on = true; setPath(null); setLoadFailed(false); setMode('view'); setError(''); setNotice(''); void loadPath(storage, academy, batch).then(async p => {
     let server: ServerPath | null = null, unchecked = false;
@@ -67,8 +67,8 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
   // Keystroke autosave waits for a pause so a phone is not rewritten on every letter.
   function autosave(next: TeachingPath) { latest.current = next; setPath(next); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { void persist(next); }, 600); }
   async function makeDraft() {
-    if (busy) return; if (!talk.trim()) { setError('Describe how you teach, in a few sentences.'); return; }
-    setBusy(true); setError(''); const r = await draftWithFallback(drafter, talk); const ok = await persist(saveDraft(path!, r.stages, r.source)); setBusy(false);
+    if (busy) return; const talk = answers.filter(a => a.trim()).join('\n'); if (!talk.trim()) { setError('Describe how you teach, in a few sentences.'); return; }
+    setBusy(true); setError(''); const r = await draftWithFallback(drafter, talk, answers); const ok = await persist(saveDraft(path!, r.stages, r.source)); setBusy(false);
     if (r.failed) setNotice('The draft could not be made. Write your stages by hand.'); else setNotice('');
     if (ok) setMode('edit');
   }
@@ -96,10 +96,13 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
     <Text accessibilityRole="header" style={s.title}>Teaching path</Text>
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {mode === 'view' && !!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-    {mode === 'view' && <PathView path={path} parents={parents} sharing={sharing} onShare={() => { void share(path); }} onDescribe={() => { setTalk(''); setError(''); setNotice(''); setMode('talk'); }} onEditDraft={() => { setError(''); setMode('edit'); }} />}
+    {mode === 'view' && <PathView path={path} parents={parents} sharing={sharing} onShare={() => { void share(path); }} onDescribe={() => { setAnswers(['', '', '', '']); setStep(0); setError(''); setNotice(''); setMode('talk'); }} onEditDraft={() => { setError(''); setMode('edit'); }} />}
     {mode === 'talk' && <View>
-      <Text style={s.line}>How do you teach a new child? What tells you they are ready for the next thing?</Text>
-      <TextInput accessibilityLabel="Describe how you teach" value={talk} onChangeText={v => { setTalk(v); setError(''); }} multiline placeholder="Type a few sentences in your own words" style={[s.input, { minHeight: 100 }]} editable={!busy} />
+      <Text style={s.small}>Question {step + 1} of {TALK_QUESTIONS.length}. {TALK_HINT}</Text>
+      <Text style={s.line}>{TALK_QUESTIONS[step]}</Text>
+      <TextInput accessibilityLabel={TALK_QUESTIONS[step]} value={answers[step]} onChangeText={v => { setAnswers(answers.map((x, i) => i === step ? v : x)); setError(''); }} multiline placeholder="Your own words" style={[s.input, { minHeight: 80 }]} editable={!busy} />
+      {step > 0 && <Btn label="Previous question" onPress={() => setStep(step - 1)} disabled={busy} secondary />}
+      {step < TALK_QUESTIONS.length - 1 && <Btn label="Next question" onPress={() => setStep(step + 1)} disabled={busy} secondary />}
       {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
       <Btn label={busy ? 'Drafting…' : 'Draft my path'} onPress={() => { void makeDraft(); }} disabled={busy} />
       <Btn label="Back" onPress={() => setMode('view')} disabled={busy} secondary />

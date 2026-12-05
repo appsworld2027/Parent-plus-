@@ -4,6 +4,7 @@ import path from 'node:path';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { backend, login } from '../../../../e2e/support/backend';
+import { fakeMicrophone, voiceStub as v4VoiceStub } from '../../e2e/voiceStub';
 // V2 Speak states: app (fictional fixtures, stubbed transcriber) and prototype v4, 412x915 @2x, into ./screens.
 const shots = path.join(__dirname, 'screens');
 const FILE = path.resolve(__dirname, '../../../../e2e/fixtures/voice-sample.wav');
@@ -73,6 +74,42 @@ test('app Speak review, all skipped', async ({ page }) => {
   await toSpeak(page); await expect(page.getByText('Needs assigning', { exact: false }).first()).toBeVisible({ timeout: 15_000 });
   await page.getByRole('button', { name: /^Skip / }).first().click(); await page.getByRole('button', { name: /^Skip / }).first().click();
   await expect(page.getByText('There is nothing to send.', { exact: true })).toBeVisible(); await snap(page, 'app-speak-nothing-to-send.png');
+});
+
+// G2d states: the dedicated Speak screen with a four-child roster, a Parent Plus family link for the first child only (so one pill is "In their inbox", the rest "Held").
+async function linkOne(page: Page) {
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    window.fetch = async (input: any, init?: any) => {
+      const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (raw.startsWith('blob:') || raw.startsWith('data:') || !raw.endsWith('/rpc/get_coach_families')) return original(input, init);
+      const kids = (window as any).__coachFixture.roster.students as { id: string; name: string }[];
+      return new Response(JSON.stringify(kids.map((k, n) => ({ student_id: k.id, student_name: k.name, status: n === 0 ? 'connected' : 'invited', link_id: n === 0 ? 'l1' : null, request_id: null, held_count: 0, oldest_held_expires_at: null }))), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    };
+  });
+}
+// Same steps as the shared openSpeak helper, with the family-link stub added AFTER the backend fixture so it wraps it.
+async function openSpeakLinked(page: Page, scenario: 'p1', mic = false) {
+  await backend(page, { academy: true, readyClass: true }); await v4VoiceStub(page, { scenario }); if (mic) await fakeMicrophone(page); await linkOne(page); await login(page);
+  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeEnabled();
+  await page.getByRole('combobox', { name: 'Feedback batch', exact: true }).selectOption(await page.evaluate(() => (window as any).__coachFixture.roster.batches[0].id));
+  await page.getByRole('button', { name: 'Speak feedback', exact: true }).click();
+}
+test('app Speak review, happy path', async ({ page }) => {
+  await openSpeakLinked(page, 'p1'); await page.getByLabel('Upload a recording').setInputFiles(FILE);
+  await expect(page.getByText('Notes by child', { exact: true })).toBeVisible({ timeout: 15_000 }); await expect(page.getByText('In their Parent Plus inbox').first()).toBeVisible(); await snap(page, 'app-speak-review-happy.png');
+  await page.getByRole('button', { name: 'Send to parents', exact: true }).click(); await expect(page.getByText('Approved. The audio was deleted. Nothing went to WhatsApp.')).toBeVisible(); await snap(page, 'app-speak-done.png');
+});
+test('app Speak review, 180 s cap', async ({ page }) => {
+  await openSpeakLinked(page, 'p1', true); await page.clock.install();
+  await page.getByRole('button', { name: 'Start recording', exact: true }).click(); await page.clock.runFor(180_000);
+  await expect(page.getByText('Reached 180 seconds. We used what was said.').first()).toBeVisible({ timeout: 15_000 }); await snap(page, 'app-speak-cap-180.png');
+});
+test('app Speak discarded', async ({ page }) => {
+  await openSpeakLinked(page, 'p1'); await page.getByLabel('Upload a recording').setInputFiles(FILE);
+  await expect(page.getByText('Notes by child', { exact: true })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole('button', { name: 'Discard recording and draft', exact: true }).click(); await expect(page.getByText('Discarded. The audio was deleted.')).toBeVisible(); await snap(page, 'app-speak-discarded.png');
 });
 
 test('prototype v4 Speak states', async ({ page }) => {

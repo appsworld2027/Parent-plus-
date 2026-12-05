@@ -44,14 +44,14 @@ describe('S-16 My Week clash and travel', () => {
   });
   it('S-16 T6 an empty week says so', () => { const w = buildWeek([A([])], '2026-12-05'); expect(w.empty).toBe(true); expect(w.message).toBe('No classes this week.'); });
 
-  blocked('P42', 'S-16 T7 a private lesson of my own (17:30-18:00) overlapping the 17:00-18:00 batch shows on My Week and both are a clash', () => {
+  it('S-16 T7 a private lesson of my own (17:30-18:00) overlapping the 17:00-18:00 batch shows on My Week and both are a clash', () => {
     const own = [{ id: 'x1', date: '2026-12-05', start: '17:30', end: '18:00', place: 'Fictional home visit' }];
     const w = (buildWeek as unknown as (a: WeekAcademy[], start: string, own?: unknown[]) => ReturnType<typeof buildWeek>)([A([s('1', 'b1', at('17:00'), at('18:00'))])], '2026-12-05', own);
     const items = day(w).items;
     expect(items.length, 'the private lesson must appear as its own item next to the batch').toBe(2);
     expect(items.every(i => i.clash)).toBe(true);
-  }, 'V4');
-  blocked('P42', 'S-16 T8 two places 20 minutes apart warn "Only 20 minutes to reach the next place."; exactly 30 minutes does not', () => {
+  });
+  it('S-16 T8 two places 20 minutes apart warn "Only 20 minutes to reach the next place."; exactly 30 minutes does not', () => {
     const week = (gapMin: number) => {
       const start = new Date(Date.parse(at('18:00')) + gapMin * 60000).toISOString(), end2 = new Date(Date.parse(start) + 3600000).toISOString();
       return JSON.stringify(buildWeek([A([s('1', 'b1', at('17:00'), at('18:00'))]), B([s('2', 'c1', start, end2)])], '2026-12-05'));
@@ -59,9 +59,9 @@ describe('S-16 My Week clash and travel', () => {
     expect(week(20)).toContain('Only 20 minutes to reach the next place.');
     expect(week(29)).toContain('Only 29 minutes to reach the next place.');
     expect(week(30)).not.toMatch(/minutes to reach/);
-  }, 'V4');
-  blocked('P42', 'S-16 T9 the clash message names the other place: "Clash: overlaps <place>."', () => {
+  });
+  it('S-16 T9 the clash message names the other place: "Clash: overlaps <place>."', () => {
     const w = buildWeek([A([s('1', 'b1', at('17:00'), at('18:00'))]), B([s('2', 'c1', at('17:30'), at('18:30'))])], '2026-12-05');
     expect(JSON.stringify(w)).toMatch(/Clash: overlaps /);
-  }, 'V4');
+  });
 });
