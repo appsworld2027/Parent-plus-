@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ✓  1 e2e/qa-hosted/coach-v1-v4-live.spec.ts:10:1 › Q8-V1-L01 sign-in screen loads from the preview with no page errors (823ms)
+  ✓  2 e2e/qa-hosted/coach-v1-v4-live.spec.ts:23:1 › Q8-V1-L02 unknown account against real parentplus-dev: plain message, no raw error, stays on sign-in (1.9s)
+  ✓  3 e2e/qa-hosted/coach-v1-v4-live.spec.ts:39:1 › Q8-V1-L03 empty submit makes zero auth requests (2.3s)
+  ✓  4 e2e/qa-hosted/coach-v1-v4.spec.ts:18:1 › Q2-V1-001 coach signs in and lands on Today (1.1s)
+  ✓  5 e2e/qa-hosted/coach-v1-v4.spec.ts:26:1 › Q2-V1-002 wrong password shows a plain message and stays on sign-in (1.0s)
+  ✓  6 e2e/qa-hosted/coach-v1-v4.spec.ts:38:1 › Q2-V3-001 Schedule lists today's class and opens attendance with nobody pre-marked (1.2s)
+  ✓  7 e2e/qa-hosted/coach-v1-v4.spec.ts:45:1 › Q2-V3-002 coach marks all three and saves once; the saved state is shown (1.5s)
+  ✓  8 e2e/qa-hosted/coach-v1-v4.spec.ts:55:1 › Q2-V3-003 saving with children unmarked saves nothing and names them (1.1s)
+  ✓  9 e2e/qa-hosted/coach-v1-v4.spec.ts:63:1 › Q2-V2-001 voice feedback: record, review one note per child, send in-app only (1.4s)
+
+  9 passed (13.3s)
