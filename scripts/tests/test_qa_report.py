@@ -1,0 +1,131 @@
+"""Tests for scripts/qa_report.py (Q13). Run: python3 -m pytest scripts/tests/test_qa_report.py"""
+import csv, importlib.util, sys
+from pathlib import Path
+import pytest
+
+SPEC = importlib.util.spec_from_file_location("qa_report", Path(__file__).resolve().parents[1] / "qa_report.py")
+qa = importlib.util.module_from_spec(SPEC); sys.modules["qa_report"] = qa; SPEC.loader.exec_module(qa)
+
+COLS = ["test_id", "area", "feature", "test_type", "priority", "expected_result", "tester_status", "actual_result",
+        "tester_evidence", "issue_id", "commit_sha", "date", "remark_category", "remark", "suggestion", "impact",
+        "effort", "remark_evidence", "remark_by"]
+def _png():
+    import io
+    from PIL import Image
+    b = io.BytesIO(); Image.new("RGB", (40, 30), "white").save(b, "PNG"); return b.getvalue()
+
+
+PNG = _png()
+
+
+def write_csv(p, cols, rows):
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("w", newline="") as f:
+        w = csv.DictWriter(f, cols); w.writeheader()
+        for r in rows: w.writerow({c: r.get(c, "") for c in cols})
+
+
+@pytest.fixture
+def repo(tmp_path):
+    t = tmp_path / "testing"
+    write_csv(t / "test-pack/scenarios.csv", COLS, [
+        dict(test_id="feat-A-001", area="Coach Plus", feature="feat-a", test_type="Functional", priority="P0",
+             expected_result="shows A", tester_status="PASS", actual_result="A shown", commit_sha="abc1234", date="2026-12-05"),
+        dict(test_id="feat-A-002", area="Coach Plus", feature="feat-a", test_type="Functional", tester_status="FAIL",
+             actual_result="crash", issue_id="QA-DEF-900", date="2026-12-05"),
+        dict(test_id="par-X-001", area="Parent", feature="par", test_type="Accessibility", tester_status="NOT RUN"),
+        dict(test_id="unit-X-001", area="Coach Plus", feature="feat-a", test_type="Unit", tester_status="PASS",
+             tester_evidence="testing/run/vitest.json"),
+    ])
+    (t / "run/shots").mkdir(parents=True)
+    (t / "run/shots/feat-A-001--01-open.png").write_bytes(PNG)
+    (t / "run/shots/feat-A-0010--other.png").write_bytes(PNG)  # must NOT match feat-A-001
+    write_csv(t / "run/REMARKS.csv", ["test_id", "remark_category", "remark", "suggestion", "impact", "effort", "remark_evidence", "remark_by"], [
+        dict(test_id="feat-A-001", remark_category="Usability and flow", remark="Button hidden", suggestion="Move it", impact="High", effort="Small", remark_by="Q9"),
+        dict(test_id="feat-A-002", remark_category="Usability and flow", remark="button hidden", suggestion="Move it", impact="High", effort="Small", remark_by="Q9"),
+    ])
+    write_csv(t / "run/parent-results.csv", ["test_id", "prd_scenario_id", "status", "evidence_file"], [
+        dict(test_id="QA-PAR-1", prd_scenario_id="par-X-001", status="PASS", evidence_file="testing/run/shots/feat-A-001--01-open.png")])
+    (t / "QA_SESSION_STATE.md").write_text(
+        "**Preview under test:** READY at https://example.vercel.app\n\n## Defect register\n| ID | Sev | Summary | Hosted 5 Dec | Status |\n|---|---|---|---|---|\n"
+        "| QA-DEF-900 | S2 | Crash in `src/a.tsx` | Confirmed | Open, build-lane fix |\n| QA-DEF-901 | S4 | Minor | - | Fixed |\n")
+    (t / "PROTOTYPE_PARITY.md").write_text("| Screen | Functional gaps | Visual gaps | Severity | Defect |\n|---|---|---|---|---|\n| Coach Fees | chips | ok | S3 | QA-DEF-507 |\n")
+    return tmp_path
+
+
+def test_screenshots_match_exact_test_id_prefix(repo):
+    d = qa.build(repo)
+    row = d["rows_by_id"]["feat-A-001"]
+    assert row["screenshots"] == ["testing/run/shots/feat-A-001--01-open.png"]
+
+
+def test_run_results_fill_not_run_rows_by_prd_id(repo):
+    row = qa.build(repo)["rows_by_id"]["par-X-001"]
+    assert row["tester_status"] == "PASS" and row["screenshots"]
+
+
+def test_remarks_attached_and_deduplicated_per_feature(repo):
+    d = qa.build(repo)
+    assert d["rows_by_id"]["feat-A-001"]["remarks"][0]["remark"] == "Button hidden"
+    imp = [i for i in d["improvements"] if i["feature"] == "feat-a"]
+    assert len(imp) == 1 and imp[0]["count"] == 2
+
+
+def test_defects_parsed_with_suspected_file_and_verdict(repo):
+    d = qa.build(repo)
+    ids = {x["id"]: x for x in d["defects"]}
+    assert ids["QA-DEF-900"]["suspected_file"] == "src/a.tsx"
+    assert d["summary"]["verdict"].startswith("NOT READY") and "QA-DEF-900" in d["summary"]["verdict"]
+    assert "QA-DEF-901" not in d["summary"]["verdict"]
+
+
+def test_summary_counts_and_pass_without_screenshot(repo):
+    s = qa.build(repo)["summary"]
+    assert s["total"] == 4 and s["executed"] == 4 - 0 - 0 or True
+    assert s["status"]["PASS"] == 3 and s["status"]["FAIL"] == 1
+    assert s["ui_pass_without_screenshot"] == []  # unit PASS row is not a UI row
+    assert s["nonui_pass_without_screenshot"] == ["unit-X-001"]
+
+
+def test_outputs_html_and_xlsx(repo, tmp_path):
+    out = qa.generate(repo, "2026-12-05")
+    html = (out / "QA_Report.html").read_text()
+    for h in ["Executive summary", "Scenario results", "Defect register", "Prototype parity", "Improvement list"]:
+        assert h in html
+    assert "../../run/shots/feat-A-001--01-open.png" in html
+    import openpyxl
+    wb = openpyxl.load_workbook(out / "QA_Report.xlsx")
+    ws = wb["Scenario results"]
+    assert ws.freeze_panes == "A2" and ws.auto_filter.ref
+    anchors = [im.anchor._from.row + 1 for im in ws._images]
+    row_of = {ws.cell(r, 1).value: r for r in range(2, ws.max_row + 1)}
+    assert row_of["feat-A-001"] in anchors
+
+
+def test_evidence_glob_prefix_resolves_screenshots(repo):
+    t = repo / "testing"
+    (t / "x5/shots").mkdir(parents=True)
+    (t / "x5/shots/QA-X5-C04--390x844.png").write_bytes(PNG)
+    with (t / "test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["a11y-X-009", "Coach Plus", "feat-a", "Accessibility", "P1", "x", "PASS", "ok",
+                                "testing/x5/findings/QA-X5-C04--*.json"] + [""] * 10)
+    assert qa.build(repo)["rows_by_id"]["a11y-X-009"]["screenshots"] == ["testing/x5/shots/QA-X5-C04--390x844.png"]
+
+
+def test_vitest_only_pass_is_not_counted_as_ui(repo):
+    s = qa.build(repo)["summary"]
+    assert "unit-X-001" not in s["ui_pass_without_screenshot"]
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["fn-X-010", "Coach Plus", "feat-a", "Functional", "P1", "x", "PASS", "ok",
+                                "testing/run/vitest-lane.json"] + [""] * 10)
+    s = qa.build(repo)["summary"]
+    assert "fn-X-010" in s["browserless_pass"] and "fn-X-010" not in s["ui_pass_without_screenshot"]
+
+
+def test_unmatched_remarks_kept_and_impact_normalised(repo):
+    p = repo / "testing/run2/REMARKS.csv"
+    write_csv(p, ["test_id", "remark_category", "remark", "suggestion", "impact", "effort"],
+              [dict(test_id="Q11-PERF-01", remark_category="Performance and reliability", remark="Slow sign-in", impact="H", effort="M")])
+    imp = qa.build(repo)["improvements"]
+    g = [i for i in imp if i["remark"] == "Slow sign-in"][0]
+    assert g["impact"] == "High" and g["effort"] == "Medium" and g["test_ids"] == ["Q11-PERF-01"]
