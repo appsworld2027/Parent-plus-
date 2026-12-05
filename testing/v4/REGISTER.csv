@@ -31,7 +31,7 @@ S-29,scenario,"UPI amount, I paid, single receipt on double confirm",tests/fee-r
 S-30,scenario,"Part payment, receipt reversal, reason required",tests/fee-receipts.test.ts,D B,V5,,not run,,testing/v4/scenarios/S-30-part-payment-reversal.md,,,
 S-31,scenario,"Dispute, credit note cap, void rule",tests/fee-disputes-candidate.test.ts,D,V5,,not run,,testing/v4/scenarios/S-31-dispute-credit-note-void.md,,,
 S-32,scenario,Follow-up cannot close with balance,tests/followups.test.ts,U,V5,,not run,,testing/v4/scenarios/S-32-followup-cannot-close-with-balance.md,,,
-S-33,scenario,"Cannot teach today cancels all, no health reason",tests/unwell-notice.test.ts,B,V1,2026-12-05,pass (unit),,testing/v4/scenarios/S-33-cannot-teach-today-cancels-all.md,testing/v4/unit/g1-scenarios.test.ts,,"Notice says ""unavailable"", no health detail; coach note with a health word is dropped from the family notice. Database leg NOT RUN"
+S-33,scenario,"Cannot teach today cancels all, no health reason",tests/unwell-notice.test.ts,B,V1,2026-12-05,pass (unit),testing/v4/runs/2026-12-05-V1,testing/v4/scenarios/S-33-cannot-teach-today-cancels-all.md,testing/v4/unit/g1-scenarios.test.ts,,"Notice says ""unavailable"", no health detail; coach note with a health word is dropped from the family notice. Database leg NOT RUN"
 S-34,scenario,"Rain cancel, notice not yet sent, restore no duplicate",tests/cancel-reason.test.ts,B,V1,,not run,,testing/v4/scenarios/S-34-rain-cancel-notice-not-sent.md,testing/v4/unit/g1-scenarios.test.ts,P27,"Reason rules pass; ""notice not yet sent"" journey NOT RUN"
 S-35,scenario,"Make-up request/propose/accept, full class refused",tests/makeup-classes.test.ts,D B,V4,,not run,,testing/v4/scenarios/S-35-makeup-class-flow.md,,,
 S-36,scenario,Hall rental ends within 45 days warns,tests/venue-reschedule.test.ts,U,V6,,not run,,testing/v4/scenarios/S-36-hall-rental-ends-soon.md,,,
@@ -45,9 +45,9 @@ S-43,scenario,Problem report scrubbing,tests/diagnostics.test.ts,U,V8,,not run,,
 S-44,scenario,Safeguarding alert failure shows call now,tests/safety-flags.test.ts,B,V8,,not run,,testing/v4/scenarios/S-44-urgent-safeguarding-call-now.md,,,
 S-45,scenario,Data export and closure request verification,tests/data-requests.test.ts,D,V8,,not run,,testing/v4/scenarios/S-45-data-export-closure-request.md,,,
 S-46,scenario,"Unsent drafts locked 7 days, sign-out warnings",e2e/auth.spec.ts,B,V1,,not run,,testing/v4/scenarios/S-46-unsent-drafts-locked-7-days.md,testing/v4/unit/g1-privacy.test.ts,P27,Push-body leg passes; unsent-draft lock and sign-out warnings NOT RUN
-V4-CON-01,contract,Contracts folder has exactly three pure contracts,testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,,,testing/v4/unit/contracts/contracts-static.test.ts,,
-V4-CON-02,contract,Contracts import nothing (no UI or I/O),testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,,,testing/v4/unit/contracts/contracts-static.test.ts,,
-V4-CON-03,contract,No child name or free-text field in any contract type,testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,,,testing/v4/unit/contracts/contracts-static.test.ts,,
-V4-CON-04,contract,Update delivery states and legal transitions,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,,,tests/contracts-delivery.test.ts,,
-V4-CON-05,contract,Held update 30-day expiry and deliver rules,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,,,tests/contracts-delivery.test.ts,,
-V4-CON-06,contract,Push payload content-free at compile time and run time,tests/contracts-notification.test.ts,U B,V1b,2026-12-05,pass,,,tests/contracts-notification.test.ts,,
+V4-CON-01,contract,Contracts folder has exactly three pure contracts,testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,testing/v4/unit/contracts/contracts-static.test.ts,,
+V4-CON-02,contract,Contracts import nothing (no UI or I/O),testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,testing/v4/unit/contracts/contracts-static.test.ts,,
+V4-CON-03,contract,No child name or free-text field in any contract type,testing/v4/unit/contracts/contracts-static.test.ts,U,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,testing/v4/unit/contracts/contracts-static.test.ts,,
+V4-CON-04,contract,Update delivery states and legal transitions,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-delivery.test.ts,,
+V4-CON-05,contract,Held update 30-day expiry and deliver rules,tests/contracts-delivery.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-delivery.test.ts,,
+V4-CON-06,contract,Push payload content-free at compile time and run time,tests/contracts-notification.test.ts,U B,V1b,2026-12-05,pass,testing/v4/runs/2026-12-05-V1b,,tests/contracts-notification.test.ts,,

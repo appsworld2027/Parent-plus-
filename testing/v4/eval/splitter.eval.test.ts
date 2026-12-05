@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { splitByChild } from '../../../supabase/functions/voice-draft/splitByChild';
-import { STRICT, hasWord } from '../helpers';
+import { blocked, hasWord } from '../helpers';
 
 type Child = { id: string; name: string };
 type Expect = { assigned: Record<string, string[]>; unassigned: string[]; noItems: string[]; batch: string[]; flags: string[] };
@@ -20,11 +20,9 @@ const knownRed = new Set<string>((read('known-red.json') as { ids: string[] }).i
 type Result = ReturnType<typeof splitByChild> & { batch?: string; flags?: string[] };
 const run = (c: { roster: string; transcript: string }): Result => splitByChild(c.transcript, evalSet.rosters[c.roster]) as Result;
 
-/** Red until delivered: it.fails in the default run (keeps `npm run check` green), plain it under V4_STRICT=1. Never skipped. */
+/** Known-red ids (known-red.json) use blocked(): must fail by assertion in the default run, plain red in the gate run. */
 function t(id: string, title: string, fn: () => void) {
-  const red = knownRed.has(id);
-  const name = `${title}${red ? ' [BLOCKED-BY P29]' : ''}`;
-  return red && !STRICT ? it.fails(name, fn) : it(name, fn);
+  return knownRed.has(id) ? blocked('P29', title, fn, 'V2') : it(title, fn);
 }
 
 function check(c: { roster: string; transcript: string; expect: Expect }) {
