@@ -48,10 +48,11 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | qa/coach-keyboard-contract-20261203 | QA | MM/development | other tool | #137 | MERGED 5 Dec; removed |
 | ai/docs-consolidation-20261205 | L0 docs | MM/development | Governance orchestrator | #179 | MERGED 73c222c; removed |
 | ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
-| ai/coach-w1-finish-20261205 | L2 voice | MM/development (start 73c222c) | W1 finish (P29, child of orchestrator) | #184 | IN PROGRESS until merged into MM/development; owns src/voice, src/observations, voice candidate and function, docs/product/coach-w1-voice-feedback |
+| ai/coach-w1-finish-20261205 | L2 voice | MM/development (start 73c222c) | W1 finish (P29, child of orchestrator) | #184 #186 | MERGED (413f44f, 7bd6ca9, 5 Dec); 0 commits ahead; owns src/voice, src/observations, voice candidate and function, docs/product/coach-w1-voice-feedback |
 | ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
 | ai/v4-test-author-20261205 | L0 tests (testing/v4) | MM/development | P30 independent test author | #183 | MERGED 34e9e16 (was ACTIVE since 5 Dec @ 36c834c; purpose: scenario specs, REGISTER, eval set, G1/G2 checks; owns `testing/v4/**` and test-config include globs only; destination MM/development by PR) |
 | qa/ai-qa-module | L9 QA (qa/ai-qa, tests/ai-qa-module.test.ts, docs/quality blocker register, qa-lab.yml status step) | MM/development (start SHA 7e95465) | independent AI QA role, founder request 5 Dec | tbd | ACTIVE. QA pool (separate limit of five, founder 5 Dec 10:07 IST). Sessions for QA work are named `Claude QA | <Purpose>` |
+| ai/v4-contracts-20261205 | L0 contracts (src/contracts, tests/contracts-*, testing/v4/unit/contracts) | MM/development (start 413f44f) | P34 shared contracts lane (child of P28) | #188 | MERGED 473f3ee: purpose typed cross-lane contracts (update delivery, held update, notification payload); destination MM/development by PR |
 | qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
 Active AI branches: 3, plus 2 held = 5 (P30 branch merged). Lane branches L3 to L8 are created only when a slot is free.
