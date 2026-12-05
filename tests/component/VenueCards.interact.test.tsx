@@ -35,6 +35,22 @@ describe('VenueNoteCard', () => {
     await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick(); expect(text()).toContain('Venue note could not be loaded.'); expect(el('Try again')).toBeTruthy();
   });
 });
+describe('VenueNoteCard rental end (S-36 mount)', () => {
+  it('S-36 the owner sees the rental end field under the venue note, prefilled with the saved date, and saving calls save_venue_rental_end once', async () => {
+    const calls: [string, any][] = []; const client: any = { from: () => q({ venue: 'Fictional Hall', rent_note: '', rent_ends_on: '2035-03-10' }), rpc: async (name: string, a: any) => { calls.push([name, a]); return { data: true, error: null }; } };
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick();
+    expect((el('Rental end date') as HTMLInputElement).value).toBe('2035-03-10');
+    await type('Rental end date', '2035-04-01'); await click('Save rental end');
+    expect(calls.filter(c => c[0] === 'save_venue_rental_end')).toHaveLength(1); expect(text()).toContain('Rental end saved.');
+  });
+  it('S-36 with no saved date the field is empty; a non-owner never sees the field', async () => {
+    const client: any = { from: () => q(null), rpc: async () => ({ data: true, error: null }) };
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" client={client} />); }); await tick();
+    expect((el('Rental end date') as HTMLInputElement).value).toBe('');
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b2" owner={false} client={client} />); }); await tick();
+    expect(el('Venue')).toBeTruthy(); expect(el('Rental end date')).toBeNull();
+  });
+});
 describe('RescheduleHistoryCard', () => {
   it('VR-05 lists moves; empty state', async () => {
     await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => q([{ id: 'm1', old_starts_at: '2026-12-05T10:30:00Z', new_starts_at: '2026-12-06T10:30:00Z', created_at: '2026-12-01T00:00:00Z' }]) } as any} />); }); await tick();
