@@ -69,12 +69,15 @@ export type ReviewClient = {
   // Best-effort content-free push after approval (the in-app update is the source of truth). Carries the batch id and the contract payload only.
   notify?(batchId: string, payload: NotificationPayload): Promise<void>;
   coachId?(): Promise<string | null>;
+  // Asks the voice-retention sweep to run now (best effort), so a discarded recording's blob is removed promptly, not at the next hourly run.
+  sweep?(): Promise<void>;
 };
 export function defaultReviewClient(): ReviewClient {
   const client = supabase;
   if (!client) return { rpc: unavailable, pending: unavailable };
   return {
     async notify(batchId) { await client.functions.invoke('notify-batch', { body: { batch_id: batchId } }); }, // payload is fixed server-side and equal to the contract (tests/contracts-notification.test.ts)
+    async sweep() { await client.functions.invoke('voice-retention', { body: {} }); },
     async coachId() { const { data } = await client.auth.getUser(); return data.user?.id ?? null; },
     rpc: async (name, args) => { const r = await (client.rpc(name, args) as any); return { data: r.data, error: r.error }; },
     async pending() {
@@ -171,4 +174,5 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
 export async function discardVoiceNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<void> {
   try { const r = await client.rpc('discard_voice_note', { target_note: noteId }); if (r.error) throw new Error('x'); }
   catch { throw new Error('Could not discard the recording. Try again.'); }
+  try { await client.sweep?.(); } catch { /* the hourly sweep removes the queued blob */ }
 }
