@@ -265,6 +265,12 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       } else if (url.pathname.endsWith('/observation_versions')) {
         const id = url.searchParams.get('observation_id')?.replace(/^eq\./, '') ?? '';
         data = (state.observationVersions[id] ?? []).slice(0,5);
+      } else if (url.pathname.endsWith('/coach_private_lessons')) {
+        // S-16 own slots (candidate 202612051870): with readyClass, one private lesson overlaps the 16:00-17:00 IST class at another place and one ends 20 minutes before it at a third place.
+        const lessons = options.readyClass ? [{ id: '00000000-0000-0000-0000-000000000061', lesson_date: today, start_time: '16:30:00', end_time: '17:30:00', place: 'Fictional Lake Park' },
+          { id: '00000000-0000-0000-0000-000000000062', lesson_date: today, start_time: '15:00:00', end_time: '15:40:00', place: 'Fictional Hill School' }] : [];
+        const gte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('gte.'))?.slice(4), lte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('lte.'))?.slice(4);
+        data = lessons.filter(l => (!gte || l.lesson_date >= gte) && (!lte || l.lesson_date <= lte));
       } else if (url.pathname.endsWith('/class_sessions')) {
         if (options.missingClassMigration) { status = 400; data = { code: '42703', message: 'Missing class column' }; }
         else {
