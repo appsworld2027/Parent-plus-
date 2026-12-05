@@ -8,7 +8,6 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
 
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { SupportCasesCard } from '../../../../src/support/SupportCasesCard';
@@ -39,13 +38,13 @@ describe('S-44 support and safeguarding cases', () => {
     const t = text(); expect(t.indexOf('Child was hurt')).toBeGreaterThan(-1); expect(t.indexOf('Child was hurt')).toBeLessThan(t.indexOf('Old routine case'));
     expect(t).toContain('Urgent · safety: Child was hurt');
   });
-  blocked('P88', 'S-44 T2 an urgent case is saved with urgency "urgent" and category "safety" in one call to open_support_case_v2, even on a double tap', async () => {
+  it('S-44 T2 an urgent case is saved with urgency "urgent" and category "safety" in one call to open_support_case_v2, even on a double tap', async () => {
     const calls: any[] = []; const rows: any[] = [];
     await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: 'c1', error: null }; }));
     await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Child was hurt at pick-up');
     const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick();
     expect(calls).toEqual([['open_support_case_v2', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Child was hurt at pick-up' }]]);
-  }, 'V8');
+  });
   it('S-44 T2b a normal case still goes through open_support_case (uuid), once, with urgency "normal", and never through the v2 urgent call', async () => {
     const calls: any[] = []; const rows: any[] = [];
     await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c2', 'Fictional routine question', 'normal')); return { data: 'c2', error: null }; }));
@@ -88,7 +87,7 @@ describe('S-44 support and safeguarding cases', () => {
     expect(text().includes('Case CASE-105 opened.'), 'reference line missing').toBe(true);
     expect(/call them now/i.test(text())).toBe(false);
   });
-  blocked('P88', 'S-44 T9 after a failed alert, "Send alert again" repeats the alert once and, when it works, replaces "Call them now" with the reference', async () => {
+  it('S-44 T9 after a failed alert, "Send alert again" repeats the alert once and, when it works, replaces "Call them now" with the reference', async () => {
     const calls: string[] = []; const rows: any[] = [];
     await mount(client(rows, (n) => { calls.push(n); if (n === 'open_support_case_v2') { rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'failed' }, error: null }; } return { data: true, error: null }; }));
     await openUrgent();
@@ -96,7 +95,7 @@ describe('S-44 support and safeguarding cases', () => {
     await click('Send alert again');
     expect(calls.filter(n => n === 'alert_case_owner')).toHaveLength(1);
     expect(text().includes('Case CASE-105 opened.')).toBe(true); expect(/call them now/i.test(text())).toBe(false);
-  }, 'V8');
+  });
   it('S-44 T10 an urgent case that cannot be saved at all also tells the coach to call now (nobody was alerted)', async () => {
     await mount(client([], () => ({ data: null, error: { message: 'x' } })));
     await openUrgent();
