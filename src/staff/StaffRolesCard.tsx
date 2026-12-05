@@ -6,7 +6,7 @@ import { supabase } from '../auth/client';
 import { can, canGrant, roleLabel, ROLES, type Role } from './roles';
 import { grantStaff, listStaff, revokeStaff, type StaffRow } from './roleService';
 
-// Admin and coaches (V6, S-40, BR-05): the owner adds Admins and Coaches; an Admin adds Coaches only. Coaches and assistants never see this card.
+// Admin and coaches (V6, S-40). D-04 (founder, 5 Dec 2026): only the owner adds or removes Admins and Coaches; an Admin sees the list read-only. Coaches and assistants never see this card.
 // The database is the real gate (grant_staff_role, revoke_staff_role, list_staff); this card only hides what the role cannot use. Fictional data in tests.
 type Client = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 type Batch = { id: string; name: string };
@@ -29,7 +29,7 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
   }, [academy, client, loadBatches]);
   useEffect(() => { if (!allowed) return; setRows(null); setFailed(false); void load(); }, [allowed, load]);
   if (!allowed || !me) return null;
-  const canAdmin = canGrant(me, 'admin');
+  const canAdmin = canGrant(me, 'admin'), manages = me === 'owner';
   const role2: 'admin' | 'coach' = canAdmin ? pick : 'coach';
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice('');
@@ -40,13 +40,14 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
   const toggle = (id: string) => setPicked(p => (p.includes(id) ? p.filter(x => x !== id) : [...p, id]));
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Admin and coaches</Text>
-    <Text style={s.small}>{canAdmin ? 'An Admin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees.' : 'You can add Coaches for chosen batches. Only the owner can add Admins.'}</Text>
+    <Text style={s.small}>{manages ? 'An Admin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees.' : 'Only the owner manages staff.'}</Text>
     {failed ? <><Text style={s.err} accessibilityRole="alert">Staff could not be loaded.</Text><Btn label="Try again" soft onPress={() => { setFailed(false); void load(); }} /></> : rows === null ? <Text style={s.small}>Loading…</Text> : <>
       {rows.length === 0 ? <Text style={s.small}>No admins or coaches yet.</Text> : rows.map(r => <View key={r.id} style={s.row}>
         <Text style={s.bold}>{r.email} · {roleLabel(r.role)}</Text>
         <Text style={s.small}>{r.role === 'admin' ? 'All batches' : r.batches.map(b => b.name).join(', ') || 'No batches'} · added {day(r.granted_at)}</Text>
         {canGrant(me, r.role) && (confirm === r.id ? <View style={s.line}><Btn label={`Yes, remove ${r.email}`} disabled={busy} onPress={() => remove(r.id)} /><Btn label="Keep" soft onPress={() => setConfirm(null)} /></View> : <Btn label={`Remove ${r.email}`} soft disabled={busy} onPress={() => setConfirm(r.id)} />)}
       </View>)}
+      {manages && <>
       <Text style={s.bold}>Add a person</Text>
       <TextInput accessibilityLabel="Staff email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" placeholder="Their verified account email" placeholderTextColor={c.muted} style={s.input} />
       <View style={s.line}>{canAdmin && <Pressable accessibilityRole="radio" accessibilityLabel="Role Admin" accessibilityState={{ selected: role2 === 'admin' }} onPress={() => setPick('admin')} style={[s.chip, role2 === 'admin' && s.chipOn]}><Text style={role2 === 'admin' ? s.chipOnText : s.softText}>Admin</Text></Pressable>}
@@ -55,6 +56,7 @@ export function StaffRolesCard({ role, academy, client = supabase as unknown as 
       {!!error && <Text style={s.err} accessibilityRole="alert">{error}</Text>}
       {!!notice && <Text style={s.ok} accessibilityLiveRegion="polite">{notice}</Text>}
       <Btn label="Add person" disabled={busy} onPress={add} />
+      </>}
     </>}
   </View>;
 }
