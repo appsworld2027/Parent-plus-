@@ -47,9 +47,9 @@ async function durationOf(file: File): Promise<number> {
 }
 
 type Status = 'idle' | 'recording' | 'uploading' | 'failed';
-export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
+export function Recorder({ engine: given, upload, onUploaded, onCapped, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
   engine?: RecorderEngine | null; upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
-  onUploaded: (voiceNoteId: string, capped?: boolean) => void; maxSeconds?: number; allowFileUpload?: boolean;
+  onUploaded: (voiceNoteId: string) => void; onCapped?: () => void; maxSeconds?: number; allowFileUpload?: boolean;
 }) {
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [status, setStatus] = useState<Status>('idle');
@@ -66,7 +66,7 @@ export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_V
 
   async function send(audio: RecordedAudio) {
     held.current = audio; setStatus('uploading'); setMessage('');
-    try { const { voiceNoteId } = await upload(audio); held.current = null; if (mounted.current) { setStatus('idle'); onUploaded(voiceNoteId, cappedRef.current); } }
+    try { const { voiceNoteId } = await upload(audio); held.current = null; if (mounted.current) { setStatus('idle'); onUploaded(voiceNoteId); } }
     catch (e) { if (mounted.current) { setStatus('failed'); setMessage(e instanceof Error && e.message ? e.message : 'The recording could not be uploaded. Try again.'); } }
   }
   async function start() {
@@ -79,7 +79,7 @@ export function Recorder({ engine: given, upload, onUploaded, maxSeconds = MAX_V
     }
     stopping.current = false; setElapsed(0); cappedRef.current = false; setCapped(false); setStatus('recording');
     timers.current.tick = setInterval(() => setElapsed(v => v + 1), 1000);
-    timers.current.cap = setTimeout(() => { cappedRef.current = true; setCapped(true); void stop(); }, maxSeconds * 1000);
+    timers.current.cap = setTimeout(() => { cappedRef.current = true; setCapped(true); onCapped?.(); void stop(); }, maxSeconds * 1000);
   }
   async function stop() {
     if (!engine || stopping.current) return;
