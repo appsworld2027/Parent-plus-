@@ -1,0 +1,10 @@
+# Archived from SESSION_STATE.md (history, never current)
+
+| V1 item | Status | Evidence |
+|---|---|---|
+| Password length by characters, unconfirmed sign-in and 60 s resend, sign-out warning (S-01, S-02, S-46 part) | Built, tested (unit, dev; e2e auth, parent-workspace and SU-* specs PASS locally) | `testing/v4/unit/auth/`; `src/auth/flows.ts`. Decisions: leaked or common passwords stay refused by the login service (locked acceptance SU-10 expects the service call), not by the client; the v4 reset-sent screen is NOT built because existing e2e auth specs expect the recovery form to stay (difference recorded, PM decision needed if v4 wins) |
+| Static test: no child content via wa.me (R-G2 allow-list) | Built, tested | `testing/v4/unit/privacy/channels.test.ts` V1-PRIV-01..08 (shown failing on a deliberate bad link) |
+| S-33, S-34 pure rules | Tested; database level NOT RUN | `testing/v4/unit/privacy/cancel-notices.test.ts` |
+| v4 tokens, nav, menu, Needs-you cards, NoConnect reconnect screen, greeting | Built, tested (component) | `testing/v4/unit/today/V1-today.test.tsx` 13 tests; `npm run check` PASS |
+| Today side by side with v4 | Captured 5 Dec (P31): `testing/v4/runs/2026-12-05-V1/screens/v4-today.png` (prototype button "Start at Today") beside `app-today.png`. Match: tokens, greeting, three tiles, Next class hero, bottom nav, Needs-you row style. Order fixed 5 Dec: one-minute class (Spotlight) and My week timing clash now sit before Needs you as in v4 (57 e2e PASS). Gaps left: kind check-in, "Speak your feedback" and "Families connected" cards not before Needs you; no Speak card or Families ring on Today yet (Speak is V2 lane, Families V3). | partial |
+| Wired by P31 (5 Dec) | OfflineNote (`useOnline`), `menuSectionsFor` in the menu, voice-drafts Needs-you row (`VoiceDraftsRow`, counts only); unwell notice says "unavailable" and drops a coach note that mentions health (S-33, PROVISIONAL wording) | `testing/v4/unit/today/V1-wiring.test.tsx`, `testing/v4/unit/g1-scenarios.test.ts`; `npm run check` PASS; e2e auth, parent-workspace, week-fees-unwell, coach-v3 menu/topbar and needs-you specs 69 PASS |
