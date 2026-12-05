@@ -1,6 +1,6 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 5 Dec 2026, 08:40 UTC · **Parent branch:** `MM/development` @ 92c78a2 (plus later merges) · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
+**Updated:** 5 Dec 2026, 10:20 UTC · **Parent branch:** `MM/development` @ 7bd6b03 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`. Lane handovers live in the PR bodies named below, not here (feature PRs must not edit this file: it caused the merge-conflict loop; the orchestrator P28 batches).
 
 ## 1. Status
@@ -14,13 +14,13 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 | Gate | Phase | State | Evidence |
 |---|---|---|---|
 | G0 | V0 audit | PASS | `docs/product/checkpoints/2026-12-04-v4-v0-audit.md` |
-| G1 | V1 shell | **FAIL x3** (P39 x2, P51 at c97142c); fixes with P52; a fourth fresh reviewer next | P51: earlier 3 reasons fixed (role source, contracts, dead auth code); `npm run check` exit 0; `check:v4-strict` 45 FAIL in 14 files (PR #208's "passes" claim is false). Open: S-33 U3-U6 (coach note and "Coach unwell" reach families; UnwellCard.tsx:32; empty-state copy), S-46 T6 (AuthProvider deletes coach A's drafts), S-34 DB leg, S-01/S-02 browser legs, Today parity with v4 (raw ISO dates, no "Run one-minute class" card) or a PM exception record |
-| G2 | V2 voice | **FAIL x3** (P33, P37, P55 at 92c78a2); fixes with P57; a fourth fresh reviewer next | P55: five earlier fixes hold (retention, push text, in-app only, fail-closed, no content in logs); check exit 0, e2e voice 4/4. Open: DB accepts another child's name (S-23 D2-D4, real gap), S-20 T8 copy, screen cases S-20 T7/T8, S-21 T2/T3, S-22 T6, S-23 T2-T6, S-24 R2-R4, S-25 T8, S-26 T6/T7 (required by G2), Speak screenshots NOT RUN, `voiceSafetyGlance` not wired in Today, seeded sweep and live provider NOT RUN |
-| G3 | V3 families | IN PROGRESS (P56) | Slice 1 merged (#203): migration 202612051200 applied and read back, DB tests 13, unit 11, component 4 PASS. Open: invite and pview screens, parent inbox, connect push, two-device run, screenshots, fresh reviewer |
-| G4 | V4 class day | IN PROGRESS (P42) | #202 merged (3bc2176): S-15..19, S-35, S-37..39 rules PASS, migrations 202612051310/1320 applied on dev; open: make-up and announcement screens, v4 screenshots, journeys, idempotency; reviewer not started |
+| G1 | V1 shell | **FAIL x3** (P39 x2, P51 at c97142c); P52 merged #217 #222 #226 #228 (S-33 U3-U6 pass, Admin/Coach academy source, voice safety glance, My week labels); P61 finishing; fourth fresh reviewer next | Open: S-46 T6 (#227 green, held by locked e2e/acceptance SS-06 which contradicts v4 S-46 T6: needs a founder-requested ai:contract PR), Today parity with v4 (one-minute card, order) or a PM exception record, S-01/S-02 browser legs, S-34 DB leg, mounts for other lanes; the earlier claim that `check:v4-strict` passes is false (other lanes' blocked items) |
+| G2 | V2 voice | **FAIL x3** (P33, P37, P55 at 92c78a2); #221 (DB cross-child guard, nothing-to-send) and #225 (screen cases, copy) merged; P60 builds the dedicated v4 Speak screen; fourth fresh reviewer next | P55 open items now fixed except layout: Speak screenshots show copy and rules match v4, LAYOUT does not (Needs-assigning card with Send-to select, delivery pills, group-note card). Oracle files edited blocked()->it() only (reviewer must confirm). NOT RUN: seeded sweep, cron, live provider (needs `VOICE_FAKE_TRANSCRIBER=true`), signed-in DB-guard call |
+| G3 | V3 families | IN PROGRESS (P56) | #203 and #223 merged (InviteScreen, PviewScreen, ParentInbox). Open: connect-time push (migration + notify-batch deploy), two-device run, screenshots, mounts (P61), fresh reviewer |
+| G4 | V4 class day | IN PROGRESS (P59) | #202, #219, #224 merged. Open: 29 strict-red tests (S-16 T7-9, S-17 T14, S-33 D4-6, S-34 D5, S-35 T8-10, S-36 T2-5, S-37 T14-15, S-38 T9, S-39 T6-8/U3-5; some already closed by P59), browser legs S-15/16/37/38, screenshots, fresh reviewer |
 | G5 | V5 money | **PASS** (P50 independent, 5 Dec, at 43c49bc) | 86 unit/db/oracle + 19 component PASS; no auto-refund; RLS fail-closed; follow-ups: parent mount of UpiPayCard (L3), Needs-you tile (L4), re-capture screenshots without the "Signed in" toast, bulk-billing UI test; NOT RUN: hosted read-back of `money_v5_void_balance_202612051410` (founder SQL prompt), e2e fees, real UPI app. Note for founder: fee reminders and receipts go by WhatsApp with the child's name and amount (W0-T3 default "keep fee reminders") |
 | G6 | V6 growth | IN PROGRESS (P41) | #204, #206 merged; candidates 1500/1510/1520 applied and read back; open: staff screen, My Week wiring, rental-end field, screenshots, hosted smoke, fresh reviewer |
-| G7 | V7 progress | IN PROGRESS (P54) | #205, #215 merged; #216 open (S-05 rebuilt to the oracle; contract-lock red; P53 independent review PASS); workshop migration 202612051600 NOT applied to dev; screens and screenshots pending |
+| G7 | V7 progress | IN PROGRESS (P54) | #205, #215 merged; #216 open (foundation success; contract-lock red for the deleted S-05 test; P53 independent PASS) waits on a founder decision; workshop migration 202612051600 APPLIED on parentplus-dev and read back; SkillsChecklist built; open: portfolio/clips, screenshots, fresh reviewer |
 | G8 | V8 release candidate | NOT STARTED | after G1..G7 |
 Phase 1b contracts (P34): `src/contracts/` UpdateDeliveryRecord, HeldUpdate (30 days), NotificationPayload (body exactly "New update from your coach"); tests in `tests/contracts-*.test.ts`; independent review PASS.
 
@@ -37,22 +37,22 @@ Provisional product decisions (open to reversal by the founder):
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI tool (orchestrator P28)** | Merge green PRs one at a time; P52 fixes G1 then fourth G1 review; P57 fixes G2 then fourth G2 review; P56 builds G3 slice 2; P42, P41, P54 finish G4, G6, G7 then each gets a fresh reviewer; keep this record current in batched docs PRs. |
-| **Founder** | (1) Approve the Supabase "Execute SQL" prompt waiting in the (closed) P40 session so the money view read-back can run. (2) In the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag). (3) Optional: delete merged branches (section 5). (4) If `contract-lock` stays red on #216, send an `ai:contract` PR or tell me to treat it as accepted. (5) Optional decision: keep the child's name in fee reminder WhatsApp texts? |
+| **AI tool (orchestrator P28)** | Merge green PRs one at a time; P61 finishes G1 then fourth G1 review; P60 builds the Speak screen then fourth G2 review; P56 builds G3 slice 2; P59, P41, P54 finish G4, G6, G7 then each gets a fresh reviewer; keep this record current in batched docs PRs. |
+| **Founder** | (1) In the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (test flag). (2) Decide #216: merge over the red `contract-lock` (recommended; P53 independent PASS, foundation success) / send an `ai:contract` PR / hold. (3) Decide SS-06: ask the AI to prepare an `ai:contract` PR changing e2e/acceptance SS-06 to the v4 7-day draft lock (recommended; unblocks #227) / leave it. (4) Optional: keep the denylist for the coach free-text note (recommended) or remove the note field; keep the child's name in fee WhatsApp texts?; delete merged branches. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P59)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P62)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | Framework, merges, session lifecycle, registers | child of P26 |
-| P52 | **Active** | ↳ `Active \| P52 \| L1 Shell Successor` | G1 fixes (S-33, S-46, S-34, Today parity), then wiring P42 modules, Admin/Coach source | successor of P31; branch ai/v4-l1-wire-20261205 |
-| P57 | **Active** | ↳ `Active \| P57 \| V2 Voice G2 Fixes` | G2 fixes: DB cross-child guard, screens, screenshots | successor of P38; branch ai/v2-voice-g2c-20261205 |
-| P56 | **Active** | ↳ `Active \| P56 \| V3 Families Slice 2` | Invite, pview, parent inbox, connect push, two-device run (G3) | successor of P43; branch ai/v3-families-s2-20261205 |
-| P54 | **Active** | ↳ `Active \| P54 \| V7 Progress Successor` | Workshop screen, card hook, exports, screenshots, dev apply (G7); PR #216 | successor of P44; branch ai/v7-progress-20261205 |
-| P58 | **Active** | ↳ `Active \| P58 \| V4 Class Day Lane` | Make-up and announcement screens, screenshots, journeys (G4); sends src/today hooks to P52 | successor of P42; branch ai/v4-classday2-20261205 (#202 and #219 merged on ai/v4-classday-20261205) |
-| P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Staff screen, My Week wiring, screenshots, smoke (G6) | next branch ai/v6-growth-3-20261205 |
+| P61 | **Active** | ↳ `Active \| P61 \| L1 Shell Parity` | G1 remainder: mounts, Today parity, S-01/S-02/S-34 legs; owns src/today, App.tsx | successor of P52; branch ai/v4-l1-parity-20261205 |
+| P60 | **Active** | ↳ `Active \| P60 \| V2 Speak Screen` | Dedicated v4 Speak screen (G2 layout) | successor of P57; branch ai/v2-voice-g2d-speak-20261205 |
+| P56 | **Active** | ↳ `Active \| P56 \| V3 Families Slice 2` | Connect push, two-device run, screenshots (G3) | successor of P43; branch ai/v3-families-s2-20261205 |
+| P54 | **Active** | ↳ `Active \| P54 \| V7 Progress Successor` | Portfolio/clips, screenshots (G7); PR #216 held | successor of P44; branch ai/v7-progress-20261205 |
+| P59 | **Active** | ↳ `Active \| P59 \| V4 Class Day Successor` | Close G4 strict reds, browser legs, screenshots | successor of P58; branch ai/v4-classday3-20261205 (PR #229) |
+| P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Staff screen, My Week wiring, screenshots, smoke (G6) | branch ai/v6-growth-3-20261205 |
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author; flips blocked() tests when lanes ship | branch ai/v4-test-integrity-20261205; owns `testing/v4/**` |
 | P46 | **Active** | `Claude QA \| AI QA module` | AI QA role: `qa/ai-qa`, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts; PR #185 merged |
-Closed (history in Git): P1 to P27, P29 to P40, P42, P43, P44, P47 to P51, P53, P55 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS (P37 FAIL earlier, then fixed). Rule: AGENTS.md A14; at most ten Active; now 9.
+Closed (history in Git): P1 to P27, P29 to P40, P42 to P44, P47 to P53, P55, P57, P58 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS. Rule: AGENTS.md A14; at most ten Active; now 9.
 
 ## V4 test integrity (P45): the testing gate is real
 `blocked('P<n>', ..., '<phase>')` must fail by an assertion in a normal run; a phase whose gate is `passed` in `testing/v4/gates.json` runs them as plain tests; `npm run gate:v4` is the reviewer's strict run; `npm run check:v4-register` (in `npm run check`) fails a PASS without a results.csv row, any it.fails/skip/todo, a blocked() owner missing from REGISTER. Evidence: `testing/v4/runs/`. When an owner lane makes a blocked() case pass, the test must be flipped to plain `it` (P45) or the default check goes red. P45 round 2: re-point S-09..S-12 oracle at the P41 seat-hold migration; independent review of builder-written tests in `testing/v4/db/money`, `testing/v4/db/l6`, `testing/v4/unit/l6`; write missing browser legs (S-01, S-02, S-15, S-30, S-07..S-09, S-13, S-14, S-20..S-23, S-35..S-39, S-41, S-43, S-45).
@@ -65,14 +65,17 @@ Closed (history in Git): P1 to P27, P29 to P40, P42, P43, P44, P47 to P51, P53, 
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166)
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell, ai/v4-v1-g1, ai/v4-v1-g1b          MERGED (#181 #192 #196 #208); ready to retire
-   ├─ ai/v4-l1-wire-20261205           ACTIVE  P52 (G1 fixes); parent MM/development; start SHA 92c78a2 or later
+   ├─ ai/v4-l1-wire-20261205, -wire-2-, -g1fix-, -mounts-   MERGED (#217 #222 #226 #228); ready to retire
+   ├─ ai/v4-l1-drafts-20261205         HELD    P52 (#227, per-coach drafts; waits for founder ai:contract PR for SS-06)
+   ├─ ai/v4-l1-parity-20261205         ACTIVE  P61 (G1 remainder); parent MM/development
    ├─ ai/coach-w1-g2fix-20261205       MERGED  (#198 #214 #218); ready to retire
    ├─ ai/coach-w1-gap-20261205         MERGED  (#193); ready to retire
-   ├─ ai/v2-voice-g2c-20261205         ACTIVE  P57 (G2 fixes); parent MM/development
-   ├─ ai/v3-families-20261205          MERGED  (#203); ready to retire
+   ├─ ai/v2-voice-g2c-20261205, ai/v2-voice-g2c-screens-20261205   MERGED (#221 #225); ready to retire
+   ├─ ai/v2-voice-g2d-speak-20261205   ACTIVE  P60 (Speak screen); parent MM/development
+   ├─ ai/v3-families-20261205          MERGED  (#203 #223); ready to retire
    ├─ ai/v3-families-s2-20261205       ACTIVE  P56 (G3 slice 2); parent MM/development
-   ├─ ai/v4-classday-20261205          MERGED  (#202 #219); ready to retire
-   ├─ ai/v4-classday2-20261205         ACTIVE  P58 (G4 screens); parent MM/development
+   ├─ ai/v4-classday-20261205, ai/v4-classday2-20261205   MERGED (#202 #219 #224); ready to retire
+   ├─ ai/v4-classday3-20261205         ACTIVE  P59 (G4 reds); parent MM/development
    ├─ ai/v5-money-20261205, ai/v5-g5-close-20261205      MERGED (#194 #201); ready to retire
    ├─ ai/v6-growth-20261205, ai/v6-growth-2-20261205     MERGED (#204 #206); ready to retire
    ├─ ai/v6-growth-3-20261205          ACTIVE  P41 (staff screen, My Week, screenshots); parent MM/development
@@ -82,7 +85,7 @@ main                                   protected; release only by founder /appro
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
-Active branches: 8 (limit ten). Rename-retirement is refused by this session's proxy (403), so merged branches wait for the founder to delete them. Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
+Active branches: 8 plus 1 held (limit ten). Rename-retirement is refused by this session's proxy (403), so merged branches wait for the founder to delete them. Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure) and, for real, when a lane edits or deletes recognised assertions in locked or independent tests (needs a fresh reviewer's PASS and possibly an `ai:contract` PR). Merge only when `foundation` = success.
