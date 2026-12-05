@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
+import { WORKSHOPS_ROW, FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
 
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
@@ -49,3 +49,12 @@ describe('Families menu entry', () => {
   });
 });
 
+// P54 mount (L1): Workshops has its own row above the pinned sections and opens the Workshops screen.
+describe('Workshops menu entry', () => {
+  it('has its own row, opens the Workshops screen, and is not in the pinned lists', () => {
+    expect(WORKSHOPS_ROW.title).toBe('Workshops');
+    expect(menuTarget('workshops')).toEqual({ type: 'screen', screen: 'Workshops' });
+    expect(NOT_BUILT_KEYS).not.toContain('workshops');
+    expect([...MENU_ROWS, ...NEW_IN_V3].map(r => r.key)).not.toContain('workshops');
+  });
+});
