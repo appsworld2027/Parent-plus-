@@ -11,8 +11,8 @@ S-09,scenario,"48h seat hold, competing accepts, expiry",tests/trial-enrolment.t
 S-10,scenario,"Propose time, no reply, Expired, closed locks",tests/trial-requests.test.ts,U B,V6,,not run,,testing/v4/scenarios/S-10-trial-propose-expire.md,,,
 S-11,scenario,"Same-name enrol warns, never merges",tests/trial-guards.test.ts,D B,V6,,not run,,testing/v4/scenarios/S-11-same-name-enrol-warning.md,,,
 S-12,scenario,"Waitlist offer to oldest, one at a time",tests/trial-enrolment.test.ts,U B,V6,,not run,,testing/v4/scenarios/S-12-waitlist-oldest-first.md,,,
-S-13,scenario,"Invite claim, approve, wrong-child rejected",tests/parent-identity-database.test.ts,D B,V3,,not run,,testing/v4/scenarios/S-13-invite-claim-approve.md,,,
-S-14,scenario,"Held update up to 30 days, none after disconnect",tests/parent-database.test.ts,D,V3,,not run,,testing/v4/scenarios/S-14-held-update-30-days.md,,,
+S-13,scenario,"Invite claim, approve, wrong-child rejected",tests/parent-identity-database.test.ts,D B,V3,,not run,,testing/v4/scenarios/S-13-invite-claim-approve.md,testing/v4/db/families-database.test.ts; testing/v4/unit/families/families.test.ts,,"Database legs PASS 5 Dec (wrong child, cross-family read, list); invite text PASS; browser two-device leg NOT RUN"
+S-14,scenario,"Held update up to 30 days, none after disconnect",tests/parent-database.test.ts,D,V3,,not run,,testing/v4/scenarios/S-14-held-update-30-days.md,testing/v4/db/families-database.test.ts,,"Database leg PASS 5 Dec (day 29, 30, 31, order, disconnect, reconnect); browser leg NOT RUN; push on connect NOT BUILT"
 S-15,scenario,"Repeating schedule preview, skip holidays, idempotent retry",tests/repeating-classes.test.ts,U B,V4,,not run,,testing/v4/scenarios/S-15-repeating-schedule-preview.md,,,
 S-16,scenario,Private lesson clash / venue travel warning,tests/my-week.test.ts,U B,V4,,not run,,testing/v4/scenarios/S-16-private-lesson-clash.md,,,
 S-17,scenario,"Attendance: none pre-marked, unmarked list, stale roster, single save",tests/workspace-attendance.test.ts,D B,V4,,not run,,testing/v4/scenarios/S-17-attendance-save-rules.md,,,
@@ -39,7 +39,7 @@ S-37,scenario,"Missed 2 classes check-in, dismiss hides",tests/checkins.test.ts,
 S-38,scenario,"Block/report parent message, private case",tests/parent-messages.test.ts,D B,V4,,not run,,testing/v4/scenarios/S-38-block-report-parent-message.md,,,
 S-39,scenario,"Announcement counts, send once, retry failed only",tests/class-announcements.test.ts,D B,V4,,not run,,testing/v4/scenarios/S-39-announcement-send-once.md,,,
 S-40,scenario,Assistant limited to first-time attendance,tests/staff-assistant-rules.test.ts,D,V6,,not run,,testing/v4/scenarios/S-40-assistant-first-time-attendance-only.md,,,
-S-41,scenario,"Child leaves, parent access ends, restore no re-enable",tests/roster-lifecycle.test.ts,D,V3,,not run,,testing/v4/scenarios/S-41-child-leaves-parent-access-ends.md,,,
+S-41,scenario,"Child leaves, parent access ends, restore no re-enable",tests/roster-lifecycle.test.ts,D,V3,,not run,,testing/v4/scenarios/S-41-child-leaves-parent-access-ends.md,testing/v4/db/families-database.test.ts,,"Database leg PASS 5 Dec (left, restore, future end); screen leg and attendance reads after leaving: sweep only (residual in docs/product/coach-w1-families/ACCEPTANCE.md); browser NOT RUN"
 S-42,scenario,"Camp with kit fee separate lines, cancel notifies",,D B,V7,,not run,,testing/v4/scenarios/S-42-camp-kit-fee-lines.md,,,
 S-43,scenario,Problem report scrubbing,tests/diagnostics.test.ts,U,V8,,not run,,testing/v4/scenarios/S-43-problem-report-scrubbing.md,,,
 S-44,scenario,Safeguarding alert failure shows call now,tests/safety-flags.test.ts,B,V8,,not run,,testing/v4/scenarios/S-44-urgent-safeguarding-call-now.md,,,
