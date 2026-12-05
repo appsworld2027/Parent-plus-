@@ -19,6 +19,6 @@ export async function addFollowup(c: RpcLike | null | undefined, academy: string
 }
 export async function closeFollowup(c: RpcLike | null | undefined, id: string, outcome: Outcome): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!OUTCOMES.includes(outcome)) return fail('Choose an outcome to close this follow-up.'); if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('close_followup', { target_followup: id, outcome_in: outcome }); return r.error ? fail('Could not close the follow-up. It may already be closed.') : { ok: true }; }
+  try { const r = await c.rpc('close_followup', { target_followup: id, outcome_in: outcome }); return r.error ? fail(/balance remains/i.test(r.error.message ?? '') ? 'The invoice still has a balance. Record the receipt first.' : 'Could not close the follow-up. It may already be closed.') : { ok: true }; }
   catch { return fail('Could not close the follow-up. Check the connection and try again.'); }
 }

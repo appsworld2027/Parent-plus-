@@ -70,8 +70,9 @@ P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in 
 P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 ## Wave 1 finish (P29): archived
 Full text (merged PRs #184, #186; hosted `parentplus-dev` changes; the one founder step `VOICE_FAKE_TRANSCRIBER`) is in `docs/archive/checkpoints/2026-12-05-w1-finish-p29.md`. Open item: the founder secret in section 3.
-## V4 build, lane L1 shell: archived
-Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`; current G1 state is in section 2b.
+## V4 build, lane L1 shell (P31): current, details in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`
+Merged: PR #181, #192, #196. PR #208 (`ai/v4-v1-g1b`): role source with per-role navigation guard, `AuthGate` uses `createAccount`/`resendConfirmation`, content-free service worker, quick start keeps same-name children with a warning (S-03) and v4 copy, duplicate class name refused. G1 reviews so far: FAIL at 4b22d9b and at 5e90a1e (P39); third fresh reviewer to be requested from P28 after #208 merges. Open: S-33/S-34 database legs, S-46 7-day draft lock (voice lane P38), Admin/Coach membership source, `src/contracts` held-update and delivery types (V3 lane), wiring P42 modules (`weekWarnings`, `suggestChildren`, announcements) into Today after PR #202.
+
 ## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
 **Open (blocks G2 re-review): migration 202612050042 is not applied on parentplus-dev** (hosted Supabase forbids SQL deletes on storage.objects, so purge and discard fail there; found by a hand-fired sweep returning PURGE). The apply call timed out on a confirmation prompt; apply it, then fire the sweep once and read back (`net._http_response` must show 200 and `{purged,deleted,failed}`). Applied and read back: 202612050040 (RPCs, ogg), 202612050041 (hourly pg_cron job), `voice-draft` v7, `voice-retention` v1. Evidence before the hosted step: unit and component suites PASS (`npm run check`), `V4_STRICT=1` eval and G2 privacy 86/86, `e2e/voice-feedback.spec.ts` 4/4. Shell lane (P31) item: show `voiceDraftsNeedsYou(await loadPendingDrafts())` and `voiceSafetyGlance(...)` from `src/voice/service.ts` in Needs you / safety glance (not done by P38; src/today is not ours).
 
@@ -85,7 +86,8 @@ Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); docs-only PR #195 carries this register
-   ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
+   ├─ ai/v4-v1-g1                      MERGED  PR #196 (P31); ready to retire
+   ├─ ai/v4-v1-g1b                     ACTIVE  P31 (G1 audit fixes, PR #208); parent MM/development; start SHA c523ed7
    ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire

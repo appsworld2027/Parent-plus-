@@ -216,9 +216,9 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
           if (feeRejected(failure)) {
             try { await pendingFees.clear(snapshot); setPending(null); setPendingDurable(false); } catch { error('The request was rejected, but its device record could not be cleared. Retry the pending save to resolve it safely.'); return; }
             if ((failure as { code?: string } | null)?.code === '23505') continue; // already invoiced on another device
-            error(`${made} of ${plan.rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
+            error(`${made} of ${rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
           }
-          error(`${made} of ${plan.rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
+          error(`${made} of ${rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
         }
         try { await pendingFees.clear(snapshot); } catch { error('The save succeeded, but its device record could not be cleared. Retry this same pending save to finish safely.'); return; }
         setPending(null); setPendingDurable(false); made++;

@@ -2,7 +2,7 @@
 // Oracle: 05-scenarios.md S-03, 03-coach-journeys.md stage 2 ("must never create duplicates if tapped twice"),
 // 08-rules-states-data.md rule 3 (never merge children by name), prototype v4 view `quick` (A.qmake).
 import { describe, expect, it } from 'vitest';
-import { blocked, readText } from '../../helpers';
+import { readText } from '../../helpers';
 import { buildQuickStartDeps, todayInZone, type Services } from '../../../../src/quickstart/wire';
 import { nextPlan, parseChildNames, runQuickStart, validateQuickStart } from '../../../../src/quickstart/plan';
 
@@ -77,19 +77,19 @@ describe('S-03 quick start creates batch, children and today\'s class once', () 
     expect(parseChildNames('  आरव \nKiara\n  रिया   शाह ').names).toEqual(['आरव', 'Kiara', 'रिया शाह']);
   });
 
-  blocked('P41', 'S-03 T8 two children with the same first name are both created (and warned about), never merged by name', () => {
+  it('S-03 T8 two children with the same first name are both created (and warned about), never merged by name', () => {
     const r = parseChildNames('Ria\nRia');
     expect(r.names, 'rule 3: "a child record is never merged by name"; quick start silently drops the second Ria').toEqual(['Ria', 'Ria']);
-  }, 'V6');
+  });
 
-  blocked('P41', 'S-03 T9 the quick start screen uses the prototype v4 copy: "Start with one class" and "Create my class"', () => {
+  it('S-03 T9 the quick start screen uses the prototype v4 copy: "Start with one class" and "Create my class"', () => {
     const screen = readText('src/quickstart/QuickStart.tsx');
     expect(screen).toContain('Start with one class');
     expect(screen).toContain('Create my class');
     expect(screen).toContain('First names, one per line');
-  }, 'V6');
+  });
 
-  blocked('P41', 'S-03 T10 a class name that already exists is refused (prototype: "A class with this name already exists.")', () => {
+  it('S-03 T10 a class name that already exists is refused (prototype: "A class with this name already exists.")', () => {
     expect(readText('src/quickstart/plan.ts') + readText('src/quickstart/QuickStart.tsx')).toContain('A class with this name already exists.');
-  }, 'V6');
+  });
 });
