@@ -18,7 +18,7 @@ describe('S-09 48 hour seat hold', () => {
     expect(await accept(db, a)).toBe(true); expect((await status(db, a)).status).toBe('accepted');
     await as(db, coach);
     expect(await failure(db, `select public.decide_trial_request('${b}','accepted','')`)).toContain('The last place is taken. Propose another time.');
-    expect((await status(db, b)).status).toBe('requested');
+    expect((await status(db, b)).status).toBe('proposed'); // pack 08: a request with a proposed time is Proposed, and accept needs one
   }, 'V6');
   it('S-09 T2 hold lasts 48h: at 47h59m the seat is still held, at 48h01m it returns and the first request is Expired', async () => {
     await fillBatch(db, batch, 8, 7); const { a, b } = await two();
@@ -43,7 +43,7 @@ describe('S-09 48 hour seat hold', () => {
   blocked('P41', 'S-09 T5 accept after the batch is archived is refused and holds nothing', async () => {
     await fillBatch(db, batch, 8, 7); const { a } = await two();
     await db.exec('reset role'); await db.query('update public.batches set archived_at=now() where id=$1', [batch]);
-    try { expect(await accept(db, a)).toBe(false); expect((await status(db, a)).status).toBe('requested'); }
+    try { expect(await accept(db, a)).toBe(false); expect((await status(db, a)).status).toBe('proposed'); } // pack 08: Requested -> Proposed on propose
     finally { await db.exec('reset role'); await db.query('update public.batches set archived_at=null where id=$1', [batch]); }
   }, 'V6');
   it('S-09 T6 another academy cannot see or accept the request (hold is private to its academy)', async () => {

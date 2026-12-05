@@ -20,5 +20,6 @@ blockedPage('P42', 'S-37 B1 a child who missed the last 2 recorded classes shows
   await expect(page.getByRole('heading', { name: 'Worth a kind check-in', exact: true }), 'CheckinsCard is not mounted on Today (P52)').toBeVisible({ timeout: 5000 });
   await snap(page, 'S-37-checkin');
   await expect(page.getByRole('button', { name: /^Send in Parent Plus to / }).first()).toBeVisible();
-  await expect(page.getByText(/wa\.me|WhatsApp/)).toHaveCount(0);
+  expect(await page.locator('a[href*="wa.me"], a[href*="whatsapp"]').count()).toBe(0);
+  await expect(page.getByRole('button', { name: /WhatsApp/ })).toHaveCount(0);
 });
