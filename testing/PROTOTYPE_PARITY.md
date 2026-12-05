@@ -21,3 +21,15 @@ Severity: S1 blocks a journey · S2 major gap · S3 visible gap or wrong copy ·
 | Parent Explore | Reached at 360-768; not reachable at 1280x800 (same cause as QA-DEF-502). | Not compared in detail. | S2 | QA-DEF-502 |
 
 Evidence: `testing/qa-x5/findings/*.json` (one per screen × size: load time, axe violations, overflow, unlabeled controls, small targets), `testing/qa-x5/screenshots/`.
+
+## Q11 re-check (5 Dec 2026, hosted preview 48a0139b)
+App captures at 390x844: `testing/2026-12-05/Q11-cross-cutting/q11/Q11-PAR-01--app-*.png`; prototype openings `Q11-PAR-01--proto-coach-v4.png`, `Q11-PAR-01--proto-parent-aurora.png`.
+
+| Screen | Functional gaps | Visual gaps | Severity | Defect |
+|---|---|---|---|---|
+| All Coach tabs | Bottom nav now matches v4 (Today · Schedule · + Post · Students · Fees); ⚡ button gone | v4 header has bell + compass + menu; app has bell + menu (no compass/journeys) | S4 | QA-DEF-505 closed by re-check |
+| All Coach tabs | Duplicate "My week · Loading your week…" card still present (also on Today) | Pushes content down | S2 (CI) | QA-DEF-201/506 |
+| Coach header after sign-in | "Signed in" toast lingers over header | covers bell/menu row | S4 | QA-DEF-1102 |
+| Coach Fees | Month chips still Nov · Dec · Jan | - | S3 | QA-DEF-507 |
+| Coach Post | v4 copy "Nothing reaches a parent until you review…" now present; layout still wrapped in "Observation draft" | order differs | S3 | QA-DEF-508 |
+| Parent Home / Explore | Tabs Home · Week · + · Together · Explore match Aurora; at 1280x800 first child still cannot be saved | - | S2 | QA-DEF-502 |

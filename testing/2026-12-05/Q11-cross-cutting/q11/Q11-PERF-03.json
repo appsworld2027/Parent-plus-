@@ -1,0 +1,22 @@
+{
+  "Schedule": {
+    "ms": 247,
+    "requests": 0
+  },
+  "Students": {
+    "ms": 44,
+    "requests": 0
+  },
+  "Fees": {
+    "ms": 52,
+    "requests": 0
+  },
+  "Post": {
+    "ms": 46,
+    "requests": 0
+  },
+  "Today": {
+    "ms": 109,
+    "requests": 0
+  }
+}
