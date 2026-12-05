@@ -4,10 +4,9 @@
 // Oracle: 05-scenarios.md S-16 / S-37 and prototype v4 `myweek` and `checkins`. Fictional data; fixture backend.
 import { expect, test } from '@playwright/test';
 import { backend, login } from '../../../../e2e/support/backend';
-import { blockedPage } from '../blockedPage';
 import { snap } from './screens';
 
-blockedPage('P42', 'S-16 B1 My Week on Today names a clash and a short gap between places in the exact prototype sentences', 'V4', async ({ page }) => {
+test('S-16 B1 My Week on Today names a clash and a short gap between places in the exact prototype sentences', async ({ page }) => { // P70: flipped from blockedPage (body unchanged): passes with loadOwnSlots wired into My week
   await backend(page, { academy: true, readyClass: true }); await login(page);
   const card = page.getByRole('heading', { name: 'My week', exact: true });
   await expect(card, 'MyWeekCard is not mounted on Today (P52)').toBeVisible({ timeout: 5000 });

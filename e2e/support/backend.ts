@@ -28,7 +28,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
     // has a fact to show. Appended after the ready class so classes[0] stays the same; off by default so specs that count classes are unchanged.
     const history = !!(options.readyClass && options.checkinHistory);
     const ago = (days: number, hhmm: string) => `${new Date(Date.parse(`${today}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10)}T${hhmm}:00.000Z`;
-    const past = (n: number, days: number) => ({ id: `00000000-0000-0000-0000-00000000006${n}`, batch_id: batchId, starts_at: ago(days, '10:30'), ends_at: ago(days, '11:30'), room: 'Room 1', status: 'completed', attendance_revision: 1 });
+    const past = (n: number, days: number) => ({ id: `00000000-0000-0000-0000-00000000007${n}`, batch_id: batchId, starts_at: ago(days, '10:30'), ends_at: ago(days, '11:30'), room: 'Room 1', status: 'completed', attendance_revision: 1 });
     const teaching = JSON.parse(sessionStorage.getItem('__fictional_classes') ?? 'null') ?? {
       classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }, ...(history ? [past(1, 7), past(2, 14)] : [])] : [],
       attendance: history ? { [past(1, 7).id]: { [studentId]: 'absent' }, [past(2, 14).id]: { [studentId]: 'absent' } } : {} };
