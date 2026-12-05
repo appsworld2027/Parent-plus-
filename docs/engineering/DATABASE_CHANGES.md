@@ -128,3 +128,7 @@ Source of record, each validated on a disposable PGlite database and read by the
 
 ## 5 Dec 2026 (P41, lane L6): list_staff applied to parentplus-dev (hosted migration list_staff_202612051530)
 Source of record: `supabase/candidates/202612051530_list_staff.sql` (`public.list_staff(uuid)`: active admins and coaches with email and batch names, owner and admin only; others get "Not available"). Additive; rollback `drop function public.list_staff(uuid)`. Tests: `testing/v4/db/l6/staff-list.test.ts` (PGlite, 4 passed). Checkpoint before the hosted step: branch `ai/v6-growth-3-20261205` @ f63d41f pushed. Hosted read-back: migration present; owner call returned a list, stranger refused. Hosted seat-hold smoke (fictional rows, cleaned up): see `testing/v4/runs/2026-12-05-v6/README.md`.
+
+## 5 Dec 2026 (P69, lane L6): D-04 staff owner-only applied to parentplus-dev (hosted migration staff_owner_only_202612051560)
+Source of record: `supabase/candidates/202612051560_staff_owner_only.sql` (founder decision D-04: `grant_staff_role` and `revoke_staff_role` refuse an Admin with "Only the owner manages staff"; `list_staff` unchanged, so an Admin still reads the list).
+Hosted apply: pre-change checkpoint = branch `ai/v6-staff-owner-only-20261205` commit 6e8425f (pushed). Read-back (read-only SQL): both functions carry the rule, SECURITY DEFINER, anon EXECUTE false, authenticated true. No data rows changed. Rollback: re-run the two functions from 202612051510.
