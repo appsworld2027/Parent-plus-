@@ -19,6 +19,7 @@ import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
+import { MoneyPanel } from './MoneyPanel';
 import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 
@@ -398,6 +399,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
             : entry.source === 'manual' && !invoice.voided_at && <Button label="Reverse" soft disabled={disabled} onPress={() => beginForm('reverse', entry.id)} />}
         </View>)}
       </View>}
+      {detail && invoice && !form && !invoice.voided_at && <MoneyPanel academy={academy.id} invoiceId={invoice.id} balancePaise={invoice.balance_paise} onChanged={() => { void openInvoice(invoice.id); }} />}
       {detail && invoice && !form && !invoice.voided_at && <View style={s.card}>
         <Text accessibilityRole="header" style={s.title}>Corrections</Text>
         <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
