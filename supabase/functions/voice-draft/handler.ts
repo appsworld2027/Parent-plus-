@@ -12,7 +12,7 @@ export interface VoiceDeps{
   reserveQuota(academyId:string):Promise<'ok'|'limit'|'limit_month'>;
   loadAudio(path:string,maxBytes:number):Promise<Uint8Array|'too_large'|null>;
   loadRoster(note:VoiceNote):Promise<RosterChild[]>;
-  saveDraft(input:{note:VoiceNote;transcript:string;language:string;items:SplitItem[];unassigned:string}):Promise<{draftId:string}>;
+  saveDraft(input:{note:VoiceNote;transcript:string;language:string;items:SplitItem[];unassigned:string;unassignedFlag?:string;batch:string;flags:string[]}):Promise<{draftId:string}>;
   deleteAudio(path:string):Promise<void>;
   timeoutMs?:number;
 }
@@ -45,9 +45,9 @@ export function createVoiceHandler(deps:VoiceDeps){
       const transcript=(result.text??'').trim();
       if(!transcript)return reply(422,{code:'NO_SPEECH'});
       const split=splitByChild(transcript,await deps.loadRoster(note));
-      const saved=await deps.saveDraft({note,transcript,language:result.language,items:split.items,unassigned:split.unassigned});
+      const saved=await deps.saveDraft({note,transcript,language:result.language,items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
       await deps.deleteAudio(note.audioPath).catch(()=>{});
-      return reply(200,{draftId:saved.draftId,noteId:note.id,transcript,language:result.language,items:split.items,unassigned:split.unassigned});
+      return reply(200,{draftId:saved.draftId,noteId:note.id,transcript,language:result.language,items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
     }catch{return reply(502,{code:'UNAVAILABLE'});}
   };
 }
