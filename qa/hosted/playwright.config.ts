@@ -3,8 +3,10 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   ...base,
-  testDir: '.',
-  testMatch: /headless-live\.spec\.ts$/,
+  // Q5 adds the cross-cutting a11y/responsive/timing spec (records findings, fails only if a screen is unreachable).
+  testDir: '../..',
+  testMatch: [/qa\/hosted\/headless-live\.spec\.ts$/, /e2e\/qa-hosted\/cross-cutting\.spec\.ts$/],
+  testIgnore: [],
   fullyParallel: false,
   workers: 1,
   timeout: 45000,
