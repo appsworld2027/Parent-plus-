@@ -38,3 +38,10 @@ describe('My Week across academies (MW-01..06)', () => {
   it('MW-06 empty week', () => { const w = buildWeek([a1], '2027-01-10'); expect(w.empty).toBe(true); expect(w.message).toBe('No classes this week.'); });
   it('classes outside the 7 days are excluded', () => expect(buildWeek([a1], '2026-12-03').days.flatMap(d => d.items)).toHaveLength(0));
 });
+
+// L1 Today parity (v4): My week shows a readable day, never the raw ISO date.
+import { weekDayLabel } from '../src/today/myWeek';
+describe('weekDayLabel', () => {
+  it('formats a calendar date as "Mon 30 Nov"', () => { expect(weekDayLabel('2026-11-30')).toBe('Mon 30 Nov'); expect(weekDayLabel('2026-12-05')).toBe('Sat 5 Dec'); });
+  it('a malformed date is shown as given rather than "Invalid Date"', () => { expect(weekDayLabel('soon')).toBe('soon'); });
+});
