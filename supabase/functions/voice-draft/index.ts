@@ -7,7 +7,7 @@ const url=Deno.env.get('SUPABASE_URL')??'',pub=Deno.env.get('SUPABASE_ANON_KEY')
 const service={apikey:svc,Authorization:`Bearer ${svc}`,'Content-Type':'application/json'};
 const t=()=>AbortSignal.timeout(10000);
 const deps:VoiceDeps={
-  transcriber:selectTranscriber({VOICE_PAID_ENABLED:Deno.env.get('VOICE_PAID_ENABLED')??'',GROQ_API_KEY:Deno.env.get('GROQ_API_KEY')??'',DEEPGRAM_API_KEY:Deno.env.get('DEEPGRAM_API_KEY')??''}),
+  transcriber:selectTranscriber({VOICE_FAKE_TRANSCRIBER:Deno.env.get('VOICE_FAKE_TRANSCRIBER')??'',VOICE_PAID_ENABLED:Deno.env.get('VOICE_PAID_ENABLED')??'',GROQ_API_KEY:Deno.env.get('GROQ_API_KEY')??'',DEEPGRAM_API_KEY:Deno.env.get('DEEPGRAM_API_KEY')??''}),
   async verifyUser(token){const r=await fetch(`${url}/auth/v1/user`,{headers:{apikey:pub,Authorization:`Bearer ${token}`},signal:t()});return r.ok?await r.json():null;},
   async getNote(id,token){
     const r=await fetch(`${url}/rest/v1/voice_notes?select=id,academy_id,created_by,batch_id,storage_path,mime&id=eq.${id}`,{headers:{apikey:pub,Authorization:`Bearer ${token}`},signal:t()});

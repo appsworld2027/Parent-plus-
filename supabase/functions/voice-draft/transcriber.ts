@@ -2,7 +2,7 @@
 // (Deepgram Nova-3, mip_opt_out) is returned only when VOICE_PAID_ENABLED=true.
 // Keys come from the environment only. Transcript text is never logged here.
 export interface Transcriber{transcribe(audio:Uint8Array,mime:string,signal?:AbortSignal):Promise<{text:string;language:string}>}
-export type VoiceEnv={VOICE_PAID_ENABLED?:string;GROQ_API_KEY?:string;DEEPGRAM_API_KEY?:string};
+export type VoiceEnv={VOICE_FAKE_TRANSCRIBER?:string;VOICE_PAID_ENABLED?:string;GROQ_API_KEY?:string;DEEPGRAM_API_KEY?:string};
 export class ProviderError extends Error{constructor(public status:number){super('provider');}}
 const ext=(mime:string)=>mime.includes('webm')?'webm':mime.includes('ogg')?'ogg':mime.includes('mp4')||mime.includes('m4a')?'m4a':mime.includes('wav')?'wav':'mp3';
 export function createFreeTranscriber(key:string,requestFetch:typeof fetch=fetch):Transcriber{
@@ -24,7 +24,10 @@ export function createPaidTranscriber(key:string,requestFetch:typeof fetch=fetch
     return{text:typeof alt?.transcript==='string'?alt.transcript.trim():'',language:channel?.detected_language??''};
   }};
 }
+// Development only: fixed fictional text, no provider, no network. Active only when VOICE_FAKE_TRANSCRIBER is exactly 'true'.
+export function createFakeTranscriber():Transcriber{return{async transcribe(){return{text:'Fictional sample feedback from the test transcriber. Nothing was recognised from the recording.',language:'en'};}};}
 export function selectTranscriber(env:VoiceEnv,requestFetch:typeof fetch=fetch):Transcriber|null{
+  if(env.VOICE_FAKE_TRANSCRIBER==='true')return createFakeTranscriber();
   if(env.VOICE_PAID_ENABLED==='true'&&env.DEEPGRAM_API_KEY)return createPaidTranscriber(env.DEEPGRAM_API_KEY,requestFetch);
   return env.GROQ_API_KEY&&env.VOICE_PAID_ENABLED!=='true'?createFreeTranscriber(env.GROQ_API_KEY,requestFetch):null;
 }

@@ -63,6 +63,13 @@ describe('selectTranscriber',()=>{
     expect(await t.transcribe(new Uint8Array([1]),'audio/webm')).toEqual({text:'yo',language:'hi'});
     expect(String(f.mock.calls[0][0])).toContain('mip_opt_out=true');
   });
+  it('fake transcriber only with VOICE_FAKE_TRANSCRIBER=true, never paid, never network',async()=>{
+    const f=vi.fn((..._a:unknown[])=>ok());
+    for(const flag of [undefined,'','false','1','TRUE'])expect(selectTranscriber({VOICE_FAKE_TRANSCRIBER:flag},f as unknown as typeof fetch)).toBeNull();
+    const t=selectTranscriber({VOICE_FAKE_TRANSCRIBER:'true',VOICE_PAID_ENABLED:'true',DEEPGRAM_API_KEY:'k'},f as unknown as typeof fetch)!;
+    const r=await t.transcribe(new Uint8Array([1]),'audio/webm');
+    expect(r.language).toBe('en');expect(r.text).toMatch(/^Fictional/);expect(f).not.toHaveBeenCalled();
+  });
   it('adapters throw on provider error',async()=>{
     const bad=(()=>Promise.resolve(new Response('{}',{status:500}))) as unknown as typeof fetch;
     await expect(createFreeTranscriber('k',bad).transcribe(new Uint8Array([1]),'audio/webm')).rejects.toThrow();
