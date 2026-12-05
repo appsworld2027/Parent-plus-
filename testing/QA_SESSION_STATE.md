@@ -18,19 +18,23 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
 | Q11 | Done (5 Dec) | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting; see Q11 section |
 
+| Q13 | **Active** | `Claude QA \| Q13 \| Consolidated QA report` | integrate lanes #281/#280/#272; build `scripts/qa_report.py` (per-scenario HTML + Excel); README 0.9 report rules | branch qa/qa-report |
+
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
 ## QA branch tree (parent MM/development; cap 5 active)
 | Branch | Owner | PR | State |
 |---|---|---|---|
-| qa/ai-qa-automation | Lane A tooling | #249 | merge first (pack builder remark columns, parent-prd-trace) |
-| qa/coach-v5-v8 | Q9 | #262 | open |
-| qa/cross-cutting | Q11 | #267 | open; carries Q6 hosted evidence + config |
-| qa/coach-v1-v4 | Q8 | #263 merged; run 2 PR pending | open |
-| qa/test-pack-data | Q7 + this record | #259 | open |
+| qa/ai-qa-automation | Lane A tooling | #249 | merged = retired |
+| qa/coach-v5-v8 | Q9 | #262, #281 | merged (#281 by Q13, 6 Dec) = retired |
+| qa/cross-cutting | Q11 | #267, #280 | #280 open; Q13 merged MM in (80a76aa4, kept Q9 and Q11 defect rows) |
+| qa/coach-v1-v4 | Q8 | #263, #279 | merged = retired |
+| qa/test-pack-data | Q7 + this record | #259 | merged = retired |
 | qa/hosted-journey-assertion-repair-20261204 | earlier | #156 | stale (488 behind); left for founder |
 | qa/consolidated-20261203, qa/reports | earlier | none | stale; **founder: rename to `Delete/qa/...`** (rename API refused to the session, HTTP 403) |
 | qa/vercel-preview-ensure | earlier | - | merged = retired |
+| qa/parent-app | Q10 | #272 | merged (by Q13, 6 Dec) = retired |
+| qa/qa-report | Q13 | this PR | parent MM/development @ 8b80dca2; report generator + README 0.9 |
 
 ## Integration (Q6)
 - Merged MM/development into #262, #263, #267, #249 (0 conflicts); lane notes moved from their QA_SESSION_STATE edits into this file so the PRs no longer conflict.
@@ -122,3 +126,9 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **Statuses:** 10 S-ids PASS, S-01 and S-16 BLOCKED (P28, P42 known red reproduced). Untraced V1-V4 pack rows NOT RUN.
 - **Defects:** none new. **Remark:** duplicate sign-in error + full-width Show password (Low/Small).
 - **Limits:** signed-in journeys use fixture transport (labelled); no real signed-in writes (needs write workflow + secret).
+
+## Q13 Consolidated QA report — A13 (6 Dec 2026)
+- **Integrated:** #281 (ceb33ef8), #272 (8b80dca2), #280 (8f15e831; Q13 merged MM in, kept Q9 + Q11 defect rows). Lab on #280 failed once on a missing Vercel status (infra) and passed on re-run.
+- **Report:** `python3 scripts/qa_report.py` → testing/reports/2026-12-05/QA_Report.html + .xlsx. 302 of 3,675 executed: PASS 190, FAIL 109, BLOCKED 3, NOT RUN 3,373. Readiness **NOT READY** (open S2: QA-DEF-201/506, 301, 501, 502, 503, 902).
+- **Screenshot gap:** 10 UI PASS rows without a test_id-named screenshot (Q8 V4 rows S-02, S-17..S-21, S-23..S-26; evidence run.txt). Per README 0.3 these need screenshots or re-status to BLOCKED by the next lane run. 6 PASS rows rest on browserless Vitest only.
+- **Verified:** headless Chrome render (0 broken images, filters work), Excel 253 + 9 + 12 images anchored on their own rows, pytest 15/15.
