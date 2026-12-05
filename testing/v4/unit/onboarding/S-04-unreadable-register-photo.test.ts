@@ -2,7 +2,7 @@
 // Oracle: 05-scenarios.md S-04, REQUIREMENTS 3.2-F3 ("Coach reviews every row before saving; nothing is auto-merged"),
 // prototype v4 views import / scan / badscan.
 import { describe, expect, it } from 'vitest';
-import { blocked, readText } from '../../helpers';
+import { readText } from '../../helpers';
 import { importPayload, namesFromLines, parseScan, validateReview, type ReviewStudent } from '../../../../src/onboarding/model';
 import { photoLimit, photoType } from '../../../../src/photos/model';
 import type { Roster } from '../../../../src/roster/model';
@@ -63,12 +63,12 @@ describe('S-04 unreadable register photo: nothing guessed, names can be typed, b
     expect(parseScan({ students: Array(50).fill({ name: 'A' }) }).students).toHaveLength(50);
   });
 
-  blocked('P41', 'S-04 T10 the unreadable-photo message says what happened and what to do: "The photo could not be read. No fields were guessed. Retake it or type the names."', () => {
+  it('S-04 T10 the unreadable-photo message says what happened and what to do: "The photo could not be read. No fields were guessed. Retake it or type the names."', () => {
     const screen = readText('src/onboarding/ScanRosterScreen.tsx');
     expect(screen).toContain('The photo could not be read. No fields were guessed. Retake it or type the names.');
-  }, 'V6');
+  });
 
-  blocked('P41', 'S-04 T11 the import screen offers "Type names instead" next to the photo options', () => {
+  it('S-04 T11 the import screen offers "Type names instead" next to the photo options', () => {
     expect(readText('src/onboarding/ScanRosterScreen.tsx')).toContain('Type names instead');
-  }, 'V6');
+  });
 });
