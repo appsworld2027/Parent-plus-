@@ -2,7 +2,6 @@
 // DISPOSABLE in-memory database only. Fixture: two children named "Aarav" (different parents) in The Creative Room.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { blocked } from '../../helpers';
 import { accept, academy, as, batch, boot, coach, failure, id, mk, ok, propose, rows, status } from './support';
 
 let db: PGlite;
@@ -31,12 +30,12 @@ describe('S-11 enrol never merges by name', () => {
     expect((await status(db, r)).enrolled_student_id).not.toBe(first);
     expect(await enrolments()).toEqual([(await status(db, r)).enrolled_student_id]);
   });
-  blocked('P41', 'S-11 T2 same name and same phone is still not merged: the new enrolment never reuses the existing child record', async () => {
+  it('S-11 T2 same name and same phone is still not merged: the new enrolment never reuses the existing child record', async () => {
     const first = await child(1, 'Aarav', P1); const r = await ready('Aarav', P1); await as(db, coach);
     await failure(db, `select public.enrol_trial_child('${r}','Fictional Parent')`);
     expect((await status(db, r)).enrolled_student_id, 'trial enrolled onto the existing same-name child').not.toBe(first);
     expect(await enrolments(), 'the existing child got a new enrolment from a name match').not.toContain(first);
-  }, 'V6');
+  });
   it('S-11 T3 same parent, two children both named Aarav: enrol is refused, nothing is created, the request stays accepted', async () => {
     await child(1, 'Aarav', P1); await child(2, 'Aarav', P1); const r = await ready('Aarav', P1); await as(db, coach);
     expect(await failure(db, `select public.enrol_trial_child('${r}','Fictional Parent')`)).toContain('More than one child matches');

@@ -15,8 +15,8 @@ const limits: Record<keyof PageValues, [number, number]> = { activity: [1, 60], 
 export const emptyValues = (): PageValues => ({ activity: '', about: '', age_group: '', area: '', price_note: '' });
 export const emptyPage = (): PageState => ({ status: 'off', token: null, values: emptyValues() });
 const ADDRESS = /\d|\b(flats?|houses?|plots?|doors?|streets?|st|roads?|rd|lanes?|apartments?|apt|cross|floors?|blocks?|sector|avenues?|ave|villas?|towers?|colony|society|residency|marg|my home|my house|my place)\b/i;
-// Free-text fields: a street address, a phone number or an email must not appear anywhere on the page.
-const CONTACT = /@|\d{7,}|\+\s?\d{7,}|\d(?:[\s\-./()]{0,6}\d){9,}|\b(?:flat|house|plot|door)\s*(?:no\.?|number)?\s*\d|\b\d+[a-z]?,?\s+(?:[\p{L}.]+\s+){0,3}(?:roads?|rd|streets?|st|lanes?|avenues?|marg)\b/iu;
+// Free-text fields: a street address, a phone number or an email must not appear anywhere on the page. Scenario N3: 9 digits are not a phone number; 10 or more are.
+const CONTACT = /@|\+\s?\d{7,}|\d(?:[\s\-./()]{0,6}\d){9,}|\b(?:flat|house|plot|door)\s*(?:no\.?|number)?\s*\d|\b\d+[a-z]?,?\s+(?:[\p{L}.]+\s+){0,3}(?:roads?|rd|streets?|st|lanes?|avenues?|marg)\b/iu;
 // Digits from any script count as digits (a Devanagari phone number is still a phone number). Spelled-out numbers are NOT detected.
 const WEB = /https?:|www\.|\b(?:wa|t)\.me\b|\b[\w-]+\.(?:com|in|me|net|org|io|co)\b|\[at\]|\(at\)|\b\S+\s+at\s+\S+\s+dot\s+(?:com|in|net|org|co)\b/i;
 // Separators between digits may be anything that is not a letter (comma, dot, middle dot, underscore, x), so ten digits split up still count.

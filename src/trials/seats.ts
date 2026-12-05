@@ -1,7 +1,7 @@
-// V6 trial seats (lane L6; S-09, S-10, S-12). Pure rules mirroring supabase/candidates/202612051500_trial_seat_holds.sql. The database is the authority.
+// V6 trial seats (lane L6; S-09, S-10, S-12). Pure rules mirroring supabase/candidates/202612051500_trial_seat_holds.sql and 202612051540_trial_fixes.sql. The database is the authority.
 import type { TrialRow } from './rules';
 export const HOLD_HOURS = 48;
-export const CLOSED_STATES: TrialRow['status'][] = ['declined', 'enrolled', 'expired'];
+export const CLOSED_STATES: TrialRow['status'][] = ['declined', 'enrolled', 'expired', 'cancelled'];
 export const isClosed = (r: Pick<TrialRow, 'status'>) => CLOSED_STATES.includes(r.status);
 const ms = (iso: string | null | undefined) => (iso ? Date.parse(iso) : NaN);
 /** A hold is live only before its expiry instant (exactly 48h is expired). */
@@ -22,7 +22,7 @@ export function nextWaitlisted<T extends Pick<TrialRow, 'id' | 'status' | 'creat
   const wait = rows.filter(r => r.status === 'waitlisted' && !r.seat_offered_at).sort((a, b) => ms(a.waitlisted_at ?? a.created_at) - ms(b.waitlisted_at ?? b.created_at) || ms(a.created_at) - ms(b.created_at) || a.id.localeCompare(b.id));
   return wait[0] ?? null;
 }
-export const SEAT_REFUSED_HINT = 'No seat is free. Offer another time or join the waitlist.';
+export const SEAT_REFUSED_HINT = 'The last place is taken. Propose another time.';
 type Rpc = { rpc: (n: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 /** Makes Expired stick in the database (a refused action rolls back its own lazy expiry). Failure is silent: the screen still treats time-expired rows as closed. */
 export async function sweepTrials(c: Rpc | null | undefined, academy: string): Promise<boolean> { if (!c) return false; try { return !(await c.rpc('sweep_trial_requests', { target_academy: academy })).error; } catch { return false; } }
