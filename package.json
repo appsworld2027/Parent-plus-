@@ -47,7 +47,7 @@
     "test:services:run": "node scripts/local-supabase.mjs test",
     "test:services:down": "node scripts/local-supabase.mjs down",
     "test:e2e": "playwright test",
-    "check": "npm run typecheck && npm test && npm run test:component",
+    "check": "npm run typecheck && npm test && npm run test:component && npm run check:docs",
     "export:web": "expo export --platform web",
     "export:android": "expo export --platform android",
     "prepare:owner-sql": "node scripts/prepare-owner-sql.mjs",
@@ -61,7 +61,8 @@
     "check:features": "node scripts/check-feature-docs.mjs",
     "check:baseline": "node scripts/check-coach-baseline.mjs",
     "check:prototype": "node scripts/check-prototype-trace.mjs",
-    "check:links": "node scripts/check-doc-links.mjs"
+    "check:links": "node scripts/check-doc-links.mjs",
+    "check:docs": "node scripts/check-docs.mjs"
   },
   "private": true,
   "overrides": {

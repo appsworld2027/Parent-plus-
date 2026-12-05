@@ -68,7 +68,7 @@
 **Totals (54 steps): Built 7, Partly built 43, Not built 4.** Statuses are parity with the whole prototype step (baseline v2), from reading code; see [the matrix](reconciliation/FEATURE_RECONCILIATION.md). A built narrower slice shows as Partly built.
 
 ## Not built or partly built: what the prototype promises that the app does not yet do
-Not built: staff role editing (G7 step 3). Partly: staff and roles (assistant, attendance only), venue notes (rent approvals not built), voice capture (typed only), visitor requests (a form exists; requests are not linked to trial requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](GAP_TABLE.md) for the older 30 pilot features.
+Not built: staff role editing (G7 step 3). Partly: staff and roles (assistant, attendance only), venue notes (rent approvals not built), voice capture (typed only), visitor requests (a form exists; requests are not linked to trial requests), My Week for several academies, holidays (fixed dates only), fee packs and plan versions, kind check-ins, reports, settings export and closure. These need a founder-visible plan; they are not in the 29 Nov build packages P1-P5. See [GAP_TABLE.md](../../archive/product/coach-plus/GAP_TABLE.md) for the older 30 pilot features.
 
 ## Older PRD (PP-F) to Coach Plus crosswalk
 | PP-F | PRD title | Coach Plus phase / status |

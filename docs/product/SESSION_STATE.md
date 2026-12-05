@@ -1,81 +1,52 @@
-> **Latest handover (4 Dec 2026, evening): `docs/product/checkpoints/2026-12-04-session-handover-wave1.md`. Read it first.**
+# Session state: the one live project record (edit in place; AGENTS.md A11)
 
-> **Superseded for build order (4 Dec 2026).** This is the 3 Dec QA state, not the current plan. Current build direction: `docs/product/coach-build/00-OPERATING-BRIEF.md`.
+**Updated:** 5 Dec 2026 · **Repo:** appsworld2027/Parent-plus- · **Parent:** `MM/development` · **Handover status:** see "Handover" at the end.
+Older dated checkpoints and handovers are in `docs/archive/checkpoints/` (history, never current). Only these stay in `docs/product/checkpoints/`: the 4 Dec design handover, the V4 V0 audit, the 3 Dec QA recovery evidence, and the wave 0 / wave 1 reports and handover.
 
-# Current checkpoint — 3 December 2026
+## Current direction
+Coach app for home tutors, built wave by wave (`docs/product/coach-build/00-OPERATING-BRIEF.md`, `README.md`, `wave-N-*.md`, gates in `V4-ROADMAP-WITH-GATES.md`). Child content stays in the app; fictional data only; no release to `main` without founder `/approve`.
+**Wave 0 foundations: merged** (#169-#172; independent review 5/5 PASS, 4 Dec).
+**Wave 1 (voice feedback + parent receive path): code merged on 5 Dec at the founder's request** (#176 voice DB candidate, #175 voice-draft function, #174 recorder, #178 parent receive). Combined run before merging: 161 unit files / 1,789 passed and 58 component files / 457 passed. **Not done:** the voice migration is NOT applied to `parentplus-dev`, `voice-draft` is NOT deployed, and #174/#175 call RPC names that #176 does not define (`create_voice_note` args, `reserve_voice_note`, `voice_note_roster`, `save_voice_draft`): fix before applying or deploying. W1-T7 (review/approve screen), the e2e spec and the wave-1 scenarios, workbook and founder test row are still open. Further Wave 1 development waits for the founder (keep / roll back / continue a named part); merging was not a decision to continue.
 
-## Parent Plus QA execution state
+## Pull requests (5 Dec 2026)
+| PR | What | State |
+|---|---|---|
+| #173 | Wave 0 close, handover files, one comment fix | MERGED 2e6c28d (foundation success) |
+| #176 #175 #174 #178 | Wave 1 pieces | MERGED 8d3983c, a8d96b6, 4c73951, b931f2a |
+| #137 | QA keyboard probe now expects the approved "Post update" screen | MERGED 5e19d0f (foundation success) |
+| #156 | Hosted journey assertion repair AND an edit to `.github/workflows/contract-lock.yml` (new handbook SHA, independent-review requirement) | HELD: a protected workflow change needs a founder-requested PR; a required independent review does not exist yet |
+| #179 | This documentation consolidation | open; merge after foundation |
+CI facts (not caused by diffs): `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-visibility fetch step (infra). Merge only when `foundation` = success.
 
-- Repository: `appsworld2027/Parent-plus-`
-- Parent branch: `MM/development`
-- Current merged commit: `13b8520222e5da2c38eff577d32b3b492c5e04b9`
-- Merged PRs: #132 (hosted preview/report safety) and #133 (Fees accessibility + persona QA correction).
-- PR #131 closed as superseded by #133. PR #130's implementation is superseded by #132; its unique report-safety finding is recorded in the QA issue and this checkpoint. Historical branches are retained; no branch was deleted.
-- No production deployment was made.
+## Branch register (this assignment)
+| Branch | Parent | Purpose | Start SHA | Destination | PR | Status |
+|---|---|---|---|---|---|---|
+| ai/docs-consolidation-20261205 | MM/development | AI operating framework and documentation consolidation | 2c90ce5 | MM/development | filled at PR | IN PROGRESS until merged and retired |
+Branch limit note: open PRs above already exceed five active AI branches; this branch exists by explicit founder instruction of 5 Dec 2026 and merges first to free its slot. Full lane register for the V4 build: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
-### Verified hosted evidence
+## Documentation consolidation (5 Dec 2026): report
+| Measure | Before | After |
+|---|---|---|
+| Markdown files, whole repo | 532 | 439 |
+| Markdown outside `docs/archive` and the two skill copies (the active set) | 313 | 218 (of which about 85 feature folders' contracts, unchanged) |
+| Governance entry documents (AGENTS, CLAUDE, START-HERE, docs/README, the old documentation-OS and status-map files, the account-wide branch text, two ai-workspace guides, ai-workspace README) | 10 | 5 (AGENTS.md, CLAUDE.md, START-HERE.md, docs/README.md, ai-workspace/README.md) |
+| `docs/product/checkpoints/` | 71 | 6 |
+| Skills per copy | 16 | 14 (diagnosing-superpowers and writing-skills removed) |
+| `AGENTS.md` | 149 dense lines, mixed eras | 110 lines with rule IDs and classes |
+**Structure:** AGENTS.md = the framework (start procedure, authority order, ALWAYS A1-A13, CONDITIONAL C1-C10, lifecycle, completion states, roles, directive table, defaults, interface limits); CLAUDE.md = 12-line Claude Code pointer; `docs/README.md` = the only index plus 13 reading sequences; this file = the only live record; `scripts/check-docs.mjs` (`npm run check:docs`, part of `npm run check`) keeps it true.
+**Merged or retired:** the documentation operating-system file + the status-map file + the old 7-line docs/README → docs/README.md; the account-wide branch text → PROMPTS.md; ai-workspace superpowers.md + adoption.md → ai-workspace/README.md; 39 "moved" pointer stubs deleted; 65 history documents moved to `docs/archive/` (checkpoints, stale quality and engineering docs, Gemini pack, v3 gap/launch plans, Nov organization notes). Move list: `docs/records/docs-rearrangement-moves.csv`.
+**Conflicts resolved (recorded in AGENTS.md section 2/4/8):** three competing "current direction" sources (AGENTS→START_HERE vs CLAUDE→brief vs BASELINE→v3) now one order; BACKLOG "first unchecked line" vs "waves, not backlog" (waves win); privacy "no gates" vs in-app-only requirements (built as features, A8); WhatsApp sharing in v3 docs vs brief (brief wins); never-delete vs rename (BRANCH_MANAGEMENT section 5, decision in governance/DECISIONS.md); five competing status/index files; skill copies (one source, one sync rule).
+**Gaps closed:** one documented onboarding route per interface (PROMPTS.md section C); completion states; role differences; parallel ownership; drift detection.
+**Needs a founder-requested PR (not done here):** (1) AI Org `BRANCH_MANAGEMENT.md` needs the retirement-by-rename section; its copy also lacks the five-branch ceiling; (2) `qa-hosted-headless.yml` `paths-ignore` still names `docs/product/checkpoints/**`; (3) fix `contract-lock` handbook fetch (infra) and DEBT-15 `lab`; (4) optionally add `npm run check:docs` as its own CI step (it already runs inside `npm run check`).
+**Remaining limits:** ChatGPT/Claude.ai/Gemini cannot load repo files by themselves (paste route only); coach v3 docs stay because `BASELINE.json` and locked tests pin them; per-feature folders (about 85) not audited line by line; PRD.md (1,570 lines) not shortened; `docs/engineering/architecture` and `features` are partly Nov-era reference.
 
-- Vercel preview is READY and deployed the exact merged SHA: https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app
-- Hosted UI report: [HEADLESS-47053160898-1](https://github.com/appsworld2027/Parent-plus-/tree/qa/reports/testing/2026-12-03/HEADLESS-47053160898-1)
-- Coach and Parent browser sign-in plus disposable account cleanup: PASS, workflow run #47053160900. Companion evidence is in the same report folder as `AUTH-PROOF.md` and `AUTH-PROOF.json`.
-- Hosted browser suite: 16 Playwright tests, 57 screenshots; 10 canonical scenarios PASS, 1,815 BLOCKED, 533 NOT RUN. The suite was read-only and made no Supabase row writes.
-- QA Lab on PR #133: 19/20. The only failure is the unchanged legacy keyboard-heading expectation; keyboard navigation reaches the approved V3 `Post update` screen. Updating the assertion is held for independent review.
-- Post-merge full validation run #47053160897 completed successfully: 2,155/2,155 browserless tests passed (1 type check, 1,717 unit/in-memory DB, 437 component), 455 Playwright E2E passed with 3 skipped and 0 failed, workspace/Postgres concurrency passed, web and Android exports passed, and the prototype trace verified 54/54 with 0 problems.
+## Evidence (this milestone)
+`npm run check` on this branch: typecheck OK; 158 unit files, 1,742 passed, 2 expected-fail; 55 component files, 443 passed; `check:docs` 0 problems over 440 Markdown files and 737 links; new tests DG-01..05 (DG-02 shown failing before the empty-repo guard was added). NOT RUN: e2e, export, hosted checks (docs-only change).
+Independent review (fresh agent, no prior context, 11 questions on the new framework): 8 PASS, 3 PARTIAL (stale 'idle' wording, the 4 Dec handover saying build not started, a missing BUILD_PLAN path), all fixed in this PR; it also reported the branch-limit exception as a needed record (done above). Not verified: how ChatGPT/Claude.ai behave with the paste route (simulated only).
 
-### Inventory and data safety
+## Next action
+1. Founder: decide whether Wave 1 continues (T7, RPC alignment, then apply and deploy) and whether #156 may change the contract-lock workflow.
+2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer. Until it comes, continue every authorized task that does not touch Wave 1 (waves 2 to 6 depend on wave 1 and wait; documentation, QA hygiene and anything the founder assigns do not).
 
-- Workbook reconciliation found 80 workbooks / 2972 source scenarios versus 2358 master scenarios: 35 MATCH, 45 MISMATCH, 2 missing workbooks; 679 workbook-only IDs and 65 master-only IDs.
-- Detailed crosswalk: `testing/FEATURE-SCOPE-CROSSWALK.csv`; summary: `testing/QA-WORKBOOK-RECONCILIATION.md`.
-- Supabase project `parentplus-dev` (`zcgcnycnanqkbdlwojln`) is healthy; RLS is enabled. Existing data was not modified.
-- `qa_cleanup_parent_plus_run` exists as SECURITY DEFINER and is executable only by service_role. It must be integrated and exercised before enabling full write-enabled browser journeys. The current Auth proof remains read-only beyond Auth lifecycle.
-
-### Next actions
-
-1. Merge this checkpoint and close the superseded PR #130 after its QA-16 finding is preserved.
-2. Reconcile the 26 unrecognised source folders and two missing feature sources against the V3 trace and approved requirements.
-3. Rebuild master scenarios, test data and workbooks with zero mismatches while preserving expected results and existing evidence.
-4. Integrate the service-role-only cleanup RPC into a run-scoped hosted write journey, then execute Smoke and P0 before P1/P2.
-5. Update the scenario report so Auth proof from the companion workflow is visible alongside canonical scenario results.
-
-**Session health:** CONTINUE. Context and evidence are sufficient; checkpoint is being persisted. Next milestone is zero-mismatch test inventory plus safe write-enabled Smoke/P0 execution.
-
----
-
-**Latest QA recovery update (3 Dec 2026):** PR #126 merged into `MM/development` at `f1b8fb24ed503f05ae046a0d092791b58e72c9b8`. PR checks and post-merge full validation passed. Hosted UI and browser Auth are BLOCKED because GitHub Actions secret `VERCEL_TOKEN` is missing; the exact-SHA Vercel deployment is READY, but Actions cannot discover it without the secret. Corrected the workflow to query Vercel API, removed production-alias report fallback, and fixed XLSX dependency installation. Read `docs/product/checkpoints/2026-12-03-qa-recovery.md` for evidence and next actions. Founder action: add a scoped Vercel read token as GitHub Actions secret `VERCEL_TOKEN` (never paste it in chat). No production deployment.
-
-**QA recovery checkpoint (3 Dec 2026):** Read `docs/product/checkpoints/2026-12-03-qa-recovery.md` before resuming QA infrastructure work. Verified current `MM/development` tip `b8108803d0847a95c293b63f1a0f0d99f76c4cea`; QA branch `qa/headless-hosted-2026-12-03` was synchronized with it (26 commits ahead, 0 behind before this checkpoint commit). `parentplus-dev` is ACTIVE_HEALTHY; run-owned cleanup RPC is installed and restricted to service_role; no QA-prefixed academy/family/student/batch fixtures exist. Existing Vercel preview is stale by 134 commits. Next: finish hosted QA trigger, create a fresh preview for exact commit, retrieve outstanding CI results, then provision run-owned fixtures and resume Smoke/P0/P1/P2. No production deployment.
-
-**Update (2 Dec 2026, usage limit): read `docs/product/checkpoints/2026-12-02-handoff-for-other-ai-tool.md` FIRST (tool-agnostic handoff with a ready-to-paste prompt in section 11). MM/development = 7298643 + PR #117. Everything on the V3 build list through Pause/Resume is merged and applied to parentplus-dev; parked: dispute migration (DEBT-14), operator screen (DEBT-11); Vercel previews paused until ~19:00 UTC 2 Dec (DEBT-15). Next: provider listing fields per V3 (K1) and pixel-diff items 41-54.**
-**Update (1 Dec 2026, session 13): MM/development = 84cbcd2 verified (session-12 handover merged via #101). Students rows (V3 5.a: attendance % over last 90 days, last update, Fee overdue) built on `ccr-944313e0-ttgd50`, independently reviewed (approve), `npm run check` exit 0, e2e SCR-01..03 pass; PR into MM/development. NOT RUN: populated-row e2e, screenshot compare, founder row 111. Next: 5.b Fees per `docs/product/checkpoints/2026-12-01-session12-handover.md`. Still missing on Students: Search button, batch chips first, Archived chip, avatar row layout. Review follow-ups: component test for stale-response/failure fallback; avoid refetch on every roster reload.**
-**Update (1 Dec 2026, session 13): MM/development = a374f59 (was 84cbcd2 when verified) (session-12 handover merged via #101). Students rows (V3 5.a: attendance % over last 90 days, last update, Fee overdue) built on `ccr-944313e0-ttgd50`, independently reviewed (approve), `npm run check` exit 0, e2e SCR-01..03 pass; PR #105 MERGED into MM/development (a374f59; all GitHub checks green, Vercel preview blocked by daily deploy limit). NOT RUN: populated-row e2e, screenshot compare, founder row 111. Next: 5.b Fees per `docs/product/checkpoints/2026-12-01-session12-handover.md`. Still missing on Students: Search button, batch chips first, Archived chip, avatar row layout. Review follow-ups: component test for stale-response/failure fallback; avoid refetch on every roster reload.**
-**Update (1 Dec 2026, end of session 12): read `docs/product/checkpoints/2026-12-01-session12-handover.md` first. MM/development = ada2857 + this. Titles done (#99, #100); next: Students rows and Fees summary (need a data-read design).** Resume prompt: "Use anuman-operating-system and session-handover. Fetch all branches; read docs/product/SESSION_STATE.md and the session 12 handover; verify against git; continue at its section 9."
-**Update (1 Dec 2026, late): contract PR for Post/Fees titles (founder-approved) on `ai/coach-v3-post-fees`; see `docs/product/coach-v3-screens/CONTRACT_CHANGE.md`. Next: Students rows, Fees summary/filters.**
-**Update (1 Dec 2026, late): V3 screens batch B (Schedule, Students titles; all four compared) on PR from `ai/coach-v3-screens-b`. See `docs/product/checkpoints/2026-12-01-v3-screens-b.md`.**
-**Update (1 Dec 2026, late): handover verified; Track A/B, trials, safety, teaching path all MERGED (MM/development = 81f6459 + this). Read `docs/product/checkpoints/2026-12-01-resume-verified.md` first; next: compare Schedule, Post, Students, Fees vs V3.**
-**Update (1 Dec 2026, end of session 11): read `docs/product/checkpoints/2026-12-01-session11-handover.md` first.** `MM/development` = 7fa39d8 (+ this handover). Track B (parent messages DEF-B2/B3/B4/B12) MERGED (#80) and 202612010001/0002 applied to parentplus-dev. Track A (V3 nav + Today, `ai/coach-v3-nav-today` @ a01affe) built, no PR, review pending, blocked on 36 locked acceptance tests (founder decision). Resume prompt: "Use anuman-operating-system and session-handover. Fetch all branches; read docs/product/SESSION_STATE.md and the session 11 handover; verify against git; continue at its section 9."
-**Update (1 Dec 2026, end of session 10): `MM/development` = 87bec4a. G7 steps 1-2 (read-only attendance assistant, by email or single-use invite link) and DEF-B1 (assistant saves first marks only) are MERGED (PRs #70, #75, #72), applied to parentplus-dev (079, 080, 081), independently reviewed. Registers: `docs/product/checkpoints/2026-12-01-branch-reconciliation-s10b.md`. NOT RUN: founder preview walk of rows 101 and 102 (DEFERRED by the founder). Next: remediation step 2 of `docs/product/coach-plus/reconciliation/AUDIT.md` (DEF-B2/B3/B4 parent-message inbox) before G7 step 3 (role editing); then fee plan versions. Open: `contract-lock` check flags deliberate test-assertion changes on #75 (review done, see checkpoint).** Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md, docs/product/coach-plus/BASELINE.json and the AUDIT remediation order. Start remediation step 2 (DEF-B2, B3, B4). writing-plans, test-driven-development, verification-before-completion; independent fresh-agent review; own branch from MM/development, PR into it; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
-**Update (30 Nov 2026, session 10): G7 step 2 (invite by link) built, independently reviewed, 080 applied to parentplus-dev; PR from `ai/g7-staff-roles-b2` to MM/development. Founder rows 101 and 102 DEFERRED by the founder (NOT RUN). Next: step 3 (role editing) or fee plan versions.** See `docs/product/checkpoints/2026-11-30-g7-staff-step2.md`.
-**Update (30 Nov 2026, Coach Plus baseline reconciliation):** read `docs/product/coach-plus/BASELINE.json`, then `docs/product/coach-plus/reconciliation/AUDIT.md` and `docs/product/checkpoints/2026-11-30-coach-baseline-reconciliation.md`. Readiness CONDITIONAL GO. Next: remediation step 1 (attendance assistant overwrite), before G7 step 2. PR #71 MERGED into `MM/development` (8e6a8d5); not released to `main`.
-**Update (30 Nov 2026, baseline v2 realignment):** authority order changed (prototype and explicit founder decisions on top). Read `docs/product/coach-plus/BASELINE.json`, then `docs/product/coach-plus/reconciliation/v2/README.md`. Step map is now 7 / 43 / 4. Next: DEF-B1 attendance fix. Founder decisions open: K1-K5 in DECISIONS_LOG.md. PR #73 merged (44e9801). Full state and branch register: `docs/product/checkpoints/2026-12-01-coach-plus-baseline-v2.md`. PR #74 (CI) is BLOCKED; PR #72 (another session) has one conflict with this merge.
-**Update (30 Nov 2026, session 10): G7 step 1 (read-only assistant, attendance only) BUILT, independently reviewed, applied to parentplus-dev (079), merged into `MM/development` via PR from `ai/g7-staff-roles-b1`.** See `docs/product/checkpoints/2026-11-30-g7-staff-step1.md` and `docs/product/checkpoints/2026-11-30-branch-reconciliation-s10.md`. Not run: founder preview walk (FOUNDER_TEST_SCRIPT row 101). Next: G7 step 2 (invite by link), then fee plan versions. Candidates 015-021 validated on disposable PGlite only, not applied.
-# Session state: one pointer
-**Update (30 Nov 2026, end of session 9): `main` = `MM/development` = e239276.** PRs #64 and #69 merged (founder approved); G10 restyle built, reviewed, in main; e2e fixture shadowed-branch bug and RescheduleHistoryCard non-list crash fixed (full Playwright 408 passed). Branch register: `docs/product/checkpoints/2026-11-30-branch-reconciliation.md`. Open: `p0/private-ai-org-connectivity` PRESERVED by founder decision (not merged); 8 merged branches await deletion by the founder (this session's proxy blocks deletes; never delete without founder authorization). Next: G7 staff and roles, option B step 1 per `docs/product/staff-roles/ACCEPTANCE.md`: first validate candidates 015-021 on a disposable database (`tests/workspace-*.test.ts`), contract, tests first, independent review. Session switched here because the module changes and history is long.
-**Update (30 Nov 2026, session 9): G10 Coach restyle BUILT and independently reviewed** (see `docs/product/checkpoints/2026-11-30-g10-coach-restyle.md`). Next: G7, then fee plan versions.
-**Current (30 Nov 2026, end of session 8):** G1-G6, G8 and G9 slices 1-2 are built, independently reviewed, applied to parentplus-dev (migrations 075-078 and the G6 account_closure one are in `docs/engineering/DATABASE_CHANGES.md`) and merged into `MM/development`. G7 (staff and roles) and G10 (restyle) are contracts only (`docs/product/staff-roles/ACCEPTANCE.md`, `docs/product/coach-plus-restyle/ACCEPTANCE.md`). Two independent G6 builds existed; the one in `MM/development` (kind-checkins, academy-reports, account-export-closure) is wired, the other (`src/checkins/CheckinsCard.tsx`, `src/reports/ReportsCard.tsx`, `src/settings/*`) is kept, tested, unwired. Both lost their `src/reports/*` sources to the `.gitignore` rule `reports/` (now `/reports/`); the wired academy report was rebuilt from its tests.
-Latest checkpoints: `docs/product/checkpoints/2026-11-30-g9-pilot-polish.md`, `2026-11-30-g8-support-cases.md`, `2026-11-30-g6-checkins-reports-settings.md`, `2026-11-30-session-8-close.md`.
-**Earlier on 30 Nov 2026 (other session):** G1-G6 are MERGED to `main` via PR #67 (merge fff63e7, founder /approve, all CI green). Built (G1-G5 reviewed and applied to parentplus-dev; **G6 checkins-reports-settings: independent review done (1 HIGH + 4 smaller fixed, see ACCEPTANCE.md), migration 075 applied to parentplus-dev; review fixes merged to main via PR #68 (427d0d3); preview walk of rows 91-93 NOT run**). Working branch `claude/modest-bardeen-kij990` (parent main; resync main first). Branch register: PR #67 MERGED fff63e7; PR #68 MERGED 427d0d3. Next work: review G6, then G8, G9, G7, G10.
-Read, in order:
-1. `AGENTS.md` (Part 1 founder master instruction, then the repository rules).
-2. `docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md` (next work, packages G1-G10, order, decisions).
-3. `docs/product/coach-plus/PROTOTYPE_TRACE.md` (what is built, per prototype step).
-4. `docs/product/checkpoints/2026-11-30-g6-checkins-reports-settings.md` (latest) and `docs/product/checkpoints/2026-11-30-g1-g4-prototype-gaps.md` and `docs/product/checkpoints/2026-11-30-docs-rearrangement.md` (what was done and checked, traps).
-5. `docs/product/checkpoints/2026-11-29-session7-handover.md` for earlier Coach Plus state. Founder skipped test-account retirement and password-protection reminders until launch-ready (`docs/product/OPEN_ISSUES.md`).
-
-Older running notes are history: `docs/product/checkpoints/2026-11-27-to-29-session-state-log.md`.
-
-Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and docs/product/checkpoints/2026-11-30-session-8-close.md. First a fresh-clone check (npm ci, npm run check, Playwright, exports) and fix what is red; then G10 then G7 per their ACCEPTANCE.md. Name Superpowers skills used; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
-
-## 30 Nov 2026 (session 8): CONTINUE
-G6, G8, G9 (slices 1-2) reviewed, fixed, migrations 075-078 applied to parentplus-dev; G7 and G10 are contracts only. Checkpoints: docs/product/checkpoints/2026-11-30-g8-support-cases.md and 2026-11-30-g9-pilot-polish.md. No switch trigger was true (an early SWITCH note was an error and is removed).
-Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the files it lists. Start package G8 (support-cases) from docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md, then G9, G7, G10 in order (G1-G6 are done and on MM/development). Use Superpowers (writing-plans, test-driven-development, verification-before-completion) and name them; independent review by a fresh agent that runs the tests; update PROTOTYPE_TRACE.md, scenarios, workbook and founder test row per package; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
-Resume prompt: "Use anuman-operating-system. Fetch MM/development; read docs/product/SESSION_STATE.md and the files it lists. Start G8, G9, G7, G10 from docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md in order (G1-G6 built; work is on branch claude/modest-bardeen-kij990). Use Superpowers (writing-plans, test-driven-development, verification-before-completion) and name them; independent review by a fresh agent that runs the tests; update PROTOTYPE_TRACE.md, scenarios, workbook and founder test row per package; no .github/workflows, .ai-org, CODEOWNERS or e2e/acceptance edits; do not claim Cezar ran."
+## Handover
+Status: Saved locally. Updated to Synced / Verified after push and a fresh-session read-back (see below).

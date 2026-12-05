@@ -12,8 +12,8 @@ ai-workspace/database/setup/UPDATE_007_008.md,docs/archive/ai-workspace/database
 ai-workspace/database/setup/UPDATE_009.md,docs/archive/ai-workspace/database/setup/UPDATE_009.md
 ai-workspace/database/setup/UPDATE_009_010.md,docs/archive/ai-workspace/database/setup/UPDATE_009_010.md
 ai-workspace/database/setup/VERIFY_OBSERVATIONS.md,docs/archive/ai-workspace/database/setup/VERIFY_OBSERVATIONS.md
-ai-workspace/development/ANDROID_PREVIEW.md,docs/engineering/development/ANDROID_PREVIEW.md
-ai-workspace/development/DEVELOPER_GUIDE.md,docs/engineering/development/DEVELOPER_GUIDE.md
+ai-workspace/development/ANDROID_PREVIEW.md,docs/archive/engineering/ANDROID_PREVIEW.md
+ai-workspace/development/DEVELOPER_GUIDE.md,docs/archive/engineering/DEVELOPER_GUIDE.md
 ai-workspace/development/SHARED_DEVELOPMENT_WORKFLOW.md,docs/engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md
 ai-workspace/features/ACTION_FEEDBACK.md,docs/engineering/features/ACTION_FEEDBACK.md
 ai-workspace/features/FEES.md,docs/engineering/features/FEES.md
@@ -37,10 +37,10 @@ ai-workspace/validation/BROKEN_FLOW_QA.md,docs/archive/ai-workspace/validation/B
 ai-workspace/validation/CLASS_PARENT_HOSTED_QA.md,docs/archive/ai-workspace/validation/CLASS_PARENT_HOSTED_QA.md
 ai-workspace/validation/CLOUD_VISION_QA.md,docs/archive/ai-workspace/validation/CLOUD_VISION_QA.md
 ai-workspace/validation/COACH_SETUP_QA.md,docs/archive/ai-workspace/validation/COACH_SETUP_QA.md
-ai-workspace/validation/COACH_WORKFLOW_REVIEW.md,docs/quality/COACH_WORKFLOW_REVIEW.md
+ai-workspace/validation/COACH_WORKFLOW_REVIEW.md,docs/archive/quality/COACH_WORKFLOW_REVIEW.md
 ai-workspace/validation/DUAL_WORKSPACE_HOSTED_QA.md,docs/archive/ai-workspace/validation/DUAL_WORKSPACE_HOSTED_QA.md
 ai-workspace/validation/DUAL_WORKSPACE_QA.md,docs/archive/ai-workspace/validation/DUAL_WORKSPACE_QA.md
-ai-workspace/validation/FEATURE_COVERAGE.md,docs/quality/FEATURE_COVERAGE.md
+ai-workspace/validation/FEATURE_COVERAGE.md,docs/archive/quality/FEATURE_COVERAGE.md
 ai-workspace/validation/ISSUES.md,docs/quality/ISSUES.md
 ai-workspace/validation/LOCAL_SUPABASE_TESTING.md,docs/quality/LOCAL_SUPABASE_TESTING.md
 ai-workspace/validation/MAIN_PROMOTION_20261119.md,docs/archive/ai-workspace/validation/MAIN_PROMOTION_20261119.md
@@ -49,7 +49,7 @@ ai-workspace/validation/PARENT_IDENTITY_HOSTED_QA.md,docs/archive/ai-workspace/v
 ai-workspace/validation/PROTOTYPE_UI_QA.md,docs/archive/ai-workspace/validation/PROTOTYPE_UI_QA.md
 ai-workspace/validation/PROTOTYPE_VISUAL_REFERENCE.md,docs/engineering/design/PROTOTYPE_VISUAL_REFERENCE.md
 ai-workspace/validation/ROSTER_SCAN_QA.md,docs/archive/ai-workspace/validation/ROSTER_SCAN_QA.md
-ai-workspace/validation/SECURITY_VALIDATION.md,docs/quality/SECURITY_VALIDATION.md
+ai-workspace/validation/SECURITY_VALIDATION.md,docs/archive/quality/SECURITY_VALIDATION.md
 ai-workspace/validation/SIGNUP_HOSTED_QA.md,docs/archive/ai-workspace/validation/SIGNUP_HOSTED_QA.md
 ai-workspace/validation/VALIDATION.md,docs/archive/ai-workspace/validation/VALIDATION.md
 ai-workspace/validation/VERCEL_QA.md,docs/records/qa/VERCEL_QA.md
@@ -96,7 +96,7 @@ docs/DATABASE_RELATIONSHIP_REVIEW.md,docs/archive/docs/DATABASE_RELATIONSHIP_REV
 docs/DUAL_WORKSPACE_HOSTED_QA.md,docs/archive/docs/DUAL_WORKSPACE_HOSTED_QA.md
 docs/DUAL_WORKSPACE_QA.md,docs/archive/docs/DUAL_WORKSPACE_QA.md
 docs/LEARNING_CONTEXT_QA.md,docs/records/qa/LEARNING_CONTEXT_QA.md
-docs/MM_BRANCH_CONSOLIDATION.md,docs/records/MM_BRANCH_CONSOLIDATION.md
+docs/MM_BRANCH_CONSOLIDATION.md,docs/archive/records/MM_BRANCH_CONSOLIDATION.md
 docs/OCR_OPTIONS.md,docs/archive/docs/OCR_OPTIONS.md
 docs/OWNER_NEXT_STEP.md,docs/archive/docs/OWNER_NEXT_STEP.md
 docs/PARENT_IDENTITY.md,docs/archive/docs/PARENT_IDENTITY.md
@@ -141,3 +141,138 @@ founders/getting-started/STEP_0.md,docs/archive/founders/getting-started/STEP_0.
 founders/getting-started/WINDOWS_EMULATOR.md,docs/archive/founders/getting-started/WINDOWS_EMULATOR.md
 founders/product/PRODUCT_PLAN.md,docs/archive/founders/product/PRODUCT_PLAN.md
 founders/product/Parent_Plus_Full_Product_PRD.docx,docs/archive/founders/product/Parent_Plus_Full_Product_PRD.docx
+ai-workspace/instructions/examples/FOUNDER_RESPONSE_REFERENCE.md,docs/archive/ai-workspace/examples/FOUNDER_RESPONSE_REFERENCE.md
+ai-workspace/organization/MASTER_OBJECTIVE.md,docs/archive/ai-workspace/organization/MASTER_OBJECTIVE.md
+ai-workspace/organization/PROGRESS.md,docs/archive/ai-workspace/organization/PROGRESS.md
+architecture/technical-status.csv,docs/archive/architecture/technical-status.csv
+architecture/technical-status.xlsx,docs/archive/architecture/technical-status.xlsx
+docs/product/checkpoints/2026-11-27-to-29-session-state-log.md,docs/archive/checkpoints/2026-11-27-to-29-session-state-log.md
+docs/product/checkpoints/2026-11-28-coach-parent-backlog.md,docs/archive/checkpoints/2026-11-28-coach-parent-backlog.md
+docs/product/checkpoints/2026-11-29-coach-plus-handover.md,docs/archive/checkpoints/2026-11-29-coach-plus-handover.md
+docs/product/checkpoints/2026-11-29-coach-plus-p2-class-share.md,docs/archive/checkpoints/2026-11-29-coach-plus-p2-class-share.md
+docs/product/checkpoints/2026-11-29-coach-plus-p5.md,docs/archive/checkpoints/2026-11-29-coach-plus-p5.md
+docs/product/checkpoints/2026-11-29-coach-plus-review-session.md,docs/archive/checkpoints/2026-11-29-coach-plus-review-session.md
+docs/product/checkpoints/2026-11-29-coach-plus-review2-session.md,docs/archive/checkpoints/2026-11-29-coach-plus-review2-session.md
+docs/product/checkpoints/2026-11-29-coach-plus-security-apply.md,docs/archive/checkpoints/2026-11-29-coach-plus-security-apply.md
+docs/product/checkpoints/2026-11-29-p1-teaching-path-b3.md,docs/archive/checkpoints/2026-11-29-p1-teaching-path-b3.md
+docs/product/checkpoints/2026-11-29-p3-child-card-trials.md,docs/archive/checkpoints/2026-11-29-p3-child-card-trials.md
+docs/product/checkpoints/2026-11-29-p4-coach-page-week-fees.md,docs/archive/checkpoints/2026-11-29-p4-coach-page-week-fees.md
+docs/product/checkpoints/2026-11-29-p4-handover.md,docs/archive/checkpoints/2026-11-29-p4-handover.md
+docs/product/checkpoints/2026-11-29-session6-handover-prompts.md,docs/archive/checkpoints/2026-11-29-session6-handover-prompts.md
+docs/product/checkpoints/2026-11-29-session7-handover.md,docs/archive/checkpoints/2026-11-29-session7-handover.md
+docs/product/checkpoints/2026-11-29-session8-close-handover.md,docs/archive/checkpoints/2026-11-29-session8-close-handover.md
+docs/product/checkpoints/2026-11-30-branch-reconciliation-s10.md,docs/archive/checkpoints/2026-11-30-branch-reconciliation-s10.md
+docs/product/checkpoints/2026-11-30-branch-reconciliation.md,docs/archive/checkpoints/2026-11-30-branch-reconciliation.md
+docs/product/checkpoints/2026-11-30-coach-baseline-reconciliation.md,docs/archive/checkpoints/2026-11-30-coach-baseline-reconciliation.md
+docs/product/checkpoints/2026-11-30-docs-rearrangement.md,docs/archive/checkpoints/2026-11-30-docs-rearrangement.md
+docs/product/checkpoints/2026-11-30-g1-g4-prototype-gaps.md,docs/archive/checkpoints/2026-11-30-g1-g4-prototype-gaps.md
+docs/product/checkpoints/2026-11-30-g10-coach-restyle.md,docs/archive/checkpoints/2026-11-30-g10-coach-restyle.md
+docs/product/checkpoints/2026-11-30-g6-checkins-reports-settings.md,docs/archive/checkpoints/2026-11-30-g6-checkins-reports-settings.md
+docs/product/checkpoints/2026-11-30-g7-staff-step1.md,docs/archive/checkpoints/2026-11-30-g7-staff-step1.md
+docs/product/checkpoints/2026-11-30-g7-staff-step2.md,docs/archive/checkpoints/2026-11-30-g7-staff-step2.md
+docs/product/checkpoints/2026-11-30-g8-g9-consolidation.md,docs/archive/checkpoints/2026-11-30-g8-g9-consolidation.md
+docs/product/checkpoints/2026-11-30-g8-support-cases.md,docs/archive/checkpoints/2026-11-30-g8-support-cases.md
+docs/product/checkpoints/2026-11-30-g9-pilot-polish.md,docs/archive/checkpoints/2026-11-30-g9-pilot-polish.md
+docs/product/checkpoints/2026-11-30-session-8-close.md,docs/archive/checkpoints/2026-11-30-session-8-close.md
+docs/product/checkpoints/2026-12-01-branch-reconciliation-s10b.md,docs/archive/checkpoints/2026-12-01-branch-reconciliation-s10b.md
+docs/product/checkpoints/2026-12-01-coach-plus-baseline-v2.md,docs/archive/checkpoints/2026-12-01-coach-plus-baseline-v2.md
+docs/product/checkpoints/2026-12-01-controller-two-tracks.md,docs/archive/checkpoints/2026-12-01-controller-two-tracks.md
+docs/product/checkpoints/2026-12-01-db-apply-fee-disputes.md,docs/archive/checkpoints/2026-12-01-db-apply-fee-disputes.md
+docs/product/checkpoints/2026-12-01-db-apply-safety-card-no-consent.md,docs/archive/checkpoints/2026-12-01-db-apply-safety-card-no-consent.md
+docs/product/checkpoints/2026-12-01-db-apply-safety-indicator.md,docs/archive/checkpoints/2026-12-01-db-apply-safety-indicator.md
+docs/product/checkpoints/2026-12-01-db-apply-teaching-path-read.md,docs/archive/checkpoints/2026-12-01-db-apply-teaching-path-read.md
+docs/product/checkpoints/2026-12-01-db-apply-trial-guards.md,docs/archive/checkpoints/2026-12-01-db-apply-trial-guards.md
+docs/product/checkpoints/2026-12-01-def-b1-assistant-first-marks.md,docs/archive/checkpoints/2026-12-01-def-b1-assistant-first-marks.md
+docs/product/checkpoints/2026-12-01-handover-screens-vs-v3.md,docs/archive/checkpoints/2026-12-01-handover-screens-vs-v3.md
+docs/product/checkpoints/2026-12-01-resume-verified.md,docs/archive/checkpoints/2026-12-01-resume-verified.md
+docs/product/checkpoints/2026-12-01-session11-handover.md,docs/archive/checkpoints/2026-12-01-session11-handover.md
+docs/product/checkpoints/2026-12-01-session12-handover.md,docs/archive/checkpoints/2026-12-01-session12-handover.md
+docs/product/checkpoints/2026-12-01-support-operator-enrolment.md,docs/archive/checkpoints/2026-12-01-support-operator-enrolment.md
+docs/product/checkpoints/2026-12-01-track-a-nav-today.md,docs/archive/checkpoints/2026-12-01-track-a-nav-today.md
+docs/product/checkpoints/2026-12-01-track-b-parent-messages.md,docs/archive/checkpoints/2026-12-01-track-b-parent-messages.md
+docs/product/checkpoints/2026-12-01-track-c-trials.md,docs/archive/checkpoints/2026-12-01-track-c-trials.md
+docs/product/checkpoints/2026-12-01-track-d-teachingpath.md,docs/archive/checkpoints/2026-12-01-track-d-teachingpath.md
+docs/product/checkpoints/2026-12-01-track-e-safety.md,docs/archive/checkpoints/2026-12-01-track-e-safety.md
+docs/product/checkpoints/2026-12-01-track-f-topbar-tiles.md,docs/archive/checkpoints/2026-12-01-track-f-topbar-tiles.md
+docs/product/checkpoints/2026-12-01-track-g-k5.md,docs/archive/checkpoints/2026-12-01-track-g-k5.md
+docs/product/checkpoints/2026-12-01-track-h-ui-compare.md,docs/archive/checkpoints/2026-12-01-track-h-ui-compare.md
+docs/product/checkpoints/2026-12-01-track-i-fees.md,docs/archive/checkpoints/2026-12-01-track-i-fees.md
+docs/product/checkpoints/2026-12-01-track-j-students.md,docs/archive/checkpoints/2026-12-01-track-j-students.md
+docs/product/checkpoints/2026-12-01-track-k-schedule-post.md,docs/archive/checkpoints/2026-12-01-track-k-schedule-post.md
+docs/product/checkpoints/2026-12-01-track-l-post-contract.md,docs/archive/checkpoints/2026-12-01-track-l-post-contract.md
+docs/product/checkpoints/2026-12-01-track-m-menu.md,docs/archive/checkpoints/2026-12-01-track-m-menu.md
+docs/product/checkpoints/2026-12-01-v3-screens-b.md,docs/archive/checkpoints/2026-12-01-v3-screens-b.md
+docs/product/checkpoints/2026-12-02-db-apply-pause-resume.md,docs/archive/checkpoints/2026-12-02-db-apply-pause-resume.md
+docs/product/checkpoints/2026-12-02-handoff-for-other-ai-tool.md,docs/archive/checkpoints/2026-12-02-handoff-for-other-ai-tool.md
+docs/product/checkpoints/2026-12-02-qa-founder-testing-direction.md,docs/archive/checkpoints/2026-12-02-qa-founder-testing-direction.md
+docs/product/checkpoints/2026-12-02-track-n-pixel-utc.md,docs/archive/checkpoints/2026-12-02-track-n-pixel-utc.md
+docs/product/checkpoints/2026-12-02-track-o-pause.md,docs/archive/checkpoints/2026-12-02-track-o-pause.md
+docs/product/checkpoints/2026-12-02-track-p-attendance-tile.md,docs/archive/checkpoints/2026-12-02-track-p-attendance-tile.md
+docs/product/checkpoints/2026-12-03-home-tutor-scope.md,docs/archive/checkpoints/2026-12-03-home-tutor-scope.md
+docs/product/checkpoints/2026-12-03-parent-plus-branch-consolidation.md,docs/archive/checkpoints/2026-12-03-parent-plus-branch-consolidation.md
+docs/product/checkpoints/2026-12-04-pm-pack-checkpoint.md,docs/archive/checkpoints/2026-12-04-pm-pack-checkpoint.md
+docs/product/checkpoints/2026-12-04-pm-session-handover-2.md,docs/archive/checkpoints/2026-12-04-pm-session-handover-2.md
+docs/product/checkpoints/2026-12-04-prd-new-features-status.md,docs/archive/checkpoints/2026-12-04-prd-new-features-status.md
+docs/product/checkpoints/CHECKPOINT-2026-11-29-test-pack.md,docs/archive/checkpoints/CHECKPOINT-2026-11-29-test-pack.md
+docs/engineering/development/ANDROID_PREVIEW.md,docs/archive/engineering/ANDROID_PREVIEW.md
+docs/engineering/development/DEVELOPER_GUIDE.md,docs/archive/engineering/DEVELOPER_GUIDE.md
+docs/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md,docs/archive/product/coach-plus/BUILD_PLAN_PROTOTYPE_GAPS.md
+docs/product/coach-plus/COACH_NEEDS_ANALYSIS.md,docs/archive/product/coach-plus/COACH_NEEDS_ANALYSIS.md
+docs/product/coach-plus/GAP_TABLE.md,docs/archive/product/coach-plus/GAP_TABLE.md
+docs/product/coach-plus/LAUNCH_PLAN.md,docs/archive/product/coach-plus/LAUNCH_PLAN.md
+docs/product/coach-plus/LAUNCH_READINESS.md,docs/archive/product/coach-plus/LAUNCH_READINESS.md
+docs/product/coach-plus/qa-assessment/CP_TRACEABILITY.csv,docs/archive/product/coach-plus/qa-assessment/CP_TRACEABILITY.csv
+docs/product/coach-plus/qa-assessment/FEATURE_SCOPE_CROSSWALK.csv,docs/archive/product/coach-plus/qa-assessment/FEATURE_SCOPE_CROSSWALK.csv
+docs/product/coach-plus/qa-assessment/GAP_REGISTER.csv,docs/archive/product/coach-plus/qa-assessment/GAP_REGISTER.csv
+docs/product/coach-plus/qa-assessment/QA_ASSESSMENT.xls,docs/archive/product/coach-plus/qa-assessment/QA_ASSESSMENT.xls
+docs/product/coach-plus/qa-assessment/QA_FRAMEWORK.md,docs/archive/product/coach-plus/qa-assessment/QA_FRAMEWORK.md
+docs/product/coach-plus/qa-assessment/README.md,docs/archive/product/coach-plus/qa-assessment/README.md
+docs/product/coach-plus/qa-assessment/SCENARIO_CATALOGUE.csv,docs/archive/product/coach-plus/qa-assessment/SCENARIO_CATALOGUE.csv
+docs/product/coach-plus/qa-assessment/SCENARIO_CATALOGUE.xls,docs/archive/product/coach-plus/qa-assessment/SCENARIO_CATALOGUE.xls
+docs/product/coach-plus/qa-assessment/SCENARIO_TYPE_MAPPING.csv,docs/archive/product/coach-plus/qa-assessment/SCENARIO_TYPE_MAPPING.csv
+docs/quality/COACH_WORKFLOW_REVIEW.md,docs/archive/quality/COACH_WORKFLOW_REVIEW.md
+docs/quality/FEATURE_COVERAGE.md,docs/archive/quality/FEATURE_COVERAGE.md
+docs/quality/SECURITY_VALIDATION.md,docs/archive/quality/SECURITY_VALIDATION.md
+docs/quality/launch-validation/2026-12-01-baseline.md,docs/archive/quality/launch-validation/2026-12-01-baseline.md
+docs/records/MM_BRANCH_CONSOLIDATION.md,docs/archive/records/MM_BRANCH_CONSOLIDATION.md
+docs/consolidation/mm-branches-20261118.json,docs/archive/records/mm-branches-20261118.json
+testing/gemini/GEMINI_SETUP_AND_PROMPT.md,docs/archive/testing/gemini/GEMINI_SETUP_AND_PROMPT.md
+testing/gemini/GEMINI_TEST_PLAN.md,docs/archive/testing/gemini/GEMINI_TEST_PLAN.md
+docs/archive/docs/ACTION_FEEDBACK.md,(deleted pointer stub; content already moved)
+docs/archive/docs/ANDROID_PREVIEW.md,(deleted pointer stub; content already moved)
+docs/archive/docs/BROKEN_FLOW_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/CLASS_PARENT_HOSTED_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/CLOUD_VISION_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/COACH_FEEDBACK_RESET.md,(deleted pointer stub; content already moved)
+docs/archive/docs/COACH_SETUP_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/COACH_WORKFLOW_REVIEW.md,(deleted pointer stub; content already moved)
+docs/archive/docs/DATABASE_RELATIONSHIP_REVIEW.md,(deleted pointer stub; content already moved)
+docs/archive/docs/DUAL_WORKSPACE_HOSTED_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/DUAL_WORKSPACE_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/OCR_OPTIONS.md,(deleted pointer stub; content already moved)
+docs/archive/docs/OWNER_NEXT_STEP.md,(deleted pointer stub; content already moved)
+docs/archive/docs/PARENT_IDENTITY.md,(deleted pointer stub; content already moved)
+docs/archive/docs/PARENT_IDENTITY_HOSTED_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/PHOTO_ONBOARDING.md,(deleted pointer stub; content already moved)
+docs/archive/docs/PRODUCT_DB_SYNC_WORKING_NOTES.md,(deleted pointer stub; content already moved)
+docs/archive/docs/ROSTER_SCAN_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/ROSTER_SETUP.md,(deleted pointer stub; content already moved)
+docs/archive/docs/SAME_LOGIN_FEEDBACK_FLOW.md,(deleted pointer stub; content already moved)
+docs/archive/docs/SECURITY_VALIDATION.md,(deleted pointer stub; content already moved)
+docs/archive/docs/SIGNUP_HOSTED_QA.md,(deleted pointer stub; content already moved)
+docs/archive/docs/SUPABASE_SETUP.md,(deleted pointer stub; content already moved)
+docs/archive/docs/UPDATE_007_008.md,(deleted pointer stub; content already moved)
+docs/archive/docs/UPDATE_009.md,(deleted pointer stub; content already moved)
+docs/archive/docs/UPDATE_009_010.md,(deleted pointer stub; content already moved)
+docs/archive/docs/VERIFY_OBSERVATIONS.md,(deleted pointer stub; content already moved)
+docs/archive/docs/WINDOWS_EMULATOR.md,(deleted pointer stub; content already moved)
+docs/archive/docs/examples/FOUNDER_RESPONSE_REFERENCE.md,(deleted pointer stub; content already moved)
+docs/archive/docs/prototypes/README.md,(deleted pointer stub; content already moved)
+docs/archive/docs/superpowers/plans/2026-11-17-account-eligibility.md,(deleted pointer stub; content already moved)
+docs/archive/docs/superpowers/plans/2026-11-19-roster-parent-flow.md,(deleted pointer stub; content already moved)
+docs/consolidation/destination-functions.json,(deleted pointer stub; content already moved)
+docs/consolidation/destination-schema.json,(deleted pointer stub; content already moved)
+docs/consolidation/source-functions.json,(deleted pointer stub; content already moved)
+docs/consolidation/source-schema.json,(deleted pointer stub; content already moved)
+docs/prototypes/ParentPlus_Coach_Tutor_App.html,(deleted pointer stub; content already moved)
+docs/prototypes/Parent_Plus_Aurora.html,(deleted pointer stub; content already moved)
