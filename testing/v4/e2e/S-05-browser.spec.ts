@@ -16,7 +16,7 @@ async function openBatch(page: Page) {
 /** v4 talk flow: one question at a time (the answer box is labelled with the question text). */
 async function answerAll(page: Page) {
   for (let i = 0; i < 4; i++) {
-    await page.getByLabel(Q[i], { exact: true }).fill(A[i]);
+    await page.getByLabel('Your words (check and correct)', { exact: true }).fill(A[i]);
     if (i < 3) await page.getByRole('button', { name: 'Next question', exact: true }).click();
   }
 }
@@ -55,7 +55,7 @@ test('S-05 B2 blank description is refused and no draft appears (boundary: zero 
 test('S-05 B2b whitespace-only description is refused like a blank one', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel(Q[0], { exact: true }).fill('   \n  ');
+  await page.getByLabel('Your words (check and correct)', { exact: true }).fill('   \n  ');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByText('Describe how you teach, in a few sentences.', { exact: true }).last()).toBeVisible();
   await expect(page.getByLabel('Stage 1 name', { exact: true })).toHaveCount(0);
