@@ -1,0 +1,24 @@
+// Rule-based splitter: assigns transcript sentences to roster children by exact
+// full-name or first-name match. No nickname guessing. Shared first names leave the
+// sentence unassigned so the tutor chooses. Pure; every output is a transcript substring.
+export type RosterChild={id:string;name:string};
+export type SplitItem={studentId:string|null;text:string};
+const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase();
+const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const has=(sentence:string,name:string)=>new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(norm(name.trim())).replace(/\s+/g,'\\s+')}(?![\\p{L}\\p{M}\\p{N}])`,'u').test(norm(sentence));
+const first=(n:string)=>n.trim().split(/\s+/)[0]??'';
+export function splitByChild(text:string,roster:RosterChild[]):{items:SplitItem[];unassigned:string}{
+  const sentences=(text.match(/[^.!?।\n]+[.!?।]*/g)??[]).map(s=>s.trim()).filter(Boolean);
+  const items:SplitItem[]=[];const loose:string[]=[];
+  for(const sentence of sentences){
+    const ids:string[]=[];let ambiguous=false;
+    for(const child of roster){
+      if(has(sentence,child.name)){ids.push(child.id);continue;}
+      const given=first(child.name);if(!given||!has(sentence,given))continue;
+      if(roster.filter(o=>norm(first(o.name))===norm(given)).length>1)ambiguous=true;else ids.push(child.id);
+    }
+    for(const id of ids)items.push({studentId:id,text:sentence});
+    if(!ids.length||ambiguous)loose.push(sentence);
+  }
+  return{items,unassigned:loose.join(' ')};
+}
