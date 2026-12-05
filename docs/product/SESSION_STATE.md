@@ -81,7 +81,7 @@ main                                   protected; release only by founder /appro
    ├─ ai/coach-w1-finish-20261205      MERGED  W1 finish (P29); PR #184 and #186; awaiting founder rename/removal
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
-   ├─ qa/hosted-journey-assertion-repair-split   ACTIVE  P32 fix: guard split and safety-card entry restored, independent review PASS; PR into MM/development
+   ├─ qa/hosted-journey-assertion-repair-split   MERGED  PR #187 (b868832), ready to retire; P32 closed; hosted run NOT RUN
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
