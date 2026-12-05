@@ -20,6 +20,10 @@ describe('S-16 v4 week warnings', () => {
     const t = weekWarningTexts([ev('1', 'Fictional Test Academy, Fictional Arts studio', '11:30', '12:30', 'Fictional Arts studio'), { ...ev('x', 'Fictional home visit', '12:00', '12:30'), kind: 'private', academy: 'Private' }]);
     expect(t.get('1')).toBe('Clash: overlaps Fictional home visit.'); expect(t.get('x')).toBe('Clash: overlaps Fictional Arts studio.');
   });
+  it('v4: an item reached after a short gap shows the gap even when a LATER item overlaps it (that later item carries the clash)', () => {
+    const t = weekWarningTexts([ev('c', 'A, Room 1', '10:30', '11:30', 'Room 1'), { ...ev('p2', 'Hill School', '09:30', '10:10'), kind: 'private', academy: 'Private' }, { ...ev('p1', 'Lake Park', '11:00', '12:00'), kind: 'private', academy: 'Private' }]);
+    expect(t.get('c')).toBe('Only 20 minutes to reach the next place.'); expect(t.get('p1')).toBe('Clash: overlaps Room 1.');
+  });
   it('an item that both clashes and has a short gap shows the clash', () => {
     const t = weekWarningTexts([ev('1', 'A, Arts', '11:30', '12:30'), { ...ev('x', 'Home', '12:00', '12:30'), kind: 'private', academy: 'Private' }, ev('2', 'A, Sports', '12:40', '13:00')]);
     expect(t.get('x')).toBe('Clash: overlaps A, Arts.'); expect(t.get('2')).toMatch(/^Only 10 minutes|^Only 20 minutes/);
