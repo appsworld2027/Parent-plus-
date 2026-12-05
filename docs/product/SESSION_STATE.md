@@ -40,7 +40,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
 | P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
-| P31 | **Active** | `Active \| P31 \| AI QA module` | Independent AI QA role: `qa/ai-qa`, evidence gates, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts, docs/quality blocker register; PR #185 |
+| P31 | **Active** | `Claude QA \| AI QA module` (P31) | Independent AI QA role: `qa/ai-qa`, evidence gates, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts, docs/quality blocker register; PR #185 |
 | P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
@@ -86,13 +86,13 @@ main                                   protected; release only by founder /appro
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish (P29); PR #184
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
-   ├─ qa/ai-qa-module                  ACTIVE  AI QA module (P31); PR #185; sixth branch, limit exceeded, founder decision requested (recommended: allow)
+   ├─ qa/ai-qa-module                  ACTIVE  AI QA module (P31); PR #185; QA pool (own limit of 5, founder 5 Dec 10:07 IST: allowed)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   HELD  review FAIL: weakens the write guard (see section 6)
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
-Active 4 plus 2 held = 6 (limit 5; exceeded by qa/ai-qa-module, see above). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
+Build pool: active 3 plus 2 held = 5 (limit 5). QA pool: 1 of 5 (qa/ai-qa-module). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps
