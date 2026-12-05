@@ -4,7 +4,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
+
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { DataRequestsCard } from '../../../../src/settings/DataRequestsCard';
 import { buildDataFile, requestAction, statusLabel } from '../../../../src/settings/dataRequests';
@@ -96,7 +96,7 @@ describe('S-45 closure request: confirm, once, verified later, nothing deleted',
     await click('Request account closure'); await click('Confirm closure request');
     expect(text()).toContain('Could not record the request. Nothing was changed.');
   });
-  blocked('P28', 'S-45 T19 a request that has been verified reads "Verified"', () => {
+  it('S-45 T19 a request that has been verified reads "Verified"', () => {
     expect(statusLabel('verified'), 'statusLabel has no "verified" wording').toBe('Verified');
-  }, 'V8');
+  });
 });
