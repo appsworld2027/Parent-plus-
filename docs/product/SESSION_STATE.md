@@ -1,10 +1,10 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 5 Dec 2026 · **Parent branch:** `MM/development` @ 73c222c · **Handover:** Synced to GitHub; Verified once a fresh session reads it back.
+**Updated:** 5 Dec 2026 · **Parent branch:** `MM/development` @ 473f3ee · **Handover:** Synced to GitHub; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`.
 
 ## 1. Status
-🛠️ **Wave 1 is being finished and V1 shell is starting, in parallel (two sessions, separate files).** The documentation framework is merged. Wave 1 voice work is merged (#184, 413f44f; follow-up #186, 7bd6ca9); the voice database change and `voice-draft` v3 are applied on `parentplus-dev` only; nothing is live for families.
+🛠️ **Four parallel lanes are active:** P31 finishes the V1 shell (gate G1), P35 closes the 14 failing voice cases (gate G2 FAIL), the orchestrator P28 merges and starts new lanes. Merged today: framework, Wave 1 (#184, #186, #189), test plans (#183), QA spec repair (#187), shared contracts (#188). Nothing is live for real users; the voice tables and function are on the dev project only.
 
 ## 2. Roadmap (Coach side first, then Parent side; plan in `docs/product/coach-build/`)
 `W0 ✅ · W1 🛠️ (finishing) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
@@ -23,9 +23,10 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 | Gate | Phase | State | Evidence |
 |---|---|---|---|
 | G0 | V0 audit and delta | PASS | `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`; independent review 4 Dec |
-| G1 | V1 shell, privacy, v4 look | IN PROGRESS (P27) | Reviewer checks written by P30 in `testing/v4/unit/g1-*.test.ts` (run `V4_STRICT=1 npx vitest run testing/v4/unit`). Push body test PASS. RED, owned by P27: `wa.me` in `src/observations/whatsapp.ts:10` and `src/classshare/plan.ts:56`; S-33 notice says "your coach is unwell". Still needs Today screenshots, S-02 and S-46 journeys; S-01 and S-34 unit legs PASS, browser legs NOT RUN |
-| G2 | V2 voice | IN PROGRESS (P35 delivered the 14 red cases; independent re-review pending, see below) | P35 (branch ai/coach-w1-gap-20261205): `V4_STRICT=1 npx vitest run testing/v4/eval` 82/82 PASS (known-red list emptied); batch note and safety flags built end to end (splitter, migration 202612050030 applied to parentplus-dev and read back, voice-draft v4 deployed and read back, review screen, Needs-you and safety-glance counts). e2e/voice-feedback.spec.ts 4/4 PASS locally. Still NOT RUN: S-20 to S-26 journeys against the live provider (DEBT-17), authenticated call on dev (founder secret VOICE_FAKE_TRANSCRIBER=true), screenshot parity with v4 Speak states, wiring `voiceSafetyGlance` into Today (src/today is the shell lane's) |
+| G1 | V1 shell, privacy, v4 look | IN PROGRESS (P31) | Reviewer checks written by P30 in `testing/v4/unit/g1-*.test.ts` (run `V4_STRICT=1 npx vitest run testing/v4/unit`). Push body test PASS. RED, owned by P27: `wa.me` in `src/observations/whatsapp.ts:10` and `src/classshare/plan.ts:56`; S-33 notice says "your coach is unwell". Still needs Today screenshots, S-02 and S-46 journeys; S-01 and S-34 unit legs PASS, browser legs NOT RUN |
+| G2 | V2 voice | IN PROGRESS (P35 delivered the 14 red cases; two review subagents found safety-recall gaps, fixed and re-tested; P33-style fresh gate re-review by the orchestrator pending) | P35 (branch ai/coach-w1-gap-20261205): `V4_STRICT=1 npx vitest run testing/v4/eval` 82/82 PASS (known-red list emptied); batch note and safety flags built end to end (splitter, migration 202612050030 applied to parentplus-dev and read back, voice-draft v4 deployed and read back, review screen, Needs-you and safety-glance counts). e2e/voice-feedback.spec.ts 4/4 PASS locally. Still NOT RUN: S-20 to S-26 journeys against the live provider (DEBT-17), authenticated call on dev (founder secret VOICE_FAKE_TRANSCRIBER=true), screenshot parity with v4 Speak states, wiring `voiceSafetyGlance` into Today (src/today is the shell lane's) |
 | G3 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
+Phase 1b contracts (P34, branch ai/v4-contracts-20261205): `src/contracts/` has UpdateDeliveryRecord (sent/held/read/withdrawn, legal transitions), HeldUpdate (30 days, expiry rule) and NotificationPayload (literal types; body exactly "New update from your coach"; guard and assert reject extra fields). Tests `tests/contracts-*.test.ts`, `testing/v4/unit/contracts/`, REGISTER V4-CON-01..06 PASS. Independent review (C6, fresh agent) PASS on all three contracts; 5 Medium findings (guard bypass by hidden/symbol/inherited keys, extra-field leak in records, timezone-dependent timestamp parsing, clear error on bad state) fixed test first; weak static test V4-CON-03 is a name blacklist, accepted (literal types are the real guard). Low residuals: no monotonic timestamp check; delivery record and HeldUpdate are not coupled (held->sent after expiry is the caller's rule, expireHeldUpdates only filters). Also removed 13 now-passing ids from `testing/v4/eval/known-red.json` (P29 splitter fix; the file's own rule), which had turned the foundation check red on base.
 Provisional product decisions (open to reversal by the founder):
 | 5 Dec 2026 | P35 | **Group remark ("everyone did well today")** becomes a BATCH-scoped draft item (scope `batch`, no child). The tutor approves it; approval creates the same in-app update for each enrolled family (one `batch` observation, one handoff per child); it never names a child and is refused if it does. Options: attach to every child draft (noisy, leaks the group remark into child notes), drop it (loses content), **batch item (recommended, chosen)**. |
 | 5 Dec 2026 | P35 | **Safety remark ("fell", "allergy", "bullying")** becomes a coach-only FLAG (category injury, distress, harm, disclosure) on its draft item. It starts skipped, is never sent to parents (the app and `finish_voice_draft` both refuse it), and shows to the coach as a counts-only safety glance and Needs-you line. Options: auto-notify parents (rejected: promise and privacy), ignore (rejected), **coach-only flag (recommended, chosen)**. Wording flags (ranking, label-word) only warn the tutor and may be sent after editing: AI-chosen refinement, reversible. |
@@ -33,22 +34,24 @@ Provisional product decisions (open to reversal by the founder):
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI tool (orchestrator, this session)** | Merge #180 on green; keep the two lanes below moving; collect their handovers; close sessions when merged. #156 and its split are HELD after an independent review FAIL (below). |
-| **Founder** | None required now. Optional: delete merged branches as they appear; send the `contract-lock` workflow change (#156 part) as your own PR if you want it. |
+| **AI tool (orchestrator P28)** | Merge green PRs one at a time; P31 gets G1 through a fresh reviewer; P35 closes the 14 red voice cases, then a fresh G2 re-review; when G1 passes start the money (L5) and growth (L6) lanes within the five-branch limit; keep this record current. |
+| **Founder** | One click when convenient: in the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag, not a credential); until then the voice function answers "setup needed". Optional: delete merged branches; send the `contract-lock` workflow change (#156 part) as your own PR. |
 
 ## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P36)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
-| P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
-| P35 | **Active** | ↳ `Active \| P35 \| Voice batch note and safety flags` | Close W1/G2 gap: batch note and safety flags (14 red eval cases), migration 202612050030, review screen | child of P28; branch ai/coach-w1-gap-20261205; owns src/voice, src/observations, voice SQL and function |
-| P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | child of P28; branch qa/hosted-journey-assertion-repair-split; hosted run NOT RUN (needs hosted secrets) |
-| P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
-| P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
+| P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
+| P35 | **Active** | ↳ `Active \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
+| P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
+| P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
+| P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | PR #187 MERGED b868832; hosted run NOT RUN (needs hosted secrets) |
+| P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: S-01 to S-46 specs, REGISTER, eval set, G1 and G2 checks | PR #183 merged (34e9e16) |
+| P29 | Closed | ↳ `Closed \| P29 \| W1 voice finish` | Wave 1 finish | PRs #184 #186 #189 merged |
+| P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
-| P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
-| P24 | Closed | `Closed \| P24 \| Branch merge` | Branch merge | Run failed; superseded by branch policy |
-P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 4.
+| P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
+P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P35).
 
 ## Wave 1 finish (P29, 5 Dec 2026, PR #184, branch ai/coach-w1-finish-20261205 from 73c222c)
 **State: code, tests, docs and parentplus-dev changes done; PR into MM/development (see Pull requests); the wave is "Testing complete" and merged (#184 413f44f, #186 7bd6ca9). Not "Ready for founder testing" until (1) the dev-only secret below is entered and (2) the Today lane wires the Needs-you row.**
@@ -80,12 +83,14 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c, PR into `MM/dev
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
-   ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
-   ├─ ai/coach-w1-gap-20261205         ACTIVE  P35 (parent MM/development, start a1dfded): batch note and safety flags
-   ├─ ai/coach-w1-finish-20261205      MERGED  W1 finish (P29); PR #184 and #186; awaiting founder rename/removal
-   ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
-   ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
-   ├─ qa/hosted-journey-assertion-repair-split   MERGED  PR #187 (b868832), ready to retire; P32 closed; hosted run NOT RUN
+   ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
+   ├─ ai/coach-w1-gap-20261205         ACTIVE  P35 (parent MM/development, start a1dfded): batch note and safety flags; PR #193
+   ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
+   ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
+   ├─ ai/coach-w1-finish-20261205      MERGED  PR #184 #186 #189 (P29); ready to retire
+   ├─ ai/v4-test-author-20261205       MERGED  PR #183; ready to retire
+   ├─ qa/hosted-journey-assertion-repair-split   MERGED  PR #187 (b868832); ready to retire
+   ├─ ai/docs-founder-format-20261205, ai/docs-orchestration-20261205   MERGED  PR #180, #182; ready to retire
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
