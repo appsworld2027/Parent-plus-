@@ -1,0 +1,4 @@
+
+# Many parallel sessions edit these two tables; union merge keeps both sides' rows instead of conflicting (orchestrator P28, 5 Dec 2026). Review duplicates after a merge.
+docs/product/SESSION_STATE.md merge=union
+docs/product/coach-build/BRANCH_REGISTER.md merge=union
