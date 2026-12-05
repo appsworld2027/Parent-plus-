@@ -44,7 +44,7 @@ Provisional product decisions (open to reversal by the founder):
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P36 | **Active** | ↳ `Active \| P36 \| V5 money lane` | Fees, UPI link, receipts (G5); PR #194 | child of P28; child P40 `Active \| P40 \| V5 money screens and G5` (its own G5 review is NOT independent: fresh G5 reviewer after merge) |
-| P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Retention, push after approve, ogg, one note per child, cross-child guard (G2 FAIL items) | child of P28 |
+| P38 | Closed | ↳ `Closed \| P38 \| Voice G2 fixes` | Retention, push after approve, ogg, one note per child, cross-child guard (G2 FAIL items) | child of P28 |
 | P39 | **Active** | ↳ `Active \| P39 \| G1 shell gate review` | Independent G1 review of PR #196 | child of P28; read-only |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Trials, visitors, staff, Class Page (G6) | created 05:34 UTC; branch ai/v6-growth-20261205 |
 | P42 | **Active** | ↳ `Active \| P42 \| V4 class day lane` | Attendance, one-minute class, schedule changes (G4) | created 05:34 UTC; branch ai/v4-classday-20261205 |
@@ -53,7 +53,7 @@ Provisional product decisions (open to reversal by the founder):
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author for V4: specs S-03..S-46, tests per scenario, honest REGISTER, `check:v4-register` | child of P28; branch ai/v4-test-integrity-20261205; owns `testing/v4/**` and test include globs; never edits product code |
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author: real scenarios, evidence, strict gate | created 05:34 UTC; branch ai/v4-test-integrity-20261205 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
-| P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
+| P38 | Closed | ↳ `Closed \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
 | P37 | Closed | ↳ `Closed \| P37 \| G2 voice re-review` | Independent G2 re-review of c42ce8d: verdict FAIL (retention, push, orphan audio, ogg, per-child note; shell Needs-you row) | child of P28; read-only; a NEW reviewer must re-review after P38 |
 | P40 | **Active** | ↳ `Active \| P40 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
 | P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
@@ -89,7 +89,7 @@ main                                   protected; release only by founder /appro
    ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); docs-only PR #195 carries this register
    ├─ ai/v4-v1-g1                      MERGED  PR #196 (P31); ready to retire
    ├─ ai/v4-v1-g1b                     ACTIVE  P31 (G1 audit fixes, PR #208); parent MM/development; start SHA c523ed7
-   ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
+   ├─ ai/coach-w1-g2fix-20261205       MERGED  P38 (start c523ed7): PRs #198 (ebd3f71) and #214 (58552c2); ready to retire
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
    ├─ ai/v6-growth-20261205            MERGED  P41 slice 1 (PR #204, b32e9c9); ready to retire
