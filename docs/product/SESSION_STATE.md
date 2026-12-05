@@ -34,12 +34,13 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | **AI tool (orchestrator, this session)** | Merge #180 on green; keep the two lanes below moving; collect their handovers; close sessions when merged. #156 and its split are HELD after an independent review FAIL (below). |
 | **Founder** | None required now. Optional: delete merged branches as they appear; send the `contract-lock` workflow change (#156 part) as your own PR if you want it. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P31)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P32)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
 | P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
+| P31 | **Active** | `Active \| P31 \| AI QA module` | Independent AI QA role: `qa/ai-qa`, evidence gates, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts, docs/quality blocker register; PR #185 |
 | P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
@@ -68,6 +69,12 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c, PR into `MM/dev
 **Open for G1 (not passed):** v4 Today capture and parity list; one-minute-class card and Today's classes section; Needs-you copy pinned by locked acceptance specs (differences need a PM record); unwell notice wording ("your coach is unwell" vs v4 no health reason, src/classes, product decision, recommended: "unavailable"); S-46 7-day unsent-draft lock (voice lane); `OfflineNote` not wired; draft counts per item (`src/classes/localDrafts.ts`); `WhatsAppReview.tsx` and `feedbackMessage` unused legacy wa.me (observations lane to delete); push body test is W0 (WPN-07). NOT RUN: e2e, hosted, independent G1 review.
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
+## AI QA module (P31, Quinn, 5 Dec 2026, PR #185, branch qa/ai-qa-module from 7e95465, destination MM/development)
+Built: `qa/ai-qa/` (charter, authority, V4 baseline order, scenario template, agent prompt), `npm run qa:ai:gate|lint|target`, 19 tests (written first, mutation-checked), `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md` (positions from the founder's 4 Dec summary, not re-verified), truthful report-only status step in `qa-lab.yml` (protected path, founder-requested).
+Evidence: local run of testing/v4 plus new tests 138 passed, 31 expected fail, 1 todo; gate on the real register 46 NOT RUN, OK; lint 46 referenced specs complete, 7 orphan scenario files kept.
+CI on #185: guard, validate, workspace-concurrency, mirror success; `lab` fails at "Verify Vercel commit status for the exact base commit" because the base tip had no Vercel status (blocker PQB-04, not this diff; commented on the PR). NOT RUN: `npm run check`, hosted runs, the module on a real QA pass.
+Next: merge #185 once a Vercel preview exists for the tip and checks are green; then first real run on V1 gate scenarios S-01, S-02, S-33, S-34, S-46 with `qa/ai-qa/templates/QA_AGENT_PROMPT.md`. Checkpoint status: synced to GitHub, not Verified by a fresh session.
+
 ## Next action
 1. P29: merge #184 on a green foundation check, reconcile this file, close the session.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
@@ -79,12 +86,13 @@ main                                   protected; release only by founder /appro
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish (P29); PR #184
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
+   ├─ qa/ai-qa-module                  ACTIVE  AI QA module (P31); PR #185; sixth branch, limit exceeded, founder decision requested (recommended: allow)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   HELD  review FAIL: weakens the write guard (see section 6)
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
-Active 3 plus 2 held = 5 (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
+Active 4 plus 2 held = 6 (limit 5; exceeded by qa/ai-qa-module, see above). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps

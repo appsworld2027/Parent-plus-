@@ -9,10 +9,12 @@ const STATUS = new Map([
   ['n/a', 'NOT APPLICABLE'], ['not applicable', 'NOT APPLICABLE'],
 ]);
 
+/** @param {any} word @returns {string | null} */
 export function normalizeStatus(word) {
   return STATUS.get(String(word ?? '').trim().toLowerCase()) ?? null;
 }
 
+/** @param {any} text @returns {any[]} */
 export function parseCsv(text) {
   const rows = [];
   let row = [], cell = '', q = false;
@@ -41,6 +43,7 @@ const IMAGE = /\.(png|jpe?g|webp)$/i;
  * @param opts.listEvidence(path) -> file names found under the evidence path
  * @param opts.targetSha / opts.runShaFor(row): detect results recorded on another commit
  */
+/** @param {any[]} rows @param {any} opts @returns {any} */
 export function evaluateRegister(rows, opts) {
   const findings = [];
   const counts = { PASS: 0, FAIL: 0, BLOCKED: 0, 'NOT RUN': 0, 'NOT APPLICABLE': 0 };

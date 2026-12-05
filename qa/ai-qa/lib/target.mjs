@@ -1,6 +1,7 @@
 // Test-target resolver: decides which deployment QA may test, or says exactly why none.
 // Fails closed. Never selects production, a stale commit, an unfinished build or the wrong backend.
 
+/** @param {{expectedSha?: string, deployments?: any[], expectedBackend?: string, backend?: string}} input @returns {any} */
 export function resolveTarget({ expectedSha, deployments = [], expectedBackend, backend }) {
   const forSha = deployments.filter((d) => d.sha === expectedSha);
   if (forSha.length === 0) {
