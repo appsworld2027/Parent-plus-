@@ -124,12 +124,12 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
   const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
   if (groups.some(i => named(i.text) || nameLike(i.text))) throw new Error('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
+  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
   // A note for one family never names another child of the class (full name, or a first name that is not the child's own). Fail closed: reword or skip.
   const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
   const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
   const namesOther = (i: ReviewItem) => { const own = kids.find(k => k.id === i.studentId); return kids.some(k => k.id !== i.studentId && (nameRe(k.name.trim()).test(i.text) || (!!givenOf(k.name) && givenOf(k.name).toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(givenOf(k.name)).test(i.text)))); };
   if (approve.some(i => i.scope !== 'batch' && namesOther(i))) throw new Error('A note for one family cannot name another child. Remove the name or skip it.');
-  if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
