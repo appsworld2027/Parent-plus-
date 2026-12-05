@@ -9,6 +9,7 @@ export type Checkin = { studentId: string; name: string; batchId: string; streak
 export function checkinCandidates(sessions: PatternSession[], marks: PatternMark[], students: Student[], enrolments: Enrolment[], today: string, now: Date): Checkin[] {
   const byStudent = new Map(students.filter(s => !s.archived_at).map(s => [s.id, s]));
   const mark = new Map(marks.map(m => [`${m.session_id}|${m.student_id}`, m.status]));
+  const recorded = new Set(marks.map(m => m.session_id)); // "recorded" = attendance saved for the class
   const past = sessions.filter(x => x.status !== 'cancelled' && Date.parse(x.starts_at) <= now.getTime()).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at));
   const out: Checkin[] = []; const seen = new Set<string>();
   for (const e of enrolments) {
@@ -16,7 +17,9 @@ export function checkinCandidates(sessions: PatternSession[], marks: PatternMark
     if (!student || e.starts_on > today || (e.ends_on && e.ends_on < today)) continue;
     const key = `${e.student_id}|${e.batch_id}`; if (seen.has(key)) continue; seen.add(key);
     let streak = 0, last = '';
-    for (const x of past.filter(p => p.batch_id === e.batch_id)) {
+    // Classes still waiting for attendance (newer than the last recorded one) are skipped; an unmarked class inside the run still ends it.
+    const mine = past.filter(p => p.batch_id === e.batch_id), head = mine.findIndex(p => recorded.has(p.id));
+    for (const x of head < 0 ? [] : mine.slice(head)) {
       if (mark.get(`${x.id}|${e.student_id}`) !== 'absent') break;
       if (!streak) last = x.id; streak++;
     }
