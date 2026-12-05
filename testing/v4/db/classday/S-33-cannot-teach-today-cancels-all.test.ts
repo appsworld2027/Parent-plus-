@@ -23,7 +23,7 @@ describe('S-33 database leg', () => {
     expect((await m.classRow(C.c2)).status).toBe('scheduled');
   });
   it('S-33 D3 the day has exactly three classes left (the finished, cancelled and tomorrow classes are not among them)', async () => {
-    const left = await m.rows<{ id: string }>(`select id from public.class_sessions where academy_id=$1 and starts_at::date='2027-03-10' and status='scheduled' and attendance_revision=0 order by starts_at`, [A.academy]);
+    const left = await m.rows<{ id: string }>(`select id from public.class_sessions where academy_id=$1 and starts_at::date='2035-03-10' and status='scheduled' and attendance_revision=0 order by starts_at`, [A.academy]);
     expect(left.map(r => r.id)).toEqual([C.c1, C.c2, C.c3]);
   });
   it('S-33 D4 one database action cancels every class left today for the academy at once (a function for the whole day exists)', async () => {
