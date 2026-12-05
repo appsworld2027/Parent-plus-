@@ -22,18 +22,19 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI tool (orchestrator, this session)** | Merge #180 on green; keep the two lanes below moving; collect their handovers; close sessions when merged. #156: the harmless test fix is split into its own PR; the workflow-lock edit stays held. |
+| **AI tool (orchestrator, this session)** | Merge #180 on green; keep the two lanes below moving; collect their handovers; close sessions when merged. #156 and its split are HELD after an independent review FAIL (below). |
 | **Founder** | None required now. Optional: delete merged branches as they appear; send the `contract-lock` workflow change (#156 part) as your own PR if you want it. |
 
-## 4. Sessions (tag Active / Closed; children nested under the session that created them; orchestrator = this session)
-| Tag | Session | Purpose | Note |
-|---|---|---|---|
-| **Active** | `PP \| Governance \| AI framework docs and founder format \| 05Dec` | **Orchestrator**: framework, merges, session lifecycle | child of the Coach build session |
-| **Active** | ↳ `PP \| Coach \| W1 finish: voice feedback \| 05Dec` | Fix function names, review screen, apply and deploy on dev, tests | created by the orchestrator 5 Dec 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
-| **Active** | ↳ `PP \| V4 orchestrator L1 shell \| 04Dec` | V1 shell: privacy, v4 look, Today layout, gate G1 | was blocked by the branch limit; unblocked and told to proceed 5 Dec; owns src/ui, today, classshare, messages, auth |
-| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Built W0 and W1 code | Platform flags unpushed work on it: check before archiving |
-| Closed | `App development and launch timeline \| 03Dec` | Launch timeline answer only | Nothing pending |
-Earlier sessions P1 to P23 and the S1 setup session are Closed. Rule: AGENTS.md A14. Max five Active; now 3.
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P30)
+| # | Tag | Session | Purpose | Note |
+|---|---|---|---|---|
+| P28 | **Active** | `PP \| Governance orchestrator \| 05Dec` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
+| P29 | **Active** | ↳ `PP \| Coach \| W1 finish: voice feedback \| 05Dec` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
+| P27 | **Active** | ↳ `PP \| V4 orchestrator L1 shell \| 04Dec` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
+| P26 | Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
+| P25 | Closed | `App development and launch timeline \| 03Dec` | Launch timeline answer only | Nothing pending |
+| P24 | Closed | `Branch merge and conflict resolution \| 02Dec` | Branch merge | Run failed; superseded by branch policy |
+P1 to P23 and the S1 setup session are Closed. Rule: AGENTS.md A14. Max five Active; now 3.
 
 ## 5. Branches (each under its immediate parent)
 ```
@@ -42,14 +43,15 @@ main                                   protected; release only by founder /appro
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish session (to be created by that session)
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
-   ├─ qa/hosted-journey-assertion-repair-split   ACTIVE  test fix only (no workflow edit)
-   └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow
+   ├─ qa/hosted-journey-assertion-repair-split   HELD  review FAIL: weakens the write guard (see section 6)
+   └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
-Active count 4 plus 1 held = 5 (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
+Active 3 plus 2 held = 5 (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps
+- QA test fix (#156 and the split branch): independent review FAIL on 5 Dec. The spec drops the read/write RPC split and the `get_student_safety_card` allow-list entry, so read calls are logged as writes and the guard may block a real screen call; `toHaveCount(1)` in X-002 may see two buttons. Fix before any merge: restore `readOnlyRpcs` and the allow-list entry, confirm the X-002 locator. Not merged.
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
 - Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 - Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
