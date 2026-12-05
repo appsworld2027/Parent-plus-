@@ -25,4 +25,13 @@ describe('account closure candidate', () => {
     await as(coach); expect(await ok(`update public.account_closure_requests set cancelled_at = now()`)).toBe(false); expect(await ok(`delete from public.account_closure_requests`)).toBe(false);
     await db.exec(`reset role; set request.jwt.claim.sub = ''; set role anon;`); expect(await ok(`select public.request_account_closure('${academy}')`)).toBe(false);
   });
+  it('S-45 DEBT-21: closure from an owner with an unconfirmed e-mail is accepted while the launch switch is off, and refused once it is on', async () => {
+    const u = id(8), a = id(18); await db.exec('reset role');
+    await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'u8@example.test',null)`, [u]);
+    await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional U8')`, [a, u]);
+    await as(u); expect(await ok(`select public.request_account_closure('${a}')`)).toBe(true); expect(await ok(`select public.cancel_account_closure('${a}')`)).toBe(true);
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
+    await as(u); expect(await ok(`select public.request_account_closure('${a}')`)).toBe(false);
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select false';`);
+  });
 });

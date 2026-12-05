@@ -48,13 +48,25 @@ describe('account requests candidate', () => {
     failed = false; try { await db.query(`update public.account_requests set status='received' where id='${r.id}'`); } catch { failed = true; } expect(failed).toBe(true);
     expect((await rows(`select count(*)::int n from public.academies`))[0].n).toBe(2);
   });
+  it('S-45 DEBT-21 pre-launch: the launch switch is off, so a signed-in owner with an unconfirmed e-mail can request; still only the owner, and nothing is deleted', async () => {
+    const u = id(8), a = id(18); await db.exec('reset role');
+    expect((await rows(`select coach_private.require_confirmed_email() s`))[0].s).toBe(false);
+    await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'u8@example.test',null)`, [u]);
+    await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional U8')`, [a, u]);
+    await as(u); const r = (await rows(`select public.request_account_action('${a}','closure') r`))[0].r; expect(r.already).toBe(false);
+    await as(parent); expect(await call('export', a)).toBeNull();
+    await db.exec('reset role'); expect((await rows(`select kind, status from public.account_requests where academy_id='${a}'`))).toEqual([{ kind: 'closure', status: 'received' }]);
+    expect((await rows(`select count(*)::int n from public.academies where id='${a}'`))[0].n).toBe(1);
+  });
   it('S-45 an owner whose e-mail is not confirmed is refused with a clear reason and nothing is recorded', async () => {
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
     const u = id(9), a = id(19); await db.exec('reset role');
     await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'u@example.test',null)`, [u]);
     await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional U')`, [a, u]);
     await as(u); let why = ''; try { await db.query(`select public.request_account_action('${a}','export')`); } catch (e) { why = String((e as Error).message); }
     expect(why).toContain('Confirm your e-mail address first');
     await db.exec('reset role'); expect((await rows(`select count(*)::int n from public.account_requests where academy_id='${a}'`))[0].n).toBe(0);
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select false';`);
   });
   it('S-45 both candidates can be re-applied over an existing database (as on parentplus-dev) without losing a request', async () => {
     await db.exec('reset role'); const before = (await rows(`select count(*)::int n from public.account_requests`))[0].n;
