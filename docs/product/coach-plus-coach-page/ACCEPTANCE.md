@@ -44,3 +44,9 @@ Field limits, layout, share text wording, token format.
 Anything would make the page discoverable (directory, search), show a child or exact address, or need a paid service.
 ## Tests
 Unit `tests/coach-page.test.ts` (rules); disposable-database `tests/coach-page-database.test.ts` (CP-02, 07, 08, 09, 10, 11); component `tests/component/coach-page.test.tsx`; e2e `e2e/coach-page.spec.ts` where the fixture backend allows. Hosted `parentplus-dev` application of the candidate SQL: NOT DONE (needs recorded, additive run; see checkpoint).
+
+## V6 update, 5 Dec 2026 (P69, lane L6, after G6 review P66). AI-drafted, not separately approved.
+- R-K3 "everywhere" (S-08 D3): the database refuses a roster child's name on the page (whole word, case-insensitive, full name or any part of two or more letters, any child of an academy the owner owns) with 22023 "Do not name children on this page", even on a direct API call. Checked only when page text is written, so unpublishing is never blocked. Candidate `202612051550_class_page_child_names.sql`.
+- Scenario N3: nine digits are not a phone number (app and database); 10 or more digits stay refused, with or without separators and in any script; "+" followed by 7 or more digits stays refused.
+- S-07 T6: the blocked-share message is "Get verified first, then you can share a page. You can preview now."
+Tests: `testing/v4/db/l6/class-page-names.test.ts` (4, disposable DB), `testing/v4/unit/l6/growth-scenarios.test.ts`, `testing/v4/unit/classpage/S-07`.

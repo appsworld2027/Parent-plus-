@@ -4,6 +4,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 const send = vi.hoisted(() => vi.fn(async (..._a: any[]) => ['h1']));
 const state = vi.hoisted(() => ({ marks: [{ session_id: 's1', status: 'present' }] as { session_id: string; status: string }[], notes: [] as { id: string; note: string; recorded_at: string; audience: string }[] }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));

@@ -13,6 +13,7 @@ const ist = (hhmm: string) => new Date(`${TODAY}T${hhmm}:00+05:30`).toISOString(
 type Cls = { id: string; start: string; end: string; room: string; status?: string };
 
 async function openWeek(page: Page, classes: Cls[], opts: { failSessions?: boolean } = {}) {
+  await page.clock.setFixedTime(new Date(`${TODAY}T06:00:00+05:30`)); // classes sit at 17:00 IST: pin the page clock before them so the suite does not depend on the hour it runs
   await backend(page, { academy: true });
   await page.addInitScript(({ classes, batch, failSessions }) => {
     const f = (window as any).__coachFixture;
@@ -22,7 +23,7 @@ async function openWeek(page: Page, classes: Cls[], opts: { failSessions?: boole
     if (failSessions) (window as any).__failTables = ['class_sessions'];
   }, { classes: classes.map(c => ({ ...c, start: ist(c.start), end: ist(c.end) })), batch: BATCH, failSessions: !!opts.failSessions });
   await login(page);
-  await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'My week' })).toBeVisible({ timeout: 15000 }); // first paint after login is slow on a loaded CI runner
 }
 const items = (page: Page) => page.getByTestId('week-item');
 
