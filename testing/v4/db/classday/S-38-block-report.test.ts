@@ -19,7 +19,7 @@ const messageCount = async (link: string) => { await db.exec('reset role'); retu
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611270022_verified_email_gate.sql', '202611290034_coach_plus_p5.sql', '202611300074_parent_messages.sql', '202612010001_independent_support_triage.sql', '202612010002_parent_messages_inbox.sql']) {
+  for (const f of ['202611270022_verified_email_gate.sql', '202611290034_coach_plus_p5.sql', '202611300074_parent_messages.sql', '202612010001_independent_support_triage.sql', '202612010002_parent_messages_inbox.sql', '202612051840_coach_report_opens_case.sql']) {
     if (f.startsWith('202612')) { await db.exec('reset role'); await db.exec('create table if not exists public.academy_assistants (academy_id uuid, user_id uuid, revoked_at timestamptz, expires_at timestamptz)'); }
     await db.exec(readFileSync('supabase/candidates/' + f, 'utf8'));
   }
@@ -79,11 +79,11 @@ describe('S-38 block and report (database)', () => {
     expect((await rows('select 1 from public.family_messages where link_id=$1', [linkA])).length).toBe(n);
     await as(parent); expect((await rows('select 1 from public.family_messages where link_id=$1', [linkA])).length).toBe(n);
   });
-  blocked('P42', 'S-38 T9 a report made by the COACH opens a private case that the independent support operator sees (and the owner never does)', async () => {
+  it('S-38 T9 a report made by the COACH opens a private case that the independent support operator sees (and the owner never does)', async () => {
     await as(coach); await report(linkA, 'Fictional coach report: abusive tone from parent', id(9201));
     await as(support); const q = await rows<{ reason: string }>('select * from public.list_parent_support_reports()');
     expect(q.map(r => r.reason), 'list_parent_support_reports() only lists reports where reporter = parent, so a coach report never opens a case').toContain('Fictional coach report: abusive tone from parent');
-  }, 'V4');
+  });
   it('S-38 T10 a parent report does reach the independent operator, which proves the queue works for parents (guard for T9)', async () => {
     await as(parent); await report(linkA, 'Fictional parent report: pressure to pay', id(9202));
     await as(support); expect((await rows<{ reason: string }>('select * from public.list_parent_support_reports()')).map(r => r.reason)).toContain('Fictional parent report: pressure to pay');

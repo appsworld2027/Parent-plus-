@@ -4,5 +4,6 @@ export function announcementProblem(text: string): string | null {
   const t = text.trim();
   if (!t) return 'Write a message first.';
   if (t.length > announcementLimit) return `Keep it under ${announcementLimit} characters.`;
+  if (/\{[^{}]*\}/.test(t)) return 'Fill in the missing template value before sending.';
   return null;
 }

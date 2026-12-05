@@ -30,6 +30,7 @@ const enrol = async (ids: string[]) => { await db.exec('reset role'); for (const
 beforeAll(async () => {
   db = await supabaseDatabase();
   await db.exec(readFileSync('supabase/candidates/202611290034_coach_plus_p5.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612051810_attendance_no_double_save.sql', 'utf8'));
   await db.query('insert into auth.users(id) values($1),($2)', [coach, rival]);
 }, 120_000);
 beforeEach(async () => {
@@ -114,11 +115,11 @@ describe('S-17 attendance save rules (database)', () => {
     await rejected('select public.correct_class_attendance($1,1,$2::jsonb,$3)', [session, JSON.stringify([{ student_id: late[0], status: 'absent' }]), 'No saved mark'], '22023');
     expect(await revision()).toBe(1);
   });
-  blocked('P42', 'S-17 T14 a saved class cannot be saved twice: a second save with the SAME marks at the current revision is refused and the revision stays 1', async () => {
+  it('S-17 T14 a saved class cannot be saved twice: a second save with the SAME marks at the current revision is refused and the revision stays 1', async () => {
     await save(0, mk(kids));
     let second: number | null = null; await db.exec('savepoint t14');
     try { second = (await save(1, mk(kids))).rows[0].r; } catch { second = null; }
     await db.exec('rollback to savepoint t14; release savepoint t14');
     expect(second, 'the database accepted a second save of an already saved class (revision moved to 2)').toBeNull();
-  }, 'V4');
+  });
 });
