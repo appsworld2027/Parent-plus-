@@ -4,7 +4,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from '../../../e2e/support/backend';
 import { complete, ids, newStore, providerBackend } from '../../../e2e/support/providerBackend';
-import { blockedTest } from './blocked';
 
 async function coachPageService(page: Page, eligible: boolean) {
   await page.addInitScript(isEligible => {
@@ -42,7 +41,7 @@ const field = (page: Page, name: string) => page.getByRole('textbox', { name, ex
 const GOOD = { Activity: 'Clay modelling', 'About your classes': 'Pinch pots and clay play for ages 4 to 7, taught slowly with care.', 'Age group': '4 to 7', 'Area or city': 'Baner, Pune', 'Price note': 'Sample 1500 per month' };
 async function fill(page: Page, over: Partial<typeof GOOD> = {}) { for (const [k, v] of Object.entries({ ...GOOD, ...over })) await field(page, k).fill(v); }
 const calls = (page: Page) => page.evaluate(() => (window as any).__cpCalls as string[]);
-const BLOCK = 'Get verified first, then you can share a page.';
+const BLOCK = 'Get verified first, then you can share a page. You can preview now.';
 
 test('S-07 T7 pending profile: save and preview work, Share is blocked with the exact reason, nothing is published', async ({ page }) => {
   await open(page, false);
@@ -93,14 +92,14 @@ test('S-07 T9 boundary: an approved coach with unsaved edits is stopped ("save y
   expect(await calls(page)).toContain('publish_coach_page');
 });
 
-blockedTest('P41', 'S-07 T10 the screen is My Class Page with "Preview as a parent" and the prototype reason "You can preview now"', 'V6', async ({ page }) => {
+test('S-07 T10 the screen is My Class Page with "Preview as a parent" and the prototype reason "You can preview now"', async ({ page }) => {
   await open(page, false);
   await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Preview as a parent', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Sharing needs a checked profile (requirement 1.3-F2). You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
 });
 
-blockedTest('P41', 'S-07 T11 the refused-share message says preview still works (N6)', 'V6', async ({ page }) => {
+test('S-07 T11 the refused-share message says preview still works (N6)', async ({ page }) => {
   await open(page, false);
   await page.getByRole('button', { name: 'Share page by link' }).click();
   await expect(page.getByTestId('coach-page-message')).toContainText('You can preview now', { timeout: 3000 });

@@ -1,9 +1,9 @@
 // S-44 browser leg (CP-K5): an urgent safeguarding case whose alert to the owner fails shows "Call them now. In immediate danger, call 112."
 // and the screen says it is not an emergency service. Prototype v4 V.support ("Support and safety") and A.opencase. Fictional data; fixture backend.
 // The failed alert is simulated by answering the open_support_case call with { alert: 'failed' } (contract in testing/v4/scenarios/S-44-*.md).
-import { expect, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedTest } from './blocked';
+
 
 async function openSupport(page: Page, alert: 'sent' | 'failed') {
   await backend(page, { academy: true, readyClass: true });
@@ -27,17 +27,17 @@ async function addUrgent(page: Page) {
   await page.getByLabel('Case summary', { exact: true }).fill('Child was hurt at pick-up');
   await page.getByRole('button', { name: 'Add case', exact: true }).click();
 }
-blockedTest('P28', 'S-44 T11 the Support and safety screen states "Not an emergency service. In immediate danger, call 112."', 'V8', async ({ page }) => {
+test('S-44 T11 the Support and safety screen states "Not an emergency service. In immediate danger, call 112."', async ({ page }) => {
   await openSupport(page, 'sent');
   await expect(page.getByText('Not an emergency service. In immediate danger, call 112.')).toBeVisible({ timeout: 3000 });
 });
-blockedTest('P28', 'S-44 T12 urgent case, alert failed: the coach sees "Call them now. In immediate danger, call 112." and no "opened" line', 'V8', async ({ page }) => {
+test('S-44 T12 urgent case, alert failed: the coach sees "Call them now. In immediate danger, call 112." and no "opened" line', async ({ page }) => {
   await openSupport(page, 'failed');
   await addUrgent(page);
   await expect(page.getByText('Call them now. In immediate danger, call 112.')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Case CASE-105 opened.')).toHaveCount(0);
 });
-blockedTest('P28', 'S-44 T13 urgent case, alert sent: the coach sees "Case CASE-105 opened." and no "Call them now"', 'V8', async ({ page }) => {
+test('S-44 T13 urgent case, alert sent: the coach sees "Case CASE-105 opened." and no "Call them now"', async ({ page }) => {
   await openSupport(page, 'sent');
   await addUrgent(page);
   await expect(page.getByText('Case CASE-105 opened.')).toBeVisible({ timeout: 3000 });

@@ -76,7 +76,7 @@ describe('S-08 Class Page text screening', () => {
   });
   it('S-08 phone variants: spaces, dashes, +91 and brackets are refused; 9 and 11 digits are judged honestly', () => {
     for (const t of ['98765-43210', '+91 98765 43210', '(98765) 43210', '9 8 7 6 5 4 3 2 1 0', '९८७६५४३२१०']) expect(err(t), t).toMatch(/phone/);
-    expect(err('Call 987654321')).toMatch(/phone/); expect(err('Call 98765432109')).toMatch(/phone/); // 9 and 11 digits are refused too: the rule is deliberately stricter (7+ digits)
+    expect(err('Call 98765432109')).toMatch(/phone/); expect(err('Code 987654321')).toBeUndefined(); expect(err('Code 98765 4321')).toBeUndefined(); // scenario N3: 9 digits are not a phone number; 10 and 11 are
     expect(err('Open 5 days, ages 4 to 7, 12 seats')).toBeUndefined(); // ordinary numbers still pass
   });
   it('S-08 empty and over-long text, Hindi text and markup', () => {

@@ -39,4 +39,39 @@ describe('account requests candidate', () => {
     expect(await why(parent)).toContain('Not available'); expect(await why(otherCoach)).toContain('Not available');
     await db.exec('reset role'); expect((await rows(`select has_function_privilege('anon','public.request_account_action(uuid,text)','execute') a, has_function_privilege('public','public.request_account_action(uuid,text)','execute') p`))[0]).toEqual({ a: false, p: false });
   });
+  it('S-45 verification: received -> verified stamps who and when, never goes back, deletes nothing, and clients cannot verify', async () => {
+    await db.exec('reset role'); const [r] = await rows(`select id from public.account_requests where academy_id='${academy}' and kind='closure'`);
+    await as(coach); let failed = false; try { await db.query(`update public.account_requests set status='verified' where id='${r.id}'`); } catch { failed = true; } expect(failed).toBe(true);
+    await db.exec(`reset role; set request.jwt.claim.sub = '${otherCoach}';`); await db.query(`update public.account_requests set status='verified' where id='${r.id}'`);
+    const [v] = await rows(`select status, verified_at is not null stamped, verified_by from public.account_requests where id='${r.id}'`);
+    expect(v).toEqual({ status: 'verified', stamped: true, verified_by: otherCoach });
+    failed = false; try { await db.query(`update public.account_requests set status='received' where id='${r.id}'`); } catch { failed = true; } expect(failed).toBe(true);
+    expect((await rows(`select count(*)::int n from public.academies`))[0].n).toBe(2);
+  });
+  it('S-45 DEBT-21 pre-launch: the launch switch is off, so a signed-in owner with an unconfirmed e-mail can request; still only the owner, and nothing is deleted', async () => {
+    const u = id(8), a = id(18); await db.exec('reset role');
+    expect((await rows(`select coach_private.require_confirmed_email() s`))[0].s).toBe(false);
+    await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'u8@example.test',null)`, [u]);
+    await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional U8')`, [a, u]);
+    await as(u); const r = (await rows(`select public.request_account_action('${a}','closure') r`))[0].r; expect(r.already).toBe(false);
+    await as(parent); expect(await call('export', a)).toBeNull();
+    await db.exec('reset role'); expect((await rows(`select kind, status from public.account_requests where academy_id='${a}'`))).toEqual([{ kind: 'closure', status: 'received' }]);
+    expect((await rows(`select count(*)::int n from public.academies where id='${a}'`))[0].n).toBe(1);
+  });
+  it('S-45 an owner whose e-mail is not confirmed is refused with a clear reason and nothing is recorded', async () => {
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
+    const u = id(9), a = id(19); await db.exec('reset role');
+    await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,'u@example.test',null)`, [u]);
+    await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional U')`, [a, u]);
+    await as(u); let why = ''; try { await db.query(`select public.request_account_action('${a}','export')`); } catch (e) { why = String((e as Error).message); }
+    expect(why).toContain('Confirm your e-mail address first');
+    await db.exec('reset role'); expect((await rows(`select count(*)::int n from public.account_requests where academy_id='${a}'`))[0].n).toBe(0);
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select false';`);
+  });
+  it('S-45 both candidates can be re-applied over an existing database (as on parentplus-dev) without losing a request', async () => {
+    await db.exec('reset role'); const before = (await rows(`select count(*)::int n from public.account_requests`))[0].n;
+    await db.exec(readFileSync('supabase/candidates/202611300075_account_requests.sql', 'utf8')); await db.exec(readFileSync('supabase/candidates/202611300075_account_requests.sql', 'utf8'));
+    await db.exec('reset role'); expect((await rows(`select count(*)::int n from public.account_requests`))[0].n).toBe(before);
+    expect((await rows(`select pg_get_constraintdef(oid) d from pg_constraint where conname='account_requests_status_check'`))[0].d).toContain('verified');
+  });
 });

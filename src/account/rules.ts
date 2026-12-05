@@ -12,7 +12,7 @@ export function buildExport(tables: Record<string, unknown[]>, academy: string, 
 type Done = { ok: true } | { ok: false; reason: string };
 async function call(c: RpcLike | null | undefined, fn: string, academy: string, msg: string): Promise<Done> {
   if (!c) return { ok: false, reason: 'Not available right now.' };
-  try { const r = await c.rpc(fn, { target_academy: academy }); return r.error ? { ok: false, reason: msg } : { ok: true }; } catch { return { ok: false, reason: `${msg} Check the connection.` }; }
+  try { const r = await c.rpc(fn, { target_academy: academy }); return r.error ? { ok: false, reason: /confirm your e-mail/i.test(r.error.message ?? '') ? 'Confirm your e-mail address first. Nothing was recorded.' : msg } : { ok: true }; } catch { return { ok: false, reason: `${msg} Check the connection.` }; }
 }
 export const requestClosure = (c: RpcLike | null | undefined, academy: string) => call(c, 'request_account_closure', academy, 'Could not record the closure request. Nothing was changed.');
 export const cancelClosure = (c: RpcLike | null | undefined, academy: string) => call(c, 'cancel_account_closure', academy, 'Could not cancel the closure request.');
