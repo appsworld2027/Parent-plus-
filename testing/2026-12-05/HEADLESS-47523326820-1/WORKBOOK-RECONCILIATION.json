@@ -1,0 +1,12 @@
+{
+  "workbook_count": 85,
+  "master_scenario_count": 2974,
+  "master_feature_count": 80,
+  "matching_workbooks": 80,
+  "stale_or_invalid_workbooks": 0,
+  "mismatched_workbooks": 5,
+  "missing_workbooks": 0,
+  "problem_count": 5,
+  "source_of_truth": "docs/product/<feature>/SCENARIOS.csv; workbook and master pack must reconcile without discarding recorded evidence",
+  "read_only": true
+}
