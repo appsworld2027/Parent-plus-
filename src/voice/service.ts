@@ -128,8 +128,8 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   const nameRe = (n: string) => new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu');
   const givenOf = (n: string) => n.trim().split(/\s+/)[0] ?? '';
   const namesOther = (i: ReviewItem) => { const own = kids.find(k => k.id === i.studentId); return kids.some(k => k.id !== i.studentId && (nameRe(k.name.trim()).test(i.text) || (!!givenOf(k.name) && givenOf(k.name).toLowerCase() !== givenOf(own?.name ?? '').toLowerCase() && nameRe(givenOf(k.name)).test(i.text)))); };
-  if (approve.some(i => i.scope !== 'batch' && namesOther(i))) throw new Error('A note for one family cannot name another child. Remove the name or skip it.');
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
+  if (approve.some(i => i.scope !== 'batch' && namesOther(i))) throw new Error('A note for one family cannot name another child. Remove the name or skip it.');
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
     try { const r = await client.rpc('assign_voice_draft_item', { target_item: i.id, target_student: i.studentId }); if (r.error) throw new Error('x'); }
