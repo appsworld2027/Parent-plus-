@@ -31,8 +31,8 @@ export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { ac
     {balancePaise > 0 && <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Credit note</Text>
       <Text style={s.body}>This lowers what the family owes. It cannot be more than the balance.</Text>
-      <TextInput accessibilityLabel="Credit amount in rupees" value={amount} onChangeText={setAmount} editable={!saving} keyboardType="decimal-pad" maxLength={10} style={s.input} />
-      <TextInput accessibilityLabel="Credit reason" value={reason} onChangeText={setReason} editable={!saving} maxLength={500} style={s.input} />
+      <TextInput accessibilityLabel="Credit amount in rupees" placeholder="Credit amount in rupees" value={amount} onChangeText={setAmount} editable={!saving} keyboardType="decimal-pad" maxLength={10} style={s.input} />
+      <TextInput accessibilityLabel="Credit reason" placeholder="Reason for the credit" value={reason} onChangeText={setReason} editable={!saving} maxLength={500} style={s.input} />
       {!!message && <Text accessibilityLiveRegion="polite" style={s.body}>{message}</Text>}
       <Btn label="Issue credit note" onPress={() => { void credit(); }} disabled={saving} />
     </View>}

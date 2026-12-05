@@ -18,8 +18,8 @@ export function PaymentSettingsForm({ academy }: { academy: string }) {
   }
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Payment details</Text>
     <Text style={s.body}>Families pay you directly by UPI. We never hold the money.</Text>
-    <TextInput accessibilityLabel="UPI id" value={vpa} onChangeText={setVpa} editable={!saving} autoCapitalize="none" maxLength={80} style={s.input} />
-    <TextInput accessibilityLabel="Name families see" value={payee} onChangeText={setPayee} editable={!saving} maxLength={60} style={s.input} />
+    <TextInput accessibilityLabel="UPI id" placeholder="UPI id, for example name@bank" value={vpa} onChangeText={setVpa} editable={!saving} autoCapitalize="none" maxLength={80} style={s.input} />
+    <TextInput accessibilityLabel="Name families see" placeholder="Name families see" value={payee} onChangeText={setPayee} editable={!saving} maxLength={60} style={s.input} />
     {!!message && <Text accessibilityLiveRegion="polite" style={s.body}>{message}</Text>}
     <Btn label="Save payment details" onPress={() => { void save(); }} disabled={saving} /></View>;
 }
@@ -38,8 +38,8 @@ export function FeePlanVersionCard({ academy, batches, today, onChanged }: { aca
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Fee plan versions</Text>
     <View style={s.row}>{batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={b.name} accessibilityState={{ selected: b.id === batch }} onPress={() => setBatch(b.id)} style={[s.chip, b.id === batch && s.chipOn]}><Text style={s.body}>{b.name}</Text></Pressable>)}</View>
     <Text style={s.body}>Current fee: {current?.monthly_fee_paise != null ? `${formatFee(current.monthly_fee_paise)} a month` : 'not set'}</Text>
-    <TextInput accessibilityLabel="New monthly fee in rupees" value={amount} onChangeText={setAmount} editable={!saving} keyboardType="decimal-pad" maxLength={12} style={s.input} />
-    <TextInput accessibilityLabel="Starts on (YYYY-MM-DD)" value={from} onChangeText={setFrom} editable={!saving} maxLength={10} style={s.input} />
+    <TextInput accessibilityLabel="New monthly fee in rupees" placeholder="New monthly fee in rupees" value={amount} onChangeText={setAmount} editable={!saving} keyboardType="decimal-pad" maxLength={12} style={s.input} />
+    <TextInput accessibilityLabel="Starts on (YYYY-MM-DD)" placeholder="Starts on (YYYY-MM-DD)" value={from} onChangeText={setFrom} editable={!saving} maxLength={10} style={s.input} />
     {!!message && <Text accessibilityLiveRegion="polite" style={s.body}>{message}</Text>}
     <Btn label="Save new fee" onPress={() => { void save(); }} disabled={saving} /></View>;
 }

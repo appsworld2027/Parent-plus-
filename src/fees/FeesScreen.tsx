@@ -269,8 +269,8 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   }
   const invoice = detail?.invoice;
   return <View style={s.root}>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
-    {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : view === 'recon' ? 'Reconciliation' : 'Fees'}</Text>
+    {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}
     {pending && <View style={s.pending}>
