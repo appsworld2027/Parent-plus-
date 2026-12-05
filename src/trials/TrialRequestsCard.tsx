@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { whatsappLink } from '../observations/whatsapp';
+import { whatsappLink } from '../outbound/familyWhatsapp';
 import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, logSeatReply, logTrial, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting does NOT hold a seat or enrol anyone: the coach enrols by hand.

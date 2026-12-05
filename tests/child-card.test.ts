@@ -47,7 +47,7 @@ describe('child card', () => {
 });
 
 import { cutChars, flagged, stagesForChild } from '../src/reports/monthlyReport';
-import { firstWhatsappPhone, whatsappLink } from '../src/observations/whatsapp';
+import { firstWhatsappPhone, whatsappLink } from '../src/outbound/familyWhatsapp';
 import { emptyPath, approvePath, saveDraft } from '../src/teachingpath/path';
 describe('child card review fixes', () => {
   it('CC-11 truncation is by character, never leaving a broken emoji; the share link then still builds', () => {

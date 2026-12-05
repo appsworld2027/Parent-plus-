@@ -51,10 +51,6 @@ export function observationIdFor(ids: Map<string, { id: string; note: string }>,
   if (known && known.note === note) return known.id;
   const id = make(); ids.set(student, { id, note }); return id;
 }
-export function shareLink(text: string): string | null {
-  if (!text.trim() || text.length > MAX_UPDATE) return null;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
-}
 export type UpdateDrafter = (facts: ClassFacts) => Promise<string>;
 export const templateDrafter: UpdateDrafter = async facts => templateUpdate(facts);
 // AI/template only drafts: any failure or empty answer leaves an empty box for the coach's own words.

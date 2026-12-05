@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { feedbackMessage, whatsappLink, whatsappNumber } from '../src/observations/whatsapp';
+import { whatsappLink, whatsappNumber } from '../src/outbound/familyWhatsapp';
 import { parseBatchFee, parseFee } from '../src/roster/model';
 
 it('requires an explicit international recipient and rejects link injection or ambiguous local numbers', () => {
@@ -7,7 +7,7 @@ it('requires an explicit international recipient and rejects link injection or a
   for (const value of ['9876543210', '+0123456789', '+919876543210?text=other', '+12', '+1234567890123456']) expect(whatsappNumber(value)).toBeNull();
 });
 it('encodes feedback as a single message and refuses blank or oversized text', () => {
-  const message = feedbackMessage('Academy', 'Ria', 'Art', 'Great work & practice? #1');
+  const message = 'Academy\nFeedback for Ria · Art\n\nGreat work & practice? #1';
   const link = whatsappLink('+919876543210', message)!;
   const url = new URL(link);
   expect(url.origin).toBe('https://wa.me');
