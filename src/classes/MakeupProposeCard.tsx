@@ -23,7 +23,7 @@ export function MakeupProposeCard({ academy, batch, timezone, members, client = 
     try {
       const [rq, sl] = await Promise.all([client.from('makeup_requests').select('id,student_id,original_session_id,reason,status,slot_id,expires_at').eq('academy_id', academy).order('requested_at', { ascending: false }).limit(200), client.from('makeup_slots').select('id,starts_at,capacity,booked_base').eq('academy_id', academy).eq('batch_id', batch).order('starts_at', { ascending: true }).limit(100)]);
       if (rq.error || sl.error) throw rq.error ?? sl.error;
-      setData({ requests: rq.data ?? [], slots: sl.data ?? [] }); setLoadFailed(false);
+      setData({ requests: Array.isArray(rq.data) ? rq.data : [], slots: Array.isArray(sl.data) ? sl.data : [] }); setLoadFailed(false);
     } catch { setLoadFailed(true); }
   }, [academy, batch, client]);
   useEffect(() => { setData(null); setError(''); setNotice(''); void load(); }, [load]);
@@ -34,7 +34,7 @@ export function MakeupProposeCard({ academy, batch, timezone, members, client = 
   }
   const name = (id: string) => members.find(m => m.id === id)?.name ?? 'Student';
   const when = (iso: string) => { const p = localParts(iso, timezone); return `${p.date} ${p.time}`; };
-  if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up requests</Text><Text accessibilityRole="alert" style={s.err}>Make-up requests could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
+  if (loadFailed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up requests</Text><Text accessibilityRole="alert" style={s.err}>Make-up requests could not be loaded. Nothing was changed.</Text><Btn label="Try again: make-up requests" soft onPress={() => { void load(); }} /></View>;
   if (!data) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Make-up requests</Text><Text style={s.small}>Loading…</Text></View>;
   const waiting = data.requests.filter(r => r.status === 'requested'), open = data.requests.filter(r => r.status === 'proposed');
   function addClass() {
