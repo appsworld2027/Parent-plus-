@@ -135,4 +135,64 @@ describe('voice notes database', () => {
     const n = await create(); await seedDraft(n); await asService();
     expect((await db.query<{ n: number }>('select public.purge_expired_voice_data() as n')).rows[0].n).toBe(0);
   });
+  // ---- Contract alignment (W1 finish): RPCs the voice-draft function and recorder call -------------------------------
+  const kid = (n: number) => id(70 + n);
+  async function seedKids() {
+    await db.exec('reset role');
+    await db.query("insert into public.students(id,academy_id,name) values($1,$2,'Aarav Fiction'),($3,$2,'Diya Fiction'),($4,$5,'Zed Foreign')", [kid(1), academy, kid(2), kid(3), foreign]);
+    await db.query("insert into public.enrolments(academy_id,student_id,batch_id) values($1,$2,$3),($1,$4,$3)", [academy, kid(1), batchA, kid(2)]);
+  }
+  it('VN-DB-13 create_voice_note stores the recording type, defaulting to audio/webm, and rejects a non-audio type', async () => {
+    const a = await create();
+    const b = (await db.query<{ n: string }>("select public.create_voice_note($1,$2,null,30,'audio/mp4') as n", [academy, batchA])).rows[0].n;
+    const m = async (n: string) => (await db.query<{ mime: string }>('select mime from public.voice_notes where id=$1', [n])).rows[0].mime;
+    expect(await m(a)).toBe('audio/webm'); expect(await m(b)).toBe('audio/mp4');
+    await rejected("select public.create_voice_note($1,$2,null,30,'text/html')", [academy, batchA]);
+  });
+  it('VN-DB-14 reserve_voice_note is service-only, passes under the monthly cap and answers P0002 over it', async () => {
+    await rejected('select public.reserve_voice_note($1)', [academy]);
+    await asService();
+    await db.query('select public.reserve_voice_note($1)', [academy]);
+    await db.exec('reset role');
+    await db.query("insert into public.voice_notes(academy_id,batch_id,created_by,storage_path,duration_seconds) select $1,$2,$3,'p'||g,5 from generate_series(1,300) g", [academy, batchA, owner]);
+    await asService();
+    await db.exec('savepoint cap');
+    await expect(db.query('select public.reserve_voice_note($1)', [academy])).rejects.toMatchObject({ code: 'P0002' });
+    await db.exec('rollback to savepoint cap');
+  });
+  it('VN-DB-15 voice_note_roster is service-only and returns only children enrolled in the note batch', async () => {
+    await seedKids(); await asUser(owner); const n = await create();
+    await rejected('select public.voice_note_roster($1)', [n]);
+    await asService();
+    const r = (await db.query<{ r: { id: string; name: string }[] }>('select public.voice_note_roster($1) as r', [n])).rows[0].r;
+    expect(r.map(x => x.id).sort()).toEqual([kid(1), kid(2)].sort());
+    expect(JSON.stringify(r)).not.toContain('Zed');
+  });
+  it('VN-DB-16 save_voice_draft is service-only, stores assigned and unassigned items, marks the note drafted and audio gone', async () => {
+    await seedKids(); await asUser(owner); const n = await create();
+    const args = [n, 'Fictional transcript', 'en', JSON.stringify([{ studentId: kid(1), text: 'Aarav read well.' }, { studentId: null, text: 'Someone was late.' }]), 'Loose words'];
+    await rejected('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', args);
+    await asService();
+    const d = (await db.query<{ d: string }>('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5) as d', args)).rows[0].d;
+    await db.exec('reset role');
+    const items = (await db.query<{ student_id: string | null; name_unclear: boolean; text: string }>('select student_id,name_unclear,text from public.voice_draft_items where draft_id=$1 order by text', [d])).rows;
+    expect(items).toEqual([
+      { student_id: kid(1), name_unclear: false, text: 'Aarav read well.' },
+      { student_id: null, name_unclear: true, text: 'Loose words' },
+      { student_id: null, name_unclear: true, text: 'Someone was late.' },
+    ]);
+    expect((await db.query<{ state: string; gone: boolean }>('select state, audio_deleted_at is not null as gone from public.voice_notes where id=$1', [n])).rows[0]).toEqual({ state: 'drafted', gone: true });
+  });
+  it('VN-DB-17 save_voice_draft refuses a child from another academy and a second draft for the same note', async () => {
+    await seedKids(); await asUser(owner); const n = await create(); await asService();
+    await rejected('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(3), text: 'x' }]), '']);
+    await db.query('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(1), text: 'x' }]), '']);
+    await rejected('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([]), '']);
+  });
+  it('VN-DB-18 the owner can read their draft and items; another coach cannot', async () => {
+    await seedKids(); await asUser(owner); const n = await create(); await asService();
+    await db.query('select public.save_voice_draft($1,$2,$3,$4::jsonb,$5)', [n, 't', 'en', JSON.stringify([{ studentId: kid(1), text: 'x' }]), '']);
+    await asUser(owner); expect(await count('select count(*) c from public.voice_draft_items')).toBe(1);
+    await asUser(other); expect(await count('select count(*) c from public.voice_draft_items')).toBe(0);
+  });
 });
