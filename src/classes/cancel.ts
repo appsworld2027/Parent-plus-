@@ -11,7 +11,7 @@ export function cancelProblem(reason: string): string | null {
 export const savedAttendanceWarning = 'Attendance is already saved for this class. Those marks stay in your records and reports.';
 export function affectedFamiliesText(students: number): string {
   if (students === 0) return 'No students are enrolled for this class date, so no family will be told.';
-  return `${students} enrolled ${students === 1 ? 'student' : 'students'}: after cancelling, you send the notice: families who are connected in the app see it with your reason. Other families will not see it until you message them.`;
+  return `${students} enrolled ${students === 1 ? 'student' : 'students'}: families who are connected in the app will be told right away, with your reason. Other families will not see it until you message them.`;
 }
 // The notice text is limited, so only the notice (not the saved reason) is shortened.
 export function cancelNote(reason: string): string {

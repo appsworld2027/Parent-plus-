@@ -1,8 +1,7 @@
 import type { ClassDraft, ClassSession } from './model';
 import { localParts } from './model';
 
-// `sessions`: the cancelled classes this notice tells families about; each is recorded as told (mark_class_notice_sent) once the notice is sent (S-34).
-export type Notice = { batchId: string; message: string; sessions?: string[] };
+export type Notice = { batchId: string; message: string };
 export const NOTE_LIMIT = 200;
 const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 const when = (iso: string, tz: string) => `${day(iso, tz)} at ${localParts(iso, tz).time}`;
