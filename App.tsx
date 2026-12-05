@@ -51,6 +51,7 @@ import { overdueRows } from './src/today/overdueFees';
 import { CoachMessagesToday } from './src/messages/inboxToday';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
 import { NeedsYou } from './src/today/NeedsYou';
+import { appRole, canOpenTab, canOpenMenuKey } from './src/auth/role';
 import { CheckinsCard } from './src/checkins/CheckinsCard';
 import { VoiceDraftsRow } from './src/today/VoiceDraftsRow';
 import { loadPendingDrafts, type PendingDraft } from './src/voice/service';
@@ -132,8 +133,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouLoadedFor, setNeedsYouLoadedFor] = useState<string | null>(null); // academy the lists below belong to
   const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
   const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
-  // K4: the app has one owner identity and no Coach role yet; tiles and nav share this role.
-  const role = 'Owner' as const;
+  // The role comes from the signed-in membership (the academy query is owner-scoped today, so it is 'owner'); a missing or unknown role is the least-privileged one.
+  const role = appRole(auth.academy);
 
   useEffect(() => { // lists belong to one academy: drop them when it changes
     setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
@@ -180,6 +181,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen) {
+    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return; }
     setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
@@ -189,6 +191,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   }
   // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
   function openMenuRow(row: MenuRow) {
+    if (!canOpenMenuKey(role, row.key)) { setNotice('This area is not available to your role.'); return; }
     const target = menuTarget(row.key);
     if (target.type === 'screen') {
       if (row.key === 'batches') setLaunchBatch(false);

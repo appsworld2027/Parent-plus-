@@ -18,7 +18,7 @@ export const LINK_UNUSABLE = 'This link could not be used. Request a new one fro
 // Which account is in the middle of a password reset. Kept on this device (this tab on web) so a
 // reload or app restart cannot open the workspace before a new password is saved (RC-03).
 const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
-export type Academy = { id: string; name: string; timezone: string; currency: string };
+export type Academy = { id: string; name: string; timezone: string; currency: string; role?: 'owner' | 'admin' | 'coach' };
 type AuthState = {
   module: 'coach' | 'parent';
   session: Session | null; loading: boolean; academy: Academy | null;
@@ -153,7 +153,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         if (module === 'parent') return;
         const result = await supabase.from('academies').select('id,name,timezone,currency').eq('owner_id', user.data.user.id).maybeSingle();
         if (result.error) throw result.error;
-        if (active) setAcademy(result.data);
+        if (active) setAcademy(result.data ? { ...result.data, role: 'owner' } : null); // this query is scoped to owner_id
       } catch {
         if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
       } finally { if (active) { setCheckedSession(session.user.id); setAcademyLoading(false); } }

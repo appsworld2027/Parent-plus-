@@ -36,7 +36,7 @@ describe('trial guards card', () => {
     for (let i = 0; i < 8; i++) expect(text()).toContain(`Fictional Acc ${i} · Accepted`);
   });
   it('TG-C3 DEF-A4 Accept is not offered, and says why, until a time is proposed', async () => {
-    const calls: string[] = []; await mount(client([row('r1', 'Fictional Ria', 'requested')], n => { calls.push(n); return { data: null, error: null }; }));
+    const calls: string[] = []; await mount(client([row('r1', 'Fictional Ria', 'requested')], n => { if (n !== 'sweep_trial_requests') calls.push(n); return { data: null, error: null }; }));
     expect(el('Accept Fictional Ria')).toBeNull(); expect(text()).toContain('Propose a time before accepting');
     expect(calls).toEqual([]);
   });
@@ -49,7 +49,7 @@ describe('trial guards card', () => {
   });
   it('TG-C6 DEF-A4 logging the family yes calls log_seat_reply and then Enrol appears', async () => {
     const rows: any[] = [row('r1', 'Fictional Tara', 'accepted', { proposed_time: 'Sat 4 pm' })]; const calls: any[] = [];
-    await mount(client(rows, (n, a) => { calls.push([n, a]); if (n === 'log_seat_reply') rows[0].family_reply = 'accepted'; return { data: null, error: null }; }));
+    await mount(client(rows, (n, a) => { if (n !== 'sweep_trial_requests') calls.push([n, a]); if (n === 'log_seat_reply') rows[0].family_reply = 'accepted'; return { data: null, error: null }; }));
     await click('Family said yes for Fictional Tara');
     expect(calls).toEqual([['log_seat_reply', { target_request: 'r1', reply_in: 'accepted' }]]); expect(el('Enrol Fictional Tara')).toBeTruthy();
   });

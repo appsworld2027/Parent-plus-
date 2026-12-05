@@ -1,8 +1,7 @@
 // Parent Plus service worker: shows coach alerts pushed to this browser and opens the Parent app when tapped.
+// Content-free by construction (src/contracts/notificationPayload.ts): whatever a push carries, the notification shows only these fixed values.
 self.addEventListener('push', event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (e) { data = {}; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Parent Plus', { body: data.body || 'You have a new update from your coach.', data: { url: data.url || '/parent' } }));
+  event.waitUntil(self.registration.showNotification('Parent Plus', { body: 'New update from your coach', data: { url: '/parent' } }));
 });
 self.addEventListener('notificationclick', event => {
   event.notification.close();
