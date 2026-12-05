@@ -2,10 +2,8 @@
 
 **Updated:** 5 Dec 2026 · **Parent branch:** `MM/development` @ 473f3ee · **Handover:** Synced to GitHub; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`.
-
 ## 1. Status
 🛠️ **Four parallel lanes are active:** P31 finishes the V1 shell (gate G1), P35 closes the 14 failing voice cases (gate G2 FAIL), the orchestrator P28 merges and starts new lanes. Merged today: framework, Wave 1 (#184, #186, #189), test plans (#183), QA spec repair (#187), shared contracts (#188). Nothing is live for real users; the voice tables and function are on the dev project only.
-
 ## 2. Roadmap (Coach side first, then Parent side; plan in `docs/product/coach-build/`)
 `W0 ✅ · W1 🛠️ (finishing) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
 | Wave | What | State |
@@ -122,7 +120,6 @@ Active 4 plus 2 held = 6 (P35 branch is short-lived; limit exception recorded) (
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 ## 6. Facts and traps
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
-- Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 ## 7. Last milestone: documentation framework (merged, PR #179)
 One rulebook (`AGENTS.md`), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Details in Git history.
 ## 7. Last milestone: archived (`docs/archive/checkpoints/2026-12-05-doc-framework-milestone.md`)
