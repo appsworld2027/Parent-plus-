@@ -85,15 +85,15 @@ Used: session-handover, test-driven-development (red first for rules; the S-19 e
 | S-17 attendance | PASS (attendanceRules.ts) | unmarked names listed, roster-change review before save (ClassesScreen) | no e2e for roster change |
 | S-18 one-minute class | PASS (followups/oneMinute.ts) | NOT wired: card is P31 (`spotlightService` ignores absence) | P31 to call `suggestChildren`, `checkOneMinuteNote`; timed run under 60 s is a pure step count, NOT a browser run |
 | S-19 offline | PASS unit + e2e `testing/v4/e2e/classday/s19-offline-save.spec.ts` | refuse send offline, draft kept, reconnect prompt, never auto-sends | stale-on-reconnect not shown |
-| S-35 make-up | PASS (classes/makeupFlow.ts) | NOT wired; DB has coach offers only | candidate migration 13xx for parent request, capacity, expiry; parent screen (L3) |
+| S-35 make-up | PASS (classes/makeupFlow.ts) | service in makeup.ts; DB applied on dev (request, capacity, 7-day expiry) | parent and coach screens not built (L3 parent side) |
 | S-37 check-in | PASS (checkins/dismissal.ts; existing rules pinned) | existing card | excused = not a miss (PROVISIONAL, reversible) |
 | S-38 block/report | PASS (existing RPCs + canSendMessage) | existing UI | none known |
-| S-39 announcement | PASS (messages/announcementSend.ts) | NOT wired: CoachAnnounce is P31 | server idempotency key and per-child delivery state need candidate 13xx |
+| S-39 announcement | PASS (messages/announcementSend.ts) | service `announcementService.ts`; DB applied on dev | P31 to wire CoachAnnounce; push worker to call record_announcement_delivery |
 Evidence: `npm run check` PASS (187 unit files 2163 passed; 65 component files 506 passed; docs 0 problems); e2e class-lifecycle, coach-today-messages, feedback 14 PASS and S-19 spec PASS with PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium. NOT RUN: screenshots versus v4, hosted DB, independent G4 review, schedule-change journeys (unwell, cancel, reschedule), follow-up idempotency (W2-T8, waits on P31's unwell.ts).
 Provisional decisions: make-up proposal expires after 7 days; excused absence does not count toward the check-in run.
 Next for the L4 successor: (1) candidates 1300-1399 (makeup request/accept, announcement delivery state) validated on PGlite, checkpoint, apply to parentplus-dev; (2) wire announcement and make-up flows in src/messages and src/classes; (3) ask P31 for the three src/today wires; (4) v4 screenshots; (5) fresh G4 reviewer via P28.
 
-CHECKPOINT before hosted change (P42): about to apply to parentplus-dev only, additive: `makeup_request_accept_202612051310`, `announcement_delivery_202612051320`; candidates validated on PGlite (testing/v4/db/classday 15 tests PASS). Read back afterwards.
+APPLIED and read back on parentplus-dev (P42, see DATABASE_CHANGES.md): `makeup_request_accept_202612051310`, `announcement_delivery_202612051320`; candidates validated on PGlite (testing/v4/db/classday 15 tests PASS). Read back afterwards.
 
 ## Next action
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
