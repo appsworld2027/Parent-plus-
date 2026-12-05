@@ -1,7 +1,7 @@
 // S-18 browser journey: the one-minute class after attendance. Suggested children = noticed longest ago among those PRESENT or LATE; absent and excused cannot be noticed;
 // a group text naming a child is refused; the whole scripted run is under 60 seconds (gate G4). Oracle: 05-scenarios.md S-18, prototype v4 `wrap`. Fictional data, fixture backend.
 import { expect, test, type Page } from '@playwright/test';
-import { blockedPage as blockedTest, mark, openAttendance, saveButton, type Kid } from './classday-support';
+import { mark, openAttendance, saveButton, type Kid } from './classday-support';
 
 // Last noticed (recorded notes): Dev 2026-10-01, Farid 2026-10-15, Ria 2026-11-01, Aarav 2026-11-10, Esha 2026-11-20, Kiara never.
 const SIX: Kid[] = [
@@ -58,12 +58,12 @@ test('S-18 B6 a group update naming a child is refused and cannot be previewed',
   await page.getByLabel('Class update text').fill('Great work today Fictional Kiara and Fictional Ria');
   await expect(page.getByText(/seems to name a child/)).toBeVisible(); await expect(page.getByRole('button', { name: 'Preview update' })).toBeDisabled();
 });
-blockedTest('P42', 'S-18 B7 after attendance the class asks what was done: "What did the class do?" with "Tap what applies." (topics are tapped, never typed first)', 'V4', async ({ page }) => {
+test('S-18 B7 after attendance the class asks what was done: "What did the class do?" with "Tap what applies." (topics are tapped, never typed first)', async ({ page }) => {
   await takeAttendance(page, SIX, marks);
   await expect(page.getByText('What did the class do?')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Tap what applies.')).toBeVisible({ timeout: 3000 });
 });
-blockedTest('P42', 'S-18 B8 a topic is never counted as a child achievement: "A class topic is never counted as any child’s achievement."', 'V4', async ({ page }) => {
+test('S-18 B8 a topic is never counted as a child achievement: "A class topic is never counted as any child’s achievement."', async ({ page }) => {
   await takeAttendance(page, SIX, marks);
   await expect(page.getByText('A class topic is never counted as any child’s achievement.')).toBeVisible({ timeout: 3000 });
 });

@@ -7,7 +7,7 @@ export function unmarkedNames(marks: Marks, context: ClassContext, session: Clas
 export function unmarkedProblem(marks: Marks, context: ClassContext, session: ClassSession, tz: string): string | null {
   const names = unmarkedNames(marks, context, session, tz); if (!names.length) return null;
   const more = names.length - SHOWN;
-  return `Mark these children before saving: ${names.slice(0, SHOWN).join(', ')}${more > 0 ? ` and ${more} more` : ''}.`;
+  return `Not marked: ${names.slice(0, SHOWN).join(', ')}${more > 0 ? ` and ${more} more` : ''}.`;
 }
 export function rosterReview(opened: string[], now: string[]) {
   const was = new Set(opened), is = new Set(now);
