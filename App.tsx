@@ -245,6 +245,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && !needsYouLoading && header && <TodayTiles
             metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
             next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
+          {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
+          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} />}
           {auth.academy && <>
             <Text accessibilityRole="header" style={styles.needsYouHeading}>Needs you</Text>
             <NeedsYou
@@ -268,12 +270,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && <QuickStartGate academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} />}
           {auth.academy && <CoachWrapUp academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onSchedule={() => navigate('Schedule')} onFeedback={() => navigate('Post')} />}
           {auth.academy && <FollowupsCard academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
-          {auth.academy && <Spotlight academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onOpen={() => navigate('Post')} />}
           {auth.academy && <CoachAttendanceAlerts academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} academyName={auth.academy.name} />}
           {auth.academy && <CoachSignals academyId={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} />}
           {auth.academy && <CoachReactions academyId={auth.academy.id} />}
           {auth.academy && <CoachAnnounce academyId={auth.academy.id} />}
-          {auth.academy && <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} />}
           {auth.academy && <UnwellCard key={auth.academy.id} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
           {auth.academy && <TodayClasses academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
           {auth.academy&&<ParentConnectionApprovals academy={auth.academy.id} disabled={formBusy} onWorking={setFormBusy} />}
