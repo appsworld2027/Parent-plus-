@@ -14,6 +14,7 @@ export const MATRIX: Record<Role, readonly Capability[]> = {
 export const can = (role: Role | null | undefined, cap: Capability): boolean => !!role && (MATRIX[role] as readonly string[]).includes(cap);
 export const roleLabel = (r: Role) => ({ owner: 'Owner', admin: 'Admin', coach: 'Coach', assistant: 'Assistant' })[r];
 /** Who may grant a role: owner any staff role; admin only coach and assistant; nobody else. */
-export const canGrant = (actor: Role | null | undefined, target: Role): boolean => actor === 'owner' ? target !== 'owner' : actor === 'admin' ? target === 'coach' || target === 'assistant' : false;
+/** D-04 (founder, 5 Dec 2026): only the owner manages staff. An admin sees the staff list read-only. */
+export const canGrant = (actor: Role | null | undefined, target: Role): boolean => actor === 'owner' && target !== 'owner';
 /** Batches a role may act on: owner and admin all, coach and assistant only the batches assigned to them. */
 export const sees = (role: Role, assigned: string[], batch: string): boolean => role === 'owner' || role === 'admin' || assigned.includes(batch);

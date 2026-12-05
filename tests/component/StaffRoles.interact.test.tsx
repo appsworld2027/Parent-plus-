@@ -34,10 +34,11 @@ describe('who sees the staff screen (permission)', () => {
   });
 });
 describe('roles offered', () => {
-  it('owner can add an Admin or a Coach; admin can add only a Coach', async () => {
+  it('owner can add an Admin or a Coach; D-04: an admin sees the list read-only with "Only the owner manages staff."', async () => {
     await mount('owner', () => ({ data: [], error: null })); expect(el('Role Admin')).toBeTruthy(); expect(el('Role Coach')).toBeTruthy();
     await act(async () => { root.unmount(); }); root = createRoot(host);
-    await mount('admin', () => ({ data: [], error: null })); expect(el('Role Admin')).toBeNull(); expect(el('Role Coach')).toBeTruthy();
+    const calls = await mount('admin', () => ({ data: [], error: null })); expect(el('Role Admin')).toBeNull(); expect(el('Role Coach')).toBeNull(); expect(el('Staff email')).toBeNull(); expect(el('Add person')).toBeNull();
+    expect(text()).toContain('Only the owner manages staff.'); expect(calls.map(c => c[0])).toEqual(['list_staff']);
   });
 });
 describe('add and remove', () => {
@@ -63,9 +64,9 @@ describe('add and remove', () => {
     await click('Remove tara.coach@example.test'); await click('Yes, remove tara.coach@example.test');
     expect(calls.filter(c => c[0] === 'revoke_staff_role')).toEqual([['revoke_staff_role', { target_id: 's2' }]]); expect(text()).toContain('Removed.'); expect(text()).toContain('No admins or coaches yet.');
   });
-  it('an admin cannot remove another admin (no button), but can remove a coach', async () => {
+  it('D-04 an admin cannot remove anyone (no Remove button on any row)', async () => {
     await mount('admin', (n) => ({ data: n === 'list_staff' ? [adminRow, coachRow] : null, error: null }));
-    expect(el('Remove asha.admin@example.test')).toBeNull(); expect(el('Remove tara.coach@example.test')).toBeTruthy();
+    expect(el('Remove asha.admin@example.test')).toBeNull(); expect(el('Remove tara.coach@example.test')).toBeNull(); expect(text()).toContain('tara.coach@example.test · Coach');
   });
   it('a refusal from the database shows plain words, never the raw error', async () => {
     await mount('owner', (n) => (n === 'list_staff' ? { data: [], error: null } : { data: null, error: { message: 'duplicate key value violates unique constraint "x"' } }));

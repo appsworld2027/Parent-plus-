@@ -16,7 +16,7 @@ const err = async (sql: string) => { await db.exec('savepoint s'); try { await d
 const val = async (sql: string) => (await db.query<{ v: any }>(sql)).rows[0].v;
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612051510_staff_roles_matrix']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of ['202611290034_coach_plus_p5', '202611300079_staff_assistant_attendance', '202611300081_assistant_first_marks_only', '202612051510_staff_roles_matrix', '202612051560_staff_owner_only']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
 });
 beforeEach(async () => {
   await db.exec('reset role; begin');
@@ -51,12 +51,12 @@ describe('S-40 four-role permission matrix (database)', () => {
     for (const u of [stranger, other, anon]) { await as(u); expect(await val(`select public.staff_role('${academy}') v`)).toBeNull(); expect(await val(`select public.staff_can('${academy}','roster_view') v`)).toBe(false); }
     await as(null); expect(await err(`select public.staff_can('${academy}','roster_view')`)).toMatch(/permission denied/);
   });
-  it('S-40 only the owner grants admins; an admin grants coaches; coach and assistant grant nothing; direct API calls are denied', async () => {
-    await as(admin); expect(await err(`select public.grant_staff_role('${academy}','stranger@example.test','admin','{}')`)).toMatch(/Not available/);
-    expect(await err(`select public.grant_staff_role('${academy}','stranger@example.test','coach','{${batchB}}')`)).toBe('');
+  it('S-40 D-04 (founder, 5 Dec): only the owner manages staff; admin, coach and assistant grant nothing; direct API calls are denied', async () => {
+    await as(admin); expect(await err(`select public.grant_staff_role('${academy}','stranger@example.test','admin','{}')`)).toMatch(/Only the owner manages staff/);
+    expect(await err(`select public.grant_staff_role('${academy}','stranger@example.test','coach','{${batchB}}')`)).toMatch(/Only the owner manages staff/);
     for (const u of [coach, assistant, stranger]) { await as(u); expect(await err(`select public.grant_staff_role('${academy}','other@example.test','coach','{${batchA}}')`), u).toMatch(/Not available/); }
     await as(owner); expect(await err(`select public.grant_staff_role('${academy}','other@example.test','owner','{}')`)).toMatch(/admin or coach/);
-    for (const [r, t, ok] of [['owner', 'admin', true], ['owner', 'coach', true], ['owner', 'assistant', true], ['owner', 'owner', false], ['admin', 'coach', true], ['admin', 'admin', false], ['coach', 'coach', false], ['assistant', 'coach', false]] as const) expect(canGrant(r, t), `${r}->${t}`).toBe(ok);
+    for (const [r, t, ok] of [['owner', 'admin', true], ['owner', 'coach', true], ['owner', 'assistant', true], ['owner', 'owner', false], ['admin', 'coach', false], ['admin', 'admin', false], ['admin', 'assistant', false], ['coach', 'coach', false], ['assistant', 'coach', false]] as const) expect(canGrant(r, t), `${r}->${t}`).toBe(ok);
   });
   it('S-40 the owner cannot be made staff, nobody grants themselves, anonymous and unverified accounts are refused, other academies untouched', async () => {
     await as(owner); expect(await err(`select public.grant_staff_role('${academy}','owner@example.test','admin','{}')`)).toMatch(/cannot be added/);
@@ -72,10 +72,11 @@ describe('S-40 four-role permission matrix (database)', () => {
     await db.query(`select public.revoke_staff_role('${sid}')`);
     await as(coach); expect(await val(`select public.staff_role('${academy}') v`)).toBeNull(); expect(await val(`select public.staff_can('${academy}','attendance_first') v`)).toBe(false);
   });
-  it('S-40 an admin removes a coach but not an admin; a coach cannot remove anyone', async () => {
+  it('S-40 D-04 an admin removes nobody (not a coach, not an admin); a coach cannot remove anyone; the owner can', async () => {
     const ids = (await db.query<{ id: string; role: string }>('select id, role from public.academy_staff where revoked_at is null')).rows; const a = ids.find(x => x.role === 'admin')!.id, c = ids.find(x => x.role === 'coach')!.id;
     await as(coach); expect(await err(`select public.revoke_staff_role('${c}')`)).toMatch(/Not available/);
-    await as(admin); expect(await err(`select public.revoke_staff_role('${a}')`)).toMatch(/Not available/); expect(await err(`select public.revoke_staff_role('${c}')`)).toBe('');
+    await as(admin); expect(await err(`select public.revoke_staff_role('${a}')`)).toMatch(/Only the owner manages staff/); expect(await err(`select public.revoke_staff_role('${c}')`)).toMatch(/Only the owner manages staff/);
+    await as(owner); expect(await err(`select public.revoke_staff_role('${c}')`)).toBe('');
   });
   it('S-40 staff rows are readable by the owner and the person themselves only', async () => {
     await as(owner); expect(await val('select count(*)::int v from public.academy_staff')).toBe(2);
