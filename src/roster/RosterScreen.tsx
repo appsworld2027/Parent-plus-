@@ -15,6 +15,8 @@ import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './Profile
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
 import { MakeupCard } from '../classes/MakeupCard';
+import { MakeupProposeCard } from '../classes/MakeupProposeCard';
+import { AnnounceSendCard } from '../messages/AnnounceSendCard';
 import { CoachThread } from '../messages/CoachThread';
 import { CheckInCard } from '../checkins/CheckInCard';
 import { RescheduleHistoryCard, VenueNoteCard } from '../classes/VenueCards';
@@ -423,6 +425,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         </View>
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
+        <MakeupProposeCard key={`makeup-propose-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} members={members.map(m => ({ id: m.id, name: m.name, phone: null }))} />
+        <AnnounceSendCard key={`announce-${selectedBatch.id}`} batch={selectedBatch.id} />
         <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
         <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />

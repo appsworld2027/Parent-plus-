@@ -1,7 +1,7 @@
 // S-17 browser journey: attendance on the class day. Nobody pre-marked; unmarked names listed; roster change asks for review; one save only; corrections need a reason.
 // Oracle: 05-scenarios.md S-17 and prototype v4 `attendance` / `attview` / `correct`. Fictional data; fixture backend (no real service).
 import { expect, test } from '@playwright/test';
-import { KIDS, blockedPage as blockedTest, fixtureState, mark, openAttendance, saveButton } from './classday-support';
+import { KIDS, fixtureState, mark, openAttendance, saveButton } from './classday-support';
 const [AARAV, KIARA, RIA] = KIDS.map(k => k.name);
 const addChild = () => { const r = window.__coachFixture.roster; const id = '00000000-0000-0000-0000-000000000299'; r.students.push({ id, name: 'Fictional Mira', age_years: 7, archived_at: null }); r.enrolments.push({ id: '00000000-0000-0000-0000-000000000499', student_id: id, batch_id: r.batches[0].id, starts_on: '2020-01-01', ends_on: null }); };
 
@@ -18,7 +18,7 @@ test('S-17 B2 saving with unmarked children saves nothing and keeps the marks on
   expect(await fixtureState(page)).toMatchObject({ revision: 0, marks: {} });
   await expect(page.getByRole('radio', { name: `${RIA}: present`, exact: true })).toHaveAttribute('aria-checked', 'true');
 });
-blockedTest('P42', 'S-17 B3 saving with Aarav and Kiara unmarked lists their names: "Not marked: Fictional Aarav, Fictional Kiara"', 'V4', async ({ page }) => {
+test('S-17 B3 saving with Aarav and Kiara unmarked lists their names: "Not marked: Fictional Aarav, Fictional Kiara"', async ({ page }) => {
   await openAttendance(page); await mark(page, RIA, 'present'); await saveButton(page).click();
   await expect(page.getByText('Not marked: Fictional Aarav, Fictional Kiara', { exact: false })).toBeVisible({ timeout: 3000 });
 });
@@ -32,7 +32,7 @@ test('S-17 B4 the roster changes while marking: the save is refused, nothing is 
   expect(await fixtureState(page)).toMatchObject({ revision: 0, marks: {} });
   await expect(page.getByRole('radio', { name: `${RIA}: present`, exact: true })).toHaveAttribute('aria-checked', 'true');
 });
-blockedTest('P42', 'S-17 B5 a roster change says "The roster changed while you were marking. Review it, then save again."', 'V4', async ({ page }) => {
+test('S-17 B5 a roster change says "The roster changed while you were marking. Review it, then save again."', async ({ page }) => {
   await openAttendance(page);
   for (const k of [AARAV, KIARA, RIA]) await mark(page, k, 'present');
   await page.evaluate(addChild);
@@ -46,7 +46,7 @@ test('S-17 B6 a double tap on Save sends one save and shows one success', async 
   await expect(page.getByText(/Attendance saved to your class\. Present: 3/).first()).toBeVisible();
   expect(await fixtureState(page)).toMatchObject({ revision: 1, saveCalls: 1 });
 });
-blockedTest('P42', 'S-17 B7 a saved class cannot be saved twice: tapping Save again must not send another save', 'V4', async ({ page }) => {
+test('S-17 B7 a saved class cannot be saved twice: tapping Save again must not send another save', async ({ page }) => {
   await openAttendance(page);
   for (const k of [AARAV, KIARA, RIA]) await mark(page, k, 'present');
   await saveButton(page).click(); await expect(page.getByText(/Attendance saved to your class/).first()).toBeVisible();

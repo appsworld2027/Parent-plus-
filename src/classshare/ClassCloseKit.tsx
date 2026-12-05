@@ -21,11 +21,14 @@ function Btn({ title, onPress, disabled = false }: { title: string; onPress: () 
   return <Pressable accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} style={[s.btn, disabled && s.off]}><Text style={s.btnText}>{title}</Text></Pressable>;
 }
 // Shown only after the coach has saved attendance. It never writes attendance; AI/template only drafts; nothing is sent by the app.
+// S-18: class topics are fixed labels (never a child's name) and are tapped, not typed. They only shape the group update.
+const TOPICS = [{ id: 'warmup', label: 'Warm-up' }, { id: 'new-skill', label: 'New skill' }, { id: 'practice', label: 'Practice' }, { id: 'game', label: 'Game' }, { id: 'revision', label: 'Revision' }, { id: 'showcase', label: 'Showcase' }];
 export function ClassCloseKit({ academy, session, className, date, roster, marks, allNames, loadNotes = loadLastNotes, saveNote, drafter = templateDrafter }: KitProps) {
   const present = roster.filter(r => marks[r.id] === 'present' || marks[r.id] === 'late');
   const presentKey = present.map(p => p.id).join(',');
   const [rows, setRows] = useState<{ id: string; name: string }[] | null>(present.length ? null : []);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [topics, setTopics] = useState<Set<string>>(new Set());
   const [taps, setTaps] = useState<Record<string, string[]>>({});
   const [done, setDone] = useState<Set<string>>(new Set());
   const [notesMsg, setNotesMsg] = useState('');
@@ -44,7 +47,8 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     return () => { active = false; };
   }, [academy.id, session.id, presentKey]);
   const names = useMemo(() => [...new Set([...(allNames ?? []), ...roster.map(r => r.name)])], [allNames, roster]);
-  const facts = { academy: academy.name, className, date, presentCount: present.length, topic: '' };
+  const topicText = TOPICS.filter(t => topics.has(t.id)).map(t => t.label.toLowerCase());
+  const facts = { academy: academy.name, className, date, presentCount: present.length, topic: topicText.length ? `we did ${topicText.length > 1 ? `${topicText.slice(0, -1).join(', ')} and ${topicText[topicText.length - 1]}` : topicText[0]}` : '' };
   const problem = text ? validateUpdate(text, names, [academy.name, className]) : null;
   const toggle = (child: string, tap: string) => { if (done.has(child)) return; setTaps(t => { const cur = t[child] ?? []; return { ...t, [child]: cur.includes(tap) ? cur.filter(x => x !== tap) : [...cur, tap] }; }); };
   const pending = (rows ?? []).filter(r => !done.has(r.id) && (taps[r.id]?.length ?? 0) > 0);
@@ -59,12 +63,16 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
   }
   async function draft() {
     if (busy) return; setBusy(true); setDraftMsg('');
-    try { const out = await draftUpdate({ ...facts, topic: '' }, drafter, names); if (out.source === 'draft') setText(out.text); setDraftMsg(out.source === 'draft' ? 'Draft ready. Edit it, then preview. Nothing is shared yet.' : out.message); }
+    try { const out = await draftUpdate(facts, drafter, names); if (out.source === 'draft') setText(out.text); setDraftMsg(out.source === 'draft' ? 'Draft ready. Edit it, then preview. Nothing is shared yet.' : out.message); }
     finally { setBusy(false); }
   }
   return <View testID="class-close-kit" accessibilityLabel="One-minute class close" style={s.card}>
     <Text accessibilityRole="header" style={s.title}>One-minute class close</Text>
     <Text style={s.muted}>Attendance is saved. Notice a few children, then share a group update.</Text>
+    <Text style={s.sub}>What did the class do?</Text>
+    <Text style={s.muted}>Tap what applies.</Text>
+    <View testID="class-topics" style={s.chips}>{TOPICS.map(t => { const on = topics.has(t.id); return <Pressable key={t.id} accessibilityRole="button" aria-pressed={on} accessibilityLabel={`Topic: ${t.label}`} accessibilityState={{ selected: on }} onPress={() => setTopics(v => { const n = new Set(v); if (n.has(t.id)) n.delete(t.id); else n.add(t.id); return n; })} style={[s.chip, on && s.chipOn]}><Text style={[s.chipText, on && s.chipTextOn]}>{t.label}</Text></Pressable>; })}</View>
+    <Text style={s.muted}>A class topic is never counted as any child’s achievement.</Text>
     <Text style={s.sub}>Notice today</Text>
     {rows === null && <Text style={s.muted}>Loading…</Text>}
     {loadFailed && <Text accessibilityRole="alert" style={s.err}>Could not pick children to notice. Reopen the class to retry.</Text>}
