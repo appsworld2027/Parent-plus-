@@ -1,6 +1,6 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 export type Decision = 'accepted' | 'declined' | 'waitlisted';
-export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | Decision | 'enrolled'; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
+export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | Decision | 'enrolled' | 'expired'; hold_expires_at?: string | null; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type TrialInput = { name: string; phone: string; note: string };
 export function checkTrialInput(i: TrialInput): string | null {
