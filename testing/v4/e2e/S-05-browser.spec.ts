@@ -13,12 +13,19 @@ async function openBatch(page: Page) {
   await page.getByRole('button', { name: 'Open batch Fictional Clay Class', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Teaching path', exact: true })).toBeVisible();
 }
+/** v4 talk flow: one question at a time (the answer box is labelled with the question text). */
+async function answerAll(page: Page) {
+  for (let i = 0; i < 4; i++) {
+    await page.getByLabel(Q[i], { exact: true }).fill(A[i]);
+    if (i < 3) await page.getByRole('button', { name: 'Next question', exact: true }).click();
+  }
+}
 const published = (page: Page) => page.evaluate(() => ((window as unknown as { __pathFixture?: { published: unknown[] } }).__pathFixture?.published ?? []).length);
 
 test('S-05 B1 a drafted path is not shared with parents until approved, and the screen says so', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill(A.join(' '));
+  await answerAll(page);
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByLabel('Stage 1 name', { exact: true })).toBeVisible();
   await expect(page.getByText('Edit anything; nothing is official until you approve.')).toBeVisible();
@@ -48,7 +55,7 @@ test('S-05 B2 blank description is refused and no draft appears (boundary: zero 
 test('S-05 B2b whitespace-only description is refused like a blank one', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel('Describe how you teach', { exact: true }).fill('   \n  ');
+  await page.getByLabel(Q[0], { exact: true }).fill('   \n  ');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByText('Describe how you teach, in a few sentences.', { exact: true }).last()).toBeVisible();
   await expect(page.getByLabel('Stage 1 name', { exact: true })).toHaveCount(0);
@@ -68,6 +75,7 @@ test('S-05 B3 talk screen asks the four questions one at a time', async ({ page 
 test('S-05 B4 four answers make a draft whose signs carry the coach words, hidden from parents', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await expect(page.getByLabel('Your words (check and correct)', { exact: true })).toBeVisible({ timeout: 3000 }); // prototype field label
   for (let i = 0; i < 4; i++) {
     await expect(page.getByText(Q[i], { exact: true })).toBeVisible({ timeout: 3000 });
     await page.getByLabel('Your words (check and correct)', { exact: true }).fill(A[i]);

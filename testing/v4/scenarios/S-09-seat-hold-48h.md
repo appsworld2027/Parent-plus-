@@ -7,7 +7,7 @@ Source: `docs/product/coach-plus-pm-pack/05-scenarios.md` row S-09; PRD R-J2 (`0
 ## Given / When / Then
 - **Given** batch "Weekend Makers" with capacity 8 and 7 children enrolled (one seat left), and two trial requests that each have a proposed time: Aditya (age 5) and Ishita (age 7).
 - **When** the coach accepts Aditya, then tries to accept Ishita; later Aditya's accept is 47 h 59 m old, then 48 h 01 m old.
-- **Then** Aditya's accept holds the one seat; Ishita's accept is refused with "The last place is taken. Propose another time." and she stays Requested; at 47 h 59 m the seat is still held (Ishita still refused); at 48 h 01 m the seat returns, Aditya reads Expired and Ishita's accept now works. Capacity counts accepted trials as held seats (rule 2).
+- **Then** Aditya's accept holds the one seat; Ishita's accept is refused with "The last place is taken. Propose another time." and she stays Proposed; at 47 h 59 m the seat is still held (Ishita still refused); at 48 h 01 m the seat returns, Aditya reads Expired and Ishita's accept now works. Capacity counts accepted trials as held seats (rule 2).
 
 ## Fixtures (fictional only)
 - Academy "The Creative Room" (owner meera@creative.test), batch "Weekend Makers" capacity 8, 7 enrolled "Fictional Child 1..7"; second academy "Other Studio" (rohan@creative.test).
@@ -28,7 +28,7 @@ View `trial` (and `trials` list). Exact copy: pill "N places left"; button "Acce
 - Main path (second accept refused with the exact message) -> S-09 T1.
 
 ## X1 to X10
-- X3 Safe saving: T3 and T7 prove a double or simultaneous accept saves exactly one hold and a failed accept changes nothing (T1 request stays Requested).
+- X3 Safe saving: T3 and T7 prove a double or simultaneous accept saves exactly one hold and a failed accept changes nothing (T1 request stays Proposed).
 - X4 Two devices: T3 (two accepts in the same instant, one wins) and T2 (hold ages out while another request is accepted).
 - X5 Access: T6 proves another academy's coach reads zero rows and cannot decide the request.
 - Not applicable: X1, X2, X6, X7, X8, X9, X10 because this scenario is a database seat rule with no free-text field, list, media, undo, history view or screen state of its own (screen copy is covered by S-10 and S-12 browser legs).
