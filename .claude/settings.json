@@ -50,6 +50,7 @@
       "Bash(PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=* playwright test *)",
       "Bash(tsc *)",
       "Bash(git push origin *)",
+      "Bash(git push origin --delete:*)",
       "Bash(git -C * -c push.negotiate=true push *)"
     ],
     "deny": [
