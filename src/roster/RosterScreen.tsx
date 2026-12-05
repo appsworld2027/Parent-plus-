@@ -26,6 +26,7 @@ import { SafetyNote } from '../safety/SafetyNote';
 import { SafetyBadge, SafetyFlagsNotice, useSafetyFlags } from '../safety/SafetyIndicator';
 import { SafetyCardForm } from '../safety/SafetyCardForm';
 import { TeachingPathCard } from '../teachingpath/TeachingPathCard';
+import { ChildExtras } from '../ui/ChildExtras';
 import { loadPath, type KV } from '../teachingpath/store';
 import type { TeachingPath } from '../teachingpath/path';
 import { stagesForChild } from '../reports/monthlyReport';
@@ -376,6 +377,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         {!!profileContact?.phone&&<Text style={s.body}>{profileContact.phone}</Text>}
         {!!profileContact?.email&&<Text style={s.body}>{profileContact.email}</Text>}
       </View>
+      {!profile.archived_at && <ChildExtras key={`extras-${profile.id}`} academy={academy} student={profile.id} name={profile.name} batchNames={(data?.enrolments ?? []).filter(e => e.student_id === profile.id).map(e => data?.batches.find(b => b.id === e.batch_id)?.name ?? '')} kv={deviceStorage as KV} />}
       <SafetyNote key={`note-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} onSaved={() => setFlagRefresh(n => n + 1)} />
       <SafetyCardForm key={`card-${profile.id}`} studentId={profile.id} readOnly={!!profile.archived_at} />
       <View style={s.card}>

@@ -1,0 +1,87 @@
+feature,area,functional,negative,boundary,permissions,privacy,security,data integrity,resilience,empty/loading/large,accessibility,responsive,performance,concurrency,integration,wording,regression,recovery
+academy-reports,Coach Plus,3,0,1,1,1,0,0,2,1,0,1,0,0,0,0,0,1
+account-export-closure,Coach Plus,5,1,0,1,0,0,1,2,0,0,1,0,0,0,0,0,1
+attendance-correction,Coach Plus,9,2,1,5,1,5,4,6,3,3,2,1,4,3,2,3,5
+attendance-patterns,Coach Today,20,1,1,3,1,3,2,2,2,3,2,1,1,2,4,2,1
+attendance-tile-safety-badges,Coach Plus,3,0,4,1,0,0,1,2,0,0,1,0,0,4,0,0,0
+cancel-reason,Coach Plus,9,1,1,3,2,4,4,5,2,3,2,1,2,4,2,4,4
+checkins-reports-settings,Coach Plus,3,3,1,4,4,0,3,3,1,0,1,1,0,1,1,0,3
+child-card,Coach Plus,26,5,5,4,6,3,3,4,2,3,2,1,1,2,4,2,3
+child-progress-timeline,Parent,14,1,1,3,0,3,1,2,3,3,2,1,1,1,4,2,1
+class-announcements,Communication,19,2,1,3,1,4,10,5,2,3,2,1,2,3,3,2,5
+class-instructor,Coach Plus,8,1,1,3,0,4,4,5,2,3,2,1,2,4,1,2,4
+class-reminders,Classes,11,1,1,3,1,3,3,4,2,3,2,1,2,3,4,2,4
+coach-needs-you,Coach Today,19,1,1,4,1,3,2,2,4,3,2,1,1,2,3,2,1
+coach-plus-class-share,Coach Plus,27,10,9,17,16,5,4,14,2,7,4,3,5,3,5,4,11
+coach-plus-coach-page,Coach Plus,20,9,6,11,15,16,4,7,2,4,4,1,3,4,1,3,7
+coach-plus-restyle,Coach Plus — Restyle,6,0,0,0,0,N/A,N/A,0,0,1,1,0,N/A,N/A,0,1,0
+coach-plus-week-fees-unwell,Coach Plus,34,10,11,9,8,11,7,16,2,3,2,1,2,5,4,2,15
+coach-spotlight,Coach Today,20,1,4,4,1,3,2,4,2,5,3,4,1,4,4,3,2
+coach-v3-menu-toast,Coach Plus,14,0,0,0,0,N/A,N/A,0,0,0,1,0,N/A,N/A,0,0,0
+coach-v3-nav-today,Coach Plus,12,0,0,1,0,N/A,N/A,0,1,0,2,0,N/A,N/A,4,1,0
+coach-v3-post-contract,Coach V3,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+coach-v3-schedule-post,Coach V3,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1
+coach-v3-screens,Coach Plus,7,0,0,0,0,N/A,N/A,0,0,0,0,0,N/A,N/A,1,0,0
+coach-v3-students-parity,Coach Plus,20,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0
+coach-v3-topbar-today-tiles,Coach Plus,14,0,0,0,0,N/A,N/A,0,1,0,4,0,N/A,N/A,1,0,0
+coach-w1-families,Coach Plus,4,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,1
+coach-w1-voice-feedback,Coach Plus,30,0,0,0,0,0,14,0,0,0,0,0,0,2,1,0,2
+coach-w3-money,Coach Plus,9,0,4,0,0,4,11,0,0,0,0,0,0,1,1,0,2
+coach-w4-business,Coach Plus,7,0,0,0,0,0,15,0,0,0,0,0,0,0,0,0,0
+coach-w5-tutor-extras,Coach Plus,5,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0
+core-academy-onboarding,Coach core,6,2,2,3,0,5,3,4,2,3,2,1,2,3,1,2,3
+core-class-media,Coach core,7,2,2,5,2,5,3,4,2,3,2,1,2,3,2,2,3
+core-classes-attendance,Coach core,8,4,3,3,0,4,4,5,2,3,2,1,3,4,3,2,4
+core-feedback-observations,Coach core,7,3,2,4,2,5,4,5,2,3,2,1,2,4,1,2,4
+core-fees,Coach core,10,5,4,3,0,5,4,4,2,3,2,1,3,4,3,2,4
+core-parent-identity,Parent core,7,2,2,6,0,8,3,4,2,3,2,1,2,3,1,2,3
+core-parent-workspace,Parent core,6,1,1,3,0,4,3,4,2,3,2,1,2,3,4,2,3
+core-profile-photos,Coach core,5,1,1,3,0,3,3,4,2,3,2,1,2,3,1,2,3
+core-roster,Coach core,11,8,7,3,0,9,3,4,2,3,2,1,2,3,1,3,3
+core-roster-scan,Coach core,7,5,4,4,0,6,3,5,2,3,2,1,2,3,1,2,4
+core-shell-diagnostics,Platform,5,1,1,0,1,0,1,3,2,3,2,1,1,1,1,2,2
+core-whatsapp-share,Coach core,8,3,2,3,1,5,1,2,2,3,2,1,1,1,2,2,1
+end-of-day-queue,Coach Today,11,1,1,3,0,3,2,2,3,3,2,1,1,2,4,2,1
+excused-attendance,Coach Plus,8,1,1,4,2,3,4,4,2,3,3,1,2,4,1,3,3
+fee-receipts,Fees,17,1,1,3,1,3,2,2,2,3,2,1,1,2,3,2,1
+fee-reminders,Fees,19,1,1,3,1,4,2,2,2,3,2,1,1,2,7,2,1
+fees-v3-parity,Fees V3,14,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,1
+followups,Coach Plus,3,2,1,1,1,0,3,1,2,1,1,0,1,0,0,0,1
+holiday-calendar,Classes,8,2,2,3,0,3,1,2,2,3,2,1,1,1,3,2,1
+kind-checkins,Coach Plus,8,2,3,2,0,0,0,1,0,0,1,0,0,0,1,0,1
+leave-one-batch,Coach Plus,9,4,2,4,1,3,4,6,2,3,2,1,2,4,2,2,5
+login-academy-isolation,Login,16,1,1,3,0,4,3,4,2,3,2,1,2,3,1,2,4
+login-recovery,Login,16,2,2,3,0,5,3,4,2,3,2,1,2,3,1,2,25
+login-session-stability,Login,16,1,1,3,0,3,1,2,2,3,2,1,1,1,3,2,3
+login-signin-verification,Login,18,2,1,3,0,5,3,4,2,3,2,1,2,3,1,2,5
+login-signout-change-password,Login,17,1,1,3,0,4,1,4,2,3,2,1,2,1,1,2,4
+login-signup-password-rules,Login,18,2,2,3,0,5,3,4,2,3,2,1,2,3,1,2,4
+makeup-classes,Coach Plus,3,1,3,1,1,0,6,2,1,1,1,0,1,1,0,0,2
+monthly-progress-report,Reports,12,1,1,3,1,3,2,2,2,3,2,1,1,2,3,2,1
+needs-you-fees-overdue,Coach Today,25,1,5,6,3,3,5,8,3,5,3,3,1,4,3,5,6
+parent-attendance,Parent,13,1,1,3,0,3,6,2,2,3,2,1,1,2,3,2,1
+parent-messages,Coach Plus,8,1,2,3,3,0,8,3,1,0,1,1,1,3,2,0,4
+parent-notification-badge,Communication,11,1,1,3,0,3,1,2,2,3,2,1,1,1,3,2,1
+parent-prd-trace,Parent,56,13,27,51,8,51,0,36,1,27,0,27,0,0,2,0,44
+parent-quick-signals,Communication,18,1,1,3,0,3,7,4,3,3,2,1,2,3,3,2,5
+parent-reactions,Communication,16,1,1,3,0,3,12,4,2,3,2,1,2,3,1,2,4
+pause-resume,Coach Plus,5,0,0,0,0,0,23,0,0,0,1,0,0,0,0,0,0
+pilot-polish,Coach Plus,6,4,0,3,3,0,0,3,0,0,2,0,0,1,0,0,2
+provider-listing-publish,Provider,22,6,7,3,0,9,3,4,2,3,2,1,2,3,1,2,3
+provider-profile-verification,Provider,21,5,4,3,0,6,3,5,2,3,2,1,2,3,1,2,4
+quick-start-safety-card,Coach Plus,31,4,3,4,1,5,4,5,3,4,3,1,3,3,4,2,6
+repeating-classes,Coach Plus,4,1,2,0,0,0,1,2,1,1,1,0,2,0,0,0,2
+restore-archived,Coach Plus,7,5,1,3,0,3,6,5,2,3,2,1,2,4,2,2,4
+safety-indicator,Coach,14,1,1,10,1,0,4,4,3,0,3,0,0,1,0,1,1
+safety-notes,Safety,15,1,1,3,0,4,10,4,3,3,2,1,2,3,2,2,3
+schedule-changes,Classes,25,2,2,3,1,3,3,4,2,3,2,1,2,3,6,2,5
+signal-attendance,Classes,14,1,1,3,0,3,3,4,2,3,2,1,2,3,4,2,3
+smart-attendance-defaults,Classes,8,1,1,3,0,3,2,2,2,3,2,1,1,2,3,2,1
+staff-roles,Coach Plus,5,3,3,5,5,0,2,5,0,1,2,1,2,2,2,1,5
+support-cases,Coach Plus,4,5,0,1,1,0,2,2,0,0,1,0,0,0,0,0,2
+teaching-path,Coach Plus,42,2,3,3,2,4,19,5,2,4,4,1,2,5,4,2,4
+trial-enrolment,Coach Plus,7,1,0,0,0,0,14,0,1,1,2,1,0,0,0,0,1
+trial-guards,Coach Plus,9,5,2,0,0,0,15,2,1,1,1,0,0,0,0,2,1
+trial-requests,Coach Plus,30,7,7,7,3,13,3,9,6,6,4,2,7,2,7,4,9
+venue-reschedule-history,Coach Plus,4,1,2,2,2,0,2,1,1,1,1,0,1,0,0,0,1
+web-push,Communication,14,1,1,4,1,4,4,4,2,3,2,1,2,3,2,2,3

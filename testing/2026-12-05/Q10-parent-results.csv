@@ -1,0 +1,14 @@
+test_id,prd_scenario_id,status,evidence_file,remark_category,remark,impact,effort
+QA-PAR-001,parent-prd-trace-X-001,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-001--02-family-setup.png,wording,"Sign-in page shows both 'Sign up as a Coach' and 'Sign up as a Parent' at top plus 'Create an account' below; two signup entry points on one screen",L,L
+QA-PAR-002,parent-prd-trace-X-005,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-002--01-wrong-password.png,,,,
+QA-PAR-003,parent-prd-trace-X-007,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-003--01-empty-fields.png,usability,"Empty-field error is shown twice (top toast and inline)",L,L
+QA-PAR-004,parent-prd-trace-X-003,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-004--02-mismatch.png,,,,
+QA-PAR-005,parent-prd-trace-X-017,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-005--01-workspace-ready.png,,,,
+QA-PAR-006,parent-prd-trace-X-036,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-006--02-child-saved.png,,,,
+QA-PAR-007,parent-prd-trace-X-042,FAIL,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-007--01-retry-shown.png,wording,"QA-DEF-601: empty child-name validation shows 'Retry family connection' button, implying a network fault; marked test.fail",M,L
+QA-PAR-008,parent-prd-trace-X-041,FAIL,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-008--01-sheet-1280.png,usability,"QA-DEF-502 reconfirmed on hosted: Save child viewport ratio 0 at 1280x800; marked test.fail",H,M
+QA-PAR-009,parent-prd-trace-X-028,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-009--01-home.png,,,,
+QA-PAR-010,parent-prd-trace-X-071,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-010--01-explore.png,,,,
+QA-PAR-011,parent-prd-trace-X-017,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-011--01-kabir.png,,,,
+QA-PAR-012,parent-prd-trace-X-141,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-012--01-feedback.png,,,,
+QA-PAR-013,parent-prd-trace-X-009,PASS,testing/2026-12-05/Q10-parent-hosted/screenshots/QA-PAR-013--01-signed-out.png,,,,

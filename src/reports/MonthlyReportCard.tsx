@@ -7,6 +7,7 @@ import { supabase } from '../auth/client';
 import { wallTime } from '../classes/model';
 import { isSentReport, sendMonthlyReportInApp } from './sendReport';
 import { approveCard, draftCard, factsFingerprint } from './childCard';
+import { ChildCardPanel } from './ChildCardPanel';
 import { cutChars, monthKey, monthLabel, monthlyReport, previousMonth, type Report } from './monthlyReport';
 
 // Monthly progress report for one child (M2-23). Built only from attendance and recorded observations the coach already saved.
@@ -41,6 +42,7 @@ export async function loadFacts(db: NonNullable<typeof supabase>, academy: strin
 export function MonthlyReportCard({ academy, academyName, timezone, student, name, phone, stages = [], disabled }: { academy: string; stages?: string[]; academyName: string; timezone: string; student: string; name: string; phone?: string | null; disabled: boolean }) {
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [view, setView] = useState<{ month: string; student: string; marks: { status: string; starts_at: string }[]; notes: { recorded_at: string; note: string }[]; others: string[] } | null>(null), [next, setNext] = useState(''), [sending, setSending] = useState(false), [sent, setSent] = useState(false), [sendError, setSendError] = useState('');
   const ids = useRef<{ obs: string; req: string } | null>(null);
+  const [panelSent, setPanelSent] = useState<string | null>(null);
   const current = useRef(student); current.current = student;
   const thisMonth = monthKey(new Date().toISOString(), timezone);
   async function prepare(month: string) {
@@ -53,6 +55,7 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
   const report: Report | null = shown ? monthlyReport(academyName, name, shown.month, timezone, shown.marks, shown.notes, next, shown.others) : null;
   async function send() {
     if (!report || report.empty || sending || sent || !supabase) return;
+    if (shown && panelSent === shown.month) { setSendError('This month\'s card was already sent from the approved card. Nothing was sent again.'); return; }
     setSending(true); setSendError('');
     ids.current = ids.current ?? { obs: randomUUID(), req: randomUUID() };
     try {
@@ -66,7 +69,8 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     catch { setSendError('The report could not be sent. Nothing was lost. Check the connection and try again.'); }
     finally { setSending(false); }
   }
-  return <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
+  return <View style={{ gap: 10 }}>{!shown && <ChildCardPanel key={`panel-${student}`} academy={academy} academyName={academyName} timezone={timezone} student={student} name={name} disabled={disabled} onSent={setPanelSent} />}
+  <View style={s.card}><Text style={s.title}>Child card: monthly progress report</Text>
     <Text style={s.body}>A short summary of {name}'s attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.</Text>
     <View style={s.row}>{[thisMonth, previousMonth(thisMonth)].map(m => <Pressable key={m} accessibilityRole="button" accessibilityLabel={`Prepare ${monthLabel(m)} report`} disabled={busy || disabled} onPress={() => { void prepare(m); }} style={s.btn}><Text style={s.btnText}>{monthLabel(m)}</Text></Pressable>)}</View>
     <TextInput accessibilityLabel="What the class works on next (optional)" value={next} onChangeText={v => setNext(cutChars(v, 120))} placeholder="What the class works on next (optional)" style={s.input} />
@@ -75,12 +79,14 @@ export function MonthlyReportCard({ academy, academyName, timezone, student, nam
     {!!report?.noteWarning && <Text accessibilityRole="alert" style={s.err}>One of the notes sounds like a deadline, rank or comparison. Read it and edit the note before sharing.</Text>}
     {!!report && report.namedNotes > 0 && <Text accessibilityRole="alert" style={s.err}>{report.namedNotes === 1 ? 'One note names another child, so it was left out of this report.' : `${report.namedNotes} notes name another child, so they were left out of this report.`} Edit the note if it should be included.</Text>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    {!!shown && <Pressable accessibilityRole="button" accessibilityLabel="Back to card" onPress={() => { setView(null); setSent(false); setSendError(''); }} style={s.btn}><Text style={s.btnText}>Back to card</Text></Pressable>}
     {report && <><Text style={s.report} selectable>{report.text}</Text>
       {report.empty && <Text style={s.body}>There is nothing to share for this month yet.</Text>}
       {!report.empty && <Text style={s.body}>This report stays inside the app. Only {name}'s family in the Parent app can read it; it is never sent by WhatsApp.</Text>}
       {!report.empty && !report.nextBlocked && !sent && <Pressable accessibilityRole="button" accessibilityLabel="Send report in app" disabled={sending || disabled} onPress={() => { void send(); }} style={s.btn}><Text style={s.btnText}>{sending ? 'Sending…' : 'Send in app'}</Text></Pressable>}
       {!!sendError && <Text accessibilityRole="alert" style={s.err}>{sendError}</Text>}
       {sent && <Text accessibilityRole="alert" style={s.body}>Sent in the app. {name}'s family will see it in the Parent app once their account is linked.</Text>}</>}
+  </View>
   </View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, padding: 14, gap: 10 }, title: { fontSize: 16, fontWeight: '800', color: c.text }, body: { fontSize: 13, color: c.muted ?? c.text },

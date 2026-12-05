@@ -54,3 +54,9 @@ describe('export and closure', () => {
     for (const x of [() => requestClosure(rpc({ error: { message: 'x' } }), 'a'), () => cancelClosure(rpc('throw'), 'a'), () => requestClosure(null, 'a')]) { const r = await x(); expect(r.ok).toBe(false); if (!r.ok) expect(r.reason.length).toBeGreaterThan(5); }
   });
 });
+describe('S-45 wired closure request: unconfirmed e-mail', () => {
+  it('the closure request names the reason when the e-mail is not confirmed, and nothing changes', async () => {
+    const { requestClosure } = await import('../src/account/rules');
+    expect(await requestClosure({ rpc: async () => ({ data: null, error: { message: 'Confirm your e-mail address first' } }) }, 'a')).toEqual({ ok: false, reason: 'Confirm your e-mail address first. Nothing was recorded.' });
+  });
+});

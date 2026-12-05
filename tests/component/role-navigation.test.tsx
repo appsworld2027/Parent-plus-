@@ -18,12 +18,14 @@ describe('navigation per role (permission tests)', () => {
   it('Owner sees every tab and every menu row; Admin loses owner-only rows; Coach loses fees and parent-facing rows', () => {
     expect(navTabsFor('Owner')).toContain('Fees'); expect(navTabsFor('Admin')).toContain('Fees'); expect(navTabsFor('Coach')).not.toContain('Fees');
     const keys = (r: Parameters<typeof menuRowsFor>[0]) => menuRowsFor(r).map(x => x.key);
-    for (const k of ['profile', 'listing', 'staff', 'activity']) { expect(keys('Owner')).toContain(k); expect(keys('Admin')).not.toContain(k); expect(keys('Coach')).not.toContain(k); }
+    for (const k of ['profile', 'listing', 'activity']) { expect(keys('Owner')).toContain(k); expect(keys('Admin')).not.toContain(k); expect(keys('Coach')).not.toContain(k); }
+    // D-04 (founder; P69 #253): an Admin may open Staff and roles read-only ("Only the owner manages staff."); Coaches never see it.
+    expect(keys('Owner')).toContain('staff'); expect(keys('Admin')).toContain('staff'); expect(keys('Coach')).not.toContain('staff');
     for (const k of ['messages', 'trials']) { expect(keys('Admin')).toContain(k); expect(keys('Coach')).not.toContain(k); }
   });
   it('a route a role cannot see is refused even if asked for directly', () => {
     expect(canOpenTab('Coach', 'Fees')).toBe(false); expect(canOpenTab('Coach', 'Today')).toBe(true); expect(canOpenTab('Admin', 'Fees')).toBe(true);
-    expect(canOpenMenuKey('Coach', 'staff')).toBe(false); expect(canOpenMenuKey('Admin', 'staff')).toBe(false); expect(canOpenMenuKey('Owner', 'staff')).toBe(true);
+    expect(canOpenMenuKey('Coach', 'staff')).toBe(false); expect(canOpenMenuKey('Admin', 'staff')).toBe(true); expect(canOpenMenuKey('Owner', 'staff')).toBe(true);
     expect(canOpenMenuKey('Coach', 'messages')).toBe(false);
   });
   it('the menu sections for each role list only rows that role may open', () => {
