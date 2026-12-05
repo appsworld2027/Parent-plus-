@@ -95,9 +95,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 
 ## Next action
 0. **P31 continues (P28 asked, 5 Dec; no P36 was started):** G1 remainder after PR #192 (Today capture and kind-check-in card DONE in PR #196): real role source for `App.tsx` (Coach/Admin nav); wire `createAccount`, `signOutEverywhere`, `unsentSummary` into AuthGate (S-46 needs unsent-draft counts from the voice lane); held-updates tile; S-33/S-34 database legs; then request a fresh G1 reviewer (last verdict FAIL at 4b22d9b, many items since fixed: see 'P31 fixes' above). Branch `ai/v4-v1-shell` restarts from `MM/development` c523ed7.
-1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
-3. Shell lane: wire `voiceDraftsNeedsYou(await loadPendingDrafts())` into Needs you.
 ## 5. Branches (each under its immediate parent)
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
@@ -125,9 +123,6 @@ Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
 - Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 - Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
-
-## 7. Last milestone: documentation framework (merged, PR #179)
-One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
 
 ## V5 money lane (P36, 5 Dec 2026) checkpoint
 Branch `ai/v5-money-20261205`, parent `MM/development`, start 8611f17, destination PR into `MM/development`. Slug `coach-w3-money`.
