@@ -1,0 +1,6 @@
+id,result,command,detail,date,commit
+S-05,pass (unit),npx vitest run testing/v4/unit/progress/s05-talk-path.test.ts,unit leg only (P44); screens and database NOT RUN; independent rerun pending,2026-12-05,8e67b51
+S-06,pass (unit),npx vitest run testing/v4/unit/progress/s06-promise-guard.test.ts,unit leg only (P44); screens and database NOT RUN; independent rerun pending,2026-12-05,8e67b51
+S-27,pass (unit),npx vitest run testing/v4/unit/progress/s27-monthly-card.test.ts,unit leg only (P44); screens and database NOT RUN; independent rerun pending,2026-12-05,8e67b51
+S-28,pass (unit),npx vitest run testing/v4/unit/progress/s28-skills-home-ideas.test.ts,unit leg only (P44); screens and database NOT RUN; independent rerun pending,2026-12-05,8e67b51
+S-42,pass (unit),npx vitest run testing/v4/unit/progress/s42-camp-kit-fee.test.ts,unit leg only (P44); screens and database NOT RUN; independent rerun pending,2026-12-05,8e67b51
