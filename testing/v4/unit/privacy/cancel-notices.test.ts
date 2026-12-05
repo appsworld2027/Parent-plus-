@@ -21,7 +21,7 @@ describe('S-33 I cannot teach today', () => {
   it('S-33 one notice per batch, none sent by the plan itself (the coach sends it), and no health reason', () => {
     const p = unwellPlan(today, '2026-12-03', names, tz, now);
     expect(p.notices.map(n => n.batchId).sort()).toEqual(['b1', 'b2', 'b3']);
-    for (const n of p.notices) { expect(n.message).not.toMatch(HEALTH); expect(n.message).toMatch(/unwell/); }
+    for (const n of p.notices) { expect(n.message).not.toMatch(HEALTH); expect(n.message).toMatch(/unavailable/); }
   });
   it('S-33 an optional note is the coach\'s own words; default wording alone never states a condition', () => {
     expect(unwellPlan(today, '2026-12-03', names, tz, now, '').notices[0].message).not.toMatch(HEALTH);

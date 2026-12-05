@@ -3,22 +3,18 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { reminder } from '../../../../src/fees/reminder';
 import { proposeText, replyText, seatOfferText, welcomeText } from '../../../../src/trials/rules';
-import { shareLink, templateUpdate, validateUpdate } from '../../../../src/classshare/plan';
+import { templateUpdate, validateUpdate } from '../../../../src/classshare/plan';
 
 // R-G1 / R-G2: child content never leaves the app. Only these files may build an outside-app (WhatsApp) link, and only for the
 // non-child-content uses named in R-G2 (fee reminder/receipt to one family, trial replies, visitor reply, class-page style group text).
 const ROOT = join(__dirname, '../../../..');
 export const ALLOWED: Record<string, string> = {
-  'src/observations/whatsapp.ts': 'link builder definition (no caller may pass child content; guarded below)',
-  'src/classshare/plan.ts': 'group share link definition; text must never name a child',
+  'src/outbound/familyWhatsapp.ts': 'family hand-off link builder (R-G2 uses only: fee, trial, visitor, invite)',
   'src/fees/FeesScreen.tsx': 'fee reminder / receipt to one family',
   'src/trials/TrialRequestsCard.tsx': 'trial reply to one family',
   'src/visitors/VisitorRequestsCard.tsx': 'visitor trial reply',
-  // Legacy component: nothing renders it any more (tests/child-content-channels.test.ts). It builds feedback links, so it is listed
-  // here only so the gap is visible; V1-PRIV-06 fails if any screen imports it.
-  'src/observations/WhatsAppReview.tsx': 'LEGACY dead component carrying feedback; must stay unused',
 };
-const PATTERN = /wa\.me|whatsappLink|shareLink/;
+const PATTERN = /wa\.me|whatsappLink/;
 export function walk(dir: string): string[] {
   return readdirSync(dir).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
 }
@@ -64,7 +60,6 @@ describe('V1-PRIV child content stays in the app (R-G1, R-G2)', () => {
     const names = ['Asha Rao', 'Dev'];
     const t = templateUpdate({ academy: 'Clay Club', className: 'Sat Clay', date: '5 Dec', presentCount: 7, topic: 'we made bowls' });
     expect(validateUpdate(t, names, ['Clay Club', 'Sat Clay'])).toBeNull();
-    expect(shareLink(t)).toMatch(/^https:\/\/wa\.me\/\?text=/);
     expect(validateUpdate('Asha did really well today', names)).not.toBeNull();
     expect(validateUpdate('Great work, Dev!', names)).not.toBeNull();
     expect(validateUpdate('Great work, ASHA', names)).not.toBeNull();

@@ -27,7 +27,7 @@ import { TeachingPathCard } from '../teachingpath/TeachingPathCard';
 import { loadPath, type KV } from '../teachingpath/store';
 import type { TeachingPath } from '../teachingpath/path';
 import { stagesForChild } from '../reports/monthlyReport';
-import { firstWhatsappPhone } from '../observations/whatsapp';
+import { firstWhatsappPhone } from '../outbound/familyWhatsapp';
 import { deviceStorage } from '../deviceStorage';
 import { ScanRosterScreen, type SavedRosterImport } from '../onboarding/ScanRosterScreen';
 import { PhotoControl } from '../photos/PhotoControl';

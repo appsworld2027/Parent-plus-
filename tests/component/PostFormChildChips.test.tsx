@@ -9,7 +9,6 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => null }));
 vi.mock('../../src/observations/ParentModuleReview', () => ({ ParentModuleReview: () => null }));
-vi.mock('../../src/observations/WhatsAppReview', () => ({ WhatsAppReview: () => null }));
 vi.mock('../../src/observations/service', () => ({
   loadObservationContext: async () => ({ batches: [{ id: 'b1', name: 'Clay Club', archived_at: null }],
     students: [{ id: 's1', name: 'Fictional Ria', archived_at: null }, { id: 's2', name: 'Fictional Dev', archived_at: null }],

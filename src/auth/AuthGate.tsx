@@ -17,12 +17,11 @@ import { deviceStorage } from '../deviceStorage';
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
 const RESEND_SENT = 'If this email still needs confirming, a new message will arrive.';
 const RESEND_KEY = 'parentplus.resend.until.v1';
-const RESEND_WAIT_MS = 60_000;
 function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { AuthMode, validateAuth } from './rules';
-import { describeSignInFailure, resendState, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -69,7 +68,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [needsConfirm, setNeedsConfirm] = useState(false);
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { void deviceStorage.getItem(RESEND_KEY).then(value => { const t = Number(value); if (Number.isFinite(t) && t > 0) setUntil(Math.min(t, Date.now() + RESEND_WAIT_MS)); }).catch(() => undefined); }, []);
+  useEffect(() => { void deviceStorage.getItem(RESEND_KEY).then(value => { const t = restoreResendUntil(value, Date.now()); if (t > 0) setUntil(t); }).catch(() => undefined); }, []);
   useEffect(() => {
     if (until <= Date.now()) return;
     setNow(Date.now());
@@ -100,8 +99,8 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         if (result.error) throw result.error;
         feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your workspace…', source: 'auth-sign-in' });
       } else if (mode === 'signup') {
-        const result = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { emailRedirectTo: authRedirect(false,auth.module) } });
-        if (result.error) throw result.error;
+        const made = await createAccount(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
+        if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
         setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
@@ -132,15 +131,10 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
     setBusy(true); feedback.dismiss();
     try {
-      const result = await supabase.auth.resend({ type: 'signup', email: email.trim().toLowerCase(), options: { emailRedirectTo: authRedirect(false, auth.module) } });
-      if (result.error) throw result.error;
-      setMessage(RESEND_SENT); startWait();
-    } catch (error) {
-      const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : '';
-      // A send limit is only reached by an account that needs confirming; answering M10 would reveal that,
-      // so the reply stays the same neutral M17 (SI-10).
-      if (code === 'over_email_send_rate_limit') { setMessage(RESEND_SENT); startWait(); }
-      else setFailure(safeAuthFailure('AUTH_FAILURE', authText(code)));
+      const r = await resendConfirmation(supabase as never, { email, until, now: Date.now(), redirectTo: authRedirect(false, auth.module) });
+      if (r.ok) { setMessage(RESEND_SENT); startWait(); }
+      else if (r.message) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
+    // resendConfirmation never throws: a send limit gets the same neutral M17 (SI-10), other failures get their mapped message.
     } finally { setBusy(false); }
   }
   const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;

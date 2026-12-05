@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { readdirSync, statSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { pushPayload } from '../../../supabase/functions/notify-batch/payload';
-import { ROOT, blocked, readText } from '../helpers';
+import { ROOT, readText } from '../helpers';
 
 const EXACT = 'New update from your coach';
 
@@ -47,7 +47,7 @@ describe('G1 static: no WhatsApp link can carry child content', () => {
     for (const s of ['https://wa.me/919999999999?text=hi', 'https://wa.me/?text=${t}', 'https://api.whatsapp.com/send?text=x', 'whatsapp://send?text=x']) expect(WA.test(s), s).toBe(true);
     expect(WA.test('https://example.com/awa.mention')).toBe(false);
   });
-  blocked('P27', 'G1 R-G1 no wa.me / WhatsApp link builder in any module that handles child content (src/observations/whatsapp.ts and src/classshare/plan.ts today)', () => {
+  it('G1 R-G1 no wa.me / WhatsApp link builder in any module that handles child content (fixed 5 Dec: builder moved to src/outbound)', () => {
     const hits: string[] = [];
     for (const d of CHILD_CONTENT_DIRS) {
       const dir = join(ROOT, d);
@@ -57,7 +57,7 @@ describe('G1 static: no WhatsApp link can carry child content', () => {
     }
     expect(hits, `WhatsApp link builders in child-content modules:\n${hits.join('\n')}`).toEqual([]);
   });
-  blocked('P27', 'G1 R-G1 any remaining WhatsApp link in src is outside child-content modules and is one of the R-G2 allowed items (Class Page, info sheet, one-family fee reminder, trial reply, parent invite)', () => {
+  it('G1 R-G1 any remaining WhatsApp link in src is outside child-content modules and is one of the R-G2 allowed items (Class Page, info sheet, one-family fee reminder, trial reply, parent invite)', () => {
     const allowed = /class[- ]?page|info[- ]?sheet|fee|trial|invite/i;
     const hits: string[] = [];
     for (const f of walk(join(ROOT, 'src')).filter(f => /\.(ts|tsx)$/.test(f))) {

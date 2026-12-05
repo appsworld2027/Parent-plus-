@@ -16,7 +16,7 @@ describe('coach-unwell notice (UN-01..06)', () => {
   it('UN-02 one notice per batch with a next action', () => {
     const p = unwellPlan([...list, s('5', 'b1', '2026-12-03T13:30:00Z')], '2026-12-03', names, tz, now);
     expect(p.notices.map(n => n.batchId).sort()).toEqual(['b1', 'b2']);
-    for (const n of p.notices) { expect(n.message).toMatch(/unwell/i); expect(n.message).toMatch(/make-up date/i); expect(n.message).toMatch(/reply/i); }
+    for (const n of p.notices) { expect(n.message).toMatch(/unavailable/i); expect(n.message).toMatch(/make-up date/i); expect(n.message).toMatch(/reply/i); }
   });
   it('UN-04 no classes: no notice and a plain message', () => {
     const p = unwellPlan(list, '2026-12-10', names, tz, now); expect(p.notices).toEqual([]); expect(p.empty).toBe('No classes that day.');
@@ -35,4 +35,12 @@ describe('coach-unwell notice (UN-01..06)', () => {
     expect(all.notices).toHaveLength(2); expect(onlyFirst.notices.map(n => n.batchId)).toEqual(['b1']);
   });
   it('UN-03 the plan names each class to cancel', () => expect(unwellPlan(list, '2026-12-03', names, tz, now).sessions.every(x => x.status === 'scheduled')).toBe(true));
+});
+
+describe('coach note health filter', () => {
+  it('keeps a note about paint or scolding, drops a real health word', async () => {
+    const { noHealthDetail } = await import('../src/classes/unwell');
+    expect(noHealthDetail('Bring paint and an apron')).toBe('Bring paint and an apron');
+    expect(noHealthDetail('I have a cold')).toBe('');
+  });
 });

@@ -1,0 +1,11 @@
+id,result,command,detail,date,commit
+S-04,pass (unit),npx vitest run testing/v4/unit/l6/growth-scenarios.test.ts,Unreadable photo yields no students; blank age stays blank. Browser leg and 20 MB file refusal NOT RUN,2026-12-05,adf37bc
+S-07,pass (unit),npx vitest run testing/v4/unit/l6/growth-scenarios.test.ts,Only a verified profile can share; whitelist public view. Direct API publish denial and browser leg NOT RUN,2026-12-05,adf37bc
+S-08,pass (unit),npx vitest run testing/v4/unit/l6/growth-scenarios.test.ts,"Flat number, phone variants, child name refused; markup case and Hindi browser leg NOT RUN",2026-12-05,adf37bc
+S-09,pass (db),npx vitest run testing/v4/db/l6/trial-seats.test.ts,"Candidate 202612051500 on disposable PGlite: 48 h hold, last-seat contest (one wins; calls serialised on one connection, batch-row lock), expiry, decline releases. True parallel connections NOT RUN. Hosted apply NOT RUN",2026-12-05,adf37bc
+S-10,pass (db),npx vitest run testing/v4/db/l6/trial-seats.test.ts,Expired is final; every action refused on closed states. Stale-screen reload hint (browser) NOT RUN,2026-12-05,adf37bc
+S-11,pass (db),npx vitest run testing/v4/db/l6/trial-seats.test.ts,"Same-name enrol refused without matching phone, one record, one enrolment. Parent confirmation screen NOT RUN",2026-12-05,adf37bc
+S-12,pass (db),npx vitest run testing/v4/db/l6/trial-seats.test.ts,"Oldest-first, one open offer, 48 h lapse, late reply refused. Coach out-of-order override with reason not built",2026-12-05,adf37bc
+S-16,pass (unit),npx vitest run testing/v4/unit/l6/venue-and-week.test.ts,Pure warnings built in src/provider/venueWarnings.ts; wiring into My Week belongs to the shell lane. Browser leg NOT RUN,2026-12-05,adf37bc
+S-36,pass (unit+db),npx vitest run testing/v4/unit/l6/venue-and-week.test.ts,45 day rule and owner-only save (candidate 202612051520). Venue note screen field NOT RUN,2026-12-05,adf37bc
+S-40,pass (db),npx vitest run testing/v4/db/l6/staff-roles.test.ts,"Four-role matrix, DB equals code; assistant first-time attendance only. Admin and Coach screens not built; existing owner-only functions not widened",2026-12-05,adf37bc

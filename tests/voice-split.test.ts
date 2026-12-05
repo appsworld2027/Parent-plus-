@@ -21,9 +21,10 @@ describe('splitByChild',()=>{
   it('full name disambiguates a shared first name',()=>{
     expect(splitByChild('Riya Das improved.',roster).items).toEqual([{studentId:'r2',text:'Riya Das improved.'}]);
   });
-  it('text with no names goes to unassigned',()=>{
-    const r=splitByChild('The class was noisy.',roster);
-    expect(r.items).toEqual([]);expect(r.unassigned).toBe('The class was noisy.');
+  it('text with no names and no group word goes to unassigned; a group remark goes to the batch note (P35 decision)',()=>{
+    const r=splitByChild('Something happened at four.',roster);
+    expect(r.items).toEqual([]);expect(r.unassigned).toBe('Something happened at four.');expect(r.batch).toBe('');
+    expect(splitByChild('The class was noisy.',roster)).toMatchObject({items:[],unassigned:'',batch:'The class was noisy.'});
   });
   it('does not guess nicknames or partial words',()=>{
     expect(splitByChild('Kabbu and Aanyas friend did well.',roster).items).toEqual([]);
@@ -31,7 +32,7 @@ describe('splitByChild',()=>{
   it('handles Hindi',()=>{
     const r=splitByChild('आरव ने आज अच्छा किया। कक्षा शांत थी।',roster);
     expect(r.items).toEqual([{studentId:'h',text:'आरव ने आज अच्छा किया।'}]);
-    expect(r.unassigned).toBe('कक्षा शांत थी।');
+    expect(r.unassigned).toBe('');expect(r.batch).toBe('कक्षा शांत थी।');
   });
   it('a sentence naming two children goes to unassigned, never to both parents (tutor decides)',()=>{
     const r=splitByChild('Aanya and Kabir worked together. Aanya hit Kabir.',roster);
@@ -49,7 +50,7 @@ describe('splitByChild',()=>{
   });
   it('empty roster and empty text',()=>{
     expect(splitByChild('Hello there.',[]).unassigned).toBe('Hello there.');
-    expect(splitByChild('',roster)).toEqual({items:[],unassigned:''});
+    expect(splitByChild('',roster)).toEqual({items:[],unassigned:'',batch:'',flags:[]});
   });
 });
 
@@ -85,5 +86,22 @@ describe('selectTranscriber',()=>{
     const bad=(()=>Promise.resolve(new Response('{}',{status:500}))) as unknown as typeof fetch;
     await expect(createFreeTranscriber('k',bad).transcribe(new Uint8Array([1]),'audio/webm')).rejects.toThrow();
     await expect(createPaidTranscriber('k',bad).transcribe(new Uint8Array([1]),'audio/webm')).rejects.toThrow();
+  });
+});
+
+describe('one note per child (G2 fix 6)',()=>{
+  it('joins every sentence about one child into a single note in order',()=>{
+    const r=splitByChild('Aanya did well today. Kabir needs practice. Aanya also helped a friend.',roster);
+    expect(r.items).toEqual([{studentId:'a',text:'Aanya did well today. Aanya also helped a friend.'},{studentId:'k',text:'Kabir needs practice.'}]);
+  });
+  it('never merges a safety sentence into the note that goes to the parent',()=>{
+    const r=splitByChild('Aanya read well. Aanya twisted her ankle. Aanya finished her sums.',roster);
+    const parent=r.items.filter(i=>i.studentId==='a'&&!i.flag);const safety=r.items.filter(i=>i.studentId==='a'&&i.flag==='injury');
+    expect(parent).toEqual([{studentId:'a',text:'Aanya read well. Aanya finished her sums.'}]);
+    expect(safety).toEqual([{studentId:'a',text:'Aanya twisted her ankle.',flag:'injury'}]);
+  });
+  it('merges wording flags into the child note and keeps the first flag',()=>{
+    const r2=splitByChild('Kabir is lazy. Kabir finished early.',roster);
+    expect(r2.items).toEqual([{studentId:'k',text:'Kabir is lazy. Kabir finished early.',flag:'label-word'}]);
   });
 });

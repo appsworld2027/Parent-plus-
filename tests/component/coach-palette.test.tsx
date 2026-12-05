@@ -36,7 +36,6 @@ const coachOnly = [
   'src/observations/ObservationsScreen.tsx',
   'src/observations/OpenParentFeedback.tsx',
   'src/observations/ParentModuleReview.tsx',
-  'src/observations/WhatsAppReview.tsx',
   'src/onboarding/CoachSetupCard.tsx',
   'src/onboarding/ScanRosterScreen.tsx',
   'src/parent/ParentConnectionApprovals.tsx',

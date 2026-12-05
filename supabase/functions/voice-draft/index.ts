@@ -28,10 +28,15 @@ const deps:VoiceDeps={
     const r=await fetch(`${url}/rest/v1/rpc/voice_note_roster`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id}),signal:t()});
     return r.ok?await r.json():[];
   },
-  async saveDraft({note,transcript,language,items,unassigned}){
-    const r=await fetch(`${url}/rest/v1/rpc/save_voice_draft`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id,transcript_text:transcript,detected_language:language,draft_items:items,unassigned_text:unassigned}),signal:t()});
+  async saveDraft({note,transcript,language,items,unassigned,unassignedFlag,batch}){
+    // Batch note and flagged loose text travel inside draft_items so save_voice_draft keeps its signature (candidate 202612050030).
+    const rows:unknown[]=[...items.map(i=>({studentId:i.studentId,text:i.text,flag:i.flag??null}))];
+    if(batch)rows.push({studentId:null,text:batch,scope:'batch'});
+    const loose=unassignedFlag?'':unassigned;if(unassignedFlag&&unassigned)rows.push({studentId:null,text:unassigned,flag:unassignedFlag});
+    const r=await fetch(`${url}/rest/v1/rpc/save_voice_draft`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id,transcript_text:transcript,detected_language:language,draft_items:rows,unassigned_text:loose}),signal:t()});
     if(!r.ok)throw new Error('save');return {draftId:await r.json()};
   },
-  async deleteAudio(path){await fetch(`${url}/storage/v1/object/voice-notes/${path}`,{method:'DELETE',headers:service,signal:t()});},
+  async deleteAudio(path){const r=await fetch(`${url}/storage/v1/object/voice-notes/${path}`,{method:'DELETE',headers:service,signal:t()});if(!r.ok&&r.status!==404)throw new Error('delete');},
+  async queueDeletion(path){const r=await fetch(`${url}/rest/v1/rpc/queue_voice_audio_deletion`,{method:'POST',headers:service,body:JSON.stringify({target_path:path}),signal:t()});if(!r.ok)throw new Error('queue');},
 };
 Deno.serve(createVoiceHandler(deps));
