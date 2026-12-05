@@ -39,7 +39,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
-| P30 | **Active** | ↳ `Active \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; owns `testing/v4/**` and test-config include globs; branch `ai/v4-test-author-20261205` |
+| P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
 | P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
@@ -68,7 +68,7 @@ main                                   protected; release only by founder /appro
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish session (to be created by that session)
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
-   ├─ ai/v4-test-author-20261205       ACTIVE  P30 test author (starting SHA 36c834c; merges same day)
+   ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   HELD  review FAIL: weakens the write guard (see section 6)
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow and carries the same guard regression
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
