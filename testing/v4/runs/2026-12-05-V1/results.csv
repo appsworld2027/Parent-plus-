@@ -1,0 +1,2 @@
+id,result,command,detail,date,commit
+S-33,pass (unit),V4_STRICT=1 npx vitest run testing/v4/unit/g1-scenarios.test.ts,unit leg only: notice has no health reason; database and browser legs NOT RUN,2026-12-05,c523ed7

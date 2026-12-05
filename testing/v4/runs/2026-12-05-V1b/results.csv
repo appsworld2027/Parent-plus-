@@ -1,0 +1,7 @@
+id,result,command,detail,date,commit
+V4-CON-01,pass,npx vitest run testing/v4/unit/contracts,contracts-static.test.ts,2026-12-05,c523ed7
+V4-CON-02,pass,npx vitest run testing/v4/unit/contracts,contracts-static.test.ts,2026-12-05,c523ed7
+V4-CON-03,pass,npx vitest run testing/v4/unit/contracts,contracts-static.test.ts,2026-12-05,c523ed7
+V4-CON-04,pass,npx vitest run tests/contracts-delivery.test.ts,builder-written test; oracle review of it is pending (P45 round 2),2026-12-05,c523ed7
+V4-CON-05,pass,npx vitest run tests/contracts-delivery.test.ts,builder-written test; oracle review pending,2026-12-05,c523ed7
+V4-CON-06,pass,npx vitest run tests/contracts-notification.test.ts,builder-written test; oracle review pending,2026-12-05,c523ed7
