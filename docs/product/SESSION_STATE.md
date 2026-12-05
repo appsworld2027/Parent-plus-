@@ -4,10 +4,10 @@
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`.
 
 ## 1. Status
-🛠️ **Coach build is paused after Wave 1 code merged.** The documentation framework is done and merged. Nothing is live: the voice database change is not applied and the voice function is not deployed.
+🛠️ **Wave 1 is being finished and V1 shell is starting, in parallel (two sessions, separate files).** The documentation framework is merged. Nothing is live yet: the voice database change is not applied and the voice function is not deployed.
 
 ## 2. Roadmap (Coach side first, then Parent side; plan in `docs/product/coach-build/`)
-`W0 ✅ · W1 🛠️ (code merged, paused) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
+`W0 ✅ · W1 🛠️ (finishing) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
 | Wave | What | State |
 |---|---|---|
 | W0 Foundations | In-app-only child content, content-free push, hygiene | ✅ Done and merged |
@@ -22,27 +22,32 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI tool** | When you say "continue Wave 1": align the database function names (#174/#175 call functions #176 does not define), build T7, then apply and deploy on `parentplus-dev` after a checkpoint. Until then: docs and QA hygiene only. |
-| **Founder** | (1) Say whether Wave 1 continues, rolls back, or only a named part continues. (2) Say whether PR #156 (it also changes the protected `contract-lock` workflow) goes ahead as your own PR. (3) Allow branch rename, or keep deleting merged branches yourself. |
+| **AI tool (orchestrator, this session)** | Merge #180 on green; keep the two lanes below moving; collect their handovers; close sessions when merged. #156: the harmless test fix is split into its own PR; the workflow-lock edit stays held. |
+| **Founder** | None required now. Optional: delete merged branches as they appear; send the `contract-lock` workflow change (#156 part) as your own PR if you want it. |
 
-## 4. Sessions (tags: Active / Closed; children nested under the session that created them)
-| Tag | Session | Role | Note |
+## 4. Sessions (tag Active / Closed; children nested under the session that created them; orchestrator = this session)
+| Tag | Session | Purpose | Note |
 |---|---|---|---|
-| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Parent | Handed over at 69% context; Wave 1 paused. Platform flags unpushed work on it: check before archiving |
-| **Active** | ↳ `PP \| Governance \| AI framework doc consolidation \| 05Dec` | Child | This session: docs framework, merges, founder-format PR |
-| Unknown | `Active - A2 Multi Session Feature Build` (4 Dec) | Not created by this work | Idle and blocked; owner decides whether to close it |
-Earlier sessions P14 to P23 are Closed. Rename and tag rule: AGENTS.md A14.
+| **Active** | `PP \| Governance \| AI framework docs and founder format \| 05Dec` | **Orchestrator**: framework, merges, session lifecycle | child of the Coach build session |
+| **Active** | ↳ `PP \| Coach \| W1 finish: voice feedback \| 05Dec` | Fix function names, review screen, apply and deploy on dev, tests | created by the orchestrator 5 Dec 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
+| **Active** | ↳ `PP \| V4 orchestrator L1 shell \| 04Dec` | V1 shell: privacy, v4 look, Today layout, gate G1 | was blocked by the branch limit; unblocked and told to proceed 5 Dec; owns src/ui, today, classshare, messages, auth |
+| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Built W0 and W1 code | Platform flags unpushed work on it: check before archiving |
+| Closed | `App development and launch timeline \| 03Dec` | Launch timeline answer only | Nothing pending |
+Earlier sessions P1 to P23 and the S1 setup session are Closed. Rule: AGENTS.md A14. Max five Active; now 3.
 
 ## 5. Branches (each under its immediate parent)
 ```
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
-└─ MM/development                      integration parent, @ 73c222c
-   ├─ ai/docs-founder-format-20261205  ACTIVE  this change (A13/A14 + this file); PR to MM/development
+└─ MM/development                      integration parent
+   ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
+   ├─ ai/coach-w1-finish-20261205      ACTIVE  W1 finish session (to be created by that session)
+   ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
+   ├─ qa/hosted-journey-assertion-repair-split   ACTIVE  test fix only (no workflow edit)
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow
 qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
 ```
-Merged and removed by the founder on 5 Dec (verified: not on the remote): all wave 0 and wave 1 branches, the docs and QA branches, and `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Retirement by rename was tried and denied by the tool; the founder deleted instead.
-Lane map and file ownership for the V4 build: `docs/product/coach-build/BRANCH_REGISTER.md`.
+Active count 4 plus 1 held = 5 (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
+Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
