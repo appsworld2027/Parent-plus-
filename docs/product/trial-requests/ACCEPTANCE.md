@@ -16,3 +16,15 @@ AI-drafted under founder direction of 29 Nov 2026; not separately approved. Reco
 | DB-01..09 | owner coach only; parent, stranger, other academy refused; direct writes refused; archived batch refused |
 Privacy: private to the coach; never shown to parents or other academies. Out: parent-facing form, automatic seat hold, auto-enrolment, notifications.
 Tests: tests/trial-requests-candidate.test.ts (9, disposable DB), tests/trial-requests.test.ts (7), e2e/trial-requests.spec.ts (6). Hosted: additive migration applied to parentplus-dev (see checkpoint). NOT RUN: live signed-in run; real WhatsApp; device.
+
+## V6 update, 5 Dec 2026 (P69, lane L6, after the first independent G6 review P66). AI-drafted, not separately approved.
+Supersedes TR-03 ("no seat hold") and TR-04 ("accepted is final") where they differ; source: PM pack 05 S-09..S-12, 08 trial states, prototype v4 `trial`/`convert`/`waitlist` views. Candidates `202612051500_trial_seat_holds.sql` and `202612051540_trial_fixes.sql`.
+| ID | Then |
+|---|---|
+| V6-T1 | Status set is pack 08: Requested, Proposed, Accepted (seat held 48 h), Waitlisted, Declined, Expired, Cancelled, Enrolled. Proposing a time moves Requested to Proposed with a 7 day reply window; the screen says "Not booked. The parent must confirm." |
+| V6-T2 | A refused accept for the last seat reads "The last place is taken. Propose another time." and the request stays Proposed. Accepting on an archived batch is refused and holds nothing. |
+| V6-T3 | The coach can cancel a Requested, Proposed, Waitlisted or Accepted request; a held seat is free at once. Declined, Expired, Cancelled and Enrolled are closed: every action is refused; a stale screen is told to reload. |
+| V6-T4 | Enrol never reuses an existing child by name, even when the phone matches. A same-name child shows "A child with this name already exists. Records are never merged by name." and "Parent confirmed joining?"; Enrol needs "Yes, confirmed" and then always creates a new child record. Without it the database refuses. |
+| V6-T5 | Waitlist: "A free seat is offered to one waiting family at a time, oldest first."; only the oldest waiting family has an "Offer seat" button, and none while an offer is open. |
+PROVISIONAL decisions (recommended option, reversible): D-trial-status: implement the pack 08 status model rather than keep the narrower set; a time can still be re-proposed while Proposed (restarts the 7 days) and changed on an Accepted or Waitlisted request without changing its status. D-same-name: a same-name enrol is refused unless the coach records the parent's confirmation; confirmed, a new record is created; the same child is added from the roster instead.
+Tests: `testing/v4/db/l6/trial-fixes.test.ts` (14, disposable DB), `testing/v4/db/l6/trial-seats.test.ts`, `tests/component/TrialFixes.interact.test.tsx` (8), `testing/v4/e2e/S-10`, `S-11`, `S-12` journeys (fixture backend).

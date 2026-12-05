@@ -21,7 +21,7 @@ const accept = async (rid: string) => { await as(coach); await db.query(`select 
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of ['202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of ['202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes']) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [other, 'o']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional A'),($3,$4,'Fictional B')`, [academy, coach, foreign, other]);
@@ -40,8 +40,8 @@ describe('S-09 seat hold 48h and competing accepts', () => {
   it('S-09 two accepts for the last seat: the first wins, the second is refused and offered another time', async () => {
     await enrolSeven(); const a = await mk('Ria'), b = await mk('Aarav');
     expect(await accept(a)).toBe(''); const second = await accept(b);
-    expect(second).toMatch(/No seat is free/); expect(second).toMatch(/another time/i);
-    expect((await st(b)).status).toBe('requested'); expect((await st(a)).status).toBe('accepted');
+    expect(second).toContain('The last place is taken. Propose another time.');
+    expect((await st(b)).status).toBe('proposed'); expect((await st(a)).status).toBe('accepted');
   });
   it('S-09 concurrency: many accepts for one seat in a row leave exactly one holder', async () => {
     await enrolSeven(); const ids = await Promise.all(['A1', 'A2', 'A3', 'A4'].map(n => mk(n)));
@@ -53,7 +53,7 @@ describe('S-09 seat hold 48h and competing accepts', () => {
   it('S-09 hold expiry returns the seat: after 48h01m the next accept wins; before it, refused', async () => {
     await enrolSeven(); const a = await mk('Ria'), b = await mk('Aarav'); await accept(a);
     await admin(); await db.exec(`update public.trial_requests set hold_expires_at=now()+interval '1 minute' where id='${a}'`);
-    expect(await accept(b)).toMatch(/No seat/);                                   // 47h59m: still held
+    expect(await accept(b)).toMatch(/last place is taken/);                                   // 47h59m: still held
     await admin(); await db.exec(`update public.trial_requests set hold_expires_at=now()-interval '1 minute' where id='${a}'`);
     expect(await accept(b)).toBe(''); expect((await st(a)).status).toBe('expired'); // 48h01m: seat returned
   });

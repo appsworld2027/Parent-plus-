@@ -33,7 +33,7 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
   }, 'Your page was not saved. Your entries are still here; try again.');
   const publishNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const blockers = publishBlockers(page.eligible ? 'verified' : 'pending', values, roster, saved);
-    if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page.' : `Before sharing: ${blockers.join(', ')}.`); return; }
+    if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page. You can preview now.' : `Before sharing: ${blockers.join(', ')}.`); return; }
     const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true);
   }, 'Your page was not shared. Try again.');
   const unpublishNow = () => void guarded(async () => { const next = await unpublishPage(); setPage(next); setMessage('Your page is off. The old link no longer works.', true); }, 'Your page was not changed. Try again.');
