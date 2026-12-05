@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeek, type WeekAcademy } from '../src/today/myWeek';
+import { buildWeek, warningsOn, type WeekAcademy } from '../src/today/myWeek';
 import type { ClassSession } from '../src/classes/model';
 const tz = 'Asia/Kolkata';
 const s = (id: string, batch: string, at: string, end: string, status: ClassSession['status'] = 'scheduled'): ClassSession =>
@@ -45,3 +45,25 @@ describe('weekDayLabel', () => {
   it('formats a calendar date as "Mon 30 Nov"', () => { expect(weekDayLabel('2026-11-30')).toBe('Mon 30 Nov'); expect(weekDayLabel('2026-12-05')).toBe('Sat 5 Dec'); });
   it('a malformed date is shown as given rather than "Invalid Date"', () => { expect(weekDayLabel('soon')).toBe('soon'); });
 });
+
+// P58 hook (weekWarnings): the week uses only data it has (batch times and rooms). A travel gap between two different rooms is warned; same room or a long gap is not.
+describe('My week travel warnings (S-16, batch data only)', () => {
+  const r = (id: string, at: string, end: string, room: string): ClassSession => ({ id, batch_id: 'b1', starts_at: at, ends_at: end, room, status: 'scheduled', attendance_revision: 0 });
+  const wk = (sessions: ClassSession[]): WeekAcademy => ({ ...a1, sessions });
+  it('flags a short gap between two different rooms as travel, on both classes', () => {
+    const w = buildWeek([wk([r('1', '2026-12-02T04:30:00Z', '2026-12-02T05:30:00Z', 'Hall A'), r('2', '2026-12-02T05:45:00Z', '2026-12-02T06:45:00Z', 'Hall B')])], '2026-12-02');
+    expect(w.days[0].items.map(i => w.warned[i.id])).toEqual(['travel', 'travel']);
+  });
+  it('does not warn for the same room, a 30 minute gap, or unknown rooms', () => {
+    const same = buildWeek([wk([r('1', '2026-12-02T04:30:00Z', '2026-12-02T05:30:00Z', 'Hall A'), r('2', '2026-12-02T05:45:00Z', '2026-12-02T06:45:00Z', 'Hall A')])], '2026-12-02');
+    const far = buildWeek([wk([r('1', '2026-12-02T04:30:00Z', '2026-12-02T05:30:00Z', 'Hall A'), r('2', '2026-12-02T06:00:00Z', '2026-12-02T07:00:00Z', 'Hall B')])], '2026-12-02');
+    const none = buildWeek([wk([r('1', '2026-12-02T04:30:00Z', '2026-12-02T05:30:00Z', ''), r('2', '2026-12-02T05:45:00Z', '2026-12-02T06:45:00Z', '')])], '2026-12-02');
+    for (const w of [same, far, none]) expect(Object.keys(w.warned).length === 0).toBe(true);
+  });
+  it('a cross-academy overlap is a clash warning; warningsOn counts the warned classes of one day', () => {
+    const w = buildWeek([a1, a2], '2026-12-02');
+    expect(w.days[0].items.map(i => w.warned[i.id])).toEqual(['clash', 'clash']);
+    expect(warningsOn(w, '2026-12-02')).toEqual({ clash: 2, travel: 0 }); expect(warningsOn(w, '2026-12-05')).toEqual({ clash: 0, travel: 0 }); expect(warningsOn(null, '2026-12-02')).toEqual({ clash: 0, travel: 0 });
+  });
+});
+

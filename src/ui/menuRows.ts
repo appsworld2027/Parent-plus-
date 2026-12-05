@@ -1,12 +1,12 @@
 // Coach Plus V3 Menu rows (prototype V.more: "Menu" list and "New in v3" list) and where each one goes.
 // Data only, so the order, the role filter and "no dead tap" can be tested without a browser.
 export type MenuRole = 'Owner' | 'Admin' | 'Coach';
-export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' | 'profile' | 'listing' | 'staff' | 'support' | 'settings' | 'activity'
+export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' | 'profile' | 'listing' | 'staff' | 'support' | 'settings' | 'activity' | 'families'
   | 'journeys' | 'paths' | 'cards' | 'classpage' | 'waitlist' | 'myweek' | 'feetypes' | 'quick';
 export type MenuRow = { key: MenuKey; title: string; subtitle: string };
 // Pages shown inside the menu screen (back returns to the menu root).
 export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'notBuilt';
-export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing';
+export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families';
 export type MenuTarget = { type: 'screen'; screen: MenuScreen } | { type: 'view'; view: Exclude<MenuView, 'root' | 'notBuilt'> } | { type: 'notBuilt' };
 
 export const MENU_ROWS: MenuRow[] = [
@@ -15,6 +15,7 @@ export const MENU_ROWS: MenuRow[] = [
   { key: 'updates', title: 'Updates', subtitle: 'Drafts, published, failed' },
   { key: 'trials', title: 'Trials', subtitle: 'Requests and conversion' },
   { key: 'batches', title: 'Batches', subtitle: 'Create, edit, archive' },
+  { key: 'families', title: 'Families', subtitle: 'Who is connected, invites, held updates' },
   { key: 'profile', title: 'Profile and verification', subtitle: 'Provider details' },
   { key: 'listing', title: 'Listing', subtitle: 'Preview and publish' },
   { key: 'staff', title: 'Staff and roles', subtitle: 'Invite, assign, remove' },
@@ -54,6 +55,7 @@ const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
   updates: { type: 'screen', screen: 'Post' },
   trials: { type: 'view', view: 'trials' },
   batches: { type: 'screen', screen: 'Students' },
+  families: { type: 'screen', screen: 'Families' },
   profile: { type: 'screen', screen: 'Profile' },
   listing: { type: 'screen', screen: 'Listing' },
   staff: { type: 'view', view: 'staff' },

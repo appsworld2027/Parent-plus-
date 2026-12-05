@@ -60,10 +60,10 @@ describe('V1-TODAY menu (v4 more)', () => {
   it('V1-TODAY-04 sections come in v4 order: New in v3 first, then Menu; role filters as v4', () => {
     const owner = menuSectionsFor('Owner');
     expect(owner.map(s => s.heading)).toEqual(['New in v3', 'Menu']);
-    expect(owner[1].rows.map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+    expect(owner[1].rows.map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Families', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
     const coach = menuSectionsFor('Coach');
     expect(coach[0].rows.map(r => r.title)).toEqual(['All coach journeys', 'My Teaching Path', 'Child cards']);
-    expect(coach[1].rows.map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
+    expect(coach[1].rows.map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Families', 'Support and safety', 'Settings and account']);
     expect(menuSectionsFor('Admin')[1].rows.map(r => r.title)).not.toContain('Activity history');
   });
   it('V1-TODAY-05 menu rows use the v4 rounded-square avatar (34px, radius 11) and a 16px list radius', () => {

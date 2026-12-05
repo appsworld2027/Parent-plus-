@@ -22,9 +22,9 @@ export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timez
     } catch { return [{ id: academy.id, name: academy.name, timezone: academy.timezone, batches: {}, sessions: [], error: true }]; }
   } };
 }
-export function MyWeekCard({ source, start, reloadKey = 0 }: { source: WeekSource; start: string; reloadKey?: number }) {
+export function MyWeekCard({ source, start, reloadKey = 0, onWeek }: { source: WeekSource; start: string; reloadKey?: number; onWeek?: (week: Week | null) => void }) {
   const [week, setWeek] = useState<Week | null>(null), [tries, setTries] = useState(0);
-  useEffect(() => { let alive = true; source.load().then(a => { if (alive) setWeek(buildWeek(a, start)); }).catch(() => { if (alive) setWeek({ days: [], failed: ['your academies'], empty: false, message: '' }); }); return () => { alive = false; }; }, [source, start, tries, reloadKey]);
+  useEffect(() => { let alive = true; source.load().then(a => { if (alive) { const w = buildWeek(a, start); setWeek(w); onWeek?.(w); } }).catch(() => { if (alive) setWeek({ days: [], failed: ['your academies'], empty: false, message: '', warned: {} }); }); return () => { alive = false; }; }, [source, start, tries, reloadKey]);
   return <WeekView week={week} onRetry={() => setTries(n => n + 1)} />;
 }
 export function WeekView({ week, onRetry }: { week: Week | null; onRetry: () => void }) {
@@ -33,13 +33,13 @@ export function WeekView({ week, onRetry }: { week: Week | null; onRetry: () => 
       {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={onRetry} style={s.link}>Retry</Text></View>}
       {week.empty && <Text style={s.hint}>{week.message}</Text>}
       {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{weekDayLabel(d.date)}</Text>
-        {d.items.map(i => <Text key={i.id} testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>)}</View>)}
+        {d.items.map(i => <Text key={i.id} testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{week.warned?.[i.id] === 'travel' ? ' · leave time to travel' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>)}</View>)}
     </>}</View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, gap: 8, marginBottom: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 16 }, day: { gap: 4 },
   strong: { color: c.text, fontWeight: '700' }, body: { color: c.text, fontSize: 13.5 }, hint: { color: c.muted, fontSize: 13 }, error: { color: c.rose, fontSize: 13 }, link: { color: c.sky, fontWeight: '700', paddingVertical: 6 }, cancelled: { textDecorationLine: 'line-through', color: c.muted } });
-export function LiveMyWeek({ academy, reloadKey = 0 }: { academy: Pick<Academy, 'id' | 'name' | 'timezone'>; reloadKey?: number }) {
+export function LiveMyWeek({ academy, reloadKey = 0, onWeek }: { academy: Pick<Academy, 'id' | 'name' | 'timezone'>; reloadKey?: number; onWeek?: (week: Week | null) => void }) {
   const start = localParts(new Date().toISOString(), academy.timezone).date;
   const source = useMemo(() => ownedAcademySource(academy, start), [academy.id, academy.name, academy.timezone, start]); // eslint-disable-line react-hooks/exhaustive-deps
-  return <MyWeekCard source={source} start={start} reloadKey={reloadKey} />;
+  return <MyWeekCard source={source} start={start} reloadKey={reloadKey} onWeek={onWeek} />;
 }
