@@ -1,7 +1,7 @@
 // S-19 browser journey: offline at save. Not saved, marks kept as an unsent draft, no success message, reconnect never sends silently and asks to review.
 // Offline is real browser offline (context.setOffline) plus an offline-aware transport in classday-support. Oracle: 05-scenarios.md S-19, prototype v4 `saveatt` copy. Fictional data.
 import { expect, test, type Page } from '@playwright/test';
-import { KIDS, blockedPage as blockedTest, fixtureState, mark, openAttendance, openClassFromSchedule, saveButton } from './classday-support';
+import { KIDS, fixtureState, mark, openAttendance, openClassFromSchedule, saveButton } from './classday-support';
 const [AARAV, KIARA, RIA] = KIDS.map(k => k.name);
 async function markAllThenGoOffline(page: Page) {
   await openAttendance(page);
@@ -27,7 +27,7 @@ test('S-19 B2 offline Save keeps every mark on screen as an unsent draft', async
   for (const k of [AARAV, KIARA, RIA]) await expect(page.getByRole('radio', { name: `${k}: present`, exact: true })).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('3/3 marked')).toBeVisible();
 });
-blockedTest('P42', 'S-19 B3 the offline message is exactly "Not saved. You are offline. Your marks are kept as an unsent draft."', 'V4', async ({ page }) => {
+test('S-19 B3 the offline message is exactly "Not saved. You are offline. Your marks are kept as an unsent draft."', async ({ page }) => {
   await markAllThenGoOffline(page); await saveButton(page).click();
   await expect(page.getByText('Not saved. You are offline. Your marks are kept as an unsent draft.', { exact: false })).toBeVisible({ timeout: 3000 });
 });

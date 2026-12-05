@@ -84,7 +84,7 @@ describe('S-17 attendance rules', () => {
   it('S-17 saving with unmarked children lists their names and refuses', () => {
     const c = context(12); const marks: Marks = Object.fromEntries(kids(12).slice(0, 10).map(k => [k.id, 'present' as const]));
     expect(unmarkedNames(marks, c, session(), TZ)).toEqual(['Child 11', 'Child 12']);
-    expect(unmarkedProblem(marks, c, session(), TZ)).toBe('Mark these children before saving: Child 11, Child 12.');
+    expect(unmarkedProblem(marks, c, session(), TZ)).toBe('Not marked: Child 11, Child 12.');
     expect(unmarkedProblem(Object.fromEntries(kids(12).map(k => [k.id, 'excused' as const])), c, session(), TZ)).toBeNull(); // all Excused is allowed
   });
   it('S-17 saving with 0 marks is refused; a long list is shortened but still counted', () => {

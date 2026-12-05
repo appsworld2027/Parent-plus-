@@ -19,7 +19,7 @@ describe('coach-unwell notice (UN-01..06)', () => {
     for (const n of p.notices) { expect(n.message).toMatch(/unavailable/i); expect(n.message).toMatch(/make-up date/i); expect(n.message).toMatch(/reply/i); }
   });
   it('UN-04 no classes: no notice and a plain message', () => {
-    const p = unwellPlan(list, '2026-12-10', names, tz, now); expect(p.notices).toEqual([]); expect(p.empty).toBe('No classes that day.');
+    const p = unwellPlan(list, '2026-12-10', names, tz, now); expect(p.notices).toEqual([]); expect(p.empty).toBe('No classes left to cancel today.');
   });
   it('UN-05 optional note is trimmed and limited', () => {
     const p = unwellPlan(list, '2026-12-03', names, tz, now, ` ${'x'.repeat(500)} `);

@@ -78,8 +78,7 @@ test('an earlier success is cleared while a new server save is pending', async (
   await openAttendance(page);
   await page.getByRole('button', { name: 'Mark all present', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Draft saved on this device');
-  await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Attendance saved to class');
+  // A saved class is never saved twice (S-17 B7), so the earlier success here is the device-draft message and the pending save is the first server save.
   await page.evaluate(() => { window.__coachFixture.holdAttendance = true; });
   await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Please wait…', exact: true })).toBeDisabled();
