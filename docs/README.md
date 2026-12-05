@@ -41,6 +41,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | [product/BACKLOG.md](product/BACKLOG.md) | History: ticked Coach Plus slice list; feeds `check:features`; not a queue | 6 | Never to choose work | – | History |
 | [product/BUILD_PLAN.md](product/BUILD_PLAN.md) | 4 Dec wave plan; order superseded by V4 roadmap | 5 | Task detail only | EL | Reference |
 | [product/OPEN_ISSUES.md](product/OPEN_ISSUES.md), [TECH_DEBT.md](product/TECH_DEBT.md) | Input lists; DEBT-17/18/19 parked | 5 | Bug fixing, planning | PM, EL | Cond. |
+| [quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md](quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md) | Permanent QA blockers (PQB ids), guards, exit conditions; extends testing/QA-BLOCKER-REGISTER.md | 5 | QA planning, any blocked test | QA | Cond. |
 | [product/FOUNDER_TEST_SCRIPT.md](product/FOUNDER_TEST_SCRIPT.md) | Founder test rows with sample data | 5 | Feature done | PM, QA | Cond. |
 | `product/<slug>/` (about 85 folders) | Feature contract `ACCEPTANCE.md`, `SCENARIOS.csv`, `TEST_DATA.csv`, contract changes | 5 | The feature you touch | DEV, QA | Cond. |
 | [superpowers/](superpowers/) | 4 Dec voice-feedback plan and home-tutor design spec | 4 | Voice/Coach work | DEV, INT | Cond. |

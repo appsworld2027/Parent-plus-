@@ -55,9 +55,11 @@ jobs:
           npx playwright test --list --config qa/hosted/write-journeys.config.ts
           ruby -e 'require "yaml"; YAML.load_file(".github/workflows/qa-hosted-write-journeys.yml"); puts "Write-journey workflow YAML parses successfully."'
       - name: Database lab — 1,000 personas through real RPCs + RLS
+        id: lab_db
         run: npx vitest run -c qa/lab/vitest.lab.config.mts --reporter=default --reporter=json --outputFile=qa-results/lab-db.json
         continue-on-error: true
       - name: Browser lab — persona journeys + probes (headless)
+        id: lab_ui
         run: npx playwright test -c qa/lab/playwright.lab.config.ts --workers=1
         continue-on-error: true
       - uses: actions/upload-artifact@v4
@@ -66,6 +68,20 @@ jobs:
           name: qa-lab-${{ github.run_id }}
           path: qa-results/
           retention-days: 30
+      - name: Truthful status (report-only checks must never look like a passed gate)
+        if: always()
+        env:
+          DB_OUTCOME: ${{ steps.lab_db.outcome }}
+          UI_OUTCOME: ${{ steps.lab_ui.outcome }}
+        run: |
+          {
+            echo "## QA lab status: REPORT-ONLY, NOT A QUALITY GATE"
+            echo "A green job here does not mean the checks passed. Database lab: **$DB_OUTCOME**. Browser lab: **$UI_OUTCOME**."
+          } >> "$GITHUB_STEP_SUMMARY"
+          for pair in "Database lab:$DB_OUTCOME" "Browser lab:$UI_OUTCOME"; do
+            name="${pair%%:*}"; out="${pair#*:}"
+            if [ "$out" != success ]; then echo "::error title=QA lab check did not pass::$name finished as '$out'. The job stays green because these checks are report-only; treat this as a failure."; fi
+          done
       - name: Summary + ai:fix issue on failure (scheduled runs only)
         if: always()
         env:
