@@ -15,10 +15,10 @@ describe('S-13 invite text carries no child content', () => {
     const hit = SRC.filter(f => f.t.includes('invites you to join') && f.t.includes('Open this link to connect'));
     expect(hit.map(f => f.p), 'no source file builds the v4 invite message').not.toEqual([]);
   }, 'V3');
-  blocked('P43', 'S-13 T13 the invite message names no child, no progress and no feedback text for any child name in the fixture', () => {
+  it('S-13 T13 the invite message names no child, no progress and no feedback text for any child name in the fixture', () => {
     const hit = SRC.find(f => f.t.includes('invites you to join')); expect(hit, 'invite message builder not built').toBeDefined();
     for (const bad of ['Ria', 'Kabir', 'feedback', 'progress', 'attendance', 'photo']) expect(hit!.t.toLowerCase().includes(`\${${bad.toLowerCase()}`), `invite template interpolates ${bad}`).toBe(false);
-  }, 'V3');
+  });
   it('S-13 T14 a WhatsApp hand-off needs a real international number: bad numbers and empty messages produce no link, and the first usable number is chosen', () => {
     const msg = 'Hi! Meera invites you to join The Creative Room on Parent Plus. Open this link to connect: https://parentplus.example/join/the-creative-room';
     expect(whatsappLink('+919876500001', msg)).toBe(`https://wa.me/919876500001?text=${encodeURIComponent(msg)}`);

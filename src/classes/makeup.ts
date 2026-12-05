@@ -28,3 +28,20 @@ export async function offerMakeup(c: RpcLike | null | undefined, session: string
 }
 export async function replyMakeup(c: RpcLike | null | undefined, offer: string, reply: 'accepted' | 'declined'): Promise<Done> { const r = await call(c, 'log_makeup_reply', { target_offer: offer, reply_in: reply }, 'Could not save the family reply. It may already be logged.'); return r.ok ? { ok: true } : r; }
 export async function completeMakeupOffer(c: RpcLike | null | undefined, offer: string): Promise<Done> { const r = await call(c, 'complete_makeup', { target_offer: offer }, 'Could not mark the make-up done. The family must have said yes.'); return r.ok ? { ok: true } : r; }
+// S-35 (candidate 202612051310_makeup_request_accept): parent requests, coach proposes a slot with room, the child's own parent accepts. Never a false success.
+export async function requestMakeup(c: RpcLike | null | undefined, session: string, student: string): Promise<{ ok: true; id: string } | { ok: false; reason: string }> {
+  const r = await call(c, 'request_makeup', { target_session: session, target_student: student }, 'Could not send the make-up request. It may already be requested.');
+  return r.ok && typeof r.data === 'string' && r.data ? { ok: true, id: r.data } : r.ok ? fail('Could not send the make-up request.') : r;
+}
+export async function createMakeupSlot(c: RpcLike | null | undefined, batch: string, startsAt: string, capacity: number, booked: number): Promise<{ ok: true; id: string } | { ok: false; reason: string }> {
+  const r = await call(c, 'create_makeup_slot', { target_batch: batch, starts_in: startsAt, capacity_in: capacity, booked_in: booked }, 'Could not save the make-up class. Check the class size.');
+  return r.ok && typeof r.data === 'string' && r.data ? { ok: true, id: r.data } : r.ok ? fail('Could not save the make-up class.') : r;
+}
+export async function proposeMakeupSlot(c: RpcLike | null | undefined, request: string, slot: string): Promise<{ ok: true; expiresAt: string } | { ok: false; reason: string }> {
+  const r = await call(c, 'propose_makeup_slot', { target_request: request, target_slot: slot }, 'Could not propose that class. It may be full.');
+  return r.ok && typeof r.data === 'string' && r.data ? { ok: true, expiresAt: r.data } : r.ok ? fail('Could not propose that class.') : r;
+}
+export async function acceptMakeup(c: RpcLike | null | undefined, request: string): Promise<Done> {
+  const r = await call(c, 'accept_makeup', { target_request: request }, 'Could not accept. The class may be full or the proposal expired.');
+  return r.ok && r.data === true ? { ok: true } : r.ok ? fail('Could not accept the make-up.') : r;
+}

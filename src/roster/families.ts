@@ -1,0 +1,52 @@
+// Families (lane L3, v4 views families, invite, pview). Pure rules and wording; the database does the enforcing.
+// Rule (PM pack R-G2): an invitation never carries child content. Updates stay inside Parent Plus.
+import { HELD_UPDATE_DAYS } from '../contracts/heldUpdate';
+
+export type FamilyStatus = 'not_invited' | 'invited' | 'requested' | 'connected' | 'left';
+export type FamilyRow = { student_id: string; student_name: string; status: FamilyStatus; link_id: string | null; request_id: string | null; held_count: number; oldest_held_expires_at: string | null };
+
+export const FAMILY_STATUS_LABEL: Record<FamilyStatus, string> = {
+  not_invited: 'Not invited', invited: 'Invited', requested: 'Pending approval', connected: 'Connected', left: 'Left: parent access ended',
+};
+export const familyStatusLabel = (s: FamilyStatus): string => FAMILY_STATUS_LABEL[s] ?? FAMILY_STATUS_LABEL.not_invited;
+
+export type FamiliesSummary = { connected: number; total: number; heldUpdates: number; heldFamilies: number; percent: number };
+export function summarizeFamilies(rows: readonly FamilyRow[]): FamiliesSummary {
+  const active = rows.filter(r => r.status !== 'left');
+  const connected = active.filter(r => r.status === 'connected').length;
+  const held = active.filter(r => r.status !== 'connected' && r.held_count > 0);
+  return { connected, total: active.length, heldUpdates: held.reduce((n, r) => n + r.held_count, 0), heldFamilies: held.length, percent: active.length ? Math.round(connected / active.length * 100) : 0 };
+}
+export const summaryLine = (s: FamiliesSummary) => `${s.connected} of ${s.total} families connected`;
+export const heldLine = (s: FamiliesSummary) => `${s.heldUpdates} ${s.heldUpdates === 1 ? 'update' : 'updates'} held for ${s.heldFamilies} ${s.heldFamilies === 1 ? 'family' : 'families'}.`;
+
+// Families still to connect, in the order the coach should act on them: most held updates first, then name.
+export const notConnected = (rows: readonly FamilyRow[]): FamilyRow[] =>
+  rows.filter(r => r.status !== 'connected' && r.status !== 'left').sort((a, b) => b.held_count - a.held_count || a.student_name.localeCompare(b.student_name));
+
+export function heldNote(count: number, oldestExpiresAt: string | null, now: Date): string {
+  if (count <= 0) return '';
+  const days = oldestExpiresAt ? Math.max(0, Math.ceil((Date.parse(oldestExpiresAt) - now.getTime()) / 86_400_000)) : HELD_UPDATE_DAYS;
+  return `${count} ${count === 1 ? 'update is' : 'updates are'} held until this family connects (up to ${HELD_UPDATE_DAYS} days; the oldest expires in ${days} ${days === 1 ? 'day' : 'days'}).`;
+}
+
+// The only text a coach sends. No child name, no feedback, no progress: only who invites, which class and the code.
+export function inviteMessage(coach: string, academy: string, code: string): string {
+  const who = coach.trim() || 'Your coach', where = academy.trim() || 'their class';
+  return `Hi! ${who} invites you to join ${where} on Parent Plus. Open the Parent workspace and use Connect a coach with this code: ${code}`;
+}
+
+export type PreviewUpdate = { id: string; kind: string; date: string; text: string };
+export type ParentPreview =
+  | { connected: false; message: string; held: number }
+  | { connected: true; banner: 'New update from your coach'; heading: string; updates: PreviewUpdate[]; empty: string | null; footer: string };
+// "What this parent sees": nothing unless connected; then only this child's delivered updates.
+export function parentPreview(input: { status: FamilyStatus; childName: string; className: string; held: number; delivered: readonly PreviewUpdate[] }): ParentPreview {
+  if (input.status !== 'connected') {
+    return { connected: false, held: input.held, message: `This family is not connected, so they see nothing. ${input.held} ${input.held === 1 ? 'update is' : 'updates are'} held.` };
+  }
+  return {
+    connected: true, banner: 'New update from your coach', heading: `${input.childName} · ${input.className}`, updates: [...input.delivered],
+    empty: input.delivered.length ? null : 'No updates yet.', footer: `Only ${input.childName}’s information is shown. Nothing about other families.`,
+  };
+}
