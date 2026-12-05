@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Typography';
-import { coachColors as c } from './coachTheme';
+import { coachColors as c, coachV4 as v4 } from './coachTheme';
 import { NOT_BUILT_KEYS, type MenuRow } from './menuRows';
 
-// Coach Plus V3 list rows (prototype .list / .it): avatar initial, title, subtitle, chevron.
+// Coach Plus v4 list rows (prototype .list / .it / .av): rounded-square avatar initial, title, subtitle, chevron.
 const AVATARS = [c.tangerine, c.mint, c.sun, c.blue, c.grape, c.rose];
 export function MenuList({ rows, onOpen }: { rows: MenuRow[]; onOpen: (row: MenuRow) => void }) {
   return <View style={s.list}>
@@ -21,12 +21,12 @@ export function MenuList({ rows, onOpen }: { rows: MenuRow[]; onOpen: (row: Menu
 }
 
 const s = StyleSheet.create({
-  list: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: 18, overflow: 'hidden' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: 56 },
+  list: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, borderRadius: v4.radius.list, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, minHeight: v4.size.row },
   divider: { borderTopWidth: 1, borderTopColor: c.border },
   pressed: { opacity: 0.75 },
-  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center' },
-  initial: { color: c.black, fontSize: 14, fontWeight: '800' },
+  avatar: { width: v4.size.avatar, height: v4.size.avatar, borderRadius: v4.radius.avatar, backgroundColor: c.raised, alignItems: 'center', justifyContent: 'center' },
+  initial: { color: v4.color.avatarInk, fontSize: 14, fontWeight: '800' },
   text: { flex: 1, minWidth: 0 },
   title: { color: c.white, fontSize: 14, fontWeight: '700' },
   sub: { color: c.muted, fontSize: 12, marginTop: 2 },

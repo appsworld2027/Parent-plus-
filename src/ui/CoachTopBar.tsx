@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Typography';
-import { coachColors as c } from './coachTheme';
+import { coachColors as c, coachV4 as v4 } from './coachTheme';
 
 // Coach Plus V3 top bar (prototype #top): back arrow, Coach Plus + academy and role, bell with count (opens Today), menu.
 type Props = { academy: string; role: string; count: number | 'loading' | 'error'; showBack?: boolean; onBack: () => void; onBell: () => void; onMenu: () => void };
@@ -26,10 +26,10 @@ const s = StyleSheet.create({
   who: { flex: 1, minWidth: 0 },
   brand: { color: c.white, fontSize: 15, fontWeight: '800' },
   subRow: { flexDirection: 'row' },
-  sub: { color: '#9eb2c4', fontSize: 11 },
-  ib: { width: 44, height: 44, borderRadius: 14, backgroundColor: '#17232f', borderWidth: 1, borderColor: '#24384a', alignItems: 'center', justifyContent: 'center' },
+  sub: { color: v4.color.mut, fontSize: v4.size.topSub },
+  ib: { width: 44, height: 44, borderRadius: 14, backgroundColor: v4.color.soft, borderWidth: 1, borderColor: v4.color.line, alignItems: 'center', justifyContent: 'center' },
   glyph: { color: c.white, fontSize: 18 },
   back: { fontSize: 26, lineHeight: 28 },
-  badge: { position: 'absolute', top: -6, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: '#ff5c8a', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
+  badge: { position: 'absolute', top: -6, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: v4.color.rose, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  badgeText: { color: '#000', fontSize: 10, fontWeight: '800' },
 });

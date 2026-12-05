@@ -1,0 +1,198 @@
+{
+ "version": 1,
+ "source": "coach-plus-prototype-v4.html VSAMP 1-5 and split()",
+ "rosters": {
+  "RA": [
+   {
+    "id": "s0",
+    "name": "Ria"
+   },
+   {
+    "id": "s1",
+    "name": "Aarav"
+   },
+   {
+    "id": "s2",
+    "name": "Kiara"
+   },
+   {
+    "id": "s3",
+    "name": "Vihaan"
+   }
+  ],
+  "RB": [
+   {
+    "id": "s0",
+    "name": "Ria Sen"
+   },
+   {
+    "id": "s1",
+    "name": "Ria Das"
+   },
+   {
+    "id": "s2",
+    "name": "Aarav"
+   },
+   {
+    "id": "s3",
+    "name": "Kiara"
+   }
+  ],
+  "RC": [
+   {
+    "id": "s0",
+    "name": "Ria"
+   },
+   {
+    "id": "s1",
+    "name": "Aarav"
+   },
+   {
+    "id": "s2",
+    "name": "Mira"
+   },
+   {
+    "id": "s3",
+    "name": "Ishaan"
+   }
+  ],
+  "RH": [
+   {
+    "id": "s0",
+    "name": "Aarav"
+   },
+   {
+    "id": "s1",
+    "name": "आरव"
+   },
+   {
+    "id": "s2",
+    "name": "Diya"
+   },
+   {
+    "id": "s3",
+    "name": "Kabir"
+   }
+  ]
+ },
+ "samples": [
+  {
+   "id": "P-1",
+   "title": "Happy path",
+   "scenario": "S-20",
+   "roster": "RA",
+   "transcript": "Everyone worked hard on pinch pots today. Ria rolled her coil all by herself. Aarav needed a little help but kept trying. Kiara finally touched the clay without hesitation. Vihaan shaped a tiny bowl.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "coil"
+     ],
+     "s1": [
+      "little help"
+     ],
+     "s2": [
+      "clay"
+     ],
+     "s3": [
+      "tiny bowl"
+     ]
+    },
+    "unassigned": [],
+    "batch": [
+     "Everyone worked hard"
+    ],
+    "noItems": []
+   }
+  },
+  {
+   "id": "P-2",
+   "title": "Two children share a first name",
+   "scenario": "S-21",
+   "roster": "RB",
+   "transcript": "Everyone enjoyed colour mixing today. Ria made a lovely flower. Aarav was very focused today.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "focused"
+     ]
+    },
+    "unassigned": [
+     "Ria made a lovely flower"
+    ],
+    "batch": [
+     "colour mixing"
+    ],
+    "noItems": [
+     "s0",
+     "s1"
+    ]
+   }
+  },
+  {
+   "id": "P-3",
+   "title": "Unknown or nickname",
+   "scenario": "S-22",
+   "roster": "RA",
+   "transcript": "Ria rolled a long coil. Chhotu was very patient with the glaze. She also helped tidy up.",
+   "expect": {
+    "assigned": {
+     "s0": [
+      "long coil"
+     ]
+    },
+    "unassigned": [
+     "Chhotu",
+     "She also helped tidy up"
+    ],
+    "batch": [],
+    "noItems": [
+     "s1",
+     "s2",
+     "s3"
+    ]
+   }
+  },
+  {
+   "id": "P-4",
+   "title": "Comparison guard",
+   "scenario": "S-23",
+   "roster": "RA",
+   "transcript": "Ria made a bowl, unlike Aarav who found it hard. Kiara smiled all class.",
+   "expect": {
+    "assigned": {
+     "s2": [
+      "smiled"
+     ]
+    },
+    "unassigned": [
+     "unlike Aarav"
+    ],
+    "batch": [],
+    "noItems": [
+     "s0",
+     "s1"
+    ]
+   }
+  },
+  {
+   "id": "P-5",
+   "title": "Transcription fails",
+   "scenario": "S-24",
+   "roster": "RA",
+   "transcript": "(audio unclear)",
+   "expect": {
+    "assigned": {},
+    "unassigned": [
+     "audio unclear"
+    ],
+    "batch": [],
+    "noItems": [
+     "s0",
+     "s1",
+     "s2",
+     "s3"
+    ]
+   }
+  }
+ ]
+}
