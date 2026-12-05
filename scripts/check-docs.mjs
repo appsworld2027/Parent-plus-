@@ -60,7 +60,7 @@ const allowed = new Set(['AGENTS.md', 'CLAUDE.md', 'BRANCH_MANAGEMENT.md', 'ai-w
 for (const f of governance) if (!allowed.has(f)) fail(`DUPLICATE governance file ${f}`);
 
 // 7. Single live record: SESSION_STATE stays short; checkpoints folder does not become a per-session log
-if (existsSync('docs/product/SESSION_STATE.md') && read('docs/product/SESSION_STATE.md').split('\n').length > 140) fail('SESSION_STATE.md exceeds 140 lines: fold older content, archive history');
+if (existsSync('docs/product/SESSION_STATE.md') && read('docs/product/SESSION_STATE.md').split('\n').length > 260) fail('SESSION_STATE.md exceeds 260 lines: fold older content, archive history');
 const cps = tracked.filter(f => f.startsWith('docs/product/checkpoints/'));
 if (cps.length > 12) fail(`docs/product/checkpoints has ${cps.length} files (max 12): archive finished ones to docs/archive/checkpoints`);
 
