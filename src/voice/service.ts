@@ -117,6 +117,7 @@ export function voiceSafetyGlance(drafts: PendingDraft[]): { count: number; titl
 export async function approveVoiceDraft(a: { academy: string; batch: string; draftId: string; items: ReviewItem[]; batchStudents?: { id: string; name: string }[]; coachId?: string; now?: string }, client: ReviewClient = defaultReviewClient()): Promise<{ approved: string[]; skipped: string[]; deliveries: UpdateDeliveryRecord[] }> {
   if (a.items.some(i => !i.decision)) throw new Error('Approve or skip every note first.');
   const approve = a.items.filter(i => i.decision === 'approve'); const skip = a.items.filter(i => i.decision === 'skip');
+  if (!approve.length) throw new Error('There is nothing to send.'); // S-20 N1: nothing approved closes nothing
   if (approve.some(i => isSafetyFlag(i.flag))) throw new Error('A safety note is never sent to parents. Skip it and follow up yourself.');
   const groups = approve.filter(i => i.scope === 'batch'); const kids = a.batchStudents ?? [];
   if (groups.length && !kids.length) throw new Error('No children are enrolled in this class, so there is no one to send the group note to.');
