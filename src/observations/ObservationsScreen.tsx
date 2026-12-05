@@ -107,7 +107,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         if (!mounted.current) return;
         if (saved && (saved.owner !== owner || saved.academy !== academy.id)) {
           // A draft from a different identity is never displayed or resumed.
-          await observationDrafts.clear(); writer.current = observationDrafts.token();
+          setStored(null); // never displayed or resumed; sign-in parks it for its coach, so it is not deleted here
         } else setStored(saved);
       } catch { if (mounted.current) { setStorageBlocked(true); publish('Your saved device draft could not be read. Retry or explicitly discard it before starting another note.'); } }
       try { await refresh(); }
