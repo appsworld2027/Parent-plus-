@@ -19,3 +19,11 @@ export function unwellPlan(sessions: ClassSession[], date: string, batchNames: R
     message: `Class update: your coach is unavailable, so ${batchNames[batchId] ?? 'the class'} on ${dayLabel(list[0].starts_at, tz)} at ${list.map(s => localParts(s.starts_at, tz).time).join(', ')} is cancelled.${tail} We will share a make-up date soon. Reply to this message if you need anything.` }));
   return { sessions: picked, notices, empty: '' };
 }
+
+// W2-T8 (DEBT-07): one stable key per (batch, day, text). The server sends once per key, so a retry after a lost answer cannot tell families twice.
+export function noticeKey(batchId: string, date: string, message: string): string {
+  const input = `${batchId}|${date}|${message}`; const seeds = [0x811c9dc5, 0x01000193, 0x9e3779b1, 0x85ebca6b]; const h: number[] = [];
+  for (const seed of seeds) { let x = seed >>> 0; for (let i = 0; i < input.length; i++) { x ^= input.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; x ^= x >>> 13; } h.push(x >>> 0); }
+  const hex = h.map(n => n.toString(16).padStart(8, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}

@@ -6,7 +6,7 @@ import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { notifyFamilies } from '../today/pushNotify';
 import { cancelClass, loadClasses } from './service';
-import { UNWELL_NOTE_LIMIT, unwellPlan, type UnwellPlan } from './unwell';
+import { UNWELL_NOTE_LIMIT, noticeKey, unwellPlan, type UnwellPlan } from './unwell';
 import type { ClassContext } from './model';
 import type { Notice } from './scheduleNotice';
 
@@ -24,7 +24,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   });
   async function send(list: Notice[], keep: Notice[] = []) {
     const bad: Notice[] = [];
-    for (const n of list) { try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); } catch { bad.push(n); } }
+    for (const n of list) { try { const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, date, n.message) }); if (r.error) throw r.error; const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message); } catch { bad.push(n); } }
     setFailed([...keep, ...bad]); return [...keep, ...bad];
   }
   const confirm = () => void run(async () => {
