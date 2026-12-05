@@ -1,0 +1,2645 @@
+
+Running 69 tests using 4 workers
+
+  ✓   2 testing/v4/e2e/S-02-browser.spec.ts:68:1 › S-02 B1 an unconfirmed account sees M9 and an enabled "Resend confirmation email" control, and is not signed in (2.8s)
+  ✓   1 testing/v4/e2e/S-01-browser.spec.ts:41:1 › S-01 T20 a 14-character password shows M3 and makes zero sign-up requests (2.8s)
+  ✓   4 testing/v4/e2e/S-16-browser.spec.ts:30:1 › S-16 B1 the week lists today's batch with its time and academy, and no child or fee text (3.2s)
+  ✓   3 testing/v4/e2e/S-17-attendance-save.spec.ts:8:1 › S-17 B1 nobody is pre-marked: 3 children, 12 radios, none selected, 0/3 marked (3.5s)
+  ✓   6 testing/v4/e2e/S-01-browser.spec.ts:50:1 › S-01 T21 a password the service reports as leaked (weak_password) shows M5, keeps the email and creates no account (2.4s)
+  ✓   7 testing/v4/e2e/S-16-browser.spec.ts:38:1 › S-16 B2 a cancelled class never reads as a clash and is marked cancelled (2.4s)
+  ✓   5 testing/v4/e2e/S-02-browser.spec.ts:80:1 › S-02 B2 resend sends once, shows neutral M17, then waits 60 s (still disabled near the end, enabled after 60 s) (3.2s)
+  ✓   8 testing/v4/e2e/S-17-attendance-save.spec.ts:14:1 › S-17 B2 saving with unmarked children saves nothing and keeps the marks on screen (2.6s)
+  ✓   9 testing/v4/e2e/S-01-browser.spec.ts:61:1 › S-01 T22 boundary: exactly 15 characters passes the length rule and opens Check your email after one request (1.8s)
+  ✓  10 testing/v4/e2e/S-16-browser.spec.ts:46:1 › S-16 B3 a failed academy is named and the week never reads as empty (2.0s)
+  ✓  11 testing/v4/e2e/S-02-browser.spec.ts:105:1 › S-02 B3 the service send limit shows the same neutral M17 and still starts the wait (no hint the account exists) (2.4s)
+  ✓  12 testing/v4/e2e/S-17-attendance-save.spec.ts:21:1 › S-17 B3 saving with Aarav and Kiara unmarked lists their names: "Not marked: Fictional Aarav, Fictional Kiara" (2.9s)
+  ✓  13 testing/v4/e2e/S-01-browser.spec.ts:69:1 › S-01 T23 a mismatched confirmation shows M4 and makes no request; a short password reports M3 before M4 (2.3s)
+  ✓  14 testing/v4/e2e/S-16-browser.spec.ts:53:1 › S-16 B4 no classes at all shows the exact empty message and no warning (2.2s)
+  ✓  17 testing/v4/e2e/S-01-browser.spec.ts:80:1 › S-01 T24 offline sign-up shows M11 and keeps the entries; no account and no Check-your-email view (2.1s)
+  ✓  15 testing/v4/e2e/S-02-browser.spec.ts:117:1 › S-02 B4 the 60 s wait survives a reload and is not restarted (3.3s)
+  ✓  16 testing/v4/e2e/S-17-attendance-save.spec.ts:25:1 › S-17 B4 the roster changes while marking: the save is refused, nothing is saved, the coach keeps the marks (3.5s)
+  ✓  20 testing/v4/e2e/S-02-browser.spec.ts:137:1 › S-02 B5 an offline resend shows M11 and does not start the wait (1.9s)
+  ✓  21 testing/v4/e2e/S-17-attendance-save.spec.ts:35:1 › S-17 B5 a roster change says "The roster changed while you were marking. Review it, then save again." (1.9s)
+  ✓  18 testing/v4/e2e/blocked.ts:23:10 › S-16 B5 a private lesson 17:30-18:00 over the 17:00-18:00 batch is added and both are marked "Clash: overlaps <place>." [BLOCKED-BY P42] (5.4s)
+  ✓  22 testing/v4/e2e/S-02-browser.spec.ts:149:1 › S-02 B6 a wrong password shows M8 only: no resend control and no hint about which part was wrong (2.2s)
+  ✓  23 testing/v4/e2e/S-17-attendance-save.spec.ts:42:1 › S-17 B6 a double tap on Save sends one save and shows one success (3.1s)
+  ✓  25 testing/v4/e2e/S-02-browser.spec.ts:159:1 › S-02 B7 a confirmation link opened on another device does not sign that device in and shows the exact guidance (1.9s)
+  ✓  19 testing/v4/e2e/blocked.ts:23:10 › S-01 T25 a 15+ character password containing a banned word (my-password-is-long) shows M5 locally with zero requests [BLOCKED-BY P28] (6.5s)
+  ✓  24 testing/v4/e2e/blocked.ts:23:10 › S-16 B6 two places 20 minutes apart show "Only 20 minutes to reach the next place." [BLOCKED-BY P42] (5.1s)
+  ✓  26 testing/v4/e2e/S-17-attendance-save.spec.ts:49:1 › S-17 B7 a saved class cannot be saved twice: tapping Save again must not send another save (3.8s)
+  ✓  27 testing/v4/e2e/S-02-browser.spec.ts:185:1 › S-02 B8 boundary: a far-future stored wait is capped at 60 s, and a bad stored value (NaN, negative) cannot lock the control (5.6s)
+  ✓  30 testing/v4/e2e/S-17-attendance-save.spec.ts:58:1 › S-17 B8 a saved mark changes only with a reason: the correction button stays disabled until a reason of 3+ characters, then the history shows both (2.7s)
+  ✓  28 testing/v4/e2e/blocked.ts:23:10 › S-01 T25 a 15+ character password containing a banned word (abc123456abcdefg) shows M5 locally with zero requests [BLOCKED-BY P28] (6.8s)
+  ✓  29 testing/v4/e2e/blocked.ts:23:10 › S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not [BLOCKED-BY P42] (4.8s)
+  ✓  31 testing/v4/e2e/S-18-one-minute-class.spec.ts:21:1 › S-18 B1 the 3 suggested children are the longest-unnoticed among those present or late: Kiara (never), Ria, Aarav; absent Dev and excused Farid are not offered (3.4s)
+  ✓  32 testing/v4/e2e/S-17-attendance-save.spec.ts:71:1 › S-17 B9 two devices: another device saved first; this stale screen is refused and the other device marks are not overwritten (3.3s)
+  ✓  35 testing/v4/e2e/S-18-one-minute-class.spec.ts:29:1 › S-18 B2 fewer than 3 eligible: 2 present children give exactly 2 suggestions, no filler (2.2s)
+  ✓  36 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:15:1 › S-19 B0 going offline shows the honest banner: "You are offline. Saved data may be out of date. Changes are refused or kept as drafts." (2.0s)
+  ✓  34 testing/v4/e2e/blocked.ts:23:10 › S-16 B8 the screen states the privacy rule for other academies [BLOCKED-BY P42] (5.3s)
+  ✓  37 testing/v4/e2e/S-18-one-minute-class.spec.ts:34:1 › S-18 B3 nobody present: no one can be noticed and the box says so (2.5s)
+  ✓  33 testing/v4/e2e/blocked.ts:23:10 › S-01 T25 a 15+ character password containing a banned word (QWERTY-xyz-lantern) shows M5 locally with zero requests [BLOCKED-BY P28] (6.8s)
+  ✓  38 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:19:1 › S-19 B1 offline Save: nothing is saved on the server and no success message appears (2.9s)
+  ✓  39 testing/v4/e2e/S-20-voice-happy-path.spec.ts:9:1 › S-20 B1 speak, review five notes (four children and the class), approve: five in-app updates, one per child plus one for the class, nothing by WhatsApp (3.1s)
+  ✓  40 testing/v4/e2e/S-18-one-minute-class.spec.ts:39:1 › S-18 B4 ties are stable: two never-noticed children are offered in name order every time (3.6s)
+  ✓  42 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:25:1 › S-19 B2 offline Save keeps every mark on screen as an unsent draft (3.2s)
+  ✓  43 testing/v4/e2e/S-20-voice-happy-path.spec.ts:28:1 › S-20 B2 N2 a double tap on Send publishes once (2.4s)
+  ✓  44 testing/v4/e2e/S-18-one-minute-class.spec.ts:44:1 › S-18 B5 the scripted one-minute class (attendance, 2 taps, save notes) finishes in under 60 seconds (2.5s)
+  ✓  45 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:30:1 › S-19 B3 the offline message is exactly "Not saved. You are offline. Your marks are kept as an unsent draft." (2.6s)
+  ✓  46 testing/v4/e2e/S-21-needs-assigning.spec.ts:14:1 › S-21 B1 the shared-name sentence waits unassigned and Send is disabled; nothing is queued for any family (2.1s)
+  ✓  41 testing/v4/e2e/blocked.ts:23:10 › S-01 T26 order: a banned-word password with a mismatched confirmation reports M5 before M4 [BLOCKED-BY P28] (7.1s)
+  ✓  50 testing/v4/e2e/S-01-browser.spec.ts:109:1 › S-01 T27 invalid email shows M1 and empty password shows M2, each with zero requests (2.5s)
+  ✓  49 testing/v4/e2e/S-21-needs-assigning.spec.ts:21:1 › S-21 B2 N1 assigning the sentence to Ria Das enables Send; the choice is saved first and only Ria Das gets that note (3.4s)
+  ✓  47 testing/v4/e2e/S-18-one-minute-class.spec.ts:56:1 › S-18 B6 a group update naming a child is refused and cannot be previewed (4.3s)
+  ✓  48 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:34:1 › S-19 B4 the draft survives a refresh: after reconnecting and reloading, the marks come back as an unsent draft to review (4.7s)
+  ✓  51 testing/v4/e2e/S-01-browser.spec.ts:121:1 › S-01 T28 boundary: length counts characters, so 15 emoji pass the length rule (2.0s)
+  ✓  52 testing/v4/e2e/S-21-needs-assigning.spec.ts:32:1 › S-21 B3 N2 skipping (discarding) the sentence enables Send; only the first child’s note is queued and the item is closed as skipped (3.5s)
+  ✓  53 testing/v4/e2e/S-18-one-minute-class.spec.ts:61:1 › S-18 B7 after attendance the class asks what was done: "What did the class do?" with "Tap what applies." (topics are tapped, never typed first) (4.1s)
+  ✓  55 testing/v4/e2e/S-23-cross-child-mention.spec.ts:8:1 › S-23 B1 assigning "Ria made a bowl, unlike Aarav ..." to Ria and sending is refused with "Remove Aarav from Ria’s note ..." and no update is queued (3.5s)
+  ✓  56 testing/v4/e2e/S-21-needs-assigning.spec.ts:41:1 › S-21 B4 the screen has a "Needs assigning (1)" section and says "Assign or discard 1 unassigned item first." (2.6s)
+  ✓  58 testing/v4/e2e/S-24-transcription-retry.spec.ts:13:1 › S-24 B1 after a transcription failure the recording is kept, nothing is sent and nothing is discarded (2.0s)
+  ✓  57 testing/v4/e2e/S-18-one-minute-class.spec.ts:66:1 › S-18 B8 a topic is never counted as a child achievement: "A class topic is never counted as any child’s achievement." (3.3s)
+  ✓  54 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:42:1 › S-19 B5 reconnecting never sends the draft by itself: 3 seconds back online, still no save request and no success message (6.8s)
+  ✓  59 testing/v4/e2e/S-25-recording-cap.spec.ts:15:1 › S-25 B1 at 179 s the recorder is still recording and nothing has been uploaded (2.9s)
+  ✓  60 testing/v4/e2e/S-24-transcription-retry.spec.ts:19:1 › S-24 B2 a "Try again" button asks for the draft again with the SAME recording and then shows the review (3.2s)
+  ✓  61 testing/v4/e2e/S-26-photo-consent.spec.ts:23:1 › S-26 B1 the photo of a child with no consent cannot be ticked, the screen says everyone pictured needs sharing permission, and the text-only note for her still shares with no photo (3.7s)
+  ✓  62 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:47:1 › S-19 B6 after reconnecting, the coach saves on purpose: the same draft is saved once and the success message appears only then (4.4s)
+  ✓  63 testing/v4/e2e/S-25-recording-cap.spec.ts:22:1 › S-25 B2 at 180 s it stops by itself and uploads exactly one 180 second note (no loss), then asks for the draft once (3.8s)
+  ✓  64 testing/v4/e2e/S-24-transcription-retry.spec.ts:27:1 › S-24 B3 the failure screen promises the retention: "The audio is kept up to 24 hours. Nothing was sent." (3.2s)
+  ✓  65 testing/v4/e2e/S-26-photo-consent.spec.ts:34:1 › S-26 B2 the block says whose consent is missing: "Media blocked. No recorded ... consent for Fictional Ria." (4.0s)
+  ✓  67 testing/v4/e2e/S-25-recording-cap.spec.ts:30:1 › S-25 B3 N1 one second past the cap changes nothing: still exactly one note (2.9s)
+  ✓  66 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:53:1 › S-19 B7 a second device edited meanwhile: the old draft is not applied silently; the server marks stay and the coach is asked to review (4.3s)
+  ✓  68 testing/v4/e2e/S-25-recording-cap.spec.ts:36:1 › S-25 B4 the coach is told why it stopped, exactly once: "Reached 180 seconds. We used what was said." (1.8s)
+  ✓  69 testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts:61:1 › S-19 B8 offline correction of a saved mark changes nothing and shows no success (1.8s)
+
+  69 passed (1.0m)
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/parent-plus-/node_modules/.bin/playwright",
+      "test",
+      "e2e/qa-hosted/coach-v1-v4.spec.ts",
+      "testing/v4/e2e/S-01-browser.spec.ts",
+      "testing/v4/e2e/S-02-browser.spec.ts",
+      "testing/v4/e2e/S-16-browser.spec.ts",
+      "testing/v4/e2e/S-17-attendance-save.spec.ts",
+      "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+      "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+      "testing/v4/e2e/S-20-voice-happy-path.spec.ts",
+      "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+      "testing/v4/e2e/S-23-cross-child-mention.spec.ts",
+      "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+      "testing/v4/e2e/S-25-recording-cap.spec.ts",
+      "testing/v4/e2e/S-26-photo-consent.spec.ts",
+      "--reporter=list,json",
+      "--workers=4"
+    ],
+    "configFile": "/home/claude/parent-plus-/playwright.config.ts",
+    "rootDir": "/home/claude/parent-plus-",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/claude/parent-plus-/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/parent-plus-",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/claude/parent-plus-/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "",
+        "testDir": "/home/claude/parent-plus-",
+        "snapshotDir": "/home/claude/parent-plus-",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000,
+        "use": {
+          "baseURL": "https://parent-plus-varcel-q40h15zo4-appsworld2027.vercel.app",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "testing/v4/e2e/S-01-browser.spec.ts",
+      "file": "testing/v4/e2e/S-01-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-01 T20 a 14-character password shows M3 and makes zero sign-up requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2806,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:25.580Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-cccb2442c39b93448977",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "S-01 T21 a password the service reports as leaked (weak_password) shows M5, keeps the email and creates no account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2389,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:29.331Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-c507d8768bef22308ed1",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 50,
+          "column": 1
+        },
+        {
+          "title": "S-01 T22 boundary: exactly 15 characters passes the length rule and opens Check your email after one request",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1765,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:31.762Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-2018553a462d70408605",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "S-01 T23 a mismatched confirmation shows M4 and makes no request; a short password reports M3 before M4",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2345,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:33.564Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-d7871f456a01d3b51b30",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "S-01 T24 offline sign-up shows M11 and keeps the entries; no account and no Check-your-email view",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2060,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:35.965Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-529daaba67a9701fa4a7",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "S-01 T25 a 15+ character password containing a banned word (my-password-is-long) shows M5 locally with zero requests [BLOCKED-BY P28]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6550,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:38.059Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-d9af9d4c9901a710be74",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-01 T25 a 15+ character password containing a banned word (abc123456abcdefg) shows M5 locally with zero requests [BLOCKED-BY P28]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6761,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:44.632Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-6ca6ca0e2bed14ce23a6",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-01 T25 a 15+ character password containing a banned word (QWERTY-xyz-lantern) shows M5 locally with zero requests [BLOCKED-BY P28]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6833,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:51.408Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-6a7b6448446ffd25ada0",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-01 T26 order: a banned-word password with a mismatched confirmation reports M5 before M4 [BLOCKED-BY P28]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7081,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:58.278Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-7c991dec592fe0501f55",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-01 T27 invalid email shows M1 and empty password shows M2, each with zero requests",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2471,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:05.393Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-814840b2494fc77c8698",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "S-01 T28 boundary: length counts characters, so 15 emoji pass the length rule",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1963,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:07.897Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "89339608304b65d0b823-281df34d7a104c184d58",
+          "file": "testing/v4/e2e/S-01-browser.spec.ts",
+          "line": 121,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-02-browser.spec.ts",
+      "file": "testing/v4/e2e/S-02-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-02 B1 an unconfirmed account sees M9 and an enabled \"Resend confirmation email\" control, and is not signed in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2801,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:25.577Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-66cf0f13d2c8e0978efd",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "S-02 B2 resend sends once, shows neutral M17, then waits 60 s (still disabled near the end, enabled after 60 s)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3245,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:29.297Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-4ea8c61c02e8c1a2216e",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 80,
+          "column": 1
+        },
+        {
+          "title": "S-02 B3 the service send limit shows the same neutral M17 and still starts the wait (no hint the account exists)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2394,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:32.582Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-6570bd15748ad3c50105",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 105,
+          "column": 1
+        },
+        {
+          "title": "S-02 B4 the 60 s wait survives a reload and is not restarted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3305,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:34.990Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-f86489ac23b8912bf6b3",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "S-02 B5 an offline resend shows M11 and does not start the wait",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1916,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:38.320Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-01a0465f515600505894",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 137,
+          "column": 1
+        },
+        {
+          "title": "S-02 B6 a wrong password shows M8 only: no resend control and no hint about which part was wrong",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2214,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:40.248Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-2fe195b520b97675218b",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 149,
+          "column": 1
+        },
+        {
+          "title": "S-02 B7 a confirmation link opened on another device does not sign that device in and shows the exact guidance",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1856,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:42.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-90e928c053f9b9d1524c",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "S-02 B8 boundary: a far-future stored wait is capped at 60 s, and a bad stored value (NaN, negative) cannot lock the control",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5606,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:44.356Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "cbf7f3ac70460390ae58-24185a3bf0de7b5532d3",
+          "file": "testing/v4/e2e/S-02-browser.spec.ts",
+          "line": 185,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-16-browser.spec.ts",
+      "file": "testing/v4/e2e/S-16-browser.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-16 B1 the week lists today's batch with its time and academy, and no child or fee text",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3243,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:25.626Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-82a7ceffd91bf147dba7",
+          "file": "testing/v4/e2e/S-16-browser.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "S-16 B2 a cancelled class never reads as a clash and is marked cancelled",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2411,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:29.735Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-24d70e80fea3a7e05551",
+          "file": "testing/v4/e2e/S-16-browser.spec.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "S-16 B3 a failed academy is named and the week never reads as empty",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2039,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:32.166Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-43c4adfee517822fa2d3",
+          "file": "testing/v4/e2e/S-16-browser.spec.ts",
+          "line": 46,
+          "column": 1
+        },
+        {
+          "title": "S-16 B4 no classes at all shows the exact empty message and no warning",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2212,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:34.221Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-78b998c8156748a59df8",
+          "file": "testing/v4/e2e/S-16-browser.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "S-16 B5 a private lesson 17:30-18:00 over the 17:00-18:00 batch is added and both are marked \"Clash: overlaps <place>.\" [BLOCKED-BY P42]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5368,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:36.448Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-394e4f29f3ae4b9c909e",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-16 B6 two places 20 minutes apart show \"Only 20 minutes to reach the next place.\" [BLOCKED-BY P42]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5103,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:41.843Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-36132ff1bb6284a543aa",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not [BLOCKED-BY P42]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 4781,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:46.974Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-24d82aad73ec5143a163",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        },
+        {
+          "title": "S-16 B8 the screen states the privacy rule for other academies [BLOCKED-BY P42]",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 5290,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:51.792Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "1de538071b3ca3095f9a-a3469e262c342e920ec5",
+          "file": "testing/v4/e2e/blocked.ts",
+          "line": 23,
+          "column": 10
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+      "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-17 B1 nobody is pre-marked: 3 children, 12 radios, none selected, 0/3 marked",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3503,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:25.607Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-3325cc03208e0fae008d",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 8,
+          "column": 1
+        },
+        {
+          "title": "S-17 B2 saving with unmarked children saves nothing and keeps the marks on screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2618,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:30.008Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-5a466fd7ec61885fcb08",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "S-17 B3 saving with Aarav and Kiara unmarked lists their names: \"Not marked: Fictional Aarav, Fictional Kiara\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2867,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:32.650Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-1388ec2d83e6b65f75ee",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "S-17 B4 the roster changes while marking: the save is refused, nothing is saved, the coach keeps the marks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3522,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:35.550Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-f801b61d35c06b600b61",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "S-17 B5 a roster change says \"The roster changed while you were marking. Review it, then save again.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:39.098Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-923428ba13e5e7d6f005",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 35,
+          "column": 1
+        },
+        {
+          "title": "S-17 B6 a double tap on Save sends one save and shows one success",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3083,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:41.019Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-15d7eb0ac1ec9ac94f60",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "S-17 B7 a saved class cannot be saved twice: tapping Save again must not send another save",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3755,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:44.124Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-1160e7334652bad57e94",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 49,
+          "column": 1
+        },
+        {
+          "title": "S-17 B8 a saved mark changes only with a reason: the correction button stays disabled until a reason of 3+ characters, then the history shows both",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2746,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:47.906Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-ca7f72af07a0de003564",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 58,
+          "column": 1
+        },
+        {
+          "title": "S-17 B9 two devices: another device saved first; this stale screen is refused and the other device marks are not overwritten",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3272,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:50.678Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a42fefac7e65f345aba7-9fb2a87006d17069b654",
+          "file": "testing/v4/e2e/S-17-attendance-save.spec.ts",
+          "line": 71,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+      "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-18 B1 the 3 suggested children are the longest-unnoticed among those present or late: Kiara (never), Ria, Aarav; absent Dev and excused Farid are not offered",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3390,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:49.982Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-9d1397793fc68a334e10",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "S-18 B2 fewer than 3 eligible: 2 present children give exactly 2 suggestions, no filler",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2175,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:53.389Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-418a210fb1d93a2006ed",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 29,
+          "column": 1
+        },
+        {
+          "title": "S-18 B3 nobody present: no one can be noticed and the box says so",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2519,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:55.580Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-698c99b066f73c7dddca",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "S-18 B4 ties are stable: two never-noticed children are offered in name order every time",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3587,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:58.113Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-0258869fafc3761572f1",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "S-18 B5 the scripted one-minute class (attendance, 2 taps, save notes) finishes in under 60 seconds",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2508,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:01.722Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-a8d00af0ce7d8cd2af76",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 44,
+          "column": 1
+        },
+        {
+          "title": "S-18 B6 a group update naming a child is refused and cannot be previewed",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4259,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:04.260Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-19b6ee0bc9a5ab1576e7",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 56,
+          "column": 1
+        },
+        {
+          "title": "S-18 B7 after attendance the class asks what was done: \"What did the class do?\" with \"Tap what applies.\" (topics are tapped, never typed first)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4078,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:08.550Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-a5de49f51d91a7a0e940",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 61,
+          "column": 1
+        },
+        {
+          "title": "S-18 B8 a topic is never counted as a child achievement: \"A class topic is never counted as any child’s achievement.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3296,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:12.645Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b723518cfa9fd35f3cf4-81e17b36c2c7d6f9f8ab",
+          "file": "testing/v4/e2e/S-18-one-minute-class.spec.ts",
+          "line": 66,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+      "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-19 B0 going offline shows the honest banner: \"You are offline. Saved data may be out of date. Changes are refused or kept as drafts.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2009,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:53.977Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-b570efe080affb0a85a3",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "S-19 B1 offline Save: nothing is saved on the server and no success message appears",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2879,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:56.005Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-63dc8ea1cbab0276860c",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "S-19 B2 offline Save keeps every mark on screen as an unsent draft",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3221,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:58.904Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-6ace3fa22c0b59a06189",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "S-19 B3 the offline message is exactly \"Not saved. You are offline. Your marks are kept as an unsent draft.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2627,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:02.146Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-40e056b4bf95c9bd083d",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "S-19 B4 the draft survives a refresh: after reconnecting and reloading, the marks come back as an unsent draft to review",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4672,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:04.791Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-09df4c4e353f662b767e",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "S-19 B5 reconnecting never sends the draft by itself: 3 seconds back online, still no save request and no success message",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 6840,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:09.486Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-7104335a12c2b6c6cf38",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 42,
+          "column": 1
+        },
+        {
+          "title": "S-19 B6 after reconnecting, the coach saves on purpose: the same draft is saved once and the success message appears only then",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4397,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:16.345Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-d41bea2b34530a7b41e1",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 47,
+          "column": 1
+        },
+        {
+          "title": "S-19 B7 a second device edited meanwhile: the old draft is not applied silently; the server marks stay and the coach is asked to review",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 4278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:20.761Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-8740316b2bd9193edfd7",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "S-19 B8 offline correction of a saved mark changes nothing and shows no success",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:25.063Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a9039bb1b54c202d0d3e-aac8ff72b001eac9402a",
+          "file": "testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts",
+          "line": 61,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-20-voice-happy-path.spec.ts",
+      "file": "testing/v4/e2e/S-20-voice-happy-path.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-20 B1 speak, review five notes (four children and the class), approve: five in-app updates, one per child plus one for the class, nothing by WhatsApp",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3081,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:27:57.135Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c50c8b1195292b441c15-ac3f67b6bca8ef0b4e10",
+          "file": "testing/v4/e2e/S-20-voice-happy-path.spec.ts",
+          "line": 9,
+          "column": 1
+        },
+        {
+          "title": "S-20 B2 N2 a double tap on Send publishes once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2434,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:00.245Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c50c8b1195292b441c15-c1efc2798a79050a3042",
+          "file": "testing/v4/e2e/S-20-voice-happy-path.spec.ts",
+          "line": 28,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+      "file": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-21 B1 the shared-name sentence waits unassigned and Send is disabled; nothing is queued for any family",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2102,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:02.723Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ec4a8c91d41ac86a37f-97ff66d76b504363a62d",
+          "file": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+          "line": 14,
+          "column": 1
+        },
+        {
+          "title": "S-21 B2 N1 assigning the sentence to Ria Das enables Send; the choice is saved first and only Ria Das gets that note",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3392,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:04.842Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ec4a8c91d41ac86a37f-eb2b484eb2313bc0612e",
+          "file": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+          "line": 21,
+          "column": 1
+        },
+        {
+          "title": "S-21 B3 N2 skipping (discarding) the sentence enables Send; only the first child’s note is queued and the item is closed as skipped",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3461,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:08.249Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ec4a8c91d41ac86a37f-419c793ac1b0dc7dceb4",
+          "file": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "S-21 B4 the screen has a \"Needs assigning (1)\" section and says \"Assign or discard 1 unassigned item first.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2597,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:11.746Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5ec4a8c91d41ac86a37f-2a15946c53ac95008e20",
+          "file": "testing/v4/e2e/S-21-needs-assigning.spec.ts",
+          "line": 41,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-23-cross-child-mention.spec.ts",
+      "file": "testing/v4/e2e/S-23-cross-child-mention.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-23 B1 assigning \"Ria made a bowl, unlike Aarav ...\" to Ria and sending is refused with \"Remove Aarav from Ria’s note ...\" and no update is queued",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3485,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:09.911Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "3f59c7e0f54f23f42de0-0dd046784158e9450cfd",
+          "file": "testing/v4/e2e/S-23-cross-child-mention.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+      "file": "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-24 B1 after a transcription failure the recording is kept, nothing is sent and nothing is discarded",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1979,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:13.428Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "03468442222f322d7336-91ce5fdae64e2251c2b6",
+          "file": "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+          "line": 13,
+          "column": 1
+        },
+        {
+          "title": "S-24 B2 a \"Try again\" button asks for the draft again with the SAME recording and then shows the review",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3181,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:15.431Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "03468442222f322d7336-ef793afa003d6729f41c",
+          "file": "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+          "line": 19,
+          "column": 1
+        },
+        {
+          "title": "S-24 B3 the failure screen promises the retention: \"The audio is kept up to 24 hours. Nothing was sent.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3211,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:18.634Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "03468442222f322d7336-c22dea08504a3f1a0487",
+          "file": "testing/v4/e2e/S-24-transcription-retry.spec.ts",
+          "line": 27,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+      "file": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-25 B1 at 179 s the recorder is still recording and nothing has been uploaded",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2941,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:14.357Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a681774fa640b251aab1-ebe5ccf8c592ef264ac4",
+          "file": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "S-25 B2 at 180 s it stops by itself and uploads exactly one 180 second note (no loss), then asks for the draft once",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3763,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:17.312Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a681774fa640b251aab1-3bcd2422c9f6b65c5ad2",
+          "file": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+          "line": 22,
+          "column": 1
+        },
+        {
+          "title": "S-25 B3 N1 one second past the cap changes nothing: still exactly one note",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2899,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:21.103Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a681774fa640b251aab1-e781e86a06adb15a5256",
+          "file": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+          "line": 30,
+          "column": 1
+        },
+        {
+          "title": "S-25 B4 the coach is told why it stopped, exactly once: \"Reached 180 seconds. We used what was said.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1782,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:24.021Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a681774fa640b251aab1-e98ad990457ea76172ba",
+          "file": "testing/v4/e2e/S-25-recording-cap.spec.ts",
+          "line": 36,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "testing/v4/e2e/S-26-photo-consent.spec.ts",
+      "file": "testing/v4/e2e/S-26-photo-consent.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-26 B1 the photo of a child with no consent cannot be ticked, the screen says everyone pictured needs sharing permission, and the text-only note for her still shares with no photo",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3727,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:15.965Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e4c8ddd55904e6578ca0-ec5df89d96ccbe86c907",
+          "file": "testing/v4/e2e/S-26-photo-consent.spec.ts",
+          "line": 23,
+          "column": 1
+        },
+        {
+          "title": "S-26 B2 the block says whose consent is missing: \"Media blocked. No recorded ... consent for Fictional Ria.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4002,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:28:19.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "e4c8ddd55904e6578ca0-4d11625eef291d4418c6",
+          "file": "testing/v4/e2e/S-26-photo-consent.spec.ts",
+          "line": 34,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T17:27:24.159Z",
+    "duration": 62886.851,
+    "expected": 69,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

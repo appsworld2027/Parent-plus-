@@ -74,4 +74,18 @@ describe('SupportCasesCard', () => {
     await type('Problem description', 'Login failed for aarav@x.com again'); expect(el('Report preview')).toBeNull();
     await click('Share problem report'); expect(text()).toContain('Remove emails and phone numbers before sharing.'); expect(d).not.toHaveBeenCalled();
   });
+  it('SC-10 (S-44) an urgent case whose alert is not confirmed (plain id answer) fails closed: call now, and a failed retry keeps it', async () => {
+    const rows: any[] = []; const calls: string[] = [];
+    await mount(client(rows, (n: string) => { calls.push(n); if (n === 'open_support_case') { rows.push(sc('c1', 'Fictional fall at gate', 'urgent')); return { data: 'c1', error: null }; } return { data: null, error: { message: 'x' } }; }));
+    await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fall at gate'); await click('Add case');
+    expect(text()).toContain('No alert was confirmed. Call them now. In immediate danger, call 112.'); expect(text()).toContain('Urgent · other: Fictional fall at gate');
+    await click('Send alert again'); expect(calls).toEqual(['open_support_case', 'alert_case_owner']);
+    expect(text()).toContain('The alert failed again. Call them now.'); expect(text()).toContain('Call them now. In immediate danger, call 112.');
+  });
+  it('SC-11 (S-44) a normal case never shows call now, and the emergency notice is shown even when cases cannot load', async () => {
+    await mount(client([], () => ({ data: 'c2', error: null })));
+    await type('Case summary', 'Fictional fee query'); await click('Add case'); expect(text()).toContain('Case added.'); expect(text()).not.toMatch(/call them now/i);
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount(client([], () => ({}), true)); expect(text()).toContain('Not an emergency service. In immediate danger, call 112.'); expect(el('Add case')).not.toBeNull();
+  });
 });
