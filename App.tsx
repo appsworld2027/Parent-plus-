@@ -17,6 +17,7 @@ import { ParentConnectionApprovals } from './src/parent/ParentConnectionApproval
 import ParentApp from './src/parent/ParentApp';
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
+import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
 import { ListingScreen } from './src/provider/ListingScreen';
@@ -256,6 +257,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         })() : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
+          {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
+          {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles
             metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}
             next={header?.next ?? null} onMetric={setMetricOpen} onOpenClass={id => { setClassLaunch({ session: id }); navigate('Schedule'); }} />}
