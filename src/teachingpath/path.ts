@@ -1,3 +1,5 @@
+import { promiseIn, PROMISE_REFUSAL } from './promise';
+export { promiseIn };
 // Coach Plus slice B1: teaching path. Pure rules, no network. AI only drafts; nothing reaches parents until the coach approves.
 export type Stage = { name: string; when: string; acts: string[]; signs: string[] };
 export type PathVersion = { version: number; stages: Stage[]; approvedAt: string; shared?: boolean };
@@ -16,6 +18,8 @@ export function validateStages(stages: Stage[]): string | null {
     if (!s.name.trim()) return `${at}give it a name.`;
     if (s.acts.length > MAX_ITEMS || s.signs.length > MAX_ITEMS) return `${at}use up to ${MAX_ITEMS} activities and ${MAX_ITEMS} signs.`;
     for (const t of [s.name, s.when, ...s.acts, ...s.signs]) if (t.length > MAX_TEXT) return `${at}keep each line to ${MAX_TEXT} characters or fewer.`;
+    const promised = promiseIn([s.name, s.when, ...s.acts, ...s.signs]);
+    if (promised) return `${at}"${promised}" ${PROMISE_REFUSAL}. Say what the class does or what you see, not what will happen.`;
   }
   return null;
 }
