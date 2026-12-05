@@ -22,3 +22,21 @@ Author evidence only. The independent G4 reviewer is requested through P28 after
 
 ## Still open
 S-33 U3 to U6 (P52). Mount of MyWeekCard (call `buildWeek(academies, start, ownSlots)`), CheckinsCard and the whole-day cancel / notice hooks (`cancel_classes_for_day`, `mark_class_notice_sent`) on Today belongs to P52. Hosted apply of the five candidates: see PR body.
+
+## G4 review P79 fixes (P74, branch ai/v4-classday5-20261205)
+| Item | Result | Evidence |
+|---|---|---|
+| F2 drift: candidate 1850 `post_batch_announcement` keeps `claim_broadcast` (hosted already had it) | PASS | `tests/announcement-preview-once-rate-limit.test.ts` (11th post refused 54000) shown failing, then passing; `testing/v4/db/classday` 91 PASS |
+| S-37 T3 button reads exactly "Send in Parent Plus" (v4 `V.checkins`) | PASS | S-37-browser 6/6 PASS; S-37 B1 line in `classday/s16-s37-today-cards.spec.ts` changes on #260 (P70) |
+| S-16 sentences: short gap on the later item only, clash names the room/place (`label`), `addOwnSlot` | PASS (my side) | `tests/classes-weekclash-v4.test.ts`, `tests/own-slots.test.ts`; S-16 B1, B5-B8 browser legs wait for P70's MyWeekCard changes (warning as its own text, privacy line, "Add your own slot" form, `loadOwnSlots` wiring) |
+| S-38 G1-G4 v4 copy | PASS strict | `V4_STRICT=1` S-38-browser + s38-block-report 20/20; `tests/component/MessageThread.v4.interact.test.tsx` 4 PASS |
+
+### PM exception (PROVISIONAL, P74, 5 Dec): S-15 T8
+S-15 T8 asks for the button "Preview dates" and the empty line "Nothing new: they already exist or fall on holidays.". The same oracle file's T1 to T7 click "Preview repeating classes" (product copy accepted in `testing/v4/scenarios/S-15-*.md`), so one button cannot satisfy both. Decision: keep "Preview repeating classes" with S-15 PROVISIONAL A (first date + weeks); S-15 T8 stays blockedPage. Options: (A, chosen) keep product copy; (B) rename to "Preview dates" and change T1 to T7 (oracle change by P45); (C) build the v4 day-chip control and its copy together. Reason: the v4 copy belongs with the v4 control (option C), which is a founder/PM choice.
+
+### Screens vs prototype v4 (screens/)
+| Screen | App | Prototype | Difference |
+|---|---|---|---|
+| S-37 check-in | S-37-checkin.png (card on Today) | prototype-S-37-checkins.png (own screen) | Same heading, fact line and "Send in Parent Plus"; app message also names the academy and signs "— Your coach"; app's Dismiss is "Dismiss for <child>" (oracle T4); app shows the card on Today instead of a separate screen. The "Signed in" toast is still visible in the app shot |
+| S-33 I cannot teach today | NOT RUN in app (P70's UnwellCard is on #260, not merged) | prototype-S-33-unwell.png, prototype-S-33-cancelled.png | Prototype: "Cancel today’s classes" then a "Yes, cancel" confirm, then "Today is cancelled · Send each notice yourself." with per-batch notices (send shown as simulated WhatsApp; Parent Plus sends in the app only) |
+| S-34 class cancelled | NOT RUN in app (#252 not merged) | prototype-S-34-class.png | Prototype: status Cancelled with the reason, "Families have not been told about this change.", "Send notice to 8 families", Restore class |
