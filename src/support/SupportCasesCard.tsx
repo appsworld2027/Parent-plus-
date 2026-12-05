@@ -5,15 +5,15 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { diagnosticBuild } from '../version';
 import { deliverFile } from '../settings/deliver';
-import { CATEGORIES, OUTCOMES, buildProblemReport, cutChars, checkProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
+import { CATEGORIES, OUTCOMES, buildProblemReport, cutChars, checkProblemText, scrubProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
 
 // Support cases (G8). Private to the coach; a case closes only with an outcome. "Report a problem" stores nothing.
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, text, onPress, disabled, soft }: { label: string; text?: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{text ?? label}</Text></Pressable>;
-export function SupportCasesCard({ academy, client = supabase as unknown as Client | null, deliver = (n: string, t: string) => deliverFile(n, t, 'text/plain'), build = diagnosticBuild }: { academy: string; client?: Client | null; deliver?: (n: string, t: string) => Promise<boolean>; build?: string }) {
+export function SupportCasesCard({ academy, client = supabase as unknown as Client | null, deliver = (n: string, t: string) => deliverFile(n, t, 'text/plain'), build = diagnosticBuild, names }: { academy: string; client?: Client | null; deliver?: (n: string, t: string) => Promise<boolean>; build?: string; names?: string[] }) {
   const [rows, setRows] = useState<SupportCase[] | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [cat, setCat] = useState<Category>('other'), [urgent, setUrgent] = useState(false);
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [problem, setProblem] = useState(''), [pErr, setPErr] = useState(''), [pMsg, setPMsg] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [problem, setProblem] = useState(''), [pErr, setPErr] = useState(''), [pMsg, setPMsg] = useState(''), [preview, setPreview] = useState(''), [pNote, setPNote] = useState('');
   const lock = useRef(false), shareLock = useRef(false), hasRows = useRef(false);
   const load = useCallback(async (): Promise<boolean> => {
     if (!client) { setFailed(true); return false; }
@@ -31,14 +31,37 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
   async function share() {
     if (shareLock.current) return; shareLock.current = true; try { await shareInner(); } finally { shareLock.current = false; }
   }
+  // Names the app knows (students and their contacts) are scrubbed too. If they cannot be read, the coach is told to check names themselves.
+  async function knownNames(): Promise<string[] | null> {
+    if (names) return names; if (!client) return null;
+    try {
+      const [st, ct] = await Promise.all([client.from('students').select('name').eq('academy_id', academy).limit(2000), client.from('student_contacts').select('name').eq('academy_id', academy).limit(4000)]);
+      if (st.error || ct.error) return null; return [...(st.data ?? []), ...(ct.data ?? [])].map((r: { name?: unknown }) => (typeof r.name === 'string' ? r.name : '')).filter(Boolean);
+    } catch { return null; }
+  }
+  async function prepare() {
+    if (shareLock.current) return; shareLock.current = true;
+    try {
+      if (!problem.trim()) { setPErr('Describe what went wrong.'); setPMsg(''); return; }
+      const known = await knownNames(); const note = scrubProblemText(problem.trim(), known ?? []);
+      const bad = checkProblemText(note); if (bad) { setPErr(bad); setPMsg(''); setPreview(''); return; }
+      setPErr(''); setPMsg(''); setPreview(buildProblemReport(note, build));
+      setPNote(known ? '' : 'Student names could not be checked. Remove any names yourself.');
+    } finally { shareLock.current = false; }
+  }
   async function shareInner() {
-    const bad = checkProblemText(problem); if (bad) { setPErr(bad); setPMsg(''); return; }
-    setPErr(''); const ok = await deliver('coach-plus-problem.txt', buildProblemReport(problem, build)); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); } else setPErr('Could not open sharing. Nothing was sent.');
+    // Only the confirmed preview leaves when one was prepared; otherwise the typed text must already pass the refusal check.
+    const body = preview || (checkProblemText(problem) ? '' : buildProblemReport(problem, build));
+    if (!body) { setPErr(checkProblemText(problem) ?? 'Describe what went wrong.'); setPMsg(''); return; }
+    setPErr(''); const ok = await deliver('coach-plus-problem.txt', body); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); setPreview(''); setPNote(''); } else setPErr('Could not open sharing. Nothing was sent.');
   }
   const report = <View style={s.sub}>
     <Text accessibilityRole="header" style={s.bold}>Report a problem</Text>
-    <Text style={s.small}>Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.</Text>
-    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(cutChars(v, 500)); setPErr(''); }} placeholder="What went wrong?" multiline style={s.input} />
+    <Text style={s.small}>Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.</Text>
+    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(cutChars(v, 500)); setPErr(''); setPreview(''); setPNote(''); }} placeholder="What went wrong? Do not include names or numbers." multiline style={s.input} />
+    <Btn label="Prepare report" soft onPress={() => { void prepare(); }} />
+    {!!preview && <><TextInput accessibilityLabel="Report preview" value={preview} editable={false} multiline style={s.input} />
+      <Text style={s.small}>(Check it yourself: other personal details may remain.)</Text>{!!pNote && <Text accessibilityRole="alert" style={s.err}>{pNote}</Text>}</>}
     {!!pErr && <Text accessibilityRole="alert" style={s.err}>{pErr}</Text>}{!!pMsg && <Text accessibilityRole="alert" style={s.small}>{pMsg}</Text>}
     <Btn label="Share problem report" onPress={() => { void share(); }} />
   </View>;
