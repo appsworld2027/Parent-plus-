@@ -2,7 +2,8 @@ import type { StorageDriver } from '../auth/storage';
 import type { AttendanceDraft, Mark } from './model';
 import { MARKS } from './model';
 
-const key = 'parentplus.coach.attendance-draft.v1';
+export const ATTENDANCE_DRAFT_KEY = 'parentplus.coach.attendance-draft.v1';
+const key = ATTENDANCE_DRAFT_KEY;
 const identifier = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(value);
 export function parseAttendanceDraft(raw: string | null): AttendanceDraft | null {
   if (!raw || raw.length > 100_000) return null;

@@ -1,7 +1,8 @@
 import type { StorageDriver } from '../auth/storage';
 import type { DeviceObservation } from './model';
 
-const key = 'parentplus.coach.observation-draft.v1';
+export const OBSERVATION_DRAFT_KEY = 'parentplus.coach.observation-draft.v1';
+const key = OBSERVATION_DRAFT_KEY;
 const identifier = (value: unknown): value is string => typeof value === 'string' && /^[a-zA-Z0-9-]{1,100}$/.test(value);
 export function parseDeviceObservation(raw: string | null): DeviceObservation | null {
   if (!raw) return null;
