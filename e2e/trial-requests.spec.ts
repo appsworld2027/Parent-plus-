@@ -16,7 +16,7 @@ async function add(page: Page, name: string, phone = '+910000000001') {
 }
 test('TR-01 empty state, then the coach logs a request and nothing is held', async ({ page }) => {
   await openBatch(page);
-  await expect(page.getByText('No trial requests yet.')).toBeVisible(); await expect(page.getByText('Private to you. Accepting a request does not hold a seat or enrol anyone.')).toBeVisible();
+  await expect(page.getByText('No trial requests yet.')).toBeVisible(); await expect(page.getByText('Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.')).toBeVisible();
   const before = await page.getByText(/\d+ students/).first().textContent();
   await add(page, 'Fictional Trial Tara');
   await expect(page.getByText('Fictional Trial Tara · New request')).toBeVisible(); await expect(page.getByText('Trial request saved. Nothing is held for this child yet.')).toBeVisible();
@@ -37,7 +37,7 @@ test('TR-03 accept: decision saved, no seat held, no enrolment; a WhatsApp reply
   await page.getByRole('button', { name: 'Propose a time for Fictional Trial Tara', exact: true }).click();
   await page.getByLabel('Message to the family (optional)', { exact: true }).fill('Saturday 4 pm');
   await page.getByRole('button', { name: 'Accept Fictional Trial Tara', exact: true }).click();
-  await expect(page.getByText('No seat is held and nobody is enrolled automatically.')).toBeVisible();
+  await expect(page.getByText('A seat is held for 48 hours and nobody is enrolled automatically.')).toBeVisible();
   await expect(page.getByText('Fictional Trial Tara · Accepted')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reply to Fictional Trial Tara on WhatsApp', exact: true })).toBeVisible();
   expect(await page.getByText(/\d+ students/).first().textContent()).toBe(before);
