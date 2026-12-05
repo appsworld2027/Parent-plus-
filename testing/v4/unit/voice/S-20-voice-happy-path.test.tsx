@@ -8,7 +8,7 @@ vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { ReviewDraft } from '../../../../src/voice/ReviewDraft';
 import { approveVoiceDraft } from '../../../../src/voice/service';
 import { pushPayload } from '../../../../supabase/functions/notify-batch/payload';
-import { blocked, hasWord } from '../../helpers';
+import { hasWord } from '../../helpers';
 import { draftFromSample, fakeReview, rosterOf } from './voiceFixtures';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -90,18 +90,18 @@ describe('S-20 voice happy path: review screen', () => {
     await act(async () => { el('Send to parents')!.click(); }); await flush(); expect(f.calls).toEqual([]);
   });
 
-  blocked('P38', 'S-20 T7 N1 when every note is skipped there is nothing to send: Send is disabled (prototype: "There is nothing to send.")', async () => {
+  it('S-20 T7 N1 when every note is skipped there is nothing to send: Send is disabled (prototype: "There is nothing to send.")', async () => {
     const f = fakeReview(); await mount({ draft: draftFromSample('P-1'), client: f.client });
     for (const n of NAMES) await click(`Skip ${n}`); await click('Skip Whole class note');
     expect(disabled('Send to parents'), 'Send must be disabled when all five notes are skipped').toBe(true);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-20 T8 N1 approveVoiceDraft with no approved note is refused ("There is nothing to send.") and closes nothing', async () => {
+  it('S-20 T8 N1 approveVoiceDraft with no approved note is refused ("There is nothing to send.") and closes nothing', async () => {
     const f = fakeReview(); let error = '';
     await approveVoiceDraft({ academy: 'academy-1', batch: 'batch-1', draftId: 'draft-1', items: [], batchStudents: rosterOf('P-1') }, f.client as any).catch(e => { error = String(e.message); });
     expect(error, 'an approve with nothing to send must be refused').toBe('There is nothing to send.');
     expect(f.of('finish_voice_draft')).toHaveLength(0);
-  }, 'V2');
+  });
 });
 
 describe('S-20 push text', () => {

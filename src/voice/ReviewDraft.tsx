@@ -17,7 +17,7 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const nameOf = (id: string | null) => students.find(s => s.id === id)?.name;
   const patch = (id: string, p: Partial<ReviewItem>) => setItems(list => list.map(i => i.id === id ? { ...i, ...p } : i));
-  const ready = items.length > 0 && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !isSafetyFlag(i.flag) && (!!i.studentId || i.scope === 'batch') && !!i.text.trim()));
+  const ready = items.length > 0 && items.some(i => i.decision === 'approve') && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !isSafetyFlag(i.flag) && (!!i.studentId || i.scope === 'batch') && !!i.text.trim()));
   const sending = items.filter(i => i.decision === 'approve').length;
 
   async function run(job: () => Promise<void>, fallback: string) {
@@ -48,6 +48,7 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
       </View>;
     })}
     {!items.length && <Text style={s.body}>No notes were found in this recording.</Text>}
+    {!!items.length && !sending && items.every(i => i.decision === 'skip') && <Text style={s.hint}>There is nothing to send.</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Send to parents" disabled={!ready || busy} onPress={() => { void send(); }} style={[s.button, (!ready || busy) && s.off]}>
       <Text style={s.buttonText}>{busy ? 'Working…' : `Send ${sending} ${sending === 1 ? 'note' : 'notes'} to parents`}</Text>
     </Pressable>
