@@ -28,7 +28,7 @@ describe('S-33 I cannot teach today', () => {
   });
   it('S-33 nothing left today: plain message, no notice', () => {
     const p = unwellPlan(today, '2026-12-09', names, tz, now);
-    expect(p.sessions).toEqual([]); expect(p.notices).toEqual([]); expect(p.empty).toBe('No classes that day.');
+    expect(p.sessions).toEqual([]); expect(p.notices).toEqual([]); expect(p.empty).toBe('No classes left to cancel today.');
   });
 });
 

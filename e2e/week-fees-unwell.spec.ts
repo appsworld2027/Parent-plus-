@@ -102,7 +102,7 @@ test('UN-04 a date with no classes says so and offers nothing to cancel', async 
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByLabel('Unwell date').fill('2031-01-01');
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
-  await expect(page.getByTestId('unwell-message')).toHaveText('No classes that day.');
+  await expect(page.getByTestId('unwell-message')).toHaveText('No classes left to cancel today.');
   await expect(page.getByRole('button', { name: 'Cancel classes and notify families' })).toHaveCount(0);
 });
 test('UN-01 a class that has already started today is not offered', async ({ page }) => {
@@ -111,7 +111,7 @@ test('UN-01 a class that has already started today is not offered', async ({ pag
   await openToday(page, { clockBeforeClass: false });
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
-  await expect(page.getByTestId('unwell-message')).toHaveText('No classes that day.');
+  await expect(page.getByTestId('unwell-message')).toHaveText('No classes left to cancel today.');
 });
 test('FP-01/05/06 the fee plan helper proposes an amount, refuses bad input, and saves nothing', async ({ page }) => {
   await openToday(page); await page.getByRole('tab', { name: 'Fees', exact: true }).click();
