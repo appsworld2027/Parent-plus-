@@ -46,3 +46,7 @@ export async function loadReconciliation(academy: string, month: string): Promis
   const r = await client().rpc('fee_reconciliation', { target_academy: academy, month_start: `${month}-01` }); if (r.error) throw r.error;
   const v = parseReconciliation(r.data); if (!v) throw new Error('Reconciliation unavailable'); return v;
 }
+// Call before billing a month so a fee change that has reached its start day is the fee in force.
+export async function applyDueFeePlans(academy: string) {
+  const r = await client().rpc('apply_due_fee_plans', { target_academy: academy }); if (r.error) throw r.error;
+}

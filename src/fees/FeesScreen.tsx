@@ -20,6 +20,9 @@ import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
 import { MoneyPanel } from './MoneyPanel';
+import { FeePlanVersionCard, PaymentSettingsForm, ReconciliationCard } from './MoneyScreens';
+import { addFeeFollowup, applyDueFeePlans, recordReminder } from './moneyService';
+import { reminderChannel } from './money';
 import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 
@@ -43,7 +46,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [overdueInvoices, setOverdueInvoices] = useState<Invoice[]>([]);
   const [list, setList] = useState<Awaited<ReturnType<typeof listInvoices>> | null>(null);
   const [detail, setDetail] = useState<FeeDetail | null>(null);
-  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan'>('list');
+  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan' | 'recon'>('list');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
   const [invMonth, setInvMonth] = useState(nextMonth(today.slice(0, 7)).slice(0, 7));
@@ -69,6 +72,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     const draft = reminder(academy.name ?? 'Your academy', inv, today); if (!draft) return;
     const phone = await phoneFor(inv.enrolment_id); const link = phone ? whatsappLink(phone, draft.text) : null;
     if (link) { setReceiptNote(''); void Linking.openURL(link); } else setReceiptNote('No parent phone number on file. Add one in Students to send a reminder.');
+    try { await recordReminder(academy.id, inv.id, draft.level, reminderChannel(!!link), randomUUID()); } catch { /* the log is a record only; the reminder itself already went */ }
   }
   async function loadReceiptPhone(enrolmentId: string) {
     setReceiptPhone(null);
@@ -200,6 +204,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     lock.current = true; setBusy(true); setBulk(null); error(''); notice('');
     let made = 0;
     try {
+      try { await applyDueFeePlans(academy.id); } catch { /* billing continues with the fee on the batch; the invoice screen shows what was billed */ }
       for (const row of plan.rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: `${plan.month}-10`, amount: row.amount } };
         try { await pendingFees.save(snapshot); } catch { error(`${made} of ${plan.rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
@@ -314,10 +319,16 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <View style={s.monthRow}>
         <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); error(''); notice(''); }} />
         <Button label="Fee plan" soft disabled={busy} onPress={() => setView('plan')} />
+        <Button label="Reconciliation" soft disabled={busy} onPress={() => setView('recon')} />
       </View>
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
     </> : view === 'plan' ? <>
+      <PaymentSettingsForm academy={academy.id} />
+      <FeePlanVersionCard academy={academy.id} batches={(context?.batches ?? []).filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
       <FeePlanCard defaultOpen />
+      <Button label="Back to fees" soft onPress={() => setView('list')} />
+    </> : view === 'recon' ? <>
+      <ReconciliationCard academy={academy.id} month={filterMonth} onOpenInvoice={id => { void openInvoice(id); }} />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'create' ? <>
       <View style={s.monthRow}>{monthChips(nextMonth(today.slice(0, 7))).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
@@ -354,6 +365,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {invoice.voided_at && <Text style={s.title}>Voided invoice</Text>}
         {invoice.voided_at && <Text style={s.body}>Voided {invoice.voided_at}. Reason: {invoice.void_reason}</Text>}
         {reminder('', invoice, today) && <Button label="Remind parent on WhatsApp" soft onPress={() => { void remindParent(invoice); }} />}
+        {reminder('', invoice, today) && <Button label="Add to follow-ups" soft onPress={() => { void addFeeFollowup(academy.id, invoice.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }} />}
         {!!receiptNote && !receiptOpen && <Text style={s.caption}>{receiptNote}</Text>}
         <Text style={s.caption}>Recorded received: {formatFee(invoice.paid_paise)}. Manual entries are not gateway verified.</Text>
         {invoice.test_paise > 0 && <Text style={s.body}>Test payment records: {formatFee(invoice.test_paise)}. Excluded from real balance.</Text>}

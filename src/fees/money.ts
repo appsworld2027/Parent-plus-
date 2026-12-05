@@ -1,5 +1,6 @@
 // V5 money: pure guards for what the server sends and what the coach types. No network, no React.
 import { formatFee, parseFee } from '../roster/model';
+import { validVpa } from './upiLink';
 
 export type PaymentTarget = { invoice_id: string; amount_paise: number; vpa: string | null; payee: string | null; note: string; open_claim: boolean };
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -43,3 +44,23 @@ export function reconciliationLines(r: Reconciliation): ReconLine[] {
   if (d) lines.push({ kind: 'item', label: `${d} open ${d === 1 ? 'dispute' : 'disputes'}` });
   return lines;
 }
+
+export type SettingsResult = { ok: true; vpa: string; payee: string } | { ok: false; message: string };
+// Payment settings: families see the payee name beside the UPI id, so both are checked before saving.
+export function settingsInput(vpaText: string, payeeText: string): SettingsResult {
+  const vpa = vpaText.trim(), payee = payeeText.trim();
+  if (!validVpa(vpa)) return { ok: false, message: 'Enter a valid UPI id such as name@bank.' };
+  if (!payee || payee.length > 60) return { ok: false, message: 'Enter the name families will see (up to 60 characters).' };
+  return { ok: true, vpa, payee };
+}
+export type PlanResult = { ok: true; paise: number; fromDay: string } | { ok: false; message: string };
+// A fee change starts today or later, never backdated (provisional decision 3).
+export function feePlanInput(amountText: string, fromDay: string, today: string): PlanResult {
+  const paise = parseFee(amountText);
+  if (paise === null || paise <= 0) return { ok: false, message: 'Enter a fee above zero with up to 2 decimals.' };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fromDay) || Number.isNaN(Date.parse(fromDay))) return { ok: false, message: 'Enter the start date as YYYY-MM-DD.' };
+  if (fromDay < today) return { ok: false, message: 'A new fee starts today or later. Past invoices are not changed.' };
+  return { ok: true, paise, fromDay };
+}
+// Reminder wording carries the amount and month only: never attendance, marks or other child progress.
+export const reminderChannel = (hasLink: boolean): 'in_app' | 'message_link' => (hasLink ? 'message_link' : 'in_app');
