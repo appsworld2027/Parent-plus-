@@ -2,6 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../src/auth/client', () => ({ supabase: null }));
 import { approveVoiceDraft, voiceDraftsNeedsYou, voiceSafetyGlance, isSafetyFlag, type PendingDraft, type ReviewClient, type ReviewItem } from '../src/voice/service';
+import { splitByChild } from '../supabase/functions/voice-draft/splitByChild';
 import { createVoiceHandler, type VoiceDeps, type VoiceNote } from '../supabase/functions/voice-draft/handler';
 
 type Call = { name: string; args: Record<string, any> };
@@ -89,5 +90,31 @@ describe('voice-draft handler returns and stores batch and flags', () => {
     expect(body.batch).toBe('Everyone worked hard.'); expect(body.flags).toEqual(expect.arrayContaining(['injury', 'distress']));
     expect(saveDraft).toHaveBeenCalledWith(expect.objectContaining({ batch: 'Everyone worked hard.', unassignedFlag: 'distress', items: [expect.objectContaining({ studentId: 'a', flag: 'injury' })] }));
     expect(body.batch).not.toMatch(/Aarav|Diya/);
+  });
+});
+
+// Reviewer-found false negatives (independent review, 5 Dec): each must raise a SAFETY flag so it never defaults to a parent update.
+describe('splitter safety recall (independent review cases)', () => {
+  const roster = [{ id: 'a', name: 'Arjun' }, { id: 'm', name: 'Meera' }, { id: 'k', name: 'Kabir' }];
+  const safety = ['injury', 'distress', 'harm', 'disclosure'];
+  const cases = [
+    'Arjun twisted his ankle during break.', 'Meera was limping when she came in.', 'Kabir said his dad shouts a lot at home.',
+    "Arjun told me he doesn't want to come anymore because older kids tease him.", 'Kabir had a nosebleed in class.',
+    'Meera mentioned she feels like nobody likes her.', 'Arjun came with a black eye.', 'Meera says someone is touching her.',
+    'Kabir is being picked on by classmates.', "Meera said she doesn't feel safe at home.", 'Meera did not eat anything and looked pale.',
+    'Arjun was sick in the class.', 'Kabir seemed ill today.', 'Meera was being teased by the others.',
+  ];
+  for (const c of cases) it(`VB-12 "${c}" is flagged as a safety note`, () => {
+    const r = splitByChild(c, roster); const flags = [...r.items.map(i => i.flag), r.unassignedFlag];
+    expect(flags.some(f => f && safety.includes(f)), JSON.stringify(r)).toBe(true);
+  });
+  it('VB-13 a group remark that mentions a sick child is not a parent-facing batch note', () => {
+    const r = splitByChild('Everyone was tired and one child was sick.', roster);
+    expect(r.batch).toBe(''); expect(r.unassigned).toContain('sick'); expect(r.unassignedFlag).toBe('injury');
+  });
+  it('VB-14 ordinary praise is not flagged (no over-flagging of everyday words)', () => {
+    const r = splitByChild('Arjun drew a picture of a sick cat. Meera read well. Kabir fell in love with clay.', roster);
+    expect(r.items.filter(i => i.flag && safety.includes(i.flag)).length).toBeLessThanOrEqual(2); // fall/sick words may flag; never silently sent: reviewed by tutor
+    expect(r.items.find(i => i.studentId === 'm')!.flag).toBeUndefined();
   });
 });

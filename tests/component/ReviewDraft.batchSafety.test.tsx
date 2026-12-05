@@ -42,4 +42,10 @@ describe('ReviewDraft batch note and safety flags', () => {
     expect(calls.find(([n, a]) => n === 'queue_parent_feedback' && a.target_request === 'i3')![1].selected_students).toEqual(['kidA', 'kidB']);
     expect(calls.some(([, a]) => a?.target_observation === 'i2')).toBe(false);
   });
+  it('RDB-04 a flagged unassigned note offers no assign chips and stays skipped, so the screen cannot get stuck', async () => {
+    const d: PendingDraft = { ...draft, items: [{ id: 'z1', studentId: null, text: 'Someone fell.', nameUnclear: true, scope: 'student', flag: 'injury' }, draft.items[0]] };
+    await mount({ draft: d, client: fake().c });
+    expect(el('Assign note 1 to Aarav Fiction')).toBeNull();
+    expect(el('Send to parents')!.getAttribute('aria-disabled')).not.toBe('true');
+  });
 });

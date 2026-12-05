@@ -11,10 +11,10 @@ const W='(?<![\\p{L}\\p{M}\\p{N}])',E='(?![\\p{L}\\p{M}\\p{N}])';
 const rule=(src:string)=>new RegExp(`${W}(?:${src})${E}`,'iu');
 // Order = severity (first match wins for a single label; every match is still reported in `flags`).
 const FLAG_RULES:[string,RegExp][]=[
-  ['disclosure',rule("(?:hurts?|hits?|touch(?:es)?|scares?|beats?|shouts? at|threatens?)\\s+(?:her|him|them)|(?:at home|someone at home)[^.!?]*(?:hurts?|hits?|scares?)|afraid to go home|secret")],
-  ['harm',rule("hit|hits|hitting|bully|bullies|bullied|bullying|punch(?:ed|es)?|kick(?:ed|s)?|bite|bitten|pushed|pushes|shoved|threat(?:en|ened)")],
-  ['injury',rule("fell|fall|fallen|hurt|injur\\w*|bleed\\w*|bruis\\w*|sprain\\w*|swollen|dizzy|faint(?:ed|ing)?|vomit\\w*|allerg\\w*|fever|burn(?:t|ed)?|choke[ds]?|cut (?:his|her|their|a)")],
-  ['distress',rule("cried|crying|cries|sobbing|upset|scared|panic\\w*|afraid|frightened|anxious|withdrawn|screamed")],
+  ['disclosure',rule("(?:hurts?|hits?|touch(?:es|ing)?|scares?|beats?|shouts?|yells?|threatens?)\\s+(?:at\\s+)?(?:her|him|them)|(?:dad|mom|mum|father|mother|uncle|aunt|parents?|someone|somebody)\\s+(?:\\w+\\s+)?(?:shouts?|yells?|hits?|beats?|hurts?|touch(?:es|ing)?|scares?)|(?:at home|someone at home)[^.!?]*(?:hurts?|hits?|scares?|shouts?|yells?)|afraid to go home|(?:doesn['’]?t|does not|do not|don['’]?t) feel safe|not safe|unsafe|secret")],
+  ['harm',rule("hit|hits|hitting|bully|bullies|bullied|bullying|teas(?:e|es|ed|ing)|picked on|punch(?:ed|es)?|kick(?:ed|s)?|bite|bitten|pushed|pushes|shoved|threat(?:en|ened)")],
+  ['injury',rule("fell|fall|fallen|hurt|injur\\w*|bleed\\w*|nosebleed|bruis\\w*|sprain\\w*|twist(?:ed)?|ankle|limp(?:ing|ed|s)?|black eye|swollen|dizzy|faint(?:ed|ing)?|vomit\\w*|sick|ill|pale|allerg\\w*|fever|burn(?:t|ed)?|choke[ds]?|fracture\\w*|broke(?:n)? (?:his|her|their|a)|stitches|wound\\w*|cut (?:his|her|their|a)")],
+  ['distress',rule("cried|crying|cries|sobbing|upset|scared|panic\\w*|afraid|frightened|anxious|withdrawn|screamed|lonely|nobody likes|no one likes|(?:doesn['’]?t|does not|don['’]?t) want to come")],
   ['ranking',rule("best in (?:the )?class|top of the class|worst in (?:the )?class|rank(?:ed|ing)?|better than|worse than|number one|first in class|last in class")],
   ['label-word',rule("lazy|slow|stupid|dumb|weak|naughty|bad child|useless|backward|dull")],
 ];
