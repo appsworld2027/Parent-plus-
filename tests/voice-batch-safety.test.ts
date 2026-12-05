@@ -118,3 +118,31 @@ describe('splitter safety recall (independent review cases)', () => {
     expect(r.items.find(i => i.studentId === 'm')!.flag).toBeUndefined();
   });
 });
+
+// Second independent review (5 Dec): 24 more misses and 6 false positives.
+describe('splitter safety recall, round 2', () => {
+  const roster = [{ id: 'a', name: 'Aarav' }, { id: 'm', name: 'Meera' }, { id: 'k', name: 'Kabir' }];
+  const safety = ['injury', 'distress', 'harm', 'disclosure'];
+  const flagged = (c: string) => { const r = splitByChild(c, roster); return [...r.items.map(i => i.flag), r.unassignedFlag].some(f => !!f && safety.includes(f)); };
+  const missed = ['Aarav ko chot lagi.', 'Aarav roya class mein.', 'Kabir ko Aarav ne maara.', 'Aarav ke sir mein dard hai.', 'Kabir ko bukhar hai aur ulti hui.',
+    'Aarav ne kaha ghar mein papa peette hain.', 'Meera said her stomach hurts a lot.', 'Aarav came with a bandage on his arm.', 'Aarav had a seizure during the lesson.',
+    'Kabir was throwing up after break.', 'Kabir has a headache and chest pain.', 'Meera had an asthma attack.', 'Meera does not eat anything, looks very thin.',
+    'Meera was shaking and could not speak.', 'Meera was trembling when I asked her.', 'Aarav got slapped by a senior.', 'Meera was beaten by her brother.',
+    'Meera said she was touched by a stranger.', 'Meera is being abused at home I think.', 'Kabir told me his uncle locks him in a room.', 'Aarav was in tears today.',
+    'Kabir seemed very sad and quiet.', 'Kabir keeps saying he wants to disappear.', 'Aarav says nobody talks to him at school.', 'आरव को चोट लगी Aarav.'];
+  for (const c of missed) it(`VB-15 "${c}" is a safety note`, () => expect(flagged(c)).toBe(true));
+  const praise = ['Meera hit full marks.', 'Meera pushed herself to finish the page.', 'Kabir fell in love with reading.', 'Aarav was sick of mistakes so he checked twice.',
+    'Kabir burned through the worksheet.', 'Meera cried with laughter at the joke.'];
+  for (const c of praise) it(`VB-16 praise "${c}" is not a safety note`, () => expect(flagged(c)).toBe(false));
+});
+describe('batch note must not carry a name-like word', () => {
+  it('VB-17 a misspelt or nickname child name in a group note is refused (fail closed)', async () => {
+    const { c, calls } = client();
+    for (const text of ['Everyone did well, especially Aarev.', 'Everyone worked hard and Bunty was great.']) {
+      await expect(approveVoiceDraft({ ...base, items: [item({ id: 'b1', scope: 'batch', text })] }, c)).rejects.toThrow(/name/i);
+    }
+    expect(calls).toEqual([]);
+    await approveVoiceDraft({ ...base, items: [item({ id: 'b2', scope: 'batch', text: 'Everyone worked hard on pinch pots today.' })] }, c);
+    expect(calls.some(x => x.name === 'queue_parent_feedback')).toBe(true);
+  });
+});

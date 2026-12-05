@@ -99,7 +99,9 @@ export async function approveVoiceDraft(a: { academy: string; batch: string; dra
   const groups = approve.filter(i => i.scope === 'batch'); const kids = a.batchStudents ?? [];
   if (groups.length && !kids.length) throw new Error('No children are enrolled in this class, so there is no one to send the group note to.');
   const named = (t: string) => kids.some(k => [k.name, k.name.trim().split(/\s+/)[0]].some(n => n && new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'iu').test(t)));
-  if (groups.some(i => named(i.text))) throw new Error('A group note goes to every family, so it cannot name a child. Remove the name or skip it.');
+  // Fail closed: a capitalised word in the middle of a group note may be a misspelt or nickname child name (speech-to-text), so the tutor rewords it.
+  const nameLike = (t: string) => /(?<=[a-z,;:]\s)(?!I\b)[A-Z][a-z]{2,}/.test(t);
+  if (groups.some(i => named(i.text) || nameLike(i.text))) throw new Error('A group note goes to every family, so it cannot name a child. Remove any name (even a nickname) or skip it.');
   if (approve.some(i => i.scope !== 'batch' && !i.studentId)) throw new Error('Choose a child for every note you approve, or skip it.');
   if (approve.some(i => !i.text.trim())) throw new Error('A note cannot be empty. Write something or skip it.');
   for (const i of approve.filter(x => x.assign && x.scope !== 'batch')) {
