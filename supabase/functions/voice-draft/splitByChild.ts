@@ -17,7 +17,10 @@ export function splitByChild(text:string,roster:RosterChild[]):{items:SplitItem[
       const given=first(child.name);if(!given||!has(sentence,given))continue;
       if(roster.filter(o=>norm(first(o.name))===norm(given)).length>1)unclear.add(norm(given));else ids.push(child.id);
     }
-    const ambiguous=[...unclear].some(g=>!named.has(g));   // a full name settles its shared first name
+    // A full name settles its shared first name, but only if the sentence does not also use the bare first name again.
+    const count=(re:RegExp)=>(norm(sentence).match(re)??[]).length;
+    const groupBroken=(g:string)=>count(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(g)}(?![\\p{L}\\p{M}\\p{N}])`,'gu'))>roster.filter(o=>norm(first(o.name))===g&&has(sentence,o.name)).length;
+    const ambiguous=[...unclear].some(g=>!named.has(g))||[...named].some(g=>roster.filter(o=>norm(first(o.name))===g).length>1&&groupBroken(g));
     // A sentence naming two or more children is never copied to each parent: the tutor decides (privacy, A8).
     if(ids.length===1&&!ambiguous)items.push({studentId:ids[0],text:sentence});
     else loose.push(sentence);

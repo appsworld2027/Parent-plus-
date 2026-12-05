@@ -38,6 +38,10 @@ describe('splitByChild',()=>{
     expect(r.items).toEqual([]);
     expect(r.unassigned).toBe('Aanya and Kabir worked together. Aanya hit Kabir.');
   });
+  it('a full name does not settle a second, bare use of the shared first name in the same sentence',()=>{
+    const r=splitByChild('Riya Das hit Riya.',roster);
+    expect(r.items).toEqual([]);expect(r.unassigned).toBe('Riya Das hit Riya.');
+  });
   it('a two-child sentence does not stop other sentences being assigned',()=>{
     const r=splitByChild('Aanya and Kabir worked together. Aanya did well.',roster);
     expect(r.items).toEqual([{studentId:'a',text:'Aanya did well.'}]);
