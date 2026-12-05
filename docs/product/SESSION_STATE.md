@@ -28,7 +28,7 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 ## 4. Sessions (tags: Active / Closed; children nested under the session that created them)
 | Tag | Session | Role | Note |
 |---|---|---|---|
-| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Parent | Handed over at 69% context; Wave 1 paused |
+| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Parent | Handed over at 69% context; Wave 1 paused. Platform flags unpushed work on it: check before archiving |
 | **Active** | ↳ `PP \| Governance \| AI framework doc consolidation \| 05Dec` | Child | This session: docs framework, merges, founder-format PR |
 | Unknown | `Active - A2 Multi Session Feature Build` (4 Dec) | Not created by this work | Idle and blocked; owner decides whether to close it |
 Earlier sessions P14 to P23 are Closed. Rename and tag rule: AGENTS.md A14.
