@@ -1,8 +1,54 @@
-# AI QA module (owner: independent QA role, lane L9)
+# Parent Plus QA channel (the one QA rulebook for every AI tool)
 
-An AI tester that works like a senior QA engineer at a large product company: it writes the tests, prepares the data, runs them against the exact right build, and reports only what it can prove. It is separate from the builders and never grades its own code.
+**Applies to Claude Code, Claude.ai, ChatGPT, Codex, Gemini and humans.** This file is the only place that says how QA is done. `AGENTS.md` still wins where it differs (authority order, A6 platform gates). Last updated 5 Dec 2026 (P46).
 
-Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templates/QA_AGENT_PROMPT.md). Everything it needs is in this folder and in `testing/v4/`.
+An AI tester works like a senior QA engineer at a large product company. It writes the tests, prepares the data, runs them against the exact right build, and reports only what it can prove. It is separate from the builders and never grades its own code.
+
+## 0. Before you start (read this first; it prevents every known blocker)
+
+### 0.1 What your tool can do (pick your row; never pretend to be another row)
+| Tool | Can run tests? | Your QA job | Hand off |
+|---|---|---|---|
+| Claude Code (cloud or local, repo attached) | Yes: shell, Playwright, GitHub, Vercel and Supabase connectors | Full run: scenarios, data, browserless runs, screenshots, reports, PR | none |
+| Codex (repo attached) | Yes: shell, no connectors | Browserless and local runs; hosted run through GitHub Actions only | Preview creation to the `vercel-preview-ensure` workflow |
+| Claude.ai chat, ChatGPT, Gemini (no repo, no shell) | **No** | Write or review scenarios, read evidence and reports the founder attaches | Give the founder a ready-to-paste prompt for Claude Code; never report a test result you did not run |
+
+A tool that cannot execute writes `NOT RUN`, never `PASS`. Saying "this should pass" is not evidence.
+
+### 0.2 Preconditions checklist (do these in order; each has a fix that needs nobody)
+| # | Check | How | If it fails |
+|---|---|---|---|
+| 1 | Right repo and branch | `git fetch`; target = the task's branch or PR, else head of `MM/development` | Say which you chose in one line; continue |
+| 2 | Exact commit | `git rev-parse HEAD` of the target | none |
+| 3 | Preview for that exact commit | GitHub commit status `Vercel` = success for the SHA | The `vercel-preview-ensure` workflow creates it within about 80 s of a push. If still missing: Claude Code uses the Vercel connector `create_deployment` (gitSource github, ref, repoId 1454222493, sha); others run the workflow by dispatch. Never test production or another commit |
+| 4 | Backend is `parentplus-dev` | `config/public-client.json` ref matches; QA secrets are `SUPABASE_DEV_QA_SECRET_KEY` | Stop writes; report once |
+| 5 | Test data | Fictional, run-scoped, from `docs/product/<feature>/TEST_DATA.csv`; created by the run and removed after | Create it yourself |
+| 6 | Browser | Headless Chromium. In a sandbox without Playwright downloads use the installed Chrome (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/google-chrome`) | Install or use the hosted workflow |
+| 7 | Network | Sandboxes may block `vercel.app` and `supabase.co`; hosted browser runs go through GitHub Actions (`qa-hosted-headless.yml`) | Use the workflow; do not mark tests BLOCKED for this |
+
+Secrets in place (founder confirmed 5 Dec 2026): `VERCEL_TOKEN`, `SUPABASE_DEV_QA_SECRET_KEY`, `GITLAB_TOKEN`. Never ask for them again and never print them.
+
+### 0.3 Operating principles
+1. **Baseline first** (section 4): V4 prototype and founder decisions, then scenario contracts, then PRD, then code. Code shows what the app does, never what it should do.
+2. **Expected result is written before the run** and never edited to match the result.
+3. **Evidence or it did not happen**: every PASS has a run date, commit and evidence path; a UI PASS has a screenshot named with the scenario id.
+4. **Self-unblock**: fix the link in section 1 yourself. Ask the founder only for what section 3 lists as founder-only, once, in one message, after all other work.
+5. **One layer**: reuse what exists (section 9). Do not create a new scenario store, runner, register or report format.
+6. **Independence**: QA does not change product code to make a test pass; it files the defect with evidence for a builder lane.
+7. **Exact statuses only**: PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN, each non-PASS with a reason.
+
+### 0.4 Where things live (the only places)
+| What | Where |
+|---|---|
+| Scenarios and test data per feature | `docs/product/<feature>/SCENARIOS.csv` and `TEST_DATA.csv` (V4 contracts: `testing/v4/scenarios/S-xx-*.md`) |
+| Master pack (all scenarios, Excel) | `testing/test-pack/` built by `python3 scripts/build-test-pack.py` |
+| Browser tests | `e2e/`, `testing/v4/e2e/` (title starts with the scenario id) |
+| Results register (V4) | `testing/v4/REGISTER.csv`; run evidence in `testing/v4/runs/<date>-<phase>/` |
+| Hosted run reports (HTML, Excel, screenshots) | Artifacts of `qa-hosted-headless.yml`, archived on the `qa/reports` branch |
+| Known blockers and their fixes | `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md` |
+| Live session and branch state | `docs/product/SESSION_STATE.md` |
+
+Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templates/QA_AGENT_PROMPT.md).
 
 ## 1. The chain that must hold (every run)
 
@@ -83,6 +129,9 @@ Status words, and only these: **PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN**. 
 | `npm run qa:ai:lint` | Fails if a register-linked scenario contract is incomplete; lists orphan files |
 | `npm run qa:ai:target -- --sha <sha> --deployments <json> [--expect-backend parentplus-dev --backend <name>]` | Resolves the one deployment QA may test |
 | `npm run qa:lab` | Existing 1,000-persona lab (report-only; status now surfaced truthfully) |
+| `npm run qa:ai:coverage [-- --write]` | Lists PRD sub-features with no scenario trace; `--write` drafts them in the existing per-feature format (NOT RUN) |
 | `npx vitest run tests/ai-qa-module.test.ts` | Tests for the guards above |
+
+## 9. Existing assets (reuse, do not duplicate)
 
 Existing assets this module builds on rather than replaces: `testing/v4/` (scenarios, register, eval sets), `qa/lab/`, `qa/hosted/`, `e2e/`, `tests/`, `testing/workbooks/`, `docs/quality/test-plans/README.md`. The known blockers and their permanent fixes are in `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md`.
