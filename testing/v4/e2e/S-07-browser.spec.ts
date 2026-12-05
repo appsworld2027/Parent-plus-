@@ -4,7 +4,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from '../../../e2e/support/backend';
 import { complete, ids, newStore, providerBackend } from '../../../e2e/support/providerBackend';
-import { blockedTest } from './blocked';
 
 async function coachPageService(page: Page, eligible: boolean) {
   await page.addInitScript(isEligible => {
@@ -93,7 +92,7 @@ test('S-07 T9 boundary: an approved coach with unsaved edits is stopped ("save y
   expect(await calls(page)).toContain('publish_coach_page');
 });
 
-blockedTest('P41', 'S-07 T10 the screen is My Class Page with "Preview as a parent" and the prototype reason "You can preview now"', 'V6', async ({ page }) => {
+test('S-07 T10 the screen is My Class Page with "Preview as a parent" and the prototype reason "You can preview now"', async ({ page }) => {
   await open(page, false);
   await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Preview as a parent', exact: true })).toBeVisible({ timeout: 3000 });

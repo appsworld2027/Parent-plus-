@@ -13,7 +13,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q5 | Done | `Claude QA \| Q5 \| Cross-cutting` | a11y/responsive/timing spec, parity, BASE-CI triage | PR #267 |
 | Q6 | **Active** | `Claude QA \| Q6 \| QA Orchestrator` | root of QA chain; integrator, lanes, dashboard | scheduled run 5 Dec |
 | Q7 | Done (in-session subagent) | `Claude QA \| Q7 \| Lane A scenario completeness` | V4 + PRD coverage by test type; S-xx trace | branch qa/test-pack-data |
-| Q8 | Not started | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 |
+| Q8 | Done | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 (run 2) |
 | Q9 | Not started | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted | branch qa/coach-v5-v8 |
 | Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
 | Q11 | Done (5 Dec) | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting; see Q11 section |
@@ -26,7 +26,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | qa/ai-qa-automation | Lane A tooling | #249 | merge first (pack builder remark columns, parent-prd-trace) |
 | qa/coach-v5-v8 | Q9 | #262 | open |
 | qa/cross-cutting | Q11 | #267 | open; carries Q6 hosted evidence + config |
-| qa/coach-v1-v4 | Q8 | #263 | open |
+| qa/coach-v1-v4 | Q8 | #263 merged; run 2 PR pending | open |
 | qa/test-pack-data | Q7 + this record | #259 | open |
 | qa/hosted-journey-assertion-repair-20261204 | earlier | #156 | stale (488 behind); left for founder |
 | qa/consolidated-20261203, qa/reports | earlier | none | stale; **founder: rename to `Delete/qa/...`** (rename API refused to the session, HTTP 403) |
@@ -94,3 +94,10 @@ Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No ho
 | QA-DEF-1102 | S4 | "Signed in · Opening your workspace" toast stays over the Coach header after the workspace is open (covers bell/menu row on 390x844). Evidence Q11-PAR-01--app-coach-*.png | Open |
 
 **Not run:** screen reader (no AT in sandbox), real devices, deeper screens (Menu, Settings, Trials, Staff, Reports, Path, Parent Week/Together), hosted write journeys. Self-run: independent review pending (Q12).
+
+## Q8 Lane B Coach V1-V4 — A13 report (5 Dec 2026)
+- **Commit/preview:** 48a0139b, READY dpl_A7cJbLRWfQpWQeyVY3eaP6VBQxp5 (exact tip, verified via Vercel).
+- **Ran:** 69 V4 browser tests (S-01, S-02, S-16..S-21, S-23..S-26) + 9 qa-hosted journeys (3 new, real parentplus-dev auth, read-only) — all as expected. Evidence testing/2026-12-05/Q8-coach-v1-v4/.
+- **Statuses:** 10 S-ids PASS, S-01 and S-16 BLOCKED (P28, P42 known red reproduced). Untraced V1-V4 pack rows NOT RUN.
+- **Defects:** none new. **Remark:** duplicate sign-in error + full-width Show password (Low/Small).
+- **Limits:** signed-in journeys use fixture transport (labelled); no real signed-in writes (needs write workflow + secret).
