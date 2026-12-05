@@ -10,10 +10,23 @@ export function sortOpen(rows: SupportCase[]): SupportCase[] {
   return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
 }
 const fail = (reason: string) => ({ ok: false as const, reason });
-export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }): Promise<{ ok: true; id: string | null } | { ok: false; reason: string }> {
+// S-44: for an urgent case the server may answer { id, reference, alert: 'sent' | 'failed' }. Anything but a confirmed 'sent' counts as not alerted (fail closed).
+export const CALL_NOW = 'Call them now. In immediate danger, call 112.';
+export const NOT_EMERGENCY = 'Not an emergency service. In immediate danger, call 112.';
+export type Opened = { ok: true; id: string | null; reference: string | null; alert: 'sent' | 'failed' | null };
+export function parseOpened(data: unknown): Opened {
+  if (typeof data === 'string') return { ok: true, id: data, reference: null, alert: null };
+  const o = (data && typeof data === 'object' ? data : {}) as { id?: unknown; reference?: unknown; alert?: unknown };
+  return { ok: true, id: typeof o.id === 'string' ? o.id : null, reference: typeof o.reference === 'string' && o.reference.trim() ? o.reference.trim().slice(0, 40) : null, alert: o.alert === 'sent' || o.alert === 'failed' ? o.alert : null };
+}
+export async function alertCaseOwner(c: RpcLike | null | undefined, id: string | null): Promise<boolean> {
+  if (!c || !id) return false;
+  try { const r = await c.rpc('alert_case_owner', { target_case: id }); return !r.error && r.data !== false; } catch { return false; }
+}
+export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }): Promise<Opened | { ok: false; reason: string }> {
   if (!CATEGORIES.includes(i.category)) return fail('Choose a category.'); if (i.urgency !== 'normal' && i.urgency !== 'urgent') return fail('Choose how urgent it is.');
   const bad = checkSummary(i.summary); if (bad) return fail(bad); if (!c) return fail('Not available right now. Nothing was saved.');
-  try { const r = await c.rpc('open_support_case', { target_academy: academy, category_in: i.category, urgency_in: i.urgency, summary_in: i.summary.trim() }); return r.error ? fail('Could not save the case. You may have 100 open already. Nothing was saved.') : { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
+  try { const r = await c.rpc('open_support_case', { target_academy: academy, category_in: i.category, urgency_in: i.urgency, summary_in: i.summary.trim() }); return r.error ? fail('Could not save the case. You may have 100 open already. Nothing was saved.') : parseOpened(r.data); }
   catch { return fail('Could not save the case. Check the connection and try again.'); }
 }
 export async function closeCase(c: RpcLike | null | undefined, id: string, outcome: Outcome): Promise<{ ok: true } | { ok: false; reason: string }> {
