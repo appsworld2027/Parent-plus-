@@ -123,6 +123,11 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           const c = state.classes.find(x => x.id === payload.target_session);
           if (!c) respond('42501', 'Class unavailable'); else { (c as unknown as { instructor: string | null }).instructor = String(payload.instructor_name ?? '').trim() || null; persistClasses(); data = true; }
         }
+      } else if (url.pathname.endsWith('/rpc/send_batch_announcement')) {
+        const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 });
+        const keys = (f.keys ??= []);
+        if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
+        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: 0 }]; }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }

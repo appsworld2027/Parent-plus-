@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { unwellPlan, UNWELL_NOTE_LIMIT } from '../src/classes/unwell';
+import { noticeKey, unwellPlan, UNWELL_NOTE_LIMIT } from '../src/classes/unwell';
 import type { ClassSession } from '../src/classes/model';
 const tz = 'Asia/Kolkata';
 const s = (id: string, batch: string, startsAt: string, status: ClassSession['status'] = 'scheduled'): ClassSession =>
@@ -42,5 +42,17 @@ describe('coach note health filter', () => {
     const { noHealthDetail } = await import('../src/classes/unwell');
     expect(noHealthDetail('Bring paint and an apron')).toBe('Bring paint and an apron');
     expect(noHealthDetail('I have a cold')).toBe('');
+  });
+});
+
+describe('W2-T8 notice idempotency key', () => {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  it('W2-T8 the same batch, day and text always give the same key (a retry cannot send twice)', () => {
+    expect(noticeKey('b1', '2026-12-03', 'Class update')).toMatch(uuid);
+    expect(noticeKey('b1', '2026-12-03', 'Class update')).toBe(noticeKey('b1', '2026-12-03', 'Class update'));
+  });
+  it('W2-T8 a different batch, day or text gives a different key', () => {
+    const k = noticeKey('b1', '2026-12-03', 'Class update');
+    expect([noticeKey('b2', '2026-12-03', 'Class update'), noticeKey('b1', '2026-12-04', 'Class update'), noticeKey('b1', '2026-12-03', 'Other')].every(x => x !== k)).toBe(true);
   });
 });
