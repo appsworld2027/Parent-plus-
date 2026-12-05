@@ -105,7 +105,8 @@ main                                   protected; release only by founder /appro
    ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
-   ├─ ai/v6-growth-20261205            ACTIVE  P41 (V6 growth, G6); parent MM/development; start SHA c523ed7; destination MM/development by PR
+   ├─ ai/v6-growth-20261205            MERGED  P41 slice 1 (PR #204, b32e9c9); ready to retire
+   ├─ ai/v6-growth-2-20261205          ACTIVE  P41 slice 2 (apply 1500/1510/1520 to parentplus-dev, screens, screenshots); parent MM/development; start SHA b32e9c9; destination MM/development by PR
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
    ├─ ai/coach-w1-finish-20261205      MERGED  PR #184 #186 #189 (P29); ready to retire
@@ -140,3 +141,6 @@ Risks and traps: tests for the database and components were written together wit
 Exact next step: read this section, `git fetch`, check PR #194 status, merge it, then build item (2) screens test first.
 P40 (was titled P37 by clash with the G2 re-review; renamed by P28) UPDATE (5 Dec): item (2) screens DONE test first (`src/fees/MoneyScreens.tsx`, `tests/component/MoneyScreens.test.tsx`, wired in FeesScreen: Fee plan view has settings + plan versions, Reconciliation view, reminder log only when a message link was opened, Add to follow-ups button via `add_fee_followup`). Needs-you tile and src/followups registry: not exposed, NOT DONE. Remaining: fresh re-review, merge #194, parent mount by L3.
 P36 handover read back and found correct against git and the hosted record by P37; P36 renamed Closed.
+
+## P41 checkpoint (5 Dec 2026, before hosted change)
+About to apply candidates 202612051500, 202612051510, 202612051520 to `parentplus-dev` (additive; prerequisites trial_enrolment, trial_guards, venue_reschedule, staff_assistant_* confirmed in the hosted list). Rollback notes are in each file. Read back after apply.
