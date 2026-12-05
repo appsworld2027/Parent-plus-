@@ -33,6 +33,8 @@ beforeAll(async () => {
 afterAll(async () => { await db?.close(); });
 beforeEach(async () => {
   await db.exec('begin');
+  // Launch switch ON (DEBT-21): pre-launch the candidates define require_confirmed_email() as false; these tests check the launch behaviour. Rolled back with the transaction.
+  await db.exec("reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true'");
   await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Fictional Clay Studio'),($3,$4,'Other Studio'),($5,$6,'Unverified Studio')`, [academy, owner, otherAcademy, other, unverifiedAcademy, unverifiedOwner]);
   await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Ria Test'),($3,$2,'Aarav Test'),($4,$5,'Other Academy Child')`, [s1, academy, s2, s3, otherAcademy]);
 });
