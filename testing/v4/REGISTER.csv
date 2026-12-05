@@ -3,8 +3,8 @@ S-01,scenario,Weak/leaked password refused,tests/auth.test.ts,U B,V1,,not run,,t
 S-02,scenario,"Unconfirmed sign-in message, 60s resend",e2e/acceptance/login-signin-verification.spec.ts,B,V1,,not run,,testing/v4/scenarios/S-02-unconfirmed-signin-resend.md,,P27,No V4 test yet: browser journey needs the V1 shell; spec written
 S-03,scenario,Quick start creates batch/children/class once,tests/quick-start.test.ts,D B,V6,,not run,,testing/v4/scenarios/S-03-quick-start-once.md,,,
 S-04,scenario,"Unreadable register photo, no guessing",tests/roster-scan-model.test.ts,B,V6,,not run,,testing/v4/scenarios/S-04-unreadable-register-photo.md,,,
-S-05,scenario,"Spoken answers to draft path, hidden until approved",,B,V7,,not run,,testing/v4/scenarios/S-05-spoken-answers-draft-path.md,,,
-S-06,scenario,Promise language refused on stage approval,,U,V7,,not run,,testing/v4/scenarios/S-06-promise-language-refused.md,,,
+S-05,scenario,"Spoken answers to draft path, hidden until approved",,B,V7,2026-12-05,partial,,testing/v4/scenarios/S-05-spoken-answers-draft-path.md,testing/v4/unit/progress/s05-talk-path.test.ts,,"Unit leg PASS (P44, 5 Dec; independent rerun pending). Screen and browser leg, database leg NOT RUN. Not shown failing first except by deliberate mutation check"
+S-06,scenario,Promise language refused on stage approval,,U,V7,2026-12-05,partial,,testing/v4/scenarios/S-06-promise-language-refused.md,testing/v4/unit/progress/s06-promise-guard.test.ts,,"Unit leg PASS (P44, 5 Dec; independent rerun pending). Screen and browser leg, database leg NOT RUN. Not shown failing first except by deliberate mutation check"
 S-07,scenario,Unapproved profile: Class Page preview only,tests/coach-page.test.ts,D B,V6,,not run,,testing/v4/scenarios/S-07-unapproved-profile-preview-only.md,,,
 S-08,scenario,Page text refuses flat number/phone/child names,tests/coach-page-text-screening-candidate.test.ts,U,V6,,not run,,testing/v4/scenarios/S-08-class-page-text-screening.md,,,
 S-09,scenario,"48h seat hold, competing accepts, expiry",tests/trial-enrolment.test.ts,D,V6,,not run,,testing/v4/scenarios/S-09-seat-hold-48h.md,,,
@@ -25,8 +25,8 @@ S-23,scenario,Cross-child mention refused,,U B,V2,,not run,,testing/v4/scenarios
 S-24,scenario,"Transcription failure retry, 24h audio retention",,D B,V2,,not run,,testing/v4/scenarios/S-24-transcription-failure-retry.md,testing/v4/unit/g2-voice-privacy.test.ts,P29,Retention contract (static) passes; retry and audio-kept journey NOT RUN
 S-25,scenario,180s recording auto-stop,,B,V2,,not run,,testing/v4/scenarios/S-25-recording-180s-cap.md,,P29,Recorder 180 s cap: no V4 test yet; spec written
 S-26,scenario,Photo without consent blocks publish,tests/class-media.test.ts,D B,V2,,not run,,testing/v4/scenarios/S-26-photo-without-consent-blocked.md,,P29,Photo consent block: no V4 test yet; reuse tests/class-media.test.ts
-S-27,scenario,"Monthly card thin month, approval withdrawn on change",tests/monthly-report.test.ts,U B,V7,,not run,,testing/v4/scenarios/S-27-monthly-card-thin-month.md,,,
-S-28,scenario,Home practice from ticked skills only,,U,V7,,not run,,testing/v4/scenarios/S-28-home-practice-ticked-skills-only.md,,,
+S-27,scenario,"Monthly card thin month, approval withdrawn on change",tests/monthly-report.test.ts,U B,V7,2026-12-05,partial,,testing/v4/scenarios/S-27-monthly-card-thin-month.md,testing/v4/unit/progress/s27-monthly-card.test.ts,,"Unit leg PASS (P44, 5 Dec; independent rerun pending). Screen and browser leg, database leg NOT RUN. Not shown failing first except by deliberate mutation check"
+S-28,scenario,Home practice from ticked skills only,,U,V7,2026-12-05,partial,,testing/v4/scenarios/S-28-home-practice-ticked-skills-only.md,testing/v4/unit/progress/s28-skills-home-ideas.test.ts,,"Unit leg PASS (P44, 5 Dec; independent rerun pending). Screen and browser leg, database leg NOT RUN. Not shown failing first except by deliberate mutation check"
 S-29,scenario,"UPI amount, I paid, single receipt on double confirm",tests/fee-receipts.test.ts,U D,V5,,not run,,testing/v4/scenarios/S-29-upi-link-i-paid-single-receipt.md,,,
 S-30,scenario,"Part payment, receipt reversal, reason required",tests/fee-receipts.test.ts,D B,V5,,not run,,testing/v4/scenarios/S-30-part-payment-reversal.md,,,
 S-31,scenario,"Dispute, credit note cap, void rule",tests/fee-disputes-candidate.test.ts,D,V5,,not run,,testing/v4/scenarios/S-31-dispute-credit-note-void.md,,,
@@ -40,7 +40,7 @@ S-38,scenario,"Block/report parent message, private case",tests/parent-messages.
 S-39,scenario,"Announcement counts, send once, retry failed only",tests/class-announcements.test.ts,D B,V4,,not run,,testing/v4/scenarios/S-39-announcement-send-once.md,,,
 S-40,scenario,Assistant limited to first-time attendance,tests/staff-assistant-rules.test.ts,D,V6,,not run,,testing/v4/scenarios/S-40-assistant-first-time-attendance-only.md,,,
 S-41,scenario,"Child leaves, parent access ends, restore no re-enable",tests/roster-lifecycle.test.ts,D,V3,,not run,,testing/v4/scenarios/S-41-child-leaves-parent-access-ends.md,,,
-S-42,scenario,"Camp with kit fee separate lines, cancel notifies",,D B,V7,,not run,,testing/v4/scenarios/S-42-camp-kit-fee-lines.md,,,
+S-42,scenario,"Camp with kit fee separate lines, cancel notifies",,D B,V7,2026-12-05,partial,,testing/v4/scenarios/S-42-camp-kit-fee-lines.md,testing/v4/unit/progress/s42-camp-kit-fee.test.ts,,"Unit leg PASS (P44, 5 Dec; independent rerun pending). Screen and browser leg, database leg NOT RUN. Not shown failing first except by deliberate mutation check"
 S-43,scenario,Problem report scrubbing,tests/diagnostics.test.ts,U,V8,,not run,,testing/v4/scenarios/S-43-problem-report-scrubbing.md,,,
 S-44,scenario,Safeguarding alert failure shows call now,tests/safety-flags.test.ts,B,V8,,not run,,testing/v4/scenarios/S-44-urgent-safeguarding-call-now.md,,,
 S-45,scenario,Data export and closure request verification,tests/data-requests.test.ts,D,V8,,not run,,testing/v4/scenarios/S-45-data-export-closure-request.md,,,
