@@ -18,6 +18,7 @@ Always first (every task): AGENTS.md → [SESSION_STATE.md](product/SESSION_STAT
 | Deployment / hosted steps | AGENTS.md A6, C8 → [hosted-state](product/coach-build/hosted-state.md) → [DATABASE_CHANGES](engineering/DATABASE_CHANGES.md) → [V4-ROADMAP gates](product/coach-build/V4-ROADMAP-WITH-GATES.md). Release to `main` is a founder `/approve` on a PR, never an AI step. |
 | Product audit / status question | [PRD_STATUS_MAP](product/PRD_STATUS_MAP.md) → [V4_DELTA](product/coach-build/V4_DELTA.md) → [QA-BLOCKER-REGISTER](../testing/QA-BLOCKER-REGISTER.md) → latest run folder under `testing/`. |
 | GitHub repository management | [BRANCH_MANAGEMENT](../BRANCH_MANAGEMENT.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [SHARED_DEVELOPMENT_WORKFLOW](engineering/development/SHARED_DEVELOPMENT_WORKFLOW.md) → `.github/pull_request_template.md`. |
+| Orchestrating the build | AGENTS.md C11 and A14 → SESSION_STATE.md (sessions, branches, gate register) → [V4-ROADMAP-WITH-GATES](product/coach-build/V4-ROADMAP-WITH-GATES.md) → [BRANCH_REGISTER](product/coach-build/BRANCH_REGISTER.md) → [PROMPT-FOR-CLAUDE-CODE](product/coach-build/PROMPT-FOR-CLAUDE-CODE.md) (original build prompt). |
 | Documentation change | This file → AGENTS.md A12 → `npm run check:docs`; record moves in [docs-rearrangement-moves.csv](records/docs-rearrangement-moves.csv). |
 
 ## Active documents
