@@ -23,3 +23,12 @@ export async function revokeStaff(c: Rpc | null | undefined, id: string): Promis
   try { const r = await c.rpc('revoke_staff_role', { target_id: id }); return r.error ? { ok: false, reason: 'Could not remove this person. You may not have permission.' } : { ok: true }; }
   catch { return { ok: false, reason: 'Could not remove this person. Check the connection.' }; }
 }
+export type StaffRow = { id: string; email: string; role: 'admin' | 'coach'; granted_at: string; batches: { id: string; name: string }[] };
+const isRow = (r: any): r is StaffRow => !!r && typeof r.id === 'string' && typeof r.email === 'string' && (r.role === 'admin' || r.role === 'coach') && typeof r.granted_at === 'string' && Array.isArray(r.batches);
+/** Active admins and coaches (owner and admin only; the database refuses everyone else). Malformed rows are dropped, never shown. */
+export async function listStaff(c: Rpc | null | undefined, academy: string): Promise<{ ok: true; rows: StaffRow[] } | Fail> {
+  if (!c) return { ok: false, reason: 'Not available right now.' };
+  try { const r = await c.rpc('list_staff', { target_academy: academy }); if (r.error || !Array.isArray(r.data)) return { ok: false, reason: 'Staff could not be loaded.' };
+    return { ok: true, rows: (r.data as unknown[]).filter(isRow).map(x => ({ ...x, batches: x.batches.filter(b => b && typeof b.id === 'string' && typeof b.name === 'string') })) }; }
+  catch { return { ok: false, reason: 'Staff could not be loaded.' }; }
+}

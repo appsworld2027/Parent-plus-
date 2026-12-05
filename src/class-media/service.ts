@@ -40,3 +40,12 @@ export function mediaSetupError(error: unknown) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   return ['42P01','PGRST205','PGRST202'].includes(code) ? 'Class media and Parent handoff are not enabled for this workspace yet. Existing feedback remains available inside the app.' : 'This action could not be confirmed. Keep your review and retry. Check guardian permission for everyone pictured.';
 }
+// Portfolio (W5-T2): short-lived signed links, one request, only for the items the model allowed.
+import { PORTFOLIO_URL_TTL_SECONDS } from './portfolio';
+export async function portfolioUrls(items: ClassMedia[]): Promise<Record<string, string>> {
+  if (!supabase) throw new Error('Unavailable'); if (!items.length) return {};
+  const r = await supabase.storage.from(classMediaBucket).createSignedUrls(items.map(i => i.object_path), PORTFOLIO_URL_TTL_SECONDS);
+  if (r.error) throw r.error;
+  const out: Record<string, string> = {}; for (const i of items) { const s = r.data?.find(v => v.path === i.object_path); if (s?.signedUrl) out[i.id] = s.signedUrl; }
+  return out;
+}
