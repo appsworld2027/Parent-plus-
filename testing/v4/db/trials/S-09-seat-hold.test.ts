@@ -20,26 +20,26 @@ describe('S-09 48 hour seat hold', () => {
     expect(await failure(db, `select public.decide_trial_request('${b}','accepted','')`)).toContain('The last place is taken. Propose another time.');
     expect((await status(db, b)).status).toBe('requested');
   }, 'V6');
-  blocked('P41', 'S-09 T2 hold lasts 48h: at 47h59m the seat is still held, at 48h01m it returns and the first request is Expired', async () => {
+  it('S-09 T2 hold lasts 48h: at 47h59m the seat is still held, at 48h01m it returns and the first request is Expired', async () => {
     await fillBatch(db, batch, 8, 7); const { a, b } = await two();
     expect(await accept(db, a)).toBe(true);
     await ageAccept(db, a, HOLD - 1); expect(await accept(db, b)).toBe(false);
     expect((await status(db, a)).status).toBe('accepted');
     await ageAccept(db, a, HOLD + 1); expect(await accept(db, b)).toBe(true);
     expect((await status(db, a)).status).toBe('expired'); expect((await status(db, b)).status).toBe('accepted');
-  }, 'V6');
-  blocked('P41', 'S-09 T3 two accepts in the same instant: exactly one wins the last seat', async () => {
+  });
+  it('S-09 T3 two accepts in the same instant: exactly one wins the last seat', async () => {
     await fillBatch(db, batch, 8, 7); const { a, b } = await two(); await as(db, coach);
     const results = await Promise.all([failure(db, `select public.decide_trial_request('${a}','accepted','')`), failure(db, `select public.decide_trial_request('${b}','accepted','')`)]);
     expect(results.filter(r => r === null)).toHaveLength(1);
     const held = await rows(db, `select count(*)::int n from public.trial_requests where status='accepted'`); expect(held[0].n).toBe(1);
-  }, 'V6');
-  blocked('P41', 'S-09 T4 coach declines an accepted request: the seat is released at once for the next accept', async () => {
+  });
+  it('S-09 T4 coach declines an accepted request: the seat is released at once for the next accept', async () => {
     await fillBatch(db, batch, 8, 7); const { a, b } = await two();
     expect(await accept(db, a)).toBe(true);
     await as(db, coach); expect(await failure(db, `select public.decide_trial_request('${a}','declined','Time not possible')`)).toBeNull();
     expect((await status(db, a)).status).toBe('declined'); expect(await accept(db, b)).toBe(true);
-  }, 'V6');
+  });
   blocked('P41', 'S-09 T5 accept after the batch is archived is refused and holds nothing', async () => {
     await fillBatch(db, batch, 8, 7); const { a } = await two();
     await db.exec('reset role'); await db.query('update public.batches set archived_at=now() where id=$1', [batch]);
