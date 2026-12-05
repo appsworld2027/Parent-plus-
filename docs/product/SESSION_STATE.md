@@ -42,7 +42,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
 | P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | child of P28; branch qa/hosted-journey-assertion-repair-split; hosted run NOT RUN (needs hosted secrets) |
 | P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: scenario specs S-01 to S-46, REGISTER, eval set, G1 and G2 checks | child of P28; merged as PR #183 (34e9e16); branch ready to retire |
-| P34 | **Active** | ↳ `Active \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; owns src/contracts, tests/contracts-*, testing/v4/unit/contracts |
+| P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; merged as PR #188 (473f3ee); owns src/contracts, tests/contracts-*, testing/v4/unit/contracts |
 | P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
@@ -81,7 +81,7 @@ main                                   protected; release only by founder /appro
 └─ MM/development                      integration parent
    ├─ ai/docs-founder-format-20261205  ACTIVE  orchestrator; PR #180 (A13/A14, this file)
    ├─ ai/coach-w1-finish-20261205      MERGED  W1 finish (P29); PR #184 and #186; awaiting founder rename/removal
-   ├─ ai/v4-contracts-20261205         ACTIVE  P34 contracts (parent MM/development, start 413f44f)
+   ├─ ai/v4-contracts-20261205         MERGED  PR #188 (473f3ee), ready to retire; P34 closed
    ├─ ai/v4-v1-shell                   ACTIVE  V1 shell session (to be created by that session)
    ├─ ai/v4-test-author-20261205       MERGED  PR #183 (34e9e16), ready to retire; P30 closed
    ├─ qa/hosted-journey-assertion-repair-split   MERGED  PR #187 (b868832), ready to retire; P32 closed; hosted run NOT RUN
