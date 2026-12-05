@@ -1,0 +1,18 @@
+{
+  "test_id": "QA-X5-C03",
+  "screen": "Coach Today",
+  "viewport": "1280x800",
+  "url": "http://127.0.0.1:18081/",
+  "loadMs": 1315,
+  "axe": [
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 4,
+      "help": "Elements must have their visible text as part of their accessible name"
+    }
+  ],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 1
+}
