@@ -40,7 +40,7 @@ describe('ReviewDraft', () => {
   it('RD-03 assigning the unassigned text to a child includes it and sends three notes', async () => {
     const f = fake(); const done = vi.fn(); await mount({ draft: draft(), client: f.c, onFinished: done });
     await click('Assign note 3 to Diya Fiction');
-    expect(text()).toContain('Send 3 notes to parents');
+    expect(text()).toContain('Sends 3 notes.');
     await click('Send to parents');
     expect(f.names.filter(n => n === 'save_observation')).toHaveLength(3);
     expect(f.names.indexOf('assign_voice_draft_item')).toBeGreaterThanOrEqual(0);
@@ -56,7 +56,7 @@ describe('ReviewDraft', () => {
   });
   it('RD-05 skipping a child removes it from the count and it is not saved', async () => {
     const f = fake(); await mount({ draft: draft(false), client: f.c });
-    await click('Skip Diya Fiction'); expect(text()).toContain('Send 1 note to parents');
+    await click('Skip Diya Fiction'); expect(text()).toContain('Sends 1 note.');
     await click('Send to parents');
     expect(f.names.filter(n => n === 'save_observation')).toHaveLength(1);
   });
