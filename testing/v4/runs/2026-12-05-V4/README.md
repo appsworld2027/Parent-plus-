@@ -5,7 +5,7 @@ Author evidence only. The independent G4 reviewer is requested through P28 after
 ## Executed
 | What | Command | Result |
 |---|---|---|
-| Strict unit + DB class day | `V4_STRICT=1 npx vitest run testing/v4/unit/classday testing/v4/db/classday` | 203 PASS, 4 FAIL: S-33 U3 to U6 (P52 owns UnwellCard.tsx and scheduleNotice.ts) |
+| Strict unit + DB class day | `V4_STRICT=1 npx vitest run testing/v4/unit/classday testing/v4/db/classday` | 207 PASS, 0 FAIL after merging origin/MM/development (S-33 U3 to U6 came with P52) |
 | Browser class-day legs | `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium npx playwright test testing/v4/e2e/classday --trace off` | S-15 (4), S-38 (4), timed one-minute (1), S-35/S-39 screens, S-19 PASS; S-16 B1 and S-37 B1 are BLOCKED-BY P52 (cards not mounted on Today) |
 | Timed one-minute class | `testing/v4/e2e/classday/s18-timed-one-minute.spec.ts` | 2.2 s on the fixture backend (limit 60 s); steps in `one-minute-timing.json`. Proves step count, not real-network speed |
 | Full unit + component | `npm run check` | see PR body |
