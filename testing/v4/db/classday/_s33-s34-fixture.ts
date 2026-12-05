@@ -7,7 +7,7 @@ import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
 export const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 export const U = { coach: id(1), otherCoach: id(2), parent: id(3) };
 export const A = { academy: id(11), otherAcademy: id(12), b1: id(31), b2: id(32), b3: id(33), s1: id(21), s2: id(22) };
-// Three classes left today (2027-03-10, UTC), one finished class today (attendance saved), one tomorrow, one already cancelled today.
+// Three classes left today (2035-03-10, UTC), one finished class today (attendance saved), one tomorrow, one already cancelled today.
 export const C = { c1: id(51), c2: id(52), c3: id(53), done: id(54), tomorrow: id(55), cancelled: id(56) };
 const slot = (day: string, h: number) => [`${day}T${String(h).padStart(2, '0')}:00:00Z`, `${day}T${String(h + 1).padStart(2, '0')}:00:00Z`];
 
@@ -44,11 +44,11 @@ export function classDb() {
     await db.query(`insert into public.students(id,academy_id,name) values($1,$2,'Oracle Child One'),($3,$2,'Oracle Child Two')`, [A.s1, A.academy, A.s2]);
     await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,'2026-11-01'),($1,$4,$3,'2026-11-01')`, [A.academy, A.s1, A.b1, A.s2]);
     await api.as(U.coach);
-    await api.save(C.c1, A.b1, '2027-03-10', 10); await api.save(C.c2, A.b2, '2027-03-10', 14); await api.save(C.c3, A.b3, '2027-03-10', 17);
-    await api.save(C.done, A.b1, '2027-03-10', 7); await api.save(C.tomorrow, A.b1, '2027-03-11', 10); await api.save(C.cancelled, A.b2, '2027-03-10', 8);
+    await api.save(C.c1, A.b1, '2035-03-10', 10); await api.save(C.c2, A.b2, '2035-03-10', 14); await api.save(C.c3, A.b3, '2035-03-10', 17);
+    await api.save(C.done, A.b1, '2035-03-10', 7); await api.save(C.tomorrow, A.b1, '2035-03-11', 10); await api.save(C.cancelled, A.b2, '2035-03-10', 8);
     await api.cancel(C.cancelled, 'Venue closed');
     // The finished class has its attendance saved.
-    await api.one(`select public.save_class_attendance_checked($1,0,$2,$3::jsonb) as r`, [C.done, `${A.b1}|2027-03-10T07:00:00.000Z|2027-03-10T08:00:00.000Z|scheduled`, JSON.stringify([{ student_id: A.s1, status: 'present' }, { student_id: A.s2, status: 'absent' }])]);
+    await api.one(`select public.save_class_attendance_checked($1,0,$2,$3::jsonb) as r`, [C.done, `${A.b1}|2035-03-10T07:00:00.000Z|2035-03-10T08:00:00.000Z|scheduled`, JSON.stringify([{ student_id: A.s1, status: 'present' }, { student_id: A.s2, status: 'absent' }])]);
   });
   afterEach(async () => { await db.exec('rollback; reset role'); });
   return api;
