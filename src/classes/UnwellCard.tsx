@@ -29,7 +29,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   }
   const confirm = () => void run(async () => {
     if (!plan || !ctx) return; const done: string[] = [];
-    try { for (const s of plan.sessions) { await cancelClass(s.id, 'Coach unwell'); done.push(s.id); } }
+    try { for (const s of plan.sessions) { await cancelClass(s.id, 'Coach unavailable'); done.push(s.id); } }
     catch {
       onChanged?.();
       if (!done.length) { setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }
@@ -44,7 +44,7 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>I am unwell</Text>
     <Text style={s.label}>Date (YYYY-MM-DD)</Text><TextInput accessibilityLabel="Unwell date" value={date} onChangeText={v => { setDate(v); setPlan(null); setMessage(''); }} style={s.input} />
-    <Text style={s.label}>Short note for families (optional, {UNWELL_NOTE_LIMIT} characters)</Text><TextInput accessibilityLabel="Note for families" value={note} maxLength={UNWELL_NOTE_LIMIT} onChangeText={v => { setNote(v); setPlan(null); setMessage(''); }} style={s.input} />
+    <Text style={s.label}>Short note for families (optional, {UNWELL_NOTE_LIMIT} characters). Do not include health details; they are never sent.</Text><TextInput accessibilityLabel="Note for families" value={note} maxLength={UNWELL_NOTE_LIMIT} onChangeText={v => { setNote(v); setPlan(null); setMessage(''); }} style={s.input} />
     <Pressable accessibilityRole="button" accessibilityLabel="Review classes and notices" disabled={busy} onPress={review} style={[s.button, busy && s.disabled]}><Text style={s.buttonLabel}>Review classes and notices</Text></Pressable>
     {plan && plan.sessions.length > 0 && <View testID="unwell-preview" style={s.preview}><Text style={s.strong}>{plan.sessions.length} {plan.sessions.length === 1 ? 'class' : 'classes'} will be cancelled. Families will receive:</Text>
       {plan.notices.map(n => <Text key={n.batchId} style={s.body}>• {n.message}</Text>)}
