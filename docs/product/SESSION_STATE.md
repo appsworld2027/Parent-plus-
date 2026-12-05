@@ -25,7 +25,8 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 | G0 | V0 audit and delta | PASS | `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`; independent review 4 Dec |
 | G1 | V1 shell, privacy, v4 look | IN PROGRESS (P31) | Reviewer checks written by P30 in `testing/v4/unit/g1-*.test.ts` (run `V4_STRICT=1 npx vitest run testing/v4/unit`). Push body test PASS. RED, owned by P27: `wa.me` in `src/observations/whatsapp.ts:10` and `src/classshare/plan.ts:56`; S-33 notice says "your coach is unwell". Still needs Today screenshots, S-02 and S-46 journeys; S-01 and S-34 unit legs PASS, browser legs NOT RUN |
 | G2 | V2 voice | **FAIL** (P33 independent review 5 Dec; P35 closing the gap, then a fresh re-review) | P30's strict eval (`V4_STRICT=1 npx vitest run testing/v4/eval`) after my splitter fix: the zero-leak failures are gone (a sentence naming two children now goes to unassigned; shared-first-name rule tightened), 14 cases still RED and are NEW requirements not in the wave 1 file: batch note for group remarks (S-20, S-21, E-27, E-34 to E-37) and safety flags (E-45, E-55 to E-60). They need a product decision on where a batch note and a safety flag live (new column or table) before code: recommended next task for the voice lane. Retention contract and isolation PASS. S-20 to S-26 journeys and the live provider NOT RUN (DEBT-17) |
-| G3 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
+| G5 | V5 money | IN PROGRESS (P36) | Candidate `supabase/candidates/202612051400_money_v5.sql`; `testing/v4/unit/money/upi-link.test.ts` 8 PASS; `testing/v4/db/money/money-database.test.ts` 23 PASS on a disposable database (mutation check: removing the one-receipt, credit-cap or follow-up guard fails 3 tests). Dev apply: see checkpoint below. NOT RUN: screens, e2e, screenshots vs v4, fresh reviewer |
+| G3, G4, G6 to G8 | V3 families, V4 class day, V5 money, V6 growth, V7 progress, V8 release candidate | NOT STARTED | start per roadmap order; V5 and V6 after G1 |
 Phase 1b contracts (P34, branch ai/v4-contracts-20261205): `src/contracts/` has UpdateDeliveryRecord (sent/held/read/withdrawn, legal transitions), HeldUpdate (30 days, expiry rule) and NotificationPayload (literal types; body exactly "New update from your coach"; guard and assert reject extra fields). Tests `tests/contracts-*.test.ts`, `testing/v4/unit/contracts/`, REGISTER V4-CON-01..06 PASS. Independent review (C6, fresh agent) PASS on all three contracts; 5 Medium findings (guard bypass by hidden/symbol/inherited keys, extra-field leak in records, timezone-dependent timestamp parsing, clear error on bad state) fixed test first; weak static test V4-CON-03 is a name blacklist, accepted (literal types are the real guard). Low residuals: no monotonic timestamp check; delivery record and HeldUpdate are not coupled (held->sent after expiry is the caller's rule, expireHeldUpdates only filters). Also removed 13 now-passing ids from `testing/v4/eval/known-red.json` (P29 splitter fix; the file's own rule), which had turned the foundation check red on base.
 Provisional product decisions (open to reversal by the founder): none logged yet.
 
@@ -35,12 +36,13 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | **AI tool (orchestrator P28)** | Merge green PRs one at a time; P31 gets G1 through a fresh reviewer; P35 closes the 14 red voice cases, then a fresh G2 re-review; when G1 passes start the money (L5) and growth (L6) lanes within the five-branch limit; keep this record current. |
 | **Founder** | One click when convenient: in the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag, not a credential); until then the voice function answers "setup needed". Optional: delete merged branches; send the `contract-lock` workflow change (#156 part) as your own PR. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P36)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P37)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P35 | **Active** | ↳ `Active \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
+| P36 | **Active** | ↳ `Active \| P36 \| V5 money lane` | Phase V5 money, gate G5: UPI link, fee plans, claims, credit notes, reconciliation (lane L5) | created by P28; owns src/fees, migrations 1400-1499, testing/v4/{unit,db}/money; branch ai/v5-money-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
 | P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | PR #187 MERGED b868832; hosted run NOT RUN (needs hosted secrets) |
@@ -49,7 +51,7 @@ Provisional product decisions (open to reversal by the founder): none logged yet
 | P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
-P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P35).
+P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 4 (P28, P31, P35, P36).
 
 ## Wave 1 finish (P29, 5 Dec 2026, PR #184, branch ai/coach-w1-finish-20261205 from 73c222c)
 **State: code, tests, docs and parentplus-dev changes done; PR into MM/development (see Pull requests); the wave is "Testing complete" and merged (#184 413f44f, #186 7bd6ca9). Not "Ready for founder testing" until (1) the dev-only secret below is entered and (2) the Today lane wires the Needs-you row.**
@@ -83,6 +85,7 @@ main                                   protected; release only by founder /appro
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
    ├─ ai/coach-w1-gap-20261205         ACTIVE  P35 (14 red G2 cases), to be created by P35
+   ├─ ai/v5-money-20261205             ACTIVE  P36 (V5 money, G5); parent MM/development @ 8611f17
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
    ├─ ai/coach-w1-finish-20261205      MERGED  PR #184 #186 #189 (P29); ready to retire
@@ -103,3 +106,8 @@ Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 7. Last milestone: documentation framework (merged, PR #179)
 One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
+
+## V5 money lane (P36, 5 Dec 2026) checkpoint
+Branch `ai/v5-money-20261205`, parent `MM/development`, start 8611f17, destination PR into `MM/development`. Slug `coach-w3-money`.
+CHECKPOINT BEFORE HOSTED CHANGE (C2/C8): about to apply to `parentplus-dev` only (additive): reviewed candidate `202612010071_fee_invoice_disputes` (missing there) then `202612051400_money_v5.sql`. Read-only precheck: 7 of 8 required tables present, parent link approval column present, helpers present, 3 test invoices and 2 payments exist (kept; the new immutability trigger does not touch old rows). Rollback notes are in each file header.
+Provisional decisions (log, open to reversal): (1) credit notes reduce the balance and stay on a voided invoice; (2) a follow-up closed as "Paid, recorded" stays closed if a receipt is later reversed; (3) a fee change starts today or later, never backdated, and billing for a month uses the batch fee in force; (4) fee reminder to one family stays outside the app only as R-G2 allows (no child progress); in-app is the default.
