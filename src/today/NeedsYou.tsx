@@ -1,5 +1,5 @@
 import { prototypeWeight } from '../ui/prototypeTheme';
-import { coachColors as c } from '../ui/coachTheme';
+import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
@@ -84,7 +84,7 @@ export function NeedsYou({
     <View style={{ gap: 10 }}>
       {count > 0 && <Pressable accessibilityRole="button" accessibilityLabel={formatNeedsYouMessage(count)} onPress={onPress} style={s.card}>
         <View style={s.row}>
-          <View style={s.iconWrapper}><PrototypeIcon name="star" size={20} strokeWidth={2.2} color={c.sun} /></View>
+          <View testID="needs-you-feedback-count" style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{count}</Text></View>
           <View style={s.textColumn}>
             <Text style={s.countText}>{formatNeedsYouMessage(count)}</Text>
             <Text style={s.subText}>No update for over a week</Text>
@@ -94,7 +94,7 @@ export function NeedsYou({
       </Pressable>}
       {fees.students > 0 && <Pressable accessibilityRole="button" accessibilityLabel={formatOverdueMessage(fees.students)} onPress={onPressFees} style={s.card}>
         <View style={s.row}>
-          <View style={s.iconWrapper}><View testID="needs-you-fees-wallet"><PrototypeIcon name="wallet" size={20} strokeWidth={2.2} color={c.rose} /></View></View>
+          <View style={[s.iconWrapper, { backgroundColor: c.rose }]}><View testID="needs-you-fees-wallet"><PrototypeIcon name="wallet" size={18} strokeWidth={2.2} color={v4.color.avatarInk} /></View></View>
           <View style={s.textColumn}>
             <Text style={s.countText}>{formatOverdueMessage(fees.students)}</Text>
             <Text style={s.subText}>{formatPending(fees.pendingPaise)}</Text>
@@ -113,8 +113,8 @@ const s = StyleSheet.create({
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.border,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: v4.radius.card,
+    padding: v4.space.cardPad,
   },
   caughtUpTitle: {
     fontSize: 15.5,
@@ -145,13 +145,14 @@ const s = StyleSheet.create({
     gap: 12,
   },
   iconWrapper: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: v4.size.avatar,
+    height: v4.size.avatar,
+    borderRadius: v4.radius.avatar,
     backgroundColor: c.raised,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarText: { color: v4.color.avatarInk, fontSize: 14, fontWeight: '800' },
   textColumn: {
     flex: 1,
     gap: 2,

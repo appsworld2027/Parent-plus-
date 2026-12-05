@@ -70,3 +70,9 @@ export function menuTarget(key: MenuKey): MenuTarget { return TARGETS[key] ?? { 
 
 // Back from a menu page goes to the menu root; back from the root goes to Today.
 export function nextMenuView(view: MenuView): MenuView | 'today' { return view === 'root' ? 'today' : 'root'; }
+
+// v4 "more" view order: the "New in v3" list first, then "Menu" (prototype V.more wraps the original Menu).
+export type MenuSection = { heading: 'New in v3' | 'Menu'; rows: MenuRow[] };
+export function menuSectionsFor(role: MenuRole): MenuSection[] {
+  return [{ heading: 'New in v3', rows: newInV3For(role) }, { heading: 'Menu', rows: menuRowsFor(role) }];
+}

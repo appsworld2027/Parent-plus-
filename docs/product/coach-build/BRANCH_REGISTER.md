@@ -34,6 +34,12 @@ Wave A after G1: `PP-V4 · orchestrator`, `PP-V4 · L2 voice`, `PP-V4 · L5 mone
 Shared files (navigation, theme, types, `supabase/migrations` numbering, test configs, `src/today/needsYou.ts` and `todayTiles.ts`) have one owner at a time: lanes request additions through L1 (UI) or L0 (contracts, configs). Lanes add tile or queue entries through the registry interface L1 exposes, not by editing the shared file.
 Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/`. `e2e/acceptance/**` is never touched.
 
+
+## Coordination note (4 Dec 2026)
+Session `PP | Coach | wave-0 foundations | 04Dec` already runs W1 (voice: recorder, voice-draft function, voice DB, parent receive path). Lane L2 voice and the minimum parent receive path belong to it; the V4 orchestrator does not start them. V4 orchestrator takes V1 shell (after slots free), the V0 audit, gates, and the register. Before any task, check open PRs and branches to avoid duplicate work.
+
+## Update 5 Dec 2026
+Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179. Voice (src/voice, src/observations, voice DB and function) belongs to session `Active | PP | Coach | W1 finish: voice feedback | 05Dec`; L1 does not touch it. Pack R-G2 allows fee reminders to one family, trial replies and invite links on WhatsApp; Q1/Q2 provisional defaults keep those 1:1 and progress-free.
 ## Branch register (updated 5 Dec 2026 by the orchestrator; tree and Active/Held tags also in docs/product/SESSION_STATE.md)
 | Branch | Lane | Parent | Session | PR | Status |
 |---|---|---|---|---|---|
@@ -43,7 +49,7 @@ Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/
 | ai/docs-consolidation-20261205 | L0 docs | MM/development | Governance orchestrator | #179 | MERGED 73c222c; removed |
 | ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
 | ai/coach-w1-finish-20261205 | L2 voice | MM/development | W1 finish (child of orchestrator) | tbd | ACTIVE when created |
-| ai/v4-v1-shell | L1 shell | MM/development | V4 orchestrator L1 shell | tbd | ACTIVE when created |
+| ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
 | ai/v4-test-author-20261205 | L0 tests (testing/v4) | MM/development | P30 independent test author | tbd | ACTIVE since 5 Dec @ 36c834c; purpose: scenario specs, REGISTER, eval set, G1/G2 checks; owns `testing/v4/**` and test-config include globs only; destination MM/development by PR |
 | qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
