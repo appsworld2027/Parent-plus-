@@ -77,7 +77,7 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         const on = JSON.parse(sessionStorage.getItem('__owner_notices') ?? 'null') ?? { rows: [], failLoad: false, marks: [] }; const staff = sessionStorage.getItem('__staff_role');
         if (url.pathname.endsWith('/academies')) data = [];
         else if (url.pathname.endsWith('/rpc/my_staff_academy')) data = staff ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR', role: staff }] : [];
-        else if (url.pathname.endsWith('/owner_notices')) { if (on.failLoad) { status = 500; data = { message: 'Injected fixture failure' }; } else data = on.rows.filter((r: { read_at: string | null }) => !r.read_at); }
+        else if (url.pathname.endsWith('/owner_notices')) { on.reads = (on.reads ?? 0) + 1; sessionStorage.setItem('__owner_notices', JSON.stringify(on)); if (on.failLoad) { status = 500; data = { message: 'Injected fixture failure' }; } else data = on.rows.filter((r: { read_at: string | null }) => !r.read_at); }
         else { const r = on.rows.find((x: { id: string }) => x.id === payload.target_notice); on.marks = [...(on.marks ?? []), payload.target_notice];
           if (staff || !r) { status = 403; data = { code: '42501', message: 'not yours' }; } else { data = !r.read_at; r.read_at = r.read_at ?? new Date().toISOString(); }
           sessionStorage.setItem('__owner_notices', JSON.stringify(on)); }

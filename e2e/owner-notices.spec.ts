@@ -16,6 +16,7 @@ async function today(page: Page) {
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
 }
 const marks = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('__owner_notices') ?? '{}').marks as string[]);
+const reads = (page: Page) => page.evaluate(() => Number(JSON.parse(sessionStorage.getItem('__owner_notices') ?? '{}').reads ?? 0));
 
 test('ON-E1 owner with no notices: no card and no error line', async ({ page }) => {
   await seed(page, {}); await today(page);
@@ -25,6 +26,7 @@ test('ON-E1 owner with no notices: no card and no error line', async ({ page }) 
 test('ON-E2 owner with two notices: Mark as seen clears one; Open case opens Support and safety', async ({ page }) => {
   await seed(page, { rows: [notice('n1', 'SC-AB12CD'), notice('n2', 'SC-EF34GH')] }); await today(page);
   await expect(page.getByText('Urgent case SC-AB12CD needs you', { exact: true })).toBeVisible();
+  expect(await reads(page)).toBeGreaterThan(0);
   await expect(page.getByText('Urgent case SC-EF34GH needs you', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Mark as seen', exact: true }).first().click();
   await expect(page.getByText('Urgent case SC-AB12CD needs you', { exact: true })).toHaveCount(0);
@@ -39,6 +41,9 @@ test('ON-E3 read failure: no notice, only the quiet line', async ({ page }) => {
 });
 for (const staff of ['coach', 'admin'] as const) test(`ON-E4 a signed-in ${staff} never sees the urgent-case card${staff === 'coach' ? ' nor "I cannot teach today"' : ''}`, async ({ page }) => {
   await seed(page, { rows: [notice('n1', 'SC-AB12CD')], staff }); await today(page);
+  // Anchor: Today has loaded its data (Spotlight reads after sign-in), then give a would-be notice read time to land.
+  await expect(page.getByText('Spotlight today', { exact: true })).toBeVisible(); await page.waitForTimeout(1500);
+  expect(await reads(page)).toBe(0);
   await expect(page.getByText(/^Urgent case/)).toHaveCount(0); await expect(page.getByText('Could not check urgent cases')).toHaveCount(0);
   if (staff === 'coach') await expect(page.getByRole('button', { name: 'I cannot teach today', exact: true })).toHaveCount(0);
   else await expect(page.getByRole('button', { name: 'I cannot teach today', exact: true })).toBeVisible();
