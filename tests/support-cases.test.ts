@@ -8,7 +8,7 @@ describe('support case rules', () => {
   it('SC-02 lists are fixed', () => { expect(CATEGORIES).toEqual(['fee', 'attendance', 'safety', 'conduct', 'other']); expect(OUTCOMES).toEqual(['Resolved', 'Family informed', 'Referred on', 'No action needed']); });
   it('SC-03 urgent first, then oldest', () => { expect(sortOpen([k('n1', 'normal', '2026-11-01'), k('u2', 'urgent', '2026-11-03'), k('u1', 'urgent', '2026-11-02')]).map(r => r.id)).toEqual(['u1', 'u2', 'n1']); });
   it('SC-01 openCase sends trimmed fields; invalid never reaches the database', async () => {
-    const c = rpc({ data: 'c1' }); expect(await openCase(c, 'a', { category: 'safety', urgency: 'urgent', summary: ' Fictional Ria hurt knee ' })).toEqual({ ok: true, id: 'c1' });
+    const c = rpc({ data: 'c1' }); expect(await openCase(c, 'a', { category: 'safety', urgency: 'urgent', summary: ' Fictional Ria hurt knee ' })).toEqual({ ok: true, id: 'c1', reference: null, alert: null });
     expect(c.calls[0]).toEqual(['open_support_case', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Fictional Ria hurt knee' }]);
     const b = rpc({}); expect((await openCase(b, 'a', { category: 'x' as never, urgency: 'normal', summary: 'ok' })).ok).toBe(false); expect((await openCase(b, 'a', { category: 'fee', urgency: 'normal', summary: '' })).ok).toBe(false); expect(b.calls).toHaveLength(0);
   });
