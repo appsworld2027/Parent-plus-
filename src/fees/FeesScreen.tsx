@@ -3,7 +3,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
-import { whatsappLink, whatsappNumber } from '../observations/whatsapp';
+import { whatsappLink, whatsappNumber } from '../outbound/familyWhatsapp';
 import { supabase } from '../auth/client';
 import { randomUUID } from 'expo-crypto';
 import { localParts } from '../classes/model';

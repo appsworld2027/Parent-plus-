@@ -10,7 +10,6 @@ vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => null }));
 vi.mock('../../src/observations/ParentModuleReview', () => ({ ParentModuleReview: () => null }));
-vi.mock('../../src/observations/WhatsAppReview', () => ({ WhatsAppReview: () => null }));
 vi.mock('../../src/observations/service', () => ({
   loadObservationContext: async () => ({ batches: [], students: [], enrolments: [], sessions: [] }), listObservations: async () => ({ observations: [], more: false }),
   getObservation: async () => ({}), saveObservation: async () => ({}), observationFailure: (_: unknown, f: string) => f }));

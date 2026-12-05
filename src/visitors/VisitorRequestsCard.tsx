@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { whatsappLink } from '../observations/whatsapp';
+import { whatsappLink } from '../outbound/familyWhatsapp';
 import { markSeen, sortRequests, type RpcLike, type VisitorRequest } from './rules';
 
 // Visitor requests (G9): trial requests from the shared coach page. Every request has a next action: contact, then mark seen.
