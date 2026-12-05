@@ -19,18 +19,13 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
     const batchId = '00000000-0000-0000-0000-000000000031';
     const studentId = '00000000-0000-0000-0000-000000000021';
     const classId = '00000000-0000-0000-0000-000000000051';
-    const wheelBatchId = '00000000-0000-0000-0000-000000000032';
-    const daysAgo = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10);
     const roster = JSON.parse(sessionStorage.getItem('__fictional_roster') ?? 'null') ?? (options.readyClass
       ? { students: [{ id: studentId, name: 'Fictional Ria', age_years: 6, archived_at: null }], contacts: [],
-          batches: [{ id: batchId, name: 'Fictional Clay Class', room: 'Room 1', monthly_fee_paise: 250000, archived_at: null }, { id: wheelBatchId, name: 'Fictional Weekend Wheel', room: 'Room 2', monthly_fee_paise: 150000, archived_at: null }],
-          enrolments: [{ id: '00000000-0000-0000-0000-000000000041', student_id: studentId, batch_id: batchId, starts_on: '2020-01-01', ends_on: null }, { id: '00000000-0000-0000-0000-000000000042', student_id: studentId, batch_id: wheelBatchId, starts_on: '2020-01-01', ends_on: null }] }
+          batches: [{ id: batchId, name: 'Fictional Clay Class', room: 'Room 1', monthly_fee_paise: 250000, archived_at: null }],
+          enrolments: [{ id: '00000000-0000-0000-0000-000000000041', student_id: studentId, batch_id: batchId, starts_on: '2020-01-01', ends_on: null }] }
       : { students: [], contacts: [], batches: [], enrolments: [] });
     const teaching = JSON.parse(sessionStorage.getItem('__fictional_classes') ?? 'null') ?? {
-      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 },
-        ...[14, 7].map((d, i) => ({ id: `00000000-0000-0000-0000-00000000005${2 + i}`, batch_id: wheelBatchId, starts_at: `${daysAgo(d)}T04:30:00.000Z`, ends_at: `${daysAgo(d)}T05:30:00.000Z`, room: 'Room 2', status: 'scheduled' as const, attendance_revision: 1 }))] : [],
-      // S-37: in the second batch (no class today, so the time of day never matters) the child was absent in both recorded classes of the last 45 days.
-      attendance: options.readyClass ? { '00000000-0000-0000-0000-000000000052': { [studentId]: 'absent' }, '00000000-0000-0000-0000-000000000053': { [studentId]: 'absent' } } : {} };
+      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }] : [], attendance: {} };
     const notes = JSON.parse(sessionStorage.getItem('__fictional_observations') ?? 'null') ?? { observations: [], recipients: {}, versions: {} };
     window.__coachFixture = { academy: options.academy ?? false, failCreate: false, calls: [], pkceMethods: [], roster, failStudent: false, loseStudentResponse: false, classes: teaching.classes, attendance: teaching.attendance, failAttendance: false, loseAttendanceResponse: false, failClass: false, failArchive: false, holdAttendance: false, observations: notes.observations, observationRecipients: notes.recipients, observationVersions: notes.versions, failObservation: false, loseObservationResponse: false, holdObservation: false };
     const selectedAccount=options.secondaryAccount?{...user,id:'00000000-0000-0000-0000-000000000002',email:'second@example.test'}:user;
