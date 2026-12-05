@@ -1,0 +1,20 @@
+{
+  "normal": {
+    "usableMs": 767,
+    "ttfb": 305,
+    "dcl": 626,
+    "load": 628,
+    "requests": 3,
+    "failed": 0,
+    "headerBytes": 0
+  },
+  "slow3g": {
+    "usableMs": 16536,
+    "ttfb": 691,
+    "dcl": 10636,
+    "load": 10639,
+    "requests": 3,
+    "failed": 0,
+    "headerBytes": 0
+  }
+}

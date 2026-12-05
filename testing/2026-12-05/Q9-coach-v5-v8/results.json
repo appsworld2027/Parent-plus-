@@ -1,0 +1,711 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/parent-plus-/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "q9.local.config.ts",
+      "-g",
+      "coach-v[5-8]"
+    ],
+    "configFile": "/home/claude/parent-plus-/q9.local.config.ts",
+    "rootDir": "/home/claude/parent-plus-/qa/hosted",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/claude/parent-plus-/qa-results/write-journeys/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/parent-plus-/qa/hosted",
+        "testIgnore": [],
+        "testMatch": [
+          "/write-journeys\\.spec\\.ts$/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/claude/parent-plus-/qa-results/write-journeys/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/claude/parent-plus-/qa/hosted",
+        "snapshotDir": "/home/claude/parent-plus-/qa/hosted",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 90000,
+        "use": {
+          "baseURL": "https://parent-plus-varcel-q40h15zo4-appsworld2027.vercel.app",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "screenshot": "off",
+          "video": "off",
+          "trace": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json",
+        {
+          "outputFile": "./qa-results/write-journeys/results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "write-journeys.spec.ts",
+      "file": "write-journeys.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "coach-v5-families-X-001 coach opens Families connected from the menu (prototype V.families)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6351,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:08.723Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "menu-open",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-fa-4d5ef--menu-prototype-V-families-/attachments/menu-open-61b1120618f1441f2eece35678810c8665cdf294.png"
+                    },
+                    {
+                      "name": "families-connected",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-fa-4d5ef--menu-prototype-V-families-/attachments/families-connected-7da630e496e1d5d040850c2a47e8100e83c695c5.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-fa-4d5ef--menu-prototype-V-families-/attachments/final-screen-0-e429c547d11e113a3a25d20dadf799b17cffa6b4.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-da0d14368da3d6237a8d",
+          "file": "write-journeys.spec.ts",
+          "line": 709,
+          "column": 1
+        },
+        {
+          "title": "coach-v5-upi-X-001 invalid UPI id is refused before save (negative)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:15.272Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "invalid-upi-refused",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-up-9ee08-fused-before-save-negative-/attachments/invalid-upi-refused-117e778e3eec2a7dbceafe81e6ada55d55fd2eac.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-up-9ee08-fused-before-save-negative-/attachments/final-screen-0-e0eca98033f162b434d997ea182b7f40c090517f.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-bcda62397d7621d28c68",
+          "file": "write-journeys.spec.ts",
+          "line": 719,
+          "column": 1
+        },
+        {
+          "title": "coach-v5-recon-X-001 coach opens monthly Reconciliation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5592,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:19.101Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "reconciliation-month",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-re-6d89c-pens-monthly-Reconciliation/attachments/reconciliation-month-30dba49f6688d4cd03381876d8ce155318a082a4.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v5-re-6d89c-pens-monthly-Reconciliation/attachments/final-screen-0-56b10461965a6d048163bfb3d0a86065c3574e8c.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-0b56cf2db02b5e7c008c",
+          "file": "write-journeys.spec.ts",
+          "line": 732,
+          "column": 1
+        },
+        {
+          "title": "coach-v6-growth-X-001 Owner menu lists every New in v3 entry from the prototype",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2479,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:24.711Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "new-in-v3-list",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-gr-0f856-v3-entry-from-the-prototype/attachments/new-in-v3-list-3da035104398a32233ec2a6069e4180c2631d853.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-gr-0f856-v3-entry-from-the-prototype/attachments/final-screen-0-3d78df2e8e26cdb0dcf41c061d5a8ccb61d86b65.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-85845ce335cd9c5039c9",
+          "file": "write-journeys.spec.ts",
+          "line": 742,
+          "column": 1
+        },
+        {
+          "title": "coach-v6-classpage-X-001 My Class Page opens its own page (prototype V.classpage)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 27551,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /My Class Page/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /My Class Page/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /My Class Page/ })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /My Class Page/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /My Class Page/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /My Class Page/ })\u001b[22m\n\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:755:70",
+                    "location": {
+                      "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                      "column": 70,
+                      "line": 755
+                    },
+                    "snippet": " \u001b[90m 753 |\u001b[39m   \u001b[36mawait\u001b[39m openMenu(page)\u001b[33m;\u001b[39m\n \u001b[90m 754 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'My Class Page'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 755 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/My Class Page/\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m25000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 756 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v6-classpage-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'class-page'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 757 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 758 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 70,
+                        "line": 755
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /My Class Page/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /My Class Page/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /My Class Page/ })\u001b[22m\n\n\n  753 |   await openMenu(page);\n  754 |   await page.getByRole('button', { name: 'My Class Page', exact: true }).click();\n> 755 |   await expect(page.getByRole('heading', { name: /My Class Page/ })).toBeVisible({ timeout: 25000 });\n      |                                                                      ^\n  756 |   await capture(page, 'coach-v6-classpage-X-001', 'class-page');\n  757 | });\n  758 |\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:755:70"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:27.217Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "attempted-failure-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-cl-1bccd-page-prototype-V-classpage-/attachments/attempted-failure-0-d0b6bfff5bec60af104565a39b10c9479ee748bd.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-cl-1bccd-page-prototype-V-classpage-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                    "column": 70,
+                    "line": 755
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-706f5430611838158564",
+          "file": "write-journeys.spec.ts",
+          "line": 751,
+          "column": 1
+        },
+        {
+          "title": "coach-v6-feetypes-X-001 Packs, terms and camps opens its records page (prototype V.feetypes)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 28947,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Packs, terms and camps/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Packs, terms and camps/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Packs, terms and camps/ })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Packs, terms and camps/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Packs, terms and camps/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Packs, terms and camps/ })\u001b[22m\n\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:763:79",
+                    "location": {
+                      "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                      "column": 79,
+                      "line": 763
+                    },
+                    "snippet": " \u001b[90m 761 |\u001b[39m   \u001b[36mawait\u001b[39m openMenu(page)\u001b[33m;\u001b[39m\n \u001b[90m 762 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Packs, terms, camps'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 763 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Packs, terms and camps/\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m25000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 764 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v6-feetypes-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'fee-types'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 765 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 766 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 79,
+                        "line": 763
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Packs, terms and camps/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Packs, terms and camps/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Packs, terms and camps/ })\u001b[22m\n\n\n  761 |   await openMenu(page);\n  762 |   await page.getByRole('button', { name: 'Packs, terms, camps', exact: true }).click();\n> 763 |   await expect(page.getByRole('heading', { name: /Packs, terms and camps/ })).toBeVisible({ timeout: 25000 });\n      |                                                                               ^\n  764 |   await capture(page, 'coach-v6-feetypes-X-001', 'fee-types');\n  765 | });\n  766 |\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:763:79"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:41:55.109Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "attempted-failure-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-fe-cb842--page-prototype-V-feetypes-/attachments/attempted-failure-0-22c030180c8baef9acd39faf4232b4f89cc36d45.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-fe-cb842--page-prototype-V-feetypes-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                    "column": 79,
+                    "line": 763
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-8765143ff4d490e77b68",
+          "file": "write-journeys.spec.ts",
+          "line": 759,
+          "column": 1
+        },
+        {
+          "title": "coach-v7-paths-X-001 My Teaching Path opens the per-batch path list (prototype V.paths)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 27556,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Teaching Path/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Teaching Path/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Teaching Path/ })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Teaching Path/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Teaching Path/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Teaching Path/ })\u001b[22m\n\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:771:70",
+                    "location": {
+                      "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                      "column": 70,
+                      "line": 771
+                    },
+                    "snippet": " \u001b[90m 769 |\u001b[39m   \u001b[36mawait\u001b[39m openMenu(page)\u001b[33m;\u001b[39m\n \u001b[90m 770 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'My Teaching Path'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 771 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/Teaching Path/\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m25000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 772 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v7-paths-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'teaching-path'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 773 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 774 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 70,
+                        "line": 771
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /Teaching Path/ })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /Teaching Path/ }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /Teaching Path/ })\u001b[22m\n\n\n  769 |   await openMenu(page);\n  770 |   await page.getByRole('button', { name: 'My Teaching Path', exact: true }).click();\n> 771 |   await expect(page.getByRole('heading', { name: /Teaching Path/ })).toBeVisible({ timeout: 25000 });\n      |                                                                      ^\n  772 |   await capture(page, 'coach-v7-paths-X-001', 'teaching-path');\n  773 | });\n  774 |\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:771:70"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:42:24.558Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "attempted-failure-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v7-pa-2abd1-ath-list-prototype-V-paths-/attachments/attempted-failure-0-e51df62e4bdf7202ceb9bbeb0b445185769e53a5.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v7-pa-2abd1-ath-list-prototype-V-paths-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                    "column": 70,
+                    "line": 771
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-e02db2a32f892905c6fc",
+          "file": "write-journeys.spec.ts",
+          "line": 767,
+          "column": 1
+        },
+        {
+          "title": "coach-v7-cards-X-001 Child cards opens the monthly card list (prototype V.cards)",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 27470,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /child cards/i })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /child cards/i }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /child cards/i })\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /child cards/i })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /child cards/i }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /child cards/i })\u001b[22m\n\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:779:69",
+                    "location": {
+                      "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                      "column": 69,
+                      "line": 779
+                    },
+                    "snippet": " \u001b[90m 777 |\u001b[39m   \u001b[36mawait\u001b[39m openMenu(page)\u001b[33m;\u001b[39m\n \u001b[90m 778 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Child cards'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 779 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[35m/child cards/i\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m25000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 780 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v7-cards-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'child-cards'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 781 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 782 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 69,
+                        "line": 779
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('heading', { name: /child cards/i })\nExpected: visible\nTimeout: 25000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('heading', { name: /child cards/i }) with timeout 25000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('heading', { name: /child cards/i })\u001b[22m\n\n\n  777 |   await openMenu(page);\n  778 |   await page.getByRole('button', { name: 'Child cards', exact: true }).click();\n> 779 |   await expect(page.getByRole('heading', { name: /child cards/i })).toBeVisible({ timeout: 25000 });\n      |                                                                     ^\n  780 |   await capture(page, 'coach-v7-cards-X-001', 'child-cards');\n  781 | });\n  782 |\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:779:69"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:42:52.633Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "attempted-failure-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v7-ca-68015-ard-list-prototype-V-cards-/attachments/attempted-failure-0-aaa7d34dc13a7a5c80c444a0acfbafb7f0448e7f.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v7-ca-68015-ard-list-prototype-V-cards-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                    "column": 69,
+                    "line": 779
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-2c340e68d8fed06a6ad6",
+          "file": "write-journeys.spec.ts",
+          "line": 775,
+          "column": 1
+        },
+        {
+          "title": "coach-v8-reports-X-001 Reports opens from the menu without a load error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2669,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:43:20.636Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "reports",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v8-re-a5c55-e-menu-without-a-load-error/attachments/reports-4dec8cec545cb63ab54c4c4f475b6759eb6ae2d9.png"
+                    },
+                    {
+                      "name": "final-screen-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v8-re-a5c55-e-menu-without-a-load-error/attachments/final-screen-0-b3174e559dd781afd68a97f3fc8b9aeb19960b4e.png"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-009b2e76da3687ab1178",
+          "file": "write-journeys.spec.ts",
+          "line": 783,
+          "column": 1
+        },
+        {
+          "title": "coach-v6-myweek-X-001 My week card finishes loading on Today within 15 s",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 17829,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Loading your week…', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m6\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Loading your week…', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Loading your week…', { exact: true })\u001b[22m\n\u001b[2m    3 × locator resolved to 2 elements\u001b[22m\n\u001b[2m      - unexpected value \"2\"\u001b[22m\n\u001b[2m    2 × locator resolved to 4 elements\u001b[22m\n\u001b[2m      - unexpected value \"4\"\u001b[22m\n\u001b[2m    29 × locator resolved to 6 elements\u001b[22m\n\u001b[2m       - unexpected value \"6\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Loading your week…', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m6\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Loading your week…', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Loading your week…', { exact: true })\u001b[22m\n\u001b[2m    3 × locator resolved to 2 elements\u001b[22m\n\u001b[2m      - unexpected value \"2\"\u001b[22m\n\u001b[2m    2 × locator resolved to 4 elements\u001b[22m\n\u001b[2m      - unexpected value \"4\"\u001b[22m\n\u001b[2m    29 × locator resolved to 6 elements\u001b[22m\n\u001b[2m       - unexpected value \"6\"\u001b[22m\n\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:796:71",
+                    "location": {
+                      "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                      "column": 71,
+                      "line": 796
+                    },
+                    "snippet": " \u001b[90m 794 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'heading'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'My week'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m25000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 795 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v6-myweek-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'today-signed-in'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 796 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m'Loading your week…'\u001b[39m\u001b[33m,\u001b[39m { exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m15000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 797 |\u001b[39m   \u001b[36mawait\u001b[39m capture(page\u001b[33m,\u001b[39m \u001b[32m'coach-v6-myweek-X-001'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'week-loaded'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 798 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 799 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 71,
+                        "line": 796
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByText('Loading your week…', { exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m6\u001b[39m\nTimeout:  15000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByText('Loading your week…', { exact: true }) with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByText('Loading your week…', { exact: true })\u001b[22m\n\u001b[2m    3 × locator resolved to 2 elements\u001b[22m\n\u001b[2m      - unexpected value \"2\"\u001b[22m\n\u001b[2m    2 × locator resolved to 4 elements\u001b[22m\n\u001b[2m      - unexpected value \"4\"\u001b[22m\n\u001b[2m    29 × locator resolved to 6 elements\u001b[22m\n\u001b[2m       - unexpected value \"6\"\u001b[22m\n\n\n  794 |   await expect(page.getByRole('heading', { name: 'My week', exact: true }).first()).toBeVisible({ timeout: 25000 });\n  795 |   await capture(page, 'coach-v6-myweek-X-001', 'today-signed-in');\n> 796 |   await expect(page.getByText('Loading your week…', { exact: true })).toHaveCount(0, { timeout: 15000 });\n      |                                                                       ^\n  797 |   await capture(page, 'coach-v6-myweek-X-001', 'week-loaded');\n  798 | });\n  799 |\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:796:71"
+                    },
+                    {
+                      "location": {
+                        "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                        "column": 119,
+                        "line": 354
+                      },
+                      "message": "Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"An unapproved DEV write was blocked.\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  352 |     try { await context.close(); } catch { /* Context may already be closed after a browser failure. */ }\n  353 |   }\n> 354 |   expect(violations, 'Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.').toEqual([]);\n      |                                                                                                                       ^\n  355 |   if (info.status === 'passed') {\n  356 |     const completed = await completedScenarios();\n  357 |     if (!completed.includes(scenarioId)) completed.push(scenarioId);\n    at /home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts:354:119"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-05T17:43:23.478Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "today-signed-in",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-my-b1dff-oading-on-Today-within-15-s/attachments/today-signed-in-d1683bf3005fc99f9d9e28ed3cccc07f792227d9.png"
+                    },
+                    {
+                      "name": "attempted-failure-0",
+                      "contentType": "image/png",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-my-b1dff-oading-on-Today-within-15-s/attachments/attempted-failure-0-28824d76de3d6ec8788a51afe80e64119fa2540d.png"
+                    },
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/parent-plus-/qa-results/write-journeys/test-results/write-journeys-coach-v6-my-b1dff-oading-on-Today-within-15-s/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/parent-plus-/qa/hosted/write-journeys.spec.ts",
+                    "column": 71,
+                    "line": 796
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "5bfec08a7e0dbef285e2-008bf90a6242cce3d59a",
+          "file": "write-journeys.spec.ts",
+          "line": 792,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-05T17:41:08.096Z",
+    "duration": 153355.342,
+    "expected": 5,
+    "skipped": 0,
+    "unexpected": 5,
+    "flaky": 0
+  }
+}

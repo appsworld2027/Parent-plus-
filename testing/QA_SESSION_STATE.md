@@ -14,9 +14,9 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q6 | **Active** | `Claude QA \| Q6 \| QA Orchestrator` | root of QA chain; integrator, lanes, dashboard | scheduled run 5 Dec |
 | Q7 | Done (in-session subagent) | `Claude QA \| Q7 \| Lane A scenario completeness` | V4 + PRD coverage by test type; S-xx trace | branch qa/test-pack-data |
 | Q8 | Done | `Claude QA \| Q8 \| Lane B Coach V1-V4` | hands-on hosted | branch qa/coach-v1-v4 (run 2) |
-| Q9 | Not started | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted | branch qa/coach-v5-v8 |
+| Q9 | Done (5 Dec) | `Claude QA \| Q9 \| Lane C Coach V5-V8` | hands-on hosted + lane browserless | branch qa/coach-v5-v8, section below |
 | Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
-| Q11 | Not started | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting |
+| Q11 | Done (5 Dec) | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting; see Q11 section |
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
@@ -55,10 +55,33 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | QA-DEF-509 | S3 a11y | targets under 24 px: Parent Home 5, Explore 1, Coach Today 1 | measured | Open |
 | QA-DEF-202 | S4 | "Families could not load" on Today under fixture transport | seen, fixture-backed | Open, likely fixture gap |
 | QA-DEF-301 | S2 tooling | `qa_cleanup_parent_plus_run` misses academy_payment_settings, fee_plan_versions | - | Open; additive RPC fix |
-| QA-DEF-302 | S3 | Menu rows route to existing tabs instead of v4 dedicated views | - | Suspected |
-| QA-DEF-505/507/508 | S3 | ⚡ overlaps first tab; Fees month chips; Post layout vs v4 | - | Open |
+| QA-DEF-302 | S3 | Menu rows route to existing tabs instead of v4 dedicated views | **Confirmed by Q9** | See QA-DEF-902 |
+| QA-DEF-505 | S3 | ⚡ overlaps first tab | no ⚡ on 48a0139b (Q11) | **No longer reproduces**; regression check pinned |
+| QA-DEF-507 | S3 | Fees month chips Nov·Dec·Jan (v4: Oct·Nov·Dec) | still reproduces (Q11) | Open |
+| QA-DEF-508 | S3 | Post layout vs v4 | copy now matches v4; layout still differs (Q11) | Open (layout only) |
 
 Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No horizontal overflow, no unlabeled controls, keyboard sign-in fully operable.
+
+## Q9 Lane C: Coach V5-V8 (5 Dec, scheduled run)
+**Target:** `MM/development` @ 48a0139b (tip). Preview READY `dpl_A7cJbLRWfQpWQeyVY3eaP6VBQxp5` (githubCommitSha 48a0139b, Vercel API) at https://parent-plus-varcel-q40h15zo4-appsworld2027.vercel.app; backend parentplus-dev. Headless Chrome (/usr/bin/google-chrome), cloud session. Run id `q9172720`. Evidence: `testing/2026-12-05/Q9-coach-v5-v8/`.
+
+| Layer | Result |
+|---|---|
+| Q3 signed-in write journeys, first real-backend run | 10 run (9 Q3 + 1 pinned by Q9): **5 PASS** (families, invalid UPI refused, reconciliation, New-in-v3 menu list, reports), **5 FAIL** (class page, packs/terms/camps, teaching path, child cards → QA-DEF-902; My week loading → QA-DEF-201). `HOSTED-JOURNEYS.csv` |
+| Lane browserless (mapped files) | vitest 235/235 + component 35/35 pass (`vitest-lane.json`, `vitest-component.json`) |
+| Pack rows (99: coach-w3-money, coach-w4-business, coach-w5-tutor-extras, S-43/44/45) | **57 PASS, 4 FAIL, 1 BLOCKED, 37 NOT RUN** (`Q9-results.csv`, written to the pack tester columns) |
+| Expert remarks | 5 in `REMARKS.csv` |
+
+| ID | Sev | Summary | Evidence | Suspected file | Status |
+|---|---|---|---|---|---|
+| QA-DEF-901 | S4 test | Q3 write-journey guard aborted two new read RPCs (`my_staff_academy` from #253, `get_my_provider_listing`), so onboarding and My Class Page ran with a forced error. Both are STABLE SECURITY DEFINER SELECTs scoped to `auth.uid()` (checked on DEV). | diagnostics/core-academy-onboarding-*.json | qa/hosted/write-journeys.spec.ts | **Fixed in this PR** (allowlist, test only) |
+| QA-DEF-902 | S2 | Owner menu "My Teaching Path" and "Child cards" open the Students tab, "My Class Page" opens Provider listing, "Packs, terms, camps" opens Fees. Expected: own views V.paths, V.cards, V.classpage, V.feetypes (prototype v4). Steps: sign in as coach → ☰ → tap entry. | screenshots/coach-v6-classpage-X-001--attempted-failure-0-1.png, …feetypes…, …paths…, …cards… | src/ui/menuRows.ts lines 68-73 (`TARGETS`) | Open, P28 fix track |
+| QA-DEF-201 (confirmed again) | S2 | My week card stays on "Loading your week…" for 30 s+ on every coach screen although every request returns 200; pinned as `coach-v6-myweek-X-001`. | explore/Q9-EXP-today--after-30s.png, explore/explore.json | src/today/MyWeekCard.tsx | Open |
+| QA-DEF-904 | S3 tooling | Run cleanup not completed. The DEV SQL connector asked for a live confirmation before deleting and nobody was there to answer; the role switch to call `qa_cleanup_parent_plus_run` was refused. Leftover fictional rows: academy `292e5ea4-14ed-4564-b872-3b5593b841df` (QA-q9172720-Academy, two batches, one student), family `91f45d93-4a99-4857-b211-a015164d0df7`, Auth users `qa-{coach,parent,staff}-q9172720@example.test` (cc91c239…, 3605c8b4…, 04f39d13…). No payment settings or fee plan versions were written (UPI save not run), so QA-DEF-301 tables are clean. | this section | - | Open: next run with the service key (hosted workflow `cleanup`) removes them |
+
+Known gaps confirmed, not new: S-44 "Call them now" (P28) and S-28 ideas only from ticked skills (P44): blocked tests still fail by assertion.
+NOT RUN (37): generic Q7 probes needing a second academy, large data, screen reader, two devices or held writes; SC-027 needs a phone; SC-028/029 need a saved UPI id (held by QA-DEF-301).
+Used: verification-before-completion (checks run and read before reporting). Not used: writing-plans/TDD (no product code; QA only).
 
 ## Q6 run 1 outcome (5 Dec)
 - Nested sessions could not be created: a scheduled run may not create scheduled tasks without the founder's approval in a live turn. Lanes A and D ran as subagents in Q6; B, C, E carried by merged #263/#262/#267 plus Q6's hosted run.
@@ -75,6 +98,23 @@ Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No ho
 1. Merge #249 → #262 → #267 → #263 → #259 when CI shows only SS-06 / S-16 B1 (known base failures; independent review recorded above).
 2. Lanes Q7-Q11 run; each records here on its own branch section.
 3. After lanes: rebuild pack, dashboard (HTML + Excel) under testing/2026-12-05/, Q12 independent evidence review.
+
+## Q11 Lane E cross-cutting (5 Dec 2026)
+**Target:** `MM/development` @ `48a0139b7a8feecab9eb4098151fddac67073c60`; preview READY `dpl_A7cJbLRWfQpWQeyVY3eaP6VBQxp5` (githubCommitSha verified via Vercel connector). Headless Chrome in the cloud session, fixture transport, fictional data, no backend writes. Evidence: `testing/2026-12-05/Q11-cross-cutting/`.
+
+**Runs:** `e2e/qa-hosted/cross-cutting.spec.ts` 12/12 passed (11 screens × 4 sizes, findings recorded); new `e2e/qa-hosted/q11-cross-cutting.spec.ts` 13 tests: 8 pass, 5 pinned defects fail as expected (test.fail).
+**Pack rows (accessibility, performance, responsive, visual, device: 399):** PASS 114 · FAIL 104 · NOT RUN 181 (row needs feature-specific steps or a deeper screen). `Q11-results.csv`. Mapping is screen-level (feature → screen sweep); NOT RUN rows keep their reason.
+
+**Re-checks of open defects:** 502 still reproduces (Parent Home/Explore unreachable at 1280x800) · 503 still reproduces (aria-required-children, critical, 2 nodes each Parent screen) · 504 still reproduces (label-content-name-mismatch: Coach Today 5, Schedule 1, Students 1, Parent Home 4, Explore 3) · **505 no longer reproduces** (no ⚡ button) · 507 still reproduces (Nov·Dec·Jan) · 508 copy fixed, layout gap remains · 509 still reproduces (Coach Today 1, Parent Home 5). 506/201 duplicate "My week" loading card still seen on every Coach tab.
+
+**Measured:** no colour-contrast violations, no horizontal overflow, no unlabeled controls at any size; reach-to-screen 0.5-1.5 s; tab switch 44-247 ms with 0 requests; keyboard-only sign-in (Enter submits) and tab activation work, focus ring visible. Slow network (400 kbps, 400 ms): sign-in usable after 16.5 s; one 1.76 MB JS bundle (479 KB compressed) serves both apps.
+
+| ID | Sev | Summary | Status |
+|---|---|---|---|
+| QA-DEF-1101 | S3 perf | Single 1.76 MB (479 KB br) JS bundle for Coach and Parent, no code splitting; sign-in usable only after 16.5 s on a 400 kbps / 400 ms link (DCL 10.6 s). Evidence Q11-PERF-01/02 | Open, build lane |
+| QA-DEF-1102 | S4 | "Signed in · Opening your workspace" toast stays over the Coach header after the workspace is open (covers bell/menu row on 390x844). Evidence Q11-PAR-01--app-coach-*.png | Open |
+
+**Not run:** screen reader (no AT in sandbox), real devices, deeper screens (Menu, Settings, Trials, Staff, Reports, Path, Parent Week/Together), hosted write journeys. Self-run: independent review pending (Q12).
 
 ## Q8 Lane B Coach V1-V4 — A13 report (5 Dec 2026)
 - **Commit/preview:** 48a0139b, READY dpl_A7cJbLRWfQpWQeyVY3eaP6VBQxp5 (exact tip, verified via Vercel).

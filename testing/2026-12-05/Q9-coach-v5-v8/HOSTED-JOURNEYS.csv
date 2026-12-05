@@ -1,0 +1,11 @@
+journey_id,title,status,duration_ms,issue_id,evidence
+coach-v5-families-X-001,coach-v5-families-X-001 coach opens Families connected from the menu (prototype V.families),PASS,6351,,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v5-families-X-001--*.png
+coach-v5-upi-X-001,coach-v5-upi-X-001 invalid UPI id is refused before save (negative),PASS,3812,,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v5-upi-X-001--*.png
+coach-v5-recon-X-001,coach-v5-recon-X-001 coach opens monthly Reconciliation,PASS,5592,,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v5-recon-X-001--*.png
+coach-v6-growth-X-001,coach-v6-growth-X-001 Owner menu lists every New in v3 entry from the prototype,PASS,2479,,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v6-growth-X-001--*.png
+coach-v6-classpage-X-001,coach-v6-classpage-X-001 My Class Page opens its own page (prototype V.classpage),FAIL,27551,QA-DEF-902,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v6-classpage-X-001--*.png
+coach-v6-feetypes-X-001,"coach-v6-feetypes-X-001 Packs, terms and camps opens its records page (prototype V.feetypes)",FAIL,28947,QA-DEF-902,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v6-feetypes-X-001--*.png
+coach-v7-paths-X-001,coach-v7-paths-X-001 My Teaching Path opens the per-batch path list (prototype V.paths),FAIL,27556,QA-DEF-902,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v7-paths-X-001--*.png
+coach-v7-cards-X-001,coach-v7-cards-X-001 Child cards opens the monthly card list (prototype V.cards),FAIL,27470,QA-DEF-902,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v7-cards-X-001--*.png
+coach-v8-reports-X-001,coach-v8-reports-X-001 Reports opens from the menu without a load error,PASS,2669,,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v8-reports-X-001--*.png
+coach-v6-myweek-X-001,coach-v6-myweek-X-001 My week card finishes loading on Today within 15 s,FAIL,17829,QA-DEF-201,testing/2026-12-05/Q9-coach-v5-v8/screenshots/coach-v6-myweek-X-001--*.png
