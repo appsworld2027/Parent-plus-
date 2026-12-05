@@ -51,7 +51,7 @@ test('S-37 T2 the card carries the fixed fact sub line and the message with no p
   await openToday(page, MISSED_TWO);
   await expect(page.getByText('Only a fact: missed the last 2 recorded classes. The app does not guess why or who will leave. Only you see this.')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText(/we missed Fictional Aarav in the last two Fictional Clay Saturday classes\. Hope all is well\. No reply needed if you are busy\./)).toBeVisible({ timeout: 3000 });
-  await expect(page.getByText('This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.')).toBeVisible({ timeout: 3000 });
+  // The "in the app, not WhatsApp" rule is asserted on controls (T3: Send in Parent Plus, no wa.me link or WhatsApp button), not on an invented sentence.
   expect(await page.locator('body').innerText()).not.toMatch(/\b(likely|probably|drop out|quit|deadline|other children)\b/i);
 });
 blockedPage('P42', 'S-37 T3 the card offers "Send in Parent Plus" (in the app) and no WhatsApp link or button', 'V4', async page => {

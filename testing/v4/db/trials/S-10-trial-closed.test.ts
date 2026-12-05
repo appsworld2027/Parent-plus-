@@ -2,7 +2,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { blocked } from '../../helpers';
-import { as, boot, coach, failure, mk, propose, rows, status } from './support';
+import { academy, as, boot, coach, failure, mk, propose, rows, status } from './support';
 
 let db: PGlite;
 beforeAll(async () => { db = await boot(); }, 120_000);
@@ -39,12 +39,14 @@ describe('S-10 trial lifecycle at database level', () => {
     const r = await mk(db, 'Aditya'); expect(await propose(db, r)).toBe(true);
     expect((await status(db, r)).status).toBe('proposed');
   }, 'V6');
-  blocked('P41', 'S-10 T9 a Proposed request with no reply expires: after the window the coach accept is refused and the status reads Expired', async () => {
+  it('S-10 T9 a Proposed request with no reply expires: after the window the coach accept is refused and, after the sweep the app runs on load, the status reads Expired', async () => {
     const r = await mk(db, 'Aditya'); expect(await propose(db, r)).toBe(true);
     await db.exec('reset role');
     const cols = await rows(db, `select column_name from information_schema.columns where table_schema='public' and table_name='trial_requests' and data_type like 'timestamp%'`);
     for (const c of cols) await db.query(`update public.trial_requests set ${c.column_name} = ${c.column_name} - interval '60 days' where id=$1 and ${c.column_name} is not null`, [r]);
     await as(db, coach); expect(await failure(db, `select public.decide_trial_request('${r}','accepted','')`)).not.toBeNull();
+    // The refused accept raises, so Postgres rolls back its own lazy expiry; Expired is persisted by the sweep the app runs on load (sweep_trial_requests).
+    await as(db, coach); await db.query(`select public.sweep_trial_requests('${academy}')`);
     await db.exec('reset role'); expect((await status(db, r)).status).toBe('expired');
-  }, 'V6');
+  });
 });

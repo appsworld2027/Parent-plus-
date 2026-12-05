@@ -30,7 +30,7 @@ This CHANGES requirement 2.1-F1 (My Week shows several academies in one view; 2.
 | FP-06 | proposal shown | coach cancels | nothing changes; invoices untouched |
 | UN-01 | a date with scheduled classes | coach opens Unwell | lists those classes; none for a past date or already cancelled ones |
 | UN-02 | selected classes | preview | one notice per batch: states the class is off, who to contact, and a next action ("We will share a make-up date; reply to this message if you need anything") |
-| UN-03 | notice composed | coach confirms | classes are cancelled via the existing path and NOTHING is sent (V4 S-33, 5 Dec 2026, replaces "notices sent at confirm"); each batch notice is then held with its own "Send notice to families of <batch>" button and goes once, in the app only (same key on retry); a failed send keeps the button and success is not claimed; sent classes flip to notice state "sent" (`mark_class_notice_sent`). "I cannot teach today" reviews today in one tap. AI-drafted from the v4 prototype, not separately approved |
+| UN-03 | notice composed | coach confirms | classes are cancelled via the existing path; notices sent via existing path; any failure is listed with retry; success is not claimed for failed batches |
 | UN-04 | no classes that day | open | "No classes that day." and no notice |
 | UN-05 | reason text | compose | reason is optional, 200 chars max; never contains health details beyond the coach's own words, and the default wording says only "unwell" |
 | UN-06 | child's notes or safety notes exist | compose | none appears in the notice |

@@ -1,6 +1,6 @@
-// S-33 / S-34 (v4 prototype `class` and `unwell`): a cancel sends nothing; the coach sends the notice when ready. Pure rules.
+// S-34 (v4 prototype `class`): a cancel sends nothing; the coach sends the notice when ready. Pure rules.
 import { describe, expect, it } from 'vitest';
-import { NOT_TOLD, QUEUED_ONCE, noticeHeld, sendNoticeLabel, UNWELL_DONE } from '../src/classes/cancelNotice';
+import { NOT_TOLD, QUEUED_ONCE, noticeHeld, sendNoticeLabel } from '../src/classes/cancelNotice';
 import { affectedFamiliesText } from '../src/classes/cancel';
 import type { ClassSession } from '../src/classes/model';
 
@@ -11,8 +11,6 @@ describe('cancel notice waits for the coach', () => {
     expect(QUEUED_ONCE).toMatch(/^In-app notice queued once for connected guardians\./);
     expect(sendNoticeLabel(3)).toBe('Send notice to 3 families');
     expect(sendNoticeLabel(1)).toBe('Send notice to 1 family');
-    expect(UNWELL_DONE(2)).toBe('2 classes cancelled. No message went out: send each notice yourself below.');
-    expect(UNWELL_DONE(1)).toContain('1 class cancelled');
   });
   it('a cancelled class is held until sent: stored not_sent, or cancelled in this session; sent or restored is not held', () => {
     expect(noticeHeld({ ...base, notice_state: 'not_sent' }, new Set(), new Set())).toBe(true);

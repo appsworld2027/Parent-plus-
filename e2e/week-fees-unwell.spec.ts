@@ -17,9 +17,7 @@ test('MW-01 Today shows My week with the class, tagged with the academy name', a
   await expect(page.getByRole('heading', { name: 'My week', exact: true })).toBeVisible();
   await expect(page.getByTestId('week-item').first()).toContainText('Fictional Clay Class · Fictional Test Academy');
 });
-// S-33 (v4, 5 Dec 2026): cancelling sends nothing; each family notice waits for the coach ("Send each notice yourself").
-const sendHeld = (page: Page) => page.getByRole('button', { name: 'Send notice to families of Fictional Clay Class', exact: true });
-test('UN-02/03 unwell: review shows the exact family notice, confirm cancels and sends nothing, then one tap tells families once', async ({ page }) => {
+test('UN-02/03 unwell: review shows the exact family notice, then confirm cancels the class and tells families', async ({ page }) => {
   await openToday(page);
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
@@ -28,38 +26,32 @@ test('UN-02/03 unwell: review shows the exact family notice, confirm cancels and
   await expect(preview).toContainText('your coach is unavailable'); await expect(preview).toContainText('make-up date'); await expect(preview).toContainText('Reply to this message');
   expect(await page.evaluate(() => (window as any).__announceFixture.posts.length)).toBe(0);   // review sends nothing
   await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
-  await expect(page.getByTestId('unwell-message')).toContainText('1 class cancelled. No message went out: send each notice yourself below.');
-  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(0);
-  expect(await page.evaluate(() => (window as any).__coachFixture.classes[0].status)).toBe('cancelled');
-  await sendHeld(page).click();
-  await expect(page.getByTestId('unwell-send-note')).toContainText('In-app notice queued once');
+  await expect(page.getByTestId('unwell-message')).toContainText('1 class cancelled and every affected family was notified');
   expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(1);
-  await expect(sendHeld(page)).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__coachFixture.classes[0].status)).toBe('cancelled');
 });
-test('UN-03 a failed family notice keeps its Send button and is never reported as sent; a second tap sends it once', async ({ page }) => {
+test('UN-03 a failed family notice is shown with Retry and is never reported as sent', async ({ page }) => {
   await openToday(page);
   await page.evaluate(() => { (window as any).__announceFixture.fails = 1; });
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
   await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
-  await sendHeld(page).click();
-  await expect(page.getByTestId('unwell-send-note')).toContainText('could not be sent');
-  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(0);
-  await sendHeld(page).click();
-  await expect(page.getByTestId('unwell-send-note')).toContainText('In-app notice queued once');
-  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(1);
+  await expect(page.getByTestId('unwell-message')).toContainText('could not be sent');
+  await page.getByRole('button', { name: 'Retry notices' }).click();
+  await expect(page.getByTestId('unwell-message')).toContainText('Every affected family was notified');
 });
-test('UN-03 review: a held notice survives a second Review, and the week updates after the cancel', async ({ page }) => {
+test('UN-03 review: the retry list survives a second Review, and the week updates after the cancel', async ({ page }) => {
   await openToday(page);
+  await page.evaluate(() => { (window as any).__announceFixture.fails = 1; });
   await page.getByRole('button', { name: 'I am unwell', exact: true }).click();
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
   await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
-  await expect(sendHeld(page)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry notices' })).toBeVisible();
   await expect(page.getByTestId('week-item').first()).toContainText('cancelled');          // My week reloaded
-  await page.getByRole('button', { name: 'Review classes and notices' }).click();            // must not wipe the held notice
-  await expect(sendHeld(page)).toBeVisible();
-  await sendHeld(page).click();
-  await expect(page.getByTestId('unwell-send-note')).toContainText('In-app notice queued once');
+  await page.getByRole('button', { name: 'Review classes and notices' }).click();            // used to wipe the retry list
+  await expect(page.getByRole('button', { name: 'Retry notices' })).toBeVisible();
+  await page.getByRole('button', { name: 'Retry notices' }).click();
+  await expect(page.getByTestId('unwell-message')).toContainText('Every affected family was notified');
 });
 test('UN-02 review: editing the date or note after Review clears the preview so Confirm cannot act on a stale plan', async ({ page }) => {
   await openToday(page);
@@ -78,7 +70,7 @@ test('UN-03 review: a class-cancel failure cancels nothing and tells no family, 
   await expect(page.getByTestId('unwell-message')).toContainText('No class was cancelled and no family was told');
   expect(await page.evaluate(() => (window as any).__announceFixture.posts.length)).toBe(0);
 });
-test('UN-10 a class-cancel failure midway: nothing is sent, the cancelled class notice is held, the other class stays scheduled, and the message says so', async ({ page }) => {
+test('UN-10 a class-cancel failure midway: the cancelled class family is told, the other class stays scheduled, and the message says so', async ({ page }) => {
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
   await page.clock.setFixedTime(new Date(`${day}T00:30:00+05:30`));
   await page.addInitScript(() => {
@@ -102,8 +94,7 @@ test('UN-10 a class-cancel failure midway: nothing is sent, the cancelled class 
   await expect(page.getByTestId('unwell-preview')).toContainText('2 classes will be cancelled');
   await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
   await expect(page.getByTestId('unwell-message')).toContainText('1 of 2 classes were cancelled');
-  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(0);
-  await expect(sendHeld(page)).toHaveCount(1);
+  expect(await page.evaluate(() => (window as any).__announceFixture.posts)).toHaveLength(1);
   expect(await page.evaluate(() => (window as any).__coachFixture.classes.map((c: any) => c.status).sort())).toEqual(['cancelled', 'scheduled']);
 });
 test('UN-04 a date with no classes says so and offers nothing to cancel', async ({ page }) => {
