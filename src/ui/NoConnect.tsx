@@ -11,7 +11,7 @@ export function NoConnect({ onRetry, onSignOut, retrying = false, error = null }
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.h1}>Let’s reconnect.</Text>
     <Text style={s.m}>Your workspace is not shown as empty while we cannot check it.</Text>
-    {!!error && <Text accessibilityLiveRegion="polite" role="alert" style={s.err}>{error}</Text>}
+    {!!error && <Text style={s.err}>{error}</Text>}
     <Pressable accessibilityRole="button" accessibilityLabel="Retry" accessibilityState={{ disabled: retrying }} aria-disabled={retrying} disabled={retrying} onPress={onRetry} style={[s.btn, s.primary, retrying && s.off]}>
       <Text style={s.primaryText}>{retrying ? 'Retrying…' : 'Retry'}</Text>
     </Pressable>

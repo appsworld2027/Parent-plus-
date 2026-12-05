@@ -67,7 +67,6 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [reveal, setReveal] = useState(false);
   const [sent, setSent] = useState(false);
   const [needsConfirm, setNeedsConfirm] = useState(false);
-  const [recoverSent, setRecoverSent] = useState(false);
   const [until, setUntil] = useState(0);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { void deviceStorage.getItem(RESEND_KEY).then(value => { const t = Number(value); if (Number.isFinite(t) && t > 0) setUntil(Math.min(t, Date.now() + RESEND_WAIT_MS)); }).catch(() => undefined); }, []);
@@ -83,7 +82,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
   const titles = { login: 'Welcome back.', signup: parent ? 'More time for the little things.' : 'A calmer teaching day starts here.', recover: 'Let’s get you back in.', updatePassword: 'Choose a new password.' };
-  function choose(next: AuthMode) { setSelected(next); setSent(false); setRecoverSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
+  function choose(next: AuthMode) { setSelected(next); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
   async function submit() {
     if (busy) return;
     setMessage(''); setFailure('');
@@ -107,7 +106,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       } else if (mode === 'recover') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
         if (result.error) throw result.error;
-        setMessage(AUTH_COPY.M12); setRecoverSent(true);
+        setMessage(AUTH_COPY.M12);
       } else {
         const result = await supabase.auth.updateUser({ password });
         if (result.error) throw result.error;
@@ -152,12 +151,6 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     {!!message && <Text role="status" style={s.notice}>{message}</Text>}
     {!!failure && <Text style={s.error}>{failure}</Text>}
     {resendButton}
-    <Button title="Back to sign in" onPress={() => choose('login')} soft />
-  </Page>;
-  // v4 view recoversent: the reset email was sent; the same neutral text shows whether or not an account exists.
-  if (recoverSent && mode === 'recover') return <Page signup>
-    <Text style={[s.kicker,parent&&s.parentText]}>ALMOST THERE</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
-    <Text role="status" accessibilityLiveRegion="polite" style={s.notice}>{AUTH_COPY.M12}</Text>
     <Button title="Back to sign in" onPress={() => choose('login')} soft />
   </Page>;
   return <Page signup disabled={busy || forceRecovery}>
