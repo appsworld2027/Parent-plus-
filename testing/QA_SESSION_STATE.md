@@ -126,3 +126,9 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **Statuses:** 10 S-ids PASS, S-01 and S-16 BLOCKED (P28, P42 known red reproduced). Untraced V1-V4 pack rows NOT RUN.
 - **Defects:** none new. **Remark:** duplicate sign-in error + full-width Show password (Low/Small).
 - **Limits:** signed-in journeys use fixture transport (labelled); no real signed-in writes (needs write workflow + secret).
+
+## Q13 Consolidated QA report — A13 (6 Dec 2026)
+- **Integrated:** #281 (ceb33ef8), #272 (8b80dca2), #280 (8f15e831; Q13 merged MM in, kept Q9 + Q11 defect rows). Lab on #280 failed once on a missing Vercel status (infra) and passed on re-run.
+- **Report:** `python3 scripts/qa_report.py` → testing/reports/2026-12-05/QA_Report.html + .xlsx. 302 of 3,675 executed: PASS 190, FAIL 109, BLOCKED 3, NOT RUN 3,373. Readiness **NOT READY** (open S2: QA-DEF-201/506, 301, 501, 502, 503, 902).
+- **Screenshot gap:** 10 UI PASS rows without a test_id-named screenshot (Q8 V4 rows S-02, S-17..S-21, S-23..S-26; evidence run.txt). Per README 0.3 these need screenshots or re-status to BLOCKED by the next lane run. 6 PASS rows rest on browserless Vitest only.
+- **Verified:** headless Chrome render (0 broken images, filters work), Excel 253 + 9 + 12 images anchored on their own rows, pytest 15/15.
