@@ -1,0 +1,5 @@
+id,result,command,detail,date,commit
+S-29,pass (unit; db; component; independent review),npx vitest run testing/v4/unit/money testing/v4/db/money; npx vitest run -c vitest.component.config.mts tests/component/UpiPayCard.test.tsx tests/component/MoneyPanel.test.tsx,UPI amount from server; one receipt on double confirm. Real UPI app and hosted calls NOT RUN,2026-12-05,2b05836
+S-30,pass (db; component; independent review),npx vitest run testing/v4/db/money,Part payment and reversal with reason. Parent screen NOT RUN (lane L3),2026-12-05,2b05836
+S-31,pass (unit; db; component; independent review),npx vitest run testing/v4/unit/money testing/v4/db/money; npx vitest run -c vitest.component.config.mts tests/component/MoneyScreens.test.tsx tests/component/MoneyPanel.test.tsx,Credit note cap and reason; invoices immutable. Hosted authenticated calls NOT RUN,2026-12-05,2b05836
+S-32,pass (db; component),npx vitest run testing/v4/db/money,Follow-up cannot close with a balance. Follow-up screen through the registry NOT RUN (lane L4),2026-12-05,2b05836

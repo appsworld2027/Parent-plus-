@@ -59,6 +59,7 @@ Provisional product decisions (open to reversal by the founder):
 | P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Phase V6 growth and business rules, gate G6 (lane L6): seat holds, waitlist, expiry, four-role matrix, venue and My Week warnings | child of P28; owns src/trials, visitors, coachpage, provider, staff, migrations 1500-1599, testing/v4/{unit,db}/l6; branch ai/v6-growth-20261205 |
 P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
+P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 
 ## V4 test integrity (P45, 5 Dec 2026): the testing gate is real
 **State:** foundation merged (PR #200); round 1 = all 46 scenario specs rewritten (Given/When/Then, fixtures, prototype copy, negatives, X checks), executable tests per scenario in `testing/v4/{unit,db,oracle,e2e}`, REGISTER derived from strict runs with evidence `testing/v4/runs/2026-12-05-test-integrity/results.csv`.
@@ -69,8 +70,9 @@ P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ..
 P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 ## Wave 1 finish (P29): archived
 Full text (merged PRs #184, #186; hosted `parentplus-dev` changes; the one founder step `VOICE_FAKE_TRANSCRIBER`) is in `docs/archive/checkpoints/2026-12-05-w1-finish-p29.md`. Open item: the founder secret in section 3.
-## V4 build, lane L1 shell: archived
-Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`; current G1 state is in section 2b.
+## V4 build, lane L1 shell (P31): current, details in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`
+Merged: PR #181, #192, #196. PR #208 (`ai/v4-v1-g1b`): role source with per-role navigation guard, `AuthGate` uses `createAccount`/`resendConfirmation`, content-free service worker, quick start keeps same-name children with a warning (S-03) and v4 copy, duplicate class name refused. G1 reviews so far: FAIL at 4b22d9b and at 5e90a1e (P39); third fresh reviewer to be requested from P28 after #208 merges. Open: S-33/S-34 database legs, S-46 7-day draft lock (voice lane P38), Admin/Coach membership source, `src/contracts` held-update and delivery types (V3 lane), wiring P42 modules (`weekWarnings`, `suggestChildren`, announcements) into Today after PR #202.
+
 ## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
 **Open (blocks G2 re-review): migration 202612050042 is not applied on parentplus-dev** (hosted Supabase forbids SQL deletes on storage.objects, so purge and discard fail there; found by a hand-fired sweep returning PURGE). The apply call timed out on a confirmation prompt; apply it, then fire the sweep once and read back (`net._http_response` must show 200 and `{purged,deleted,failed}`). Applied and read back: 202612050040 (RPCs, ogg), 202612050041 (hourly pg_cron job), `voice-draft` v7, `voice-retention` v1. Evidence before the hosted step: unit and component suites PASS (`npm run check`), `V4_STRICT=1` eval and G2 privacy 86/86, `e2e/voice-feedback.spec.ts` 4/4. Shell lane (P31) item: show `voiceDraftsNeedsYou(await loadPendingDrafts())` and `voiceSafetyGlance(...)` from `src/voice/service.ts` in Needs you / safety glance (not done by P38; src/today is not ours).
 
@@ -84,10 +86,13 @@ Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); docs-only PR #195 carries this register
-   ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
+   ├─ ai/v4-v1-g1                      MERGED  PR #196 (P31); ready to retire
+   ├─ ai/v4-v1-g1b                     ACTIVE  P31 (G1 audit fixes, PR #208); parent MM/development; start SHA c523ed7
    ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
+   ├─ ai/v6-growth-20261205            MERGED  P41 slice 1 (PR #204, b32e9c9); ready to retire
+   ├─ ai/v6-growth-2-20261205          ACTIVE  P41 slice 2 (apply 1500/1510/1520 to parentplus-dev, screens, screenshots); parent MM/development; start SHA b32e9c9; destination MM/development by PR
    ├─ ai/v7-progress-20261205          ACTIVE  P44 (V7 progress, G7); PR #205; parent MM/development
    ├─ ai/v6-growth-20261205            ACTIVE  P41 (V6 growth, G6); parent MM/development; start SHA c523ed7; destination MM/development by PR
    ├─ ai/v4-test-integrity-20261205    ACTIVE  P45 (test integrity); parent MM/development; start SHA c523ed7; PR #200 MERGED (foundation); round 1 (specs and tests) in the next PR
@@ -107,6 +112,7 @@ Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
 - Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
 - Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
+
 ## 7. Last milestone: archived (`docs/archive/checkpoints/2026-12-05-doc-framework-milestone.md`)
 ## V5 money lane (P36, 5 Dec 2026) checkpoint
 Branch `ai/v5-money-20261205`, parent `MM/development`, start 8611f17, destination PR into `MM/development`. Slug `coach-w3-money`.
@@ -121,3 +127,7 @@ Risks and traps: tests for the database and components were written together wit
 Exact next step: read this section, `git fetch`, check PR #194 status, merge it, then build item (2) screens test first.
 P40 (was titled P37 by clash with the G2 re-review; renamed by P28) UPDATE (5 Dec): item (2) screens DONE test first (`src/fees/MoneyScreens.tsx`, `tests/component/MoneyScreens.test.tsx`, wired in FeesScreen: Fee plan view has settings + plan versions, Reconciliation view, reminder log only when a message link was opened, Add to follow-ups button via `add_fee_followup`). Needs-you tile and src/followups registry: not exposed, NOT DONE. Remaining: fresh re-review, merge #194, parent mount by L3.
 P36 handover read back and found correct against git and the hosted record by P37; P36 renamed Closed.
+
+## P41 handover (V6 growth lane, 5 Dec 2026; hosted apply done)
+Done: PR #204 merged (b32e9c9). Candidates 202612051500/1510/1520 applied to parentplus-dev and read back (docs/engineering/DATABASE_CHANGES.md). Branch ai/v6-growth-2-20261205 (parent MM/development, start b32e9c9): trial card hold label, Expired state, sweep on load, `src/staff/roleService.ts`, e2e wording; `npm run check` PASS; e2e trial-requests 6/6 (set PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome).
+Pending (order): 1 Admin/Coach staff screen in src/staff using roleService; 2 My Week wiring of src/provider/venueWarnings.ts through P31's registry and a rental-end field on the venue note; 3 screenshots vs prototype v4 into testing/v4/runs/2026-12-05-v6/screens; 4 hosted smoke of seat hold; 5 message P28 for the fresh G6 reviewer; then close P41. S-03 duplicate names stays BLOCKED-BY P31 (messaged). Residual risk: new SECURITY DEFINER functions are executable by any signed-in user (anon is not); each checks auth.uid and ownership.

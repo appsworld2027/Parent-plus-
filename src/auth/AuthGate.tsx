@@ -21,7 +21,7 @@ function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { AuthMode, validateAuth } from './rules';
-import { describeSignInFailure, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -99,8 +99,8 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         if (result.error) throw result.error;
         feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your workspace…', source: 'auth-sign-in' });
       } else if (mode === 'signup') {
-        const result = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password, options: { emailRedirectTo: authRedirect(false,auth.module) } });
-        if (result.error) throw result.error;
+        const made = await createAccount(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
+        if (!made.ok) { setFailure(safeAuthFailure('AUTH_FAILURE', made.message)); return; }
         setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
