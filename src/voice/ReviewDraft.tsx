@@ -18,7 +18,7 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
   const nameOf = (id: string | null) => students.find(s => s.id === id)?.name;
   const patch = (id: string, p: Partial<ReviewItem>) => setItems(list => list.map(i => i.id === id ? { ...i, ...p } : i));
   const refusalOf = (i: ReviewItem) => i.decision === 'approve' ? otherChildRefusal(i, students) : null;
-  const ready = items.length > 0 && items.some(i => i.decision === 'approve') && items.every(i => !refusalOf(i)) && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !isSafetyFlag(i.flag) && (!!i.studentId || i.scope === 'batch') && !!i.text.trim()));
+  const ready = items.length > 0 && items.some(i => i.decision === 'approve') && items.every(i => i.decision === 'skip' || (i.decision === 'approve' && !isSafetyFlag(i.flag) && (!!i.studentId || i.scope === 'batch') && !!i.text.trim()));
   const sending = items.filter(i => i.decision === 'approve').length;
   // S-21/S-22: a sentence with no child waits under "Needs assigning"; the reason is never a guess.
   const unassigned = items.filter(i => !i.studentId && i.scope !== 'batch' && !isSafetyFlag(i.flag) && i.decision !== 'skip');
@@ -59,7 +59,7 @@ export function ReviewDraft({ draft, students, client, onFinished }: {
         {!safety && <Pressable accessibilityRole="button" accessibilityLabel={item.decision === 'skip' ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: item.decision === 'skip' ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.link}>
           <Text style={s.linkText}>{item.decision === 'skip' ? 'Include this note' : 'Skip this note'}</Text>
         </Pressable>}
-        {!!refusalOf(item) && <Text accessibilityRole="alert" style={s.hint}>{refusalOf(item)}</Text>}
+        {!!refusalOf(item) && refusalOf(item) !== message && <Text accessibilityRole="alert" style={s.hint}>{refusalOf(item)}</Text>}
         {item.decision === null && <Text style={s.hint}>Choose a child or skip this note.</Text>}
       </View>;
     })}

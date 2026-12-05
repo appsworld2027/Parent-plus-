@@ -86,7 +86,7 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
       {!review.media.length&&<Text style={s.body}>No linked class media. A complete text-only handoff can still be saved.</Text>}
       {review.media.map((item,index)=>{
         const allowed=students.length>0&&students.every(id=>item.subject_ids.includes(id))&&canUseMedia(review.consents,item.subject_ids,item.kind,true);
-        return <View key={item.id}><Check title={`Include class ${item.kind} ${index+1}`} checked={media.includes(item.id)} disabled={frozen||!allowed} action={()=>{setMedia(values=>values.includes(item.id)?values.filter(id=>id!==item.id):[...values,item.id]);setConfirmed(false);}} />{!allowed&&<Text style={s.body}>{consentBlock(review,item)??'Everyone pictured needs current sharing permission, and each recipient must appear.'}</Text>}</View>;
+        return <View key={item.id}><Check title={`Include class ${item.kind} ${index+1}`} checked={media.includes(item.id)} disabled={frozen||!allowed} action={()=>{setMedia(values=>values.includes(item.id)?values.filter(id=>id!==item.id):[...values,item.id]);setConfirmed(false);}} />{!allowed&&<Text style={s.body}>{`${consentBlock(review,item)?consentBlock(review,item)+' ':''}Everyone pictured needs current sharing permission, and each recipient must appear.`}</Text>}</View>;
       })}
       <Check title="I reviewed the feedback, recipients and media for parents" checked={confirmed} disabled={frozen} action={()=>setConfirmed(value=>!value)} />
       {!saved&&<Button title={uncertain?'Retry same Parent approval':'Share approved feedback to Parent'} disabled={busy||opening||disabled||(!uncertain&&(!confirmed||!students.length))} action={()=>{void approve();}} />}
