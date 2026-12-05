@@ -59,8 +59,20 @@ export async function resendConfirmation(client: ResendClient, i: { email: strin
 }
 
 const plural = (n: number, one: string) => `${n} unsent ${one} draft${n === 1 ? '' : 's'}`;
-export function unsentSummary(i: { attendance: number; observation: number; unreadable?: boolean }): { warn: boolean; lines: string[] } {
+export function unsentSummary(i: { attendance: number; observation: number; voice?: number; unreadable?: boolean }): { warn: boolean; lines: string[] } {
   if (i.unreadable) return { warn: true, lines: ['Some device drafts could not be checked'] };
-  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : [])];
+  const voice = i.voice ?? 0;
+  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : [])];
   return { warn: lines.length > 0, lines };
+}
+// S-46: unsent drafts stay locked to their coach for 7 days; exactly 7 days is still kept. An unreadable or future timestamp is kept (fail closed: never delete what cannot be judged).
+const LOCK_MS = 7 * 24 * 60 * 60 * 1000;
+export function voiceDraftLock(createdAt: string, now: number): 'locked' | 'expired' {
+  const t = Date.parse(createdAt);
+  return Number.isFinite(t) && now - t > LOCK_MS ? 'expired' : 'locked';
+}
+// Seam for the voice lane (P38): pass a loader that returns this coach's pending voice drafts. null = the store could not be read.
+export async function countVoiceDrafts(load: (() => Promise<{ createdAt: string }[]>) | undefined, now: number): Promise<number | null> {
+  if (!load) return 0;
+  try { return (await load()).filter(d => voiceDraftLock(d.createdAt, now) === 'locked').length; } catch { return null; }
 }

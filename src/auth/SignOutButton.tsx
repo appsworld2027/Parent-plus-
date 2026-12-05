@@ -7,11 +7,11 @@ import { observationDrafts } from '../observations/localDrafts';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { useAuth } from './AuthProvider';
-import { unsentSummary } from './flows';
+import { unsentSummary, countVoiceDrafts } from './flows';
 
 // Ask only when sign-out would delete unsent device work. No draft content is
 // displayed here, and a storage read failure takes the cautious warning path.
-export function SignOutButton({ disabled = false }: { disabled?: boolean }) {
+export function SignOutButton({ disabled = false, loadVoiceDrafts }: { disabled?: boolean; loadVoiceDrafts?: () => Promise<{ createdAt: string }[]> }) {
   const { logout } = useAuth();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -26,8 +26,8 @@ export function SignOutButton({ disabled = false }: { disabled?: boolean }) {
     setBusy(true);
     let summary = unsentSummary({ attendance: 0, observation: 0, unreadable: true });
     try {
-      const [att, obs] = await Promise.all([attendanceDrafts.read(), observationDrafts.read()]);
-      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0 });
+      const [att, obs, voice] = await Promise.all([attendanceDrafts.read(), observationDrafts.read(), countVoiceDrafts(loadVoiceDrafts, Date.now())]);
+      summary = unsentSummary({ attendance: att ? 1 : 0, observation: obs ? 1 : 0, voice: voice ?? 0, unreadable: voice === null });
     } catch { /* Warn before deleting an unreadable draft too. */ }
     setBusy(false);
     setItems(summary.lines);
