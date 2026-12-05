@@ -45,3 +45,14 @@ describe('weekDayLabel', () => {
   it('formats a calendar date as "Mon 30 Nov"', () => { expect(weekDayLabel('2026-11-30')).toBe('Mon 30 Nov'); expect(weekDayLabel('2026-12-05')).toBe('Sat 5 Dec'); });
   it('a malformed date is shown as given rather than "Invalid Date"', () => { expect(weekDayLabel('soon')).toBe('soon'); });
 });
+
+// L1 Today row: counts the warned classes of one day from the sentences the week already carries (no extra data read).
+import { warningsOn } from '../src/today/myWeek';
+describe('warningsOn', () => {
+  const day = (warnings: (string | undefined)[]) => ({ days: [{ date: '2026-12-02', items: warnings.map((w, i) => ({ id: `i${i}`, academy: 'A', batch: 'B', date: '2026-12-02', time: '17:00', cancelled: false, clash: false, ...(w ? { warning: w } : {}) })) }], failed: [], empty: false, message: '' });
+  it('splits clash from travel sentences, ignores unwarned classes, other days and a missing week', () => {
+    expect(warningsOn(day(['Clash: overlaps Hall B.', 'Only 20 minutes to reach the next place.', undefined]), '2026-12-02')).toEqual({ clash: 1, travel: 1 });
+    expect(warningsOn(day(['Clash: overlaps Hall B.']), '2026-12-09')).toEqual({ clash: 0, travel: 0 });
+    expect(warningsOn(null, '2026-12-02')).toEqual({ clash: 0, travel: 0 });
+  });
+});
