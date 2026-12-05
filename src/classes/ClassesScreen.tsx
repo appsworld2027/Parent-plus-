@@ -31,7 +31,7 @@ import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAtt
 import { RepeatClassesCard } from './RepeatClassesCard';
 import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
-import { unmarkedProblem } from './attendanceRules';
+import { rosterReview, unmarkedProblem } from './attendanceRules';
 import { decideSave, reconnectPrompt } from './offlineSave';
 import { useOnline } from '../ui/useOnline';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
@@ -263,8 +263,21 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     if (!active || !context || busy) return;
     const offline = decideSave({ online, revision: active.session.attendance_revision });
     if (!offline.send) { setError(offline.message); onViewChange(); return; } // S-19: nothing sent, draft kept, no success message
+    if (active.session.attendance_revision > 0) { // S-17: a saved class is never saved again; changes go through a correction with a reason
+      try {
+        const latestCtx = await loadClasses(academy.id, localParts(active.session.starts_at, academy.timezone).date, academy.timezone);
+        if (rosterReview(eligibleStudents(context, active.session, academy.timezone).map(x => x.id), eligibleStudents(latestCtx, active.session, academy.timezone).map(x => x.id)).needsReview) { setContext(latestCtx); setError('The saved class, roster or attendance changed. Reopen the class and review before saving.'); onViewChange(); return; }
+      } catch { /* unreadable roster: nothing is sent either way */ }
+      setNotice('Attendance is already saved for this class. To change a mark, tap it and add a reason.'); onViewChange(); return;
+    }
     if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setError(unmarkedProblem(active.marks, context, active.session, academy.timezone) ?? 'Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
     setBusy(true); setError(''); setNotice('');
+    // S-17: the roster is re-read first; a change since the class was opened needs a review, never a silent save.
+    try {
+      const latestCtx = await loadClasses(academy.id, localParts(active.session.starts_at, academy.timezone).date, academy.timezone);
+      const review = rosterReview(eligibleStudents(context, active.session, academy.timezone).map(x => x.id), eligibleStudents(latestCtx, active.session, academy.timezone).map(x => x.id));
+      if (review.needsReview) { setContext(latestCtx); setError('The roster changed while you were marking. Review it, then save again.'); onViewChange(); setBusy(false); return; }
+    } catch { /* offline or unreadable roster: fall through; the server check still refuses a stale roster */ }
     try { const revision = await saveAttendance(active.session, active.marks); await finishSaved(active, revision); }
     catch (failure) {
       const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code ?? '') : '';
@@ -312,7 +325,6 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     <Text accessibilityRole="header" style={s.heading}>{draft ? 'Class details' : active ? 'Class attendance' : 'Schedule'}</Text>
     <Text style={s.body}>{draft || active ? `Dates and times use ${academy.timezone}.` : `Class sessions and repeating plans`}</Text>
     {!!notice && <Text style={s.notice}>{notice}</Text>}
-    {!!error && <Text style={s.error}>{error}</Text>}
     {draft ? <View style={s.card}>
       <SelectField label="Class batch" value={draft.batch} disabled={busy || !!batchDraft} options={[{ value: '', label: 'Choose a batch' }, ...(context?.batches ?? []).filter(b => !b.archived_at || b.id === draft.batch).map(b => ({ value: b.id, label: b.name }))]} onChange={id => { update('batch', id); setDraft(value => value ? { ...value, room: context?.batches.find(b => b.id === id)?.room ?? value.room } : value); }} />
       {!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
