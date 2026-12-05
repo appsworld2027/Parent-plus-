@@ -50,3 +50,11 @@ class TestPackPreservation(unittest.TestCase):
             lost = dict(rows[0], test_id='not-in-source')
             with self.assertRaisesRegex(ValueError, 'Would lose prior canonical IDs'):
                 PACK.build_rows(rows + [lost], feature.parent)
+
+
+def test_every_feature_with_scenarios_has_test_data():
+    """Q1 QA-DEF-001: build-test-pack.py fails when a feature lacks TEST_DATA.csv."""
+    from pathlib import Path
+    product = Path(__file__).resolve().parents[2] / 'docs/product'
+    missing = [p.parent.name for p in product.glob('*/SCENARIOS.csv') if not (p.parent / 'TEST_DATA.csv').exists()]
+    assert missing == [], f'features without TEST_DATA.csv: {missing}'
