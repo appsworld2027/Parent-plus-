@@ -14,6 +14,7 @@ function make(over:Partial<VoiceDeps>={}){
     loadRoster:vi.fn(async()=>[{id:'a',name:'Aanya Rao'}]),
     saveDraft:vi.fn(async()=>({draftId:'d1'})),
     deleteAudio:vi.fn(async()=>{}),
+    queueDeletion:vi.fn(async()=>{}),
     ...over};
   return deps;
 }
@@ -78,5 +79,25 @@ describe('voice-draft handler',()=>{
     const spies=[vi.spyOn(console,'log'),vi.spyOn(console,'error'),vi.spyOn(console,'warn'),vi.spyOn(console,'info')];
     await call(make());await call(make({transcriber:{transcribe:async()=>{throw new Error(SECRET);}}}));
     for(const s of spies)expect(JSON.stringify(s.mock.calls)).not.toContain('Aanya');
+  });
+});
+
+describe('audio cleanup (G2 fix 1 and 3)',()=>{
+  it('a failed blob delete is queued for the retention sweep, not swallowed, and the draft is still returned',async()=>{
+    const d=make({deleteAudio:vi.fn(async()=>{throw new Error('storage down');})});
+    const res=await call(d);expect(res.status).toBe(200);
+    expect(d.queueDeletion).toHaveBeenCalledWith(note.audioPath);
+  });
+  it('a successful delete queues nothing',async()=>{
+    const d=make();await call(d);expect(d.queueDeletion).not.toHaveBeenCalled();
+  });
+  it('if even queueing fails the draft is still returned (the 24 hour expiry still catches the blob)',async()=>{
+    const d=make({deleteAudio:vi.fn(async()=>{throw new Error('x');}),queueDeletion:vi.fn(async()=>{throw new Error('y');})});
+    expect((await call(d)).status).toBe(200);
+  });
+  it('a provider failure keeps the audio so the tutor can retry or delete it',async()=>{
+    const d=make({transcriber:{transcribe:vi.fn(async()=>{throw new Error('provider');})}});
+    expect((await call(d)).status).toBe(502);
+    expect(d.deleteAudio).not.toHaveBeenCalled();
   });
 });

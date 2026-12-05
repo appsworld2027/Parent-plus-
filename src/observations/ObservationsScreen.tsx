@@ -17,6 +17,7 @@ import { eligibleRecipients, fromObservation, sameObservation, validateObservati
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
 import { Recorder } from '../voice/Recorder';
 import { createAndUploadVoiceNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
+import { DraftFailed } from '../voice/DraftFailed';
 import { ReviewDraft } from '../voice/ReviewDraft';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
 
@@ -44,6 +45,17 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [speaking, setSpeaking] = useState(false);
   const [voiceStatus, setVoiceStatus] = useState('');
   const [reviewing, setReviewing] = useState<PendingDraft | null>(null);
+  const [failedNote, setFailedNote] = useState<{ id: string; message: string } | null>(null);
+  // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3).
+  const makeDraft = (id: string) => {
+    setFailedNote(null); setVoiceStatus('Making a draft…');
+    void requestVoiceDraft(id).then(async made => {
+      const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
+      if (!mounted.current) return;
+      if (found) { setReviewing(found); setSpeaking(false); setVoiceStatus(''); }
+      else setVoiceStatus('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
+    }).catch(e => { if (mounted.current) { setVoiceStatus(''); setFailedNote({ id, message: e instanceof Error ? e.message : 'The draft could not be made. Your recording is kept. Try again.' }); } });
+  };
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -269,16 +281,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       {draft.status === 'draft' && <>
         <Button title={speaking ? 'Close recorder' : 'Speak feedback'} soft disabled={disabled || !draft.batch} action={() => { setSpeaking(v => !v); setVoiceStatus(''); }} />
         {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
-        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onUploaded={id => {
-          setVoiceStatus('Recording saved. Making a draft…');
-          void requestVoiceDraft(id).then(async made => {
-            const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
-            if (!mounted.current) return;
-            if (found) { setReviewing(found); setSpeaking(false); setVoiceStatus(''); }
-            else setVoiceStatus('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
-          })
-            .catch(e => { if (mounted.current) setVoiceStatus(e instanceof Error ? e.message : 'The draft could not be made.'); });
-        }} />}
+        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onUploaded={id => { setVoiceStatus('Recording saved. Making a draft…'); makeDraft(id); }} />}
+        {!!failedNote && <DraftFailed noteId={failedNote.id} message={failedNote.message} onRetry={makeDraft} onDiscarded={() => { setFailedNote(null); setVoiceStatus('Recording deleted.'); }} />}
         {!!voiceStatus && <Text style={s.body}>{voiceStatus}</Text>}
         {!!reviewing && <ReviewDraft key={reviewing.draftId} draft={reviewing} students={eligibleRecipients(context, reviewing.batchId, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }))}
           onFinished={result => { setReviewing(null); setVoiceStatus(result === 'sent' ? 'Sent to each child\'s parent in the app.' : 'Recording and draft discarded.'); }} />}
