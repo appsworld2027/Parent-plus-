@@ -1,6 +1,6 @@
 # Branch and lane register (V4 build)
 
-Owner: orchestrator session `PP-V4 · orchestrator`. Updated 4 Dec 2026. Parent of every lane branch: `MM/development`. Max five active AI branches combined and at most five sessions visible. Each lane branch merges `MM/development` into itself at the start of each task and before its PR (never force-push). Integrator merges one PR at a time. Never delete a branch or close a PR without founder written authorisation.
+Owner: orchestrator session `PP-V4 · orchestrator`. Updated 4 Dec 2026. Parent of every lane branch: `MM/development`. Max ten active AI branches combined (founder directive 5 Dec 2026, fast-track) and at most five sessions visible. Each lane branch merges `MM/development` into itself at the start of each task and before its PR (never force-push). Integrator merges one PR at a time. Never delete a branch or close a PR without founder written authorisation.
 
 ## Roadmap at a glance
 | Order | Phase | Lane | Depends on | Gate |
