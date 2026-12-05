@@ -33,7 +33,10 @@ test('S-25 B3 N1 one second past the cap changes nothing: still exactly one note
   expect(await page.evaluate(() => window.__v4voice.noteIds)).toHaveLength(1);
 });
 
-test('S-25 B4 the coach is told why it stopped: "Reached 180 seconds. We used what was said."', async ({ page }) => {
+test('S-25 B4 the coach is told why it stopped, exactly once: "Reached 180 seconds. We used what was said."', async ({ page }) => {
   await recordFor(page, 180);
-  await expect(page.getByText('Reached 180 seconds. We used what was said.', { exact: false })).toBeVisible({ timeout: 3000 });
+  await expect.poll(() => page.evaluate(() => window.__v4voice.draftNotes.length)).toBeGreaterThan(0); // let the upload and draft settle first
+  // While the draft is still opening the sentence can briefly be on screen twice; once settled the coach must see exactly one notice.
+  await expect(page.getByText('Reached 180 seconds. We used what was said.', { exact: false })).toHaveCount(1);
+  await expect(page.getByText('Reached 180 seconds. We used what was said.', { exact: false })).toBeVisible();
 });
