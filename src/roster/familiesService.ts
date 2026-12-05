@@ -27,3 +27,8 @@ export async function disconnectFamily(linkId: string): Promise<void> {
   const r = await supabase.rpc('disconnect_parent_link', { target_link: linkId });
   if (r.error) throw r.error;
 }
+// Best effort: tells the newly connected parent once (content-free push; server checks ownership and that updates were delivered).
+export async function notifyConnected(linkId: string): Promise<void> {
+  if (!supabase || !linkId) return;
+  try { await supabase.functions.invoke('notify-batch', { body: { action: 'connected', link_id: linkId } }); } catch { /* the in-app update is already available */ }
+}
