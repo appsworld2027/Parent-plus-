@@ -15,7 +15,7 @@ vi.mock('../../src/checkins/CheckInCard', () => ({ CheckInCard: () => null }));
 vi.mock('../../src/classes/VenueCards', () => ({ RescheduleHistoryCard: () => null, VenueNoteCard: () => null }));
 vi.mock('../../src/reports/MonthlyReportCard', () => ({ MonthlyReportCard: () => null }));
 vi.mock('../../src/teachingpath/TeachingPathCard', () => ({ TeachingPathCard: () => null }));
-vi.mock('../../src/teachingpath/store', () => ({ loadPath: async () => null }));
+vi.mock('../../src/teachingpath/store', () => ({ loadPath: async () => null, loadTicks: async () => [], saveTicks: async () => {} }));
 vi.mock('../../src/onboarding/ScanRosterScreen', () => ({ ScanRosterScreen: () => <p>SCAN SCREEN</p> }));
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => <p>PHOTO CONTROL</p> }));
 vi.mock('../../src/photos/service', () => ({ studentPhotoThumbnails: async () => ({}) }));
