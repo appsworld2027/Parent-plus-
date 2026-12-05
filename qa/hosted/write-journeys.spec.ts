@@ -219,31 +219,43 @@ async function newPage(browser: Browser) {
   await installGuard(page);
   return page;
 }
-function localDateAndTime(offsetMinutes = -60) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-  }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  const nowMinutes = Number(values.hour) * 60 + Number(values.minute);
-  const totalMinutes = nowMinutes + offsetMinutes;
-  const dayOffset = Math.floor(totalMinutes / 1440);
-  const startMinutes = ((totalMinutes % 1440) + 1440) % 1440;
-  const day = new Date(Date.UTC(Number(values.year), Number(values.month) - 1, Number(values.day) + dayOffset));
-  const today = day.toISOString().slice(0, 10);
-  const endMinutes = Math.min(1439, startMinutes + 45);
-  const format = (minutes: number) => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
-  return { today, startTime: format(startMinutes), endTime: format(endMinutes) };
+const scheduleTimeZone = 'Asia/Kolkata';
+function localDateAndTime(offsetMinutes: number, anchor: Date) {
+  const format = (value: Date) => {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: scheduleTimeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(value);
+    const p = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    return { date: p.year + '-' + p.month + '-' + p.day, time: p.hour + ':' + p.minute };
+  };
+  const starts = new Date(anchor.getTime() + offsetMinutes * 60000);
+  const ends = new Date(starts.getTime() + 45 * 60000);
+  const start = format(starts), end = format(ends);
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: scheduleTimeZone, weekday: 'short', day: 'numeric', month: 'short' }).formatToParts(starts);
+  const part = (name: string) => day.find(value => value.type === name)!.value;
+  return { today: start.date, startTime: start.time, endDate: end.date, endTime: end.time, dayLabel: part('weekday') + ', ' + part('day') + ' ' + part('month') };
 }
-async function createAdditionalClass(page: Page, batch: string, offsetMinutes: number) {
+async function createAdditionalClass(page: Page, batch: string, timing: ReturnType<typeof localDateAndTime>) {
   await page.getByRole('button', { name: 'Add a class', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
   await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batch });
-  const timing = localDateAndTime(offsetMinutes);
   await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
   await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
   await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
+  if (timing.endDate !== timing.today) {
+    await page.getByRole('button', { name: 'More class settings', exact: true }).click();
+    await page.getByLabel('End date (YYYY-MM-DD)', { exact: true }).fill(timing.endDate);
+  }
   await page.getByRole('button', { name: 'Save class', exact: true }).click();
-  await expect(page.getByRole('button', { name: new RegExp('Open attendance for ' + batch + ' on') }).first()).toBeVisible({ timeout: 30000 });
+  // A future class is Scheduled, not Missing attendance. Verify the saved day card
+  // by its batch and exact start time for both past and future classes.
+  await expect(page.getByRole('button', { name: timing.dayLabel, exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 30000 });
+  await expect(page.getByRole('heading', { name: timing.dayLabel, exact: true })).toBeVisible();
+  const savedClass = page.getByRole('button', { name: 'Attendance for ' + batch + ' at ' + timing.startTime, exact: true });
+  await expect(savedClass).toBeVisible({ timeout: 30000 });
+  await expect(savedClass).toBeEnabled({ timeout: 30000 });
+  return timing;
 }
 
 // A failure blocks only scenarios that actually consume its fixtures, not unrelated roles.
@@ -413,18 +425,19 @@ test('core-classes-attendance-X-001 coach opens the class schedule', async ({ pa
 test('core-classes-attendance-X-002 coach creates a class and saves attendance', async ({ page }) => {
   await signIn(page, 'coach');
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
-  await page.getByRole('button', { name: 'Add a class', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Class details', exact: true })).toBeVisible();
-  await page.getByLabel('Class batch', { exact: true }).selectOption({ label: batchName });
-  const timing = localDateAndTime(-60);
-  await page.getByLabel('Start date (YYYY-MM-DD)', { exact: true }).fill(timing.today);
-  await page.getByLabel('Start time (HH:MM, 24 hour)', { exact: true }).fill(timing.startTime);
-  await page.getByLabel('End time (HH:MM, 24 hour)', { exact: true }).fill(timing.endTime);
-  await page.getByRole('button', { name: 'Save class', exact: true }).click();
-  await createAdditionalClass(page, batchName, 30);
-  await createAdditionalClass(page, unassignedBatchName, 90);
-  const attendanceButton = page.getByRole('button', { name: new RegExp('Open attendance for ' + batchName + ' on') }).first();
+  // Anchor all fixture sessions to one clock. Near IST midnight the ended
+  // session may start on the prior local date and finish today; that is valid
+  // backfill attendance and avoids a time-of-day test block. The run owns it.
+  const anchor = new Date();
+  const ended = localDateAndTime(-60, anchor);
+  await createAdditionalClass(page, batchName, ended);
+  await createAdditionalClass(page, batchName, localDateAndTime(30, anchor));
+  await createAdditionalClass(page, unassignedBatchName, localDateAndTime(90, anchor));
+  // The Missing-attendance list is sorted by start time and its label carries only batch and day, so a
+  // +30 minute class that has ended by now would share the name. The -60 class always starts first: take .first().
+  const attendanceButton = page.getByRole('button', { name: 'Open attendance for ' + batchName + ' on ' + ended.dayLabel, exact: true }).first();
   await expect(attendanceButton).toBeVisible({ timeout: 30000 });
+  await expect(attendanceButton).toBeEnabled({ timeout: 30000 });
   await attendanceButton.click();
   await expect(page.getByRole('heading', { name: 'Class attendance', exact: true })).toBeVisible();
   await page.getByRole('radio', { name: studentName + ': present', exact: true }).click();
@@ -486,7 +499,8 @@ test('core-parent-identity-X-001 parent claims the coach invitation and requests
   await parentPage.getByLabel('Coach invitation code', { exact: true }).fill(inviteCode);
   await parentPage.getByRole('button', { name: 'Review coach invitation', exact: true }).click();
   await expect(parentPage.getByText(academyName, { exact: true })).toBeVisible();
-  await expect(parentPage.getByText(studentName, { exact: true })).toBeVisible();
+  // The confirmation intentionally binds both identities on one line.
+  await expect(parentPage.getByText('Coach student: ' + studentName + ' → Your child: ' + childName, { exact: true })).toBeVisible();
   await parentPage.getByRole('checkbox', { name: 'This is the right coach and child', exact: true }).click();
   await parentPage.getByRole('button', { name: 'Request coach approval', exact: true }).click();
   await expect(parentPage.getByText(/Connection request sent\./)).toBeVisible({ timeout: 25000 });
@@ -613,9 +627,22 @@ test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-si
 // The diagnostic creates an additional class; run it after the Staff fixture count checks.
 test('QA-SCH-CONTRAST-001 capture Schedule Not marked chip contrast and enlarged text evidence', async ({ page }) => {
   await signIn(page, 'coach');
+  // A separate run-owned batch makes the exact diagnostic row unambiguous even
+  // if an earlier future class has become overdue during a slow journey run.
+  const contrastBatch = batchName + '-Contrast';
+  await page.getByRole('tab', { name: 'Students', exact: true }).click();
+  await page.getByRole('button', { name: 'Batches', exact: true }).click();
+  await page.getByRole('button', { name: 'Create a batch', exact: true }).click();
+  await page.getByLabel('Batch name', { exact: true }).fill(contrastBatch);
+  await page.getByLabel('Room or location', { exact: true }).fill('QA Contrast Room');
+  await page.getByRole('button', { name: 'Save batch', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Batch saved');
   await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
-  await createAdditionalClass(page, batchName, -90);
-  const chip = page.getByText('Not marked', { exact: true }).last();
+  const timing = localDateAndTime(-90, new Date());
+  await createAdditionalClass(page, contrastBatch, timing);
+  const missingClass = page.getByRole('button', { name: 'Open attendance for ' + contrastBatch + ' on ' + timing.dayLabel, exact: true }).filter({ hasText: 'Not marked' });
+  await expect(missingClass).toHaveCount(1, { timeout: 30000 });
+  const chip = missingClass.getByText('Not marked', { exact: true });
   await expect(chip).toBeVisible({ timeout: 30000 });
   await expect(chip).toHaveCSS('color', 'rgb(0, 0, 0)');
   await expect(chip.locator('..')).toHaveCSS('background-color', 'rgb(242, 213, 138)');
