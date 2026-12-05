@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 5 Dec 2026 · **Base:** `MM/development` @ f005c57f · **Next Q index:** Q2
+**Updated:** 5 Dec 2026 · **Base:** `MM/development` @ caf32927 · **Next Q index:** Q3
 
 ## Sessions
 | # | Tag | Session title | Purpose | Note |
@@ -47,3 +47,31 @@ Active count: 5 of 5 (cap reached).
 2. Get #249 and #156 green and merged; then start Q2-Q5 lanes on freed slots.
 3. Record the exact MM/development SHA, ensure a READY Vercel preview, run qa-hosted-headless.yml.
 4. Triage BASE-CI failures.
+
+## Q2 · Coach V1-V4 journeys (`Claude QA | Q2 | Coach V1-V4 journeys`, child of Q1)
+**Branch:** `qa/coach-v1-v4` · parent `MM/development` · start SHA `caf329270f25c77017a1aaefa5944aa64fba4038` · purpose: real-browser QA of Coach Plus V1-V4 (sign-in, Today, classes, attendance, voice feedback) · destination: PR into `MM/development`. Uses the 1 free qa/* slot (now 5 of 5).
+**Preview under test:** MM/development @ caf32927 (the Vercel preview SHA recorded by Q1; not re-verified from this sandbox, which cannot reach vercel.app).
+
+Spec: `e2e/qa-hosted/coach-v1-v4.spec.ts` (fictional fixture transport; picked up by the hosted full-suite step of `qa-hosted-write-journeys.yml` via `playwright.config.ts` `e2e/**/*.spec.ts`). Screenshots `<test_id>--<step>.png` under `qa-results/q2-coach-v1-v4/screenshots/` (local run copied to `testing/2026-12-05/Q2-coach-v1-v4-local/`).
+
+| Test ID | Journey | Local web build (Chromium, fixture transport), 5 Dec | Hosted preview |
+|---|---|---|---|
+| Q2-V1-001 | Sign-in lands on Today | PASS (screenshot Q2-V1-001--01-today) | NOT RUN |
+| Q2-V1-002 | Wrong password stays on sign-in, no raw error | PASS | NOT RUN |
+| Q2-V3-001 | Schedule -> class -> attendance, nobody pre-marked | PASS | NOT RUN |
+| Q2-V3-002 | Mark 3, save once, saved state shown | PASS (mutation check: forcing saveCalls 2 makes it fail) | NOT RUN |
+| Q2-V3-003 | Unmarked children named, nothing saved | PASS | NOT RUN |
+| Q2-V2-001 | Voice: upload, review per-child notes, send in-app only, no wa.me | PASS | NOT RUN |
+Command: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=<chromium> npx playwright test e2e/qa-hosted` → 6 passed (36.8 s).
+
+**REGISTER.csv / workbooks:** not changed. S-rows for V1-V4 are owned by the P30 test-author lane with evidence folders from its own runs; a local fixture run of different tests is not evidence for those rows, and no hosted run exists yet.
+
+**Defects**
+| ID | Sev | Summary | Status |
+|---|---|---|---|
+| QA-DEF-201 | S3 | Today shows two "My week" cards: one stuck on "Loading your week...", one loaded (Q2-V1-001--01-today, local build). Prototype v4 Today has one. | Open, suspected; confirm on hosted preview. Not fixed: build-lane ownership unknown (docs/product/coach-build/BRANCH_REGISTER.md absent). |
+| QA-DEF-202 | S4 (fixture?) | Today shows "Families could not load" on the fixture backend. Likely fixture gap, not product. | Open, needs hosted confirmation |
+
+**Blocker for hosted run:** `qa-hosted-headless.yml` is not on MM/development (only on qa/* branches), so a push does not trigger it; `qa-hosted-write-journeys.yml` runs only on `[run-dev-qa]` or dispatch and checks out `testing/qa-runs/requests/hosted-write.json` `target_sha` (now c16fe2a). Next: after this PR merges, update the request file to the merge SHA and its READY preview deployment ID, then dispatch with `allow_dev_mutations=true`.
+
+**A13 report (Q2, run 1):** Done: lane branch, 6 V1-V4 browser journeys with screenshots, all passing on a local build; 2 defects logged. Not done: hosted preview run (blocked as above), prototype pixel comparison (manual read only), register/workbook updates (no qualifying evidence). Status: IN PROGRESS.
