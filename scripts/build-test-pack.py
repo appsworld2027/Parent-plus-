@@ -16,7 +16,12 @@ from openpyxl.worksheet.datavalidation import DataValidation
 ROOT = Path(__file__).resolve().parent.parent
 PACK = ROOT / 'testing/test-pack'
 PRODUCT = ROOT / 'docs/product'
-MC = ['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date']
+MC = ['test_id','area','feature','test_type','priority','source','expected_basis','preconditions','steps','input','expected_result','prior_recorded_status','prior_evidence','tester_status','actual_result','tester_evidence','issue_id','environment','commit_sha','date','remark_category','remark','suggestion','impact','effort','remark_evidence','remark_by']
+# Expert quality remarks (founder 5 Dec 2026): sortable, separate from tester_status, never change PASS/FAIL.
+REMARKS = ['remark_category','remark','suggestion','impact','effort','remark_evidence','remark_by']
+REMARK_CATEGORIES = ['Usability and flow','Visual and prototype parity','Content and wording','Accessibility','Performance and reliability','Trust, privacy and safety']
+IMPACT = ['High','Medium','Low']
+EFFORT = ['Small','Medium','Large']
 DC = ['data_id','feature','category','field','input_value','how_to_build_value','expected_handling','persona','setup']
 ST = ['PASS','FAIL','BLOCKED','NOT RUN','NOT APPLICABLE']
 ALIASES = {'coach-plus-child-card':'child-card','coach-plus-trial-waitlist':'trial-requests'}
@@ -39,7 +44,7 @@ def unique(rows, key):
 def build_rows(previous, product=PRODUCT):
     unique(previous,'test_id')
     old = {r['test_id']:r for r in previous}
-    if any(r['tester_status'] not in ('','NOT RUN') or r['actual_result'] or r['tester_evidence'] for r in previous):
+    if any(r['tester_status'] not in ('','NOT RUN') or r['actual_result'] or r['tester_evidence'] or any(r.get(k) for k in REMARKS) for r in previous):
         raise ValueError('Archive dated tester results before rebuilding the NOT RUN master template.')
     area_by_feature = {ALIASES.get(r['feature'],r['feature']):r['area'] for r in previous}
     scenarios, data, historic, features = [], [], [], []
@@ -71,7 +76,7 @@ def build_rows(previous, product=PRODUCT):
                 source=prior.get('source') or 'Canonical feature source',expected_basis=basis.group(1) if basis else prior.get('expected_basis','Existing'),
                 preconditions=r['preconditions'],steps=r['steps'],input=r['input'],expected_result=r['expected_result'],
                 prior_recorded_status=prior_status,prior_evidence=prior_evidence,tester_status='NOT RUN',
-                actual_result='',tester_evidence='',issue_id='',environment='',commit_sha='',date=''))
+                actual_result='',tester_evidence='',issue_id='',environment='',commit_sha='',date='',**{k:'' for k in REMARKS}))
             if r['status'] != 'NOT RUN' or r['evidence'] or r['actual_result']:
                 historic.append(dict(feature=feature,**r))
         features.append(dict(feature=feature,area=areas[0] if areas else area_by_feature.get(feature,'Product'),
@@ -117,6 +122,8 @@ def main():
     sheet(sc,MC,mrows,{'test_id':30,'feature':26,'test_type':20,'preconditions':44,'steps':56,'expected_result':52,'prior_evidence':24,'actual_result':30,'tester_evidence':24})
     n=len(mrows)+1; col={c:openpyxl.utils.get_column_letter(i) for i,c in enumerate(MC,1)}
     dv=DataValidation(type='list',formula1='"PASS,FAIL,BLOCKED,NOT RUN,NOT APPLICABLE"'); sc.add_data_validation(dv); dv.add(f"{col['tester_status']}2:{col['tester_status']}{n}")
+    for name,vals in (('remark_category',REMARK_CATEGORIES),('impact',IMPACT),('effort',EFFORT)):
+        v=DataValidation(type='list',formula1='"'+','.join(vals)+'"',allow_blank=True); sc.add_data_validation(v); v.add(f"{col[name]}2:{col[name]}{n}")
     rng=lambda c:f"Scenarios!${col[c]}$2:${col[c]}${n}"
     def table(title,key,keys):
         summary.append([title,'Total']+ST)
@@ -128,6 +135,12 @@ def main():
     summary.append(['Live results from Scenarios (tester_status only); prior evidence is historical.'])
     summary.append(['All scenarios',f'=COUNTA({rng("test_id")})']); summary.append([])
     table('By feature','feature',[f['feature'] for f in features])
+    summary.append(['Quality remarks by category (separate from status)','Remarks','High impact'])
+    for c in summary[summary.max_row]: c.font=Font(bold=True)
+    for cat in REMARK_CATEGORIES:
+        row=summary.max_row+1
+        summary.append([cat,f'=COUNTIF({rng("remark_category")},$A{row})',f'=COUNTIFS({rng("remark_category")},$A{row},{rng("impact")},"High")'])
+    summary.append([])
     types=sorted({r['test_type'] for r in mrows})
     table('By test type','test_type',types)
     summary.column_dimensions['A'].width=38

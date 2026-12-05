@@ -40,6 +40,12 @@ Provisional product decisions (open to reversal by the founder):
 **Not in M1:** live voice provider (DEBT-17), real UPI app, real families (DEBT-19), V3 two-device push, V7 card/camp polish, V8 hardening; release to `main` (needs `/approve`).
 **M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
 
+## 2d. Pending at the 5 Dec pause (logged 21:05 IST by P28; no new sessions until the founder's 21:19 IST review)
+**Founder:** merge clicks (contract-lock red, each independently reviewed): #227 S-46 drafts (P71) → #245 G6 fixes (P72) → #253 D-04 owner-only staff (P75) → #248 S-05 v4 talk flow (P73) → #252 S-34 notice flow (P77); approve the Supabase prompt in the P76 session (migration `account_requests_verification_202612051900`); decide SU-10 vs S-01 (recommended: founder-requested ai:contract PR changing only SU-10's example password so the app refuses 'password'/'123456'/'qwerty' locally).
+**Reviews running:** P80 sixth G1 review on MM + #260 + #227 + #252.
+**Lanes and their next step:** P70 L1: #260 after P80; S-01 local check after SU-10 decision · P74 L4: G4 fixes from P79 (F2 claim_broadcast in 1850 via fresh PR replacing #236, S-37 button name, S-16 B1/B5-B8, S-15 T8 and S-38 G1-G4 copy or PM exception, S-33/34/37 screens), then third G4 review · P69 L6: merge #245/#253 after founder clicks, then G6 final review · P54 L7: #248 and #244 (portfolio) after clicks, card/camp screenshots, then G7 review · P76 L8: #265 S-45 (needs the Supabase approval), S-44 · P45 test integrity: register refresh and flips after merges · V3 (G3): needs a NEW successor for the two-device run and v4 screenshots (P56 closed after #266) · QA pool (separate): #249, #259, #262, #263, #267 open.
+**Base:** MM/development foundation red only on SS-06 until #227 merges.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
@@ -74,6 +80,8 @@ Closed (history in Git): P1 to P27, P29 to P40, P42 to P44, P47 to P53, P55, P57
 `qa/ai-qa/` (charter, authority, scenario template, agent prompt), `npm run qa:ai:gate|lint|target`, PR #185 merged (a9579e6). Blocker register `docs/quality/PARENT_PLUS_PERMANENT_QA_BLOCKER_REGISTER.md`. Vercel: push-triggered deployments did not fire after 19634af (cause unknown, likely the GitHub-to-Vercel webhook; dashboard settings were fine). Workaround: Vercel MCP `create_deployment` with gitSource {type github, ref MM/development, repoId 1454222493, sha <tip>} builds a preview in about 55 s. Playwright browser downloads and hosted egress (vercel.app, supabase.co) are blocked in this workspace; hosted screenshots run in GitHub Actions.
 
 Permanent preview fix (branch `qa/vercel-preview-ensure`, parent MM/development, start SHA 7bd6b03b, P46): `.github/workflows/vercel-preview-ensure.yml` + `scripts/ensure-vercel-preview.sh` create the exact-commit preview via the Vercel API when Vercel has not built it in about 80 s (preview only). Live run NOT RUN until merged. Branch retirement of `qa/ai-qa-module` (rename to `Delete/qa/ai-qa-module`) blocked by the API proxy; stays ready to retire.
+
+PRD trace (branch `qa/ai-qa-automation`, parent MM/development, start SHA 7c069e83, P46): `npm run qa:ai:coverage` found 27 of 87 PRD sub-features (all Parent, P1 to P11) with no scenario trace in docs/product/*; `--write` drafted 237 NOT RUN scenarios in the existing format at docs/product/parent-prd-trace/ (oracle: PRD requirement bullets). No new runner or store: the existing test pack and hosted screenshot report are reused. **Defect found, not mine to fix:** `scripts/build-test-pack.py` fails because coach-w1-families, coach-w1-voice-feedback, coach-w3-money, coach-w4-business and coach-w5-tutor-extras have no TEST_DATA.csv, so the master pack is stale until those lanes add it. Hosted screenshots for the new rows: NOT RUN.
 
 ## 5. Branches (each under its immediate parent)
 ```

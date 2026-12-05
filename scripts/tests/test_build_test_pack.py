@@ -58,3 +58,28 @@ def test_every_feature_with_scenarios_has_test_data():
     product = Path(__file__).resolve().parents[2] / 'docs/product'
     missing = [p.parent.name for p in product.glob('*/SCENARIOS.csv') if not (p.parent / 'TEST_DATA.csv').exists()]
     assert missing == [], f'features without TEST_DATA.csv: {missing}'
+
+
+def test_quality_remark_columns_are_separate_from_status():
+    """Founder 5 Dec 20:49: expert remarks sit in their own sortable columns and never change tester_status."""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location('pack', Path(__file__).resolve().parents[1] / 'build-test-pack.py')
+    pack = importlib.util.module_from_spec(spec); spec.loader.exec_module(pack)
+    remark_cols = ['remark_category', 'remark', 'suggestion', 'impact', 'effort', 'remark_evidence', 'remark_by']
+    assert pack.MC[-len(remark_cols):] == remark_cols
+    assert pack.MC.index('tester_status') < pack.MC.index('remark_category')
+    assert pack.REMARK_CATEGORIES == ['Usability and flow', 'Visual and prototype parity', 'Content and wording',
+                                      'Accessibility', 'Performance and reliability', 'Trust, privacy and safety']
+    assert pack.IMPACT == ['High', 'Medium', 'Low'] and pack.EFFORT == ['Small', 'Medium', 'Large']
+
+
+def test_rebuild_refuses_to_discard_unarchived_remarks():
+    import importlib.util
+    from pathlib import Path
+    import pytest
+    spec = importlib.util.spec_from_file_location('pack', Path(__file__).resolve().parents[1] / 'build-test-pack.py')
+    pack = importlib.util.module_from_spec(spec); spec.loader.exec_module(pack)
+    row = dict(test_id='x-1', tester_status='NOT RUN', actual_result='', tester_evidence='', remark='Eye icon inside the field')
+    with pytest.raises(ValueError, match='Archive dated tester results'):
+        pack.build_rows([row])

@@ -52,7 +52,7 @@ export function CheckinsCard({ academy, academyName, timezone, load, store, send
       return <View key={dismissKey(r)} style={s.row}>
         <Text style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
         <View style={s.wrap}>
-          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp.</Text>
+          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.</Text>
           <Btn label={`Send in Parent Plus to ${r.name}`} onPress={() => { void sendOne(r, msg); }} />
           <Btn label={`Dismiss for ${r.name}`} soft onPress={() => { void dismiss(r); }} />
         </View>
