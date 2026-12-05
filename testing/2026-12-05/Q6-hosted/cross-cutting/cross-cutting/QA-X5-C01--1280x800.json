@@ -1,0 +1,11 @@
+{
+  "test_id": "QA-X5-C01",
+  "screen": "Coach sign-in",
+  "viewport": "1280x800",
+  "url": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app/",
+  "loadMs": 692,
+  "axe": [],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 0
+}

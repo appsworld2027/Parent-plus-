@@ -3,9 +3,9 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   ...base,
-  // Q5 adds the cross-cutting a11y/responsive/timing spec (records findings, fails only if a screen is unreachable).
+  // QA standard folder: every read-only, fixture-backed spec in e2e/qa-hosted runs against the preview (Q6, 5 Dec).
   testDir: '../..',
-  testMatch: [/qa\/hosted\/headless-live\.spec\.ts$/, /e2e\/qa-hosted\/cross-cutting\.spec\.ts$/],
+  testMatch: [/qa\/hosted\/headless-live\.spec\.ts$/, /e2e\/qa-hosted\/.*\.spec\.ts$/],
   testIgnore: [],
   fullyParallel: false,
   workers: 1,
