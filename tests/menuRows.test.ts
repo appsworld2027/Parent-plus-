@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
+import { FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
 
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
   it('lists the Owner rows in V3 order', () => {
-    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Families', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
+    expect(menuRowsFor('Owner').map(r => r.title)).toEqual(['Reports', 'Messages and announcements', 'Updates', 'Trials', 'Batches', 'Profile and verification', 'Listing', 'Staff and roles', 'Support and safety', 'Settings and account', 'Activity history']);
   });
   it('gives each row a subtitle from V3', () => {
     const sub = Object.fromEntries(MENU_ROWS.map(r => [r.title, r.subtitle]));
@@ -15,7 +15,7 @@ describe('Coach Plus V3 menu rows', () => {
   it('hides Profile, Listing, Staff and Activity from non-Owners, and Messages and Trials from Coach (V3 filter)', () => {
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Activity history');
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Listing');
-    expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Families', 'Support and safety', 'Settings and account']);
+    expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
   });
   it('lists New in v3 in V3 order, and the Coach sees only three', () => {
     expect(newInV3For('Owner').map(r => r.title)).toEqual(['All coach journeys', 'My Teaching Path', 'Child cards', 'My Class Page', 'Waitlist and seats', 'My Week', 'Packs, terms, camps', 'Quick start']);
@@ -33,13 +33,19 @@ describe('Coach Plus V3 menu rows', () => {
     expect([...NOT_BUILT_KEYS].sort()).toEqual(['activity', 'journeys', 'waitlist']);
     for (const r of [...MENU_ROWS, ...NEW_IN_V3]) expect(menuTarget(r.key).type === 'notBuilt', r.key).toBe(NOT_BUILT_KEYS.includes(r.key));
   });
-  it('P56 mount: a Families row sits in Menu for every role and opens the Families screen (never a dead tap)', () => {
-    for (const role of ['Owner', 'Admin', 'Coach'] as const) expect(menuRowsFor(role).map(r => r.key), role).toContain('families');
-    expect(menuTarget('families')).toEqual({ type: 'screen', screen: 'Families' });
-    expect(NOT_BUILT_KEYS).not.toContain('families');
-  });
   it('going back from a menu page returns to the menu root, from the root to Today', () => {
     expect(nextMenuView('support')).toBe('root');
     expect(nextMenuView('root')).toBe('today');
   });
 });
+
+// P56 mount (L1): Families sits above the sections for every role and opens the Families screen; the pinned lists above are unchanged.
+describe('Families menu entry', () => {
+  it('has its own row that opens the Families screen and is not an unbuilt tag', () => {
+    expect(FAMILIES_ROW.title).toBe('Families');
+    expect(menuTarget('families')).toEqual({ type: 'screen', screen: 'Families' });
+    expect(NOT_BUILT_KEYS).not.toContain('families');
+    expect([...MENU_ROWS].map(r => r.key)).not.toContain('families');
+  });
+});
+

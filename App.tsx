@@ -42,7 +42,7 @@ import { PrototypeFrame } from './src/ui/PrototypeFrame';
 import { CoachBottomNav } from './src/ui/CoachBottomNav';
 import { CoachTopBar } from './src/ui/CoachTopBar';
 import { MenuList } from './src/ui/MenuList';
-import { menuSectionsFor, menuTarget, type MenuRow, type MenuView } from './src/ui/menuRows';
+import { FAMILIES_ROW, menuSectionsFor, menuTarget, type MenuRow, type MenuView } from './src/ui/menuRows';
 import { TodayTiles, MetricDefinition } from './src/today/TodayTiles';
 import { attendanceMetric, bellState, childrenUpdatedMetric, feesMetric, tileKeysFor, type MetricKey } from './src/today/todayTiles';
 import { useTodayHeader } from './src/today/useTodayHeader';
@@ -301,6 +301,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
         </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
+          <MenuList rows={[FAMILIES_ROW]} onOpen={() => navigate('Families')} />
           {menuSectionsFor(role).map(section => <React.Fragment key={section.heading}>
             <Text accessibilityRole="header" style={styles.heading}>{section.heading}</Text>
             {section.heading === 'New in v3' && <View style={styles.proposedTag}><Text style={styles.proposedTagText}>New · proposed</Text></View>}

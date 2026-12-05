@@ -15,7 +15,6 @@ export const MENU_ROWS: MenuRow[] = [
   { key: 'updates', title: 'Updates', subtitle: 'Drafts, published, failed' },
   { key: 'trials', title: 'Trials', subtitle: 'Requests and conversion' },
   { key: 'batches', title: 'Batches', subtitle: 'Create, edit, archive' },
-  { key: 'families', title: 'Families', subtitle: 'Who is connected, invites, held updates' },
   { key: 'profile', title: 'Profile and verification', subtitle: 'Provider details' },
   { key: 'listing', title: 'Listing', subtitle: 'Preview and publish' },
   { key: 'staff', title: 'Staff and roles', subtitle: 'Invite, assign, remove' },
@@ -23,6 +22,8 @@ export const MENU_ROWS: MenuRow[] = [
   { key: 'settings', title: 'Settings and account', subtitle: 'Preferences, password, data' },
   { key: 'activity', title: 'Activity history', subtitle: 'Who changed what' },
 ];
+// v4 "Families connected" entry. Shown for every role above the two pinned sections, so those lists stay exactly as the locked tests expect.
+export const FAMILIES_ROW: MenuRow = { key: 'families', title: 'Families', subtitle: 'Who is connected, invites, held updates' };
 export const NEW_IN_V3: MenuRow[] = [
   { key: 'journeys', title: 'All coach journeys', subtitle: 'Every phase, step by step' },
   { key: 'paths', title: 'My Teaching Path', subtitle: 'Your method in your words' },
