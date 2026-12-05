@@ -32,8 +32,8 @@ describe('trial enrolment card', () => {
   it('TE-03 a waitlisted request can get a seat offer; reply buttons appear after; plain requests get no seat offer', async () => {
     const calls: string[] = []; const rows = [row('r1', 'Fictional Ben', 'waitlisted'), row('r2', 'Fictional Tara', 'requested')];
     await mount(client(rows, (n) => { if (n !== 'sweep_trial_requests') calls.push(n); if (n === 'offer_trial_seat') rows[0] = { ...rows[0], seat_offered_at: 'x' } as any; return { data: true, error: null }; }));
-    expect(el('Send seat offer to Fictional Tara')).toBeNull(); expect(el('Family said yes for Fictional Ben')).toBeNull();
-    await click('Send seat offer to Fictional Ben'); expect(calls).toEqual(['offer_trial_seat']);
+    expect(el('Offer seat to Fictional Tara')).toBeNull(); expect(el('Family said yes for Fictional Ben')).toBeNull();
+    await click('Offer seat to Fictional Ben'); expect(calls).toEqual(['offer_trial_seat']);
     expect(el('Family said yes for Fictional Ben')).toBeTruthy(); expect(el('Family said no for Fictional Ben')).toBeTruthy(); expect(el('Enrol Fictional Ben')).toBeNull();
   });
   it('TE-04/05 after an accepted seat offer, Enrol is available and calls enrol once even on a double tap', async () => {

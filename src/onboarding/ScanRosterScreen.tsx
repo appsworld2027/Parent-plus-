@@ -12,6 +12,8 @@ import {ConfirmDialog} from '../ui/ConfirmDialog';
 import {SelectField} from '../ui/SelectField';
 import {scanRoster,importRoster} from './service';
 import {matches,validateReview,namesFromLines,needsManualNameSelection,type ReviewStudent,type ScanStudent} from './model';
+// S-04 (V6, P69): an unreadable photo says what happened and what to do; nothing is guessed. The coach can always type the names instead.
+const NO_READABLE='No readable students found. Try a clearer photo.',UNREADABLE_HELP='The photo could not be read. No fields were guessed. Retake it or type the names.';
 export type SavedRosterImport={ids:string[];batchId:string|null;batchName:string};
 function Button({label,onPress,disabled=false,soft=false}:{label:string;onPress:()=>void;disabled?:boolean;soft?:boolean}){return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={[s.button,soft&&s.soft,disabled&&s.disabled]}><Text style={[s.buttonText,soft&&s.softText]}>{label}</Text></Pressable>;}
 function Field({label,value,onChange,disabled=false,numeric=false,max=100}:{label:string;value:string;onChange:(text:string)=>void;disabled?:boolean;numeric?:boolean;max?:number}){return <View style={s.field}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} value={value} editable={!disabled} maxLength={max} onChangeText={onChange} autoCorrect={false} autoCapitalize={/email/i.test(label)?'none':'words'} keyboardType={numeric?'number-pad':/email/i.test(label)?'email-address':/phone/i.test(label)?'phone-pad':'default'} style={s.input}/></View>;}
@@ -37,7 +39,7 @@ export function ScanRosterScreen({academy,roster,initialBatch,onSaved,onOpenBatc
    if(camera&&Platform.OS!=='web'){const allowed=await ImagePicker.requestCameraPermissionsAsync();if(!allowed.granted)throw new Error('Camera access was declined. Choose an existing photo instead.');}
    const options:ImagePicker.ImagePickerOptions={mediaTypes:['images'],quality:0.8,base64:false};
    const image=camera&&Platform.OS!=='web'?await ImagePicker.launchCameraAsync(options):await ImagePicker.launchImageLibraryAsync(options);if(image.canceled)return;
-   const result=await scanRoster(academy,image.assets[0].uri);if(!result.students.length&&!result.rawLines.length)throw new Error('No readable students found. Try a clearer photo.');
+   const result=await scanRoster(academy,image.assets[0].uri);if(!result.students.length&&!result.rawLines.length)throw new Error(NO_READABLE);
    setRawLines(result.rawLines);
    const candidates=result.students.length?result.students:namesFromLines(result.rawLines);
    review(candidates,result.students.length?result.warnings:[...result.warnings,'These names were populated from readable lines. Check that headings or guardian names are not included. Add any missing details before saving.'],!result.students.length&&needsManualNameSelection(result.rawLines));
@@ -77,6 +79,7 @@ export function ScanRosterScreen({academy,roster,initialBatch,onSaved,onOpenBatc
   <Text style={s.kicker}>BATCH → PHOTO → REVIEW → SAVE</Text><Text accessibilityRole="header" style={s.heading}>{hasReview?'Review your students':'Set up your students'}</Text>
   <Text style={s.body}>{hasReview?'Your student list is ready to review. Check details and batch before saving.':'Start with a teaching batch, then bring your own student names into the app from a register photo.'}</Text>
   {!!error&&<Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+  {error===NO_READABLE&&<Text style={s.body}>{UNREADABLE_HELP}</Text>}
   <View style={[s.card,hasReview&&s.compactBatch]}>
    {!hasReview&&<Text style={s.title}>1. Choose or create your batch</Text>}
    <SelectField label="Batch for these students" value={batch??''} options={[{value:'',label:'No batch yet — assign later'},...available.map(b=>({value:b.id,label:b.name}))]} disabled={busy||uncertain||!!batchForm} onChange={id=>{setBatch(id||null);setBatchNotice('');}}/>
@@ -95,6 +98,7 @@ export function ScanRosterScreen({academy,roster,initialBatch,onSaved,onOpenBatc
    <Text style={s.caption}>The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes.</Text>
    {Platform.OS!=='web'&&<Button label="Take register photo" disabled={busy||!!batchForm} onPress={()=>{void pick(true);}}/>}
    <Button label={busy?'Reading your register…':Platform.OS==='web'?'Take or choose register photo':'Choose register photo'} disabled={busy||!!batchForm} onPress={()=>{void pick();}}/>
+   <Button label="Type names instead" soft disabled={busy} onPress={()=>hasReview||batchForm?setDiscard(true):onCancel()}/>
    <Text style={s.caption}>Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month.</Text>
   </View>:<>
    <View style={s.reviewTitle}><Text accessibilityRole="header" style={s.title}>Review {rows.length} recognised students</Text><Text style={s.body}>{uncertain?'An import may already have saved. Retry this same review to confirm it.':`${selected} selected · ${batchName}. Nothing is saved until you confirm.`}</Text></View>
