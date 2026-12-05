@@ -14,6 +14,8 @@ export interface VoiceDeps{
   loadRoster(note:VoiceNote):Promise<RosterChild[]>;
   saveDraft(input:{note:VoiceNote;transcript:string;language:string;items:SplitItem[];unassigned:string;unassignedFlag?:string;batch:string;flags:string[]}):Promise<{draftId:string}>;
   deleteAudio(path:string):Promise<void>;
+  // Records a blob whose delete failed so the retention sweep (voice-retention) retries it. Optional so older callers still work.
+  queueDeletion?(path:string):Promise<void>;
   timeoutMs?:number;
 }
 export function createVoiceHandler(deps:VoiceDeps){
@@ -46,7 +48,7 @@ export function createVoiceHandler(deps:VoiceDeps){
       if(!transcript)return reply(422,{code:'NO_SPEECH'});
       const split=splitByChild(transcript,await deps.loadRoster(note));
       const saved=await deps.saveDraft({note,transcript,language:result.language,items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
-      await deps.deleteAudio(note.audioPath).catch(()=>{});
+      await deps.deleteAudio(note.audioPath).catch(async()=>{await deps.queueDeletion?.(note.audioPath).catch(()=>{});});
       return reply(200,{draftId:saved.draftId,noteId:note.id,transcript,language:result.language,items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
     }catch{return reply(502,{code:'UNAVAILABLE'});}
   };

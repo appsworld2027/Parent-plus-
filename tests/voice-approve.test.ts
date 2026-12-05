@@ -137,3 +137,90 @@ describe('pending drafts and Needs you', () => {
     expect(JSON.stringify(many)).not.toContain('"x"');
   });
 });
+
+describe('G2 fix 4: content-free push and one delivery record per child after approve', () => {
+  const PAYLOAD = { title: 'Parent Plus', body: 'New update from your coach', url: '/parent' };
+  const withNotify = (over: Partial<ReviewClient> = {}) => { const notify = vi.fn(async () => {}); const r = client({ notify, ...over }); return { ...r, notify }; };
+  it('VP-01 one push per approval, after the draft is closed, with exactly the contract payload and the batch id only', async () => {
+    const { c, calls, notify } = withNotify();
+    await approveVoiceDraft({ ...base, items: items() }, c);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith('ba', PAYLOAD);
+    expect(calls[calls.length - 1].name).toBe('finish_voice_draft');
+    expect(JSON.stringify(notify.mock.calls)).not.toMatch(/Aarav|Diya|read two pages|kidA|kidB/);
+  });
+  it('VP-02 nothing approved means no push', async () => {
+    const { c, notify } = withNotify();
+    await approveVoiceDraft({ ...base, items: [{ id: 'i1', studentId: 'kidA', text: 'x', decision: 'skip' }] }, c);
+    expect(notify).not.toHaveBeenCalled();
+  });
+  it('VP-03 a failed push never fails the approval (the in-app update is the source of truth)', async () => {
+    const { c } = withNotify({ notify: vi.fn(async () => { throw new Error('push down'); }) });
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).resolves.toMatchObject({ approved: ['i1', 'i2'] });
+  });
+  it('VP-04 no push while the draft could not be closed; the retry sends it once', async () => {
+    let fail = true;
+    const { c, notify } = withNotify({ rpc: vi.fn(async (name: string, args: any) => {
+      if (name === 'finish_voice_draft' && fail) return { data: null, error: new Error('x') };
+      if (name === 'save_observation') return ok({ id: args.target_observation, revision: 1, status: 'recorded' });
+      if (name === 'queue_parent_feedback') return ok(args.selected_students);
+      return ok(null);
+    }) });
+    await expect(approveVoiceDraft({ ...base, items: items() }, c)).rejects.toThrow(/could not be closed/);
+    expect(notify).not.toHaveBeenCalled();
+    fail = false; await approveVoiceDraft({ ...base, items: items() }, c);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+  it('VP-05 one UpdateDeliveryRecord per child per approved note, sent, with no note text in it', async () => {
+    const { c } = withNotify();
+    const r = await approveVoiceDraft({ ...base, coachId: 'coach1', now: '2026-12-05T10:00:00Z', items: items() }, c);
+    expect(r.deliveries).toEqual([
+      { id: 'i1:kidA', updateId: 'i1', childId: 'kidA', coachId: 'coach1', kind: 'feedback', state: 'sent', sentAt: '2026-12-05T10:00:00.000Z', heldAt: null, readAt: null, withdrawnAt: null },
+      { id: 'i2:kidB', updateId: 'i2', childId: 'kidB', coachId: 'coach1', kind: 'feedback', state: 'sent', sentAt: '2026-12-05T10:00:00.000Z', heldAt: null, readAt: null, withdrawnAt: null },
+    ]);
+    expect(JSON.stringify(r.deliveries)).not.toMatch(/read two pages|drew a map/);
+  });
+  it('VP-06 a whole-class note gets one record for every enrolled child', async () => {
+    const { c } = withNotify({ rpc: vi.fn(async (name: string, args: any) => name === 'save_observation' ? ok({ id: args.target_observation, revision: 1, status: 'recorded' }) : name === 'queue_parent_feedback' ? ok(args.selected_students) : ok(null)) });
+    const r = await approveVoiceDraft({ ...base, coachId: 'coach1', batchStudents: [{ id: 'kidA', name: 'Aarav' }, { id: 'kidB', name: 'Diya' }], items: [{ id: 'g1', studentId: null, scope: 'batch', text: 'Everyone worked hard today.', decision: 'approve' }] }, c);
+    expect(r.deliveries.map(d => d.childId)).toEqual(['kidA', 'kidB']);
+    expect(new Set(r.deliveries.map(d => d.id)).size).toBe(2);
+  });
+  it('VP-07 a safety-flagged note is refused: no record, no push, nothing sent', async () => {
+    const { c, calls, notify } = withNotify();
+    await expect(approveVoiceDraft({ ...base, items: [{ id: 's1', studentId: 'kidA', text: 'Aarav fell.', flag: 'injury', decision: 'approve' }] }, c)).rejects.toThrow(/safety/i);
+    expect(calls).toEqual([]); expect(notify).not.toHaveBeenCalled();
+  });
+});
+describe('G2 fix 7: a child is never named into another family\'s note', () => {
+  it('VX-01 a note for one child that names another child of the class is refused and nothing is sent', async () => {
+    const { c, calls } = client();
+    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav shared his book with Diya today.', decision: 'approve' }] }, c)).rejects.toThrow(/another child/);
+    expect(calls).toEqual([]);
+  });
+  it('VX-02 a note naming only its own child (full or first name) still goes', async () => {
+    const { c } = client();
+    await expect(approveVoiceDraft({ ...base, batchStudents: [{ id: 'kidA', name: 'Aarav Rao' }, { id: 'kidB', name: 'Diya Shah' }], items: [{ id: 'i1', studentId: 'kidA', text: 'Aarav Rao read two pages.', decision: 'approve' }] }, c)).resolves.toBeTruthy();
+  });
+  it('VX-03 a child outside the class is never in the roster the splitter sees, so a name that is not enrolled is not matched', async () => {
+    const { splitByChild } = await import('../supabase/functions/voice-draft/splitByChild');
+    const r = splitByChild('Meera read well.', [{ id: 'kidA', name: 'Aarav Rao' }]);
+    expect(r.items).toEqual([]); expect(r.unassigned).toBe('Meera read well.');
+  });
+});
+
+describe('discard removes the blob promptly (G2 fix 1 and 3)', () => {
+  it('VD-01 after the discard RPC the retention sweep is asked to run, so the recording is not left until the next hourly run', async () => {
+    const sweep = vi.fn(async () => {}); const { c, calls } = client({ sweep });
+    await discardVoiceNote('n1', c);
+    expect(calls[0]).toEqual({ name: 'discard_voice_note', args: { target_note: 'n1' } }); expect(sweep).toHaveBeenCalledTimes(1);
+  });
+  it('VD-02 a failed sweep does not fail the discard (the hourly job still removes the queued blob)', async () => {
+    const { c } = client({ sweep: vi.fn(async () => { throw new Error('down'); }) });
+    await expect(discardVoiceNote('n1', c)).resolves.toBeUndefined();
+  });
+  it('VD-03 if the discard RPC fails the sweep is not asked and the tutor is told', async () => {
+    const sweep = vi.fn(async () => {}); const { c } = client({ sweep, rpc: vi.fn(async () => ({ data: null, error: new Error('x') })) });
+    await expect(discardVoiceNote('n1', c)).rejects.toThrow('Could not discard the recording. Try again.'); expect(sweep).not.toHaveBeenCalled();
+  });
+});

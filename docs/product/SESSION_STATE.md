@@ -52,6 +52,8 @@ Provisional product decisions (open to reversal by the founder):
 | P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author: real scenarios, evidence, strict gate | created 05:34 UTC; branch ai/v4-test-integrity-20261205 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
+| P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
+| P37 | Closed | ↳ `Closed \| P37 \| G2 voice re-review` | Independent G2 re-review of c42ce8d: verdict FAIL (retention, push, orphan audio, ogg, per-child note; shell Needs-you row) | child of P28; read-only; a NEW reviewer must re-review after P38 |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P40 | **Active** | ↳ `Active \| P40 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Phase V6 growth and business rules, gate G6 (lane L6): seat holds, waitlist, expiry, four-role matrix, venue and My Week warnings | child of P28; owns src/trials, visitors, coachpage, provider, staff, migrations 1500-1599, testing/v4/{unit,db}/l6; branch ai/v6-growth-20261205 |
@@ -64,7 +66,7 @@ Provisional product decisions (open to reversal by the founder):
 | P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
 | P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
 P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
-
+P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 ## V4 build, lane L1 shell (session `Active | PP | V4 orchestrator L1 shell | 04Dec`), 5 Dec 2026
 Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERGED 5 Dec (f0ea2f2, foundation green; lab and contract-lock red are the known infra failures).** Reuse this branch for the rest of V1 (merge `MM/development` in first). Gate G0 PASSED (fresh review, 4 Dec); plan in `docs/product/coach-build/V4_DELTA.md`, lanes in `BRANCH_REGISTER.md`, test register `testing/v4/REGISTER.csv`, V0 checkpoint `docs/product/checkpoints/2026-12-04-v4-v0-audit.md`.
 | V1 item | Status | Evidence |
@@ -82,6 +84,9 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Exact next steps for the V1 successor (session `Active | PP | V4 orchestrator L1 shell | 04Dec`, continuing):** (1) capture v4 Today: in the prototype, `A` and `nav` are inside a closure, so click through a journey stage or inject a `window.__A` hook into a copy of the HTML in the scratchpad (never edit the prototype); save side by side in `testing/v4/runs/2026-12-05-V1/screens/`; (2) Today parity list and PM record for differences; (3) build the one-minute-class card and Today's classes section; (4) unwell wording to 'unavailable' (PROVISIONAL) in `src/classes`, with test; (5) wire `OfflineNote` and `menuSectionsFor`; (6) fresh-reviewer G1 check (criteria in `V4-ROADMAP-WITH-GATES.md`), then report once; (7) then start lanes L5 money and L6 growth in parallel (briefs per `BRANCH_REGISTER.md`), max five sessions and five branches. Use subagents named `PP-V4 · L1 · <task>`; never edit `e2e/acceptance/**`; run `npm run check` and the named e2e specs (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` = the `chromium_headless_shell-1243` binary) before each PR.
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
+## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
+**Open (blocks G2 re-review): migration 202612050042 is not applied on parentplus-dev** (hosted Supabase forbids SQL deletes on storage.objects, so purge and discard fail there; found by a hand-fired sweep returning PURGE). The apply call timed out on a confirmation prompt; apply it, then fire the sweep once and read back (`net._http_response` must show 200 and `{purged,deleted,failed}`). Applied and read back: 202612050040 (RPCs, ogg), 202612050041 (hourly pg_cron job), `voice-draft` v7, `voice-retention` v1. Evidence before the hosted step: unit and component suites PASS (`npm run check`), `V4_STRICT=1` eval and G2 privacy 86/86, `e2e/voice-feedback.spec.ts` 4/4. Shell lane (P31) item: show `voiceDraftsNeedsYou(await loadPendingDrafts())` and `voiceSafetyGlance(...)` from `src/voice/service.ts` in Needs you / safety glance (not done by P38; src/today is not ours).
+
 ## Next action
 0. **P31 continues (P28 asked, 5 Dec; no P36 was started):** G1 remainder after PR #192 (Today capture and kind-check-in card DONE in PR #196): real role source for `App.tsx` (Coach/Admin nav); wire `createAccount`, `signOutEverywhere`, `unsentSummary` into AuthGate (S-46 needs unsent-draft counts from the voice lane); held-updates tile; S-33/S-34 database legs; then request a fresh G1 reviewer (last verdict FAIL at 4b22d9b, many items since fixed: see 'P31 fixes' above). Branch `ai/v4-v1-shell` restarts from `MM/development` c523ed7.
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
@@ -93,6 +98,7 @@ main                                   protected; release only by founder /appro
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   MERGED  PR #181 and #192 (c523ed7); docs-only PR #195 carries this register
    ├─ ai/v4-v1-g1                      ACTIVE  P31 (G1 remainder, PR #196); reviewer P39 on head 5e90a1e
+   ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
    ├─ ai/v6-growth-20261205            MERGED  P41 slice 1 (PR #204, b32e9c9); ready to retire
@@ -108,7 +114,6 @@ qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archiv
 ```
 Active 4 plus 2 held = 6 (P35 branch is short-lived; limit exception recorded) (limit 5). Merged and removed by the founder on 5 Dec (verified): all wave 0 and wave 1 branches, docs and QA branches, `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Rename-retirement was denied by the tool; the founder deletes merged branches.
 Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
-
 ## 6. Facts and traps
 - QA test fix: P32 restored `readOnlyRpcs`, `allowedReads` diagnostics and `get_student_safety_card`; X-002 uses `.first()` on the date-labelled Missing-attendance row (sorted by start, so the ended class). Independent review PASS on 4 points (5 Dec); `npm run check` PASS; hosted run NOT RUN. #156 untouched (its workflow edit is the founder's call).
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
