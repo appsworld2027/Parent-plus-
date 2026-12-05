@@ -83,6 +83,23 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 **Exact next steps for the V1 successor (session `Active | PP | V4 orchestrator L1 shell | 04Dec`, continuing):** (1) capture v4 Today: in the prototype, `A` and `nav` are inside a closure, so click through a journey stage or inject a `window.__A` hook into a copy of the HTML in the scratchpad (never edit the prototype); save side by side in `testing/v4/runs/2026-12-05-V1/screens/`; (2) Today parity list and PM record for differences; (3) build the one-minute-class card and Today's classes section; (4) unwell wording to 'unavailable' (PROVISIONAL) in `src/classes`, with test; (5) wire `OfflineNote` and `menuSectionsFor`; (6) fresh-reviewer G1 check (criteria in `V4-ROADMAP-WITH-GATES.md`), then report once; (7) then start lanes L5 money and L6 growth in parallel (briefs per `BRANCH_REGISTER.md`), max five sessions and five branches. Use subagents named `PP-V4 · L1 · <task>`; never edit `e2e/acceptance/**`; run `npm run check` and the named e2e specs (`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` = the `chromium_headless_shell-1243` binary) before each PR.
 **Founder questions (PROVISIONAL defaults applied):** fee receipts in-app only vs WhatsApp (kept 1:1 per R-G2); trial replies no child name; held updates 30 days; assistant role scope.
 
+## V4 lane L4 class day (P42, 5 Dec 2026, branch ai/v4-classday-20261205, PR #202)
+Used: session-handover, test-driven-development (red first for rules; the S-19 e2e passed on first product run, locator fixed), verification-before-completion. Gate G4 NOT PASSED.
+| Scenario | Rule + unit test (testing/v4/unit/classday) | Wired in the app | Still open |
+|---|---|---|---|
+| S-15 repeat preview | PASS (repeat.ts repeatKey, previewMatches) | existing card clears preview on change | card does not call previewMatches |
+| S-16 clash / travel 30 min | PASS (weekClash.ts) | NOT wired: My Week is P31 (`src/today/myWeek.ts`) | P31 to call `weekWarnings()` |
+| S-17 attendance | PASS (attendanceRules.ts) | unmarked names listed, roster-change review before save (ClassesScreen) | no e2e for roster change |
+| S-18 one-minute class | PASS (followups/oneMinute.ts) | NOT wired: card is P31 (`spotlightService` ignores absence) | P31 to call `suggestChildren`, `checkOneMinuteNote`; timed run under 60 s is a pure step count, NOT a browser run |
+| S-19 offline | PASS unit + e2e `testing/v4/e2e/classday/s19-offline-save.spec.ts` | refuse send offline, draft kept, reconnect prompt, never auto-sends | stale-on-reconnect not shown |
+| S-35 make-up | PASS (classes/makeupFlow.ts) | NOT wired; DB has coach offers only | candidate migration 13xx for parent request, capacity, expiry; parent screen (L3) |
+| S-37 check-in | PASS (checkins/dismissal.ts; existing rules pinned) | existing card | excused = not a miss (PROVISIONAL, reversible) |
+| S-38 block/report | PASS (existing RPCs + canSendMessage) | existing UI | none known |
+| S-39 announcement | PASS (messages/announcementSend.ts) | NOT wired: CoachAnnounce is P31 | server idempotency key and per-child delivery state need candidate 13xx |
+Evidence: `npm run check` PASS (187 unit files 2163 passed; 65 component files 506 passed; docs 0 problems); e2e class-lifecycle, coach-today-messages, feedback 14 PASS and S-19 spec PASS with PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium. NOT RUN: screenshots versus v4, hosted DB, independent G4 review, schedule-change journeys (unwell, cancel, reschedule), follow-up idempotency (W2-T8, waits on P31's unwell.ts).
+Provisional decisions: make-up proposal expires after 7 days; excused absence does not count toward the check-in run.
+Next for the L4 successor: (1) candidates 1300-1399 (makeup request/accept, announcement delivery state) validated on PGlite, checkpoint, apply to parentplus-dev; (2) wire announcement and make-up flows in src/messages and src/classes; (3) ask P31 for the three src/today wires; (4) v4 screenshots; (5) fresh G4 reviewer via P28.
+
 ## Next action
 1. P35 (this lane): batch note and safety flags delivered; awaiting independent G2 re-review and merge. Shell lane: also show `voiceSafetyGlance(drafts)` (src/voice/service.ts) in the coach's safety glance.
 2. Founder: enter the dev-only secret `VOICE_FAKE_TRANSCRIBER=true` in the Supabase dashboard, then try founder test row 173. Whether #156 may change the contract-lock workflow is still open.
