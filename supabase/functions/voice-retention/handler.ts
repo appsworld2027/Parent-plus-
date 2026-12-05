@@ -1,0 +1,30 @@
+// voice-retention: the scheduled sweep that makes the 24-hour audio promise true. It (1) runs purge_expired_voice_data (expired audio rows,
+// unapproved drafts after 7 days), then (2) removes every blob queued in coach_private.voice_object_deletions through the Storage API and
+// clears a queue row only after its blob is really gone. A blob that cannot be removed stays queued and is retried next sweep.
+// The response carries counts only: never a path, name or text. Same shape as voice-draft/handler.ts.
+export interface RetentionDeps{
+  purge():Promise<number>;
+  pending(max:number):Promise<string[]>;
+  deleteBlob(path:string):Promise<boolean>;
+  clear(path:string):Promise<void>;
+}
+export const SWEEP_BATCH=200;
+export function createRetentionHandler(deps:RetentionDeps){
+  return async(request:Request):Promise<Response>=>{
+    const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'}});
+    if(request.method==='OPTIONS')return reply(200,{});
+    if(request.method!=='POST')return reply(405,{code:'METHOD'});
+    let purged=0,purgeFailed=false;
+    try{purged=await deps.purge();}catch{purgeFailed=true;}
+    let deleted=0,failed=0;
+    try{
+      for(const path of await deps.pending(SWEEP_BATCH)){
+        let gone=false;try{gone=await deps.deleteBlob(path);}catch{gone=false;}
+        if(!gone){failed+=1;continue;}
+        try{await deps.clear(path);deleted+=1;}catch{failed+=1;}
+      }
+    }catch{return reply(500,{code:'UNAVAILABLE'});}
+    if(purgeFailed)return reply(500,{code:'PURGE',deleted,failed});
+    return reply(200,{purged,deleted,failed});
+  };
+}
