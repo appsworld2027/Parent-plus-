@@ -1,6 +1,7 @@
 // S-35 make-up propose and S-39 announcement send, in the browser on the batch page. Fictional data; own fetch wrapper (no edit to the shared backend fixture).
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../../e2e/support/backend';
+import { snap } from './screens';
 
 async function openBatch(page: Page, opts: { booked?: number; failPropose?: boolean; failSendOnce?: boolean } = {}) {
   await backend(page, { academy: true, readyClass: true });
@@ -32,7 +33,7 @@ const calls = (page: Page) => page.evaluate(() => (window as any).__cd.rpcs as [
 
 test('S-35 coach proposes a class with room: shows 7 of 8, proposes once, families told in the app only', async ({ page }) => {
   await openBatch(page);
-  await expect(page.getByText('7 of 8 booked').first()).toBeVisible();
+  await expect(page.getByText('7 of 8 booked').first()).toBeVisible(); await snap(page, 'S-35-makeup-propose');
   await page.getByRole('button', { name: 'Propose this class to Fictional Ria: 7 of 8 booked', exact: true }).click();
   await expect(page.getByText('Proposed. The family sees it in the app only.')).toBeVisible();
   expect(await calls(page)).toEqual([['propose_makeup_slot', { target_request: 'r1', target_slot: 'sl1' }]]);
@@ -53,7 +54,7 @@ test('S-35 a refused proposal says so and keeps the request', async ({ page }) =
 test('S-39 announcement: count and unconnected child shown, sent once, failure keeps text and reuses the key', async ({ page }) => {
   await openBatch(page, { failSendOnce: true });
   await expect(page.getByText('1 family will be told in the app.')).toBeVisible();
-  await expect(page.getByText(/1 child has no connected parent.*Cal Nair/)).toBeVisible();
+  await expect(page.getByText(/1 child has no connected parent.*Cal Nair/)).toBeVisible(); await snap(page, 'S-39-announce');
   await page.getByLabel('Announcement text', { exact: true }).fill('Class starts at 5 pm sharp');
   await page.getByRole('button', { name: 'Send announcement', exact: true }).click();
   await expect(page.getByText('Could not send. Your text is kept. Try again.')).toBeVisible();

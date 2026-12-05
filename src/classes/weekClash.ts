@@ -17,3 +17,22 @@ export function weekWarnings(events: WeekEvent[]): WeekWarning[] {
   const best = new Map<string, WeekWarning>(); for (const w of out.values()) if (!best.has(w.id) || w.kind === 'clash') best.set(w.id, w);
   return [...best.values()];
 }
+
+// S-16 (hook for src/today/myWeek.ts, owned by P52): the exact sentences My Week shows, and a coach's own private lesson as an event.
+export type OwnSlot = { id: string; date: string; start: string; end: string; place: string };
+// `tz` is the coach's timezone as a fixed offset in minutes east of UTC (Asia/Kolkata = 330); a private lesson carries no academy.
+export function ownSlotEvent(o: OwnSlot, offsetMinutes = 330): WeekEvent {
+  const at = (hhmm: string) => new Date(Date.parse(`${o.date}T${hhmm}:00Z`) - offsetMinutes * 60000).toISOString();
+  return { id: o.id, academy: 'Private', kind: 'private', venue: o.place, startsAt: at(o.start), endsAt: at(o.end) };
+}
+// One sentence per item id: a clash names the other place; a short gap names the minutes. Never carries student, fee or note data.
+export function weekWarningTexts(events: WeekEvent[]): Map<string, string> {
+  const byId = new Map(events.map(e => [e.id, e])); const out = new Map<string, string>();
+  for (const w of weekWarnings(events)) {
+    const me = byId.get(w.id), other = byId.get(w.with); if (!me || !other) continue;
+    if (w.kind === 'clash') { out.set(w.id, `Clash: overlaps ${other.venue.trim() || other.academy}.`); continue; }
+    const a = Date.parse(me.endsAt) <= Date.parse(other.startsAt) ? [me, other] : [other, me];
+    out.set(w.id, `Only ${Math.round((Date.parse(a[1].startsAt) - Date.parse(a[0].endsAt)) / 60000)} minutes to reach the next place.`);
+  }
+  return out;
+}
