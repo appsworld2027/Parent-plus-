@@ -40,4 +40,17 @@ describe('UnwellCard retry list', () => {
     const targets = rpc.mock.calls.map(c => (c[1] as any).target_batch).sort();
     expect(targets).toEqual(['b1', 'b2']);
   });
+
+  it('W2-T8 a retry after a lost answer reuses the same key and a duplicate answer sends no second push', async () => {
+    loadClasses.mockResolvedValueOnce(ctx([mk('s1', 'b1')])); cancelClass.mockResolvedValueOnce(undefined);
+    rpc.mockRejectedValueOnce(new Error('timeout'));
+    await click('Review classes and notices'); await click('Cancel classes and notify families');
+    const first = (rpc.mock.calls[0][1] as any);
+    rpc.mockReset(); rpc.mockResolvedValue({ data: [{ announcement_id: 'x', duplicate: true, recipients: 3 }], error: null });
+    await click('Retry notices');
+    const again = (rpc.mock.calls[0][1] as any);
+    expect(rpc.mock.calls[0][0]).toBe('send_batch_announcement');
+    expect(again.key_in).toBe(first.key_in); expect(again.target_batch).toBe('b1');
+    expect(el('Retry notices')).toBeNull();
+  });
 });
