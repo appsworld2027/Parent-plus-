@@ -43,12 +43,16 @@ describe('CheckinsCard', () => {
   });
 });
 describe('CheckinsCard in-app send (S-37 T15)', () => {
+  it('each "Send in Parent Plus" button names its child in the accessibility hint (G4 review P85)', async () => {
+    await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: async () => ({ ok: true as const }) });
+    const b = host.querySelector('[aria-label="Send in Parent Plus"]')!; const id = b.getAttribute('aria-describedby'); expect(id).toBeTruthy(); expect(document.getElementById(id!)?.textContent).toContain('Fictional Ria');
+  });
   it('sends the shown message in the app, then hides the row; a failed send keeps the row and says nothing was sent', async () => {
     const sent: string[] = []; const ok = async (_r: unknown, t: string) => { sent.push(t); return { ok: true as const }; };
     await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: ok });
-    await click('Send in Parent Plus to Fictional Ria'); expect(sent.length).toBe(1); expect(sent[0]).toContain('Fictional Ria'); expect(text()).toContain('Check-in sent to Fictional Ria');
+    await click('Send in Parent Plus'); expect(sent.length).toBe(1); expect(sent[0]).toContain('Fictional Ria'); expect(text()).toContain('Check-in sent to Fictional Ria');
     await act(async () => { root.unmount(); }); root = createRoot(host);
     await mount({ load: async () => [row('b', 'Fictional Tara', null)], store: memory().store, send: async () => ({ ok: false as const, reason: 'Could not send the check-in. Nothing was sent.' }) });
-    await click('Send in Parent Plus to Fictional Tara'); expect(text()).toContain('Nothing was sent.'); expect(text()).toContain('Fictional Tara · Clay');
+    await click('Send in Parent Plus'); expect(text()).toContain('Nothing was sent.'); expect(text()).toContain('Fictional Tara · Clay');
   });
 });

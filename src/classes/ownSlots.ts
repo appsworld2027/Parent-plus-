@@ -25,3 +25,25 @@ export async function loadOwnSlots(client: OwnSlotClient | null | undefined, aca
     return { ok: true, slots };
   } catch { return { ok: false }; }
 }
+
+// S-16 B5 "Add your own slot": checks the input before any call; coach_id defaults to the signed-in user and RLS allows the academy owner only.
+type Insert = { insert(row: Record<string, unknown>): { select(cols?: string): { single(): PromiseLike<Result> } } };
+export type OwnSlotWriter = { from(table: string): Insert };
+export type OwnSlotInput = { date: string; start: string; end: string; place: string };
+export type AddOwnSlotResult = { ok: true; slot: OwnSlot } | { ok: false; reason: string };
+const isTime = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
+export async function addOwnSlot(client: OwnSlotWriter | null | undefined, academy: string, input: OwnSlotInput): Promise<AddOwnSlotResult> {
+  const place = input.place.trim();
+  if (!isDate(input.date) || !isTime(input.start) || !isTime(input.end)) return { ok: false, reason: 'Enter a date and a start and end time.' };
+  if (input.end <= input.start) return { ok: false, reason: 'The end must be after the start.' };
+  if (!place || place.length > 120) return { ok: false, reason: 'Say where or what (up to 120 characters).' };
+  const failed = { ok: false as const, reason: 'Could not add the slot. Nothing was saved.' };
+  if (!client || !academy) return failed;
+  try {
+    const { data, error } = await client.from('coach_private_lessons').insert({ academy_id: academy, lesson_date: input.date, start_time: input.start, end_time: input.end, place })
+      .select('id,lesson_date,start_time,end_time,place').single();
+    const r = data as Record<string, unknown> | null, s = hhmm(r?.start_time), e = hhmm(r?.end_time);
+    if (error || !r || typeof r.id !== 'string' || !s || !e) return failed;
+    return { ok: true, slot: { id: r.id, date: String(r.lesson_date), start: s, end: e, place: String(r.place) } };
+  } catch { return failed; }
+}

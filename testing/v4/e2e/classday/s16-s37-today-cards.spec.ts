@@ -18,7 +18,7 @@ test('S-37 B1 a child who missed the last 2 recorded classes shows "Worth a kind
   await backend(page, { academy: true, readyClass: true, checkinHistory: true }); await login(page); // P70: opt-in fixture with two recorded absences (agreed with P45)
   await expect(page.getByRole('heading', { name: 'Worth a kind check-in', exact: true }), 'the "Worth a kind check-in" card is not shown on Today').toBeVisible({ timeout: 5000 });
   await snap(page, 'S-37-checkin');
-  await expect(page.getByRole('button', { name: /^Send in Parent Plus to / }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Send in Parent Plus( to .+)?$/ }).first()).toBeVisible();
   expect(await page.locator('a[href*="wa.me"], a[href*="whatsapp"]').count()).toBe(0);
   await expect(page.getByRole('button', { name: /WhatsApp/ })).toHaveCount(0);
 });

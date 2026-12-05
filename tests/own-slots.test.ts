@@ -44,3 +44,31 @@ describe('S-16 loadOwnSlots', () => {
     expect(await loadOwnSlots(fakeClient({ data: rows, error: null }), 'a', '2035-03-09', '2035-03-16')).toEqual({ ok: false });
   });
 });
+
+// S-16 B5: "Add your own slot" (prototype v4 myweek: Date, Start, End, Where or what, "Add to My Week"). Validates before any call; fails closed.
+import { addOwnSlot, type OwnSlotWriter } from '../src/classes/ownSlots';
+function writer(result: { data: unknown; error: unknown } | Error, calls: unknown[] = []): OwnSlotWriter {
+  return { from(table: string) { return { insert(row: unknown) { calls.push([table, row]); return { select() { return { single() { return result instanceof Error ? Promise.reject(result) : Promise.resolve(result); } }; } }; } }; } } as unknown as OwnSlotWriter;
+}
+describe('S-16 addOwnSlot', () => {
+  it('inserts the lesson for this academy and returns it as an OwnSlot', async () => {
+    const calls: unknown[] = [];
+    const r = await addOwnSlot(writer({ data: { id: 'n1', lesson_date: '2035-03-10', start_time: '17:30:00', end_time: '18:00:00', place: 'Fictional home visit' }, error: null }, calls), 'academy-1', { date: '2035-03-10', start: '17:30', end: '18:00', place: '  Fictional home visit ' });
+    expect(r).toEqual({ ok: true, slot: { id: 'n1', date: '2035-03-10', start: '17:30', end: '18:00', place: 'Fictional home visit' } });
+    expect(calls).toEqual([['coach_private_lessons', { academy_id: 'academy-1', lesson_date: '2035-03-10', start_time: '17:30', end_time: '18:00', place: 'Fictional home visit' }]]);
+  });
+  it('refuses bad input with a reason and makes no call', async () => {
+    const calls: unknown[] = []; const w = writer({ data: null, error: null }, calls);
+    expect(await addOwnSlot(w, 'a', { date: '2035-03-10', start: '18:00', end: '17:30', place: 'X' })).toEqual({ ok: false, reason: 'The end must be after the start.' });
+    expect(await addOwnSlot(w, 'a', { date: '2035-03-10', start: '17:30', end: '18:00', place: '  ' })).toEqual({ ok: false, reason: 'Say where or what (up to 120 characters).' });
+    expect(await addOwnSlot(w, 'a', { date: '2035-03-10', start: '17:30', end: '18:00', place: 'x'.repeat(121) })).toEqual({ ok: false, reason: 'Say where or what (up to 120 characters).' });
+    expect(await addOwnSlot(w, 'a', { date: '10/03/2035', start: '7:30', end: '18:00', place: 'X' })).toEqual({ ok: false, reason: 'Enter a date and a start and end time.' });
+    expect(calls).toHaveLength(0);
+  });
+  it('a database error or no client says nothing was added', async () => {
+    const no = { ok: false, reason: 'Could not add the slot. Nothing was saved.' };
+    expect(await addOwnSlot(writer({ data: null, error: { message: 'x' } }), 'a', { date: '2035-03-10', start: '17:30', end: '18:00', place: 'X' })).toEqual(no);
+    expect(await addOwnSlot(writer(new Error('offline')), 'a', { date: '2035-03-10', start: '17:30', end: '18:00', place: 'X' })).toEqual(no);
+    expect(await addOwnSlot(null, 'a', { date: '2035-03-10', start: '17:30', end: '18:00', place: 'X' })).toEqual(no);
+  });
+});
