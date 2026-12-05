@@ -5,7 +5,9 @@ import { defineConfig } from '@playwright/test';
 const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
+  // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
+  testMatch: ['e2e/**/*.spec.ts', 'testing/v4/e2e/**/*.spec.ts'],
   outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
   fullyParallel: false,
   use: {

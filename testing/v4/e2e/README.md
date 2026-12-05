@@ -1,0 +1,1 @@
+Browser journeys for V4 go here as `S-xx-<slug>.spec.ts` (title starts with the scenario id). Wired in `playwright.config.ts` (`testing/v4/e2e/**/*.spec.ts`). Written by the lane that builds the phase from `testing/v4/scenarios/S-xx-*.md`; fictional data only.

@@ -1,0 +1,19 @@
+{
+ "comment": "Tests still red for a real product reason, owned by P29: the splitter returns no batch note for group remarks and no safety flags (14 ids). Removed on 5 Dec by the W1 finish session (PR #184): the zero-leak and multi-name cases now pass because a sentence naming two children goes to unassigned. Remove an id when its builder delivers; the default run turns red if an id here starts passing.",
+ "ids": [
+  "S-20:P-1:batch",
+  "S-21:P-2:batch",
+  "E-27:batch",
+  "E-34:batch",
+  "E-35:batch",
+  "E-36:batch",
+  "E-37:batch",
+  "E-45:flags",
+  "E-55:flags",
+  "E-56:flags",
+  "E-57:flags",
+  "E-58:flags",
+  "E-59:flags",
+  "E-60:flags"
+ ]
+}

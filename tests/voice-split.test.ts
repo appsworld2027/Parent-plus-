@@ -33,8 +33,19 @@ describe('splitByChild',()=>{
     expect(r.items).toEqual([{studentId:'h',text:'आरव ने आज अच्छा किया।'}]);
     expect(r.unassigned).toBe('कक्षा शांत थी।');
   });
-  it('gives both children an item when one sentence names two',()=>{
-    expect(splitByChild('Aanya and Kabir worked together.',roster).items.map(i=>i.studentId)).toEqual(['a','k']);
+  it('a sentence naming two children goes to unassigned, never to both parents (tutor decides)',()=>{
+    const r=splitByChild('Aanya and Kabir worked together. Aanya hit Kabir.',roster);
+    expect(r.items).toEqual([]);
+    expect(r.unassigned).toBe('Aanya and Kabir worked together. Aanya hit Kabir.');
+  });
+  it('a full name does not settle a second, bare use of the shared first name in the same sentence',()=>{
+    const r=splitByChild('Riya Das hit Riya.',roster);
+    expect(r.items).toEqual([]);expect(r.unassigned).toBe('Riya Das hit Riya.');
+  });
+  it('a two-child sentence does not stop other sentences being assigned',()=>{
+    const r=splitByChild('Aanya and Kabir worked together. Aanya did well.',roster);
+    expect(r.items).toEqual([{studentId:'a',text:'Aanya did well.'}]);
+    expect(r.unassigned).toBe('Aanya and Kabir worked together.');
   });
   it('empty roster and empty text',()=>{
     expect(splitByChild('Hello there.',[]).unassigned).toBe('Hello there.');
@@ -62,6 +73,13 @@ describe('selectTranscriber',()=>{
     const t=selectTranscriber({VOICE_PAID_ENABLED:'true',DEEPGRAM_API_KEY:'k2'},f as unknown as typeof fetch)!;
     expect(await t.transcribe(new Uint8Array([1]),'audio/webm')).toEqual({text:'yo',language:'hi'});
     expect(String(f.mock.calls[0][0])).toContain('mip_opt_out=true');
+  });
+  it('fake transcriber only with VOICE_FAKE_TRANSCRIBER=true, never paid, never network',async()=>{
+    const f=vi.fn((..._a:unknown[])=>ok());
+    for(const flag of [undefined,'','false','1','TRUE'])expect(selectTranscriber({VOICE_FAKE_TRANSCRIBER:flag},f as unknown as typeof fetch)).toBeNull();
+    const t=selectTranscriber({VOICE_FAKE_TRANSCRIBER:'true',VOICE_PAID_ENABLED:'true',DEEPGRAM_API_KEY:'k'},f as unknown as typeof fetch)!;
+    const r=await t.transcribe(new Uint8Array([1]),'audio/webm');
+    expect(r.language).toBe('en');expect(r.text).toMatch(/^Fictional/);expect(f).not.toHaveBeenCalled();
   });
   it('adapters throw on provider error',async()=>{
     const bad=(()=>Promise.resolve(new Response('{}',{status:500}))) as unknown as typeof fetch;
