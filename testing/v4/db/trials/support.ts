@@ -8,7 +8,7 @@ import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
 export const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 export const [coach, otherCoach, parentA] = [1, 4, 2].map(id);
 export const [academy, otherAcademy, batch, batch2, batchOther] = [11, 12, 31, 32, 33].map(id);
-export const MIGRATIONS = ['202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds'];
+export const MIGRATIONS = ['202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes'];
 
 export async function boot(): Promise<PGlite> {
   const db = await supabaseDatabase();

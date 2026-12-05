@@ -2,7 +2,7 @@
 // Oracle: 05-scenarios.md S-07; 08-rules-states-data.md rule "Provider profile: Draft, Submitted, Under review, Approved, Rejected, Expired, Suspended";
 // prototype v4 view classpage ("Sharing needs a checked profile (requirement 1.3-F2). You can preview now.").
 import { describe, expect, it } from 'vitest';
-import { blocked, readText } from '../../helpers';
+import { readText } from '../../helpers';
 import { emptyPage, publicView, publishBlockers, type PageValues } from '../../../../src/coachpage/page';
 
 const values: PageValues = { activity: 'Clay modelling', about: 'Small pinch pots and clay play for ages 4 to 7, taught slowly with care.', age_group: '4 to 7', area: 'Baner, Pune', price_note: 'Fictional 1500 per month' };
@@ -37,8 +37,8 @@ describe('S-07 unapproved profile: Class Page preview only', () => {
     expect(card).toContain('Get verified first, then you can share a page.');
   });
 
-  blocked('P41', 'S-07 T6 the blocked-share message explains that preview still works ("You can preview now")', () => {
+  it('S-07 T6 the blocked-share message explains that preview still works ("You can preview now")', () => {
     const card = readText('src/coachpage/CoachPageCard.tsx');
     expect(card).toMatch(/You can preview now/);
-  }, 'V6');
+  });
 });

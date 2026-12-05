@@ -2,7 +2,6 @@
 // Prototype v4 `badscan`: "The photo could not be read. No fields were guessed. Retake it or type the names."
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage as blockedTest } from './blockedPage';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 async function setup(page: Page, scan: unknown) {
@@ -41,7 +40,7 @@ test('S-04 T13 a readable photo with a blank age leaves the Age box empty, not 0
   expect(await page.evaluate(() => (window as any).__imports)).toBe(0);
 });
 
-blockedTest('P41', 'S-04 T14 the unreadable photo message tells the coach nothing was guessed and offers to type the names', 'V6', async ({ page }) => {
+test('S-04 T14 the unreadable photo message tells the coach nothing was guessed and offers to type the names', async ({ page }) => {
   await setup(page, { students: [], warnings: [], rawLines: [] });
   await expect(page.getByText('The photo could not be read. No fields were guessed. Retake it or type the names.')).toBeVisible({ timeout: 15000 });
 });
