@@ -14,3 +14,10 @@ export async function saveVenueNote(c: RpcLike | null | undefined, batch: string
 }
 const at = (iso: string, tz: string) => { const p = localParts(iso, tz); return `${p.date} ${p.time}`; };
 export const moveText = (m: Move, tz: string) => `${at(m.old_starts_at, tz)} → ${at(m.new_starts_at, tz)}`;
+
+// S-36: a hall rental that ends within 45 days (or already ended) shows a pill; no end date shows none.
+export function venueEndWarning(endsOn: string | null | undefined, today: string): string | null {
+  if (!endsOn || !/^\d{4}-\d{2}-\d{2}$/.test(endsOn)) return null;
+  const days = Math.round((Date.parse(`${endsOn}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86_400_000);
+  return days <= 45 ? 'Ends within 45 days' : null;
+}

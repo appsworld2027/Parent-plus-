@@ -95,11 +95,11 @@ describe('S-37 wording and sending', () => {
     const card = readText('src/checkins/CheckinsCard.tsx');
     expect(card).not.toMatch(/wa\.me|api\.whatsapp|Linking\.openURL|whatsappUrl/); expect(card).toContain('stays inside the app');
   });
-  blocked('P42', 'S-37 T14 the check-in loader reads no phone numbers: a check-in is sent in the app, so no contact phone is fetched or carried', () => {
+  it('S-37 T14 the check-in loader reads no phone numbers: a check-in is sent in the app, so no contact phone is fetched or carried', () => {
     const svc = readText('src/checkins/service.ts');
     expect(svc, 'service.ts still imports whatsappNumber and loads student_contacts phones for a WhatsApp button that no longer exists').not.toMatch(/whatsapp|student_contacts|phone/i);
-  }, 'V4');
-  blocked('P42', 'S-37 T15 the check-in is sent in the app from the card ("Send in Parent Plus"), not only "from Messages"', () => {
+  });
+  it('S-37 T15 the check-in is sent in the app from the card ("Send in Parent Plus"), not only "from Messages"', () => {
     expect(readText('src/checkins/CheckinsCard.tsx'), 'the card has Dismiss only; the in-app send button from the prototype is missing').toContain('Send in Parent Plus');
-  }, 'V4');
+  });
 });

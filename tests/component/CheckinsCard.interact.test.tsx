@@ -42,3 +42,13 @@ describe('CheckinsCard', () => {
     expect(text()).toContain('could not be loaded'); await click('Try again'); expect(text()).toContain('Fictional Ria');
   });
 });
+describe('CheckinsCard in-app send (S-37 T15)', () => {
+  it('sends the shown message in the app, then hides the row; a failed send keeps the row and says nothing was sent', async () => {
+    const sent: string[] = []; const ok = async (_r: unknown, t: string) => { sent.push(t); return { ok: true as const }; };
+    await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: ok });
+    await click('Send in Parent Plus to Fictional Ria'); expect(sent.length).toBe(1); expect(sent[0]).toContain('Fictional Ria'); expect(text()).toContain('Check-in sent to Fictional Ria');
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount({ load: async () => [row('b', 'Fictional Tara', null)], store: memory().store, send: async () => ({ ok: false as const, reason: 'Could not send the check-in. Nothing was sent.' }) });
+    await click('Send in Parent Plus to Fictional Tara'); expect(text()).toContain('Nothing was sent.'); expect(text()).toContain('Fictional Tara · Clay');
+  });
+});

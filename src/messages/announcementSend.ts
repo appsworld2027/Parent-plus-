@@ -11,7 +11,7 @@ export function checkAnnouncementText(raw: string, names: string[] = []): string
   const t = raw.trim();
   if (!t) return 'Write a message first.';
   if (t.length > announcementLimit) return `Keep it under ${announcementLimit} characters.`;
-  if (/\{[^{}]*\}/.test(t)) return 'Fill in or remove the {placeholder} before sending.';
+  if (/\{[^{}]*\}/.test(t)) return 'Fill in the missing template value before sending.';
   for (const n of names) { const first = n.trim().split(/\s+/)[0]; if (first && new RegExp(`\\b${esc(first)}\\b`, 'i').test(t)) return 'A group message cannot name a child. Remove the child name.'; }
   return null;
 }
