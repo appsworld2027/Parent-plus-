@@ -1,52 +1,53 @@
-# Session state: the one live project record (edit in place; AGENTS.md A11)
+# Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 5 Dec 2026 · **Repo:** appsworld2027/Parent-plus- · **Parent:** `MM/development` · **Handover status:** see "Handover" at the end.
-Older dated checkpoints and handovers are in `docs/archive/checkpoints/` (history, never current). Only these stay in `docs/product/checkpoints/`: the 4 Dec design handover, the V4 V0 audit, the 3 Dec QA recovery evidence, and the wave 0 / wave 1 reports and handover.
+**Updated:** 5 Dec 2026 · **Parent branch:** `MM/development` @ 73c222c · **Handover:** Synced to GitHub; Verified once a fresh session reads it back.
+History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`.
 
-## Current direction
-Coach app for home tutors, built wave by wave (`docs/product/coach-build/00-OPERATING-BRIEF.md`, `README.md`, `wave-N-*.md`, gates in `V4-ROADMAP-WITH-GATES.md`). Child content stays in the app; fictional data only; no release to `main` without founder `/approve`.
-**Wave 0 foundations: merged** (#169-#172; independent review 5/5 PASS, 4 Dec).
-**Wave 1 (voice feedback + parent receive path): code merged on 5 Dec at the founder's request** (#176 voice DB candidate, #175 voice-draft function, #174 recorder, #178 parent receive). Combined run before merging: 161 unit files / 1,789 passed and 58 component files / 457 passed. **Not done:** the voice migration is NOT applied to `parentplus-dev`, `voice-draft` is NOT deployed, and #174/#175 call RPC names that #176 does not define (`create_voice_note` args, `reserve_voice_note`, `voice_note_roster`, `save_voice_draft`): fix before applying or deploying. W1-T7 (review/approve screen), the e2e spec and the wave-1 scenarios, workbook and founder test row are still open. Further Wave 1 development waits for the founder (keep / roll back / continue a named part); merging was not a decision to continue.
+## 1. Status
+🛠️ **Coach build is paused after Wave 1 code merged.** The documentation framework is done and merged. Nothing is live: the voice database change is not applied and the voice function is not deployed.
 
-## Pull requests (5 Dec 2026)
-| PR | What | State |
+## 2. Roadmap (Coach side first, then Parent side; plan in `docs/product/coach-build/`)
+`W0 ✅ · W1 🛠️ (code merged, paused) · W2 ⏳ · W3 ⏳ · W4 ⏳ · W5 ⏳ · W6 ⏳ · Parent side ⏳`
+| Wave | What | State |
 |---|---|---|
-| #173 | Wave 0 close, handover files, one comment fix | MERGED 2e6c28d (foundation success) |
-| #176 #175 #174 #178 | Wave 1 pieces | MERGED 8d3983c, a8d96b6, 4c73951, b931f2a |
-| #137 | QA keyboard probe now expects the approved "Post update" screen | MERGED 5e19d0f (foundation success) |
-| #156 | Hosted journey assertion repair AND an edit to `.github/workflows/contract-lock.yml` (new handbook SHA, independent-review requirement) | HELD: a protected workflow change needs a founder-requested PR; a required independent review does not exist yet |
-| #179 | This documentation consolidation | open; merge after foundation |
-CI facts (not caused by diffs): `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-visibility fetch step (infra). Merge only when `foundation` = success.
+| W0 Foundations | In-app-only child content, content-free push, hygiene | ✅ Done and merged |
+| W1 Voice feedback | Tutor speaks, AI drafts per child, tutor approves; parent sees own child's notes | 🛠️ Code merged (#174 #175 #176 #178). Open: fix database function names, review screen (T7), apply and deploy to `parentplus-dev`, e2e, founder test row |
+| W2 Daily loop | Today, schedule, attendance edge cases, messaging | ⏳ Not started (needs W1) |
+| W3 Money | Fees, UPI link, disputes | ⏳ |
+| W4 Business rules | Trials, pause, staff, one academy | ⏳ |
+| W5 Tutor extras | Skills, portfolio, home practice, reports | ⏳ |
+| W6 Hardening | Acceptance, hosted verification, release readiness | ⏳ |
+Release to `main` only with your `/approve`; nothing is ready for production.
 
-## Branch register (this assignment)
-| Branch | Parent | Purpose | Start SHA | Destination | PR | Status |
-|---|---|---|---|---|---|---|
-| ai/docs-consolidation-20261205 | MM/development | AI operating framework and documentation consolidation | 2c90ce5 | MM/development | filled at PR | IN PROGRESS until merged and retired |
-Branch limit note: open PRs above already exceed five active AI branches; this branch exists by explicit founder instruction of 5 Dec 2026 and merges first to free its slot. Full lane register for the V4 build: `docs/product/coach-build/BRANCH_REGISTER.md`.
+## 3. Next actions
+| Who | Action |
+|---|---|
+| **AI tool** | When you say "continue Wave 1": align the database function names (#174/#175 call functions #176 does not define), build T7, then apply and deploy on `parentplus-dev` after a checkpoint. Until then: docs and QA hygiene only. |
+| **Founder** | (1) Say whether Wave 1 continues, rolls back, or only a named part continues. (2) Say whether PR #156 (it also changes the protected `contract-lock` workflow) goes ahead as your own PR. (3) Allow branch rename, or keep deleting merged branches yourself. |
 
-## Documentation consolidation (5 Dec 2026): report
-| Measure | Before | After |
-|---|---|---|
-| Markdown files, whole repo | 532 | 439 |
-| Markdown outside `docs/archive` and the two skill copies (the active set) | 313 | 218 (of which about 85 feature folders' contracts, unchanged) |
-| Governance entry documents (AGENTS, CLAUDE, START-HERE, docs/README, the old documentation-OS and status-map files, the account-wide branch text, two ai-workspace guides, ai-workspace README) | 10 | 5 (AGENTS.md, CLAUDE.md, START-HERE.md, docs/README.md, ai-workspace/README.md) |
-| `docs/product/checkpoints/` | 71 | 6 |
-| Skills per copy | 16 | 14 (diagnosing-superpowers and writing-skills removed) |
-| `AGENTS.md` | 149 dense lines, mixed eras | 110 lines with rule IDs and classes |
-**Structure:** AGENTS.md = the framework (start procedure, authority order, ALWAYS A1-A13, CONDITIONAL C1-C10, lifecycle, completion states, roles, directive table, defaults, interface limits); CLAUDE.md = 12-line Claude Code pointer; `docs/README.md` = the only index plus 13 reading sequences; this file = the only live record; `scripts/check-docs.mjs` (`npm run check:docs`, part of `npm run check`) keeps it true.
-**Merged or retired:** the documentation operating-system file + the status-map file + the old 7-line docs/README → docs/README.md; the account-wide branch text → PROMPTS.md; ai-workspace superpowers.md + adoption.md → ai-workspace/README.md; 39 "moved" pointer stubs deleted; 65 history documents moved to `docs/archive/` (checkpoints, stale quality and engineering docs, Gemini pack, v3 gap/launch plans, Nov organization notes). Move list: `docs/records/docs-rearrangement-moves.csv`.
-**Conflicts resolved (recorded in AGENTS.md section 2/4/8):** three competing "current direction" sources (AGENTS→START_HERE vs CLAUDE→brief vs BASELINE→v3) now one order; BACKLOG "first unchecked line" vs "waves, not backlog" (waves win); privacy "no gates" vs in-app-only requirements (built as features, A8); WhatsApp sharing in v3 docs vs brief (brief wins); never-delete vs rename (BRANCH_MANAGEMENT section 5, decision in governance/DECISIONS.md); five competing status/index files; skill copies (one source, one sync rule).
-**Gaps closed:** one documented onboarding route per interface (PROMPTS.md section C); completion states; role differences; parallel ownership; drift detection.
-**Needs a founder-requested PR (not done here):** (1) AI Org `BRANCH_MANAGEMENT.md` needs the retirement-by-rename section; its copy also lacks the five-branch ceiling; (2) `qa-hosted-headless.yml` `paths-ignore` still names `docs/product/checkpoints/**`; (3) fix `contract-lock` handbook fetch (infra) and DEBT-15 `lab`; (4) optionally add `npm run check:docs` as its own CI step (it already runs inside `npm run check`).
-**Remaining limits:** ChatGPT/Claude.ai/Gemini cannot load repo files by themselves (paste route only); coach v3 docs stay because `BASELINE.json` and locked tests pin them; per-feature folders (about 85) not audited line by line; PRD.md (1,570 lines) not shortened; `docs/engineering/architecture` and `features` are partly Nov-era reference.
+## 4. Sessions (tags: Active / Closed; children nested under the session that created them)
+| Tag | Session | Role | Note |
+|---|---|---|---|
+| Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Parent | Handed over at 69% context; Wave 1 paused |
+| **Active** | ↳ `PP \| Governance \| AI framework doc consolidation \| 05Dec` | Child | This session: docs framework, merges, founder-format PR |
+| Unknown | `Active - A2 Multi Session Feature Build` (4 Dec) | Not created by this work | Idle and blocked; owner decides whether to close it |
+Earlier sessions P14 to P23 are Closed. Rename and tag rule: AGENTS.md A14.
 
-## Evidence (this milestone)
-`npm run check` on this branch: typecheck OK; 158 unit files, 1,742 passed, 2 expected-fail; 55 component files, 443 passed; `check:docs` 0 problems over 440 Markdown files and 737 links; new tests DG-01..05 (DG-02 shown failing before the empty-repo guard was added). NOT RUN: e2e, export, hosted checks (docs-only change).
-Independent review (fresh agent, no prior context, 11 questions on the new framework): 8 PASS, 3 PARTIAL (stale 'idle' wording, the 4 Dec handover saying build not started, a missing BUILD_PLAN path), all fixed in this PR; it also reported the branch-limit exception as a needed record (done above). Not verified: how ChatGPT/Claude.ai behave with the paste route (simulated only).
+## 5. Branches (each under its immediate parent)
+```
+main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
+└─ MM/development                      integration parent, @ 73c222c
+   ├─ ai/docs-founder-format-20261205  ACTIVE  this change (A13/A14 + this file); PR to MM/development
+   └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow
+qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
+```
+Merged and removed by the founder on 5 Dec (verified: not on the remote): all wave 0 and wave 1 branches, the docs and QA branches, and `ai/docs-consolidation-20261205` (PR #179, merge 73c222c). Retirement by rename was tried and denied by the tool; the founder deleted instead.
+Lane map and file ownership for the V4 build: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
-## Next action
-1. Founder: decide whether Wave 1 continues (T7, RPC alignment, then apply and deploy) and whether #156 may change the contract-lock workflow.
-2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer. Until it comes, continue every authorized task that does not touch Wave 1 (waves 2 to 6 depend on wave 1 and wait; documentation, QA hygiene and anything the founder assigns do not).
+## 6. Facts and traps
+- CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure). Merge only when `foundation` = success.
+- Needs a founder-requested PR (protected paths): AI Org `BRANCH_MANAGEMENT.md` lacks the rename section and the five-branch ceiling; `qa-hosted-headless.yml` still ignores a moved checkpoints path; #156.
+- Limits: ChatGPT, Claude.ai and Gemini cannot load repo files themselves (paste route in `docs/session-handover/PROMPTS.md`); coach v3 docs stay because `BASELINE.json` and locked tests pin them; about 85 feature folders were not audited line by line.
 
-## Handover
-Status: Saved locally. Updated to Synced / Verified after push and a fresh-session read-back (see below).
+## 7. Last milestone: documentation framework (merged, PR #179)
+One rulebook (`AGENTS.md`, rules A1 to A14), one index (`docs/README.md`), one live record (this file), drift check `npm run check:docs`. Markdown files 532 to 444; checkpoints 71 to 6. Combined check on `MM/development`: 1,794 unit and 457 component tests passed, 0 docs problems; e2e and hosted checks NOT RUN. Fresh-session review of the framework: 8 of 11 questions clear, 3 gaps fixed. Not verified: how ChatGPT and Claude.ai behave with the paste route.
