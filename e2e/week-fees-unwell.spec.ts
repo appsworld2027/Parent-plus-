@@ -23,7 +23,7 @@ test('UN-02/03 unwell: review shows the exact family notice, then confirm cancel
   await page.getByRole('button', { name: 'Review classes and notices' }).click();
   const preview = page.getByTestId('unwell-preview');
   await expect(preview).toContainText('1 class will be cancelled');
-  await expect(preview).toContainText('your coach is unwell'); await expect(preview).toContainText('make-up date'); await expect(preview).toContainText('Reply to this message');
+  await expect(preview).toContainText('your coach is unavailable'); await expect(preview).toContainText('make-up date'); await expect(preview).toContainText('Reply to this message');
   expect(await page.evaluate(() => (window as any).__announceFixture.posts.length)).toBe(0);   // review sends nothing
   await page.getByRole('button', { name: 'Cancel classes and notify families' }).click();
   await expect(page.getByTestId('unwell-message')).toContainText('1 class cancelled and every affected family was notified');

@@ -4,7 +4,6 @@ import { validateAuth, PASSWORD_WEAK } from '../../../src/auth/rules';
 import { unwellPlan } from '../../../src/classes/unwell';
 import { cancelProblem, cancelNote } from '../../../src/classes/cancel';
 import type { ClassSession } from '../../../src/classes/model';
-import { blocked } from '../helpers';
 
 describe('S-01 weak or leaked password is refused and nothing is created', () => {
   const ok = 'meera@creative.test';
@@ -46,11 +45,11 @@ describe('S-33 "I cannot teach today" cancels every class left today and shares 
     const plan = unwellPlan(today, '2026-12-09', {}, tz, now);
     expect(plan.sessions).toEqual([]); expect(plan.empty).toMatch(/No classes/);
   });
-  blocked('P27', 'S-33 family notice text carries no health reason (R: no health reason is shared)', () => {
+  it('S-33 family notice text carries no health reason (R: no health reason is shared)', () => {
     const plan = unwellPlan(today, '2026-12-03', { b1: 'Clay Club', b2: 'Sketch Hour' }, tz, now);
     for (const n of plan.notices) expect(n.message, n.message).not.toMatch(HEALTH);
   });
-  blocked('P27', 'S-33 a health detail typed by the coach in the optional note is not copied into the family notice', () => {
+  it('S-33 a health detail typed by the coach in the optional note is not copied into the family notice', () => {
     const plan = unwellPlan(today, '2026-12-03', { b1: 'Clay Club', b2: 'Sketch Hour' }, tz, now, 'I have a fever and a doctor visit');
     for (const n of plan.notices) expect(n.message, n.message).not.toMatch(/fever|doctor/i);
   });
