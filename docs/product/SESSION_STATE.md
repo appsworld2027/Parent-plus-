@@ -90,7 +90,7 @@ Used: session-handover, test-driven-development (red first for rules; the S-19 e
 |---|---|---|---|
 | S-15 repeat preview | PASS (repeat.ts repeatKey, previewMatches) | existing card clears preview on change | card does not call previewMatches |
 | S-16 clash / travel 30 min | PASS (weekClash.ts) | NOT wired: My Week is P31 (`src/today/myWeek.ts`) | P31 to call `weekWarnings()` |
-| S-17 attendance | PASS (attendanceRules.ts) | unmarked names listed, roster-change review before save (ClassesScreen) | no e2e for roster change |
+| S-17 attendance | PASS (attendanceRules.ts) | unmarked names listed; roster change handled by the existing stale-save flow (alert 'attendance changed' + Reopen, e2e/classes.spec.ts); `rosterReview()` rule not used by the screen | no e2e for roster change |
 | S-18 one-minute class | PASS (followups/oneMinute.ts) | NOT wired: card is P31 (`spotlightService` ignores absence) | P31 to call `suggestChildren`, `checkOneMinuteNote`; timed run under 60 s is a pure step count, NOT a browser run |
 | S-19 offline | PASS unit + e2e `testing/v4/e2e/classday/s19-offline-save.spec.ts` | refuse send offline, draft kept, reconnect prompt, never auto-sends | stale-on-reconnect not shown |
 | S-35 make-up | PASS (classes/makeupFlow.ts) | service in makeup.ts; DB applied on dev (request, capacity, 7-day expiry) | parent and coach screens not built (L3 parent side) |

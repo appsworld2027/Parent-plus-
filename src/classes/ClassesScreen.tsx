@@ -31,7 +31,7 @@ import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAtt
 import { RepeatClassesCard } from './RepeatClassesCard';
 import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
-import { rosterReview, unmarkedProblem } from './attendanceRules';
+import { unmarkedProblem } from './attendanceRules';
 import { decideSave, reconnectPrompt } from './offlineSave';
 import { useOnline } from '../ui/useOnline';
 import { marksFromSignals, signalFillLabel, signalHint } from './signalSuggestions';
@@ -70,7 +70,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [dirty, setDirty] = useState(false);
   const [busy, setBusy] = useState(false);
   const online = useOnline();
-  const openedRoster = useRef<string[]>([]); const wasOnline = useRef(true);
+  const wasOnline = useRef(true);
   const [holidayAsk, setHolidayAsk] = useState(false);
   const [usual, setUsual] = useState<Marks>({});
   const [correctionReason, setCorrectionReason] = useState('');
@@ -219,7 +219,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       const loaded = await loadAttendance(academy.id, session.id);
       if (loaded.session.status === 'cancelled') throw new Error('Cancelled class');
       const latest = await loadClasses(academy.id, localParts(loaded.session.starts_at, academy.timezone).date, academy.timezone);
-      setContext(latest); openedRoster.current = eligibleStudents(latest, loaded.session, academy.timezone).map(x => x.id);
+      setContext(latest);
       const saved = visibleMarks(loaded.session, loaded.marks, latest);
       const value: Active = { session: loaded.session, marks: saved, saved, local: false };
       if (local) {
@@ -263,11 +263,6 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     if (!active || !context || busy) return;
     const offline = decideSave({ online, revision: active.session.attendance_revision });
     if (!offline.send) { setError(offline.message); onViewChange(); return; } // S-19: nothing sent, draft kept, no success message
-    try { // S-17: a roster change while marking asks for a review before saving
-      const latest = await loadClasses(academy.id, localParts(active.session.starts_at, academy.timezone).date, academy.timezone);
-      const nowIds = eligibleStudents(latest, active.session, academy.timezone).map(x => x.id), review = rosterReview(openedRoster.current, nowIds);
-      if (openedRoster.current.length && review.needsReview) { openedRoster.current = nowIds; setContext(latest); setError(`The class list changed (${review.added.length} added, ${review.removed.length} removed). Review the marks, then save again.`); onViewChange(); return; }
-    } catch { setError('Could not check the class list. Nothing was saved. Try again.'); onViewChange(); return; }
     if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setError(unmarkedProblem(active.marks, context, active.session, academy.timezone) ?? 'Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
     setBusy(true); setError(''); setNotice('');
     try { const revision = await saveAttendance(active.session, active.marks); await finishSaved(active, revision); }
