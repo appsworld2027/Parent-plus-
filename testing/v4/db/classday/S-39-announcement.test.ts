@@ -22,6 +22,8 @@ const count = async (b = batch) => { await db.exec('reset role'); return Number(
 beforeAll(async () => {
   db = await supabaseDatabase();
   await db.exec(readFileSync('supabase/candidates/202611270026_class_announcements.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612051320_announcement_delivery.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612051850_announcement_preview_once.sql', 'utf8'));
   await db.exec('reset role');
   const users = [[coach, 'c'], [otherCoach, 'o'], [otherParent, 'q'], ...kids.slice(0, 9).map((k, i) => [k.parent, `p${i}`])] as [string, string][];
   for (const [u, e] of users) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@example.test`]);
@@ -63,24 +65,24 @@ describe('S-39 announcements (database)', () => {
     expect((await rows('select * from public.batch_announcements')).length).toBe(0);
   });
 
-  blocked('P42', 'S-39 T6 the same text sent twice to the same batch is stored once (send once): the second send is refused', async () => {
+  it('S-39 T6 the same text sent twice to the same batch is stored once (send once): the second send is refused', async () => {
     await as(coach); const text = 'Fictional: hall closed on Saturday';
     const first = await post(batch, text); const second = await post(batch, text);
     await db.exec('reset role'); const n = Number((await rows<{ n: number }>('select count(*)::int n from public.batch_announcements where batch_id=$1 and body=$2', [batch, text]))[0].n);
     expect(first).toBe(true); expect(second, 'the second identical send was accepted').toBe(false); expect(n, 'stored copies of the same announcement').toBe(1);
-  }, 'V4');
-  blocked('P42', 'S-39 T7 before sending, the coach sees the count: 12 children in the group, 9 connected, 3 not connected (preview_batch_announcement)', async () => {
+  });
+  it('S-39 T7 before sending, the coach sees the count: 12 children in the group, 9 connected, 3 not connected (preview_batch_announcement)', async () => {
     await db.exec('reset role'); await db.query('update public.enrolments set batch_id=$1 where student_id=$2', [batch, kids[11].stu]); // 12 children now in the Saturday batch
     await as(coach);
     const fn = await rows<{ proname: string }>(`select proname from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname='preview_batch_announcement'`);
     expect(fn.length, 'no preview_batch_announcement(target_batch): recipient counts are not computed').toBe(1);
     const r = (await rows<{ connected: number; unconnected: number }>('select * from public.preview_batch_announcement($1)', [batch]))[0];
     expect(r).toMatchObject({ connected: 9, unconnected: 3 });
-  }, 'V4');
-  blocked('P42', 'S-39 T8 deliveries are recorded per family so a retry sends only to the failed ones: announcement_deliveries and retry_failed_announcement exist', async () => {
+  });
+  it('S-39 T8 deliveries are recorded per family so a retry sends only to the failed ones: announcement_deliveries and retry_failed_announcement exist', async () => {
     await db.exec('reset role');
     const t = await rows(`select 1 from information_schema.tables where table_schema='public' and table_name='announcement_deliveries'`);
     const f = await rows(`select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and proname='retry_failed_announcement'`);
     expect([t.length, f.length], 'no per-family delivery record or retry-failed function').toEqual([1, 1]);
-  }, 'V4');
+  });
 });
