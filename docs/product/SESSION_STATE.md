@@ -55,17 +55,9 @@ Provisional product decisions (open to reversal by the founder):
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Fix the 5 voice items from the P37 G2 FAIL (retention sweep, failed-draft recovery, push after approve, audio/ogg, one note per child) plus contracts wiring and the cross-child guard | child of P28; branch ai/coach-w1-g2fix-20261205 from c523ed7; owns src/voice, src/observations, voice-draft and voice-retention functions, voice SQL |
 | P37 | Closed | ↳ `Closed \| P37 \| G2 voice re-review` | Independent G2 re-review of c42ce8d: verdict FAIL (retention, push, orphan audio, ogg, per-child note; shell Needs-you row) | child of P28; read-only; a NEW reviewer must re-review after P38 |
-| P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P40 | **Active** | ↳ `Active \| P40 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
+| P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Phase V6 growth and business rules, gate G6 (lane L6): seat holds, waitlist, expiry, four-role matrix, venue and My Week warnings | child of P28; owns src/trials, visitors, coachpage, provider, staff, migrations 1500-1599, testing/v4/{unit,db}/l6; branch ai/v6-growth-20261205 |
-| P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
-| P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
-| P32 | Closed | ↳ `Closed \| P32 \| QA hosted spec repair` | Safe hosted write-journey spec repair without the workflow edit | PR #187 MERGED b868832; hosted run NOT RUN (needs hosted secrets) |
-| P30 | Closed | ↳ `Closed \| P30 \| V4 test author` | Independent tests: S-01 to S-46 specs, REGISTER, eval set, G1 and G2 checks | PR #183 merged (34e9e16) |
-| P29 | Closed | ↳ `Closed \| P29 \| W1 voice finish` | Wave 1 finish | PRs #184 #186 #189 merged |
-| P27 | Closed | ↳ `Closed \| P27 \| V1 shell part 1` | V1 part 1 | PR #181 merged; handover to P31 |
-| P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
-| P25, P24 | Closed | `Closed \| P25 \| Launch timeline`, `Closed \| P24 \| Branch merge` | Nothing pending | |
 P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 
 ## V4 test integrity (P45, 5 Dec 2026): the testing gate is real
@@ -96,6 +88,7 @@ main                                   protected; release only by founder /appro
    ├─ ai/coach-w1-g2fix-20261205       ACTIVE  P38 (start c523ed7): G2 fixes from P37; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ ai/v5-money-20261205             MERGED part 1 (PR #194, fe056ff, 5 Dec; P36 closed); P40 continues V5 on a new branch from MM/development for screenshots and the fresh G5 review; ready to retire
+   ├─ ai/v7-progress-20261205          ACTIVE  P44 (V7 progress, G7); PR #205; parent MM/development
    ├─ ai/v6-growth-20261205            ACTIVE  P41 (V6 growth, G6); parent MM/development; start SHA c523ed7; destination MM/development by PR
    ├─ ai/v4-test-integrity-20261205    ACTIVE  P45 (test integrity); parent MM/development; start SHA c523ed7; PR #200 MERGED (foundation); round 1 (specs and tests) in the next PR
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
