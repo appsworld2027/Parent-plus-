@@ -26,3 +26,12 @@ describe('clips and links', () => {
   });
   it('PF-05 signed links are short lived', () => { expect(PORTFOLIO_URL_TTL_SECONDS).toBeGreaterThan(0); expect(PORTFOLIO_URL_TTL_SECONDS).toBeLessThanOrEqual(300); });
 });
+import { approvedMediaIds } from '../src/class-media/portfolio';
+describe('approved media (existing coach-reviewed handoffs)', () => {
+  const h = (student: string, ids: string[], state = 'awaiting_parent_link') => ({ student_id: student, media_ids: ids, state });
+  it('PF-06 approved = media in this child\'s non-cancelled handoffs; other children and cancelled handoffs do not count', () => {
+    const set = approvedMediaIds([h('k', ['a', 'b']), h('k', ['c'], 'cancelled'), h('z', ['d'])], 'k');
+    expect([...set].sort()).toEqual(['a', 'b']);
+  });
+  it('PF-07 nothing handed off means nothing approved', () => { expect(approvedMediaIds([], 'k').size).toBe(0); });
+});
