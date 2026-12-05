@@ -40,7 +40,7 @@ Provisional product decisions (open to reversal by the founder):
 | **AI tool (orchestrator P28)** | Merge green PRs one at a time; P52 fixes G1 then fourth G1 review; P57 fixes G2 then fourth G2 review; P56 builds G3 slice 2; P42, P41, P54 finish G4, G6, G7 then each gets a fresh reviewer; keep this record current in batched docs PRs. |
 | **Founder** | (1) Approve the Supabase "Execute SQL" prompt waiting in the (closed) P40 session so the money view read-back can run. (2) In the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag). (3) Optional: delete merged branches (section 5). (4) If `contract-lock` stays red on #216, send an `ai:contract` PR or tell me to treat it as accepted. (5) Optional decision: keep the child's name in fee reminder WhatsApp texts? |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P58)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P59)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | Framework, merges, session lifecycle, registers | child of P26 |
@@ -48,11 +48,11 @@ Provisional product decisions (open to reversal by the founder):
 | P57 | **Active** | ↳ `Active \| P57 \| V2 Voice G2 Fixes` | G2 fixes: DB cross-child guard, screens, screenshots | successor of P38; branch ai/v2-voice-g2c-20261205 |
 | P56 | **Active** | ↳ `Active \| P56 \| V3 Families Slice 2` | Invite, pview, parent inbox, connect push, two-device run (G3) | successor of P43; branch ai/v3-families-s2-20261205 |
 | P54 | **Active** | ↳ `Active \| P54 \| V7 Progress Successor` | Workshop screen, card hook, exports, screenshots, dev apply (G7); PR #216 | successor of P44; branch ai/v7-progress-20261205 |
-| P42 | **Active** | ↳ `Active \| P42 \| V4 class day lane` | Make-up and announcement screens, screenshots, journeys (G4) | branch ai/v4-classday-20261205 |
+| P58 | **Active** | ↳ `Active \| P58 \| V4 Class Day Lane` | Make-up and announcement screens, screenshots, journeys (G4); sends src/today hooks to P52 | successor of P42; branch ai/v4-classday2-20261205 (#202 and #219 merged on ai/v4-classday-20261205) |
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Staff screen, My Week wiring, screenshots, smoke (G6) | next branch ai/v6-growth-3-20261205 |
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author; flips blocked() tests when lanes ship | branch ai/v4-test-integrity-20261205; owns `testing/v4/**` |
 | P46 | **Active** | `Claude QA \| AI QA module` | AI QA role: `qa/ai-qa`, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts; PR #185 merged |
-Closed (history in Git): P1 to P27, P29 to P40, P43, P44, P47 to P51, P53, P55 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS (P37 FAIL earlier, then fixed). Rule: AGENTS.md A14; at most ten Active; now 9.
+Closed (history in Git): P1 to P27, P29 to P40, P42, P43, P44, P47 to P51, P53, P55 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS (P37 FAIL earlier, then fixed). Rule: AGENTS.md A14; at most ten Active; now 9.
 
 ## V4 test integrity (P45): the testing gate is real
 `blocked('P<n>', ..., '<phase>')` must fail by an assertion in a normal run; a phase whose gate is `passed` in `testing/v4/gates.json` runs them as plain tests; `npm run gate:v4` is the reviewer's strict run; `npm run check:v4-register` (in `npm run check`) fails a PASS without a results.csv row, any it.fails/skip/todo, a blocked() owner missing from REGISTER. Evidence: `testing/v4/runs/`. When an owner lane makes a blocked() case pass, the test must be flipped to plain `it` (P45) or the default check goes red. P45 round 2: re-point S-09..S-12 oracle at the P41 seat-hold migration; independent review of builder-written tests in `testing/v4/db/money`, `testing/v4/db/l6`, `testing/v4/unit/l6`; write missing browser legs (S-01, S-02, S-15, S-30, S-07..S-09, S-13, S-14, S-20..S-23, S-35..S-39, S-41, S-43, S-45).
@@ -71,7 +71,8 @@ main                                   protected; release only by founder /appro
    ├─ ai/v2-voice-g2c-20261205         ACTIVE  P57 (G2 fixes); parent MM/development
    ├─ ai/v3-families-20261205          MERGED  (#203); ready to retire
    ├─ ai/v3-families-s2-20261205       ACTIVE  P56 (G3 slice 2); parent MM/development
-   ├─ ai/v4-classday-20261205          ACTIVE  P42 (#202 merged; continues on the same branch for L4 screens)
+   ├─ ai/v4-classday-20261205          MERGED  (#202 #219); ready to retire
+   ├─ ai/v4-classday2-20261205         ACTIVE  P58 (G4 screens); parent MM/development
    ├─ ai/v5-money-20261205, ai/v5-g5-close-20261205      MERGED (#194 #201); ready to retire
    ├─ ai/v6-growth-20261205, ai/v6-growth-2-20261205     MERGED (#204 #206); ready to retire
    ├─ ai/v6-growth-3-20261205          ACTIVE  P41 (staff screen, My Week, screenshots); parent MM/development
