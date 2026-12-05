@@ -23,6 +23,7 @@ import { ListingScreen } from './src/provider/ListingScreen';
 import { PublicCoachPage, tokenFromPath } from './src/coachpage/PublicCoachPage';
 import { ProviderProfileScreen } from './src/provider/ProviderProfileScreen';
 import { SignOutButton } from './src/auth/SignOutButton';
+import { todayGreeting } from './src/today/todayHeader';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
@@ -69,7 +70,6 @@ import type { Enrolment } from './src/roster/model';
 import type { Observation } from './src/observations/model';
 import type { Recipient } from './src/observations/model';
 
-function coachGreeting(timezone:string) { const hour=Number(new Intl.DateTimeFormat('en-GB',{hour:'numeric',hourCycle:'h23',timeZone:timezone}).format(new Date())); return hour<12?'Good morning':hour<17?'Good afternoon':'Good evening'; }
 
 type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Support';
 const glyphs: Record<string, string> = { Today: 'home', Schedule: 'cal', Post: 'plus', Students: 'users', Fees: 'wallet', Profile: 'users', Listing: 'star' };
@@ -232,7 +232,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           const m = [feesMetric(header?.invoices ?? null, ''), attendanceMetric(header?.attendance ?? null), childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError)].find(x => x.key === metricOpen)!;
           return <MetricDefinition metric={m.key === 'fees' ? { ...m, period: new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date()) } : m} onOpenSource={() => navigate(m.to)} />;
         })() : screen === 'Today' ? <>
-          <Text accessibilityRole="header" style={styles.heading}>{coachGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
+          <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {auth.academy && !needsYouLoading && header && <TodayTiles
             metrics={(() => { const tz = auth.academy!.timezone ?? 'Asia/Kolkata'; const all = { fees: feesMetric(header ? header.invoices : null, new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: tz }).format(new Date())), att: attendanceMetric(header?.attendance ?? null), upd: childrenUpdatedMetric(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz, new Date(), !!needsYouFeedbackError || !!needsYouError) }; return tileKeysFor(role).map(k => all[k]); })()}

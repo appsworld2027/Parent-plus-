@@ -18,16 +18,12 @@ import { deviceStorage } from '../deviceStorage';
 const RESEND_SENT = 'If this email still needs confirming, a new message will arrive.';
 const RESEND_KEY = 'parentplus.resend.until.v1';
 const RESEND_WAIT_MS = 60_000;
-function authText(code: unknown) {
-  return code === 'invalid_credentials' ? 'Check your email and password, then try again.'
-    : code === 'email_not_confirmed' ? 'Open your confirmation email before signing in.'
-    : code === 'weak_password' ? PASSWORD_WEAK
-    : code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit' ? 'Too many attempts. Please wait a little before trying again.'
-    : 'This request could not finish. Check your connection and try again.';
-}
+function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
-import { AuthMode, validateAuth, PASSWORD_WEAK } from './rules';
+import { AuthMode, validateAuth } from './rules';
+import { describeSignInFailure, resendState, AUTH_COPY } from './flows';
+import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
 function Button({ title, onPress, disabled = false, soft = false, pressed }: { title: string; onPress: () => void; disabled?: boolean; soft?: boolean; pressed?: boolean }) {
@@ -110,7 +106,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       } else if (mode === 'recover') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
         if (result.error) throw result.error;
-        setMessage('If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.');
+        setMessage(AUTH_COPY.M12);
       } else {
         const result = await supabase.auth.updateUser({ password });
         if (result.error) throw result.error;
@@ -147,7 +143,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       else setFailure(safeAuthFailure('AUTH_FAILURE', authText(code)));
     } finally { setBusy(false); }
   }
-  const resendButton = <Button title={wait > 0 ? `Resend confirmation email in ${wait} s` : 'Resend confirmation email'} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
+  const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
   // After sign-up the same panel shows for a new and an existing email, so it never reveals who has an account.
   if (sent && mode === 'signup') return <Page signup>
     <Text style={[s.kicker,parent&&s.parentText]}>ALMOST THERE</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Check your email</Text>
@@ -221,6 +217,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   const auth = useAuth();
   const parent = auth.module === 'parent';
   const [preview, setPreview] = useState(false);
+  const [retrying, setRetrying] = useState(false);
   const [, showAuthError] = useFeedbackMessage('error', 'Account needs attention');
   // M18 already shows inline on the sign-in screen; a second toast would repeat it.
   useEffect(() => { showAuthError(auth.error === SESSION_ENDED ? '' : auth.error); }, [auth.error, showAuthError]);
@@ -230,8 +227,7 @@ export function AuthGate({ render }: { render: (exitPreview?: () => void) => Rea
   if (auth.loading || auth.academyLoading) return <Page><ActivityIndicator accessibilityLabel="Loading workspace" color={c.sky} size="large" /><Text style={[s.body,parent&&s.parentText]}>Opening your workspace…</Text></Page>;
   if (auth.recovery && auth.session) return <AuthForm forceRecovery onPreview={() => {}} />;
   if (!auth.session) return <AuthForm onPreview={() => setPreview(true)} />;
-  if (auth.error) return <Page><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>Let’s reconnect.</Text><Text style={s.error}>{auth.error}</Text>
-    <Button title="Retry connection" onPress={auth.reload} /><SignOutButton /></Page>;
+  if (auth.error) return <Page><NoConnect error={auth.error} retrying={retrying} onRetry={() => { setRetrying(true); Promise.resolve(auth.reload()).finally(() => setRetrying(false)); }} onSignOut={() => { void auth.logout({ keepDrafts: true }); }} /></Page>;
   if (auth.module === 'coach' && !auth.academy) return <AssistantGate key={auth.session.user.id} fallback={<AcademySetup />} />;
   return <ErrorBoundary>{render()}</ErrorBoundary>;
 }
