@@ -1,19 +1,22 @@
 # Session state: the one live project record (edit in place; AGENTS.md A11)
 
 **Updated:** 5 Dec 2026 · **Repo:** appsworld2027/Parent-plus- · **Parent:** `MM/development` · **Handover status:** see "Handover" at the end.
-Older dated checkpoints and handovers are in `docs/archive/checkpoints/` (history, never current). Only three files stay in `docs/product/checkpoints/`: the 4 Dec design handover, the V4 V0 audit and the 3 Dec QA recovery evidence; wave 0 and wave 1 reports arrive with PR #173.
+Older dated checkpoints and handovers are in `docs/archive/checkpoints/` (history, never current). Only these stay in `docs/product/checkpoints/`: the 4 Dec design handover, the V4 V0 audit, the 3 Dec QA recovery evidence, and the wave 0 / wave 1 reports and handover.
 
 ## Current direction
 Coach app for home tutors, built wave by wave (`docs/product/coach-build/00-OPERATING-BRIEF.md`, `README.md`, `wave-N-*.md`, gates in `V4-ROADMAP-WITH-GATES.md`). Child content stays in the app; fictional data only; no release to `main` without founder `/approve`.
-**Wave 0 foundations: merged** (PRs #169, #170, #171, #172; independent review 5/5 PASS on 4 Dec). **Wave 1 (voice feedback + parent receive path): PAUSED by the founder on 4 Dec evening; do not continue it until the founder answers** keep / roll back / continue a named part.
+**Wave 0 foundations: merged** (#169-#172; independent review 5/5 PASS, 4 Dec).
+**Wave 1 (voice feedback + parent receive path): code merged on 5 Dec at the founder's request** (#176 voice DB candidate, #175 voice-draft function, #174 recorder, #178 parent receive). Combined run before merging: 161 unit files / 1,789 passed and 58 component files / 457 passed. **Not done:** the voice migration is NOT applied to `parentplus-dev`, `voice-draft` is NOT deployed, and #174/#175 call RPC names that #176 does not define (`create_voice_note` args, `reserve_voice_note`, `voice_note_roster`, `save_voice_draft`): fix before applying or deploying. W1-T7 (review/approve screen), the e2e spec and the wave-1 scenarios, workbook and founder test row are still open. Further Wave 1 development waits for the founder (keep / roll back / continue a named part); merging was not a decision to continue.
 
-## Open pull requests (reported, not decided by this session)
-| PR | Branch | What | Foundation | Status |
-|---|---|---|---|---|
-| #173 | claude/sharp-hopper-nlzzzs | Wave 0 close: review result, wave-0 and wave-1 handover files, one comment fix in `src/privacy/childContentChannels.ts` | see Evidence | docs plus a comment; merge when foundation = success |
-| #174 #175 #176 #178 | ai/coach-w1-recorder, -voice-draft, -voice-db, -parent-receive | Wave 1 pieces; not merged, migration not applied, function not deployed; known RPC name mismatches between #174/#175 and #176 | success (#178 cancelled) | HELD for founder decision |
-| #156, #137 | qa/hosted-journey-assertion-repair-20261204, qa/coach-keyboard-contract-20261203 | Older QA PRs; #156 edits a workflow file | success | HELD (founder-requested PR rules apply) |
-CI facts (not caused by diffs): `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-visibility fetch step on #137 and #156. Merge only when `foundation` = success.
+## Pull requests (5 Dec 2026)
+| PR | What | State |
+|---|---|---|
+| #173 | Wave 0 close, handover files, one comment fix | MERGED 2e6c28d (foundation success) |
+| #176 #175 #174 #178 | Wave 1 pieces | MERGED 8d3983c, a8d96b6, 4c73951, b931f2a |
+| #137 | QA keyboard probe now expects the approved "Post update" screen | MERGED 5e19d0f (foundation success) |
+| #156 | Hosted journey assertion repair AND an edit to `.github/workflows/contract-lock.yml` (new handbook SHA, independent-review requirement) | HELD: a protected workflow change needs a founder-requested PR; a required independent review does not exist yet |
+| #179 | This documentation consolidation | open; merge after foundation |
+CI facts (not caused by diffs): `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-visibility fetch step (infra). Merge only when `foundation` = success.
 
 ## Branch register (this assignment)
 | Branch | Parent | Purpose | Start SHA | Destination | PR | Status |
@@ -27,7 +30,7 @@ Branch limit note: open PRs above already exceed five active AI branches; this b
 | Markdown files, whole repo | 532 | 439 |
 | Markdown outside `docs/archive` and the two skill copies (the active set) | 313 | 218 (of which about 85 feature folders' contracts, unchanged) |
 | Governance entry documents (AGENTS, CLAUDE, START-HERE, docs/README, the old documentation-OS and status-map files, the account-wide branch text, two ai-workspace guides, ai-workspace README) | 10 | 5 (AGENTS.md, CLAUDE.md, START-HERE.md, docs/README.md, ai-workspace/README.md) |
-| `docs/product/checkpoints/` | 71 | 3 (plus 2 arriving with #173) |
+| `docs/product/checkpoints/` | 71 | 6 |
 | Skills per copy | 16 | 14 (diagnosing-superpowers and writing-skills removed) |
 | `AGENTS.md` | 149 dense lines, mixed eras | 110 lines with rule IDs and classes |
 **Structure:** AGENTS.md = the framework (start procedure, authority order, ALWAYS A1-A13, CONDITIONAL C1-C10, lifecycle, completion states, roles, directive table, defaults, interface limits); CLAUDE.md = 12-line Claude Code pointer; `docs/README.md` = the only index plus 13 reading sequences; this file = the only live record; `scripts/check-docs.mjs` (`npm run check:docs`, part of `npm run check`) keeps it true.
@@ -42,7 +45,7 @@ Branch limit note: open PRs above already exceed five active AI branches; this b
 Independent review (fresh agent, no prior context, 11 questions on the new framework): 8 PASS, 3 PARTIAL (stale 'idle' wording, the 4 Dec handover saying build not started, a missing BUILD_PLAN path), all fixed in this PR; it also reported the branch-limit exception as a needed record (done above). Not verified: how ChatGPT/Claude.ai behave with the paste route (simulated only).
 
 ## Next action
-1. Founder: decide Wave 1 (keep / roll back / continue a named part). Nothing else blocks.
+1. Founder: decide whether Wave 1 continues (T7, RPC alignment, then apply and deploy) and whether #156 may change the contract-lock workflow.
 2. Next session: read AGENTS.md and this file, verify PR states, then follow the founder's Wave 1 answer. Until it comes, continue every authorized task that does not touch Wave 1 (waves 2 to 6 depend on wave 1 and wait; documentation, QA hygiene and anything the founder assigns do not).
 
 ## Handover

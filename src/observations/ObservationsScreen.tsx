@@ -15,6 +15,8 @@ import { observationDrafts } from './localDrafts';
 import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
+import { Recorder } from '../voice/Recorder';
+import { createAndUploadVoiceNote, requestVoiceDraft } from '../voice/service';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
 
 const emptyContext: ObservationContext = { batches: [], students: [], enrolments: [], sessions: [] };
@@ -38,6 +40,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [voiceStatus, setVoiceStatus] = useState('');
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -260,6 +264,16 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
           {!eligible.length && <Text style={s.body}>No eligible students. Check batch enrolments and the class date.</Text>}
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
+      {draft.status === 'draft' && <>
+        <Button title={speaking ? 'Close recorder' : 'Speak feedback'} soft disabled={disabled || !draft.batch} action={() => { setSpeaking(v => !v); setVoiceStatus(''); }} />
+        {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
+        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onUploaded={id => {
+          setVoiceStatus('Recording saved. Making a draft…');
+          void requestVoiceDraft(id).then(() => { if (mounted.current) { setVoiceStatus('Draft ready. Review is coming next; nothing was sent to parents.'); setSpeaking(false); } })
+            .catch(e => { if (mounted.current) setVoiceStatus(e instanceof Error ? e.message : 'The draft could not be made.'); });
+        }} />}
+        {!!voiceStatus && <Text style={s.body}>{voiceStatus}</Text>}
+      </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
         <Text style={s.title}>Reusable snippets</Text>
