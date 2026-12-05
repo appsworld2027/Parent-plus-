@@ -8,6 +8,7 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | Which RPC contract wins when the recorder, function and database disagreed | (a) change the database to match the callers; (b) change callers to match the tested database | (b) for names and args already tested in the database; (a) only for the three RPCs the function needs and that did not exist (`reserve_voice_note`, `voice_note_roster`, `save_voice_draft`), plus an optional `note_mime` argument |
 | Retry safety on approve | (a) new tables to track sends; (b) reuse the draft item id as the observation id and the review request id | (b): `save_observation` and `queue_parent_feedback` already repeat the same answer for the same ids |
 | Unassigned text | (a) guess a child; (b) block sending until the tutor picks a child or skips it | (b) |
+| A sentence naming two children | (a) copy it to both parents; (b) leave it unassigned for the tutor | (b) (independent review, 5 Dec): a note must never reach another child's parent by default |
 | Where the "voice drafts waiting" row lives | (a) edit `src/today/NeedsYou.tsx` here; (b) provide the pure row builder and let the Today lane wire it | (b): `src/today` belongs to the shell lane (BRANCH_REGISTER lane map) |
 
 ## Criteria
@@ -17,7 +18,7 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | VF-02 | The recorder creates the note with `create_voice_note(target_academy, target_batch, target_session, seconds, note_mime)` (seconds 1 to 180), uploads to `<academy>/<note>.audio`, and asks `voice-draft` with `{note}` |
 | VF-03 | The draft has one item per named child and the rest as unassigned text; two children with the same first name are not guessed; the function stores it with `save_voice_draft` and removes the audio |
 | VF-04 | Approve creates one recorded observation per child with only that child as recipient and one parent handoff per child (`queue_parent_feedback`), never a class-wide recipient list |
-| VF-05 | Unassigned or undecided text blocks sending until the tutor chooses a child or skips it |
+| VF-05 | Unassigned or undecided text blocks sending until the tutor chooses a child or skips it; a chosen child is saved on the draft item (`assign_voice_draft_item`) before anything is sent, so the draft can close |
 | VF-06 | The tutor can edit each note; the edited text is what the parent snapshot carries; an empty note cannot be approved |
 | VF-07 | Approving twice (retry, double tap) creates no second observation and no second handoff |
 | VF-08 | Discard removes the drafts, deletes the storage row and queues the blob for removal; the note stays as `discarded` |
@@ -25,10 +26,11 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | VF-10 | Only the owning coach reads or changes notes, drafts and items; another coach, a parent and anon get nothing; the service-only RPCs refuse every signed-in role |
 | VF-11 | No child text goes to WhatsApp or push: the review screen has no WhatsApp action, the Needs-you row carries counts only |
 | VF-12 | The free provider is used unless `VOICE_PAID_ENABLED=true` |
-| VF-13 | A failed save, handoff or discard shows a plain message, keeps the draft open and sends nothing partial to parents |
+| VF-13 | A failed save, handoff or discard shows a plain message and keeps the draft open; if an earlier child was already sent the message says so and a retry sends each note once |
 | VF-14 | Voice drafts waiting appear as a Needs-you row with a next action ("Review and send to parents") |
 | VF-15 | A parent sees only the approved note for their own child (Wave 1 parent receive path, #178) |
 | VF-16 | The spoken-to-approved flow works end to end in the browser against the stubbed backend |
+Accepted residual risk (recorded 5 Dec): a retry with edited text after a partial send raises a revision error and the tutor reloads; `finish_voice_draft` is owner-callable and the app is the only enforcer of 'handoff exists'; failed attempts count toward the monthly quota; the blob delete in the function can fail, in which case the queued path is removed by the wave 6 purge job.
 Out of scope here: live provider quality and latency (DEBT-17, NOT RUN), native microphone engine (no device), purge scheduling (pg_cron check on dev, otherwise a scheduled Edge Function in wave 6).
 
 ## Tests (names are the evidence; statuses in SCENARIOS.csv)
