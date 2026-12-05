@@ -38,13 +38,20 @@ Provisional product decisions (open to reversal by the founder):
 | **AI tool (orchestrator P28)** | Merge green PRs one at a time; P31 gets G1 through a fresh reviewer; P35 closes the 14 red voice cases, then a fresh G2 re-review; when G1 passes start the money (L5) and growth (L6) lanes within the five-branch limit; keep this record current. |
 | **Founder** | One click when convenient: in the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (a test flag, not a credential); until then the voice function answers "setup needed". Optional: delete merged branches; send the `contract-lock` workflow change (#156 part) as your own PR. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P38)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P46)
 | # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
+| P36 | **Active** | ↳ `Active \| P36 \| V5 money lane` | Fees, UPI link, receipts (G5); PR #194 | child of P28; child P40 `Active \| P40 \| V5 money screens and G5` (its own G5 review is NOT independent: fresh G5 reviewer after merge) |
+| P38 | **Active** | ↳ `Active \| P38 \| Voice G2 fixes` | Retention, push after approve, ogg, one note per child, cross-child guard (G2 FAIL items) | child of P28 |
+| P39 | **Active** | ↳ `Active \| P39 \| G1 shell gate review` | Independent G1 review of PR #196 | child of P28; read-only |
+| P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Trials, visitors, staff, Class Page (G6) | created 05:34 UTC; branch ai/v6-growth-20261205 |
+| P42 | **Active** | ↳ `Active \| P42 \| V4 class day lane` | Attendance, one-minute class, schedule changes (G4) | created 05:34 UTC; branch ai/v4-classday-20261205 |
+| P43 | **Active** | ↳ `Active \| P43 \| V3 families lane` | Invites, held updates, parent inbox (G3) | created 05:34 UTC; branch ai/v3-families-20261205 |
+| P44 | **Active** | ↳ `Active \| P44 \| V7 progress lane` | Teaching path, child card, reports (G7) | created 05:34 UTC; branch ai/v7-progress-20261205 |
+| P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author: real scenarios, evidence, strict gate | created 05:34 UTC; branch ai/v4-test-integrity-20261205 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
-| P36 | Closed | ↳ `Closed \| P36 \| V5 money lane` | Phase V5 money, gate G5: UPI link, fee plans, claims, credit notes, reconciliation (lane L5) | created by P28; owns src/fees, migrations 1400-1499, testing/v4/{unit,db}/money; branch ai/v5-money-20261205 |
 | P40 | **Active** | ↳ `Active \| P40 \| V5 money screens and G5` | Successor of P36: V5 screens built (MoneyScreens.tsx), G5 reviewer FAIL then fixes; next: success-state screenshots, re-review, merge #194 | created by P36 04:53 UTC (session_01GSzEdeGYJ2cP12zkRkz7nd); branch ai/v5-money-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
