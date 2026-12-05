@@ -34,22 +34,22 @@ Wave A after G1: `PP-V4 · orchestrator`, `PP-V4 · L2 voice`, `PP-V4 · L5 mone
 Shared files (navigation, theme, types, `supabase/migrations` numbering, test configs, `src/today/needsYou.ts` and `todayTiles.ts`) have one owner at a time: lanes request additions through L1 (UI) or L0 (contracts, configs). Lanes add tile or queue entries through the registry interface L1 exposes, not by editing the shared file.
 Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/`. `e2e/acceptance/**` is never touched.
 
-## Branch register
-| Branch | Lane | Parent | Start SHA | Session | PR | Status |
-|---|---|---|---|---|---|---|
-| ai/v4-v1-shell | L1 shell | MM/development | 73c222c | Active \| PP \| V4 orchestrator L1 shell \| 04Dec | pending | IN PROGRESS (purpose: V1 gate G1; destination MM/development by PR) |
-| ai/v4-v0-audit | L0 | MM/development | 3673597 | PP-V4 · orchestrator | pending | IN PROGRESS |
-| claude/sharp-hopper-nlzzzs | other | MM/development | unverified | unknown | #173 | IN PROGRESS (not ours; counts toward limit) |
-| qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | unverified | other tool | #156 | IN PROGRESS (counts) |
-| qa/coach-keyboard-contract-20261203 | QA | MM/development | unverified | other tool | #137 | IN PROGRESS (counts) |
-| ai/coach-w1-recorder | L2 voice | MM/development | n/a | PP \| Coach \| wave-0 foundations \| 04Dec | #174 | IN PROGRESS (other session owns; do not duplicate) |
-| ai/coach-w1-voice-draft | L2 voice | MM/development | n/a | same | #175 | IN PROGRESS |
-| ai/coach-w1-voice-db | L2 voice | MM/development | n/a | same | #176 | IN PROGRESS |
-| ai/coach-w0-whatsapp-gate, ai/coach-w0-hygiene, ai/coach-w0-content-free-push, docs/v4-roadmap-20261204 | W0 | MM/development | n/a | n/a | #171 #170 #169 #172 | MERGED |
-Active count: 7 of 5 (limit exceeded by open PRs #173, #156, #137, #174, #175, #176 plus this docs branch). Rule: no new lane branch until the count is at or below 4; this docs branch merges first to free its slot. Lane branches L1 to L8 are created when their phase starts (name `ai/v4-<lane>-<task>`), recorded here with SHA.
 
 ## Coordination note (4 Dec 2026)
 Session `PP | Coach | wave-0 foundations | 04Dec` already runs W1 (voice: recorder, voice-draft function, voice DB, parent receive path). Lane L2 voice and the minimum parent receive path belong to it; the V4 orchestrator does not start them. V4 orchestrator takes V1 shell (after slots free), the V0 audit, gates, and the register. Before any task, check open PRs and branches to avoid duplicate work.
 
 ## Update 5 Dec 2026
 Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179. Voice (src/voice, src/observations, voice DB and function) belongs to session `Active | PP | Coach | W1 finish: voice feedback | 05Dec`; L1 does not touch it. Pack R-G2 allows fee reminders to one family, trial replies and invite links on WhatsApp; Q1/Q2 provisional defaults keep those 1:1 and progress-free.
+## Branch register (updated 5 Dec 2026 by the orchestrator; tree and Active/Held tags also in docs/product/SESSION_STATE.md)
+| Branch | Lane | Parent | Session | PR | Status |
+|---|---|---|---|---|---|
+| ai/coach-w0-*, docs/v4-roadmap-20261204, ai/v4-v0-audit, claude/sharp-hopper-nlzzzs | W0, L0 | MM/development | Coach wave-0 / V4 orchestrator | #169-#173, #177 | MERGED; removed by founder |
+| ai/coach-w1-recorder, -voice-draft, -voice-db, -parent-receive | W1 | MM/development | Coach wave-0 and wave-1 build (Closed) | #174-#176, #178 | MERGED 5 Dec; removed by founder |
+| qa/coach-keyboard-contract-20261203 | QA | MM/development | other tool | #137 | MERGED 5 Dec; removed |
+| ai/docs-consolidation-20261205 | L0 docs | MM/development | Governance orchestrator | #179 | MERGED 73c222c; removed |
+| ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
+| ai/coach-w1-finish-20261205 | L2 voice | MM/development | W1 finish (child of orchestrator) | tbd | ACTIVE when created |
+| ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
+| qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
+| qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
+Active AI branches: 3, plus 2 held = 5 of 5. Lane branches L3 to L8 are created only when a slot is free.
