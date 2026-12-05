@@ -1,0 +1,50 @@
+// Prototype v4 view `upi` (CP-I3, CP-I4). Presentational: the parent says paid, the coach confirms once. No money moves in the app.
+import React, { useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Typography';
+import { coachColors as c } from '../ui/coachTheme';
+import { formatFee } from '../roster/model';
+import type { PaymentTarget } from './money';
+import { upiLink } from './upiLink';
+
+type Props = { role: 'coach' | 'parent'; target: PaymentTarget; claimId: string | null; onClaim: () => Promise<void>; onConfirm: () => Promise<void> };
+export function UpiPayCard({ role, target, claimId, onClaim, onConfirm }: Props) {
+  const busy = useRef(false);
+  const [state, setState] = useState<'idle' | 'saving' | 'done' | 'failed'>('idle');
+  const due = target.amount_paise;
+  const link = target.vpa && target.payee && due > 0 ? upiLink({ vpa: target.vpa, payee: target.payee, amountPaise: due, note: target.note }) : null;
+  // A second tap while saving, or after success, never reaches the service (the database also returns the same receipt).
+  async function once(action: () => Promise<void>) {
+    if (busy.current || state === 'done') return;
+    busy.current = true; setState('saving');
+    try { await action(); setState('done'); } catch { setState('failed'); } finally { busy.current = false; }
+  }
+  const says = !!claimId || target.open_claim;
+  return <View style={s.card}>
+    <Text accessibilityRole="header" style={s.title}>{role === 'coach' ? 'Pay by UPI' : 'Pay by UPI'} · {formatFee(due)} due</Text>
+    <Text style={s.body}>Plain UPI link. The app never moves money and never marks anything paid on its own.</Text>
+    {due <= 0 ? <Text style={s.body}>Nothing is due.</Text>
+      : !target.vpa ? <Text style={s.body}>{role === 'coach' ? 'Add your UPI id in payment details to show a link here.' : 'The coach has not added a UPI id yet. Ask them how to pay.'}</Text>
+      : link ? <Text selectable testID="upi-link" style={s.link}>{link}</Text> : <Text style={s.body}>The UPI details need fixing before a link can be shown.</Text>}
+    {role === 'parent' && due > 0 && link && !says && state !== 'done' && <Btn label="I have paid" onPress={() => { void once(onClaim); }} disabled={state === 'saving'} />}
+    {says && <Text style={s.pill}>Parent says paid</Text>}
+    {role === 'coach' && says && state !== 'done' && <View style={s.sub}>
+      <Text accessibilityRole="header" style={s.title}>You check your bank</Text>
+      <Text style={s.body}>Confirm only when the money arrived. Tapping twice records one receipt.</Text>
+      <Btn label="Confirm receipt" onPress={() => { void once(onConfirm); }} disabled={state === 'saving'} />
+    </View>}
+    {state === 'done' && <Text accessibilityLiveRegion="polite" style={s.ok}>{role === 'coach' ? 'Receipt recorded once.' : 'Sent. The coach will check and confirm.'}</Text>}
+    {state === 'failed' && <Text accessibilityLiveRegion="polite" style={s.err}>Not saved. Check the connection and try again.</Text>}
+  </View>;
+}
+function Btn({ label, onPress, disabled }: { label: string; onPress: () => void; disabled: boolean }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled }} onPress={onPress} style={[s.button, disabled && { opacity: 0.5 }]}><Text style={s.buttonText}>{label}</Text></Pressable>;
+}
+const s = StyleSheet.create({
+  card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.border, padding: 14, borderRadius: 18, gap: 12 }, sub: { gap: 10, borderTopWidth: 1, borderColor: c.border, paddingTop: 12 },
+  title: { color: c.text, fontSize: 15.5, fontWeight: '700' }, body: { color: c.muted, fontSize: 13, lineHeight: 20 },
+  link: { color: c.text, fontSize: 12, lineHeight: 18, backgroundColor: c.raised, padding: 10, borderRadius: 12 },
+  pill: { alignSelf: 'flex-start', color: '#4A3A0A', backgroundColor: c.sun, fontSize: 12, fontWeight: '800', paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999 },
+  ok: { color: c.mint, fontSize: 13, fontWeight: '700' }, err: { color: c.rose, fontSize: 13, fontWeight: '700' },
+  button: { minHeight: 44, paddingVertical: 13, paddingHorizontal: 16, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: c.black, fontSize: 13.5, fontWeight: '800' },
+});
