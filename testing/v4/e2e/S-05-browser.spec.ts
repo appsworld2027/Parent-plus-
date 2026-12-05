@@ -2,7 +2,6 @@
 // Prototype v4 views `talk` and `path`; spec testing/v4/scenarios/S-05-spoken-answers-draft-path.md. Fictional data; fixture backend.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedTest } from './blocked';
 
 const Q = ['What do you do with a new child in the first month?', 'What tells you a child is ready for the next thing?', 'What do your children usually enjoy or find hard?', 'What might a parent notice after three months of regular classes?'];
 const A = ['Pehle mahine mein bachche ko mitti se dosti karne dete hain.', 'Jab bachcha khud bole “main yeh banaunga”.', 'They love painting. Joining two pieces is hard for them.', 'They sit with the clay longer and make something they can name.'];
@@ -17,7 +16,7 @@ async function openBatch(page: Page) {
 /** v4 talk flow: one question at a time (the answer box is labelled with the question text). */
 async function answerAll(page: Page) {
   for (let i = 0; i < 4; i++) {
-    await page.getByLabel(Q[i], { exact: true }).fill(A[i]);
+    await page.getByLabel('Your words (check and correct)', { exact: true }).fill(A[i]);
     if (i < 3) await page.getByRole('button', { name: 'Next question', exact: true }).click();
   }
 }
@@ -56,7 +55,7 @@ test('S-05 B2 blank description is refused and no draft appears (boundary: zero 
 test('S-05 B2b whitespace-only description is refused like a blank one', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
-  await page.getByLabel(Q[0], { exact: true }).fill('   \n  ');
+  await page.getByLabel('Your words (check and correct)', { exact: true }).fill('   \n  ');
   await page.getByRole('button', { name: 'Draft my path', exact: true }).click();
   await expect(page.getByText('Describe how you teach, in a few sentences.', { exact: true }).last()).toBeVisible();
   await expect(page.getByLabel('Stage 1 name', { exact: true })).toHaveCount(0);
@@ -73,7 +72,7 @@ test('S-05 B3 talk screen asks the four questions one at a time', async ({ page 
   for (const later of Q.slice(1)) await expect(page.getByText(later, { exact: true })).toHaveCount(0);
 });
 
-blockedTest('P44', 'S-05 B4 four answers make a draft whose signs carry the coach words, hidden from parents', 'V7', async ({ page }) => {
+test('S-05 B4 four answers make a draft whose signs carry the coach words, hidden from parents', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
   await expect(page.getByLabel('Your words (check and correct)', { exact: true })).toBeVisible({ timeout: 3000 }); // prototype field label
@@ -97,7 +96,7 @@ blockedTest('P44', 'S-05 B4 four answers make a draft whose signs carry the coac
   expect(await published(page)).toBe(0);
 });
 
-blockedTest('P44', 'S-05 B5 skipping every question is refused with the prototype message', 'V7', async ({ page }) => {
+test('S-05 B5 skipping every question is refused with the prototype message', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
   for (let i = 0; i < 4; i++) {
@@ -112,7 +111,7 @@ blockedTest('P44', 'S-05 B5 skipping every question is refused with the prototyp
   expect(await published(page)).toBe(0);
 });
 
-blockedTest('P44', 'S-05 B6 next question with a blank answer is refused and stays on the same question', 'V7', async ({ page }) => {
+test('S-05 B6 next question with a blank answer is refused and stays on the same question', async ({ page }) => {
   await openBatch(page);
   await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
   await expect(page.getByText(Q[0], { exact: true })).toBeVisible({ timeout: 3000 });

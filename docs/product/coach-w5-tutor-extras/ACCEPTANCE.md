@@ -22,3 +22,9 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | TX-05 (S-42) | Fee and kit are separate lines, kit optional, capacity enforced, cancel makes in-app content-free notices and refunds to review only | `s42-camp-kit-fee.test.ts` |
 | TX-06 (export guard) | CSV cells starting `= + - @` tab or CR are neutralised | `tests/reports-export.test.ts` (existing) |
 Not yet built (next increments): screens for talk, card and workshop; database candidate for workshops and approved cards; portfolio clip length and signed-URL checks (existing `tests/class-media.test.ts` covers consent); screenshots against v4; fresh G7 review.
+
+**PROVISIONAL decisions, 5 Dec 2026 (P54, not separately approved; the founder may reverse):**
+- S-05 talk step: an optional one-box "Describe how you teach" route sits under the four questions. It is not in the v4 prototype; options were (a) remove it, since the browser spec now targets the per-question field, (b) keep it as an extra input for coaches who prefer one paragraph. Recommended and taken: (b), reversible. It feeds the same drafter, which still quotes the coach's own words.
+- S-05 talk step: "Record answer" stays hidden until voice input exists (lane P38).
+- The draft editor shows two lines on purpose: "Edit anything; nothing is official until you approve." (browser spec B1) and "Draft. Parents cannot see it. Edit anything that does not sound like you." (v4 text, spec B4). Both are asserted by the independent spec, so neither can be dropped without an oracle change.
+
