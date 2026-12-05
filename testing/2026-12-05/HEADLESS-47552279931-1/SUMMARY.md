@@ -1,0 +1,32 @@
+# Hosted headless QA — HEADLESS-47552279931-1
+
+- Completed: 2026-12-05, 23:43:00 IST
+- Deployed URL: UNVERIFIED — no approved preview URL discovered
+- Deployed commit: UNVERIFIED
+- Harness commit: c943333ffcaf5a743a59b8959fb9c90f44359233
+- Canonical scenarios: 3675
+- Features: 86
+- Test-data rows: 3624
+- Executed Playwright tests: 0
+- Screenshots: 0
+- Hosted legacy Playwright: 0 PASS, 0 FAIL, 0 FLAKY, 0 SKIP
+- Hosted Playwright evidence: HOSTED-PLAYWRIGHT-SUMMARY.md, HOSTED-PLAYWRIGHT-RESULTS.csv, HOSTED-PLAYWRIGHT-FAILURES.csv
+- Password sign-in requests: 0
+- Signup/recovery/resend requests: 0
+
+## Screenshot coverage
+- Canonical with actual linked screenshots: 0 / 3675
+- Certified result with screenshot: 0
+- Partial screenshot evidence: 0
+- No verified screenshot: 3675
+- See SCREENSHOT-COVERAGE.csv and SCREENSHOT-AUDIT.md
+
+## Scenario status counts
+- BLOCKED: 3675
+
+## Limitations
+- Approved non-production Vercel preview and exact deployed SHA were not verified; the Playwright browser suite was not started.
+- No production alias or older deployment was used as a fallback.
+- No Auth mutations or Supabase rows were changed.
+
+Report: index.html
