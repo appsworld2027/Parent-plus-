@@ -62,7 +62,8 @@
     "check:baseline": "node scripts/check-coach-baseline.mjs",
     "check:prototype": "node scripts/check-prototype-trace.mjs",
     "check:links": "node scripts/check-doc-links.mjs",
-    "check:docs": "node scripts/check-docs.mjs"
+    "check:docs": "node scripts/check-docs.mjs",
+    "check:v4-strict": "V4_STRICT=1 vitest run testing/v4/unit"
   },
   "private": true,
   "overrides": {

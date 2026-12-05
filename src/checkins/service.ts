@@ -1,6 +1,6 @@
 import { localParts } from '../classes/model';
 import type { Enrolment, Student } from '../roster/model';
-import { whatsappNumber } from '../observations/whatsapp';
+import { whatsappNumber } from '../outbound/familyWhatsapp';
 import { loadAttendanceData, pagedRows, type ReadClient } from '../reports/data';
 import { checkinCandidates, type Checkin } from './streakRules';
 
