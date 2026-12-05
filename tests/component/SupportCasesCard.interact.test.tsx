@@ -56,4 +56,22 @@ describe('SupportCasesCard', () => {
     let release!: () => void; const gate = new Promise<void>(r => { release = r; }); const d = vi.fn(async () => { await gate; return true; }); await mount(client([], () => ({ data: null, error: null })), d);
     await type('Problem description', 'Save froze'); const b = el('Share problem report')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick(); expect(d).toHaveBeenCalledTimes(1);
   });
+  it('SC-08 (S-43) Prepare report scrubs names the app knows (students and contacts) and shares exactly the preview', async () => {
+    const byTable = (t: string, fail: boolean) => { const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve(fail ? { data: null, error: { message: 'x' } } : { data: t === 'students' ? [{ name: 'Ria Sen' }] : t === 'student_contacts' ? [{ name: 'Meera Sen' }] : [], error: null }).then(f) }; return c; };
+    const d = vi.fn(async () => true);
+    await mount({ from: (t: string) => byTable(t, false), rpc: async () => ({ data: null, error: null }) }, d);
+    await type('Problem description', 'Ria could not save; Meera Sen called 9876543210'); await click('Prepare report');
+    const v = (el('Report preview') as HTMLTextAreaElement).value; expect(v).toBe('Coach Plus problem report\nBuild: 9.9.9+test\n\n[name] could not save; [name] called [number]');
+    expect(text()).not.toContain('could not be checked'); expect(d).not.toHaveBeenCalled();
+    await click('Share problem report'); expect(d.mock.calls).toEqual([['coach-plus-problem.txt', v]]);
+  });
+  it('SC-09 (S-43) names that cannot be read leave a visible warning; editing the text discards the preview', async () => {
+    const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve({ data: null, error: { message: 'x' } }).then(f) };
+    const d = vi.fn(async () => true);
+    await mount({ from: () => c, rpc: async () => ({ data: null, error: null }) }, d);
+    await type('Problem description', 'Login failed for aarav@x.com'); await click('Prepare report');
+    expect(text()).toContain('Student names could not be checked. Remove any names yourself.');
+    await type('Problem description', 'Login failed for aarav@x.com again'); expect(el('Report preview')).toBeNull();
+    await click('Share problem report'); expect(text()).toContain('Remove emails and phone numbers before sharing.'); expect(d).not.toHaveBeenCalled();
+  });
 });
