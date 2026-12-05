@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { ReviewDraft } from '../../../../src/voice/ReviewDraft';
 import { approveVoiceDraft } from '../../../../src/voice/service';
-import { blocked } from '../../helpers';
 import { draftFromSample, fakeReview, rosterOf, rosters } from './voiceFixtures';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -34,37 +33,37 @@ describe('S-23 cross-child mention', () => {
     expect(disabled(el('Send to parents'))).toBe(true);
   });
 
-  blocked('P38', 'S-23 T2 assigning the "unlike Aarav" sentence to Ria and tapping Send is refused with "Remove Aarav from Ria’s note ..." and nothing reaches a family', async () => {
+  it('S-23 T2 assigning the "unlike Aarav" sentence to Ria and tapping Send is refused with "Remove Aarav from Ria’s note ..." and nothing reaches a family', async () => {
     const f = fakeReview(); await mount({ draft: draftFromSample('P-4'), client: f.client });
     await press(el('Assign note 2 to Ria')); await press(el('Send to parents'));
     expect(text(), 'the refusal must name the other child').toMatch(REMOVE('Aarav', 'Ria'));
     expect(sent(f), 'a note naming Aarav must never be saved for Ria').toEqual([]);
     expect(f.of('queue_parent_feedback')).toHaveLength(0);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-23 T3 N1 a possessive added by an edit ("Aarav’s") is caught at approve and refused', async () => {
+  it('S-23 T3 N1 a possessive added by an edit ("Aarav’s") is caught at approve and refused', async () => {
     const f = fakeReview(); await mount({ draft: draftFromSample('P-4'), client: f.client });
     await press(el('Assign note 2 to Ria')); await type('Note for Ria', 'Ria made a bowl and Aarav’s was smaller.'); await press(el('Send to parents'));
     expect(text()).toMatch(REMOVE('Aarav', 'Ria')); expect(sent(f)).toEqual([]);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-23 T4 N3 a name typed in only after the coach edits a clean note is re-checked on approve and refused', async () => {
+  it('S-23 T4 N3 a name typed in only after the coach edits a clean note is re-checked on approve and refused', async () => {
     const f = fakeReview(); await mount({ draft: draftFromSample('P-4'), client: f.client });
     await type('Note for Kiara', 'Kiara smiled all class, unlike Vihaan.'); await press(el('Send to parents'));
     expect(text()).toMatch(REMOVE('Vihaan', 'Kiara')); expect(sent(f)).toEqual([]);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-23 T5 N4 the service refuses the same note when called directly (no screen): the error says "Remove Aarav" and nothing is saved', async () => {
+  it('S-23 T5 N4 the service refuses the same note when called directly (no screen): the error says "Remove Aarav" and nothing is saved', async () => {
     const f = fakeReview(); let error = '';
     await approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items: [{ id: 'i1', studentId: 's0', text: 'Ria made a bowl, unlike Aarav who found it hard.', decision: 'approve' }], batchStudents: rosterOf('P-4') }, f.client as any).catch(e => { error = e.message; });
     expect(error).toMatch(REMOVE('Aarav', 'Ria')); expect(f.calls).toEqual([]);
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-23 T6 N2 a Hindi mention of another child ("आरव" on the Hindi roster) is refused for Aarav’s note', async () => {
+  it('S-23 T6 N2 a Hindi mention of another child ("आरव" on the Hindi roster) is refused for Aarav’s note', async () => {
     const [aarav, hindi] = [rosters.RH[0], rosters.RH[1]]; const f = fakeReview(); let error = '';
     await approveVoiceDraft({ academy: 'a', batch: 'b', draftId: 'd', items: [{ id: 'i1', studentId: aarav.id, text: `${aarav.name} drew a flower. ${hindi.name} ने मदद की.`, decision: 'approve' }], batchStudents: rosters.RH }, f.client as any).catch(e => { error = e.message; });
     expect(error).toContain(`Remove ${hindi.name}`); expect(f.calls).toEqual([]);
-  }, 'V2');
+  });
 
   it('S-23 T7 a note that names only its own child is not refused (no false positive on the child’s own name)', async () => {
     const f = fakeReview();

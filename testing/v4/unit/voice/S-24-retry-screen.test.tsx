@@ -20,7 +20,6 @@ vi.mock('../../../../src/voice/service', async orig => ({ ...(await orig() as ob
 vi.mock('../../../../src/voice/Recorder', async () => { const R = await import('react'); return { Recorder: (p: any) => R.createElement('button', { 'aria-label': 'Fake stop recording', onClick: async () => { if ((globalThis as any).navigator?.onLine === false) return; const r = await p.upload({ blob: new Blob(['a']), seconds: 40, mime: 'audio/webm' }); p.onUploaded(r.voiceNoteId); } }, 'stop') }; });
 import { ObservationsScreen } from '../../../../src/observations/ObservationsScreen';
 import { FeedbackProvider } from '../../../../src/ui/ActionFeedback';
-import { blocked } from '../../helpers';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: Root, host: HTMLElement;
@@ -46,7 +45,7 @@ describe('S-24 screen: failed transcription', () => {
     expect(text()).not.toContain('Sent to each child');
   });
 
-  blocked('P38', 'S-24 R2 a "Try again" button is offered and re-asks for the draft with the SAME recording (note-77), without recording again', async () => {
+  it('S-24 R2 a "Try again" button is offered and re-asks for the draft with the SAME recording (note-77), without recording again', async () => {
     voice.draft.mockRejectedValueOnce(new Error('The draft could not be made. Your recording is kept. Try again.')).mockResolvedValueOnce({ draftId: 'd1' });
     voice.pending.mockResolvedValue([{ draftId: 'd1', noteId: 'note-77', academyId: 'a1', batchId: 'b1', createdAt: 'x', items: [{ id: 'i1', studentId: 's0', text: 'Ria rolled a coil.', nameUnclear: false }] }]);
     await openRecorderAndRecord();
@@ -54,18 +53,18 @@ describe('S-24 screen: failed transcription', () => {
     await click('Try again');
     expect(voice.create).toHaveBeenCalledTimes(1); expect(voice.draft).toHaveBeenCalledTimes(2); expect(voice.draft.mock.calls[1][0]).toBe('note-77');
     expect(text()).toContain('Review your voice note');
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-24 R3 the failure copy states the retention promise: "We could not turn this into text. The audio is kept up to 24 hours. Nothing was sent."', async () => {
+  it('S-24 R3 the failure copy states the retention promise: "We could not turn this into text. The audio is kept up to 24 hours. Nothing was sent."', async () => {
     voice.draft.mockRejectedValue(new Error('The draft could not be made. Your recording is kept. Try again.'));
     await openRecorderAndRecord();
     expect(text()).toContain('We could not turn this into text. The audio is kept up to 24 hours. Nothing was sent.');
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-24 R4 N5 offline: recording is kept and waits - "You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent."', async () => {
+  it('S-24 R4 N5 offline: recording is kept and waits - "You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent."', async () => {
     Object.defineProperty(globalThis.navigator, 'onLine', { value: false, configurable: true });
     await chooseBatch(); await click('Speak feedback');
     expect(text(), 'while offline the speak screen must show the wait state before any upload is attempted').toContain('You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.');
     expect(voice.create).not.toHaveBeenCalled();
-  }, 'V2');
+  });
 });

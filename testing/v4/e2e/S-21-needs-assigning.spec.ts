@@ -1,7 +1,6 @@
 // S-21 Two children share a first name: the sentence goes to Needs assigning and approve is blocked until the coach assigns or discards it. Browser leg.
 // Oracle: 05-scenarios.md S-21; prototype `speak` P-2: "Needs assigning (1)", "Assign or discard 1 unassigned item first.". Unit and database twins in testing/v4/unit/voice and testing/v4/db/voice.
 import { expect, test } from '@playwright/test';
-import { blockedTest } from './blocked';
 import { openSpeak } from './voiceStub';
 
 const FILE = require('node:path').join(__dirname, '..', '..', '..', 'e2e', 'fixtures', 'voice-sample.wav');
@@ -39,7 +38,7 @@ test('S-21 B3 N2 skipping (discarding) the sentence enables Send; only the first
   expect(v.queued).toHaveLength(1); expect(v.finished[0].skipped).toEqual(['00000000-0000-0000-0000-00000000e002']);
 });
 
-blockedTest('P38', 'S-21 B4 the screen has a "Needs assigning (1)" section and says "Assign or discard 1 unassigned item first."', 'V2', async ({ page }) => {
+test('S-21 B4 the screen has a "Needs assigning (1)" section and says "Assign or discard 1 unassigned item first."', async ({ page }) => {
   await toReview(page);
   await expect(page.getByText('Needs assigning (1)', { exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Assign or discard 1 unassigned item first.', { exact: false })).toBeVisible({ timeout: 3000 });
