@@ -23,33 +23,36 @@ beforeEach(async () => {
 });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
+// P70: the day is now cancelled by one server call (cancel_classes_for_day, all or nothing), so a "partly done" cancel no longer exists on the client.
+// What these tests protect stays: a later round never drops an earlier failed notice, and a retry reuses the same key.
+const route = (send: () => unknown) => rpc.mockImplementation(async (name: string) => name === 'cancel_classes_for_day' ? { data: 1, error: null } : name === 'mark_class_notice_sent' ? { data: true, error: null } : send());
+const sends = () => rpc.mock.calls.filter(c => c[0] === 'send_batch_announcement');
 describe('UnwellCard retry list', () => {
-  it('UN-RV keeps an earlier failed notice when a later cancel is only partly done', async () => {
+  it('UN-RV keeps an earlier failed notice when a later day cancel also has a failed notice', async () => {
     // Round 1: class in b1 cancels, but its family notice fails.
-    loadClasses.mockResolvedValueOnce(ctx([mk('s1', 'b1')])); cancelClass.mockResolvedValueOnce(undefined);
-    rpc.mockResolvedValue({ error: { message: 'down' } });
+    loadClasses.mockResolvedValueOnce(ctx([mk('s1', 'b1')])).mockResolvedValueOnce(ctx([{ ...mk('s1', 'b1'), status: 'cancelled' }]));
+    route(() => ({ error: { message: 'down' } }));
     await click('Review classes and notices'); await click('Cancel classes and notify families');
     expect(el('Retry notices')).not.toBeNull();
-    // Round 2: s2 (b2) cancels, s3 (b3) throws, b2 notice also fails.
-    loadClasses.mockResolvedValueOnce(ctx([mk('s2', 'b2'), mk('s3', 'b3')]));
-    cancelClass.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('x'));
+    // Round 2: s2 (b2) cancels on the next day review; its notice also fails.
+    loadClasses.mockResolvedValueOnce(ctx([mk('s2', 'b2')])).mockResolvedValueOnce(ctx([{ ...mk('s2', 'b2'), status: 'cancelled' }]));
     await click('Review classes and notices'); await click('Cancel classes and notify families');
     // Retry now succeeds: it must resend BOTH b1 (round 1) and b2 (round 2).
-    rpc.mockReset(); rpc.mockResolvedValue({ error: null });
+    rpc.mockReset(); route(() => ({ error: null }));
     await click('Retry notices');
-    const targets = rpc.mock.calls.map(c => (c[1] as any).target_batch).sort();
-    expect(targets).toEqual(['b1', 'b2']);
+    expect(sends().map(c => (c[1] as any).target_batch).sort()).toEqual(['b1', 'b2']);
+    expect(cancelClass).not.toHaveBeenCalled();
   });
 
   it('W2-T8 a retry after a lost answer reuses the same key and a duplicate answer sends no second push', async () => {
-    loadClasses.mockResolvedValueOnce(ctx([mk('s1', 'b1')])); cancelClass.mockResolvedValueOnce(undefined);
-    rpc.mockRejectedValueOnce(new Error('timeout'));
+    loadClasses.mockResolvedValueOnce(ctx([mk('s1', 'b1')])).mockResolvedValueOnce(ctx([{ ...mk('s1', 'b1'), status: 'cancelled' }]));
+    route(() => { throw new Error('timeout'); });
     await click('Review classes and notices'); await click('Cancel classes and notify families');
-    const first = (rpc.mock.calls[0][1] as any);
-    rpc.mockReset(); rpc.mockResolvedValue({ data: [{ announcement_id: 'x', duplicate: true, recipients: 3 }], error: null });
+    const first = (sends()[0][1] as any);
+    rpc.mockReset(); route(() => ({ data: [{ announcement_id: 'x', duplicate: true, recipients: 3 }], error: null }));
     await click('Retry notices');
-    const again = (rpc.mock.calls[0][1] as any);
-    expect(rpc.mock.calls[0][0]).toBe('send_batch_announcement');
+    const again = (sends()[0][1] as any);
+    expect(sends()[0][0]).toBe('send_batch_announcement');
     expect(again.key_in).toBe(first.key_in); expect(again.target_batch).toBe('b1');
     expect(el('Retry notices')).toBeNull();
   });

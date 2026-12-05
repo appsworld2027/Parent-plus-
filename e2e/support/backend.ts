@@ -118,11 +118,24 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         } else if (name === 'cancel_class') {
           const c = state.classes.find(x => x.id === payload.target_session); const why = String(payload.reason ?? '').trim();
           if (!c) respond('42501', 'Class unavailable'); else if (c.status === 'cancelled') respond('22023', 'Already cancelled'); else if (why.length < 3 || why.length > 300) respond('22023', 'Reason');
-          else { c.status = 'cancelled'; (c as unknown as { cancel_reason: string }).cancel_reason = why; persistClasses(); data = true; }
+          else { c.status = 'cancelled'; Object.assign(c, { cancel_reason: why, notice_state: 'not_sent' }); persistClasses(); data = true; }
         } else if (name === 'set_class_instructor') {
           const c = state.classes.find(x => x.id === payload.target_session);
           if (!c) respond('42501', 'Class unavailable'); else { (c as unknown as { instructor: string | null }).instructor = String(payload.instructor_name ?? '').trim() || null; persistClasses(); data = true; }
         }
+      } else if (url.pathname.endsWith('/rpc/cancel_classes_for_day')) {
+        // Mirrors supabase/candidates/202612051820_cancel_day_notice_state.sql: every class still left on the day, all or nothing, neutral reason, notice not yet sent.
+        const failing = (window as unknown as { __failRpc?: string[] }).__failRpc ?? [], fail = failing.includes('cancel_classes_for_day') || failing.includes('cancel_class') || !!state.failClass; // a failing class cancel fails the day cancel too
+        const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+        if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
+        else {
+          const left = state.classes.filter(c => c.status === 'scheduled' && c.attendance_revision === 0 && Date.parse(c.ends_at) > Date.now() && dayOf(c.starts_at) === payload.day && !Object.keys(state.attendance[c.id] ?? {}).length);
+          for (const c of left) Object.assign(c, { status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
+          persistClasses(); data = left.length;
+        }
+      } else if (url.pathname.endsWith('/rpc/mark_class_notice_sent')) {
+        const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
+        if (c?.notice_state === 'not_sent') { c.notice_state = 'sent'; persistClasses(); data = true; } else data = false;
       } else if (url.pathname.endsWith('/rpc/send_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 });
         const keys = (f.keys ??= []);

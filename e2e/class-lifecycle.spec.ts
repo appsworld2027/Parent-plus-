@@ -45,6 +45,20 @@ test('CAN-E2E-02 "Keep class" changes nothing; a failed cancel keeps the reason 
   expect(await page.evaluate(() => window.__coachFixture.classes[0].status)).toBe('scheduled');
 });
 
+// S-34 (P70): a single cancel leaves the family notice "not sent" until the notice actually went out; then the class is recorded as told, once.
+test('CAN-E2E-05 a cancelled class is recorded as told only after its family notice is sent', async ({ page }) => {
+  await openFutureSchedule(page, () => { (window as unknown as { __announceFixture: { posts: string[]; fails: number } }).__announceFixture = { posts: [], fails: 1 }; });
+  await cancelButton(page).click(); await reasonField(page).fill('Venue closed');
+  await page.getByRole('button', { name: 'Confirm cancel class', exact: true }).click();
+  await expect(page.getByText('Families have not been told yet')).toBeVisible();
+  const state = () => page.evaluate(() => (window.__coachFixture.classes[0] as unknown as { status: string; notice_state?: string }));
+  expect(await state()).toMatchObject({ status: 'cancelled', notice_state: 'not_sent' });
+  await page.getByRole('button', { name: 'Send notice to families', exact: true }).click();
+  await expect.poll(async () => (await state()).notice_state).toBe('sent');
+  const marks = await page.evaluate(() => window.__coachFixture.calls.filter(c => c.endsWith('/rpc/mark_class_notice_sent')).length);
+  expect(marks).toBe(1);
+});
+
 test('CAN-E2E-03 restoring a cancelled class removes the reason', async ({ page }) => {
   await openFutureSchedule(page);
   await cancelButton(page).click(); await reasonField(page).fill('Hall flooded');

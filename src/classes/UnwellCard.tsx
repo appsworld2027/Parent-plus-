@@ -5,9 +5,9 @@ import { coachColors as c } from '../ui/coachTheme';
 import type { Academy } from '../auth/AuthProvider';
 import { supabase } from '../auth/client';
 import { notifyFamilies } from '../today/pushNotify';
-import { cancelClass, loadClasses } from './service';
+import { loadClasses } from './service';
 import { UNWELL_NOTE_LIMIT, noticeKey, unwellPlan, type UnwellPlan } from './unwell';
-import type { ClassContext } from './model';
+import { localParts, type ClassContext, type ClassSession } from './model';
 import type { Notice } from './scheduleNotice';
 
 // Coach-unwell flow (UN-01..06): pick a date, review exactly what families will be told, then cancel and notify through the existing paths.
@@ -22,22 +22,33 @@ export function UnwellCard({ academy, today, onChanged }: { academy: Pick<Academ
     try { const x = await loadClasses(academy.id, date, academy.timezone); setCtx(x); const p = unwellPlan(x.sessions, date, names(x), academy.timezone, new Date(), note); setPlan(p); if (!p.sessions.length) setMessage(p.empty); }
     catch { setPlan(null); setMessage('Your classes could not load, so nothing was changed. Try again.'); }
   });
+  // Classes each batch notice is about. A class is recorded as told (mark_class_notice_sent) only after its family notice went out, also on a retry.
+  const pending = useRef(new Map<string, string[]>());
+  async function markTold(batchId: string) {
+    for (const id of pending.current.get(batchId) ?? []) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* families were told; the record can lag */ } }
+    pending.current.delete(batchId);
+  }
   async function send(list: Notice[], keep: Notice[] = []) {
     const bad: Notice[] = [];
-    for (const n of list) { try { const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, date, n.message) }); if (r.error) throw r.error; const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message); } catch { bad.push(n); } }
+    for (const n of list) { try { const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, date, n.message) }); if (r.error) throw r.error; const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message); await markTold(n.batchId); } catch { bad.push(n); } }
     setFailed([...keep, ...bad]); return [...keep, ...bad];
   }
+  // S-33: one server call cancels every class still left on the day, all or nothing. Families are then told about exactly the classes the server cancelled.
   const confirm = () => void run(async () => {
-    if (!plan || !ctx) return; const done: string[] = [];
-    try { for (const s of plan.sessions) { await cancelClass(s.id, 'Coach unavailable'); done.push(s.id); } }
-    catch {
-      onChanged?.();
-      if (!done.length) { setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }
-      const cancelled = plan.sessions.filter(s => done.includes(s.id)), told = unwellPlan(cancelled, date, names(ctx), academy.timezone, new Date(), note).notices, bad = await send(told, failed);
-      setPlan(null); setMessage(`${done.length} of ${plan.sessions.length} classes were cancelled; families of those ${bad.length ? 'could not all be told. Use Retry notices.' : 'were told.'} The rest were not cancelled: review again to retry.`); return;
-    }
-    onChanged?.(); const bad = await send(plan.notices, failed); setPlan(null);
-    setMessage(bad.length ? `${plan.sessions.length} classes cancelled. ${bad.length} family ${bad.length === 1 ? 'notice' : 'notices'} could not be sent. Use Retry.` : `${plan.sessions.length} ${plan.sessions.length === 1 ? 'class' : 'classes'} cancelled and every affected family was notified.`);
+    if (!plan || !ctx) return; let count = 0;
+    try { const r = await supabase!.rpc('cancel_classes_for_day', { target_academy: academy.id, day: date }); if (r.error) throw r.error; count = Number(r.data ?? 0); }
+    catch { onChanged?.(); setMessage('No class was cancelled and no family was told. Review again and retry.'); return; }
+    onChanged?.();
+    if (!count) { setPlan(null); setMessage('No class was cancelled: none was left to cancel on this day. No family was told.'); return; }
+    const before = new Set(ctx.sessions.filter(x => x.status === 'cancelled').map(x => x.id)); let batchNames = names(ctx), cancelled: ClassSession[] = [], check = '';
+    try { const after = await loadClasses(academy.id, date, academy.timezone); batchNames = { ...batchNames, ...names(after) };
+      cancelled = after.sessions.filter(x => x.status === 'cancelled' && !before.has(x.id) && localParts(x.starts_at, academy.timezone).date === date); } catch { /* fall back to the reviewed preview */ }
+    if (!cancelled.length) cancelled = plan.sessions;
+    if (cancelled.length !== count) check = ' Open Schedule to check which classes were cancelled.';
+    const told = unwellPlan(cancelled.map(x => ({ ...x, status: 'scheduled' as const, attendance_revision: 0 })), date, batchNames, academy.timezone, new Date(0), note).notices;
+    for (const x of cancelled) pending.current.set(x.batch_id, [...(pending.current.get(x.batch_id) ?? []), x.id]);
+    const bad = await send(told, failed); setPlan(null); const n = cancelled.length, cls = `${n} ${n === 1 ? 'class' : 'classes'} cancelled`;
+    setMessage((bad.length ? `${cls}. ${bad.length} family ${bad.length === 1 ? 'notice' : 'notices'} could not be sent. Use Retry.` : `${cls} and every affected family was notified.`) + check);
   });
   const retry = () => void run(async () => { const bad = await send(failed); setMessage(bad.length ? `${bad.length} notices still could not be sent.` : 'Every affected family was notified.'); });
   if (!open) return <View style={s.card}><Pressable accessibilityRole="button" accessibilityLabel="I am unwell" onPress={() => setOpen(true)} style={s.secondary}><Text style={s.secondaryLabel}>I am unwell: cancel a day and tell families</Text></Pressable></View>;

@@ -94,7 +94,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     const failed: Notice[] = [];
     for (const n of list) {
       try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); }
-      catch { failed.push(n); }
+      catch { failed.push(n); continue; }
+      for (const id of n.sessions ?? []) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* families were told; the record can lag */ } }
     }
     setUnsent(failed); return failed;
   }
@@ -113,7 +114,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     try {
       await cancelClass(target.id, reason); setCancelling(null);
       const names = batchNames(); const notice = changeNotice(target, withStatus(target, 'cancelled', academy.timezone), names[target.batch_id] ?? 'Class', target.starts_at, academy.timezone, new Date(), cancelNote(reason));
-      const failed = notice ? await sendNotices([notice]) : []; const told = notice ? noticeSummary(1 - failed.length, failed.length) : '';
+      const failed = notice ? await sendNotices([{ ...notice, sessions: [target.id] }]) : []; const told = notice ? noticeSummary(1 - failed.length, failed.length) : '';
       setNotice(`Class cancelled. ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Class cancelled' });
       saving.current = false; setBusy(false); await reload();
     } catch (failure) { saving.current = false; setBusy(false); setError(classFailure(failure, 'The class was not cancelled. Your reason is kept on this screen; retry.')); onViewChange(); }
@@ -128,8 +129,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     try { for (const s of sessions) { if (status === 'cancelled') await cancelClass(s.id, holidayReason); else await saveClass(academy.id, withStatus(s, status, academy.timezone), academy.timezone); saved.push(s); } }
     catch (e) { failure = e; }
     const now = new Date(); const names = batchNames();
-    const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote)
-      : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote); return n ? [n] : []; });
+    const withSessions = (n: Notice, ids: string[]): Notice => status === 'cancelled' ? { ...n, sessions: ids } : n; // S-34: cancelled classes are recorded as told after the notice
+    const notices = holiday ? holidayNotices(saved, names, academy.timezone, now, familyNote).map(n => withSessions(n, saved.filter(s => s.batch_id === n.batchId).map(s => s.id)))
+      : saved.flatMap(s => { const n = changeNotice(s, withStatus(s, status, academy.timezone), names[s.batch_id] ?? 'Class', s.starts_at, academy.timezone, now, familyNote); return n ? [withSessions(n, [s.id])] : []; });
     const failed = await sendNotices(notices);
     const told = noticeSummary(notices.length - failed.length, failed.length);
     if (failure) setError(classFailure(failure, 'The schedule change could not be saved. Refresh and retry.') + (saved.length ? ` ${saved.length} of ${sessions.length} were saved. ${told}` : ''));
