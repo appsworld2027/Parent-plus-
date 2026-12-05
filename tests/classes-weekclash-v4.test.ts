@@ -26,6 +26,6 @@ describe('S-16 v4 week warnings', () => {
   });
   it('an item that both clashes and has a short gap shows the clash', () => {
     const t = weekWarningTexts([ev('1', 'A, Arts', '11:30', '12:30'), { ...ev('x', 'Home', '12:00', '12:30'), kind: 'private', academy: 'Private' }, ev('2', 'A, Sports', '12:40', '13:00')]);
-    expect(t.get('x')).toBe('Clash: overlaps A, Arts.'); expect(t.get('2')).toMatch(/^Only 10 minutes|^Only 20 minutes/);
+    expect(t.get('x')).toBe('Clash: overlaps A, Arts.'); expect(t.get('1')).toBe('Clash: overlaps Home.'); expect(t.get('2')).toBe('Only 10 minutes to reach the next place.');
   });
 });

@@ -43,6 +43,10 @@ describe('CheckinsCard', () => {
   });
 });
 describe('CheckinsCard in-app send (S-37 T15)', () => {
+  it('each "Send in Parent Plus" button names its child in the accessibility hint (G4 review P85)', async () => {
+    await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: async () => ({ ok: true as const }) });
+    const b = host.querySelector('[aria-label="Send in Parent Plus"]')!; const id = b.getAttribute('aria-describedby'); expect(id).toBeTruthy(); expect(document.getElementById(id!)?.textContent).toContain('Fictional Ria');
+  });
   it('sends the shown message in the app, then hides the row; a failed send keeps the row and says nothing was sent', async () => {
     const sent: string[] = []; const ok = async (_r: unknown, t: string) => { sent.push(t); return { ok: true as const }; };
     await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: ok });
