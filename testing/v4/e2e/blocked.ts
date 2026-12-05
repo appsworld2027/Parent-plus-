@@ -19,8 +19,9 @@ export function isExpectFailure(e: unknown): boolean {
 export function blockedTest(by: string, title: string, phase: string, body: Parameters<typeof test>[2]) {
   const name = `${title} [BLOCKED-BY ${by}]`;
   if (strict || gates.gates[phase] === 'passed') return test(name, body);
-  return test(name, async (fixtures, info) => {
-    try { await (body as (f: typeof fixtures, i: typeof info) => Promise<void>)(fixtures, info); } catch (e) {
+  // Playwright requires an object-destructuring first argument; journeys may use page, context, request, browser.
+  return test(name, async ({ page, context, request, browser }, info) => {
+    try { await (body as (f: { page: typeof page; context: typeof context; request: typeof request; browser: typeof browser }, i: typeof info) => Promise<void>)({ page, context, request, browser }, info); } catch (e) {
       if (isExpectFailure(e)) return;
       throw new Error(`${name}: failed for the WRONG reason (not an expect failure): ${(e as Error).message}`);
     }
