@@ -26,15 +26,15 @@ Release to `main` only with your `/approve`; nothing is ready for production.
 | **Founder** | None required now. Optional: delete merged branches as they appear; send the `contract-lock` workflow change (#156 part) as your own PR if you want it. |
 
 ## 4. Sessions (index P<n>; tag Active / Closed; children nested under the session that created them; next index P30)
-| # | Tag | Session | Purpose | Note |
+| # | Tag | Session title (exact) | Purpose | Note |
 |---|---|---|---|---|
-| P28 | **Active** | `PP \| Governance orchestrator \| 05Dec` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
-| P29 | **Active** | ↳ `PP \| Coach \| W1 finish: voice feedback \| 05Dec` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
-| P27 | **Active** | ↳ `PP \| V4 orchestrator L1 shell \| 04Dec` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
-| P26 | Closed | `PP \| Coach \| wave-0 and wave-1 build \| 04Dec` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
-| P25 | Closed | `App development and launch timeline \| 03Dec` | Launch timeline answer only | Nothing pending |
-| P24 | Closed | `Branch merge and conflict resolution \| 02Dec` | Branch merge | Run failed; superseded by branch policy |
-P1 to P23 and the S1 setup session are Closed. Rule: AGENTS.md A14. Max five Active; now 3.
+| P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
+| P29 | **Active** | ↳ `Active \| P29 \| W1 voice finish` | Fix function names, review screen, apply and deploy on dev, tests | created by P28 at 02:10 UTC; owns src/voice, src/observations, voice SQL and function |
+| P27 | **Active** | ↳ `Active \| P27 \| V1 shell` | V1 shell: privacy, v4 look, Today layout, gate G1 | unblocked by P28 at 02:10 UTC; owns src/ui, today, classshare, messages, auth |
+| P26 | Closed | `Closed \| P26 \| Coach W0-W1 build` | Built W0 and W1 code | Platform flags unpushed work: check before archiving |
+| P25 | Closed | `Closed \| P25 \| Launch timeline` | Launch timeline answer only | Nothing pending |
+| P24 | Closed | `Closed \| P24 \| Branch merge` | Branch merge | Run failed; superseded by branch policy |
+P1 to P23 and the S1 setup session are Closed (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3.
 
 ## 5. Branches (each under its immediate parent)
 ```
