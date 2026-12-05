@@ -6,7 +6,7 @@ export const UNWELL_NOTE_LIMIT = 200;
 export type UnwellPlan = { sessions: ClassSession[]; notices: Notice[]; empty: string };
 const dayLabel = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 // Families never get a health reason (v4 rule, S-33). A coach note that mentions health is left out of the family notice.
-const HEALTH_WORDS = /unwell|\bill\b|illness|sick|fever|health|doctor|hospital|medic|covid|cold|cough|injur|surgery|pain|flu\b/i;
+const HEALTH_WORDS = /unwell|\bill\b|illness|sick|fever|health|doctor|hospital|medic|covid|\bcold\b|cough|injur|surgery|\bpain\b|flu\b/i;
 export function noHealthDetail(note: string): string { return HEALTH_WORDS.test(note) ? '' : note; }
 export function unwellPlan(sessions: ClassSession[], date: string, batchNames: Record<string, string>, tz: string, now: Date, note = ''): UnwellPlan {
   const picked = sessions.filter(s => s.status === 'scheduled' && s.attendance_revision === 0 && Date.parse(s.starts_at) > now.getTime() && localParts(s.starts_at, tz).date === date)

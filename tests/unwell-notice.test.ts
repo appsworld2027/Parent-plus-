@@ -36,3 +36,11 @@ describe('coach-unwell notice (UN-01..06)', () => {
   });
   it('UN-03 the plan names each class to cancel', () => expect(unwellPlan(list, '2026-12-03', names, tz, now).sessions.every(x => x.status === 'scheduled')).toBe(true));
 });
+
+describe('coach note health filter', () => {
+  it('keeps a note about paint or scolding, drops a real health word', async () => {
+    const { noHealthDetail } = await import('../src/classes/unwell');
+    expect(noHealthDetail('Bring paint and an apron')).toBe('Bring paint and an apron');
+    expect(noHealthDetail('I have a cold')).toBe('');
+  });
+});
