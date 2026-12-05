@@ -56,3 +56,4 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
 Active AI branches: 3, plus 2 held = 5 (P30 branch merged). Lane branches L3 to L8 are created only when a slot is free.
+| ai/v4-classday-20261205 | L4 class day | MM/development (start c523ed7) | P42 (child of orchestrator P28) | none yet | ACTIVE: V4 class day and daily loop (G4); owns src/classes, followups, holidays, safety, messages (after L1); migrations 1300-1399; destination MM/development by PR |

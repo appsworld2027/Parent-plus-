@@ -42,6 +42,7 @@ Provisional product decisions (open to reversal by the founder):
 |---|---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | **Orchestrator**: framework, merges, session lifecycle, indexes | child of P26 |
 | P31 | **Active** | ↳ `Active \| P31 \| V1 shell finish` | Gate G1: privacy tests, v4 look, Today, Needs-you row for voice drafts | created by P28 03:50 UTC; successor of P27; owns src/ui, today, classshare, messages, auth; branch ai/v4-v1-shell |
+| P42 | **Active** | ↳ `Active \| P42 \| V4 class day lane` | Phase V4 / lane L4, gate G4: attendance, one-minute class, schedule changes, check-ins, messages, announcements, follow-ups, Today needs-you (S-15..19, S-35, S-37..39) | child of P28 (5 Dec); owns src/classes, followups, holidays, safety, messages after L1; branch ai/v4-classday-20261205; migrations 1300-1399; shares src/classes/unwell.ts and the one-minute card with P31 (message first) |
 | P35 | Closed | ↳ `Closed \| P35 \| Voice batch note and safety flags` | Close the 14 red G2 cases (batch note, safety flags) with provisional decisions | created by P28 03:55 UTC; owns src/voice, src/observations, voice SQL and function; branch ai/coach-w1-gap-20261205 |
 | P34 | Closed | ↳ `Closed \| P34 \| Shared contracts lane` | Typed contracts in `src/contracts/` (phase 1b) | child of P28; PRs #188 and #190 merged; owns src/contracts, tests/contracts-* |
 | P33 | Closed | ↳ `Closed \| P33 \| G2 voice gate review` | Independent G2 review: verdict FAIL (14 strict cases) | child of P28; read-only; fresh re-review needed after P35 |
@@ -88,6 +89,7 @@ Branch `ai/v4-v1-shell` (parent `MM/development`, start 73c222c). **PR #181 MERG
 main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166, workflow change)
 └─ MM/development                      integration parent
    ├─ ai/v4-v1-shell                   ACTIVE  P31 (G1); PR #181 part 1 merged
+   ├─ ai/v4-classday-20261205          ACTIVE  P42 (G4, lane L4); parent MM/development, start c523ed7; purpose V4 class day and daily loop; destination MM/development by PR
    ├─ ai/coach-w1-gap-20261205         MERGED  P35 (start a1dfded): batch note and safety flags; PR #193; ready to retire
    ├─ qa/ai-qa-module                  OPEN    PR #185, owner unknown (not P28); foundation success; counts toward the limit
    ├─ ai/v4-contracts-20261205         MERGED  PR #188 #190; P34 closed; ready to retire
