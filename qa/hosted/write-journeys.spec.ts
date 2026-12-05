@@ -50,7 +50,11 @@ const readOnlyRpcs = new Set([
   'get_coach_families',
   'fee_reconciliation',
   'get_fee_payment_target',
-  'get_coach_teaching_path'
+  'get_coach_teaching_path',
+  // Q9 (QA-DEF-901): STABLE SECURITY DEFINER SELECT added by #253 (D-04); caller-scoped via auth.uid().
+  'my_staff_academy',
+  // Q9: STABLE SECURITY DEFINER read of the caller's own listing (candidate 202611270024); opened by My Class Page.
+  'get_my_provider_listing'
 ]);
 const allowedRpcs = new Set([
   ...readOnlyRpcs,
@@ -284,7 +288,8 @@ const prerequisites: Record<string, string[]> = {
   'coach-v6-feetypes-X-001': ['core-academy-onboarding-X-002'],
   'coach-v7-paths-X-001': ['core-roster-X-002'],
   'coach-v7-cards-X-001': ['core-roster-X-002'],
-  'coach-v8-reports-X-001': ['core-academy-onboarding-X-002']
+  'coach-v8-reports-X-001': ['core-academy-onboarding-X-002'],
+  'coach-v6-myweek-X-001': ['core-roster-X-002']
 };
 async function completedScenarios(): Promise<string[]> {
   try { return JSON.parse(await fs.readFile(completedFile, 'utf8')); }
@@ -781,4 +786,13 @@ test('coach-v8-reports-X-001 Reports opens from the menu without a load error', 
   await page.getByRole('button', { name: 'Reports', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible({ timeout: 25000 });
   await capture(page, 'coach-v8-reports-X-001', 'reports');
+});
+
+// Q9 explore-then-pin (QA-DEF-201): the My week card must finish loading, not stay on "Loading your week…".
+test('coach-v6-myweek-X-001 My week card finishes loading on Today within 15 s', async ({ page }) => {
+  await signIn(page, 'coach');
+  await expect(page.getByRole('heading', { name: 'My week', exact: true }).first()).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v6-myweek-X-001', 'today-signed-in');
+  await expect(page.getByText('Loading your week…', { exact: true })).toHaveCount(0, { timeout: 15000 });
+  await capture(page, 'coach-v6-myweek-X-001', 'week-loaded');
 });
