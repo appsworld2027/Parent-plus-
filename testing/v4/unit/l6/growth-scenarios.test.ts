@@ -1,6 +1,7 @@
 // V6 lane L6: S-03 quick start once, S-04 unreadable register photo, S-07 unapproved profile, S-08 Class Page text screening.
 // Expectations come from testing/v4/scenarios/*.md. A real product gap is an it.fails with its owner named (turns red when fixed, per testing/v4/README.md).
 import { describe, expect, it } from 'vitest';
+import { blocked } from '../../helpers';
 import { parseChildNames, runQuickStart, nextPlan, validateQuickStart, shouldOfferQuickStart, MAX_QUICK_CHILDREN, type Deps } from '../../../../src/quickstart/plan';
 import { parseScan, validateReview, namesFromLines, importPayload, type ReviewStudent } from '../../../../src/onboarding/model';
 import { validatePage, publishBlockers, publicView, emptyValues, type PageValues } from '../../../../src/coachpage/page';
@@ -33,7 +34,7 @@ describe('S-03 quick start creates one batch, children and today\'s class once',
   });
   // GAP: the spec says two children with the same first name are both created with a warning and never merged; the code silently keeps one.
   // Owner: src/quickstart is a shell-lane file (P31); reported to the orchestrator. Turns red when fixed: then make this a plain test.
-  it.fails('S-03 duplicate first names are both kept (warn, no merge) [BLOCKED-BY P31]', () => { expect(parseChildNames('Aarav\nAarav').names).toEqual(['Aarav', 'Aarav']); });
+  blocked('P31', 'S-03 duplicate first names are both kept (warn, no merge)', () => { expect(parseChildNames('Aarav\nAarav').names).toEqual(['Aarav', 'Aarav']); });
 });
 
 describe('S-04 unreadable register photo: nothing guessed, blank age stays blank', () => {

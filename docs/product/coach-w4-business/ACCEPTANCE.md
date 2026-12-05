@@ -26,7 +26,7 @@ AI-drafted 5 Dec 2026 under the founder's fast-track directive; **not separately
 | BR-08 | Quick start once, unreadable photo, unapproved Class Page, page text screening | S-03, S-04, S-07, S-08 | `testing/v4/unit/l6/growth-scenarios.test.ts` |
 
 ## Known gaps (honest status)
-- S-03 duplicate first names are silently merged by `parseChildNames` (spec: warn, keep both). Owner: shell lane P31 (`src/quickstart`); test is `it.fails [BLOCKED-BY P31]`.
+- S-03 duplicate first names are silently merged by `parseChildNames` (spec: warn, keep both). Owner: shell lane P31 (`src/quickstart`); test is `blocked(P31)`.
 - The hosted database and the seat-hold UI (hold countdown, Expired badge actions) are not wired until the candidates 1500/1510/1520 are applied; the card already understands the Expired status.
 - Roles: Admin and Coach have no screens yet; matrix enforced only in new functions.
 - Browser legs (screenshots against prototype v4, e2e) are NOT RUN in this assignment.
