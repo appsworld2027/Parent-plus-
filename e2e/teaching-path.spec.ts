@@ -113,3 +113,15 @@ test('S-06 a stage that reads as a promise is refused with the exact wording and
   await page.getByRole('button', { name: 'Approve path', exact: true }).click();
   await expect(page.getByText('Approved version 1')).toBeVisible();
 });
+test('S-05 v4 talk screen: Skip moves on, the sample route labels the draft as not expert reviewed, and nothing is approved until the coach approves', async ({ page }) => {
+  await openBatch(page);
+  await page.getByRole('button', { name: 'Describe how you teach', exact: true }).click();
+  await expect(page.getByText('Tell us how you teach', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Skip', exact: true }).click();
+  await expect(page.getByText(/Question 2 of 4/)).toBeVisible();
+  await page.getByRole('button', { name: 'I would rather start from a sample', exact: true }).click();
+  await expect(page.getByText('Samples are starting points. No expert has reviewed them. Cut and change anything.')).toBeVisible();
+  await page.getByRole('button', { name: 'Use Clay and craft', exact: true }).click();
+  await expect(page.getByText(/Sample: Clay and craft \(not reviewed by an expert\)/)).toBeVisible();
+  await expect(page.getByText('Approved version 1')).toHaveCount(0);
+});

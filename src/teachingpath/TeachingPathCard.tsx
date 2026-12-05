@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { deviceStorage } from '../deviceStorage';
 import { supabase } from '../auth/client';
 import { loadCoachPath, reconcileServer, sharePath, type RpcClient, type ServerPath } from './sync';
-import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, TALK_QUESTIONS, TALK_HINT, type PathDrafter, type Stage, type TeachingPath } from './path';
+import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, TALK_QUESTIONS, TALK_HINT, SAMPLE_NOTE, SAMPLE_PATHS, samplePath, type PathDrafter, type Stage, type TeachingPath } from './path';
 import { loadPath, savePathLocal, type KV } from './store';
 
 const Btn = ({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) =>
@@ -49,7 +49,24 @@ export function StageEditor({ initial, source, busy, error, onChange, onApprove,
     <Btn label="Back" onPress={onCancel} disabled={busy} secondary />
   </View>;
 }
-type Mode = 'view' | 'talk' | 'edit';
+type Mode = 'view' | 'talk' | 'sample' | 'edit';
+// v4 `talk` screen. Voice ("Record answer") is lane P38's; the slot stays hidden until it exists (PROVISIONAL, 5 Dec 2026).
+export function TalkStep({ step, answers, busy, error, onAnswer, onStep, onDraft, onSample, onBack }: { step: number; answers: string[]; busy: boolean; error: string; onAnswer: (v: string) => void; onStep: (n: number) => void; onDraft: () => void; onSample: () => void; onBack: () => void }) {
+  const last = step >= TALK_QUESTIONS.length - 1;
+  return <View>
+    <Text accessibilityRole="header" style={s.bold}>Tell us how you teach</Text>
+    <Text style={s.small}>Question {step + 1} of {TALK_QUESTIONS.length}. {TALK_HINT}</Text>
+    <Text style={s.line}>{TALK_QUESTIONS[step]}</Text>
+    <TextInput accessibilityLabel={TALK_QUESTIONS[step]} value={answers[step]} onChangeText={onAnswer} multiline placeholder="Your own words" style={[s.input, { minHeight: 80 }]} editable={!busy} />
+    {step > 0 && <Btn label="Previous question" onPress={() => onStep(step - 1)} disabled={busy} secondary />}
+    {!last && <Btn label="Next question" onPress={() => onStep(step + 1)} disabled={busy} secondary />}
+    {!last && <Btn label="Skip" onPress={() => onStep(step + 1)} disabled={busy} secondary />}
+    {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+    <Btn label={busy ? 'Drafting…' : 'Draft my path'} onPress={onDraft} disabled={busy} />
+    <Btn label="I would rather start from a sample" onPress={onSample} disabled={busy} secondary />
+    <Btn label="Back" onPress={onBack} disabled={busy} secondary />
+  </View>;
+}
 // Teaching path card for one batch (device storage only; B3 adds the database and parent view).
 export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV, drafter = templateDrafter, now = () => new Date(), client = supabase as unknown as RpcClient | null }: { academy: string; batch: string; storage?: KV; drafter?: PathDrafter; now?: () => Date; client?: RpcClient | null }) {
   const [path, setPath] = useState<TeachingPath | null>(null); const [loadFailed, setLoadFailed] = useState(false); const timer = useRef<ReturnType<typeof setTimeout> | null>(null); const [mode, setMode] = useState<Mode>('view'); const [parents, setParents] = useState<ParentsState>({ kind: 'none' }); const [answers, setAnswers] = useState<string[]>(['', '', '', '']); const [step, setStep] = useState(0);
@@ -97,15 +114,12 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {mode === 'view' && !!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     {mode === 'view' && <PathView path={path} parents={parents} sharing={sharing} onShare={() => { void share(path); }} onDescribe={() => { setAnswers(['', '', '', '']); setStep(0); setError(''); setNotice(''); setMode('talk'); }} onEditDraft={() => { setError(''); setMode('edit'); }} />}
-    {mode === 'talk' && <View>
-      <Text style={s.small}>Question {step + 1} of {TALK_QUESTIONS.length}. {TALK_HINT}</Text>
-      <Text style={s.line}>{TALK_QUESTIONS[step]}</Text>
-      <TextInput accessibilityLabel={TALK_QUESTIONS[step]} value={answers[step]} onChangeText={v => { setAnswers(answers.map((x, i) => i === step ? v : x)); setError(''); }} multiline placeholder="Your own words" style={[s.input, { minHeight: 80 }]} editable={!busy} />
-      {step > 0 && <Btn label="Previous question" onPress={() => setStep(step - 1)} disabled={busy} secondary />}
-      {step < TALK_QUESTIONS.length - 1 && <Btn label="Next question" onPress={() => setStep(step + 1)} disabled={busy} secondary />}
-      {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-      <Btn label={busy ? 'Drafting…' : 'Draft my path'} onPress={() => { void makeDraft(); }} disabled={busy} />
-      <Btn label="Back" onPress={() => setMode('view')} disabled={busy} secondary />
+    {mode === 'talk' && <TalkStep step={step} answers={answers} busy={busy} error={error} onAnswer={v => { setAnswers(answers.map((x, i) => i === step ? v : x)); setError(''); }} onStep={setStep} onDraft={() => { void makeDraft(); }} onSample={() => { setError(''); setMode('sample'); }} onBack={() => setMode('view')} />}
+    {mode === 'sample' && <View>
+      <Text accessibilityRole="header" style={s.bold}>Start from a sample</Text>
+      <Text style={s.small}>{SAMPLE_NOTE}</Text>
+      {Object.entries(SAMPLE_PATHS).map(([k, v]) => <View key={k} style={s.stage}><Text style={s.line}>{v.name}</Text><Text style={s.small}>{v.stages.map(g => g.name).join(' → ')}</Text><Btn label={`Use ${v.name}`} onPress={() => { const r = samplePath(k)!; void persist(saveDraft(path!, r.stages, r.source)).then(ok => { if (ok) setMode('edit'); }); }} disabled={busy} /></View>)}
+      <Btn label="Back to talking" onPress={() => setMode('talk')} disabled={busy} secondary />
     </View>}
     {mode === 'edit' && path.draft && <StageEditor initial={path.draft.stages} source={path.draft.source} busy={busy} error={error} onChange={st => { autosave(saveDraft(path, st, path.draft!.source)); }} onApprove={a => { void approve(a); }} onCancel={() => { if (timer.current) { clearTimeout(timer.current); timer.current = null; void persist(path); } setMode('view'); }} />}
   </View>;
