@@ -81,6 +81,8 @@ Full text (merged PRs #184, #186; hosted `parentplus-dev` changes; the one found
 ## V4 build, lane L1 shell (P31): folded
 Full section (V1 item table, G1 FAIL and fixes, Today parity, exact next steps) is in `docs/archive/checkpoints/2026-12-05-v4-l1-shell-p31-section.md`. Live G1 state: the gate register above.
 
+## V4 build, lane L1 shell: archived
+Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`; current G1 state is in section 2b.
 ## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
 **Open (blocks G2 re-review): migration 202612050042 is not applied on parentplus-dev** (hosted Supabase forbids SQL deletes on storage.objects, so purge and discard fail there; found by a hand-fired sweep returning PURGE). The apply call timed out on a confirmation prompt; apply it, then fire the sweep once and read back (`net._http_response` must show 200 and `{purged,deleted,failed}`). Applied and read back: 202612050040 (RPCs, ogg), 202612050041 (hourly pg_cron job), `voice-draft` v7, `voice-retention` v1. Evidence before the hosted step: unit and component suites PASS (`npm run check`), `V4_STRICT=1` eval and G2 privacy 86/86, `e2e/voice-feedback.spec.ts` 4/4. Shell lane (P31) item: show `voiceDraftsNeedsYou(await loadPendingDrafts())` and `voiceSafetyGlance(...)` from `src/voice/service.ts` in Needs you / safety glance (not done by P38; src/today is not ours).
 
