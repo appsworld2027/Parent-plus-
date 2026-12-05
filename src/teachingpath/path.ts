@@ -71,3 +71,19 @@ export async function draftWithFallback(d: PathDrafter, talk: string, answers?: 
 
 export const linesToList = (t: string): string[] => t.split('\n').map(x => x.trim()).filter(Boolean);
 export const listToLines = (l: string[]): string => l.join('\n');
+
+// Sample paths (v4 view `talk`, "I would rather start from a sample"). A sample is a starting point the coach CHOOSES; the talk drafter never swaps one in (S-05).
+export const SAMPLE_NOTE = 'Samples are starting points. No expert has reviewed them. Cut and change anything.';
+type Row = [string, string, string[], string[]];
+const mk = (name: string, rows: Row[]) => ({ name, stages: rows.map(([n, w, a, s]): Stage => ({ name: n, when: w, acts: a, signs: s })) });
+const W1 = 'First 1–3 months of regular classes', W2 = 'Often months 3–6', W3 = 'Often from month 6';
+export const SAMPLE_PATHS: Record<string, { name: string; stages: Stage[] }> = {
+  clay: mk('Clay and craft', [['Making friends with clay', W1, ['Roll, press and pinch freely', 'Clean-up routine'], ['Touches clay without hesitation', 'Rolls a coil or ball']], ['Shaping with a plan', W2, ['Pinch pots', 'Joining two pieces'], ['Says what they want to make', 'Joins pieces so they stay']], ['My own piece', W3, ['Plan, make and paint one piece'], ['Finishes a piece over two classes', 'Tells the story of their piece']]]),
+  dance: mk('Dance', [['Finding the beat', W1, ['Clap and walk to a beat', 'Warm-up moves'], ['Claps with the music', 'Joins the warm-up']], ['Joining steps', W2, ['Short two or three step sequences'], ['Joins a short sequence', 'Remembers a step next class']], ['Showing a dance', W3, ['A short group piece'], ['Completes the piece with the group']]]),
+  karate: mk('Karate', [['Safe and ready', W1, ['Listening signals', 'Falling and spacing safely'], ['Stops on the signal', 'Keeps a safe space']], ['Stance and basics', W2, ['Basic stance, block and punch'], ['Holds stance briefly', 'Copies a block']], ['First sequence', W3, ['A short kata'], ['Links moves in order']]]),
+  phonics: mk('Early phonics', [['Listening for sounds', W1, ['Rhymes and sound games'], ['Hears a first sound', 'Enjoys a rhyme']], ['Sounds and letters', W2, ['Match sounds to letters'], ['Says the sound for some letters']], ['Blending', W3, ['Blend short words in play'], ['Blends two or three sounds']]]),
+};
+export function samplePath(key: string): DraftResult | null {
+  const p = SAMPLE_PATHS[key]; if (!p) return null;
+  return { stages: p.stages.map(g => ({ ...g, acts: [...g.acts], signs: [...g.signs] })), source: `Sample: ${p.name} (not reviewed by an expert)` };
+}
