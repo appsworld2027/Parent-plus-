@@ -78,9 +78,6 @@ P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in 
 P1 to P27, P29, P30, P32 to P34 and the S1 setup session are Closed (history in Git; P29 and P34 merged, P33 and P37 reviews FAILED) (older titles use `Closed: P<n> ...`; same meaning). Rule: AGENTS.md A14. Max five Active; now 3 (P28, P31, P40).
 ## Wave 1 finish (P29): archived
 Full text (merged PRs #184, #186; hosted `parentplus-dev` changes; the one founder step `VOICE_FAKE_TRANSCRIBER`) is in `docs/archive/checkpoints/2026-12-05-w1-finish-p29.md`. Open item: the founder secret in section 3.
-## V4 build, lane L1 shell (P31): folded
-Full section (V1 item table, G1 FAIL and fixes, Today parity, exact next steps) is in `docs/archive/checkpoints/2026-12-05-v4-l1-shell-p31-section.md`. Live G1 state: the gate register above.
-
 ## V4 build, lane L1 shell: archived
 Detail (V1 items, G1 review FAIL and P31 fixes, open items) is in `docs/archive/checkpoints/2026-12-05-v1-shell-lane-l1.md`; current G1 state is in section 2b.
 ## G2 fixes after the P37 FAIL (P38, 5 Dec 2026, branch ai/coach-w1-g2fix-20261205 from c523ed7)
