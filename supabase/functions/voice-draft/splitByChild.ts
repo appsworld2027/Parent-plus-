@@ -24,6 +24,18 @@ const norm=(s:string)=>s.normalize('NFC').toLocaleLowerCase();
 const esc=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const has=(sentence:string,name:string)=>new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(norm(name.trim())).replace(/\s+/g,'\\s+')}(?![\\p{L}\\p{M}\\p{N}])`,'u').test(norm(sentence));
 const first=(n:string)=>n.trim().split(/\s+/)[0]??'';
+// One parent note per child (G2 fix 6): sentences about the same child are joined in the order spoken. A safety sentence is never
+// joined into that note (it would hold back or leak the rest): it stays one separate coach-only item per child and category.
+function oneNotePerChild(items:SplitItem[]):SplitItem[]{
+  const out:SplitItem[]=[];const slot=new Map<string,SplitItem>();
+  for(const item of items){
+    const safety=!!item.flag&&(SAFETY_FLAGS as readonly string[]).includes(item.flag);
+    const key=`${item.studentId}|${safety?item.flag:'note'}`;const at=slot.get(key);
+    if(!at){const copy={...item};slot.set(key,copy);out.push(copy);continue;}
+    at.text=`${at.text} ${item.text}`;if(!at.flag&&item.flag)at.flag=item.flag;
+  }
+  return out;
+}
 export function splitByChild(text:string,roster:RosterChild[]):SplitResult{
   const sentences=(text.match(/[^.!?।\n]+[.!?।]*/g)??[]).map(s=>s.trim()).filter(Boolean);
   const items:SplitItem[]=[];const loose:string[]=[];const batch:string[]=[];const flags=new Set<string>();const looseFlags:string[]=[];
@@ -45,5 +57,5 @@ export function splitByChild(text:string,roster:RosterChild[]):SplitResult{
     else{loose.push(sentence);if(found.length)looseFlags.push(found[0]);}
   }
   const unassignedFlag=FLAG_RULES.map(([k])=>k).find(k=>looseFlags.includes(k));
-  return{items,unassigned:loose.join(' '),...(unassignedFlag?{unassignedFlag}:{}),batch:batch.join(' '),flags:[...flags]};
+  return{items:oneNotePerChild(items),unassigned:loose.join(' '),...(unassignedFlag?{unassignedFlag}:{}),batch:batch.join(' '),flags:[...flags]};
 }

@@ -59,3 +59,29 @@ describe('voice service', () => {
     await expect(requestVoiceDraft('vn1')).rejects.toThrow();
   });
 });
+
+import { normalizeVoiceMime } from '../src/voice/service';
+describe('G2 fix 5: recording types, including Firefox audio/ogg', () => {
+  it('VM-01 strips codec parameters and maps browser spellings to the five allowed types', () => {
+    expect(normalizeVoiceMime('audio/ogg;codecs=opus')).toBe('audio/ogg');
+    expect(normalizeVoiceMime('AUDIO/WEBM; codecs=opus')).toBe('audio/webm');
+    expect(normalizeVoiceMime('audio/x-m4a')).toBe('audio/mp4');
+    expect(normalizeVoiceMime('audio/mp3')).toBe('audio/mpeg');
+    expect(normalizeVoiceMime('audio/x-wav')).toBe('audio/wav');
+    expect(normalizeVoiceMime('audio/mpeg')).toBe('audio/mpeg');
+  });
+  it('VM-02 an unknown or empty type is refused (null), not guessed', () => {
+    expect(normalizeVoiceMime('video/mp4')).toBeNull(); expect(normalizeVoiceMime('')).toBeNull(); expect(normalizeVoiceMime(undefined)).toBeNull();
+  });
+  it('VM-03 a Firefox ogg recording is saved and uploaded as audio/ogg', async () => {
+    const c = client();
+    await createAndUploadVoiceNote('b1', { blob: new Blob(['x'], { type: 'audio/ogg;codecs=opus' }), seconds: 5, mime: 'audio/ogg;codecs=opus' }, c);
+    expect(c.rpc).toHaveBeenCalledWith('create_voice_note', expect.objectContaining({ note_mime: 'audio/ogg' }));
+    expect(c.upload).toHaveBeenCalledWith('ac1/vn1.audio', expect.anything(), 'audio/ogg');
+  });
+  it('VM-04 an unsupported type fails with a plain message before anything is created', async () => {
+    const c = client();
+    await expect(createAndUploadVoiceNote('b1', { blob: new Blob(['x']), seconds: 5, mime: 'video/x-flv' }, c)).rejects.toThrow(/not supported/);
+    expect(c.rpc).not.toHaveBeenCalled(); expect(c.batchAcademy).not.toHaveBeenCalled();
+  });
+});
