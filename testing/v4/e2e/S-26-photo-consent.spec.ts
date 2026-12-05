@@ -4,7 +4,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { login } from '../../../e2e/support/backend';
 import { classMediaBackend } from '../../../e2e/support/classMediaBackend';
-import { blockedTest } from './blocked';
 
 async function toShareWithUnconsentedPhoto(page: Page) {
   await classMediaBackend(page); await login(page);
@@ -32,7 +31,7 @@ test('S-26 B1 the photo of a child with no consent cannot be ticked, the screen 
   expect(h).toHaveLength(1); expect(h[0].media_ids).toEqual([]);
 });
 
-blockedTest('P38', 'S-26 B2 the block says whose consent is missing: "Media blocked. No recorded ... consent for Fictional Ria."', 'V2', async ({ page }) => {
+test('S-26 B2 the block says whose consent is missing: "Media blocked. No recorded ... consent for Fictional Ria."', async ({ page }) => {
   await toShareWithUnconsentedPhoto(page);
   await expect(page.getByText(/Media blocked\. No recorded [a-z-]+ consent for Fictional Ria\./)).toBeVisible({ timeout: 3000 });
 });

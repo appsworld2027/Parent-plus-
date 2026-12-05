@@ -8,7 +8,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { Recorder, type RecorderEngine } from '../../../../src/voice/Recorder';
 import { createAndUploadVoiceNote, MAX_VOICE_SECONDS, type VoiceClient } from '../../../../src/voice/service';
-import { blocked } from '../../helpers';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
 let root: Root, host: HTMLElement;
@@ -74,12 +73,12 @@ describe('S-25 recorder 180 second cap', () => {
     expect(text()).toContain('The recording could not be saved. Try again.'); expect(upload).not.toHaveBeenCalled();
   });
 
-  blocked('P38', 'S-25 T8 the coach sees why it stopped: "Reached 180 seconds. We used what was said."', async () => {
+  it('S-25 T8 the coach sees why it stopped: "Reached 180 seconds. We used what was said."', async () => {
     let finish!: (v: { voiceNoteId: string }) => void; const upload = vi.fn(() => new Promise<{ voiceNoteId: string }>(r => { finish = r; }));
     await mount({ engine: engine(180), upload, onUploaded: vi.fn() }); await click('Start recording'); await advance(180_000);
     expect(text(), 'the screen must say the cap was reached (shown while saving)').toContain('Reached 180 seconds. We used what was said.');
     await act(async () => { finish({ voiceNoteId: 'x' }); }); await flush();
-  }, 'V2');
+  });
 });
 
 describe('S-25 service boundary 179 / 180 / 181', () => {

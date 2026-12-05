@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import type { Academy } from '../auth/AuthProvider';
 import { localParts } from '../classes/model';
-import { buildWeek, type Week, type WeekAcademy, type WeekSource } from './myWeek';
+import { buildWeek, weekDayLabel, type Week, type WeekAcademy, type WeekSource } from './myWeek';
 
 // Live source: the one academy this sign-in owns. A multi-academy source (candidates 015-018, not active) can replace it without changing the card.
 export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timezone'>, start: string): WeekSource {
@@ -32,7 +32,7 @@ export function WeekView({ week, onRetry }: { week: Week | null; onRetry: () => 
     {!week ? <Text style={s.hint}>Loading your week…</Text> : <>
       {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={onRetry} style={s.link}>Retry</Text></View>}
       {week.empty && <Text style={s.hint}>{week.message}</Text>}
-      {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{d.date}</Text>
+      {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{weekDayLabel(d.date)}</Text>
         {d.items.map(i => <Text key={i.id} testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>)}</View>)}
     </>}</View>;
 }

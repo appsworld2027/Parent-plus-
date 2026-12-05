@@ -6,7 +6,6 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { ReviewDraft } from '../../../../src/voice/ReviewDraft';
-import { blocked } from '../../helpers';
 import { draftFromSample, draftFromText, fakeReview, rosterOf } from './voiceFixtures';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -58,9 +57,9 @@ describe('S-22 unknown name or nickname is not guessed', () => {
     expect(f.names().indexOf('assign_voice_draft_item')).toBeLessThan(f.names().indexOf('save_observation'));
   });
 
-  blocked('P38', 'S-22 T6 each unknown sentence is its own Needs assigning card: P-3 shows "Needs assigning (2)" with "No name on this roster. Not guessed."', async () => {
+  it('S-22 T6 each unknown sentence is its own Needs assigning card: P-3 shows "Needs assigning (2)" with "No name on this roster. Not guessed."', async () => {
     await mount({ draft: draftFromSample('P-3'), client: fakeReview().client });
     expect(text()).toContain('Needs assigning (2)');
     expect(text()).toContain('No name on this roster. Not guessed.');
-  }, 'V2');
+  });
 });

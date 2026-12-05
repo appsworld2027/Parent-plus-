@@ -7,7 +7,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { ReviewDraft } from '../../../../src/voice/ReviewDraft';
 import { approveVoiceDraft } from '../../../../src/voice/service';
-import { blocked } from '../../helpers';
 import { draftFromSample, draftFromText, fakeReview, rosterOf } from './voiceFixtures';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -34,16 +33,16 @@ describe('S-21 shared first name: the Needs assigning screen', () => {
     await press(el('Send to parents')); expect(f.calls).toEqual([]);
   });
 
-  blocked('P38', 'S-21 T2 the section is titled "Needs assigning (1)" and says why: "Two children are called Ria. Not guessed."', async () => {
+  it('S-21 T2 the section is titled "Needs assigning (1)" and says why: "Two children are called Ria. Not guessed."', async () => {
     await mount({ draft: draftFromSample('P-2'), client: fakeReview().client });
     expect(text()).toContain('Needs assigning (1)');
     expect(text()).toContain('Two children are called Ria. Not guessed.');
-  }, 'V2');
+  });
 
-  blocked('P38', 'S-21 T3 while one item is unassigned the screen tells the coach "Assign or discard 1 unassigned item first."', async () => {
+  it('S-21 T3 while one item is unassigned the screen tells the coach "Assign or discard 1 unassigned item first."', async () => {
     await mount({ draft: draftFromSample('P-2'), client: fakeReview().client });
     expect(text()).toContain('Assign or discard 1 unassigned item first.');
-  }, 'V2');
+  });
 
   for (const [who, id] of [['Ria Sen', SEN], ['Ria Das', DAS]] as const) {
     it(`S-21 T4 N1 assigning the sentence to ${who} enables Send; only ${who} receives it, after the assignment is saved`, async () => {

@@ -43,6 +43,15 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [capNote, setCapNote] = useState(false);   // S-25: say why a recording stopped at the cap, also after the draft opens
+  // S-24 N5: offline, say so before any upload is attempted; the recording stays on the phone until Try again.
+  const [, setNetTick] = useState(0); const online = (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
+  useEffect(() => {
+    const g = globalThis as { addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void; navigator?: { onLine?: boolean } };
+    const sync = () => setNetTick(v => v + 1);
+    g.addEventListener?.('online', sync); g.addEventListener?.('offline', sync);
+    return () => { g.removeEventListener?.('online', sync); g.removeEventListener?.('offline', sync); };
+  }, []);
   const [voiceStatus, setVoiceStatus] = useState('');
   const [reviewing, setReviewing] = useState<PendingDraft | null>(null);
   const [failedNote, setFailedNote] = useState<{ id: string; message: string } | null>(null);
@@ -279,9 +288,11 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
       {draft.status === 'draft' && <>
-        <Button title={speaking ? 'Close recorder' : 'Speak feedback'} soft disabled={disabled || !draft.batch} action={() => { setSpeaking(v => !v); setVoiceStatus(''); }} />
+        <Button title={speaking ? 'Close recorder' : 'Speak feedback'} soft disabled={disabled || !draft.batch} action={() => { setSpeaking(v => !v); setVoiceStatus(''); setCapNote(false); }} />
         {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
-        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onUploaded={id => { setVoiceStatus('Recording saved. Making a draft…'); makeDraft(id); }} />}
+        {capNote && <Text style={s.body}>Reached 180 seconds. We used what was said.</Text>}
+        {speaking && !!draft.batch && !online && <Text style={s.body}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
+        {speaking && !!draft.batch && <Recorder key={`voice:${draft.id}`} upload={audio => createAndUploadVoiceNote(draft.batch, audio)} onCapped={() => setCapNote(true)} onUploaded={id => { setVoiceStatus('Recording saved. Making a draft…'); makeDraft(id); }} />}
         {!!failedNote && <DraftFailed noteId={failedNote.id} message={failedNote.message} onRetry={makeDraft} onDiscarded={() => { setFailedNote(null); setVoiceStatus('Recording deleted.'); }} />}
         {!!voiceStatus && <Text style={s.body}>{voiceStatus}</Text>}
         {!!reviewing && <ReviewDraft key={reviewing.draftId} draft={reviewing} students={eligibleRecipients(context, reviewing.batchId, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }))}
