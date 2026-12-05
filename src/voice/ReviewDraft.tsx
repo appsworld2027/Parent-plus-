@@ -70,6 +70,9 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
       <View style={s.head}>
         <Text style={s.cardTitle}>{batchNote ? 'No child names' : name ?? 'Which child is this for?'}</Text>
         {!batchNote && !needs && pill(item.studentId)}
+        {!safety && <Pressable accessibilityRole="button" accessibilityLabel={skipped ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: skipped ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.skipPill}>
+        <Text style={s.skipText}>{skipped ? 'Include' : 'Skip'}</Text>
+      </Pressable>}
       </View>
       {batchNote && <Text style={s.hint}>Whole class: goes to every family in this class, with no child's name. Edit it if you like.</Text>}
       {needs && <Text style={s.hint}>{reasonFor(item.text)}</Text>}
@@ -82,10 +85,8 @@ export function ReviewDraft({ draft, students, client, onFinished, onSent, linke
         <View style={s.row}>{students.map(st => <Pressable key={st.id} accessibilityRole="button" accessibilityLabel={`Assign note ${n + 1} to ${st.name}`} disabled={busy} onPress={() => patch(item.id, { studentId: st.id, decision: 'approve', assign: true })} style={s.chip}><Text style={s.chipText}>{st.name}</Text></Pressable>)}</View>
       </>}
       {skipped && !needs && !batchNote && <Text style={s.hint}>Skipped. Nothing sent for this child.</Text>}
+      {!!name && <Text style={s.fieldLabel}>{`Note for ${name}’s family`}</Text>}
       <TextInput accessibilityLabel={`Note for ${label}`} multiline editable={!busy && !skipped && !safety} maxLength={10000} value={item.text} onChangeText={text => patch(item.id, { text })} style={s.input} />
-      {!safety && <Pressable accessibilityRole="button" accessibilityLabel={skipped ? `Include ${label}` : `Skip ${label}`} disabled={busy} onPress={() => patch(item.id, { decision: skipped ? (item.studentId ? 'approve' : null) : 'skip' })} style={s.link}>
-        <Text style={s.linkText}>{skipped ? 'Include' : 'Skip'}</Text>
-      </Pressable>}
       {!!refusalOf(item) && refusalOf(item) !== message && <Text accessibilityRole="alert" style={s.hint}>{refusalOf(item)}</Text>}
       {item.decision === null && !needs && <Text style={s.hint}>Choose a child or skip this note.</Text>}
     </View>;
@@ -127,6 +128,7 @@ const s = StyleSheet.create({
   input: { minHeight: 80, borderRadius: 12, padding: 10, color: c.white, borderWidth: 1, borderColor: c.muted, textAlignVertical: 'top' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800', flexShrink: 1 },
   pill: { fontSize: 11.5, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, overflow: 'hidden' }, pillOk: { color: c.black, backgroundColor: '#9fe6b8' }, pillHeld: { color: c.black, backgroundColor: '#f2d27a' },
+  skipPill: { minHeight: 36, minWidth: 44, paddingHorizontal: 14, borderRadius: 18, borderWidth: 1, borderColor: c.muted, alignItems: 'center', justifyContent: 'center' }, skipText: { color: c.white, fontSize: 13, fontWeight: '700' }, fieldLabel: { color: c.white, fontSize: 12, fontWeight: '700' },
   assign: { minHeight: 44, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' }, mention: { color: c.muted, fontSize: 13, borderWidth: 1, borderColor: c.muted, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   button: { minHeight: 48, paddingVertical: 13, paddingHorizontal: 16, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' },
   buttonText: { fontSize: 14, color: c.black, fontWeight: '800' }, link: { minHeight: 44, justifyContent: 'center' }, linkText: { color: c.white, fontSize: 13, textDecorationLine: 'underline' }, off: { opacity: 0.5 },
