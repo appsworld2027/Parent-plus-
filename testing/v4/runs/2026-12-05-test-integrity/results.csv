@@ -42,6 +42,6 @@ S-40,pass,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwr
 S-41,blocked,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,db 14 pass/1 red; unit 3 pass/0 red; browser leg NOT RUN (none written),2026-12-05,15231a5b
 S-42,blocked,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,browser 0 pass/1 red; db 6 pass/0 red,2026-12-05,15231a5b
 S-43,pass,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,unit 18 pass/0 red; browser leg NOT RUN (none written),2026-12-05,15231a5b
-S-44,blocked,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,browser 0 pass/3 red; db 4 pass/0 red; unit 5 pass/5 red,2026-12-05,15231a5b
+S-44,blocked,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,"unit 9 pass/2 red (T2, T9 await the v2 client switch); browser 1 pass/2 red (T12, T13); db 4 pass/0 red",2026-12-05,15231a5b
 S-45,pass,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,db 13 pass/0 red; unit 10 pass/0 red; browser leg NOT RUN (none written),2026-12-05,15231a5b
 S-46,not run,npm run gate:v4 (strict vitest + component) and V4_STRICT=1 npx playwright test testing/v4/e2e,unit 19 pass/0 red; browser leg NOT RUN (none written),2026-12-05,15231a5b
