@@ -1,4 +1,4 @@
--- CANDIDATE (Coach Plus V7, workshops and camps with an optional kit fee, S-42, W5-T4/T5). NOT applied to any hosted database. Additive only; safe to run twice.
+-- CANDIDATE (Coach Plus V7, workshops and camps with an optional kit fee, S-42, W5-T4/T5). Applied to parentplus-dev only on 5 Dec 2026 (see DATABASE_CHANGES.md). Additive only; safe to run twice.
 -- Requires migrations 001-014 (coach_private.owns_academy, academies, students). Validated on a disposable in-memory Postgres by testing/v4/db/progress/S-42-camp-kit-fee-lines.test.ts.
 -- ROLLBACK: drop function public.create_workshop(uuid,uuid,text,date,date,integer,bigint,bigint), public.enrol_in_workshop(uuid,uuid,uuid,boolean,uuid), public.cancel_workshop(uuid,uuid,text);
 -- the tables may stay (inert without the functions). Money is whole paise. Fee and kit are separate lines. Cancelling is in-app only and never refunds by itself.
