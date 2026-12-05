@@ -50,6 +50,7 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | ai/docs-founder-format-20261205 | L0 docs | MM/development | Governance orchestrator | #180 | ACTIVE |
 | ai/coach-w1-finish-20261205 | L2 voice | MM/development | W1 finish (child of orchestrator) | tbd | ACTIVE when created |
 | ai/v4-v1-shell | L1 shell | MM/development (start SHA 73c222c) | V4 orchestrator L1 shell | #181 | ACTIVE |
+| ai/v4-test-author-20261205 | L0 tests (testing/v4) | MM/development | P30 independent test author | #183 | ACTIVE since 5 Dec @ 36c834c; purpose: scenario specs, REGISTER, eval set, G1/G2 checks; owns `testing/v4/**` and test-config include globs only; destination MM/development by PR |
 | qa/hosted-journey-assertion-repair-split | QA | MM/development | P28 orchestrator | none | HELD: independent review FAIL (guard regression) |
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
-Active AI branches: 3, plus 2 held = 5 of 5. Lane branches L3 to L8 are created only when a slot is free.
+Active AI branches: 4, plus 2 held = 6 (P30 branch is short-lived; merges same day). Lane branches L3 to L8 are created only when a slot is free.
