@@ -52,6 +52,8 @@ Provisional product decisions (open to reversal by the founder):
 | P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Staff screen, My Week wiring, screenshots, smoke (G6) | branch ai/v6-growth-3-20261205 |
 | P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author; flips blocked() tests when lanes ship | branch ai/v4-test-integrity-20261205; owns `testing/v4/**` |
 | P46 | **Active** | `Claude QA \| AI QA module` | AI QA role: `qa/ai-qa`, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts; PR #185 merged |
+QA chain (separate from P28): see testing/QA_SESSION_STATE.md
+
 Closed (history in Git): P1 to P27, P29 to P40, P42 to P44, P47 to P53, P55, P57, P58 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS. Rule: AGENTS.md A14; at most ten Active; now 9.
 
 ## V4 test integrity (P45, 5 Dec 2026): the testing gate is real
