@@ -5,7 +5,10 @@ export type Notice = { batchId: string; message: string };
 export const NOTE_LIMIT = 200;
 const day = (iso: string, tz: string) => new Date(iso).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: tz });
 const when = (iso: string, tz: string) => `${day(iso, tz)} at ${localParts(iso, tz).time}`;
-const tail = (note: string) => { const n = note.trim().slice(0, NOTE_LIMIT); return n ? ` ${n}` : ''; };
+// S-33: families never get a health reason. A note that mentions health is left out of every family notice (denylist; the coach is also told not to type one).
+const HEALTH_WORDS = /unwell|\bill\b|illness|sick|fever|health|doctor|hospital|medic|covid|\bcold\b|cough|injur|surgery|\bpain\b|flu\b|migraine|headache|stomach|\bbug\b|dengue|malaria|typhoid|virus|infect|feeling|not well|\bwell\b|sprain|ankle|fractur|bleed|nausea|vomit|diarrh|asthma|allerg|rest(ing)?\b|recover|diagnos|operat|pregnan|\bbaby\b|funeral|bereave|\bdeath\b|\bdied\b|emergency/i;
+export function noHealthDetail(note: string): string { return HEALTH_WORDS.test(note) ? '' : note; }
+const tail = (note: string) => { const n = noHealthDetail(note.trim().slice(0, NOTE_LIMIT)); return n ? ` ${n}` : ''; };
 // Only classes that have not started are worth telling families about (SN-08).
 export const upcoming = (iso: string, now: Date) => Date.parse(iso) > now.getTime();
 
