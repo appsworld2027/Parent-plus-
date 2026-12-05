@@ -83,6 +83,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [panel, setPanel] = useState<'jump' | 'holidays' | 'repeat' | null>(null);
   const [repeatBatch, setRepeatBatch] = useState('');
   const [unsent, setUnsent] = useState<Notice[]>([]);
+  const [toTell, setToTell] = useState<(Notice & { families: number })[]>([]); // S-34 (P70): cancelled classes whose families have not been told yet
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
   const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
@@ -90,13 +91,16 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const scope = (session: string) => ({ owner, academy: academy.id, session });
 
   // Tells linked families through the existing batch announcement (SN-01..09). Returns the notices that failed.
+  // A notice about cancelled classes records each class as told (mark_class_notice_sent) only after it went out.
+  async function postNotice(n: Notice): Promise<boolean> {
+    try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); }
+    catch { return false; }
+    for (const id of n.sessions ?? []) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* families were told; the record can lag */ } }
+    return true;
+  }
   async function sendNotices(list: Notice[]): Promise<Notice[]> {
     const failed: Notice[] = [];
-    for (const n of list) {
-      try { const r = await supabase!.rpc('post_batch_announcement', { target_batch: n.batchId, message: n.message }); if (r.error) throw r.error; void notifyFamilies(n.batchId, n.message); }
-      catch { failed.push(n); continue; }
-      for (const id of n.sessions ?? []) { try { await supabase!.rpc('mark_class_notice_sent', { target_session: id }); } catch { /* families were told; the record can lag */ } }
-    }
+    for (const n of list) if (!await postNotice(n)) failed.push(n);
     setUnsent(failed); return failed;
   }
   async function remind(s: ClassSession) {
@@ -105,7 +109,14 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     if (failed.length) setError('The reminder could not be sent. Use "Send notice to families" to retry.'); else setNotice('Families notified.', { kind: 'success', title: 'Reminder sent' });
     saving.current = false; setBusy(false);
   }
-  // P5-6: cancel one class with a reason; tell the affected families, and keep the cancel if only the notice fails.
+  // S-34 (v4 `class`): the coach sends the cancel notice herself; one tap posts it once, then the class is recorded as told.
+  async function sendCancelNotice(t: Notice & { families: number }) {
+    if (saving.current) return; saving.current = true; setBusy(true); setError(''); setNotice('');
+    const ok = await postNotice(t); saving.current = false; setBusy(false);
+    if (ok) { setToTell(list => list.filter(x => x !== t)); setNotice('In-app notice queued once for connected guardians', { kind: 'success', title: 'Notice sent' }); }
+    else { setError('The notice could not be sent. Nothing was marked as sent. Try again.'); onViewChange(); }
+  }
+  // P5-6: cancel one class with a reason. Nothing is sent at cancel time (S-34): the notice waits on this screen until the coach sends it.
   async function confirmCancel() {
     if (!cancelling || saving.current) return;
     const problem = cancelProblem(cancelling.reason); if (problem) { setError(problem); onViewChange(); return; }
@@ -114,8 +125,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     try {
       await cancelClass(target.id, reason); setCancelling(null);
       const names = batchNames(); const notice = changeNotice(target, withStatus(target, 'cancelled', academy.timezone), names[target.batch_id] ?? 'Class', target.starts_at, academy.timezone, new Date(), cancelNote(reason));
-      const failed = notice ? await sendNotices([{ ...notice, sessions: [target.id] }]) : []; const told = notice ? noticeSummary(1 - failed.length, failed.length) : '';
-      setNotice(`Class cancelled. ${told}`.trim(), { kind: failed.length ? 'info' : 'success', title: 'Class cancelled' });
+      if (notice) setToTell(list => [...list.filter(x => !x.sessions?.includes(target.id)), { ...notice, sessions: [target.id], families: Math.max(1, context ? eligibleStudents(context, target, academy.timezone).length : 1) }]);
+      setNotice(notice ? 'Class cancelled. Families have not been told yet.' : 'Class cancelled.', { kind: 'success', title: 'Class cancelled' });
       saving.current = false; setBusy(false); await reload();
     } catch (failure) { saving.current = false; setBusy(false); setError(classFailure(failure, 'The class was not cancelled. Your reason is kept on this screen; retry.')); onViewChange(); }
   }
@@ -124,6 +135,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     if (saving.current) return;
     saving.current = true; setBusy(true); setError(''); setNotice('');
     const saved: ClassSession[] = []; let failure: unknown = null;
+    if (status === 'scheduled') setToTell(list => list.filter(x => !sessions.some(se => x.sessions?.includes(se.id)))); // a restored class owes no cancel notice
     // Cancelling always carries a reason (P5-6): holidays use "Holiday" plus the optional note; nothing cancels through the plain class save.
     const holidayReason = `Holiday${familyNote.trim() ? `: ${familyNote.trim()}` : ''}`.slice(0, CANCEL_REASON_MAX);
     try { for (const s of sessions) { if (status === 'cancelled') await cancelClass(s.id, holidayReason); else await saveClass(academy.id, withStatus(s, status, academy.timezone), academy.timezone); saved.push(s); } }
@@ -384,6 +396,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
           <View style={s.avatar}><Text style={s.avatarText}>{row.name.slice(0, 1).toUpperCase()}</Text></View><View style={s.itemBody}><Text style={s.itemTitle}>{row.name}</Text><Text style={s.itemSub}>{row.next}</Text></View></Pressable>)}</View>}
       {overview && overview.length >= OVERVIEW_CAP && <Text style={s.body}>Showing the first {OVERVIEW_CAP} classes of the last and next 30 days. Later classes may not be listed here.</Text>}
       {!context && !loading && !!error && <Button title="Retry" onPress={() => { void reload(); }} />}
+      {toTell.map(t => <View key={(t.sessions ?? []).join(',')} style={s.card}><Text style={s.title}>Families have not been told about this change.</Text><Text style={s.body}>“{t.message}”</Text>
+        <Button title={`Send notice to ${t.families} ${t.families === 1 ? 'family' : 'families'}`} disabled={busy} onPress={() => { void sendCancelNotice(t); }} /></View>)}
       {unsent.length > 0 && <View style={s.card}><Text style={s.title}>Families have not been told yet</Text><Text style={s.body}>The schedule change is saved, but {unsent.length} {unsent.length === 1 ? 'notice' : 'notices'} could not be sent.</Text>
         <Button title="Send notice to families" disabled={busy} onPress={() => { void (async () => { setBusy(true); const failed = await sendNotices(unsent); setBusy(false); if (!failed.length) setNotice('Families notified.', { kind: 'success', title: 'Notice sent' }); })(); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading classes" />}
