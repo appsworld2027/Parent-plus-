@@ -1,0 +1,47 @@
+s_id,title,spec_file,pack_test_ids,count,added_by_q7
+S-01,Weak/leaked password refused,testing/v4/scenarios/S-01-weak-or-leaked-password.md,login-signup-password-rules-V4-S-01,1,no
+S-02,"Unconfirmed sign-in message, 60s resend",testing/v4/scenarios/S-02-unconfirmed-account-and-resend.md,login-signin-verification-V4-S-02,1,no
+S-03,Quick start creates batch/children/class once,testing/v4/scenarios/S-03-quick-start-once.md,coach-w4-business-SC-018;coach-w4-business-SC-019,2,no
+S-04,"Unreadable register photo, no guessing",testing/v4/scenarios/S-04-unreadable-register-photo.md,coach-w4-business-SC-020,1,no
+S-05,"Spoken answers to draft path, hidden until approved",testing/v4/scenarios/S-05-spoken-answers-draft-path.md,coach-w5-tutor-extras-SC-001,1,no
+S-06,Promise language refused on stage approval,testing/v4/scenarios/S-06-promise-language-refused.md,coach-w5-tutor-extras-SC-002,1,no
+S-07,Unapproved profile: Class Page preview only,testing/v4/scenarios/S-07-unapproved-profile-preview-only.md,coach-w4-business-SC-021,1,no
+S-08,Page text refuses flat number/phone/child names,testing/v4/scenarios/S-08-class-page-text-screening.md,coach-w4-business-SC-022,1,no
+S-09,"48h seat hold, competing accepts, expiry",testing/v4/scenarios/S-09-seat-hold-48h.md,coach-w4-business-SC-001;coach-w4-business-SC-002;coach-w4-business-SC-003;coach-w4-business-SC-004,4,no
+S-10,"Propose time, no reply, Expired, closed locks",testing/v4/scenarios/S-10-trial-propose-expire.md,coach-w4-business-SC-005;coach-w4-business-SC-006,2,no
+S-11,"Same-name enrol warns, never merges",testing/v4/scenarios/S-11-same-name-enrol-warning.md,coach-w4-business-SC-007;coach-w4-business-SC-008,2,no
+S-12,"Waitlist offer to oldest, one at a time",testing/v4/scenarios/S-12-waitlist-oldest-first.md,coach-w4-business-SC-009;coach-w4-business-SC-010,2,no
+S-13,"Invite claim, approve, wrong-child rejected",testing/v4/scenarios/S-13-invite-claim-approve.md,coach-w1-families-SC-001;coach-w1-families-SC-002;coach-w1-families-SC-003;coach-w1-families-SC-008,4,no
+S-14,"Held update up to 30 days, none after disconnect",testing/v4/scenarios/S-14-held-update-30-days.md,coach-w1-families-SC-004;coach-w1-families-SC-005;coach-w1-families-SC-006;coach-w1-families-SC-007,4,no
+S-15,"Repeating schedule preview, skip holidays, idempotent retry",testing/v4/scenarios/S-15-repeating-schedule-preview.md,repeating-classes-V4-S-15,1,no
+S-16,Private lesson clash / venue travel warning,testing/v4/scenarios/S-16-private-lesson-clash.md,coach-w4-business-SC-017,1,no
+S-17,"Attendance: none pre-marked, unmarked list, stale roster, single save",testing/v4/scenarios/S-17-attendance-save-rules.md,core-classes-attendance-V4-S-17,1,no
+S-18,"One-minute class, 3 longest-unnoticed, absent excluded",testing/v4/scenarios/S-18-one-minute-class.md,coach-spotlight-V4-S-18,1,no
+S-19,Offline save keeps unsent draft,testing/v4/scenarios/S-19-offline-save-keeps-draft.md,coach-w1-voice-feedback-V4-S-19,1,no
+S-20,"Voice feedback happy path, four updates",testing/v4/scenarios/S-20-voice-happy-path-four-updates.md,coach-w1-voice-feedback-V4-S-20,1,no
+S-21,"Shared first name, needs assigning, approve blocked",testing/v4/scenarios/S-21-shared-first-name-needs-assigning.md,coach-w1-voice-feedback-V4-S-21,1,no
+S-22,Nickname/unknown name unassigned,testing/v4/scenarios/S-22-nickname-unknown-unassigned.md,coach-w1-voice-feedback-V4-S-22,1,no
+S-23,Cross-child mention refused,testing/v4/scenarios/S-23-cross-child-mention-refused.md,coach-w1-voice-feedback-V4-S-23,1,no
+S-24,"Transcription failure retry, 24h audio retention",testing/v4/scenarios/S-24-transcription-failure-retry.md,coach-w1-voice-feedback-V4-S-24,1,no
+S-25,180s recording auto-stop,testing/v4/scenarios/S-25-recording-180s-cap.md,coach-w1-voice-feedback-V4-S-25,1,no
+S-26,Photo without consent blocks publish,testing/v4/scenarios/S-26-photo-without-consent-blocked.md,core-class-media-V4-S-26,1,no
+S-27,"Monthly card thin month, approval withdrawn on change",testing/v4/scenarios/S-27-monthly-card-thin-month.md,coach-w5-tutor-extras-SC-003,1,no
+S-28,Home practice from ticked skills only,testing/v4/scenarios/S-28-home-practice-ticked-skills-only.md,coach-w5-tutor-extras-SC-004,1,no
+S-29,"UPI amount, I paid, single receipt on double confirm",testing/v4/scenarios/S-29-upi-link-i-paid-single-receipt.md,coach-w3-money-SC-001;coach-w3-money-SC-002;coach-w3-money-SC-003;coach-w3-money-SC-004;coach-w3-money-SC-005;coach-w3-money-SC-006;coach-w3-money-SC-007;coach-w3-money-SC-008;coach-w3-money-SC-009;coach-w3-money-SC-010;coach-w3-money-SC-026,11,no
+S-30,"Part payment, receipt reversal, reason required",testing/v4/scenarios/S-30-part-payment-reversal.md,coach-w3-money-SC-011;coach-w3-money-SC-012,2,no
+S-31,"Dispute, credit note cap, void rule",testing/v4/scenarios/S-31-dispute-credit-note-void.md,coach-w3-money-SC-013;coach-w3-money-SC-014;coach-w3-money-SC-015;coach-w3-money-SC-016;coach-w3-money-SC-017,5,no
+S-32,Follow-up cannot close with balance,testing/v4/scenarios/S-32-followup-cannot-close-with-balance.md,coach-w3-money-SC-018;coach-w3-money-SC-019,2,no
+S-33,"Cannot teach today cancels all, no health reason",testing/v4/scenarios/S-33-cannot-teach-today-cancels-all.md,cancel-reason-V4-S-33,1,no
+S-34,"Rain cancel, notice not yet sent, restore no duplicate",testing/v4/scenarios/S-34-rain-cancel-notice-not-sent.md,schedule-changes-V4-S-34,1,no
+S-35,"Make-up request/propose/accept, full class refused",testing/v4/scenarios/S-35-makeup-class-flow.md,makeup-classes-V4-S-35,1,no
+S-36,Hall rental ends within 45 days warns,testing/v4/scenarios/S-36-hall-rental-ends-soon.md,coach-w4-business-SC-015;coach-w4-business-SC-016,2,no
+S-37,"Missed 2 classes check-in, dismiss hides",testing/v4/scenarios/S-37-missed-two-classes-checkin.md,kind-checkins-V4-S-37,1,no
+S-38,"Block/report parent message, private case",testing/v4/scenarios/S-38-block-report-parent-message.md,parent-messages-V4-S-38,1,no
+S-39,"Announcement counts, send once, retry failed only",testing/v4/scenarios/S-39-announcement-send-once.md,class-announcements-V4-S-39,1,no
+S-40,Assistant limited to first-time attendance,testing/v4/scenarios/S-40-assistant-first-time-attendance-only.md,coach-w4-business-SC-011;coach-w4-business-SC-012;coach-w4-business-SC-013;coach-w4-business-SC-014,4,no
+S-41,"Child leaves, parent access ends, restore no re-enable",testing/v4/scenarios/S-41-child-leaves-parent-access-ends.md,coach-w1-families-SC-009;coach-w1-families-SC-010;coach-w1-families-SC-011,3,no
+S-42,"Camp with kit fee separate lines, cancel notifies",testing/v4/scenarios/S-42-camp-kit-fee-lines.md,coach-w5-tutor-extras-SC-005,1,no
+S-43,Problem report scrubbing,testing/v4/scenarios/S-43-problem-report-scrubbing.md,support-cases-V4-S-43,1,no
+S-44,Safeguarding alert failure shows call now,testing/v4/scenarios/S-44-urgent-safeguarding-call-now.md,safety-notes-V4-S-44,1,no
+S-45,Data export and closure request verification,testing/v4/scenarios/S-45-data-export-closure-request.md,account-export-closure-V4-S-45,1,no
+S-46,"Unsent drafts locked 7 days, sign-out warnings",testing/v4/scenarios/S-46-unsent-drafts-locked-7-days.md,login-signout-change-password-V4-S-46,1,no
