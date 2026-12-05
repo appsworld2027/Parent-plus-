@@ -69,6 +69,7 @@
     "check:docs": "node scripts/check-docs.mjs",
     "check:v4-strict": "V4_STRICT=1 vitest run testing/v4/unit",
     "check:v4-register": "node scripts/check-v4-register.mjs",
+    "check:v4-launch": "vitest run -c testing/v4/tools/vitest.launch.config.ts && playwright test -c testing/v4/tools/playwright.launch.config.ts",
     "check:v4-clock": "SHIFT_DAYS=${SHIFT_DAYS:-60} vitest run -c testing/v4/tools/vitest.clock.config.ts",
     "gate:v4": "V4_STRICT=1 vitest run testing/v4 && V4_STRICT=1 vitest run -c vitest.component.config.mts testing/v4 && node scripts/check-v4-register.mjs"
   },
