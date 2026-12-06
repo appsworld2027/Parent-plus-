@@ -8,8 +8,8 @@ test('S-03 T11 Pinch pots with Ria, Aarav, Kiara: double-click Create makes 1 ba
   await backend(page, { academy: true }); await login(page);
   await expect(page.getByText('Start with one class')).toBeVisible();
   await page.getByLabel('Class name', { exact: true }).fill('Pinch pots');
-  await page.getByLabel('Start time today', { exact: true }).fill('17:00');
-  await page.getByLabel('Children names', { exact: true }).fill('Ria\nAarav\nKiara');
+  await page.getByLabel('Start time today (24-hour)', { exact: true }).fill('17:00');
+  await page.getByLabel('First names, one per line', { exact: true }).fill('Ria\nAarav\nKiara');
   await page.getByRole('button', { name: 'Create my class', exact: true }).dblclick();
   await expect(page.getByText('0/3 marked')).toBeVisible();
   const counts = await page.evaluate(() => { const r = (window as any).__coachFixture.roster; return { batches: r.batches.length, students: r.students.length, names: r.students.map((s: any) => s.name).sort() }; });
@@ -19,9 +19,9 @@ test('S-03 T11 Pinch pots with Ria, Aarav, Kiara: double-click Create makes 1 ba
 test('S-03 T12 a blank class name and an empty names box are refused with a message and create nothing', async ({ page }) => {
   await backend(page, { academy: true }); await login(page);
   const go = page.getByRole('button', { name: 'Create my class', exact: true });
-  await page.getByLabel('Start time today', { exact: true }).fill('17:00'); await page.getByLabel('Children names', { exact: true }).fill('Ria');
+  await page.getByLabel('Start time today (24-hour)', { exact: true }).fill('17:00'); await page.getByLabel('First names, one per line', { exact: true }).fill('Ria');
   await go.click(); await expect(page.getByText('Enter a class name, up to 100 characters.')).toBeVisible();
-  await page.getByLabel('Class name', { exact: true }).fill('Pinch pots'); await page.getByLabel('Children names', { exact: true }).fill('  ');
+  await page.getByLabel('Class name', { exact: true }).fill('Pinch pots'); await page.getByLabel('First names, one per line', { exact: true }).fill('  ');
   await go.click(); await expect(page.getByText('Add at least one child so you can mark attendance.')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__coachFixture.roster.batches.length)).toBe(0);
 });
