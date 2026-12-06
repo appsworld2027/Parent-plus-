@@ -1,0 +1,19 @@
+Read-only Storage list API calls (POST /storage/v1/object/list/voice-notes, prefix = academy 4cc9d32d-53a7-4010-8fcd-f05f72aa62fa) made inside the app page with the coach's own session (voice-run.mjs listAudio, check-state.mjs).
+
+15:00:31Z (run QA-DEF-2701-d, after 5 notes drafted by the server: 93f1ce8b, 87fd547d, 1233eff8, e264165f, 6605e87a)
+200 []
+
+15:01:1xZ control (run QA-DEF-2702-control-502: voice-draft forced 502, no draft made) -> the listing does show a kept file, so [] above means removed, not hidden
+200 [{"name":"7ff5a756-8851-4877-8994-a92c44706dc2.audio","created_at":"2026-12-06T15:01:11.107Z","metadata":{"size":56122,"mimetype":"audio/webm"}}]
+
+15:01:51Z (after QA-DEF-1905 close-tab run 1: draft call had reached the server before the tab closed)
+Needs you: 6 voice note drafts to review
+200 [["7ff5a756-8851-4877-8994-a92c44706dc2.audio","2026-12-06T15:01:11.107Z"]]   (beb5ef8c drafted, audio removed)
+
+15:03:24Z (after QA-DEF-1905 fast close 0.3 s after Stop: create_voice_note sent, tab closed before upload)
+Needs you: 6 voice note drafts to review
+200 [["7ff5a756-8851-4877-8994-a92c44706dc2.audio","2026-12-06T15:01:11.107Z"]]
+
+15:06:02Z (about 2 min 13 s after QA-DEF-1905 variant b: upload done 15:03:47.758, voice-draft call held by Playwright, tab closed 15:03:49.621)
+Needs you: 6 voice note drafts to review (no new draft)
+200 [["54c9509d-138c-41ca-ad57-20b45d7d88b3.audio","2026-12-06T15:03:47.576Z"],["7ff5a756-8851-4877-8994-a92c44706dc2.audio","2026-12-06T15:01:11.107Z"]]
