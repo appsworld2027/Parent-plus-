@@ -32,7 +32,7 @@ export async function toClasses(page) {
   await page.getByText('Loading…').first().waitFor({ state: 'hidden', timeout: 30000 }).catch(() => {});
   await page.waitForTimeout(1000);
 }
-export async function jump(page, d) { await toClasses(page); await page.getByRole('button', { name: 'Jump to a date' }).click(); await page.getByLabel('Class date (YYYY-MM-DD)').fill(d); await page.getByRole('button', { name: 'Show date' }).click(); await page.waitForTimeout(2500); }
+export async function jump(page, d) { await toClasses(page); if (!await page.getByLabel('Class date (YYYY-MM-DD)').count()) await page.getByRole('button', { name: 'Jump to a date' }).click(); await page.getByLabel('Class date (YYYY-MM-DD)').fill(d); await page.getByRole('button', { name: 'Show date' }).click(); await page.waitForTimeout(2500); }
 export const R = {};
 export function rec(id, status, actual, ev = '') { R[id] = { status, actual, ev }; console.log('RESULT', id, status, '|', actual, '|', ev); }
 export async function step(page, name, fn) { try { await fn(); } catch (e) { console.log('STEPFAIL', name, String(e).split('\n')[0]); await shot(page, 'Q39-' + name + '--stepfail').catch(() => {}); console.log((await text(page).catch(() => '')).slice(0, 900).replace(/\n/g, ' | ')); } }
