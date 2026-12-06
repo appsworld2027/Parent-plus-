@@ -51,39 +51,50 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
   async function share() {
     if (shareLock.current) return; shareLock.current = true; try { await shareInner(); } finally { shareLock.current = false; }
   }
-  // Names the app knows (students and their contacts) are scrubbed too. If they cannot be read, the coach is told to check names themselves.
-  async function knownNames(): Promise<string[] | null> {
-    if (names) return names; if (!client) return null;
+  // Names the app knows (students and their contacts) are scrubbed too. If they cannot be read, nothing is prepared or shared (fail closed, G8 P96).
+  // capped: a list hit its read limit, so some names may be missing and the coach is warned.
+  const LIMITS = { students: 2000, contacts: 4000 };
+  async function knownNames(): Promise<{ list: string[]; capped: boolean } | null> {
+    if (names) return { list: names, capped: false }; if (!client) return null;
     try {
-      const [st, ct] = await Promise.all([client.from('students').select('name').eq('academy_id', academy).limit(2000), client.from('student_contacts').select('name').eq('academy_id', academy).limit(4000)]);
-      if (st.error || ct.error) return null; return [...(st.data ?? []), ...(ct.data ?? [])].map((r: { name?: unknown }) => (typeof r.name === 'string' ? r.name : '')).filter(Boolean);
+      const [st, ct] = await Promise.all([client.from('students').select('name').eq('academy_id', academy).limit(LIMITS.students), client.from('student_contacts').select('name').eq('academy_id', academy).limit(LIMITS.contacts)]);
+      if (st.error || ct.error) return null; const a = st.data ?? [], b = ct.data ?? [];
+      return { list: [...a, ...b].map((r: { name?: unknown }) => (typeof r.name === 'string' ? r.name : '')).filter(Boolean), capped: a.length >= LIMITS.students || b.length >= LIMITS.contacts };
     } catch { return null; }
   }
+  const NAMES_UNREAD = 'Student names could not be checked. Tap Prepare report and check it first.';
+  const typed = useRef(''); typed.current = problem;
+  const checked = useRef(false); // true only for a preview built with names the app could read
   async function prepare() {
     if (shareLock.current) return; shareLock.current = true;
     try {
-      if (!problem.trim()) { setPErr('Describe what went wrong.'); setPMsg(''); return; }
-      const known = await knownNames(); const note = scrubProblemText(problem.trim(), known ?? []);
-      const bad = checkProblemText(note); if (bad) { setPErr(bad); setPMsg(''); setPreview(''); return; }
-      setPErr(''); setPMsg(''); setPreview(buildProblemReport(note, build));
-      setPNote(known ? '' : 'Student names could not be checked. Remove any names yourself.');
+      const start = problem;
+      if (!start.trim()) { setPErr('Describe what went wrong.'); setPMsg(''); return; }
+      const known = await knownNames();
+      if (typed.current !== start) return; // the text changed during the lookup: this preview would be stale
+      if (!known) { setPErr(NAMES_UNREAD); setPMsg(''); setPreview(''); setPNote(''); checked.current = false; return; }
+      const note = scrubProblemText(start.trim(), known.list);
+      const bad = checkProblemText(note); if (bad) { setPErr(bad); setPMsg(''); setPreview(''); checked.current = false; return; }
+      setPErr(''); setPMsg(''); setPreview(buildProblemReport(note, build)); checked.current = true;
+      setPNote(known.capped ? 'Not every student name could be checked. Remove any names yourself.' : '');
     } finally { shareLock.current = false; }
   }
   async function shareInner() {
     // Only the confirmed preview leaves when one was prepared. Otherwise the typed text must pass the refusal check and is then
     // scrubbed of names the app knows (defence in depth, P87 review); if those names cannot be read, nothing leaves (fail closed).
     let body = preview;
+    if (body && !checked.current) { setPErr(NAMES_UNREAD); setPMsg(''); return; } // defence in depth: never share an unchecked preview
     if (!body) {
       const bad = checkProblemText(problem); if (bad) { setPErr(bad); setPMsg(''); return; }
-      const known = await knownNames(); if (!known) { setPErr('Student names could not be checked. Tap Prepare report and check it first.'); setPMsg(''); return; }
-      body = buildProblemReport(scrubProblemText(problem.trim(), known), build);
+      const known = await knownNames(); if (!known) { setPErr(NAMES_UNREAD); setPMsg(''); return; }
+      body = buildProblemReport(scrubProblemText(problem.trim(), known.list), build);
     }
-    setPErr(''); const ok = await deliver('coach-plus-problem.txt', body); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); setPreview(''); setPNote(''); } else setPErr('Could not open sharing. Nothing was sent.');
+    setPErr(''); const ok = await deliver('coach-plus-problem.txt', body); if (ok) { setPMsg('Report ready to share. Nothing was stored.'); setProblem(''); setPreview(''); setPNote(''); checked.current = false; } else setPErr('Could not open sharing. Nothing was sent.');
   }
   const report = <View style={s.sub}>
     <Text accessibilityRole="header" style={s.bold}>Report a problem</Text>
     <Text style={s.small}>Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.</Text>
-    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(cutChars(v, 500)); setPErr(''); setPreview(''); setPNote(''); }} placeholder="What went wrong? Do not include names or numbers." multiline style={s.input} />
+    <TextInput accessibilityLabel="Problem description" value={problem} onChangeText={v => { setProblem(cutChars(v, 500)); setPErr(''); setPreview(''); setPNote(''); checked.current = false; }} placeholder="What went wrong? Do not include names or numbers." multiline style={s.input} />
     <Btn label="Prepare report" soft onPress={() => { void prepare(); }} />
     {!!preview && <><TextInput accessibilityLabel="Report preview" value={preview} editable={false} multiline style={s.input} />
       <Text style={s.small}>(Check it yourself: other personal details may remain.)</Text>{!!pNote && <Text accessibilityRole="alert" style={s.err}>{pNote}</Text>}</>}
