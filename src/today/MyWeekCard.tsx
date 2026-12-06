@@ -74,7 +74,7 @@ export function WeekView({ week, onRetry, notes, children }: { week: Week | null
       {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={onRetry} style={s.link}>Retry</Text></View>}
       {week.empty && <Text style={s.hint}>{week.message}</Text>}
       {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{weekDayLabel(d.date)}</Text>
-        {d.items.map(i => <View key={`${d.date}-${i.id}`} style={s.item}><Text testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>
+        {d.items.map(i => <View key={`${d.date}-${i.id}`} style={s.item}><Text testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.crossAcademy ? ' · clashes with another academy' : ''}</Text>
           {!!i.warning && <Text testID="week-warning" style={s.warn}>{i.warning}</Text>}</View>)}</View>)}
     </>}{children}</View>;
 }
