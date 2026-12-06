@@ -41,4 +41,11 @@ describe('useTodayHeader', () => {
     expect(el.getAttribute('data-fees')).toBe('null');
     expect(out()).toBe('');
   });
+  // QA-DEF-3303 (P104): after "I cannot teach today" the header reloads (reload key), so a cancelled class is not shown as next.
+  it('HDR-R reloads when the reload key changes', async () => {
+    let calls = 0; const load = async () => { calls++; return data(calls === 1 ? 'Before cancel' : 'After cancel'); };
+    function P({ k }: { k: number }) { const h = useTodayHeader('a', 'Asia/Kolkata', true, load, k); return <div id="out">{h ? h.next?.batchName : 'none'}</div>; }
+    await act(async () => { root.render(<P k={0} />); }); await tick(); expect(out()).toBe('Before cancel');
+    await act(async () => { root.render(<P k={1} />); }); await tick(); expect(out()).toBe('After cancel'); expect(calls).toBe(2);
+  });
 });
