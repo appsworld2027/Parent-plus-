@@ -83,15 +83,14 @@ test.describe('Q11 defect re-checks', () => {
     expect(overlap.area).toBe(0);
   });
 
-  test('QA-DEF-507 Fees month chips end at the current month (v4: Oct, Nov, Dec)', async ({ page }) => {
-    test.fail(true, 'QA-DEF-507 open');
+  test('QA-DEF-507 (closed, not a defect) Fees month chips are previous, current and next month (v4: TODAY 28 Nov shows Oct, Nov, Dec)', async ({ page }) => {
     await coachHome(page); await page.getByRole('tab', { name: 'Fees', exact: true }).click();
     await page.waitForTimeout(1500); await shot(page, 'QA-DEF-507--fees');
     const text = await page.locator('body').innerText();
     const months = text.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g) ?? [];
     await record('QA-DEF-507', { months: months.slice(0, 12), today: new Date().toISOString() });
-    const next = new Date(); next.setMonth(next.getMonth() + 1);
-    expect(months).not.toContain(next.toLocaleString('en', { month: 'short' }));
+    const label = (offset: number) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + offset); return d.toLocaleString('en', { month: 'short' }); };
+    for (const m of [label(-1), label(0), label(1)]) expect(months).toContain(m);
   });
 
   test('QA-DEF-508 Post subtitle matches v4 review-before-publish copy', async ({ page }) => {
