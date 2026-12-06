@@ -74,7 +74,7 @@ test('failure retains draft and shows safe persistent feedback; sign-out warns a
   await expect(page.getByRole('alert')).toContainText('Your device draft is retained');
   await expect(page.getByRole('alert')).not.toContainText('Private note backend failure');
   await page.getByRole('button', { name: 'Start a new update', exact: true }).click();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();

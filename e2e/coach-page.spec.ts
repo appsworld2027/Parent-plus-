@@ -58,7 +58,7 @@ async function coachPageService(page: Page, options: { eligible: boolean; failSa
 async function open(page: Page, options: { eligible: boolean; failSave?: boolean }) {
   const store = newStore(); store.profiles[ids.coach] = complete(options.eligible ? 'verified' : 'pending');
   await providerBackend(page, store, 'coach'); await coachPageService(page, options); await login(page);
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await page.getByRole('button', { name: 'Open coach page for parents' }).click();
   await expect(page.getByRole('heading', { name: 'Coach page for parents' })).toBeVisible();
 }
@@ -89,7 +89,7 @@ test('coach-plus-trial-waitlist-X-001 visitor asks for a trial from the shared p
   await info.attach('visitor-request-confirmation', { body: await visitor.screenshot({ fullPage: true }), contentType: 'image/png' });
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('__visitor_requests') ?? '[]'));
   expect(stored).toEqual([{ id: 'visitor-1', child_name: 'Fictional Ria', guardian_phone: '9876543210', note: 'Saturday morning preferred', status: 'new', created_at: '2023-11-14T22:13:20.000Z' }]);
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Trials', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Trial requests from your page', exact: true })).toBeVisible();
   await expect(page.getByText('New · Fictional Ria · 9876543210', { exact: true })).toBeVisible();

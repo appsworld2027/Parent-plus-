@@ -53,7 +53,7 @@ test('V7 screens: monthly child card', async ({ page }) => {
 test('V7 screens: month child cards list', async ({ page }) => {
   await open(page, true);
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Child cards', exact: true }).click();
   await expect(page.getByRole('heading', { name: /^[A-Z][a-z]+ child cards$/ })).toBeVisible();
   await expect(page.getByText('Built from attendance, class topics and your observations. You approve each one.', { exact: true })).toBeVisible();
