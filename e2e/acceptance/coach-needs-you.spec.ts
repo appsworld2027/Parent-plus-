@@ -114,10 +114,15 @@ test('AC-08 archived students and ended enrolments are not counted', async ({ pa
   await expect(feedbackItem(page)).toContainText('1 child needs feedback');
 });
 
-test('AC-09 tapping the feedback item opens "Post update"', async ({ page }) => {
+// Contract change 6 Dec 2026, founder-requested (QA-DEF-1912): the item opens the list of those children; a child opens "Post update" for that child.
+test('AC-09 tapping the feedback item lists those children; tapping a child opens "Post update" for that child', async ({ page }) => {
   await openToday(page);
+  const ria = await page.evaluate(id => window.__coachFixture.roster.students.find(s => s.id === id)!.name, RIA);
   await feedbackItem(page).click();
+  await expect(page.getByRole('heading', { name: 'Children who need feedback', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: ria, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
+  await expect(page.getByText(ria, { exact: true }).first()).toBeVisible();
 });
 
 test('AC-10 an academy with no students shows "All caught up"', async ({ page }) => {
