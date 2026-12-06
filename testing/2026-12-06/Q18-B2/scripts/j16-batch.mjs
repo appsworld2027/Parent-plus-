@@ -1,0 +1,10 @@
+import { open, BASE, shot, texts, controls, signIn } from './lib.mjs';
+const { browser, page, log } = await open();
+page.on('response', async r => { if (r.url().includes('/rpc/') && /trial|visitor|enrol|waitlist|seat|sweep/.test(r.url())) console.log('RESP', r.url().split('rpc/')[1], r.status(), (await r.text()).slice(0, 220)); });
+await signIn(page, 'qa-q24-1206a-coach@example.test');
+await page.getByText('☰').first().click(); await page.waitForTimeout(800); await page.getByRole('button', { name: 'Trials', exact: true }).click(); await page.waitForTimeout(6000);
+await page.getByRole('button', { name: 'Mark Aarav Test as seen' }).first().click(); await page.waitForTimeout(3000);
+let t = await texts(page); let i = t.indexOf('Trials |'); console.log('SEEN', t.slice(i, i + 500)); await shot(page, 'Q24-TR', '02-marked-seen');
+await page.getByRole('button', { name: 'Open batches in Students' }).click(); await page.waitForTimeout(6000);
+t = await texts(page); console.log('STUDENTS', t.slice(0, 1500)); console.log(await controls(page)); await shot(page, 'Q24-TR', '03-students');
+console.log(JSON.stringify(log)); await browser.close();

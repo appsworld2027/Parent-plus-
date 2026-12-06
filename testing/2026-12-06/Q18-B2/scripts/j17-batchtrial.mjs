@@ -1,0 +1,10 @@
+import { open, BASE, shot, texts, controls, signIn } from './lib.mjs';
+const { browser, page, log } = await open();
+page.on('response', async r => { if (r.url().includes('/rpc/') && /trial|enrol|waitlist|seat|sweep|batch/.test(r.url())) console.log('RESP', r.url().split('rpc/')[1], r.status(), (await r.text()).slice(0, 220)); });
+await signIn(page, 'qa-q24-1206a-coach@example.test');
+await page.getByRole('tab', { name: 'Students' }).click(); await page.waitForTimeout(5000);
+await page.getByRole('button', { name: 'Batches', exact: true }).click(); await page.waitForTimeout(4000);
+let t = await texts(page); console.log('BATCHES', t.slice(0, 1600)); console.log(await controls(page)); await shot(page, 'Q24-TR', '04-batches');
+const open1 = page.getByRole('button', { name: /Pinch pots/ }).first(); await open1.click().catch(e => console.log('e', e.message.slice(0, 80))); await page.waitForTimeout(5000);
+t = await texts(page); console.log('BATCH', t.slice(0, 2500)); console.log(await controls(page)); await shot(page, 'Q24-TR', '05-batch');
+console.log(JSON.stringify(log)); await browser.close();
