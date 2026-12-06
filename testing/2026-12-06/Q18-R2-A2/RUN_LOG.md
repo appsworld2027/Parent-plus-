@@ -7,3 +7,9 @@
 
 ## Progress
 - Started; folder created (liveness push).
+- 15:14-15:20 UTC: fixture e2e (40 tests in 9 lane specs) on a private port 18134 (scripts/playwright.q39.config.ts; port 18081 was taken by another lane): run 1 39/40 (EX-E2E-01 timeout under load), run 2 40/40 with screenshots (vitest/e2e-fixture-shots.json, screenshots/e2e--*.png).
+- Vitest at the same tree (product code identical to df501d01; only e2e/qa-hosted specs differ): unit+db 33 files 278/278 (vitest/vitest-unit-db.json), component 13 files 75/75 (vitest/vitest-component.json).
+- Hosted runs through scripts/driver.mjs: one Node process holds an in-memory generated password (never written or printed) and runs job modules (scripts/jobs/*.mjs); outputs copied to scripts/out/*.out. Persistent browser profiles do not keep the session, so each driver restart needs a new account.
+- Accounts: r2a and r2b lost during script fixes (password gone with the process); r2c killed after a hung job; r2d used for jobs j01-j06 (15:23-15:47). At 15:47 the driver hung in j03d (lost-response cancel left "Cancelling…"), then the session stopped on the account usage limit (resumed 17:37 UTC); the r2d driver was gone, so its password is lost.
+- Script issues (not product): attendance open waited on "Not marked" text (fixed), Jump-to-date toggled the open panel closed (fixed in lib.mjs?v=2).
+- 17:37 UTC: resumed after the usage-limit stop; first push of results (229 rows written; pending rows NOT RUN "round 2 budget").
