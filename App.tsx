@@ -145,7 +145,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const voiceLaunchHandled = useCallback(() => setVoiceLaunch(null), []);
   const online = useOnline();
   const [needsYouLoadedFor, setNeedsYouLoadedFor] = useState<string | null>(null); // academy the lists below belong to
-  const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today');
+  const header = useTodayHeader(auth.academy?.id, auth.academy?.timezone ?? 'Asia/Kolkata', screen === 'Today', undefined, weekKey); // weekKey also bumps after "I cannot teach today" (QA-DEF-3303)
   const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
   // The role comes from the signed-in membership (the academy query is owner-scoped today, so it is 'owner'); a missing or unknown role is the least-privileged one.
   const role = appRole(auth.academy);
@@ -303,7 +303,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy && <CoachReactions academyId={auth.academy.id} />}
           {auth.academy && <CoachAnnounce academyId={auth.academy.id} />}
           {auth.academy && role !== 'Coach' && <UnwellCard key={`unwell-${auth.academy.id}`} onChanged={() => setWeekKey(k => k + 1)} academy={auth.academy} today={localParts(new Date().toISOString(), auth.academy.timezone).date} />}
-          {auth.academy && <TodayClasses academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
+          {auth.academy && <TodayClasses key={`today-classes-${weekKey}`} academy={auth.academy} onOpen={() => navigate('Schedule')} onOpenSession={session=>{setClassLaunch({session});navigate('Schedule');}} />}
           {auth.academy&&<ParentConnectionApprovals academy={auth.academy.id} disabled={formBusy} onWorking={setFormBusy} />}
           <Text style={styles.sectionTitle}>Your teaching workspace</Text>
           {auth.academy && <View style={styles.card}>

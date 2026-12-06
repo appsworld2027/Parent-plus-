@@ -20,12 +20,12 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('VisitorForm', () => {
   it('VT-01 a valid request is sent once, even on double tap, and the family is thanked', async () => {
     const calls: any[] = []; let release!: () => void; const gate = new Promise<void>(r => { release = r; });
-    await render(<VisitorForm token={tok} client={{ rpc: async (n, a) => { calls.push([n, a]); await gate; return { data: true, error: null }; } }} />);
+    await render(<VisitorForm token={tok} client={{ rpc: async (n, a) => { if (n === 'get_shared_page_batches') return { data: [], error: null }; calls.push([n, a]); await gate; return { data: true, error: null }; } }} />); // no batches: the simple form (v4 adds per-batch choice)
     await type('Child first name', 'Fictional Ria'); await type('Your phone number', '98765 43210'); const b = el('Send trial request')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
     expect(calls).toEqual([['submit_visitor_request', { p_token: tok, child_in: 'Fictional Ria', phone_in: '9876543210', note_in: '' }]]); expect(text()).toContain('The coach will contact you');
   });
   it('VT-02 missing name, bad phone, or an email in the note shows a message and sends nothing', async () => {
-    const calls: any[] = []; await render(<VisitorForm token={tok} client={{ rpc: async (n, a) => { calls.push(n); return { data: true, error: null }; } }} />);
+    const calls: any[] = []; await render(<VisitorForm token={tok} client={{ rpc: async (n, a) => { if (n !== 'get_shared_page_batches') calls.push(n); return { data: true, error: null }; } }} />);
     await click('Send trial request'); expect(text()).toContain('Enter the child'); await type('Child first name', 'Ria'); await type('Your phone number', '123'); await click('Send trial request'); expect(text()).toContain('phone number');
     await type('Your phone number', '9876543210'); await type('Note for the coach', 'mail me a@b.co'); await click('Send trial request'); expect(text()).toContain('Remove emails'); expect(calls).toHaveLength(0);
   });
