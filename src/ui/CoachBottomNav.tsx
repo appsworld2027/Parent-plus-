@@ -19,9 +19,11 @@ export function CoachBottomNav({ role = 'Owner', current, onSelect }: { role?: N
     {navTabsFor(role).map(tab => {
       const on = current === tab, post = tab === 'Post';
       return <Pressable key={tab} accessibilityRole="tab" accessibilityLabel={tab} accessibilityState={{ selected: on }}
-        aria-selected={on} aria-current={on ? 'page' : undefined} onPress={() => onSelect(tab)} style={[styles.item, on && styles.itemOn]}>
+        aria-selected={on} aria-current={on ? 'page' : undefined} onPress={() => onSelect(tab)}
+        // QA-DEF-2203: Space activates a tab as Enter does (ARIA tab pattern). Web only; native uses the accessibility action.
+        {...({ onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); onSelect(tab); } } } as object)} style={[styles.item, on && styles.itemOn]}>
         <View testID="nav-glyph" style={post ? styles.postGlyph : styles.glyph}><Text style={[styles.glyphText, on && styles.glyphTextOn, post && styles.postGlyphText]}>{GLYPH[tab]}</Text></View>
-        <Text style={[styles.label, on && styles.labelOn]}>{tab}</Text>
+        <Text numberOfLines={1} style={[styles.label, on && styles.labelOn]}>{tab}</Text>
       </Pressable>;
     })}
   </View>;
@@ -29,13 +31,13 @@ export function CoachBottomNav({ role = 'Owner', current, onSelect }: { role?: N
 
 const styles = StyleSheet.create({
   nav: { flexDirection: 'row', marginHorizontal: 10, marginBottom: 10, backgroundColor: v4.color.navBg, borderWidth: 1, borderColor: v4.color.line, borderRadius: v4.radius.nav, paddingVertical: 6, paddingHorizontal: 4 },
-  item: { flex: 1, minHeight: 48, borderRadius: v4.radius.navItem, alignItems: 'center', justifyContent: 'center', gap: 2 },
+  item: { flex: 1, minWidth: 0, minHeight: 48, paddingHorizontal: 2, borderRadius: v4.radius.navItem, alignItems: 'center', justifyContent: 'center', gap: 2 },
   itemOn: { backgroundColor: v4.color.soft },
   glyph: { height: 24, alignItems: 'center', justifyContent: 'center' },
   glyphText: { color: v4.color.mut, fontSize: v4.size.navGlyph },
   glyphTextOn: { color: v4.color.ink },
   postGlyph: { width: 46, height: 34, borderRadius: v4.radius.navItem, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.53, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
   postGlyphText: { color: c.black, fontSize: 26, lineHeight: 30 },
-  label: { color: v4.color.mut, fontSize: v4.size.navLabel, fontWeight: '600' },
+  label: { color: v4.color.mut, fontSize: v4.size.navLabel, fontWeight: '600', maxWidth: '100%', whiteSpace: 'nowrap', textOverflow: 'ellipsis', overflow: 'hidden' } as object,
   labelOn: { color: v4.color.ink },
 });
