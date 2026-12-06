@@ -86,6 +86,9 @@ import type { Observation } from './src/observations/model';
 import type { Recipient } from './src/observations/model';
 
 
+// QA-DEF-2907: developer diagnostics (connection status, sanitized report, development checks) are a dev-only route,
+// opened with ?devtools=1 on web. Coaches see only the case list on Support and safety. Read once at start-up.
+const devTools = Platform.OS === 'web' && typeof globalThis.location !== 'undefined' && new URLSearchParams(globalThis.location.search).get('devtools') === '1';
 type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps' | 'Support';
 const glyphs: Record<string, string> = { Today: 'home', Schedule: 'cal', Post: 'plus', Students: 'users', Fees: 'wallet', Profile: 'users', Listing: 'star' };
 const stages: Record<string, { title: string; body: string; detail: string }> = {
@@ -352,8 +355,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'support' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Support and safety</Text>
           <Text style={styles.subtitle}>Cases and moderation</Text>
-          {auth.academy && <SupportCasesCard academy={auth.academy.id} />}
-          <View style={styles.card}>
+          {auth.academy ? <SupportCasesCard academy={auth.academy.id} /> : <Text style={styles.small}>Sign in to see and open your support cases. Not an emergency service. In immediate danger, call 112.</Text>}
+          {devTools && <><View style={styles.card}>
             <Text style={styles.sectionTitle}>Connection status</Text>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Public configuration</Text><Text style={styles.statusValue}>{appConfig.configured ? 'Provided' : 'Not configured'}</Text></View>
             <View style={styles.statusRow}><Text style={styles.statusLabel}>Supabase connection</Text><Text style={styles.statusValue}>{auth.academy ? 'Workspace loaded' : 'Not verified'}</Text></View>
@@ -373,9 +376,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="Run safe error check" secondary onPress={runDiagnostic} />
             <Action label="Test screen recovery" secondary onPress={() => setCrash(true)} />
           </View>}
+          </>}
           {!!notice && <Text style={styles.notice}>{notice}</Text>}
           <FontLicense />
-          {!!report && <View style={styles.card}><Text style={styles.sectionTitle}>Sanitized report</Text><Text selectable testID="diagnostic-report" style={styles.report}>{report}</Text></View>}
+          {devTools && !!report && <View style={styles.card}><Text style={styles.sectionTitle}>Sanitized report</Text><Text selectable testID="diagnostic-report" style={styles.report}>{report}</Text></View>}
         </> : <>
           <Text accessibilityRole="header" style={styles.heading}>{notBuiltTitle}</Text>
           <View style={styles.empty}>
