@@ -107,4 +107,13 @@ describe('ClassCloseKit interaction', () => {
     expect(text()).toContain('Saved 1 private note'); expect([...host.querySelectorAll('[role="alert"]')].some(a => /Saved 1/.test(a.textContent ?? ''))).toBe(false);
     expect(el('Fictional Ria: Joined in')!.getAttribute('role')).toBe('button');
   });
+  // QA-DEF-3602 (P104): clearing the text, or leaving only spaces, says why Preview is off.
+  it('QA-DEF-3602 empty or spaces-only text shows a plain message, not just a disabled Preview', async () => {
+    await mount();
+    await type('Class update text', 'We rolled clay');
+    await type('Class update text', '');
+    expect(host.textContent).toContain('Write the class update first.');
+    await type('Class update text', '     ');
+    expect(host.textContent).toContain('Write the class update first.');
+  });
 });
