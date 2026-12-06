@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q36
+**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q46 (Q36-Q45 taken by Q18 helpers, 6 Dec)
 
 
 ## Sessions
@@ -70,6 +70,16 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 |   Q28 | closed | `Closed \| Q28 \| Security and role isolation` | helper agent | Q18 | qa/q18-lane-s | lane S: authorization, security, privacy rows of all coach features (389) | **done**, merged into integration (738ed973); results, remarks, defects in `testing/2026-12-06/Q18-*/` |
 |   Q29 | closed | `Closed \| Q29 \| Parity, responsive, performance` | helper agent | Q18 | qa/q18-lane-d2 | lane D2: prototype parity, visual, responsive, compatibility, performance (247) | **done**, merged into integration (b14825c3); results, remarks, defects in `testing/2026-12-06/Q18-*/` |
 |   Q23 | done | `Closed \| Q23 \| Independent reviewer` | helper agent | Q18 | `qa/q18-review` @ 710799b5 (merged) | lane E | NOT READY: 7 S2 blocking; 5 false positives, 7 false negatives corrected |
+|   Q36 | closed | `Closed \| Q36 \| Account journeys` | helper agent | Q18 | qa/q31-account-journeys (PR #344) | Q20/Q25 checks moved into write-journeys (run-scoped accounts, no stored passwords); briefed as "Q31" before the Q30 clash was seen | PR #344 open; Q20-P02 BLOCKED until QA-DEF-301 |
+|   Q37 | closed | `Closed \| Q37 \| Fix retest (voice)` | helper agent | Q18 | qa/q32-fix-retest @ d1300bf7 (merged into integration) | hosted retest of #332; briefed as "Q32" | 1903 fixed, 2701 partial, 2702 fixed for new notes, 1902/1904/1905 open |
+|   Q38 | active | `Claude QA \| Q38 \| Coach login, Today, voice (R2)` | helper agent | Q18 | qa/q18-r2-a | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RA 296; briefed as "Q33"; defects QA-DEF-33xx | running |
+|   Q39 | active | `Claude QA \| Q39 \| Coach classes and attendance (R2)` | helper agent | Q18 | qa/q18-r2-a2 | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RA2 229; briefed as "Q34"; defects QA-DEF-34xx | running |
+|   Q40 | active | `Claude QA \| Q40 \| Coach money and families (R2)` | helper agent | Q18 | qa/q18-r2-b1 | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RB1 302; briefed as "Q35"; defects QA-DEF-35xx | running |
+|   Q41 | active | `Claude QA \| Q41 \| Coach growth and trials (R2)` | helper agent | Q18 | qa/q18-r2-b2 | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RB2 310; briefed as "Q36"; defects QA-DEF-36xx | running |
+|   Q42 | active | `Claude QA \| Q42 \| Coach progress, reports, menu (R2)` | helper agent | Q18 | qa/q18-r2-b3 | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RB3 279; briefed as "Q37"; defects QA-DEF-37xx | running |
+|   Q43 | active | `Claude QA \| Q43 \| Parent app (R2)` | helper agent | Q18 | qa/q18-r2-c | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RC 134; briefed as "Q38"; defects QA-DEF-38xx | running |
+|   Q44 | active | `Claude QA \| Q44 \| Accessibility, parity, performance (R2)` | helper agent | Q18 | qa/q18-r2-d | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RD 265; briefed as "Q39"; defects QA-DEF-39xx | running |
+|   Q45 | active | `Claude QA \| Q45 \| Security and role isolation (R2)` | helper agent | Q18 | qa/q18-r2-s | round 2 on df501d01 (dpl_EWbeB35HCjg37HooM7o2tdiR3T8n), lane RS 154; briefed as "Q40"; defects QA-DEF-40xx | running |
 
 Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec); Q30 to Q35 (follow-up evidence merged, hosted Dev cycle blocked).
 
