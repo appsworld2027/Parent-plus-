@@ -36,3 +36,6 @@ Accounts: qa-q39-r2a-coach@example.test (Q44 Test Academy; students Ria, Aarav, 
 
 ## Verification
 `npm run check` on 812263dd (this branch): typecheck OK; unit 303 files, 3039 passed + 2 expected fail; component 119 files, 838 passed; check:docs 0 problems; check:v4-register OK; exit 0.
+
+## Independent review Q49 (6 Dec), applied by Q18
+48 big-data rows that were PASS on host-screen timing alone (one shared screenshot per host screen) were downgraded to NOT RUN in testing/test-pack/scenarios.csv: the feature action itself was not timed or shown with big data. The timings stay in actual_result. Re-verify per feature in a later round.
