@@ -132,3 +132,12 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **Report:** `python3 scripts/qa_report.py` → testing/reports/2026-12-05/QA_Report.html + .xlsx. 302 of 3,675 executed: PASS 190, FAIL 109, BLOCKED 3, NOT RUN 3,373. Readiness **NOT READY** (open S2: QA-DEF-201/506, 301, 501, 502, 503, 902).
 - **Screenshot gap:** 10 UI PASS rows without a test_id-named screenshot (Q8 V4 rows S-02, S-17..S-21, S-23..S-26; evidence run.txt). Per README 0.3 these need screenshots or re-status to BLOCKED by the next lane run. 6 PASS rows rest on browserless Vitest only.
 - **Verified:** headless Chrome render (0 broken images, filters work), Excel 253 + 9 + 12 images anchored on their own rows, pytest 15/15.
+
+## Q15 Coach V5-V8 hands-on (6 Dec 2026)
+**Target:** `MM/development` @ 4ad87d4e; preview READY `dpl_J4gj5qmikoWb5SJYYZkBmbCdqp2D` (cdj7uzp24, githubCommitSha verified via Vercel connector); backend parentplus-dev (bundle checked). Branch `qa/run-20261206-coach-v5v8` (no PR). Evidence `testing/2026-12-06/Q15-coach-v5v8/` (RUN_LOG.md, results.csv, REMARKS.csv, DEFECTS.md).
+- **Rows (134):** PASS 80 · FAIL 18 · NOT RUN 36 (coach-w1-families, coach-w3-money, coach-w4-business, coach-w5-tutor-extras + 10 S-traced V4/V8 rows). Real sign-up accounts (run q159a0a5), real UI writes; browserless strict suites at 4ad87d4e for Unit/Database rows.
+- **Write journeys:** 24 run, 14 passed; 5 failed only on the guard allow-list / text drift (QA-DEF-1501, guard edit refused to the session, needs the guard owner), 3 by QA-DEF-902, 2 skipped by prerequisite.
+- **New defects:** S2 QA-DEF-1504 (parent has no pay screen / I have paid), 1507 (Coach-role staff gets empty owner-like workspace), 1512 (workshop cancel never reaches family); S3 1502, 1503, 1505, 1506, 1508, 1510, 1511, 1514, 1516; S4 1501 (test), 1509, 1513, 1515.
+- **Re-checks:** 201/506 fixed; 902 partly fixed (My Class Page own view; Teaching Path, Child cards, Packs/terms/camps still mis-routed); 507 and 1102 still reproduce; 301 not re-checkable (this run wrote those tables).
+- **Remarks:** 24 screens × 6 categories (144 rows) in REMARKS.csv; one remark on 28 pack rows.
+- **Cleanup:** not done (no service key); leftovers listed in RUN_LOG.md section 7. `qa_report.py` not run by this lane (orchestrator consolidates).

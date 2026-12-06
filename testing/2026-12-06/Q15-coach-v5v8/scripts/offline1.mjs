@@ -1,0 +1,28 @@
+import fs from 'node:fs';
+import { launch, page, signIn, text, shot, RUN, priv } from './lib.mjs';
+const { run } = priv(); const student = `QA Second ${run}`;
+const res = {}; const b = await launch(); const p = await page(b);
+const lines = async () => (await text(p)).split('\n').filter(l => /balance|recorded|not saved|offline|connection|could not|try again|credit|internet/i.test(l)).slice(0, 10);
+await signIn(p, 'coach'); await p.getByRole('tab', { name: 'Fees', exact: true }).waitFor({ timeout: 30000 });
+await p.getByRole('tab', { name: 'Fees', exact: true }).click(); await p.getByRole('heading', { name: 'Fees', exact: true }).waitFor();
+await p.getByRole('button', { name: 'Create monthly invoices', exact: true }).click(); await p.waitForTimeout(1000);
+console.log((await text(p)).split('\n').filter(l=>/invoice|QA |Jan|Feb|Dec|₹/.test(l)).slice(0,12));
+await p.getByRole('button', { name: 'Create these invoices', exact: true }).click(); await p.waitForTimeout(600);
+await p.getByRole('button', { name: 'Confirm fee save', exact: true }).click(); await p.waitForTimeout(3000);
+res.created = await lines(); res.createdAll=(await text(p)).split('\n').filter(l=>/invoice|QA /i.test(l)).slice(0,8);
+await p.getByRole('button', { name: 'Open invoice for ' + student, exact: true }).first().click(); await p.waitForTimeout(1500);
+res.head = (await text(p)).split('\n').filter(l => / · 20\d\d-\d\d|Balance/.test(l)).slice(0, 3);
+// offline credit note
+await p.getByLabel('Credit amount in rupees', { exact: true }).fill('50'); await p.getByLabel('Credit reason', { exact: true }).fill('QA offline credit');
+await p.context().setOffline(true);
+await p.getByRole('button', { name: 'Issue credit note', exact: true }).click(); await p.waitForTimeout(4000);
+res.offlineCredit = await lines(); await shot(p, 'coach-w3-money-Q7-004', 'offline-credit-note');
+await p.context().setOffline(false); await p.waitForTimeout(1500);
+await p.getByRole('button', { name: 'Refresh invoice', exact: true }).click(); await p.waitForTimeout(3000);
+res.afterOnlineRefresh = await lines(); await shot(p, 'coach-w3-money-Q7-004', 'online-after-refresh');
+await p.getByLabel('Credit amount in rupees', { exact: true }).fill('50'); await p.getByLabel('Credit reason', { exact: true }).fill('QA offline credit retry');
+await p.getByRole('button', { name: 'Issue credit note', exact: true }).click(); await p.waitForTimeout(3500);
+res.retry = await lines(); await shot(p, 'coach-w3-money-Q7-004', 'retry-online-credit-once', { full: true });
+fs.writeFileSync(RUN + '/diagnostics/offline1.json', JSON.stringify({ res, diag: p.diag }, null, 2));
+console.log(JSON.stringify(res, null, 1));
+await b.close();

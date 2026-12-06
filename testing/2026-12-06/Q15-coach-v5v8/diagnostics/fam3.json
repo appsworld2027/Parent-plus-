@@ -1,0 +1,87 @@
+{
+  "res": {
+    "emptyBtn": "DISABLED",
+    "empty": [
+      "Create an invitation for QA Second q159a0a5. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.",
+      "Intended guardian email",
+      "☐ I checked this guardian email for QA Second q159a0a5.",
+      "Create Parent invitation",
+      "Check Parent connection",
+      "Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian."
+    ],
+    "badBtn": "DISABLED",
+    "bad": [
+      "Create an invitation for QA Second q159a0a5. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.",
+      "Intended guardian email",
+      "☐ I checked this guardian email for QA Second q159a0a5.",
+      "Create Parent invitation",
+      "Check Parent connection",
+      "Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian."
+    ],
+    "uncheckedBtn": "DISABLED",
+    "unchecked": [
+      "Create an invitation for QA Second q159a0a5. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.",
+      "Intended guardian email",
+      "☐ I checked this guardian email for QA Second q159a0a5.",
+      "Create Parent invitation",
+      "Check Parent connection",
+      "Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian."
+    ],
+    "checkboxes": [
+      "I checked the intended guardian email|checkbox"
+    ],
+    "validBtn": "clicked",
+    "codeShown": true,
+    "codeFormat": true,
+    "created": [
+      "Create an invitation for QA Second q159a0a5. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.",
+      "Intended guardian email",
+      "☑ I checked this guardian email for QA Second q159a0a5.",
+      "Create Parent invitation",
+      "Check Parent connection",
+      "Invitation created. Share it privately with the intended guardian.",
+      "Only the entered verified guardian email can claim this. Single use · expires in 48 hours · replaces older unused invitations. No parent message has been sent.",
+      "[redacted QA invitation code]",
+      "Copy Parent invitation",
+      "Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian."
+    ],
+    "buttons": [
+      "‹",
+      "🔔",
+      "☰",
+      "‹ All families",
+      "Create Parent invitation",
+      "Check Parent connection",
+      "Copy Parent invitation",
+      "Refresh Parent requests"
+    ],
+    "childNameInShareable": true,
+    "familiesAfter": [
+      "Families connected",
+      "1 of 2 families connected",
+      "0 updates held for 0 families.",
+      "1 of 2 connected",
+      "0 of 0 connected",
+      "Not connected yet",
+      "QA Second q159a0a5",
+      "Invited",
+      "Invite ›",
+      "QA Student q159a0a5"
+    ],
+    "connected": "All families\nQA Student q159a0a5\nConnected\nDisconnect parent\nNew update from your coach\nQA Student q159a0a5 · QA-q159a0a5-Batch\nNo updates yet.\nOnly QA Student q159a0a5’s information is shown. Nothing about other families.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "connectedButtons": [
+      "‹",
+      "🔔",
+      "☰",
+      "‹ All families",
+      "Disconnect parent"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 75
+  }
+}

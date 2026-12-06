@@ -1,0 +1,3 @@
+{"at":"2026-12-06T03:02:25.476Z","step":"signup","role":"coach","status":200,"diag":{"console":[],"pageErrors":[],"failed":[],"http4xx5xx":[],"requests":8}}
+{"at":"2026-12-06T03:02:31.896Z","step":"signup","role":"parent","status":200,"diag":{"console":[],"pageErrors":[],"failed":[],"http4xx5xx":[],"requests":6}}
+{"at":"2026-12-06T03:02:37.902Z","step":"signup","role":"staff","status":200,"diag":{"console":[],"pageErrors":[],"failed":[],"http4xx5xx":[],"requests":8}}

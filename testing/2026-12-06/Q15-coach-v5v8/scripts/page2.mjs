@@ -1,0 +1,10 @@
+import { launch, page, signIn, text } from './lib.mjs';
+const b = await launch(); const p = await page(b);
+p.on('response', async r => { if (r.url().includes('save_coach_page')) console.log(r.status(), (await r.text()).slice(0, 300)); });
+const menu = async (row) => { await p.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await p.getByRole('heading', { name: 'New in v3', exact: true }).waitFor(); await p.getByRole('button', { name: row, exact: true }).click(); await p.waitForTimeout(2500); };
+await signIn(p, 'coach'); await p.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 30000 });
+await menu('My Class Page');
+const F = l => p.getByLabel(l, { exact: true });
+await F('Activity').fill('Clay modelling'); await F('About your classes').fill('Small friendly clay classes for young children, learning by doing.'); await F('Age group').fill('4 to 7'); await F('Area or city').fill('Bengaluru'); await F('Price note').fill('');
+await p.getByRole('button', { name: 'Save draft', exact: true }).click(); await p.waitForTimeout(3000);
+await b.close();

@@ -1,0 +1,54 @@
+{
+  "res": {
+    "created": [],
+    "createdAll": [
+      "Invoice created. Its amount is fixed. No payment request was sent.",
+      "QA Second q159a0a5",
+      "QA Student q159a0a5",
+      "Create monthly invoices"
+    ],
+    "head": [
+      "QA Second q159a0a5 · 2027-01",
+      "Balance ₹2,500"
+    ],
+    "offlineCredit": [
+      "You are offline. Saved data may be out of date. Changes are refused or kept as drafts.",
+      "Balance ₹2,500",
+      "Recorded received: ₹0. Manual entries are not gateway verified.",
+      "None recorded.",
+      "Credit note",
+      "This lowers what the family owes. It cannot be more than the balance.",
+      "Not saved. The balance may have changed. Refresh and try again.",
+      "Issue credit note"
+    ],
+    "afterOnlineRefresh": [
+      "Balance ₹2,500",
+      "Recorded received: ₹0. Manual entries are not gateway verified.",
+      "None recorded.",
+      "Credit note",
+      "This lowers what the family owes. It cannot be more than the balance.",
+      "Not saved. The balance may have changed. Refresh and try again.",
+      "Issue credit note"
+    ],
+    "retry": [
+      "Balance ₹2,450",
+      "Recorded received: ₹0. Manual entries are not gateway verified.",
+      "None recorded.",
+      "Credit note",
+      "This lowers what the family owes. It cannot be more than the balance.",
+      "Credit note recorded.",
+      "Issue credit note"
+    ]
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    ],
+    "pageErrors": [],
+    "failed": [
+      "POST /rest/v1/rpc/issue_fee_credit_note net::ERR_INTERNET_DISCONNECTED"
+    ],
+    "http4xx5xx": [],
+    "requests": 90
+  }
+}
