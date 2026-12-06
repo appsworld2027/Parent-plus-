@@ -33,9 +33,17 @@ test('MENU-02 rows open their existing screens', async ({ page }) => {
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
   await row(page, 'Batches').click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
-  await row(page, 'Updates').click();
-  await expect(page.getByRole('tab', { name: 'Post', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+// QA-DEF-902 / QA-DEF-2208 / QA-DEF-2506 (P104): Updates, My Teaching Path and Quick start open their own v4 pages (V.updates, V.paths, V.quick), never a tab.
+test('MENU-07 Updates, My Teaching Path and Quick start open their v4 pages with a way back', async ({ page }) => {
+  await menu(page);
+  for (const [name, heading] of [['Updates', 'Updates'], ['My Teaching Path', 'My Teaching Path'], ['Quick start', 'Start with one class']] as const) {
+    await row(page, name).click();
+    await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+    await expect(page.locator('[role="tab"][aria-current="page"]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Go back', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
+  }
 });
 test('MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu', async ({ page }) => {
   await menu(page);
@@ -80,4 +88,13 @@ test('MENU-07 the Signed in toast goes away by itself', async ({ page }) => {
   const toast = page.getByTestId('action-feedback').filter({ hasText: 'Signed in' });
   await expect(toast).toBeVisible({ timeout: 15000 });
   await expect(toast).toHaveCount(0, { timeout: 9000 });
+});
+// QA-DEF-2208 (P104): Today "Speak feedback" opens the v4 Speak screen (V.speak), not the typed Post form.
+test('TODAY-SPEAK Speak feedback on Today opens the Speak screen', async ({ page }) => {
+  await backend(page, { academy: true, readyClass: true }); await login(page);
+  await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: 'Speak feedback', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Speak feedback', exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Post', exact: true })).not.toHaveAttribute('aria-current', 'page');
 });
