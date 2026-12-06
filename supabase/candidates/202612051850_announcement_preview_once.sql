@@ -21,6 +21,8 @@ begin
   if char_length(clean) not between 1 and 500 then raise exception 'Message must be 1 to 500 characters' using errcode = '22023'; end if;
   if exists (select 1 from public.batch_announcements x where x.batch_id = b.id and x.body = clean and x.created_at > now() - interval '24 hours') then
     raise exception 'This message was already sent to this class today' using errcode = '23505'; end if;
+  -- Keep the broadcast rate limit added after the first candidate (present on the hosted project; absent on a bare disposable database).
+  if to_regprocedure('coach_private.claim_broadcast(uuid,text)') is not null then execute 'select coach_private.claim_broadcast($1,$2)' using b.id, 'announcement'; end if;
   insert into public.batch_announcements(academy_id, batch_id, body, created_by) values (b.academy_id, b.id, clean, auth.uid()) returning id into new_id;
   return new_id;
 end $$;

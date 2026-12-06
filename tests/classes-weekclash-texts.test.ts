@@ -11,7 +11,7 @@ describe('week warning sentences', () => {
   });
   it('20 and 29 minutes between two places warn with the minutes, 30 does not', () => {
     const gap = (m: number) => weekWarningTexts([batch('1', 'Hall 1', '2026-12-05T11:30:00.000Z', '2026-12-05T12:30:00.000Z'), batch('2', 'Ground 2', new Date(Date.parse('2026-12-05T12:30:00.000Z') + m * 60000).toISOString(), new Date(Date.parse('2026-12-05T12:30:00.000Z') + m * 60000 + 3600000).toISOString())]);
-    expect(gap(20).get('1')).toBe('Only 20 minutes to reach the next place.'); expect(gap(29).get('2')).toBe('Only 29 minutes to reach the next place.'); expect(gap(30).size).toBe(0);
+    expect(gap(20).get('2')).toBe('Only 20 minutes to reach the next place.'); expect(gap(20).has('1')).toBe(false); /* v4: on the later item only */ expect(gap(29).get('2')).toBe('Only 29 minutes to reach the next place.'); expect(gap(30).size).toBe(0);
   });
   it('same place back to back is no warning', () => { expect(weekWarningTexts([batch('1', 'Hall 1', '2026-12-05T11:30:00.000Z', '2026-12-05T12:30:00.000Z'), batch('2', 'Hall 1', '2026-12-05T12:40:00.000Z', '2026-12-05T13:40:00.000Z')]).size).toBe(0); });
 });
