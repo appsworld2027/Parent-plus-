@@ -1,5 +1,5 @@
 export const RUN = 'q21r1';
-export const PW = 'Fictional-Q21-correct-horse-battery';
+export const PW = process.env.Q21_TEST_PASSWORD; if (!PW) throw new Error('set Q21_TEST_PASSWORD (fictional dev accounts)');
 export const EM = who => `qa-q21-${RUN}-${who}@example.test`;
 export const ACADEMY = `Q21 Fictional Academy ${RUN}`;
 export const BATCH = `Q21 Clay ${RUN}`;

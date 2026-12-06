@@ -9,9 +9,12 @@ Target `605aba0f8dd605a63aef99edbc566c8ca751b9f1`, preview https://parent-plus-v
 | QA-DEF-2103 | S3 | Parent attendance shows class times in UTC, not the academy time zone; past classes read "scheduled" | no (needs signed-in attendance; write journey) |
 | QA-DEF-2104 | S3 | Family plan with end time before start time gives a generic "could not be confirmed… Retry family connection" error, no field message | no (fixture accepts the row) |
 | QA-DEF-2105 | S4 | Offline message send says the conversation "may be blocked, the connection ended, or you sent too many messages" | no |
-| QA-DEF-2106 | S3 | parentplus-dev does not require email verification, but the sign-up copy says "verify your email" and identity rules rely on a verified email | no (environment config) |
+| QA-DEF-2106 | S4 | Sign-up copy says "verify your email" but no verification step exists (no-confirmation is a founder decision until launch, DEBT-21) | no (copy) |
 | QA-DEF-2107 | S4 | After a parent disconnects a coach, Explore still lists "Connection request: approved" for that link | no |
 | QA-DEF-2108 | S4 | Stale success notice ("Message saved.") stays on screen next to later, unrelated failures (signal, reaction) | no |
+| QA-DEF-2109 | S4 | Connection, signal, reaction, message and family-form errors carry no support reference (attendance and sign-up do) | no |
+| QA-DEF-2110 | S3 | Sign-up with an email that already has an account says "Check your connection and try again" instead of directing to sign in | no (would create accounts) |
+| QA-DEF-2111 | S3 | Ticking a family to-do saves it, but the checkbox and "Open to-dos" count do not change until reload | no (write journey) |
 
 Re-checks of earlier defects (all still reproduce on 605aba0f): QA-DEF-502, QA-DEF-503, QA-DEF-504 (Parent part), QA-DEF-509 (Parent part), QA-DEF-601 (now also on the empty family form, the refused invitation and the family-plan error). Details at the end.
 
@@ -53,12 +56,13 @@ Re-checks of earlier defects (all still reproduce on 605aba0f): QA-DEF-502, QA-D
 - Evidence: `screenshots/p-messages-SC-009--01-offline-send.png`, `--02-retry-online.png`.
 - Suspected: `src/messages/service.ts` error mapping (network errors fall into the refusal copy).
 
-## QA-DEF-2106 (S3) Email verification not enforced on dev, copy says it is
+## QA-DEF-2106 (S4, copy) Sign-up promises email verification that does not happen
+- Note: no e-mail confirmation until launch is a recorded founder decision (AGENTS.md section 8, 5 Dec 2026 evening; DEBT-21). The defect is only the copy mismatch; core-parent-identity-X-035 is NOT APPLICABLE until launch.
 - Steps: sign up at /parent with qa-q21-q21r1-parentA@example.test.
 - Expected (PRD P1.1 "without implying an account exists until verified"; sign-up copy "verify your email"; parent identity rules use the "verified email"): a verification step before the family workspace.
 - Actual: the account is signed in immediately (POST /auth/v1/signup 200 then family setup). core-parent-identity-X-035 (unverified email cannot connect) cannot be produced on this backend.
 - Evidence: `screenshots/Q21-parentA--01-signup-submitted.png`, `--02-family-setup.png`, `diag-02-parentA.json`.
-- Suspected: Supabase Auth "Confirm email" setting on parentplus-dev (environment), or copy. Needs a product decision for the pilot.
+- Suspected: sign-up copy in the shared auth screen (`App.tsx` / auth component): drop "verify your email" until DEBT-21 is re-enabled.
 
 ## QA-DEF-2107 (S4) "Connection request: approved" after disconnect
 - Steps: parent B disconnects "Q21 Fictional Academy q21r1" (Explore → Disconnect → tick → Confirm). Coach re-invites, B claims, coach rejects. Open Explore.
@@ -71,6 +75,25 @@ Re-checks of earlier defects (all still reproduce on 605aba0f): QA-DEF-502, QA-D
 - Actual: alerts read "…could not be confirmed… / Message saved." and "Message saved. / Your reaction could not be sent." at the same time.
 - Evidence: `diag-09-workspace.json` (offline-signal, offline-reaction), `screenshots/p-quick-signals-SC-009--01-offline.png`, `screenshots/p-reactions-SC-006--01-offline.png`.
 - Suspected: `src/messages/MessageThread.tsx` notice is never cleared.
+
+## QA-DEF-2109 (S4) No support reference on most Parent errors
+- Observed: attendance failure "Reference: PP-GGQUV7-1" and sign-up failure "Reference: PP-0XZI8H-1" carry a reference; invitation refusal, quick-signal failure ("This could not be confirmed…"), reaction failure, message failure and family-form errors do not (parent-prd-trace X-005/013/024… expect "a safe message with a reference").
+- Evidence: `diag-09-workspace.json`, `diag-10-load-failure.json`, `screenshots/core-parent-identity-X-013--01-review.png`.
+- Suspected: `src/parent/ParentApp.tsx` run() error mapping, `src/messages/service.ts`, `src/parent/FeedbackReactions.tsx`.
+
+## QA-DEF-2110 (S3) Duplicate sign-up blamed on the connection
+- Steps: /parent → Create an account with qa-q21-q21r1-parentA@example.test (already registered) and a valid password → Create account.
+- Expected (PRD P1.1 X-003): "An account already exists for this email. Sign in or reset your password."
+- Actual: "! Action needs attention — This request could not finish. Check your connection and try again. Reference: PP-0XZI8H-1" (auth sign-up answered 422 for the coach duplicate in the same way).
+- Evidence: `screenshots/parent-prd-trace-X-003--01-duplicate-signup.png`, `diag-15-extra-A.json`, `diag-01-coach.json` (422).
+- Suspected: sign-up error mapping in the shared auth screen (`App.tsx`).
+
+## QA-DEF-2111 (S3) To-do tick does not update the screen
+- Steps: parent A Home → Family to-dos → tick "Q21 pack clay apron"; wait 5 s; reload.
+- Expected (PRD P2.3 X-044): item shows done at once, Open to-dos drops to 0; tapping again reopens it.
+- Actual: after the tap the box stays unticked and the count stays 1, with no status; after reload the item is ticked and Open to-dos is 0. A parent who taps again (because nothing changed) silently reopens it.
+- Evidence: `diag-16-todo.json`, `screenshots/parent-prd-trace-X-044--03-after-click.png`, `--04-after-reload.png`.
+- Suspected: `src/parent/ParentApp.tsx` Check action → `refreshedAfterSave` not re-reading `family_todos` (or a stale list).
 
 ---
 ## Re-checks of open defects
