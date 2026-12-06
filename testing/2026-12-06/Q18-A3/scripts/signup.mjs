@@ -1,6 +1,6 @@
 import {open,BASE,shot,dump,RUN} from './lib.mjs';
 const role=process.argv[2]||'coach';
-const email=`qa-q27-${RUN}-${role}@example.test`, pw='Fict!onal-Q27-Strong-2026';
+const email=`qa-q27-${RUN}-${role}@example.test`, pw=process.env.Q27_PW;
 const {browser,ctx,page}=await open();
 await page.goto(BASE+(role==='parent'?'/parent':''),{waitUntil:'networkidle'});
 await page.getByText(role==='parent'?'Sign up as a Parent':'Sign up as a Coach').click().catch(()=>page.getByRole('button',{name:'Create an account'}).click());

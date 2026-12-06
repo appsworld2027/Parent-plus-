@@ -17,7 +17,7 @@ export async function open({state, size=[390,844], extraArgs=[], perms=['microph
 }
 export async function shot(page,id,step){ await page.screenshot({path:`${SHOTS}${id}--${step}.png`,fullPage:false}); return `testing/2026-12-06/Q18-A3/screenshots/${id}--${step}.png`; }
 export function dump(name){ fs.writeFileSync(DIR+`diag-${name}.json`, JSON.stringify({net,cons},null,1)); }
-export const PW='Fict!onal-Q27-Strong-2026';
+export const PW=process.env.Q27_PW; // fictional account password from env only (rotated 6 Dec after an early commit held the old one)
 export const emailFor=(role)=>`qa-q27-${RUN}-${role}@example.test`;
 export async function signIn(page, role='coach'){
   await page.goto(BASE+(role==='parent'?'/parent':''),{waitUntil:'networkidle'});
