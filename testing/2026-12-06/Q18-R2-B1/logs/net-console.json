@@ -2,25 +2,1149 @@
  "console": [
   {
    "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/parent/signup",
    "text": "Failed to load resource: the server responded with a status of 400 ()"
   },
   {
    "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup",
-   "text": "Failed to load resource: the server responded with a status of 400 ()"
+   "text": "Failed to load resource: the server responded with a status of 422 ()"
   }
  ],
  "network": [
   {
-   "t": "2026-12-06T15:31:31.653Z",
+   "t": "2026-12-06T17:48:25.062Z",
    "status": 400,
    "method": "POST",
-   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/set_fee_plan"
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/preview_parent_link"
   },
   {
-   "t": "2026-12-06T15:31:43.971Z",
-   "status": 400,
+   "t": "2026-12-06T17:54:54.882Z",
+   "status": 422,
    "method": "POST",
-   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/set_fee_plan"
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/functions/v1/scan-roster"
   }
  ],
  "timings": []

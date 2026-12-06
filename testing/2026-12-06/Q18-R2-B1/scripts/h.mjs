@@ -9,6 +9,7 @@ export async function go(page, L, tabName) {
   await clean(page);
   for (const b of ['Back to students', 'Back to fees', 'Back']) { const x = page.getByRole('button', { name: b, exact: true }); if (await x.count()) { await x.first().click().catch(() => {}); await page.waitForTimeout(1000); await clean(page); } }
   await L.tab(page, tabName); await clean(page);
+  if (tabName === 'Students' && !(await page.getByRole('button', { name: 'Add a student' }).count())) { const sb = page.getByRole('button', { name: 'Students', exact: true }); if (await sb.count()) { await sb.first().click(); await page.waitForTimeout(1500); } }
 }
 export async function reload(page) { await page.goto(page.url().split('#')[0], { waitUntil: 'networkidle' }); await page.getByRole('tab', { name: /Today/ }).waitFor({ timeout: 30000 }); await page.waitForTimeout(1500); }
 export async function openStudent(page, L, name) {

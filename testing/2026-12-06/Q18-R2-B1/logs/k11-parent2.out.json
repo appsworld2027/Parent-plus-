@@ -1,0 +1,30 @@
+{
+  "ok": true,
+  "result": {
+    "home": "A | Parent Plus | ↻ | Good evening, Asha | Sunday, 6 December | Your private family workspace is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional birthday and a colour. Then your week and coach updates have a place to belong. | Add my first child | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "c": {
+      "inputs": [],
+      "buttons": [
+        "A Parent Plus",
+        "↻",
+        "Dismiss",
+        "＋ Add child",
+        "Add my first child",
+        ""
+      ]
+    },
+    "ccCount": 0,
+    "connect": "A | Parent Plus | ↻ | Good evening, Asha | Sunday, 6 December | Your private family workspace is ready. Add your first child. | Dismiss | ＋ Add child | Start with your child | Add a name, optional birthday and a colour. Then your week and coach updates have a place to belong. | Add my first child | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "c2": {
+      "inputs": [],
+      "buttons": [
+        "A Parent Plus",
+        "↻",
+        "Dismiss",
+        "＋ Add child",
+        "Add my first child",
+        ""
+      ]
+    }
+  }
+}
