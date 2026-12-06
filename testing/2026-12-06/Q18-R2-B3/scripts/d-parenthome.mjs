@@ -1,0 +1,2 @@
+export default async function(S,log,[id,step]){ const L=S.L,pp=S.pages.parent.page; const t0=Date.now(); await pp.goto(L.BASE+'/parent'); await pp.getByRole('tab',{name:/Choose child Ria Test/}).waitFor({timeout:60000}); await pp.waitForTimeout(5000); log('ms',Date.now()-t0);
+ log(await L.texts(pp,4000)); await L.shot(pp,id||'Q42-parent',step||'03-home'); log(JSON.stringify(pp.__log).slice(0,600)); }
