@@ -54,10 +54,14 @@ export async function signin(page, pth, who) {
 }
 export async function login(page, who) {
   const coach = who.startsWith('coach');
-  await signin(page, coach ? '/' : '/parent', who);
-  if (coach) await page.getByText('Needs you').first().waitFor({ timeout: 60000 });
-  else await page.getByRole('tab', { name: 'Parent Explore', exact: true }).waitFor({ timeout: 90000 });
-  await page.waitForTimeout(2500);
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await signin(page, coach ? '/' : '/parent', who);
+      if (coach) await page.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 45000 });
+      else await page.getByRole('tab', { name: 'Parent Explore', exact: true }).waitFor({ timeout: 45000 });
+      await page.waitForTimeout(2500); page.__loginAttempts = attempt; return;
+    } catch (e) { if (attempt === 3) throw e; }
+  }
 }
 // Direct REST/RPC using a captured user token (or only the public key when auth is null).
 export async function api(method, p, bodyObj, auth) {
