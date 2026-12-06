@@ -1,0 +1,1 @@
+RESCHED ["POST /rest/v1/rpc/save_class_session"] ["To cancel a class, use Cancel class on the class list: it asks for a reason and tells families."]
