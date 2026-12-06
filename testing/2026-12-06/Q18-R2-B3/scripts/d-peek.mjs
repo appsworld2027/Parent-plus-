@@ -1,0 +1,1 @@
+export default async function(S,log){ const page=S.pages.owner.page; log(await S.L.texts(page,2500)); log(JSON.stringify(await page.getByRole('button').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label')||x.innerText).filter(Boolean).slice(0,60)))); await S.L.shot(page,'Q42-peek','now'); }

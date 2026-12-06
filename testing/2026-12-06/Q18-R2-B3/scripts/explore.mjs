@@ -1,0 +1,15 @@
+import {open,shot,texts,home,settle,STATE} from './lib.mjs';
+const {browser,ctx,page,log}=await open({state:`${STATE}/owner.json`});
+const t0=Date.now(); await home(page); console.log('HOME ms',Date.now()-t0);
+await page.getByRole('tab',{name:/Students/}).click(); await settle(page); await page.waitForTimeout(1500);
+console.log('STUDENTS',await texts(page,1500));
+await page.getByText('Ria Test',{exact:true}).first().click(); await page.waitForTimeout(4000); await settle(page);
+console.log('RIA',await texts(page,9000));
+console.log('INPUTS',JSON.stringify(await page.locator('input,textarea').evaluateAll(es=>es.map(e=>[e.getAttribute('aria-label'),e.placeholder,e.type]))));
+console.log('BUTTONS',JSON.stringify(await page.getByRole('button').allInnerTexts()));
+await shot(page,'Q42-explore','01-student-ria');
+await page.getByRole('tab',{name:/Schedule/}).click(); await settle(page); await page.waitForTimeout(1500);
+await page.getByRole('button',{name:'Add a class'}).click(); await page.waitForTimeout(2000);
+console.log('ADDCLASS',await texts(page,2500));
+console.log('INPUTS',JSON.stringify(await page.locator('input,textarea').evaluateAll(es=>es.map(e=>[e.getAttribute('aria-label'),e.placeholder,e.value]))));
+console.log(JSON.stringify(log)); await browser.close();
