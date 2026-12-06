@@ -1,5 +1,5 @@
 import { launch, BASE, shot, text, log, save } from './lib.mjs';
-const email = process.argv[2], pw = 'qa q20 lantern meadow orbit 2026';
+const email = process.argv[2], pw = process.env.Q20_TEST_PASSWORD;
 const { browser, page } = await launch();
 await page.goto(BASE, { waitUntil: 'networkidle' });
 await page.getByText('Sign up as a Coach').click();

@@ -17,7 +17,7 @@ export async function launch(size = { width: 390, height: 844 }) {
 export async function shot(page, name) { await page.screenshot({ path: SHOTS + name + '.png' }); return 'testing/2026-12-06/Q18-B/screenshots/' + name + '.png'; }
 export async function text(page) { return (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 3000); }
 export function save(name, obj) { fs.writeFileSync(OUT + name, JSON.stringify(obj, null, 2)); }
-export const PW = 'qa q20 lantern meadow orbit 2026';
+export const PW = process.env.Q20_TEST_PASSWORD; if (!PW) throw new Error('set Q20_TEST_PASSWORD (fictional dev accounts)');
 export async function signin(page, email) {
   await page.goto(BASE, { waitUntil: 'networkidle' });
   await page.getByLabel('Email address').fill(email);

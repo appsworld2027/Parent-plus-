@@ -1,7 +1,7 @@
 import { chromium } from '/home/user/Parent-plus-/node_modules/playwright/index.mjs';
 export const BASE = 'https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app';
 const SH = new URL('../screenshots/', import.meta.url).pathname;
-export const PW = 'Fictional Clay Lantern River 2026';
+export const PW = process.env.Q26_TEST_PASSWORD; if (!PW) throw new Error('set Q26_TEST_PASSWORD (fictional dev account)');
 export async function browser() { return chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'], headless: true }); }
 export async function session(b, email, vp = { width: 390, height: 844 }) {
   const ctx = await b.newContext({ viewport: vp, timezoneId: 'Asia/Kolkata', locale: 'en-IN' });
