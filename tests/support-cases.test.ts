@@ -1,6 +1,6 @@
 // G8 support cases rules and service (SC-01..07). Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { CATEGORIES, OUTCOMES, checkSummary, checkProblemText, buildProblemReport, openCase, closeCase, sortOpen, type RpcLike, type SupportCase } from '../src/support/rules';
+import { alertCaseOwner, CATEGORIES, OUTCOMES, checkSummary, checkProblemText, buildProblemReport, openCase, closeCase, sortOpen, type RpcLike, type SupportCase } from '../src/support/rules';
 const rpc = (r: { data?: unknown; error?: unknown } | 'throw') => { const calls: [string, unknown][] = []; const c: RpcLike & { calls: typeof calls } = { calls, rpc: async (n, a) => { calls.push([n, a]); if (r === 'throw') throw new Error('offline'); return { data: r.data ?? null, error: (r.error as any) ?? null }; } }; return c; };
 const k = (id: string, urgency: 'normal' | 'urgent', at: string): SupportCase => ({ id, category: 'other', urgency, summary: id, status: 'open', outcome: null, created_at: at });
 describe('support case rules', () => {
@@ -30,4 +30,12 @@ describe('support case rules', () => {
     for (const x of ['froze on 2026-11-30 10:30', 'at 2026-11-30 1030 it froze', 'fees 1500 2000 2500 were wrong', 'coach-photos-private-bucket-upload-failed-on-save', 'some_long_snake_case_identifier_name_here_ok', 'class at 4:30 on 12 Dec']) expect(checkProblemText(x), x).toBeNull();
   });
   it('SC-02 summary length counts characters, not UTF-16 units (review M2)', () => { expect(checkSummary('😀'.repeat(300))).toBeNull(); expect(checkSummary('😀'.repeat(301))).toContain('300'); });
+});
+describe('G8 P96 alert_case_owner fails closed (S-44)', () => {
+  const c = (data: unknown) => ({ rpc: async () => ({ data, error: null }) });
+  it('SC-19 only an explicit { alert: "sent" } (or a bare true) counts as alerted; null, undefined and anything else fail closed', async () => {
+    expect(await alertCaseOwner(c(null), 'c1')).toBe(false); expect(await alertCaseOwner(c(undefined), 'c1')).toBe(false);
+    expect(await alertCaseOwner(c({}), 'c1')).toBe(false); expect(await alertCaseOwner(c('sent'), 'c1')).toBe(false); expect(await alertCaseOwner(c({ alert: 'failed' }), 'c1')).toBe(false);
+    expect(await alertCaseOwner(c({ alert: 'sent' }), 'c1')).toBe(true); expect(await alertCaseOwner(c(true), 'c1')).toBe(true);
+  });
 });
