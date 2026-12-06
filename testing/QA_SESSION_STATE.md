@@ -25,9 +25,9 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 |---|---|---|---|---|---|---|---|
 | Q18 | **active** | `Active \| Q18 \| QA Orchestrator` | session | - | ccr-864109a0-wy4gpp (integration, PR into MM/development) | full QA cycle on 605aba0f: lanes, integration, review, report | running |
 |   Q19 | active | `Claude QA \| Q19 \| Coach V1-V4` | helper agent | Q18 | qa/q18-lane-a | lane A1: login, Today shell/nav/tiles, needs-you, end of day (394) | running |
-|   Q20 | active | `Claude QA \| Q20 \| Coach V5-V8` | helper agent | Q18 | qa/q18-lane-b | lane B1: families, roster, fees, UPI, receipts, reminders, packs (420) | running |
+|   Q20 | active | `Claude QA \| Q20 \| Coach V5-V8` | helper agent | Q18 | qa/q18-lane-b | lane B1: families, roster, fees, UPI, receipts, reminders, packs (420) | **done**, merged into integration (efeeda48): 117 PASS, 2 FAIL, 302 NOT RUN; QA-DEF-2001..2008 |
 |   Q21 | active | `Claude QA \| Q21 \| Parent app` | helper agent | Q18 | qa/q18-lane-c | lane C: Parent app + family isolation + PRD trace (397) | running |
-|   Q22 | active | `Claude QA \| Q22 \| Cross-cutting` | helper agent | Q18 | qa/q18-lane-d | lane D1: accessibility, keyboard, usability, device (321) | running |
+|   Q22 | active | `Claude QA \| Q22 \| Cross-cutting` | helper agent | Q18 | qa/q18-lane-d | lane D1: accessibility, keyboard, usability, device (321) | **done**, merged (2aca72ad): 14 PASS, 96 FAIL, 211 NOT RUN; QA-DEF-2201..2212 |
 |   Q24 | active | `Claude QA \| Q24 \| Coach growth and trials` | helper agent | Q18 | qa/q18-lane-b2 | lane B2: business, onboarding, provider, coach page, class share, trials (493) | running |
 |   Q25 | active | `Claude QA \| Q25 \| Coach progress, reports, menu` | helper agent | Q18 | qa/q18-lane-b3 | lane B3: path, child card, reports, menu, staff, safety, support, export, push (490) | running |
 |   Q26 | active | `Claude QA \| Q26 \| Coach classes and attendance` | helper agent | Q18 | qa/q18-lane-a2 | lane A2: classes, schedule, attendance, announcements, reminders (411) | running |
@@ -114,6 +114,8 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - Lane split by `testing/2026-12-06/Q18-orchestrator/LANE_ROWS.csv` (disjoint). First cut A/B/C/D; re-cut the same day after the founder raised the branch cap to 20 and asked for rigorous, complete testing: A1 394, A2 411, A3 128, B1 420, B2 493, B3 490, C 397, D1 321, D2 247, S 389 (ten lanes, within the ten-active-children cap). Lanes write their own `testing/2026-12-06/Q18-<lane>/` folder and only their rows in the pack.
 - Branch cap: rename to `Delete/...` refused (HTTP 403, gh api proxy). Merged and retirable: qa/ai-qa-automation, qa/coach-v1-v4, qa/coach-v5-v8, qa/cross-cutting, qa/parent-app, qa/qa-report, qa/test-pack-data. Unmerged stale: qa/consolidated-20261203, qa/reports, qa/hosted-journey-assertion-repair-20261204 (founder rename). Founder (6 Dec, chat): up to 20 branches allowed. Q18 opens 10 lane branches; integration rides on the session branch `ccr-864109a0-wy4gpp`, not a fifth qa/* branch.
 - Nested sessions: run as helper agents (Agent tool) in clones `/home/claude/qa-q<n>`; no scheduler.
+- Liveness: all ten lanes pushed real results within 30 minutes. 6 Dec ~06:00 UTC eight lanes stopped on the account usage limit (HTTP 429, reset 06:50 UTC); clones and pushed work intact. Resumed 09:33 UTC in two waves of four (Q19, Q21, Q28, Q26, then Q24, Q25, Q29, Q27) to stay under the limit, pushing every 15 minutes.
+- Integration: lane scenarios.csv conflicts are resolved row by row (keep the side that changed the row; if both, the stronger evidence). B1 + D1: 0 rows changed on both sides. `npm run check` on the integrated branch passed.
 
 ## Q6 run 1 outcome (5 Dec)
 - Nested sessions could not be created: a scheduled run may not create scheduled tasks without the founder's approval in a live turn. Lanes A and D ran as subagents in Q6; B, C, E carried by merged #263/#262/#267 plus Q6's hosted run.
