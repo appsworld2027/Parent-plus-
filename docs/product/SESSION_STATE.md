@@ -1,13 +1,13 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 5 Dec 2026, 10:20 UTC · **Parent branch:** `MM/development` @ 7bd6b03 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
+**Updated:** 5 Dec 2026, 20:45 UTC (stop for the night) · **Parent branch:** `MM/development` @ 10a9989 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`. Lane handovers live in the PR bodies named below, not here (feature PRs must not edit this file: it caused the merge-conflict loop; the orchestrator P28 batches).
 
 ## 1. Status
 🛠️ **Build is running in parallel lanes under the orchestrator P28.** Merged today: framework, W1, shared contracts, test integrity foundation (#200), V5 money (#194, #201), V6 growth (#204, #206), V4 class day (#202), V3 families slice 1 (#203), V7 progress (#205, #215), V1 shell fixes (#208), G2 voice fixes (#198, #214, #218), S-21 T8 fix (#212). **Gate G5 PASSED.** G1 has failed three reviews and G2 three; fixes are in progress. Nothing is live for real users; hosted changes are on the dev project `parentplus-dev` only.
 
 ## 2. Roadmap (plan in `docs/product/coach-build/V4-ROADMAP-WITH-GATES.md`)
-`W0 ✅ · V1 ⚠️ · V2 ⚠️ · V3 🛠️ · V4 🛠️ · V5 ✅ · V6 🛠️ · V7 🛠️ · V8 ⏳`
+`G1 🛠️ · G2 ✅ · G3 ✅ (on merge of #283/#286) · G4 🛠️ · G5 ✅ · G6 ✅ · G7 🛠️ · G8 🛠️`
 Release to `main` only with your `/approve`; nothing is ready for production.
 
 ## 2b. Gate register (reviewer must be a fresh session, never repeated)
@@ -40,33 +40,42 @@ Provisional product decisions (open to reversal by the founder):
 **Not in M1:** live voice provider (DEBT-17), real UPI app, real families (DEBT-19), V3 two-device push, V7 card/camp polish, V8 hardening; release to `main` (needs `/approve`).
 **M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
 
-## 2d. Paused 5 Dec 2026, 21:19 IST (handover by P28)
-**Merged today after the founder's approval (21:00 IST):** #227 S-46 drafts, #248 S-05, #252 S-34 notice flow, #260 Today/unwell/mounts (P80 sixth G1 review: no code defects), #265 S-45, #266 V3 connect push, #268. Gates: G2 PASS, G5 PASS; G1 passes once S-01 T25/T26 move to the launch set (founder decision: easy sign-up until launch, DEBT-21) and Today screens are re-captured; G4 FAIL x2 (5 fixes with L4); G6 fixes reviewed (#245, #253 need a re-merge of MM/development); G3 needs the two-device run; G7 needs the v4 monthly card, mounts and screenshots; V8: S-43, S-45 merged, S-44 #273 open.
-**Founder:** turn off 'Confirm email' (Supabase Auth > Sign In / Providers > User Signups) on `parentplus-dev`; approve the Supabase prompt in the P76 session after P76 re-applies the adjusted S-45 migration.
-**Resume order (AI):** merge #269 (decision record), #245 then #253 (P69 re-merges), #236 replacement (L4 F2); P45 moves S-01 T25/T26 and S-45 T7/T23 to `testing/v4/launch/`; L1 re-captures Today and mounts Workshops/Skills/Portfolio; L4 G4 fixes then third G4 review; new G3 successor (two-device run, screens); L7 v4 monthly card; L8 S-44 and adjusted S-45 + hosted apply; then G1/G4/G6/G7 final reviews and the M1 preview (section 2c).
-**Paused lanes (Active, resume these):** P28 orchestrator, P45 test integrity, P54 L7, P69 L6, P70 L1, P74 L4, P76 L8; QA pool sessions are separate.
+## 2d. STOPPED 5 Dec 2026, about 20:45 UTC (founder: no new work until resume; backlog by P28)
+**Merged since the 21:19 IST pause** (all into `MM/development`, interim rule: contract-lock green, only the known S-45 T7/T23 base failures): #273 S-44 client, #276 S-45 DEBT-21 switch, #282 Today duplicate keys + easy sign-up, #284 G6 N1-N3, #285 D-K5-ALERT record, #287 TODAY-KEYS-2 regression, #288 S-43 share always scrubs names, #289 S-44 owner alert server, #290 DEBT-21 nits, #291 S-07 My Class Page, #292 Today owner-notice card.
+**Applied on parentplus-dev and read back:** `account_requests_verification_202612051900` (P76), `left_ends_access_now_202612051202` (P81), `202612051880_support_case_owner_alert` (P88).
+**Reviews tonight (fresh, independent):** G3 P86 PASS functional/privacy/integrity + P89 PASS parity (#286) · #277 P83 PASS · #271 P85 PASS (weekclash) + P84 PASS (S-37 B1 regex, as #278) · V8 P87: S-43 PASS (finding fixed in #288), S-45 PASS, S-44 server gap (now built: #289, #292) · #293 S-44 oracle P91 PASS · #294 client switch P92 PASS on substance, FAIL on sync (missing #293 commits; P88 syncing) · S-07 T10 flip verified wrapper-only by P45.
+**Base state (verified 21:15 UTC):** `MM/development` @ 8f15e83 is GREEN. `9cf822b` (QA lane) made S-45 T7/T23 pass in place by turning the launch switch on inside the test transaction. P28 ran `npm run check` on MM merged into the backlog branch: exit 0, 2940 unit passed + 2 expected fail, 767 component passed, docs 0 problems, register OK. So nothing is waiting on #277 any more. Lesson: merge test moves before the code that depends on them.
+**Open PRs and their branches at the stop (all pushed, none merged, several labelled `ai:blocked` for the old S-45 red, so remove the label after re-running checks):** #277 `ai/v4-test-integrity-20261205` @ 2800bbb (P45) · #283 `ai/v3-families-g3-20261205` @ 0f43e12 and #286 `ai/v3-families-parity-20261205` @ dab3bb8 (P81) · #293 `ai/v4-s44-v2-oracle-20261205` @ 46f483f (P45) and #294 `ai/v8-hardening-9-20261205` @ 039f358 (P88; conflicts with MM in REGISTER.csv and the S-45 test file) · #271 `ai/v4-classday5-20261205` @ a099800 (P74) · #295 draft `ai/v4-l1-myweek-slots-20261205` @ d3ccf65 (P90, built on #271) · #278 and #236 (to close as superseded by #271) · #296 (this record).
+
+**Resume backlog, in this order (AI owns all except the founder clicks):**
+1. Decide #277 against `9cf822b` (both keep S-45 T7/T23 passing; recommended: keep P45's reviewed move to `testing/v4/launch/` so the launch suite owns them, delete the in-place copies, fresh review of that one-file change). Or close #277 as superseded and keep 4 S-01 launch tests elsewhere. Then remove the `ai:blocked` labels.
+2. #283, then #286: merge MM in (docs-only conflicts, keep both sides), `npm run check`, merge under the interim rule, record **G3 PASS**, REGISTER S-13/S-14/S-41 to pass.
+3. #293 then #294: the #277 decision fixes the S-45 conflict in #293; merge MM into #293, then #293 head into #294, check + S-44 strict + full e2e; quick re-verify of the sync (P92 found only the sync gap), then **founder click** on #294 (contract-lock red: independent review); close #293 as superseded. G8 urgent alert complete (server #289, owner card #292, client #294).
+4. #271: merge MM in, check + full e2e, **founder click** (two flagged lines PASSed by P85 and P84); close #278 and #236 as superseded; retake S-33/S-34 app screens; third fresh G4 review.
+5. #295 (S-16 B5-B8): after #271, merge MM in, check + full e2e (NOT RUN after the oracle flip), mark ready, merge; P45's successor verifies wrapper and `exact:true` selectors.
+6. Register refresh (P45's successor): re-derive `testing/v4/REGISTER.csv` from strict runs (`V4_STRICT=1 npx vitest run testing/v4 --reporter=json`, the same with `-c vitest.component.config.mts`, `V4_STRICT=1 npx playwright test testing/v4/e2e --reporter=json`); the derivation script was never committed, so rebuild it in `testing/v4/tools`. Expected about 39-41 PASS; S-07 pass (#291), S-44 pass after #294. Then `check:v4-clock` at 60 and 400 days (known: `tests/workspace-attendance.test.ts` fails at +60).
+7. G7 remainder (L7): S-27 T9 child_cards DB leg, camp screenshot, then a fresh G7 review.
+8. Fresh G1 formal review (after #277 and the Today re-capture), fresh G8 review (after #294).
+9. M1 founder preview (section 2c): Vercel preview of integrated `MM/development`, link and rows in one message.
+10. Founder, any time: delete merged branches `ai/v8-hardening-1..8-20261205` (-9 after #294), `ai/v4-l1-classpage-20261205`, `ai/v4-l1-owner-notices-20261205`, `ai/v4-classday-ratelimit-20261205`, `ai/v4-classday-ownslots-20261205`, `ai/v4-classday-notice-20261205` (proxy refuses rename for AI).
+11. At launch only: DEBT-21 (Confirm email on, real-email rule, S-45 and S-01 launch tests on; flip `require_confirmed_email()` in BOTH 0075 files).
 
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI tool (orchestrator P28)** | Merge green PRs one at a time; P61 finishes G1 then fourth G1 review; P60 builds the Speak screen then fourth G2 review; P56 builds G3 slice 2; P59, P41, P54 finish G4, G6, G7 then each gets a fresh reviewer; keep this record current in batched docs PRs. |
-| **Founder** | (1) In the Supabase dashboard for `parentplus-dev` add Edge Function secret `VOICE_FAKE_TRANSCRIBER` = `true` (test flag). (2) Decide #216: merge over the red `contract-lock` (recommended; P53 independent PASS, foundation success) / send an `ai:contract` PR / hold. (3) Decide SS-06: ask the AI to prepare an `ai:contract` PR changing e2e/acceptance SS-06 to the v4 7-day draft lock (recommended; unblocks #227) / leave it. (4) Optional: keep the denylist for the coach free-text note (recommended) or remove the note field; keep the child's name in fee WhatsApp texts?; delete merged branches. |
+| **AI tool (orchestrator P28 or successor)** | Work the backlog in section 2d in order; open no session before the founder resumes. |
+| **Founder** | On resume: one click each for #294 and #271 when the AI says they are ready (#277 may need one too, depending on backlog item 1). |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P62)
-| # | Tag | Session title (exact) | Purpose | Note |
-|---|---|---|---|---|
-| P28 | **Active** | `Active \| P28 \| Orchestrator` | Framework, merges, session lifecycle, registers | child of P26 |
-| P61 | **Active** | ↳ `Active \| P61 \| L1 Shell Parity` | G1 remainder: mounts, Today parity, S-01/S-02/S-34 legs; owns src/today, App.tsx | successor of P52; branch ai/v4-l1-parity-20261205 |
-| P60 | **Active** | ↳ `Active \| P60 \| V2 Speak Screen` | Dedicated v4 Speak screen (G2 layout) | successor of P57; branch ai/v2-voice-g2d-speak-20261205 |
-| P56 | **Active** | ↳ `Active \| P56 \| V3 Families Slice 2` | Connect push, two-device run, screenshots (G3) | successor of P43; branch ai/v3-families-s2-20261205 |
-| P54 | **Active** | ↳ `Active \| P54 \| V7 Progress Successor` | Portfolio/clips, screenshots (G7); PR #216 held | successor of P44; branch ai/v7-progress-20261205 |
-| P59 | **Active** | ↳ `Active \| P59 \| V4 Class Day Successor` | Close G4 strict reds, browser legs, screenshots | successor of P58; branch ai/v4-classday3-20261205 (PR #229) |
-| P41 | **Active** | ↳ `Active \| P41 \| V6 growth lane` | Staff screen, My Week wiring, screenshots, smoke (G6) | branch ai/v6-growth-3-20261205 |
-| P45 | **Active** | ↳ `Active \| P45 \| Test integrity lane` | Independent test author; flips blocked() tests when lanes ship | branch ai/v4-test-integrity-20261205; owns `testing/v4/**` |
-| P46 | **Active** | `Claude QA \| AI QA module` | AI QA role: `qa/ai-qa`, blocker register | owns qa/ai-qa, tests/ai-qa-module.test.ts; PR #185 merged |
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P93)
+All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
+| # | Tag | Session title (exact) | State at stop |
+|---|---|---|---|
+| P28 | **Active** | `Active \| P28 \| Orchestrator` | Owns the backlog in section 2d |
+| P45, P74, P81, P88, P90 | Closed | lane sessions | Handovers received 5 Dec 20:44-21:11 UTC; their content is in section 2d (branches, heads, next steps) |
+
 QA chain (separate from P28): see testing/QA_SESSION_STATE.md
 
-Closed (history in Git): P1 to P27, P29 to P40, P42 to P44, P47 to P53, P55, P57, P58 and the S1 setup session. Reviews: G1 P39 x2 and P51 FAIL; G2 P33, P37, P55 FAIL; G5 P50 PASS. Rule: AGENTS.md A14; at most ten Active; now 9.
+Closed (history in Git): P1 to P27, P29 to P44, P46 to P73, P75 to P80, P82 to P87, P89, P91, P92 and the S1 setup session (P46 QA lives in testing/QA_SESSION_STATE.md). Reviews: see section 2b and 2d. Rule: AGENTS.md A14; at most ten Active.
 
 ## V4 test integrity (P45, 5 Dec 2026): the testing gate is real
 **State (round 2, 5 Dec):** foundation and round 1 merged (#200, #209, #210, #213); round 2: audit of every change other lanes made to the oracle tests (7 auditors, 2 skeptics per claim: **no weakened oracle assertion**, 52 legitimate blocked-to-plain flips), 10 new browser journeys with fresh reviewers (S-01, S-02, S-05, S-07, S-15, S-16, S-27, S-30, S-37, S-38), register re-derived from strict runs (`testing/v4/runs/2026-12-05-test-integrity/results.csv`): **25 PASS, 27 BLOCKED by builder lanes, 0 NOT RUN**; every scenario has a browser leg. Removed a committed `node_modules` symlink that broke `npm ci`.
