@@ -71,6 +71,17 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         data = url.pathname.endsWith('/signup') ? { user, session: null } : {};
       }
       else if (url.pathname.endsWith('/logout')) status = 204;
+      else if (url.pathname.endsWith('/owner_notices') || url.pathname.endsWith('/rpc/mark_owner_notice_read') || url.pathname.endsWith('/rpc/my_staff_academy') || (url.pathname.endsWith('/academies') && sessionStorage.getItem('__staff_role'))) {
+        // Owner notices (D-K5-ALERT part 2) and a staff-role sign-in. Seed with sessionStorage '__owner_notices' = { rows, failLoad } and '__staff_role' = 'admin' | 'coach'.
+        // Defaults: no notices, owner sign-in. Reads return the rows even to staff, so specs prove the app's own owner-only gate; marking as staff is refused with 42501.
+        const on = JSON.parse(sessionStorage.getItem('__owner_notices') ?? 'null') ?? { rows: [], failLoad: false, marks: [] }; const staff = sessionStorage.getItem('__staff_role');
+        if (url.pathname.endsWith('/academies')) data = [];
+        else if (url.pathname.endsWith('/rpc/my_staff_academy')) data = staff ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR', role: staff }] : [];
+        else if (url.pathname.endsWith('/owner_notices')) { on.reads = (on.reads ?? 0) + 1; sessionStorage.setItem('__owner_notices', JSON.stringify(on)); if (on.failLoad) { status = 500; data = { message: 'Injected fixture failure' }; } else data = on.rows.filter((r: { read_at: string | null }) => !r.read_at); }
+        else { const r = on.rows.find((x: { id: string }) => x.id === payload.target_notice); on.marks = [...(on.marks ?? []), payload.target_notice];
+          if (staff || !r) { status = 403; data = { code: '42501', message: 'not yours' }; } else { data = !r.read_at; r.read_at = r.read_at ?? new Date().toISOString(); }
+          sessionStorage.setItem('__owner_notices', JSON.stringify(on)); }
+      }
       else if (url.pathname.endsWith('/academies')) {
         status = options.failAcademy ? 500 : 200;
         data = options.failAcademy ? { message: 'private schema failure' } : state.academy

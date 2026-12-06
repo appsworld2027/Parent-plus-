@@ -1,0 +1,14 @@
+{
+  "order": [
+    "A:Sign up as a Coach",
+    "A:Sign up as a Parent",
+    "INPUT:Email address",
+    "INPUT:Password",
+    "BUTTON:Show password",
+    "BUTTON:Sign in",
+    "BUTTON:Create an account",
+    "BUTTON:Forgot password?"
+  ],
+  "focusRingOnPassword": true,
+  "enterInPasswordSubmits": true
+}

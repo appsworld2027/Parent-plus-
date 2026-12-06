@@ -16,6 +16,9 @@ describe('Coach Plus V3 menu rows', () => {
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Activity history');
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Listing');
     expect(menuRowsFor('Admin').map(r => r.title)).toContain('Staff and roles'); // P70: an Admin may open it read-only (D-04, only the owner manages staff)
+    // G6 P82 N3: the Admin row never promises actions the Admin cannot take; Owner keeps the pinned subtitle.
+    expect(menuRowsFor('Admin').find(r => r.key === 'staff')?.subtitle).toBe('Only the owner manages staff');
+    expect(menuRowsFor('Owner').find(r => r.key === 'staff')?.subtitle).toBe('Invite, assign, remove');
     expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
   });
   it('lists New in v3 in V3 order, and the Coach sees only three', () => {

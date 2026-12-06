@@ -1,0 +1,5 @@
+Mutation check (Q10, 2026-12-05): QA-PAR-010 expectation changed to "Fictional Other Academy", run against hosted 5ce2e185, then reverted. Output:
+    Error: expect(locator).toBeVisible() failed
+    Locator: getByText('Fictional Other Academy').first()
+    Expected: visible
+  1 failed

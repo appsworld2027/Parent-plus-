@@ -21,13 +21,24 @@ function AllListings() {
       <Text style={s.hint}>{r.location} · {r.price_note}</Text><Text style={s.body}>{r.description}</Text></View>)}
   </View>;
 }
-export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) {
+export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { onOpenProfile: () => void; initialSection?: 'listing' | 'page' }) {
   const [view, setView] = useState<ListingView | null>(null), [values, setValues] = useState<ListingValues>(empty), [errors, setErrors] = useState<Partial<Record<keyof ListingValues, string>>>({});
   const [loadError, setLoadError] = useState(''), [missing, setMissing] = useState(''), [busy, setBusy] = useState(false), lock = useRef(false);
   const [, publish] = useFeedbackMessage('success', 'Listing');
   const apply = useCallback((next: ListingView) => { setView(next); setValues(next.listing); }, []);
   useEffect(() => { let alive = true; loadListing().then(next => { if (alive) apply(next); }).catch(() => { if (alive) setLoadError('Your listing could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, [apply]);
-  const [section, setSection] = useState<'listing' | 'page'>('listing');
+  const [section, setSection] = useState<'listing' | 'page'>(initialSection), [previewRequest, setPreviewRequest] = useState(0);
+  // v4 classpage (S-07 T10): My Class Page opens without waiting for the listing to load.
+  if (section === 'page') return <View style={{ gap: 16 }}>
+    <View style={s.card}>
+      <Text accessibilityRole="header" style={s.title}>My Class Page</Text>
+      <Text style={s.hint}>Your own page for WhatsApp. It is not a public directory.</Text>
+      <Text testID="class-page-reason" style={s.hint}>Sharing needs a checked profile (requirement 1.3-F2). You can preview now.</Text>
+      <Button label="Preview as a parent" onPress={() => setPreviewRequest(n => n + 1)} />
+    </View>
+    <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />
+    <Button label="Back to listing" secondary onPress={() => setSection('listing')} />
+  </View>;
   if (!view) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Provider listing</Text><Text style={s.hint}>{loadError || 'Loading your listing…'}</Text></View>;
   async function guarded(work: () => Promise<void>, failure: string) {
     if (lock.current) return; lock.current = true; setBusy(true);
@@ -41,7 +52,6 @@ export function ListingScreen({ onOpenProfile }: { onOpenProfile: () => void }) 
     if (!sameListing(values, view.listing)) { setMissing('Save your draft first, then publish.'); return; } setMissing('');
     void guarded(async () => { apply(await publishListing()); publish('Listing published privately.', { kind: 'success', title: 'Published' }); }, 'Your listing was not published. Try again.'); };
   const unpublishNow = () => void guarded(async () => { apply(await unpublishListing()); publish('Listing moved back to draft.', { kind: 'success', title: 'Unpublished' }); }, 'Your listing was not changed. Try again.');
-  if (section === 'page') return <View style={{ gap: 16 }}><Button label="Back to listing" secondary onPress={() => setSection('listing')} /><CoachPageCard onOpenProfile={onOpenProfile} /></View>;
   return <View style={{ gap: 16 }}>
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Provider listing</Text>
