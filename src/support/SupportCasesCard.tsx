@@ -139,7 +139,7 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
     <View style={s.wrap}>{CATEGORIES.map(x => <Btn key={x} label={`Category ${x}`} text={cat === x ? `✓ ${x}` : x} soft onPress={() => setCat(x)} />)}</View>
     <Btn label={urgent ? 'Urgency: urgent (tap for normal)' : 'Urgency: normal (tap for urgent)'} soft onPress={() => setUrgent(v => !v)} />
     <TextInput accessibilityLabel="Case summary" value={text} onChangeText={v => { setText(cutChars(v, 300)); setError(''); }} placeholder="What happened? (no phone numbers)" style={s.input} />
-    <Btn label="Open a case" disabled={busy} onPress={() => { void addCase(); }} />
+    <Btn label="Add case" disabled={busy} onPress={() => { void addCase(); }} />
     <Text style={s.small}>{SAFEGUARDING_NOTE}</Text>
     {report}
   </View>;

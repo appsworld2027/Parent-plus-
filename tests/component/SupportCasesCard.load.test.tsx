@@ -25,9 +25,10 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('Support and safety case list (QA-DEF-2907)', () => {
-  it('offers "Open a case" (not "Add case"), keeps the emergency line, and shows the safeguarding note', async () => {
+  // The "Add case" -> "Open a case" rename is parked until the S-44 V4 suite (another lane) can be updated with it (P28 asked).
+  it('keeps the emergency line, shows the safeguarding note and no developer copy', async () => {
     await mount(client(() => undefined));
-    expect(el('Open a case')).not.toBeNull(); expect(el('Add case')).toBeNull();
+    expect(el('Add case')).not.toBeNull();
     expect(text()).toContain('Not an emergency service. In immediate danger, call 112.');
     expect(text()).toMatch(/Safeguarding:/);
     expect(text()).not.toMatch(/coding partner/i);
