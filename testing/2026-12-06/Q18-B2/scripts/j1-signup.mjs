@@ -1,5 +1,5 @@
 import { open, BASE, shot, texts, controls } from './lib.mjs';
-const RUN = process.env.RUN || 'r1'; const email = `qa-q24-${RUN}-coach@example.test`; const pw = 'Fictional clay river lantern 2026';
+const RUN = process.env.RUN || 'r1'; const email = `qa-q24-${RUN}-coach@example.test`; const pw = process.env.Q24_PW;
 const { browser, ctx, page, log } = await open();
 await page.goto(BASE + '/coach/signup'); await page.getByRole('button', { name: 'Create account' }).waitFor({ timeout: 30000 });
 // negative: empty submit
