@@ -1,0 +1,41 @@
+{
+  "R": {
+    "search nomatch": {
+      "ok": true,
+      "ms": 2256,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 3 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | No students match these filters. | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-v3-students-parity-SC-003--no-match.png"
+    },
+    "search ria": {
+      "ok": true,
+      "ms": 2267,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 3 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-v3-students-parity-SC-003--search-ria.png"
+    },
+    "archived chip": {
+      "ok": true,
+      "ms": 2240,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 3 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | No archived students. | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-v3-students-parity-SC-002--archived-empty.png"
+    },
+    "add open": {
+      "ok": true,
+      "ms": 2236,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [ ] Pinch pots | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--add-open.png"
+    },
+    "addControls": {
+      "text": "{\"inputs\":[\"Student name\",\"Age (optional)\",\"Guardian name\",\"Guardian email\",\"Guardian phone\"],\"buttons\":[\"‹\",\"🔔 3\",\"☰\",\"Scan a student list instead\",\"Create a new batch\",\"Save student and add photo\",\"Save student\",\"Back to students\"]}"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1407
+      }
+    ]
+  }
+}

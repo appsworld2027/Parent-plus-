@@ -1,0 +1,62 @@
+{
+  "R": {
+    "record open": {
+      "ok": true,
+      "ms": 2234,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--record-form.png"
+    },
+    "amount 0": {
+      "ok": true,
+      "ms": 2257,
+      "text": "! Fees need attention | Enter a positive amount within the outstanding balance and a valid received date no later than today. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--amount-invalid-0.png"
+    },
+    "amount -500": {
+      "ok": true,
+      "ms": 2262,
+      "text": "! Fees need attention | Enter a positive amount within the outstanding balance and a valid received date no later than today. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--amount-invalid-1.png"
+    },
+    "amount 2000": {
+      "ok": true,
+      "ms": 2264,
+      "text": "! Fees need attention | Enter a positive amount within the outstanding balance and a valid received date no later than today. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--amount-invalid-2.png"
+    },
+    "amount abc": {
+      "ok": true,
+      "ms": 2260,
+      "text": "! Fees need attention | Enter a positive amount within the outstanding balance and a valid received date no later than today. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--amount-invalid-3.png"
+    },
+    "amount 500 review": {
+      "ok": true,
+      "ms": 2250,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Record this manual payment? | Manual cash payment dated 2026-12-06. Amount: ₹500. | Confirm you received this money outside the app. This is a manual record. | Confirm fee save | Keep editing",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--review-500.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1410
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "status": 200,
+      "u": "get_fee_invoice",
+      "body": "{\"invoice\": {\"id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"due_on\": \"2026-12-10\", \"currency\": \"INR\", \"voided_at\": null, \"voided_by\": null, \"academy_id\": \"e0e8a"
+    },
+    {
+      "status": 200,
+      "u": "get_fee_payment_target",
+      "body": "{\"vpa\": \"qa-q20b@okfictional\", \"note\": \"Pinch pots 2026-12\", \"payee\": \"QA Q20 Studio\", \"invoice_id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"open_claim\": false"
+    }
+  ]
+}

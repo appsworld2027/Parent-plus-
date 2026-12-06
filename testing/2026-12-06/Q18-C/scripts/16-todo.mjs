@@ -1,0 +1,20 @@
+// Q21: to-do complete/reopen with the write request recorded (PRD P2.3 X-044).
+import { open, snap, BASE, save } from './lib.mjs';
+import { login } from './common.mjs';
+const notes = [];
+const { browser, page, diag } = await open();
+page.on('response', async r => { if (r.url().includes('family_todos') && r.request().method() !== 'GET') notes.push(`${r.request().method()} ${r.status()} body=${(r.request().postData() || '').slice(0, 200)} resp=${(await r.text().catch(() => '')).slice(0, 200)}`); });
+await login(page, BASE, 'parentA'); await page.waitForTimeout(5000);
+const c = page.getByRole('checkbox', { name: 'Q21 pack clay apron', exact: true });
+await c.scrollIntoViewIfNeeded();
+notes.push('before: ' + JSON.stringify(await c.evaluate(e => ({ aria: e.getAttribute('aria-checked'), text: e.innerText }))));
+await c.click(); await page.waitForTimeout(5000);
+notes.push('after click: ' + JSON.stringify(await c.evaluate(e => ({ aria: e.getAttribute('aria-checked'), text: e.innerText }))) + ' status=' + (await page.getByRole('status').allInnerTexts()).join('/') + ' alerts=' + (await page.getByRole('alert').allInnerTexts()).join('/'));
+await snap(page, 'parent-prd-trace-X-044', '03-after-click');
+await page.reload(); await page.waitForTimeout(6000);
+const c2 = page.getByRole('checkbox', { name: 'Q21 pack clay apron', exact: true }); await c2.scrollIntoViewIfNeeded();
+notes.push('after reload: ' + JSON.stringify(await c2.evaluate(e => ({ aria: e.getAttribute('aria-checked'), text: e.innerText }))) + ' metric=' + ((await page.locator('body').innerText()).match(/Open to-dos\n\d+/) || [''])[0].replace('\n', ' '));
+await snap(page, 'parent-prd-trace-X-044', '04-after-reload');
+save('diag-16-todo.json', { notes, diag });
+for (const n of notes) console.log('-', n);
+await browser.close();

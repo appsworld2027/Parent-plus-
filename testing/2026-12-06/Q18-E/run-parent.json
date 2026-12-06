@@ -1,0 +1,26 @@
+{
+ "signupMs": 2357,
+ "payScan": {
+  "Home": "none",
+  "Week": "none",
+  "Together": "none",
+  "Explore": "none"
+ },
+ "feedFail": {
+  "createFamilyForm": true,
+  "childVisible": false,
+  "snippet": "P Parent Plus ↻ Good afternoon Sunday, 6 December This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. Retry family connection Your family, your space Start with your name and a family name. Your personal family records stay separate from the Coach workspace. Your parent name Family name Create my family workspace Coach space Parent sp"
+ },
+ "console": [
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+  "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+ ],
+ "failed": [
+  "503 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed",
+  "503 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed",
+  "503 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed",
+  "503 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed"
+ ]
+}

@@ -1,0 +1,2031 @@
+[
+ {
+  "name": "rls_enabled_no_policy",
+  "title": "RLS Enabled No Policy",
+  "level": "INFO",
+  "facing": "EXTERNAL",
+  "categories": [
+   "SECURITY"
+  ],
+  "description": "Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.",
+  "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+  "count": 13,
+  "findings": [
+   {
+    "detail": "Table \\`coach_private.feedback_review_requests\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "feedback_review_requests",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`coach_private.parent_link_invites\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "parent_link_invites",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`coach_private.roster_imports\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "roster_imports",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`coach_private.roster_scan_usage\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "roster_scan_usage",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`coach_private.schema_migrations\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "schema_migrations",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`coach_private.vision_scan_months\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "vision_scan_months",
+     "type": "table",
+     "schema": "coach_private"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.academy_assistant_invite_batches\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "academy_assistant_invite_batches",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.academy_assistant_invites\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "academy_assistant_invites",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.family_thread_reads\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "family_thread_reads",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.family_thread_reports\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "family_thread_reports",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.push_sends\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "push_sends",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.push_settings\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "push_settings",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Table \\`public.push_subscriptions\\` has RLS enabled, but no policies exist",
+    "metadata": {
+     "name": "push_subscriptions",
+     "type": "table",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   }
+  ]
+ },
+ {
+  "name": "extension_in_public",
+  "title": "Extension in Public",
+  "level": "WARN",
+  "facing": "EXTERNAL",
+  "categories": [
+   "SECURITY"
+  ],
+  "description": "Detects extensions installed in the \\`public\\` schema.",
+  "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public",
+  "count": 1,
+  "findings": [
+   {
+    "detail": "Extension \\`pg_net\\` is installed in the public schema. Move it to another schema.",
+    "metadata": {
+     "name": "pg_net",
+     "type": "extension",
+     "schema": "public"
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   }
+  ]
+ },
+ {
+  "name": "anon_security_definer_function_executable",
+  "title": "Public Can Execute SECURITY DEFINER Function",
+  "level": "WARN",
+  "facing": "EXTERNAL",
+  "categories": [
+   "SECURITY"
+  ],
+  "description": "Detects `SECURITY DEFINER` functions that are callable without signing in. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if it is not meant to be public.",
+  "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+  "count": 2,
+  "findings": [
+   {
+    "detail": "Function `public.get_shared_coach_page(p_token text)` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_shared_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_shared_coach_page",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "p_token text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.submit_visitor_request(p_token text, child_in text, phone_in text, note_in text)` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/submit_visitor_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "submit_visitor_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_token text, child_in text, phone_in text, note_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   }
+  ]
+ },
+ {
+  "name": "authenticated_security_definer_function_executable",
+  "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+  "level": "WARN",
+  "facing": "EXTERNAL",
+  "categories": [
+   "SECURITY"
+  ],
+  "description": "Detects `SECURITY DEFINER` functions that are callable by signed-in users. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if signed-in users should not call it.",
+  "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+  "count": 164,
+  "findings": [
+   {
+    "detail": "Function `public.accept_makeup(target_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/accept_makeup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "accept_makeup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.add_academy_holiday(target_academy uuid, on_in date, name_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/add_academy_holiday`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "add_academy_holiday",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, on_in date, name_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.add_batch_students(target_academy uuid, target_batch uuid, student_ids uuid[])` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/add_batch_students`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "add_batch_students",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_batch uuid, student_ids uuid[]",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.add_fee_followup(target_academy uuid, target_invoice uuid, due_in date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/add_fee_followup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "add_fee_followup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, due_in date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.add_followup(target_academy uuid, title_in text, kind_in text, student_in uuid, due_in date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/add_followup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "add_followup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, title_in text, kind_in text, student_in uuid, due_in date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.advance_parent_support_report(target_report uuid, next_state text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/advance_parent_support_report`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "advance_parent_support_report",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_report uuid, next_state text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.alert_case_owner(target_case uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/alert_case_owner`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "alert_case_owner",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_case uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.announcement_audience(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/announcement_audience`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "announcement_audience",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.apply_due_fee_plans(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/apply_due_fee_plans`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "apply_due_fee_plans",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.approve_child_card(target_academy uuid, target_student uuid, card_month text, card_signature text, card_idea text, card_body text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/approve_child_card`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "approve_child_card",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, card_month text, card_signature text, card_idea text, card_body text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.archive_batch(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/archive_batch`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "archive_batch",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.archive_student(target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/archive_student`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "archive_student",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.assign_voice_draft_item(target_item uuid, target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/assign_voice_draft_item`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "assign_voice_draft_item",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_item uuid, target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.assistant_class_roster(target_session uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/assistant_class_roster`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "assistant_class_roster",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.assistant_classes(from_ts timestamp with time zone, to_ts timestamp with time zone)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/assistant_classes`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "assistant_classes",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "from_ts timestamp with time zone, to_ts timestamp with time zone",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.assistant_my_access()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/assistant_my_access`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "assistant_my_access",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.assistant_save_attendance(target_session uuid, expected_revision integer, expected_context text, marks jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/assistant_save_attendance`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "assistant_save_attendance",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, expected_revision integer, expected_context text, marks jsonb",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.attach_coach_photo(target_academy uuid, entity_kind text, target_entity uuid, target_path text, expected_path text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/attach_coach_photo`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "attach_coach_photo",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, entity_kind text, target_entity uuid, target_path text, expected_path text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.block_family_thread(target_link uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/block_family_thread`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "block_family_thread",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_account_closure(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_account_closure`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_account_closure",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_class(target_session uuid, reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_class`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_class",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_classes_for_day(target_academy uuid, day date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_classes_for_day`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_classes_for_day",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, day date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_parent_connection_request(target_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_parent_connection_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_parent_connection_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_parent_feedback(target_academy uuid, target_handoff uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_parent_feedback`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_parent_feedback",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_handoff uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.cancel_workshop(target_academy uuid, target_workshop uuid, cancel_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/cancel_workshop`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "cancel_workshop",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_workshop uuid, cancel_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.claim_fee_paid(target_invoice uuid, claim_request uuid, claim_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/claim_fee_paid`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "claim_fee_paid",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_invoice uuid, claim_request uuid, claim_note text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.claim_parent_link(invite_code text, target_child uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/claim_parent_link`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "claim_parent_link",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "invite_code text, target_child uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.claim_push_broadcast(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/claim_push_broadcast`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "claim_push_broadcast",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.close_followup(target_followup uuid, outcome_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/close_followup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "close_followup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_followup uuid, outcome_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.close_support_case(target_case uuid, outcome_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/close_support_case`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "close_support_case",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_case uuid, outcome_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.collect_student_fee(target_academy uuid, target_enrolment uuid, month_start date, expected_invoice uuid, expected_fee bigint, payment_request uuid, payment_amount bigint, payment_date date, payment_method text, payment_reference text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/collect_student_fee`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "collect_student_fee",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_enrolment uuid, month_start date, expected_invoice uuid, expected_fee bigint, payment_request uuid, payment_amount bigint, payment_date date, payment_method text, payment_reference text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.complete_makeup(target_offer uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/complete_makeup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "complete_makeup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_offer uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.confirm_upi_claim(target_academy uuid, target_claim uuid, payment_request uuid, received_paise bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/confirm_upi_claim`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "confirm_upi_claim",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_claim uuid, payment_request uuid, received_paise bigint",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.correct_class_attendance(target_session uuid, expected_revision integer, changes jsonb, change_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/correct_class_attendance`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "correct_class_attendance",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, expected_revision integer, changes jsonb, change_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.create_assistant_invite(target_academy uuid, batch_ids uuid[], valid_days integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_assistant_invite`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "create_assistant_invite",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, batch_ids uuid[], valid_days integer",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.create_fee_invoice(target_academy uuid, target_invoice uuid, target_enrolment uuid, month_start date, due_date date, expected_fee_paise bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_fee_invoice`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "create_fee_invoice",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, target_enrolment uuid, month_start date, due_date date, expected_fee_paise bigint",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.create_makeup_slot(target_batch uuid, starts_in timestamp with time zone, capacity_in integer, booked_in integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_makeup_slot`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "create_makeup_slot",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, starts_in timestamp with time zone, capacity_in integer, booked_in integer",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.create_voice_note(target_academy uuid, target_batch uuid, target_session uuid, seconds integer, note_mime text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_voice_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "create_voice_note",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_batch uuid, target_session uuid, seconds integer, note_mime text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.create_workshop(target_academy uuid, workshop_id uuid, title_in text, starts_on_in date, ends_on_in date, capacity_in integer, fee_paise_in bigint, kit_fee_paise_in bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_workshop`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "create_workshop",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, workshop_id uuid, title_in text, starts_on_in date, ends_on_in date, capacity_in integer, fee_paise_in bigint, kit_fee_paise_in bigint",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.decide_provider_profile(p_user uuid, p_decision text, p_reason text, p_submitted_at timestamp with time zone)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/decide_provider_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "decide_provider_profile",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_user uuid, p_decision text, p_reason text, p_submitted_at timestamp with time zone",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.decide_trial_request(target_request uuid, decision text, note_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/decide_trial_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "decide_trial_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, decision text, note_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.discard_voice_note(target_note uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/discard_voice_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "discard_voice_note",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_note uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.disconnect_parent_link(target_link uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/disconnect_parent_link`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "disconnect_parent_link",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.dismiss_fee_claim(target_academy uuid, target_claim uuid, dismiss_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/dismiss_fee_claim`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "dismiss_fee_claim",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_claim uuid, dismiss_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.end_enrolment(target_student uuid, target_batch uuid, end_date date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/end_enrolment`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "end_enrolment",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid, target_batch uuid, end_date date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.enrol_in_workshop(target_academy uuid, target_workshop uuid, target_student uuid, with_kit boolean, enrol_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/enrol_in_workshop`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "enrol_in_workshop",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_workshop uuid, target_student uuid, with_kit boolean, enrol_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.enrol_trial_child(target_request uuid, guardian_name_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/enrol_trial_child`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "enrol_trial_child",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_request uuid, guardian_name_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.enrol_trial_child(target_request uuid, guardian_name_in text, confirm_new_child boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/enrol_trial_child`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "enrol_trial_child",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, guardian_name_in text, confirm_new_child boolean",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.expire_held_updates(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/expire_held_updates`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "expire_held_updates",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.fee_reconciliation(target_academy uuid, month_start date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/fee_reconciliation`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "fee_reconciliation",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, month_start date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.finish_class_media(target_academy uuid, target_media uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/finish_class_media`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "finish_class_media",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_media uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.finish_voice_draft(target_draft uuid, approved_items uuid[], skipped_items uuid[])` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/finish_voice_draft`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "finish_voice_draft",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_draft uuid, approved_items uuid[], skipped_items uuid[]",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_coach_families(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_coach_families`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_coach_families",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_coach_feedback_reactions(since timestamp with time zone)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_coach_feedback_reactions`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_coach_feedback_reactions",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "since timestamp with time zone",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_coach_parent_requests(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_coach_parent_requests`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_coach_parent_requests",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_coach_teaching_path(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_coach_teaching_path`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_coach_teaching_path",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_fee_payment_target(target_invoice uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_fee_payment_target`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_fee_payment_target",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_invoice uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_my_coach_page()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_my_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_my_coach_page",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_my_provider_listing()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_my_provider_listing`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_my_provider_listing",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_my_provider_profile()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_my_provider_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_my_provider_profile",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_announcements()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_announcements`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_announcements",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_attendance_sessions(target_child uuid, target_day date, after_start timestamp with time zone, after_id uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_attendance_sessions`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_attendance_sessions",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_child uuid, target_day date, after_start timestamp with time zone, after_id uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_coach_connections()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_coach_connections`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_coach_connections",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_connection_requests()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_connection_requests`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_connection_requests",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_media_permissions()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_media_permissions`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_media_permissions",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_teaching_paths()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_teaching_paths`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_teaching_paths",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_parent_today_signals()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_parent_today_signals`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_parent_today_signals",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_shared_coach_page(p_token text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_shared_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_shared_coach_page",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "p_token text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.get_student_safety_card(target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_student_safety_card`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "get_student_safety_card",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.grant_assistant(target_academy uuid, assistant_email text, batch_ids uuid[], valid_days integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/grant_assistant`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "grant_assistant",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, assistant_email text, batch_ids uuid[], valid_days integer",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.grant_staff_role(target_academy uuid, email_in text, role_in text, batches_in uuid[])` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/grant_staff_role`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "grant_staff_role",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, email_in text, role_in text, batches_in uuid[]",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.import_roster_scan(target_academy uuid, target_batch uuid, import_request uuid, reviewed_students jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/import_roster_scan`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "import_roster_scan",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_batch uuid, import_request uuid, reviewed_students jsonb",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.issue_fee_credit_note(target_academy uuid, target_invoice uuid, credit_amount bigint, credit_reason text, credit_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/issue_fee_credit_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "issue_fee_credit_note",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, credit_amount bigint, credit_reason text, credit_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.issue_parent_link_invite(target_academy uuid, target_student uuid, guardian_email text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/issue_parent_link_invite`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "issue_parent_link_invite",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, guardian_email text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_assistant_invites(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_assistant_invites`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_assistant_invites",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_assistants(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_assistants`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_assistants",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_message_inbox()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_message_inbox`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_message_inbox",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_parent_support_reports()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_parent_support_reports`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_parent_support_reports",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_provider_listings()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_provider_listings`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_provider_listings",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_provider_review_queue()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_provider_review_queue`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_provider_review_queue",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_staff(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_staff`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_staff",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.list_verified_providers()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/list_verified_providers`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "list_verified_providers",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.log_makeup_reply(target_offer uuid, reply_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/log_makeup_reply`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "log_makeup_reply",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_offer uuid, reply_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.log_seat_reply(target_request uuid, reply_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/log_seat_reply`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "log_seat_reply",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, reply_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.log_trial_request(target_batch uuid, name_in text, phone_in text, note_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/log_trial_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "log_trial_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, name_in text, phone_in text, note_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.mark_class_notice_sent(target_session uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/mark_class_notice_sent`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "mark_class_notice_sent",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.mark_family_thread_read(target_link uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/mark_family_thread_read`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "mark_family_thread_read",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.mark_owner_notice_read(target_notice uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/mark_owner_notice_read`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "mark_owner_notice_read",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_notice uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.mark_visitor_request_seen(target_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/mark_visitor_request_seen`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "mark_visitor_request_seen",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.my_staff_academy()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/my_staff_academy`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "my_staff_academy",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.offer_makeup(target_session uuid, target_student uuid, proposed_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/offer_makeup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "offer_makeup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, target_student uuid, proposed_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.offer_trial_seat(target_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/offer_trial_seat`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "offer_trial_seat",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.open_support_case(target_academy uuid, category_in text, urgency_in text, summary_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/open_support_case`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "open_support_case",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, category_in text, urgency_in text, summary_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.open_support_case_v2(target_academy uuid, category_in text, urgency_in text, summary_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/open_support_case_v2`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "open_support_case_v2",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, category_in text, urgency_in text, summary_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.parent_media_permission(target_link uuid, photos boolean, videos boolean, sharing boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/parent_media_permission`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "parent_media_permission",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid, photos boolean, videos boolean, sharing boolean",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.pause_enrolment(target_student uuid, target_batch uuid, from_day date, until_day date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/pause_enrolment`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "pause_enrolment",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid, target_batch uuid, from_day date, until_day date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.post_batch_announcement(target_batch uuid, message text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/post_batch_announcement`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "post_batch_announcement",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, message text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.prepare_class_media(target_academy uuid, target_session uuid, target_media uuid, subjects uuid[], media_kind text, mime text, size_bytes bigint)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/prepare_class_media`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "prepare_class_media",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_session uuid, target_media uuid, subjects uuid[], media_kind text, mime text, size_bytes bigint",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.preview_batch_announcement(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/preview_batch_announcement`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "preview_batch_announcement",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.preview_parent_link(invite_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/preview_parent_link`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "preview_parent_link",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "invite_code text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.propose_makeup(target_request uuid, target_slot uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/propose_makeup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "propose_makeup",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_request uuid, target_slot uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.propose_makeup_slot(target_request uuid, target_slot uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/propose_makeup_slot`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "propose_makeup_slot",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, target_slot uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.propose_trial_time(target_request uuid, proposal_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/propose_trial_time`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "propose_trial_time",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, proposal_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.publish_coach_page()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/publish_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "publish_coach_page",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.publish_provider_listing()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/publish_provider_listing`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "publish_provider_listing",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.publish_teaching_path(target_batch uuid, new_stages jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/publish_teaching_path`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "publish_teaching_path",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, new_stages jsonb",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.queue_parent_feedback(target_academy uuid, target_observation uuid, expected_revision integer, target_request uuid, selected_students uuid[], selected_media uuid[])` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/queue_parent_feedback`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "queue_parent_feedback",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_observation uuid, expected_revision integer, target_request uuid, selected_students uuid[], selected_media uuid[]",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.react_to_feedback(target_handoff uuid, reaction_kind text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/react_to_feedback`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "react_to_feedback",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_handoff uuid, reaction_kind text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.record_announcement_delivery(announcement uuid, student uuid, new_state text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/record_announcement_delivery`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "record_announcement_delivery",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "announcement uuid, student uuid, new_state text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.record_coach_media_consent(target_academy uuid, target_student uuid, guardian_name text, evidence_note text, allow_photos boolean, allow_videos boolean, allow_parent_sharing boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/record_coach_media_consent`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "record_coach_media_consent",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, guardian_name text, evidence_note text, allow_photos boolean, allow_videos boolean, allow_parent_sharing boolean",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.record_fee_reminder(target_academy uuid, target_invoice uuid, reminder_level smallint, reminder_channel text, reminder_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/record_fee_reminder`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "record_fee_reminder",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, reminder_level smallint, reminder_channel text, reminder_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.record_manual_fee_payment(target_academy uuid, target_invoice uuid, payment_request uuid, payment_amount bigint, payment_date date, payment_method text, payment_reference text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/record_manual_fee_payment`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "record_manual_fee_payment",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, payment_request uuid, payment_amount bigint, payment_date date, payment_method text, payment_reference text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.redeem_assistant_invite(invite_token text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/redeem_assistant_invite`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "redeem_assistant_invite",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "invite_token text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.register_provider_document(p_kind text, p_path text, p_file_name text, p_mime text, p_size integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/register_provider_document`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "register_provider_document",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_kind text, p_path text, p_file_name text, p_mime text, p_size integer",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.remove_academy_holiday(target_holiday uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/remove_academy_holiday`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "remove_academy_holiday",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_holiday uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.remove_feedback_reaction(target_handoff uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/remove_feedback_reaction`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "remove_feedback_reaction",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_handoff uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.remove_push_subscription(push_endpoint text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/remove_push_subscription`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "remove_push_subscription",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "push_endpoint text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.report_family_thread(target_link uuid, reason_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/report_family_thread`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "report_family_thread",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid, reason_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.request_account_action(target_academy uuid, kind_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/request_account_action`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "request_account_action",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, kind_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.request_account_closure(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/request_account_closure`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "request_account_closure",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.request_makeup(target_session uuid, target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/request_makeup`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "request_makeup",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.restore_batch(target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/restore_batch`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "restore_batch",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.restore_student(target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/restore_student`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "restore_student",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.resume_enrolment(target_student uuid, target_batch uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/resume_enrolment`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "resume_enrolment",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid, target_batch uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.retry_failed_announcement(announcement uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/retry_failed_announcement`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "retry_failed_announcement",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "announcement uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.reverse_manual_fee_payment(target_academy uuid, target_payment uuid, reversal_request uuid, correction_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/reverse_manual_fee_payment`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "reverse_manual_fee_payment",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_payment uuid, reversal_request uuid, correction_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.review_parent_connection_request(target_request uuid, approve boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/review_parent_connection_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "review_parent_connection_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_request uuid, approve boolean",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.revoke_assistant(target_assistant uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/revoke_assistant`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "revoke_assistant",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_assistant uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.revoke_assistant_invite(target_invite uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/revoke_assistant_invite`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "revoke_assistant_invite",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_invite uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.revoke_staff_role(target_id uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/revoke_staff_role`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "revoke_staff_role",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_id uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_class_attendance_checked(target_session uuid, expected_revision integer, expected_context text, marks jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_class_attendance_checked`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_class_attendance_checked",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, expected_revision integer, expected_context text, marks jsonb",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_class_session(target_academy uuid, target_session uuid, target_batch uuid, begins_at timestamp with time zone, finishes_at timestamp with time zone, class_room text, class_status text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_class_session`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_class_session",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_session uuid, target_batch uuid, begins_at timestamp with time zone, finishes_at timestamp with time zone, class_room text, class_status text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_coach_page(p_activity text, p_about text, p_age_group text, p_area text, p_price_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_coach_page",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_activity text, p_about text, p_age_group text, p_area text, p_price_note text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_observation(target_academy uuid, target_observation uuid, expected_revision integer, target_batch uuid, target_session uuid, audience_kind text, recipient_ids uuid[], note_text text, desired_status text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_observation`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_observation",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_observation uuid, expected_revision integer, target_batch uuid, target_session uuid, audience_kind text, recipient_ids uuid[], note_text text, desired_status text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_provider_listing(p_title text, p_description text, p_sport text, p_age_group text, p_location text, p_price_note text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_provider_listing`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_provider_listing",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_title text, p_description text, p_sport text, p_age_group text, p_location text, p_price_note text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_provider_profile(p_name text, p_phone text, p_bio text, p_sports text[], p_experience integer)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_provider_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_provider_profile",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_name text, p_phone text, p_bio text, p_sports text[], p_experience integer",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_push_subscription(push_endpoint text, push_p256dh text, push_auth text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_push_subscription`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_push_subscription",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "push_endpoint text, push_p256dh text, push_auth text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_student(target_academy uuid, target_student uuid, student_name text, age_years integer, guardian_name text, guardian_email text, guardian_phone text, batch_ids uuid[])` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_student`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_student",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, student_name text, age_years integer, guardian_name text, guardian_email text, guardian_phone text, batch_ids uuid[]",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_student_profile(target_academy uuid, target_student uuid, student_name text, age_years integer, guardian_name text, guardian_email text, guardian_phone text, batch_ids uuid[], student_level text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_student_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_student_profile",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, student_name text, age_years integer, guardian_name text, guardian_email text, guardian_phone text, batch_ids uuid[], student_level text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_student_safety_card(target_student uuid, contact_text text, pickup_text text, consent boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_student_safety_card`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_student_safety_card",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid, contact_text text, pickup_text text, consent boolean",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_student_safety_note(target_student uuid, note_text text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_student_safety_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_student_safety_note",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_student uuid, note_text text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_venue_note(target_batch uuid, venue_in text, rent_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_venue_note`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_venue_note",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, venue_in text, rent_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.save_venue_rental_end(target_batch uuid, ends_on_in date)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/save_venue_rental_end`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "save_venue_rental_end",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, ends_on_in date",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.send_batch_announcement(target_batch uuid, message text, key_in uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/send_batch_announcement`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "send_batch_announcement",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_batch uuid, message text, key_in uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.send_family_message(target_link uuid, body_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/send_family_message`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "send_family_message",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid, body_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.send_parent_signal(target_session uuid, target_student uuid, signal text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/send_parent_signal`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "send_parent_signal",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, target_student uuid, signal text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.set_academy_payment_settings(target_academy uuid, vpa_in text, payee_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/set_academy_payment_settings`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "set_academy_payment_settings",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, vpa_in text, payee_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.set_class_instructor(target_session uuid, instructor_name text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/set_class_instructor`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "set_class_instructor",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_session uuid, instructor_name text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.set_fee_invoice_dispute(target_academy uuid, target_invoice uuid, new_state text, dispute_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/set_fee_invoice_dispute`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "set_fee_invoice_dispute",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, new_state text, dispute_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.set_fee_plan(target_academy uuid, target_batch uuid, new_fee_paise bigint, from_day date, plan_request uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/set_fee_plan`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "set_fee_plan",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_batch uuid, new_fee_paise bigint, from_day date, plan_request uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.staff_can(target_academy uuid, capability_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/staff_can`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "staff_can",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_academy uuid, capability_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.staff_role(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/staff_role`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "staff_role",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.student_safety_flags(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/student_safety_flags`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "student_safety_flags",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.submit_family_thread_report(target_link uuid, reason_in text, request_key_in uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/submit_family_thread_report`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "submit_family_thread_report",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid, reason_in text, request_key_in uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.submit_provider_profile()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/submit_provider_profile`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "submit_provider_profile",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.submit_visitor_request(p_token text, child_in text, phone_in text, note_in text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/submit_visitor_request`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "submit_visitor_request",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "p_token text, child_in text, phone_in text, note_in text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.sweep_left_parent_access(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/sweep_left_parent_access`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "sweep_left_parent_access",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.sweep_trial_requests(target_academy uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/sweep_trial_requests`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "sweep_trial_requests",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.unblock_family_thread(target_link uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/unblock_family_thread`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "unblock_family_thread",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_link uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.unpublish_coach_page()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/unpublish_coach_page`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "unpublish_coach_page",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.unpublish_provider_listing()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/unpublish_provider_listing`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "unpublish_provider_listing",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.void_fee_invoice(target_academy uuid, target_invoice uuid, correction_reason text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/void_fee_invoice`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "void_fee_invoice",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_invoice uuid, correction_reason text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.withdraw_child_card(target_academy uuid, target_student uuid, card_month text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/withdraw_child_card`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "withdraw_child_card",
+     "schema": "public",
+     "language": "plpgsql",
+     "arguments": "target_academy uuid, target_student uuid, card_month text",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   },
+   {
+    "detail": "Function `public.withdraw_parent_signal(target_session uuid, target_student uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/withdraw_parent_signal`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+    "metadata": {
+     "name": "withdraw_parent_signal",
+     "schema": "public",
+     "language": "sql",
+     "arguments": "target_session uuid, target_student uuid",
+     "security_definer": true
+    },
+    "observed_at": "2026-12-06T04:08:23.101Z"
+   }
+  ]
+ },
+ {
+  "name": "auth_leaked_password_protection",
+  "title": "Leaked Password Protection Disabled",
+  "level": "WARN",
+  "facing": "EXTERNAL",
+  "categories": [
+   "SECURITY"
+  ],
+  "description": "Leaked password protection is currently disabled.",
+  "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+  "count": 1,
+  "findings": [
+   {
+    "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+    "metadata": {
+     "type": "auth",
+     "entity": "Auth"
+    }
+   }
+  ]
+ }
+]

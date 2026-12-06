@@ -1,0 +1,8 @@
+{
+ "saveBox": "847..893 of 800",
+ "saveBoxAfterWheel": "847..893 of 800",
+ "click": "click failed: TimeoutError: locator.click: Timeout 6000ms exceeded.",
+ "riaAdded": 0,
+ "console": [],
+ "failed": []
+}

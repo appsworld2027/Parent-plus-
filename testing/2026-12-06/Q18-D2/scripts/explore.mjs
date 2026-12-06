@@ -1,0 +1,10 @@
+import { chromium } from '/home/user/Parent-plus-/node_modules/playwright/index.mjs';
+const BASE='https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage();
+await p.goto(BASE+(process.argv[2]||'/'),{waitUntil:'networkidle'});
+await p.waitForTimeout(2000);
+console.log(p.url()); console.log((await p.locator('body').innerText()).slice(0,1500));
+console.log(await p.evaluate(()=>[...document.querySelectorAll('button,[role=button],[role=tab],a,input')].map(e=>(e.getAttribute('aria-label')||e.textContent||e.getAttribute('placeholder')||'').trim().slice(0,40)).join(' | ')));
+await p.screenshot({path:'/tmp/claude-0/s/934626150196/scratchpad/x.png'});
+await b.close();

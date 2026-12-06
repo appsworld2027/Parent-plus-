@@ -1,0 +1,43 @@
+{
+  "R": {
+    "students": {
+      "ok": true,
+      "ms": 2234,
+      "text": "✓ Signed in | Your account is connected. Opening your workspace… | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "kiara detail": {
+      "ok": true,
+      "ms": 3058,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Kiara Test | Age not provided · Not assessed · record 574425c9 | Safety facts: not provided. This does not mean there are none. | Enrolments | Pinch pots | Active | From 2026-12-06 | Open batch Pinch pots | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: none | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Kiara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Kiara Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | No guardian details yet | No skill list for these batches yet. Skill lists exist for clay, phonics, art, craft, dance. | Portfolio: Kiara Test | Nothing approved for Kiara Test yet. | Safety and health note | Private to you. Parents never see this. | 0/500 | Save safety note | Safety card | Private to you. Use only what the parent shares. | Save safety card | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Add photo | Messages | Kiara Test's family is not connected yet. Messages start after a parent connects and you approve. | Kiara Test · December | This card compares no child with another. | Attendance | No saved attendance | What the class worked on while Kiara Test was there | Not recorded | What the coach saw | Nothing noted yet. | One idea for home (optional) | Use a suggested idea | Approve card | Child card: monthly progress report | A short summary of Kiara Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared. | December 2026 | November 2026 | Archive Kiara Test | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--child-detail.png"
+    },
+    "kiaraButtons": {
+      "text": "‹ / 🔔 / ☰ / Open batch Pinch pots / Pause / Leave this batch / Transfer / Edit student details / Add batch to this student / Create Parent invitation / Check Parent connection / Refresh Parent requests / Save safety note / Save safety card / Add photo / Use a suggested idea / Approve card / December 2026 / November 2026 / Archive Kiara Test / Back to students"
+    },
+    "support": {
+      "ok": true,
+      "ms": 7969,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Support and safety | Cases and moderation | Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | No open cases. | Try again | fee | attendance | safety | conduct | ✓ other | Urgency: normal (tap for urgent) | Add case | Report a problem | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it. | Prepare report | Share problem report | Connection status | Public configuration | Provided | Supabase connection | Workspace loaded | Payment collection | Not enabled | Academy: QA-q20r1-Academy | Report a problem | Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials. | Prepare diagnostic report | Clear local diagnostic report | Reports contain up to 30 safe events, saved on this device when storage is available. Saved events older than 14 days are removed when restored. Sign-out clears them. Remote/native crash monitoring is not connected. | Development checks | These controls intentionally exercise error handling. They are excluded when the app environment is production. | Run safe error check | Test screen recovery | Typography · Bricolage Grotesque · OFL 1.1 ⌄ | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/support-cases-V4-S-43--before.png"
+    },
+    "supportInputs": {
+      "text": "[[\"Case summary\",\"What happened? (no phone numbers)\"],[\"Problem description\",\"What went wrong? Do not include names or numbers.\"]]"
+    },
+    "problem report scrub": {
+      "ok": true,
+      "ms": 4757,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Support and safety | Cases and moderation | Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | No open cases. | Try again | fee | attendance | safety | conduct | ✓ other | Urgency: normal (tap for urgent) | Add case | Report a problem | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it. | Prepare report | (Check it yourself: other personal details may remain.) | Share problem report | Connection status | Public configuration | Provided | Supabase connection | Workspace loaded | Payment collection | Not enabled | Academy: QA-q20r1-Academy | Report a problem | Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials. | Prepare diagnostic report | Clear local diagnostic report | Reports contain up to 30 safe events, saved on this device when storage is available. Saved events older than 14 days are removed when restored. Sign-out clears them. Remote/native crash monitoring is not connected. | Development checks | These controls intentionally exercise error handling. They are excluded when the app environment is production. | Run safe error check | Test screen recovery | Typography · Bricolage Grotesque · OFL 1.1 ⌄ | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/support-cases-V4-S-43--after.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1853
+      }
+    ]
+  }
+}

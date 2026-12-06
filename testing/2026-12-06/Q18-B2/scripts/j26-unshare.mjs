@@ -1,0 +1,11 @@
+import { open, BASE, shot, texts, signIn } from './lib.mjs';
+const { browser, page } = await open();
+await signIn(page, 'qa-q24-1206a-coach@example.test');
+await page.getByText('☰').first().click(); await page.waitForTimeout(800); await page.getByRole('button', { name: 'My Class Page', exact: true }).click();
+await page.getByRole('button', { name: 'Stop sharing' }).waitFor({ timeout: 30000 });
+await page.getByRole('button', { name: 'Stop sharing' }).click(); await page.waitForTimeout(4000);
+let t = await texts(page); let i = t.indexOf('Coach page for parents'); console.log('UNSHARED', t.slice(i, i + 300)); await shot(page, 'Q24-CP', 'verified-40-stopped');
+const v = await browser.newContext({ viewport: { width: 1280, height: 800 } }); const p2 = await v.newPage();
+await p2.goto(BASE + '/c/' + process.env.TOK); await p2.waitForTimeout(7000); console.log('VISITOR-AFTER-STOP', await texts(p2)); await shot(p2, 'Q24-VIS', 'desk-40-after-stop');
+await p2.goto(BASE + '/c/' + 'x'.repeat(64)); await p2.waitForTimeout(6000); console.log('BOGUS', await texts(p2)); await shot(p2, 'Q24-VIS', 'desk-41-bogus-token');
+await browser.close();

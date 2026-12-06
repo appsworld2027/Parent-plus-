@@ -1,0 +1,10 @@
+import { BASE, launch, shot, text, log, signin, save, btn } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+await page.getByRole('tab', { name: /Fees/ }).click(); await page.waitForTimeout(4000);
+console.log((await text(page)).replace(/^.*?☰ \| /, '').slice(0, 700));
+await page.getByRole('button', { name: /Kiara Test/ }).first().click(); await page.waitForTimeout(4000);
+console.log((await text(page)).replace(/^.*?☰ \| /, '').slice(0, 900));
+await shot(page, 'fee-receipts-Q20--kiara-after-retry-check');
+console.log(JSON.stringify(log));
+await browser.close();

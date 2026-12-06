@@ -1,0 +1,18 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const clip = t => (t || '').replace(/^.*?☰ \| /, '');
+const menu = async n => { await page.getByRole('tab', { name: /Today/ }).click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Open support and diagnostics' }).click(); await page.waitForTimeout(900); await page.getByText(n, { exact: true }).first().click(); await page.waitForTimeout(4000); };
+await step('students', () => page.getByRole('tab', { name: /Students/ }).click());
+await step('kiara detail', () => page.getByText('Kiara Test').first().click(), 'core-roster-Q20--child-detail');
+await page.screenshot({ path: '../screenshots/core-roster-Q20--child-detail-full.png', fullPage: true });
+R.kiaraButtons = { text: (await page.getByRole('button').allInnerTexts()).join(' / ') };
+await step('support', () => menu('Support and safety'), 'support-cases-V4-S-43--before');
+const ta = page.locator('textarea, input').filter({ hasNot: page.locator('[type=checkbox]') });
+R.supportInputs = { text: JSON.stringify(await page.locator('input,textarea').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.placeholder]))) };
+await step('problem report scrub', async () => { await page.getByLabel(/Describe what went wrong|problem/i).first().fill('Fees screen froze for Ria Test, call me on 98765 43210 or qa-q20@example.test'); await btn(page, 'Prepare report').click(); await page.waitForTimeout(2500); }, 'support-cases-V4-S-43--after');
+await page.screenshot({ path: '../screenshots/support-cases-V4-S-43--after-full.png', fullPage: true });
+save('misc.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + clip(v.text).slice(0, 1800));
+await browser.close();

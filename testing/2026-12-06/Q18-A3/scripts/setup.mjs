@@ -1,0 +1,30 @@
+import {open,shot,dump,RUN,BASE,signIn} from './lib.mjs';
+const S='/tmp/claude-0/s/934626150196/scratchpad/q27/state-coach.json';
+const {browser,ctx,page}=await open();
+await signIn(page);
+await page.getByLabel('Your name',{exact:true}).fill('Fictional Coach Q27');
+await page.getByLabel('Academy name',{exact:true}).fill('Fictional Clay Studio Q27 '+RUN);
+await page.getByRole('button',{name:'Create my workspace',exact:true}).click();
+await page.getByRole('tab',{name:'Students',exact:true}).waitFor({timeout:30000});
+await page.getByRole('tab',{name:'Students',exact:true}).click();
+await page.getByRole('button',{name:'Batches',exact:true}).click();
+await page.getByRole('button',{name:'Create a batch',exact:true}).click();
+await page.getByLabel('Batch name',{exact:true}).fill('Clay Juniors');
+await page.getByLabel('Room or location',{exact:true}).fill('Studio A');
+await page.getByLabel('Monthly fee (₹)',{exact:true}).fill('2500');
+await page.getByRole('button',{name:'Save batch',exact:true}).click();
+await page.waitForTimeout(3000);
+for (const n of ['Ria Sen','Aarav Test','Kiara Test','Vihaan Test']) {
+  await page.getByRole('button',{name:'Students',exact:true}).click();
+  await page.getByRole('button',{name:'Add a student',exact:true}).click();
+  await page.getByLabel('Student name',{exact:true}).fill(n);
+  await page.getByLabel('Guardian name',{exact:true}).fill('Guardian of '+n);
+  await page.getByLabel('Guardian email',{exact:true}).fill(`qa-q27-${RUN}-g-${n.split(' ')[0].toLowerCase()}@example.test`);
+  const sel=page.getByLabel(/Batch/).first(); 
+  console.log('form', (await page.locator('body').innerText()).match(/Student name[\s\S]{0,600}/)?.[0]);
+  await page.getByRole('button',{name:'Save student',exact:true}).click();
+  await page.getByRole('button',{name:'View profile for '+n,exact:true}).waitFor({timeout:25000});
+}
+await shot(page,'q27-setup','roster');
+console.log((await page.locator('body').innerText()).slice(0,1500));
+dump('setup'); await browser.close();

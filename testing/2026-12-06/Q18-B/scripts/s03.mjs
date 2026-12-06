@@ -1,0 +1,23 @@
+import { launch, shot, text, log, signin, save } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {};
+// N1 blank class name
+await page.getByRole('button', { name: 'Create my class' }).click();
+await page.waitForTimeout(1500);
+R.blank = (await text(page)).match(/Start with one class.{0,400}/)?.[0];
+await shot(page, 'coach-w4-business-SC-018--blank-refused');
+await page.getByLabel('Class name').fill('Pinch pots');
+await page.getByLabel('Start time today').fill('17:00');
+await page.getByLabel('Children names').fill('Ria Test\nAarav Test\nKiara Test');
+await shot(page, 'coach-w4-business-SC-018--before');
+const t = Date.now();
+await page.getByRole('button', { name: 'Create my class' }).dblclick();
+await page.waitForTimeout(8000);
+log.timings.push({ step: 'quickstart create', ms: Date.now() - t });
+R.after = await text(page);
+await shot(page, 'coach-w4-business-SC-018--after');
+await page.screenshot({ path: '../screenshots/coach-w4-business-SC-018--after-full.png', fullPage: true });
+save('s03.json', { R, log });
+console.log(R.blank); console.log(R.after);
+await browser.close();

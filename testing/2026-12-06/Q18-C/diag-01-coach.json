@@ -1,0 +1,18 @@
+{
+  "T": {},
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 422 ()"
+    ],
+    "failed": [
+      "422 POST https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+    ],
+    "requests": [
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup?redirect_to=https%3A%2F%2Fparent-plus-varcel-885d4b34r-appsworld2027.vercel.app%2Fauth%2Fcallback%3Fmodule%3Dcoach",
+        "s": 422
+      }
+    ]
+  }
+}

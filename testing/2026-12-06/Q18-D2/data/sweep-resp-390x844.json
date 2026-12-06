@@ -1,0 +1,538 @@
+{
+ "todayRevisit": [
+  [
+   53,
+   1134
+  ],
+  [
+   53,
+   1077
+  ],
+  [
+   53,
+   1290
+  ],
+  [
+   53,
+   1477
+  ],
+  [
+   53,
+   1067
+  ],
+  [
+   53,
+   1308
+  ],
+  [
+   53,
+   1181
+  ],
+  [
+   53,
+   1110
+  ],
+  [
+   53,
+   1084
+  ],
+  [
+   53,
+   1389
+  ],
+  [
+   53,
+   1170
+  ],
+  [
+   0,
+   345
+  ],
+  [
+   51,
+   929
+  ],
+  [
+   53,
+   1344
+  ],
+  [
+   53,
+   1301
+  ],
+  [
+   53,
+   1089
+  ],
+  [
+   51,
+   860
+  ],
+  [
+   53,
+   1098
+  ],
+  [
+   53,
+   1403
+  ],
+  [
+   53,
+   1315
+  ],
+  [
+   53,
+   1350
+  ],
+  [
+   53,
+   1350
+  ],
+  [
+   53,
+   1295
+  ],
+  [
+   53,
+   1155
+  ],
+  [
+   0,
+   339
+  ],
+  [
+   0,
+   351
+  ]
+ ],
+ "out": [
+  {
+   "screen": "sign-in",
+   "size": "390x844",
+   "settle_ms": 1022,
+   "requests": 3,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-sign-in--390x844.png"
+  },
+  {
+   "screen": "sign-up",
+   "size": "390x844",
+   "settle_ms": 555,
+   "requests": 3,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-sign-up--390x844.png"
+  },
+  {
+   "screen": "forgot-password",
+   "size": "390x844",
+   "settle_ms": 1487,
+   "requests": 3,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 6,
+   "shot": "screenshots/Q29-RESP-forgot-password--390x844.png"
+  },
+  {
+   "screen": "today",
+   "size": "390x844",
+   "settle_ms": 2974,
+   "requests": 56,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 40,
+   "shot": "screenshots/Q29-RESP-today--390x844.png",
+   "first_usable_ms": 1899
+  },
+  {
+   "screen": "schedule",
+   "size": "390x844",
+   "settle_ms": 918,
+   "requests": 7,
+   "pageOverflowX": 0,
+   "clipped": [
+    "Tue, 8 Dec [365..446]",
+    "Wed, 9 Dec [452..539]",
+    "Thu, 10 Dec [545..631]",
+    "Fri, 11 Dec [637..714]",
+    "Sat, 12 Dec [720..803]",
+    "Sun, 13 Dec [809..896]",
+    "Mon, 14 Dec [902..992]",
+    "Tue, 15 Dec [998..1083]"
+   ],
+   "nClipped": 10,
+   "hiddenOverflowDivs": 0,
+   "controls": 31,
+   "shot": "screenshots/Q29-RESP-schedule--390x844.png"
+  },
+  {
+   "screen": "post",
+   "size": "390x844",
+   "settle_ms": 369,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 27,
+   "shot": "screenshots/Q29-RESP-post--390x844.png"
+  },
+  {
+   "screen": "students",
+   "size": "390x844",
+   "settle_ms": 597,
+   "requests": 11,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 20,
+   "shot": "screenshots/Q29-RESP-students--390x844.png"
+  },
+  {
+   "screen": "fees",
+   "size": "390x844",
+   "settle_ms": 15390,
+   "requests": 7,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 21,
+   "shot": "screenshots/Q29-RESP-fees--390x844.png"
+  },
+  {
+   "screen": "menu",
+   "size": "390x844",
+   "settle_ms": 368,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 29,
+   "shot": "screenshots/Q29-RESP-menu--390x844.png"
+  },
+  {
+   "screen": "families",
+   "size": "390x844",
+   "settle_ms": 355,
+   "requests": 3,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 11,
+   "shot": "screenshots/Q29-RESP-families--390x844.png"
+  },
+  {
+   "screen": "workshops",
+   "size": "390x844",
+   "settle_ms": 651,
+   "requests": 2,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 15,
+   "shot": "screenshots/Q29-RESP-workshops--390x844.png"
+  },
+  {
+   "screen": "journeys",
+   "size": "390x844",
+   "settle_ms": 347,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-journeys--390x844.png"
+  },
+  {
+   "screen": "path",
+   "size": "390x844",
+   "settle_ms": 578,
+   "requests": 11,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 20,
+   "shot": "screenshots/Q29-RESP-path--390x844.png"
+  },
+  {
+   "screen": "cards",
+   "size": "390x844",
+   "settle_ms": 566,
+   "requests": 11,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 20,
+   "shot": "screenshots/Q29-RESP-cards--390x844.png"
+  },
+  {
+   "screen": "class-page",
+   "size": "390x844",
+   "settle_ms": 342,
+   "requests": 2,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 19,
+   "shot": "screenshots/Q29-RESP-class-page--390x844.png"
+  },
+  {
+   "screen": "waitlist",
+   "size": "390x844",
+   "settle_ms": 343,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-waitlist--390x844.png"
+  },
+  {
+   "screen": "my-week",
+   "size": "390x844",
+   "settle_ms": 337,
+   "requests": 4,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 13,
+   "shot": "screenshots/Q29-RESP-my-week--390x844.png"
+  },
+  {
+   "screen": "packs-terms-camps",
+   "size": "390x844",
+   "settle_ms": 15380,
+   "requests": 7,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 21,
+   "shot": "screenshots/Q29-RESP-packs-terms-camps--390x844.png"
+  },
+  {
+   "screen": "quick-start",
+   "size": "390x844",
+   "settle_ms": 1050,
+   "requests": 53,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 40,
+   "shot": "screenshots/Q29-RESP-quick-start--390x844.png"
+  },
+  {
+   "screen": "reports",
+   "size": "390x844",
+   "settle_ms": 553,
+   "requests": 2,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-reports--390x844.png"
+  },
+  {
+   "screen": "messages",
+   "size": "390x844",
+   "settle_ms": 343,
+   "requests": 3,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 11,
+   "shot": "screenshots/Q29-RESP-messages--390x844.png"
+  },
+  {
+   "screen": "updates",
+   "size": "390x844",
+   "settle_ms": 343,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 27,
+   "shot": "screenshots/Q29-RESP-updates--390x844.png"
+  },
+  {
+   "screen": "trials",
+   "size": "390x844",
+   "settle_ms": 339,
+   "requests": 2,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-trials--390x844.png"
+  },
+  {
+   "screen": "batches",
+   "size": "390x844",
+   "settle_ms": 525,
+   "requests": 11,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 20,
+   "shot": "screenshots/Q29-RESP-batches--390x844.png"
+  },
+  {
+   "screen": "profile",
+   "size": "390x844",
+   "settle_ms": 355,
+   "requests": 1,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 17,
+   "shot": "screenshots/Q29-RESP-profile--390x844.png"
+  },
+  {
+   "screen": "listing",
+   "size": "390x844",
+   "settle_ms": 343,
+   "requests": 1,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 10,
+   "shot": "screenshots/Q29-RESP-listing--390x844.png"
+  },
+  {
+   "screen": "staff",
+   "size": "390x844",
+   "settle_ms": 914,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 14,
+   "shot": "screenshots/Q29-RESP-staff--390x844.png"
+  },
+  {
+   "screen": "support",
+   "size": "390x844",
+   "settle_ms": 351,
+   "requests": 2,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 25,
+   "shot": "screenshots/Q29-RESP-support--390x844.png"
+  },
+  {
+   "screen": "settings",
+   "size": "390x844",
+   "settle_ms": 353,
+   "requests": 1,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 14,
+   "shot": "screenshots/Q29-RESP-settings--390x844.png"
+  },
+  {
+   "screen": "activity",
+   "size": "390x844",
+   "settle_ms": 337,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 9,
+   "shot": "screenshots/Q29-RESP-activity--390x844.png"
+  },
+  {
+   "screen": "speak",
+   "size": "390x844",
+   "settle_ms": 359,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 27,
+   "shot": "screenshots/Q29-RESP-speak--390x844.png"
+  },
+  {
+   "screen": "unwell",
+   "size": "390x844",
+   "settle_ms": 577,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 39,
+   "shot": "screenshots/Q29-RESP-unwell--390x844.png"
+  },
+  {
+   "screen": "followups",
+   "size": "390x844",
+   "settle_ms": 303,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 39,
+   "shot": "screenshots/Q29-RESP-followups--390x844.png"
+  },
+  {
+   "screen": "attendance",
+   "size": "390x844",
+   "settle_ms": 1169,
+   "requests": 14,
+   "pageOverflowX": 0,
+   "clipped": [
+    "Tue, 8 Dec [365..446]",
+    "Wed, 9 Dec [452..539]",
+    "Thu, 10 Dec [545..631]",
+    "Fri, 11 Dec [637..714]",
+    "Sat, 12 Dec [720..803]",
+    "Sun, 13 Dec [809..896]",
+    "Mon, 14 Dec [902..992]",
+    "Tue, 15 Dec [998..1083]"
+   ],
+   "nClipped": 10,
+   "hiddenOverflowDivs": 0,
+   "controls": 31,
+   "shot": "screenshots/Q29-RESP-attendance--390x844.png"
+  }
+ ],
+ "console": []
+}

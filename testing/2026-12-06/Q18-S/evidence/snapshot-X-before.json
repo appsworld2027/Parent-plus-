@@ -1,0 +1,25 @@
+{
+ "sha256": "4b4faddd741b7a88d30ddee237dc3a3c24076530a112577fa1f2c0b71bc3b9ef",
+ "counts": {
+  "academies": 1,
+  "batches": 1,
+  "students": 2,
+  "student_contacts": 2,
+  "enrolments": 2,
+  "class_sessions": 1,
+  "attendance": 0,
+  "observations": 1,
+  "observation_recipients": 1,
+  "student_safety_notes": 1,
+  "coach_photos": 1,
+  "fee_invoice_balances": 1,
+  "trial_requests": 1,
+  "parent_coach_links": 1,
+  "academy_payment_settings": 1,
+  "batch_venue_notes": 1,
+  "rpc_safety": 1,
+  "rpc_assistants": 1,
+  "rpc_staff": 0,
+  "photo_bytes": 70
+ }
+}

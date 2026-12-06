@@ -45,8 +45,16 @@ def app_of(area: str) -> str:
     return "Parent" if "parent" in (area or "").lower() else ("Platform" if (area or "") in ("Platform", "Login") else "Coach")
 
 
+NONUI_WORDS = ("unit", "database", "postgres", " db", "db ", "rls", "permission", "privacy", "security", "authorization", "api")
+
+
 def is_ui(row) -> bool:
-    return (row.get("test_type") or "").strip().lower() not in NONUI_TYPES
+    t = (row.get("test_type") or "").strip().lower()
+    if t in NONUI_TYPES:
+        return False
+    if "browser" in t or "e2e" in t or "playwright" in t:
+        return True
+    return not any(w in f" {t} " for w in NONUI_WORDS)
 
 
 def md_tables(text: str):
@@ -98,7 +106,7 @@ def prefix_refs(text: str, shots):
 
 def browserless(row) -> bool:
     ev = [t for t in re.split(r"[;,\s]+", row.get("tester_evidence") or "") if t]
-    return bool(ev) and all(Path(t).name.startswith("vitest") or t.endswith((".test.ts", ".test.tsx")) for t in ev)
+    return bool(ev) and all(Path(t).name.startswith("vitest") or Path(t).parent.name == "vitest" or t.endswith((".test.ts", ".test.tsx")) for t in ev)
 
 
 def build(root: Path):
@@ -126,7 +134,7 @@ def build(root: Path):
             st = d.get("status") or d.get("result") or d.get("tester_status")
             if not r or not st:
                 continue
-            if r["tester_status"] == "NOT RUN":
+            if r["tester_status"] == "NOT RUN" and not (r.get("actual_result") or "").strip():
                 r["tester_status"] = norm_status(st)
                 r["actual_result"] = r.get("actual_result") or d.get("actual_result") or d.get("actual") or d.get("detail") or d.get("notes") or ""
                 ev = d.get("evidence_file") or d.get("evidence") or d.get("tester_evidence") or ""
@@ -228,6 +236,20 @@ def parse_defects(root, by_name, rows, shots):
     return sorted(out.values(), key=lambda d: (d["sev_code"] or "S9", d["id"]))
 
 
+def _norm_screen(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _parity_key(stem):
+    """Screen name of a side-by-side parity image, or '' for single captures.
+    Accepts <prefix>PARITY--<Screen>-prototype-vs-app and PARITY-<screen>--prototype-vs-app (Q18 lanes)."""
+    if "prototype-vs-app" not in stem.lower():
+        return ""
+    head, _, tail = stem.partition("--")
+    name = tail if tail.lower() != "prototype-vs-app" else head.split("PARITY-", 1)[-1]
+    return _norm_screen(name.replace("prototype-vs-app", ""))
+
+
 def parse_parity(root):
     p = root / "testing/PROTOTYPE_PARITY.md"
     if not p.is_file():
@@ -240,10 +262,8 @@ def parse_parity(root):
         h = [x.lower() for x in header]
         get = lambda n: next((cells[i] for i, x in enumerate(h) if n in x and i < len(cells)), "")
         screen = cells[0]
-        words = set(re.findall(r"[a-z]+", screen.lower()))
-        imgs = [s.relative_to(root).as_posix() for s in shots
-                if set(re.findall(r"[a-z]+", s.stem.split("--", 1)[1].replace("prototype-vs-app", "").lower())) <= words
-                and s.stem.split("--", 1)[1].replace("-prototype-vs-app", "").lower() in screen.lower()]
+        named = [m for m in re.findall(r"testing/[\w./()-]+\.png", " ".join(cells)) if (root / m).is_file()]
+        imgs = named or [s.relative_to(root).as_posix() for s in shots if _parity_key(s.stem) and _parity_key(s.stem) == _norm_screen(screen)]
         out.append(dict(screen=screen, functional=get("functional"), visual=get("visual"), severity=get("severity"),
                         defect=get("defect"), screenshots=imgs))
     return out

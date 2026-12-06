@@ -1,0 +1,8 @@
+OPEN Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | other: Call 9876543210 about pickup | Resolved | Family informed | Referred on | No action needed | Try again | fee | attendance | safety | conduct | ✓ other | Urgency: normal (tap for urgent) | Add case | Report a problem
+ms 2057
+AFTER Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | Case SC-8A7B85 opened. | Urgent · safety: Child was hurt at pick-up | Resolved | Family informed | Referred on | No action needed | other: Call 9876543210 about pickup | Resolved | Family informed | Referred on | No action needed | Try again | fee | attendance | ✓ safety | conduct | other | Urgency: normal (tap for urgent) | Add case | Report a problem
+NET 200 POST /rest/v1/rpc/open_support_case_v2 {"id": "8a7b850f-5cb8-4921-9669-2d8dfd479830", "alert": "sent", "reference": "SC-8A7B85"}
+200 GET /rest/v1/support_cases?select=id%2Ccategory%2Curgency%2Csummary%2Cstatus%2Coutcome%2Ccreat []
+200 GET /rest/v1/support_cases?select=id%2Ccategory%2Curgency%2Csummary%2Cstatus%2Coutcome%2Ccreat [{"id":"d6726bff-11d5-458a-af0f-a8d800324e7b","category":"other","urgency":"normal","summary":"Call 9876543210 about pickup","status":"open","outcome":null,"created_at":"2026-12-06T04:23:10.858108+00:00"}, 
+ {"id":"8a7b850f-5cb8-4921-9669-2
+{"console":[],"failed":[]}

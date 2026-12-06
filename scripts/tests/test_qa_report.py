@@ -136,3 +136,49 @@ def test_embed_thumbs_inlines_images(repo):
     html = (out / "pub.html").read_text()
     assert "data:image/jpeg;base64," in html and "https://raw.example/testing/run/shots/feat-A-001--01-open.png" in html
     assert html.count("data:image/jpeg;base64,") == 1  # one thumbnail, stored once
+
+
+def test_parity_images_match_multiword_screens_and_lane_names(tmp_path):
+    # Q18: lane images are named PARITY-<screen-with-hyphens>--prototype-vs-app.png in their run folder.
+    t = tmp_path / "testing"; (t / "2026-12-06/Q18-D2/screenshots").mkdir(parents=True)
+    for n in ["PARITY-child-cards--prototype-vs-app.png", "PARITY-today--prototype-vs-app.png", "PARITY-today--proto.png"]:
+        (t / "2026-12-06/Q18-D2/screenshots" / n).write_bytes(PNG)
+    (t / "PROTOTYPE_PARITY.md").write_text("| Screen | Functional gaps | Visual gaps | Severity | Defect |\n|---|---|---|---|---|\n"
+                                           "| Child cards | a | b | S3 | QA-DEF-902 |\n| Today | c | d | S4 | |\n")
+    got = {p["screen"]: [s.split("/")[-1] for s in p["screenshots"]] for p in qa.parse_parity(tmp_path)}
+    assert got["Child cards"] == ["PARITY-child-cards--prototype-vs-app.png"]
+    assert got["Today"] == ["PARITY-today--prototype-vs-app.png"]
+
+
+def test_parity_row_can_name_its_image_explicitly(tmp_path):
+    t = tmp_path / "testing"; (t / "r/screenshots").mkdir(parents=True)
+    (t / "r/screenshots/PARITY-path--prototype-vs-app.png").write_bytes(PNG)
+    (t / "PROTOTYPE_PARITY.md").write_text("| Screen | Functional gaps | Visual gaps | Severity | Defect |\n|---|---|---|---|---|\n"
+                                           "| My Teaching Path | opens Students (image `testing/r/screenshots/PARITY-path--prototype-vs-app.png`) | b | S2 | QA-DEF-902 |\n")
+    got = qa.parse_parity(tmp_path)
+    assert got[0]["screenshots"] == ["testing/r/screenshots/PARITY-path--prototype-vs-app.png"]
+
+
+def test_vitest_folder_and_api_evidence_classified(repo):
+    # Q18: lanes save Vitest JSON as <run>/vitest/unit.json; DB/permission rows rest on API request/response logs.
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["fn-X-011", "Coach Plus", "feat-a", "Happy", "P1", "x", "PASS", "ok", "testing/run/vitest/unit.json; testing/run/vitest/component.json"] + [""] * 10)
+        w.writerow(["db-X-012", "Parent", "feat-p", "Unit (disposable Postgres)", "P1", "x", "PASS", "ok", "testing/run/isolation-api.json; testing/run/vitest-unit.json"] + [""] * 10)
+        w.writerow(["pp-X-013", "Parent", "feat-p", "Permissions/privacy", "P1", "x", "PASS", "ok", "testing/run/isolation-api.json"] + [""] * 10)
+        w.writerow(["ui-X-014", "Parent", "feat-p", "Browser E2E (Playwright)", "P1", "x", "PASS", "ok", "testing/run/diag.json; testing/run/vitest-unit.json"] + [""] * 10)
+    s = qa.build(repo)["summary"]
+    assert "fn-X-011" in s["browserless_pass"] and "fn-X-011" not in s["ui_pass_without_screenshot"]
+    assert "db-X-012" not in s["ui_pass_without_screenshot"] and "pp-X-013" not in s["ui_pass_without_screenshot"]
+    assert "ui-X-014" in s["ui_pass_without_screenshot"]  # a browser row still needs its screenshot
+
+
+def test_overlay_never_replaces_a_recorded_not_run(repo):
+    # Q18: a lane's NOT RUN with a reason is a current recorded result; an older run's PASS must not overwrite it.
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["s18-X-020", "Coach Plus", "feat-a", "Functional", "P1", "x", "NOT RUN", "not reached in the time box",
+                                "", "", "605aba0f", "2026-12-06"] + [""] * 7)
+    write_csv(repo / "testing/old/old-results.csv", ["test_id", "status", "evidence", "commit_sha", "date"],
+              [dict(test_id="s18-X-020", status="PASS", evidence="testing/old/run.txt", commit_sha="48a0139b", date="2026-12-05")])
+    r = qa.build(repo)["rows_by_id"]["s18-X-020"]
+    assert r["tester_status"] == "NOT RUN" and r["commit_sha"] == "605aba0f"

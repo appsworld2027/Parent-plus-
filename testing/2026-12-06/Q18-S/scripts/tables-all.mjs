@@ -1,0 +1,15 @@
+import { client, signIn, load } from './lib.mjs'; import fs from 'node:fs';
+const s=load(); const T='academies,academy_assistant_batches,academy_assistant_log,academy_assistants,academy_holidays,academy_payment_settings,academy_staff,account_closure_requests,account_requests,announcement_deliveries,attendance,attendance_history,batch_announcements,batch_teaching_paths,batch_venue_notes,batches,broadcast_log,child_cards,class_media,class_reschedules,class_sessions,coach_followups,coach_media_consent_events,coach_media_consents,coach_pages,coach_photos,coach_private_lessons,enrolment_pauses,enrolments,family_children,family_events,family_messages,family_moments,family_thread_states,family_todos,fee_credit_notes,fee_invoice_balances,fee_invoice_disputes,fee_invoices,fee_payment_claims,fee_payment_reversals,fee_payments,fee_plan_versions,fee_reminders,feedback_reactions,makeup_offers,makeup_requests,makeup_slots,observation_recipients,observation_versions,observations,owner_notices,parent_coach_links,parent_connection_requests,parent_families,parent_feedback_feed,parent_feedback_handoffs,parent_signals,profiles,provider_decisions,provider_documents,provider_listings,provider_profiles,student_contacts,student_safety_cards,student_safety_notes,students,support_cases,trial_requests,visitor_requests,voice_draft_items,voice_drafts,voice_notes,workshop_enrolments,workshop_invoice_lines,workshop_invoices,workshop_notices,workshops,academy_assistant_invites'.split(',');
+const ids={X:[s.academyX,s.batchX,...s.studentsX,s.xssStudent,s.sessionX,s.ownerXUser,'Aarav Test','Mira Test','QA Q28 Academy X'],Yfam:[s.parentDFamily,s.parentDChild,s.parentDUser,'parentD'],asstX_private:['PRIVATE safety','private coach note','Guardian of','okfakebank','Q28 emergency']};
+const out=[];
+for(const a of ['anon','ownerY','parentE','parentD','asstX']){ const c=a==='anon'?client():await signIn(s.emails[a]);
+  for(const t of T){ const r=await c.from(t).select('*').limit(2000); const j=JSON.stringify(r.data??[]);
+    let bad=[]; if(a!=='asstX'&&a!=='parentD') bad=ids.X.filter(m=>j.includes(m)); if(a==='parentD') bad=['Aarav Test','Mira Test','PRIVATE safety','private coach note',s.studentsX[1],'Guardian of Aarav','+91 90000 00001'].filter(m=>j.includes(m)); if(a==='asstX') bad=ids.asstX_private.filter(m=>j.includes(m)).concat(j.includes('Kabir')?['Kabir']:[]);
+    if(a!=='parentD'&&a!=='parentE') { bad=bad.concat(ids.Yfam.filter(m=>j.includes(m))); }
+    if(a==='parentE') bad=bad.concat([s.parentDFamily,s.parentDChild].filter(m=>j.includes(m)));
+    out.push({actor:a,table:t,error:r.error?.message??null,rows:r.data?.length??0,leak:bad}); }
+}
+fs.writeFileSync(process.argv[2],JSON.stringify(out,null,1));
+for(const r of out) if(r.leak.length) console.log('LEAK',r.actor,r.table,r.rows,r.leak);
+const byA={}; for(const r of out){ byA[r.actor]=byA[r.actor]??{err:0,rows0:0,rowsN:[]}; if(r.error) byA[r.actor].err++; else if(!r.rows) byA[r.actor].rows0++; else byA[r.actor].rowsN.push(r.table+':'+r.rows); }
+console.log(JSON.stringify(byA,null,1));

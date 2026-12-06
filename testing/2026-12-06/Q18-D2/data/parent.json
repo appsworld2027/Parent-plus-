@@ -1,0 +1,52 @@
+{
+ "def502": {
+  "viewport": "1280x800",
+  "saveBox": {
+   "x": 454,
+   "y": 846.796875,
+   "width": 372,
+   "height": 46.203125
+  },
+  "click": "timeout: locator.click: Timeout 6000ms exceeded.",
+  "boxAfterWheel": {
+   "x": 454,
+   "y": 846.796875,
+   "width": 372,
+   "height": 46.203125
+  }
+ },
+ "signin_to_first_screen_ms": 1355,
+ "signin_requests": 3,
+ "tabs": [
+  "Home",
+  "Week",
+  "Together",
+  "Explore"
+ ],
+ "perTab": [
+  {
+   "tab": "Home",
+   "ms": 30301,
+   "requests": 11,
+   "ovX": 0
+  },
+  {
+   "tab": "Week",
+   "ms": 30301,
+   "requests": 0,
+   "ovX": 0
+  },
+  {
+   "tab": "Together",
+   "ms": 30301,
+   "requests": 0,
+   "ovX": 0
+  },
+  {
+   "tab": "Explore",
+   "ms": 30301,
+   "requests": 0,
+   "ovX": 0
+  }
+ ]
+}

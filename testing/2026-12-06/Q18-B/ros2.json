@@ -1,0 +1,63 @@
+{
+  "R": {
+    "empty name": {
+      "ok": true,
+      "ms": 2232,
+      "text": "! Action needs attention | Enter a student name, up to 100 characters. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [ ] Pinch pots | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--empty-name.png"
+    },
+    "len": {
+      "text": "100"
+    },
+    "101 chars": {
+      "ok": true,
+      "ms": 2310,
+      "text": "! Action needs attention | Enter a whole-number age between 0 and 120, or leave it blank. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [ ] Pinch pots | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--long-name-negative-age.png"
+    },
+    "bad email": {
+      "ok": true,
+      "ms": 2313,
+      "text": "! Action needs attention | Enter the guardian name with their contact details. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter the guardian name with their contact details. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [ ] Pinch pots | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--bad-guardian-email.png"
+    },
+    "valid hindi": {
+      "ok": true,
+      "ms": 6318,
+      "text": "✓ Saved to your workspace | Student saved. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 4 children · 1 batch | Student saved. | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | र | रिया शाह Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--hindi-saved.png"
+    },
+    "dup name": {
+      "ok": true,
+      "ms": 10499,
+      "text": "✓ Saved to your workspace | Student saved. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 5 children · 1 batch | Student saved. | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | र | रिया शाह Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | R | Ria Test | No attendance yet | No batches yet | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--duplicate-name.png"
+    },
+    "list": {
+      "ok": true,
+      "ms": 5749,
+      "text": "✓ Saved to your workspace | Student saved. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 5 children · 1 batch | Student saved. | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | र | रिया शाह Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | R | Ria Test | No attendance yet | No batches yet | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-roster-Q20--list-after.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1400
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "m": "POST",
+      "u": "rpc/save_student_profile"
+    },
+    {
+      "m": "POST",
+      "u": "rpc/save_student_profile"
+    }
+  ]
+}

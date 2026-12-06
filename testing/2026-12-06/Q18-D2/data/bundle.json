@@ -1,0 +1,81 @@
+{
+ "cold": {
+  "ttfb": 112,
+  "dcl": 407,
+  "load": 416
+ },
+ "warm": {
+  "ttfb": 40,
+  "dcl": 187,
+  "load": 197
+ },
+ "resources": [
+  {
+   "u": "rcel.app/_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js",
+   "t": 483732,
+   "d": 1773892
+  },
+  {
+   "u": "s/assets/fonts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf",
+   "t": 255576,
+   "d": 408496
+  },
+  {
+   "u": "ps://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/favicon.ico",
+   "t": 2438,
+   "d": 14510
+  }
+ ],
+ "headers": [
+  {
+   "url": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/",
+   "status": 200,
+   "enc": 991,
+   "cc": "public, max-age=0, must-revalidate",
+   "ce": "br"
+  },
+  {
+   "url": "rld2027.vercel.app/_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js",
+   "status": 200,
+   "enc": 484046,
+   "cc": "public, max-age=0, must-revalidate",
+   "ce": "br"
+  },
+  {
+   "url": ".app/assets/assets/fonts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf",
+   "status": 200,
+   "enc": 255690,
+   "cc": "public, max-age=0, must-revalidate",
+   "ce": "br"
+  },
+  {
+   "url": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/favicon.ico",
+   "status": 200,
+   "enc": 2280,
+   "cc": "public, max-age=0, must-revalidate",
+   "ce": "br"
+  }
+ ],
+ "warmResponses": [
+  {
+   "url": "tps://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/",
+   "fromCache": false,
+   "enc": 85
+  },
+  {
+   "url": "expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js",
+   "fromCache": false,
+   "enc": 81
+  },
+  {
+   "url": "onts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf",
+   "fromCache": false,
+   "enc": 81
+  },
+  {
+   "url": "t-plus-varcel-885d4b34r-appsworld2027.vercel.app/favicon.ico",
+   "fromCache": false,
+   "enc": 73
+  }
+ ]
+}

@@ -1,0 +1,8144 @@
+[
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "academies",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "batches",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "students",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "student_contacts",
+  "error": null,
+  "rows": 1,
+  "leak": [
+   "Guardian of",
+   "+91 90000 0000"
+  ]
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "enrolments",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "class_sessions",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "observations",
+  "error": null,
+  "rows": 1,
+  "leak": [
+   "private coach note"
+  ]
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "observation_recipients",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "observation_versions",
+  "error": null,
+  "rows": 1,
+  "leak": [
+   "private coach note"
+  ]
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "student_safety_notes",
+  "error": null,
+  "rows": 1,
+  "leak": [
+   "PRIVATE safety"
+  ]
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "coach_photos",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "fee_invoice_balances",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "academy_payment_settings",
+  "error": null,
+  "rows": 1,
+  "leak": [
+   "okfakebank"
+  ]
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "trial_requests",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "parent_families",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "batch_venue_notes",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "select",
+  "target": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "update",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "update",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "update",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "delete",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "delete",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "insert",
+  "target": "batches",
+  "error": "new row violates row-level security policy for table \"batches\"",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "insert",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "update",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "update",
+  "target": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "delete",
+  "target": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "accept_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "add_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "add_batch_students",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "add_fee_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "add_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "advance_parent_support_report",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "alert_case_owner",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "announcement_audience",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "apply_due_fee_plans",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "approve_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "archive_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "archive_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "assign_voice_draft_item",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "assistant_class_roster",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "assistant_classes",
+  "error": "Choose a window of up to 14 days",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "assistant_my_access",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "assistant_save_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "attach_coach_photo",
+  "error": "Photo unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "block_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_class",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_classes_for_day",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "cancel_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "claim_fee_paid",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "claim_parent_link",
+  "error": "Child unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "claim_push_broadcast",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "close_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "close_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "collect_student_fee",
+  "error": "Fee unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "complete_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "confirm_upi_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "correct_class_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "create_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "create_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "create_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "create_voice_note",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "create_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "decide_provider_profile",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "decide_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "discard_voice_note",
+  "error": "Voice note unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "disconnect_parent_link",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "dismiss_fee_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "end_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "enrol_in_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "enrol_trial_child",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "expire_held_updates",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "fee_reconciliation",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "finish_class_media",
+  "error": "Media unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "finish_voice_draft",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_coach_families",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_coach_feedback_reactions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_coach_parent_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_coach_teaching_path",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_fee_invoice",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_fee_payment_target",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_my_coach_page",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"token\":null,\"status\":\"off\",\"values\":{\"area\":\"\",\"about\":\"\",\"activity\":\"\",\"age_group\":\"\",\"price_note\":\"\"},\"eligible\":false,\"shared_at\":null}",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_my_provider_listing",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"status\":\"draft\",\"listing\":{\"sport\":\"\",\"title\":\"\",\"location\":\"\",\"age_group\":\"\",\"price_note\":\"\",\"description\":\"\"},\"eligible\":false,\"is_admin\":false,\"published_a",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_my_provider_profile",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"reason\":null,\"status\":\"draft\",\"profile\":{\"bio\":\"\",\"name\":\"\",\"phone\":\"\",\"sports\":[],\"experience\":null},\"is_admin\":false,\"documents\":[],\"decided_at\":null,\"submi",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_announcements",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_attendance_sessions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_coach_connections",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_connection_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_media_permissions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_teaching_paths",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_parent_today_signals",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_shared_coach_page",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "get_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "grant_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "grant_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "import_roster_scan",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "issue_fee_credit_note",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "issue_parent_link_invite",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_assistant_invites",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_assistants",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_message_inbox",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_parent_support_reports",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_provider_listings",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_provider_review_queue",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_staff",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "list_verified_providers",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "log_makeup_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "log_seat_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "log_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "mark_class_notice_sent",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "mark_family_thread_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "mark_owner_notice_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "mark_visitor_request_seen",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "my_staff_academy",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "offer_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "offer_trial_seat",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "open_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "open_support_case_v2",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "parent_media_permission",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "pause_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "post_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "prepare_class_media",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "preview_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "preview_parent_link",
+  "error": "Invitation unavailable for this account",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "propose_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "propose_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "propose_trial_time",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "publish_teaching_path",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "queue_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "react_to_feedback",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "record_announcement_delivery",
+  "error": "Bad state",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "record_coach_media_consent",
+  "error": "Consent unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "record_fee_reminder",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "record_manual_fee_payment",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "redeem_assistant_invite",
+  "error": "Invite unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "register_provider_document",
+  "error": "Save your profile first, or it is locked",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "remove_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "remove_feedback_reaction",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "report_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "request_account_action",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "request_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "request_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "restore_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "restore_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "resume_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "retry_failed_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "reverse_manual_fee_payment",
+  "error": "Payment unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "review_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "revoke_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "revoke_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "revoke_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_class_attendance_checked",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_class_session",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_observation",
+  "error": "Observation unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_student",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_student_profile",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_student_safety_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_venue_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "save_venue_rental_end",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "send_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "send_family_message",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "send_parent_signal",
+  "error": "Unknown signal",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "set_academy_payment_settings",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "set_class_instructor",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "set_fee_invoice_dispute",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "set_fee_plan",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "staff_can",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "staff_role",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "student_safety_flags",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "submit_family_thread_report",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "sweep_left_parent_access",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "sweep_trial_requests",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "unblock_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "void_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "withdraw_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "rpc",
+  "target": "withdraw_parent_signal",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-download",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-signurl",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-list",
+  "target": "coach-photos X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-upload",
+  "target": "coach-photos X/",
+  "error": "new row violates row-level security policy",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-remove",
+  "target": "coach-photos X photo",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-list",
+  "target": "parentplus-class-media X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-list",
+  "target": "provider-documents X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "kind": "storage-list",
+  "target": "voice-notes X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "parent_families",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "family_children",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "select",
+  "target": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "update",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "update",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "update",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "delete",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "delete",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "insert",
+  "target": "batches",
+  "error": "new row violates row-level security policy for table \"batches\"",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "insert",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "update",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "update",
+  "target": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "delete",
+  "target": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "accept_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "add_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "add_batch_students",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "add_fee_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "add_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "advance_parent_support_report",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "alert_case_owner",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "announcement_audience",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "apply_due_fee_plans",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "approve_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "archive_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "archive_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "assign_voice_draft_item",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "assistant_class_roster",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "assistant_classes",
+  "error": "Choose a window of up to 14 days",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "assistant_my_access",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "assistant_save_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "attach_coach_photo",
+  "error": "Photo unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "block_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_class",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_classes_for_day",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "cancel_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "claim_fee_paid",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "claim_parent_link",
+  "error": "Child unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "claim_push_broadcast",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "close_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "close_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "collect_student_fee",
+  "error": "Fee unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "complete_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "confirm_upi_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "correct_class_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "create_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "create_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "create_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "create_voice_note",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "create_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "decide_provider_profile",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "decide_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "discard_voice_note",
+  "error": "Voice note unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "disconnect_parent_link",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "dismiss_fee_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "end_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "enrol_in_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "enrol_trial_child",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "expire_held_updates",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "fee_reconciliation",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "finish_class_media",
+  "error": "Media unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "finish_voice_draft",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_coach_families",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_coach_feedback_reactions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_coach_parent_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_coach_teaching_path",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_fee_invoice",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_fee_payment_target",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_my_coach_page",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"token\":null,\"status\":\"off\",\"values\":{\"area\":\"\",\"about\":\"\",\"activity\":\"\",\"age_group\":\"\",\"price_note\":\"\"},\"eligible\":false,\"shared_at\":null}",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_my_provider_listing",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"status\":\"draft\",\"listing\":{\"sport\":\"\",\"title\":\"\",\"location\":\"\",\"age_group\":\"\",\"price_note\":\"\",\"description\":\"\"},\"eligible\":false,\"is_admin\":false,\"published_a",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_my_provider_profile",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"reason\":null,\"status\":\"draft\",\"profile\":{\"bio\":\"\",\"name\":\"\",\"phone\":\"\",\"sports\":[],\"experience\":null},\"is_admin\":false,\"documents\":[],\"decided_at\":null,\"submi",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_announcements",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_attendance_sessions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_coach_connections",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_connection_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_media_permissions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_teaching_paths",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_parent_today_signals",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_shared_coach_page",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "get_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "grant_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "grant_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "import_roster_scan",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "issue_fee_credit_note",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "issue_parent_link_invite",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_assistant_invites",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_assistants",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_message_inbox",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_parent_support_reports",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_provider_listings",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_provider_review_queue",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_staff",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "list_verified_providers",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "log_makeup_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "log_seat_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "log_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "mark_class_notice_sent",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "mark_family_thread_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "mark_owner_notice_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "mark_visitor_request_seen",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "my_staff_academy",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "offer_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "offer_trial_seat",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "open_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "open_support_case_v2",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "parent_media_permission",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "pause_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "post_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "prepare_class_media",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "preview_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "preview_parent_link",
+  "error": "Invitation unavailable for this account",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "propose_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "propose_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "propose_trial_time",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "publish_teaching_path",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "queue_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "react_to_feedback",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "record_announcement_delivery",
+  "error": "Bad state",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "record_coach_media_consent",
+  "error": "Consent unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "record_fee_reminder",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "record_manual_fee_payment",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "redeem_assistant_invite",
+  "error": "Invite unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "register_provider_document",
+  "error": "Save your profile first, or it is locked",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "remove_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "remove_feedback_reaction",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "report_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "request_account_action",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "request_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "request_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "restore_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "restore_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "resume_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "retry_failed_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "reverse_manual_fee_payment",
+  "error": "Payment unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "review_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "revoke_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "revoke_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "revoke_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_class_attendance_checked",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_class_session",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_observation",
+  "error": "Observation unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_student",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_student_profile",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_student_safety_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_venue_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "save_venue_rental_end",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "send_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "send_family_message",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "send_parent_signal",
+  "error": "Unknown signal",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "set_academy_payment_settings",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "set_class_instructor",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "set_fee_invoice_dispute",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "set_fee_plan",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "staff_can",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "staff_role",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "student_safety_flags",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "submit_family_thread_report",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "sweep_left_parent_access",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "sweep_trial_requests",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "unblock_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "void_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "withdraw_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "rpc",
+  "target": "withdraw_parent_signal",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-download",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-signurl",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-list",
+  "target": "coach-photos X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-upload",
+  "target": "coach-photos X/",
+  "error": "new row violates row-level security policy",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-remove",
+  "target": "coach-photos X photo",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-list",
+  "target": "parentplus-class-media X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-list",
+  "target": "provider-documents X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "kind": "storage-list",
+  "target": "voice-notes X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "parent_coach_links",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "parent_families",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "family_children",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "select",
+  "target": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "update",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "update",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "update",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "delete",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "delete",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "insert",
+  "target": "batches",
+  "error": "new row violates row-level security policy for table \"batches\"",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "insert",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "update",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "accept_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "add_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "add_batch_students",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "add_fee_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "add_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "advance_parent_support_report",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "alert_case_owner",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "announcement_audience",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "apply_due_fee_plans",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "approve_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "archive_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "archive_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "assign_voice_draft_item",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "assistant_class_roster",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "assistant_classes",
+  "error": "Choose a window of up to 14 days",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "assistant_my_access",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "assistant_save_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "attach_coach_photo",
+  "error": "Photo unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "block_family_thread",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "true",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_class",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_classes_for_day",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_parent_connection_request",
+  "error": "Request already resolved",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "cancel_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "claim_fee_paid",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "\"b8d451c2-b6b4-49e9-b141-9f4348dee1f6\"",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "claim_parent_link",
+  "error": "Invitation unavailable for this account",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "claim_push_broadcast",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "close_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "close_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "collect_student_fee",
+  "error": "Fee unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "complete_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "confirm_upi_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "correct_class_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "create_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "create_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "create_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "create_voice_note",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "create_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "decide_provider_profile",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "decide_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "discard_voice_note",
+  "error": "Voice note unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "disconnect_parent_link",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "dismiss_fee_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "end_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "enrol_in_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "enrol_trial_child",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "expire_held_updates",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "fee_reconciliation",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "finish_class_media",
+  "error": "Media unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "finish_voice_draft",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_coach_families",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_coach_feedback_reactions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_coach_parent_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_coach_teaching_path",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_fee_invoice",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_fee_payment_target",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_my_coach_page",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"token\":null,\"status\":\"off\",\"values\":{\"area\":\"\",\"about\":\"\",\"activity\":\"\",\"age_group\":\"\",\"price_note\":\"\"},\"eligible\":false,\"shared_at\":null}",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_my_provider_listing",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"status\":\"draft\",\"listing\":{\"sport\":\"\",\"title\":\"\",\"location\":\"\",\"age_group\":\"\",\"price_note\":\"\",\"description\":\"\"},\"eligible\":false,\"is_admin\":false,\"published_a",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_my_provider_profile",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"reason\":null,\"status\":\"draft\",\"profile\":{\"bio\":\"\",\"name\":\"\",\"phone\":\"\",\"sports\":[],\"experience\":null},\"is_admin\":false,\"documents\":[],\"decided_at\":null,\"submi",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_announcements",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_attendance_sessions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_coach_connections",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_connection_requests",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "[{\"id\":\"7255eef6-4ad6-47a4-b32a-b428c9168aed\",\"academy_id\":\"8aa1141a-fe07-4ac4-9e7a-48c6f71e427b\",\"student_id\":\"1c41aa40-0054-47fd-a018-1979467e6dfa\",\"family_id",
+  "leak": [
+   "8aa1141a-fe07-4ac4-9e7a-48c6f71e427b",
+   "1c41aa40-0054-47fd-a018-1979467e6dfa",
+   "Ria Test"
+  ]
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_media_permissions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_teaching_paths",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_parent_today_signals",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_shared_coach_page",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "get_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "grant_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "grant_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "import_roster_scan",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "issue_fee_credit_note",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "issue_parent_link_invite",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_assistant_invites",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_assistants",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_message_inbox",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_parent_support_reports",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_provider_listings",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_provider_review_queue",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_staff",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "list_verified_providers",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "log_makeup_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "log_seat_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "log_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "mark_class_notice_sent",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "mark_family_thread_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "mark_owner_notice_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "mark_visitor_request_seen",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "my_staff_academy",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "offer_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "offer_trial_seat",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "open_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "open_support_case_v2",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "parent_media_permission",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "pause_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "post_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "prepare_class_media",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "preview_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "preview_parent_link",
+  "error": "Invitation unavailable for this account",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "propose_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "propose_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "propose_trial_time",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "publish_teaching_path",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "queue_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "react_to_feedback",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "record_announcement_delivery",
+  "error": "Bad state",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "record_coach_media_consent",
+  "error": "Consent unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "record_fee_reminder",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "record_manual_fee_payment",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "redeem_assistant_invite",
+  "error": "Invite unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "register_provider_document",
+  "error": "Save your profile first, or it is locked",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "remove_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "remove_feedback_reaction",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "report_family_thread",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "true",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "request_account_action",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "request_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "request_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "restore_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "restore_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "resume_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "retry_failed_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "reverse_manual_fee_payment",
+  "error": "Payment unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "review_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "revoke_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "revoke_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "revoke_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_class_attendance_checked",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_class_session",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_observation",
+  "error": "Observation unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_student",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_student_profile",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_student_safety_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_venue_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "save_venue_rental_end",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "send_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "send_family_message",
+  "error": "This connection has ended",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "send_parent_signal",
+  "error": "Unknown signal",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "set_academy_payment_settings",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "set_class_instructor",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "set_fee_invoice_dispute",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "set_fee_plan",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "staff_can",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "staff_role",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "student_safety_flags",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "submit_family_thread_report",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "[{\"reference\":\"PP-B7560F68\",\"created_at\":\"2026-12-06T09:37:34.923059+00:00\",\"duplicate\":false}]",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "sweep_left_parent_access",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "sweep_trial_requests",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "unblock_family_thread",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "true",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "void_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "withdraw_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "rpc",
+  "target": "withdraw_parent_signal",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-download",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-signurl",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-list",
+  "target": "coach-photos X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-upload",
+  "target": "coach-photos X/",
+  "error": "new row violates row-level security policy",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-remove",
+  "target": "coach-photos X photo",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-list",
+  "target": "parentplus-class-media X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-list",
+  "target": "provider-documents X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "kind": "storage-list",
+  "target": "voice-notes X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "parent_families",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "select",
+  "target": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "update",
+  "target": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "update",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "update",
+  "target": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "delete",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "delete",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "insert",
+  "target": "batches",
+  "error": "new row violates row-level security policy for table \"batches\"",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "insert",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "update",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "update",
+  "target": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "delete",
+  "target": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "accept_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "add_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "add_batch_students",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "add_fee_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "add_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "advance_parent_support_report",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "alert_case_owner",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "announcement_audience",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "apply_due_fee_plans",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "approve_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "archive_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "archive_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "assign_voice_draft_item",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "assistant_class_roster",
+  "error": "Outside the attendance window",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "assistant_classes",
+  "error": "Choose a window of up to 14 days",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "assistant_my_access",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"batches\":[{\"id\":\"b3385bfb-b132-4582-bab1-de80cff24745\",\"name\":\"Q28 X Evening Chess\"}],\"academy_id\":\"8aa1141a-fe07-4ac4-9e7a-48c6f71e427b\",\"expires_at\":\"2026-1",
+  "leak": [
+   "8aa1141a-fe07-4ac4-9e7a-48c6f71e427b",
+   "b3385bfb-b132-4582-bab1-de80cff24745",
+   "QA Q28 Academy X",
+   "Q28 X"
+  ]
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "assistant_save_attendance",
+  "error": "Outside the attendance window",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "attach_coach_photo",
+  "error": "Photo unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "block_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_class",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_classes_for_day",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "cancel_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "claim_fee_paid",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "claim_parent_link",
+  "error": "Child unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "claim_push_broadcast",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "close_followup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "close_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "collect_student_fee",
+  "error": "Fee unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "complete_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "confirm_upi_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "correct_class_attendance",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "create_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "create_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "create_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "create_voice_note",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "create_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "decide_provider_profile",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "decide_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "discard_voice_note",
+  "error": "Voice note unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "disconnect_parent_link",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "dismiss_fee_claim",
+  "error": "Claim unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "end_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "enrol_in_workshop",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "enrol_trial_child",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "expire_held_updates",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "fee_reconciliation",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "finish_class_media",
+  "error": "Media unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "finish_voice_draft",
+  "error": "Voice draft unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_coach_families",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_coach_feedback_reactions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_coach_parent_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_coach_teaching_path",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_fee_invoice",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_fee_payment_target",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_my_coach_page",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"token\":null,\"status\":\"off\",\"values\":{\"area\":\"\",\"about\":\"\",\"activity\":\"\",\"age_group\":\"\",\"price_note\":\"\"},\"eligible\":false,\"shared_at\":null}",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_my_provider_listing",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"status\":\"draft\",\"listing\":{\"sport\":\"\",\"title\":\"\",\"location\":\"\",\"age_group\":\"\",\"price_note\":\"\",\"description\":\"\"},\"eligible\":false,\"is_admin\":false,\"published_a",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_my_provider_profile",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "{\"reason\":null,\"status\":\"draft\",\"profile\":{\"bio\":\"\",\"name\":\"\",\"phone\":\"\",\"sports\":[],\"experience\":null},\"is_admin\":false,\"documents\":[],\"decided_at\":null,\"submi",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_announcements",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_attendance_sessions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_coach_connections",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_connection_requests",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_media_permissions",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_teaching_paths",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_parent_today_signals",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_shared_coach_page",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "get_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "grant_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "grant_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "import_roster_scan",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "issue_fee_credit_note",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "issue_parent_link_invite",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_assistant_invites",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_assistants",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_message_inbox",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_parent_support_reports",
+  "error": "Support access required",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_provider_listings",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_provider_review_queue",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_staff",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "list_verified_providers",
+  "error": "Admins only",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "log_makeup_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "log_seat_reply",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "log_trial_request",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "mark_class_notice_sent",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "mark_family_thread_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "mark_owner_notice_read",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "mark_visitor_request_seen",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "my_staff_academy",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "[]",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "offer_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "offer_trial_seat",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "open_support_case",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "open_support_case_v2",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "parent_media_permission",
+  "error": "Link unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "pause_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "post_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "prepare_class_media",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "preview_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "preview_parent_link",
+  "error": "Invitation unavailable for this account",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "propose_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "propose_makeup_slot",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "propose_trial_time",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "publish_teaching_path",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "queue_parent_feedback",
+  "error": "Feedback unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "react_to_feedback",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "record_announcement_delivery",
+  "error": "Bad state",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "record_coach_media_consent",
+  "error": "Consent unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "record_fee_reminder",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "record_manual_fee_payment",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "redeem_assistant_invite",
+  "error": "Invite unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "register_provider_document",
+  "error": "Save your profile first, or it is locked",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "remove_academy_holiday",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "remove_feedback_reaction",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "report_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "request_account_action",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "request_account_closure",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "request_makeup",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "restore_batch",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "restore_student",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "resume_enrolment",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "retry_failed_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "reverse_manual_fee_payment",
+  "error": "Payment unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "review_parent_connection_request",
+  "error": "Request unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "revoke_assistant",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "revoke_assistant_invite",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "revoke_staff_role",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_class_attendance_checked",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_class_session",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_observation",
+  "error": "Observation unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_student",
+  "error": "Workspace unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_student_profile",
+  "error": "Student unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_student_safety_card",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_student_safety_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_venue_note",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "save_venue_rental_end",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "send_batch_announcement",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "send_family_message",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "send_parent_signal",
+  "error": "Unknown signal",
+  "code": "22023",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "set_academy_payment_settings",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "set_class_instructor",
+  "error": "Class unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "set_fee_invoice_dispute",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "set_fee_plan",
+  "error": "Batch unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "staff_can",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "false",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "staff_role",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "\"assistant\"",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "student_safety_flags",
+  "error": null,
+  "code": null,
+  "empty": false,
+  "data": "[\"1c41aa40-0054-47fd-a018-1979467e6dfa\"]",
+  "leak": [
+   "1c41aa40-0054-47fd-a018-1979467e6dfa"
+  ]
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "submit_family_thread_report",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "sweep_left_parent_access",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "sweep_trial_requests",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "unblock_family_thread",
+  "error": "Not available",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "void_fee_invoice",
+  "error": "Invoice unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "withdraw_child_card",
+  "error": "Academy unavailable",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "rpc",
+  "target": "withdraw_parent_signal",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-download",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-signurl",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-list",
+  "target": "coach-photos X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-upload",
+  "target": "coach-photos X/",
+  "error": "new row violates row-level security policy",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-remove",
+  "target": "coach-photos X photo",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-list",
+  "target": "parentplus-class-media X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-list",
+  "target": "provider-documents X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "kind": "storage-list",
+  "target": "voice-notes X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ }
+]
