@@ -97,7 +97,7 @@ No console errors and no HTTP >=400 during the sweeps. One `net::ERR_ABORTED` on
 
 ## Checks
 - `e2e/qa-hosted/q22-cross-cutting.spec.ts` on the preview: 6 expected-fail pins fail as expected, 201/506 regression passes, 2205 skipped under the fixture; control run with Q22_NOFAIL=1 shows each pin fails for its stated reason (not a locator error), except 2205 (fixture renders no staff form).
-- npm run check: see final section.
+- `npm run check` (6 Dec, this branch): passed, exit 0. typecheck ok; vitest 289 files, 2954 passed + 2 expected fail; component 108 files, 790 passed; check:docs 530 files 0 problems; check:v4-register OK.
 
 ## Leftover fictional data (parentplus-dev; app offers no account delete)
 Coach accounts qa-q22-r1..r6-coach@example.test (r2: "QA Q22 Delta Academy", class Delta U10 Football 6 Dec 18:00, students Ria/Aarav/Kabir Fictional, 2 follow-ups "Q22 offline follow-up …", "Q22 double tap …", "Q22 keyboard follow-up"; r6: "QA Q22 Keyboard Academy", class Kb Chess Club 6 Dec 19:00, Mira/Dev Fictional, attendance saved, batch fee ₹1,500, 2 invoices 2027-01, manual UPI payment ₹1,500 for Mira 2026-12; r1, r3, r4, r5: no academy). Parent accounts qa-q22-r2-parent (family "Delta Fictional Family", child Ria Fictional), r3-parent (parent Asha Fictional, family "Delta Second Fictional", child not saved because of 502), r7-parent (Kb Fictional Family, Tara Fictional, one moment 20 min). Cleanup needs the write workflow / SUPABASE_DEV_QA_SECRET_KEY.
