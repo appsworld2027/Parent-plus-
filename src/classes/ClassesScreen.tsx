@@ -209,7 +209,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       setContext(value => value ? { ...value, batches: [...value.batches.filter(b => b.id !== created.id), created] } : value);
       setDraft(value => value ? { ...value, batch: created.id, room: value.room || created.room } : value);
       setDirty(true); setBatchDraft(null); setNotice('Batch created and selected. Choose the class time and save.');
-    } catch { setError('The batch save could not be confirmed. Keep your entries and retry.'); }
+    } catch (failure) {
+      // The server refuses a batch name already in use (23505, P28 #339 review); that is not a connection problem to retry.
+      const code = failure && typeof failure === 'object' && 'code' in failure ? String((failure as { code?: unknown }).code ?? '') : '';
+      setError(code === '23505' ? 'A class with this name already exists.' : 'The batch save could not be confirmed. Keep your entries and retry.');
+    }
     finally { saving.current = false; setBusy(false); }
   }
   async function saveSession() {
