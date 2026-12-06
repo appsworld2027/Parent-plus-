@@ -1,0 +1,9 @@
+[["INPUT","Case summary","What happened? (no phone numbers)"],["TEXTAREA","Problem description","What went wrong? Do not include names or numbers."]]
+problem box count 1
+AFTER PREPARE Report a problem | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it. | Prepare report | (Check it yourself: other personal details may remain.) | Share problem report | Connection status
+VALUES [["Case summary","",false],["Problem description","Ria Test could not save. Her mother Meera Sen called aarav@x.com on 9876543210. Key sb_secret_Zk3pQ9wX2mLr7TnV5bYcQ8dE failed.",false],["Report preview","Coach Plus problem report\nBuild: 0.14.0+local\n\n[name] could not save. Her mother Meera Sen called [email] on [number]. Key [token] failed.",true]]
+NET43 
+SHARED []
+AFTER SHARE Report a problem | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it. | Prepare report | Report ready to share. Nothing was stored. | Share problem report | Connection status
+NET 
+{"console":[],"failed":[]}

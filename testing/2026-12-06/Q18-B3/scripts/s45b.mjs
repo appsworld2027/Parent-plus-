@@ -1,0 +1,20 @@
+import {open,BASE,shot,texts,signin} from './lib.mjs';
+const {browser,ctx,page,log}=await open();
+await signin(page,process.argv[2]);
+import {menu} from './lib.mjs'; await menu(page,'Settings and account');
+await page.getByText('Settings',{exact:true}).last().click(); await page.waitForTimeout(2500);
+const net=[];
+page.on('requestfailed',r=>net.push('FAILED '+r.url().slice(0,200)+' '+r.failure()?.errorText));
+page.on('response',async r=>{if(r.url().includes('supabase')){let b='';try{b=(await r.text()).slice(0,200)}catch{} net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^https:\/\/[^/]+/,'').slice(0,200)+' '+b)}});
+await page.getByRole('button',{name:'Export my data'}).click(); await page.waitForTimeout(6000);
+console.log(net.join('\n'));
+console.log((await texts(page)).match(/export[^|]*/gi));
+await shot(page,'account-export-closure-Q25-export','01-failure');
+// closure: confirm
+await page.getByRole('button',{name:'Request account closure'}).click(); await page.waitForTimeout(1000);
+net.length=0;
+await page.getByRole('button',{name:'Yes, request closure'}).click(); await page.waitForTimeout(4000);
+console.log(net.join('\n'));
+console.log('AFTER YES',(await texts(page)).slice(300,1300));
+await shot(page,'account-export-closure-V4-S-45','04-after-yes');
+console.log(JSON.stringify(log)); await browser.close();

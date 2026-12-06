@@ -1,0 +1,10 @@
+import {open,BASE,shot,texts,signin,menu,settle} from './lib.mjs';
+const {browser,ctx,page,log}=await open();
+await signin(page,process.argv[2]);
+await page.getByRole('tab',{name:/Schedule/}).click(); await settle(page); await page.waitForTimeout(1500);
+await page.getByRole('button',{name:'Add a class'}).click(); await page.waitForTimeout(2000);
+console.log('FORM',(await texts(page)).slice(0,1500));
+console.log(JSON.stringify(await page.locator('input,textarea').evaluateAll(es=>es.map(e=>[e.getAttribute('aria-label'),e.placeholder,e.value]))));
+console.log(JSON.stringify(await page.getByRole('button').allInnerTexts()));
+await shot(page,'attendance-patterns-V4-S-37','01-add-class-form');
+await browser.close();
