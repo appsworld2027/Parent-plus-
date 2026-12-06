@@ -73,7 +73,7 @@ test('validation and navigation guards preserve entries; busy save blocks leavin
   await page.getByRole('button',{ name: 'Record manual payment',exact: true }).click();
   await page.getByRole('textbox',{ name: 'Amount received (₹)',exact: true }).fill('2500.01');
   await page.getByRole('button',{ name: 'Review manual payment',exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('within the outstanding balance');
+  await expect(page.getByTestId('action-feedback')).toContainText('That is more than the balance.');
   await page.getByRole('tab',{ name: 'Students',exact: true }).click();
   await expect(page.getByText('Leave your unsaved changes?',{ exact: true })).toBeVisible();
   await page.getByRole('button',{ name: 'Keep editing',exact: true }).click();
