@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 5 Dec 2026 (Q6) · **Base:** `MM/development` @ 8caff921 · **Preview under test:** READY `dpl_BKaPeJpxmZSNtvBfE2jU3m9vJbdV` (githubCommitSha 8caff921c288, verified via Vercel API) at https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app · **Next Q index:** Q12 (Q12 = independent evidence reviewer)
+**Updated:** 6 Dec 2026 (Q18) · **Base:** `MM/development` @ 605aba0f · **Preview under test:** READY `dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa` (githubCommitSha 605aba0f8dd6, verified via Vercel connector) at https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app · **Next Q index:** Q24 (Q18 orchestrator; Q19-Q22 lanes A-D; Q23 independent reviewer lane E). Q12 was reserved for a reviewer but never ran; Q14-Q17 and `qa/run-20261206-*` do not exist (checked 6 Dec), so nothing to reuse from them.
 
 ## Sessions
 | # | Tag | Session title | Purpose | Note |
@@ -18,7 +18,19 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | Q10 | Done (in-session subagent) | `Claude QA \| Q10 \| Lane D Parent app` | hands-on hosted | branch qa/parent-app (slot freed by #249 merge) |
 | Q11 | Done (5 Dec) | `Claude QA \| Q11 \| Lane E cross-cutting` | a11y, responsive, parity, performance | branch qa/cross-cutting; see Q11 section |
 
-| Q13 | **Active** | `Claude QA \| Q13 \| Consolidated QA report` | integrate lanes #281/#280/#272; build `scripts/qa_report.py` (per-scenario HTML + Excel); README 0.9 report rules | branch qa/qa-report |
+| Q13 | Done (6 Dec) | `Claude QA \| Q13 \| Consolidated QA report` | integrate lanes #281/#280/#272; build `scripts/qa_report.py` (per-scenario HTML + Excel); README 0.9 report rules | branch qa/qa-report |
+
+### Q18 chain (P28 style)
+| # | Tag | Session title (exact) | Type (session / helper agent) | Parent | Branch | Purpose | State / next step |
+|---|---|---|---|---|---|---|---|
+| Q18 | **active** | `Active \| Q18 \| QA Orchestrator` | session | - | ccr-864109a0-wy4gpp (integration, PR into MM/development) | full QA cycle on 605aba0f: lanes, integration, review, report | running |
+|   Q19 | active | `Claude QA \| Q19 \| Coach V1-V4` | helper agent | Q18 | qa/q18-lane-a | lane A rows (LANE_ROWS.csv) | running |
+|   Q20 | active | `Claude QA \| Q20 \| Coach V5-V8` | helper agent | Q18 | qa/q18-lane-b | lane B rows | running |
+|   Q21 | active | `Claude QA \| Q21 \| Parent app` | helper agent | Q18 | qa/q18-lane-c | lane C rows | running |
+|   Q22 | active | `Claude QA \| Q22 \| Cross-cutting` | helper agent | Q18 | qa/q18-lane-d | lane D rows | running |
+|   Q23 | planned | `Claude QA \| Q23 \| Independent reviewer` | helper agent | Q18 | none (read-only, report into Q18) | lane E, after A-D | waiting |
+
+Closed (history in Git): Q1 to Q11, Q13.
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
@@ -86,6 +98,16 @@ Hosted timing (load after navigation): 0.6-1.3 s on every screen and size. No ho
 Known gaps confirmed, not new: S-44 "Call them now" (P28) and S-28 ideas only from ticked skills (P44): blocked tests still fail by assertion.
 NOT RUN (37): generic Q7 probes needing a second academy, large data, screen reader, two devices or held writes; SC-027 needs a phone; SC-028/029 need a saved UPI id (held by QA-DEF-301).
 Used: verification-before-completion (checks run and read before reporting). Not used: writing-plans/TDD (no product code; QA only).
+
+## Q18 QA Orchestrator (6 Dec 2026)
+**Target:** `MM/development` @ `605aba0f8dd605a63aef99edbc566c8ca751b9f1`; preview READY `dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa` (githubCommitSha verified, Vercel connector) https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app; backend parentplus-dev (`zcgcnycnanqkbdlwojln`, config/public-client.json). Sandbox reach: preview HTTP 200, Supabase auth health 200 (curl, 6 Dec). Browser: Playwright headless, `/usr/bin/google-chrome --no-sandbox`. `SUPABASE_DEV_QA_SECRET_KEY` is a GitHub secret, not in this sandbox: write cleanup goes through `qa-hosted-write-journeys.yml` or app-level deletes.
+**Decisions (routine, Q18):**
+- Taken Q18 (free); header said next Q12 although Q13 had run: stale, corrected.
+- Pack completeness: S_TRACE covers S-01..S-46, every trace id exists in the pack. 12 rows lacked preconditions/input/expected: filled in `docs/product/{coach-plus-restyle,pause-resume,trial-guards}/SCENARIOS.csv`; 110 recorded pack results archived to `testing/2026-12-06/Q18-orchestrator/pack-results-archived-before-rebuild.csv` (the report overlays them); pack rebuilt: 86 features, 3,690 scenarios, 0 rows missing preconditions, data, steps or expected.
+- `npm run qa:ai:coverage`: 87 PRD sub-features, 60 traced to a feature folder, 27 (P1.1-P11.3 Parent side) traced only by the AI-drafted `parent-prd-trace` slug (242 rows), which the tool excludes by design. Counted as covered-by-draft; lane C refines them hands-on and marks ORACLE-MISSING where PRD + Aurora prototype do not settle a row.
+- Lane split by `testing/2026-12-06/Q18-orchestrator/LANE_ROWS.csv` (disjoint): A 1,081 (Coach V1-V4), B 1,644 (Coach V5-V8), C 397 (Parent), D 568 (all accessibility/performance/compatibility/usability/device/visual rows). Lanes write their own `testing/2026-12-06/Q18-<lane>/` folder and only their rows in the pack.
+- Branch cap: rename to `Delete/...` refused (HTTP 403, gh api proxy). Merged and retirable: qa/ai-qa-automation, qa/coach-v1-v4, qa/coach-v5-v8, qa/cross-cutting, qa/parent-app, qa/qa-report, qa/test-pack-data. Unmerged stale: qa/consolidated-20261203, qa/reports, qa/hosted-journey-assertion-repair-20261204 (founder rename). Q18 opens 4 lane branches; integration rides on the session branch `ccr-864109a0-wy4gpp`, not a fifth qa/* branch.
+- Nested sessions: run as helper agents (Agent tool) in clones `/home/claude/qa-q<n>`; no scheduler.
 
 ## Q6 run 1 outcome (5 Dec)
 - Nested sessions could not be created: a scheduled run may not create scheduled tasks without the founder's approval in a live turn. Lanes A and D ran as subagents in Q6; B, C, E carried by merged #263/#262/#267 plus Q6's hosted run.
