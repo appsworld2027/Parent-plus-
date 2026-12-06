@@ -14,7 +14,7 @@ const rows = async (sql: string, p: unknown[] = []) => (await db.query(sql, p)).
 const err = async (sql: string, p: unknown[] = []) => { await db.exec('savepoint s'); try { await db.query(sql, p); await db.exec('release savepoint s'); return ''; } catch (e) { await db.exec('rollback to savepoint s; release savepoint s'); return (e as Error).message; } };
 type V2 = { t?: string; batch?: string | null; kind?: string; child?: string; age?: number | null; parent?: string; phone?: string; note?: string | null };
 const send2 = async (v: V2 = {}) => (await rows('select public.submit_visitor_request_v2($1,$2,$3,$4,$5,$6,$7,$8) r', [v.t ?? token, v.batch === undefined ? open : v.batch, v.kind ?? 'trial', v.child ?? 'Fictional Ria', v.age === undefined ? 6 : v.age, v.parent ?? 'Fictional Anita', v.phone ?? '9876543210', v.note ?? null]))[0].r as boolean;
-const FILES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290063_page_text_wide_separators', '202611300078_visitor_requests',
+const FILES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe',
   '202611290035_trial_requests', '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4'];
 
 beforeAll(async () => {

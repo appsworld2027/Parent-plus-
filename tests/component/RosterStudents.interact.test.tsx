@@ -286,3 +286,20 @@ describe('Edit and Archive move inside the profile (BUILD_LIST 15, 21)', () => {
     expect((find('Edit student details') as any)?.getAttribute('aria-disabled')).toBe('true');
   });
 });
+
+// P101 Batch A (QA-DEF-2007): the profile's enrolment rows render enrolmentDates, so a planned leave date stays visible.
+describe('Enrolment dates on the profile (QA-DEF-2007)', () => {
+  it('shows "Leaves after <date>" for a future last class, "Last class today" for today, and only the start for an open enrolment', async () => {
+    const later = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
+    const base = roster({ batches: [...roster().batches, wheel] });
+    await profile('Fictional Ria', { ...base, enrolments: [
+      { id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on: later },
+      { id: 'e3', student_id: 's1', batch_id: 'b2', starts_on: '2026-10-05', ends_on: TODAY },
+      { id: 'e4', student_id: 's1', batch_id: 'b3', starts_on: '2026-10-07', ends_on: null },
+      { id: 'e2', student_id: 's2', batch_id: 'b2', starts_on: '2026-10-01', ends_on: null },
+    ] });
+    expect(text()).toContain(`From 2026-10-01 · Leaves after ${later}`);
+    expect(text()).toContain('From 2026-10-05 · Last class today');
+    expect(text()).toMatch(/From 2026-10-07(?! ·)/);
+  });
+});
