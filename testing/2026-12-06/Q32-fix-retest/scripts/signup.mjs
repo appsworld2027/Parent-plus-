@@ -1,0 +1,43 @@
+// Sign up the fictional coach and set up academy, batch and students through the app. Password made here, never printed or stored.
+import {open,BASE,shot,emailFor,RUN,STATE,text} from './lib.mjs';
+import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path';
+fs.mkdirSync(path.dirname(STATE),{recursive:true});
+const pw=crypto.randomBytes(18).toString('base64');
+const {browser,ctx,page}=await open({fresh:true});
+await page.goto(BASE,{waitUntil:'networkidle'});
+await page.getByText('Sign up as a Coach').click().catch(()=>page.getByRole('button',{name:'Create an account'}).click());
+await page.waitForTimeout(1500);
+await page.getByLabel('Email address',{exact:true}).fill(emailFor());
+await page.getByLabel('Password',{exact:true}).fill(pw);
+const conf=page.getByLabel(/Confirm password/i); if(await conf.count()) await conf.fill(pw);
+await page.getByRole('button',{name:/Create (my )?account|Sign up/i}).first().click();
+await page.getByLabel('Your name',{exact:true}).waitFor({timeout:45000});
+await page.getByLabel('Your name',{exact:true}).fill('Fictional Coach Q32');
+await page.getByLabel('Academy name',{exact:true}).fill('Fictional Clay Studio Q32 '+RUN);
+await page.getByRole('button',{name:'Create my workspace',exact:true}).click();
+await page.getByRole('tab',{name:'Students',exact:true}).waitFor({timeout:45000});
+await ctx.storageState({path:STATE});
+await page.getByRole('tab',{name:'Students',exact:true}).click();
+await page.getByRole('button',{name:'Batches',exact:true}).click();
+await page.getByRole('button',{name:'Create a batch',exact:true}).click();
+await page.getByLabel('Batch name',{exact:true}).fill('Clay Juniors');
+await page.getByLabel('Room or location',{exact:true}).fill('Studio A');
+await page.getByLabel('Monthly fee (₹)',{exact:true}).fill('2500');
+await page.getByRole('button',{name:'Save batch',exact:true}).click();
+await page.waitForTimeout(3000);
+for (const n of ['Ria Sen','Aarav Test','Kiara Test']) {
+  await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(1500);
+  const sb=page.getByRole('button',{name:'Students',exact:true}); if(await sb.count()) await sb.click();
+  await page.getByRole('button',{name:'Add a student',exact:true}).click();
+  await page.getByLabel('Student name',{exact:true}).fill(n);
+  await page.getByLabel('Guardian name',{exact:true}).fill('Guardian of '+n);
+  await page.getByLabel('Guardian email',{exact:true}).fill(`qa-q32-${RUN}-g-${n.split(' ')[0].toLowerCase()}@example.test`);
+  const cb=page.getByRole('checkbox',{name:/Clay Juniors/}).first(); if(await cb.count()) await cb.click();
+  await page.getByRole('button',{name:'Save student',exact:true}).click();
+  await page.getByRole('button',{name:'View profile for '+n,exact:true}).waitFor({timeout:25000});
+  console.log('saved',n);
+}
+await shot(page,'q32-setup','roster');
+console.log(await text(page,1500));
+await ctx.storageState({path:STATE});
+await browser.close();
