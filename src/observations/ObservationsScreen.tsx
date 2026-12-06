@@ -15,7 +15,7 @@ import { observationDrafts } from './localDrafts';
 import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
-import { awaitLateDraft, createAndUploadVoiceNote, draftForNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
+import { awaitLateDraft, createAndUploadVoiceNote, createTypedVoiceNote, draftForNote, loadPendingDrafts, requestTypedDraft, requestVoiceDraft, type PendingDraft } from '../voice/service';
 import { SpeakScreen } from '../voice/SpeakScreen';
 import { loadFamilies } from '../roster/familiesService';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
@@ -55,9 +55,9 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     return () => { g.removeEventListener?.('online', sync); g.removeEventListener?.('offline', sync); };
   }, []);
   // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3); the Speak screen owns that flow.
-  const makeDraft = async (id: string): Promise<PendingDraft> => {
+  const makeDraft = async (id: string, typed?: string): Promise<PendingDraft> => {
     let made: { draftId: string };
-    try { made = await requestVoiceDraft(id); }
+    try { made = typed === undefined ? await requestVoiceDraft(id) : await requestTypedDraft(id, typed); }
     catch (e) {
       // QA-DEF-2701: the server may have finished the draft after this request gave up. Open it instead of asking to retry.
       // P28 review of #332: when the app gave up on time, keep looking for about 30 s more; a server refusal is checked once.
@@ -69,6 +69,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     if (!found) throw new Error('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
     return found;
   };
+  // QA-DEF-1902: Type instead stays in Speak; the typed text is split per child by voice-draft, then the same review opens.
+  const typeDraft = (batch: string) => async (text: string): Promise<PendingDraft> => makeDraft((await createTypedVoiceNote(batch)).voiceNoteId, text);
   // The Needs-you review path needs the family-link set too, so its done screen shows the inbox / held pills.
   const reviewing = !!reviewDraft || !!voiceDraft;
   useEffect(() => {
@@ -258,13 +260,13 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   if (reviewDraft) {
     const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
     return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
-      linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+      linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
   }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
   if (speaking && draft?.batch) {
     const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
     return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}`} batchName={context.batches.find(b => b.id === draft.batch)?.name ?? 'This class'} students={kids} online={online} linkedIds={linkedIds}
-      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
+      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} typeDraft={typeDraft(draft.batch)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
   }
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>

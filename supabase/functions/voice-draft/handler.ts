@@ -4,6 +4,7 @@ import {splitByChild,type RosterChild,type SplitItem} from './splitByChild.ts';
 import type {Transcriber} from './transcriber.ts';
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const maxAudio=10*1024*1024;
+export const MAX_TYPED=5000;
 export type VoiceNote={id:string;academyId:string;ownerId:string;batchId:string;sessionDate:string|null;audioPath:string;mime:string};
 export interface VoiceDeps{
   transcriber:Transcriber|null;
@@ -26,11 +27,21 @@ export function createVoiceHandler(deps:VoiceDeps){
     try{
       const match=/^Bearer (\S+)$/.exec(request.headers.get('Authorization')??'');if(!match)return reply(401,{code:'UNAUTHORIZED'});
       const user=await deps.verifyUser(match[1]);if(!user||!uuid.test(user.id))return reply(401,{code:'UNAUTHORIZED'});
-      if(!deps.transcriber)return reply(503,{code:'SETUP'});
-      const body=await request.json().catch(()=>null) as {note?:unknown}|null;
-      if(!body||typeof body.note!=='string'||!uuid.test(body.note))return reply(400,{code:'INVALID_AUDIO'});
+      const body=await request.json().catch(()=>null) as {note?:unknown;text?:unknown}|null;
+      // QA-DEF-1902: typed text ("Type instead") uses the same note, splitter and save, but no audio, transcriber or quota.
+      const typed=!!body&&'text' in body;
+      if(!typed&&!deps.transcriber)return reply(503,{code:'SETUP'});
+      if(!body||typeof body.note!=='string'||!uuid.test(body.note))return reply(400,{code:typed?'INVALID_TEXT':'INVALID_AUDIO'});
       const note=await deps.getNote(body.note,match[1]);
       if(!note||note.ownerId!==user.id)return reply(403,{code:'UNAUTHORIZED'});
+      if(typed){
+        const text=typeof body.text==='string'?body.text.trim():'';
+        if(!text||text.length>MAX_TYPED)return reply(400,{code:'INVALID_TEXT'});
+        const split=splitByChild(text,await deps.loadRoster(note));
+        const saved=await deps.saveDraft({note,transcript:text,language:'',items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
+        return reply(200,{draftId:saved.draftId,noteId:note.id,transcript:text,language:'',items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch,flags:split.flags});
+      }
+      if(!deps.transcriber)return reply(503,{code:'SETUP'});
       const quota=await deps.reserveQuota(note.academyId);
       if(quota!=='ok')return reply(429,{code:quota==='limit_month'?'LIMIT_MONTH':'LIMIT'});
       const audio=await deps.loadAudio(note.audioPath,maxAudio);
