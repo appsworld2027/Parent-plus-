@@ -18,7 +18,7 @@ export async function signIn(email) { const c = client(); const r = await c.auth
 export async function signup(email){ const c=client(); const r=await c.auth.signUp({email,password:PW}); if(r.error && !/already/i.test(r.error.message)) throw r.error; return signIn(email); }
 export const PROBES=['<script>window.__q45=1</script>',"Robert'); DROP TABLE students;--",'<img src=x onerror="window.__q45=2">','=1+1'];
 export async function browser(){ return chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']}); }
-export async function page(b,{w=390,h=844}={}){ const ctx=await b.newContext({viewport:{width:w,height:h}}); const p=await ctx.newPage();
+export async function page(b,{w=390,h=844,state}={}){ const ctx=await b.newContext({viewport:{width:w,height:h},...(state&&fs.existsSync(state)?{storageState:state}:{})}); const p=await ctx.newPage();
   p._dialogs=[]; p._cons=[]; p._fail=[];
   p.on('dialog',d=>{p._dialogs.push(d.message()); d.dismiss().catch(()=>{});}); p.on('console',m=>{ if(m.type()==='error') p._cons.push(m.text().slice(0,160)); });
   p.on('response',r=>{ if(r.status()>=400) p._fail.push(r.status()+' '+r.url().replace(/\?.*/,'').slice(0,120)); });

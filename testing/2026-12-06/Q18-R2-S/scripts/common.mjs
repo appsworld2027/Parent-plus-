@@ -1,8 +1,8 @@
-import {browser,page,em,uiSignIn,body,SS,xssState,DIR} from './lib.mjs'; import fs from 'node:fs';
+import {browser,page,em,uiSignIn,body,SS,xssState,DIR,B} from './lib.mjs'; import fs from 'node:fs';
 export const ALL=`<script>window.__q45=1</script> <img src=x onerror="window.__q45=2"> Robert'); DROP TABLE students;-- =1+1`;
-export async function start(){ const b=await browser(); const p=await page(b); await uiSignIn(p,em('ownerx')); return {b,p}; }
+export async function start(who='ownerx'){ const b=await browser(); const p=await page(b,{state:'/tmp/claude-0/s/934626150196/scratchpad/st-'+who+'.json'}); await p.goto(B,{waitUntil:'networkidle'}); await p.waitForTimeout(4000); if(!(await p.getByText('☰').count()) && !(await p.getByText('Parent space').count())) await uiSignIn(p,em(who)); await p.context().storageState({path:'/tmp/claude-0/s/934626150196/scratchpad/st-'+who+'.json'}); for(let i=0;i<10 && !(await p.getByText('☰').count());i++) await p.waitForTimeout(1500); if(!(await p.getByText('☰').count())){ await p.screenshot({path:'/tmp/claude-0/s/934626150196/scratchpad/fail.png'}); console.log('SIGNIN?',(await p.locator('body').innerText()).slice(0,300)); } return {b,p}; }
 export async function menu(p,t){ await p.getByText('☰').click(); await p.waitForTimeout(1200); await p.getByText(t,{exact:true}).first().click(); await p.waitForTimeout(3000); }
-export async function tab(p,t){ await p.getByRole('tab',{name:new RegExp(t)}).click(); await p.waitForTimeout(2500); }
+export async function tab(p,t){ for(const d of await p.getByText('Dismiss',{exact:true}).all()) await d.click({timeout:1000}).catch(()=>{}); await p.getByRole('tab',{name:new RegExp(t)}).click({force:true}); await p.waitForTimeout(2500); }
 export const shot=(p,n,full=false)=>p.screenshot({path:SS+n+'.png',fullPage:full});
 export const out={}; export async function rec(p,id,extra={}){ out[id]={...(await xssState(p)),dialogs:[...p._dialogs],cons:p._cons.slice(-5),fail:p._fail.slice(-5),...extra}; console.log(id,JSON.stringify(out[id])); }
 export function dump(name){ const f=DIR+'evidence/'+name+'.json'; fs.writeFileSync(f,JSON.stringify(out,null,1)); }

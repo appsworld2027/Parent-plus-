@@ -1,0 +1,41 @@
+{
+ "remind": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 409 ()"
+  ],
+  "fail": [
+   "409 https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/post_batch_announcement"
+  ],
+  "d": [
+   "! Action needs attention",
+   "The reminder could not be sent. Use \"Send notice to families\" to retry.",
+   "Dismiss",
+   "Q",
+   "QS <img src=x onerror=\"window.__q45=2\"> =1+1",
+   "Next: Sun, 6 Dec 22:00",
+   "Families have not been told yet",
+   "The schedule change is saved, but 1 notice could not be sent.",
+   "Send notice to families",
+   "Q",
+   "QS <img src=x onerror=\"window.__q45=2\"> =1+1",
+   "22:00–23:00 · Hall <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE stude · 6 children",
+   "Completed",
+   "Instructor: Coach <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE stud",
+   "Attendance for QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 22:00",
+   "Edit class QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 22:00",
+   "Remind families about QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 22:00",
+   "Cancel class QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 22:00",
+   "Q",
+   "QS <img src=x onerror=\"window.__q45=2\"> =1+1",
+   "23:15–23:45 · Location not set · 6 children",
+   "Scheduled",
+   "Attendance for QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 23:15",
+   "Edit class QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 23:15",
+   "Remind families about QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 23:15"
+  ]
+ }
+}
