@@ -1,0 +1,27 @@
+14:55:23.283 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:55:23.743 DONE 200 /rest/v1/rpc/list_message_inbox []
+14:55:23.895 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:55:24.333 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:55:26.757 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:55:28.320 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:55:33.379 STOP
+14:55:35.368 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":5,"note_mime":"au
+14:55:36.349 DONE 200 /rest/v1/rpc/create_voice_note "1233eff8-e29e-4bf1-ae39-5fb6b107ee37"
+14:55:36.362 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/1233eff8-e29e-4bf1-ae39-5fb6b107ee37.audio ------WebKitFormBoundaryWd0MiBVfxF7Ipzz0
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundaryWd0MiBVfxF7Ipzz0
+Content-Disposi
+14:55:38.898 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/1233eff8-e29e-4bf1-ae39-5fb6b107ee37.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/1233eff8-e29e-4bf1-ae39-5fb6b107ee37.audio","Id":"46118947-ebc4-4e4c-8eb4-2ee15e0da290","version":"c6f985da-168b-4a95-a886-ca3840d47805"}
+14:55:38.901 REQ POST /functions/v1/voice-draft {"note":"1233eff8-e29e-4bf1-ae39-5fb6b107ee37"}
+14:55:38.902 ROUTE hold:50 intercepted
+14:55:47.434 ROUTE server answered 200 after 8532 ms: {"draftId":"795b4fea-7264-44b5-9fc2-a02e2fd61a45","noteId":"1233eff8-e29e-4bf1-ae39-5fb6b107ee37","transcript":"Fictional sample feedback from the test transcri
+14:56:23.902 FAIL /functions/v1/voice-draft net::ERR_ABORTED
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++6s Making a draft…
++51s Needs assigning (2) | Approve and send in app

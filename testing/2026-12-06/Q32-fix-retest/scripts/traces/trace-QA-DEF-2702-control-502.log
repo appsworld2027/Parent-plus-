@@ -1,0 +1,27 @@
+15:01:00.775 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+15:01:02.208 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+15:01:02.211 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+15:01:02.225 DONE 200 /rest/v1/rpc/list_message_inbox []
+15:01:04.147 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+15:01:04.396 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+15:01:09.762 STOP
+15:01:10.018 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":4,"note_mime":"au
+15:01:10.278 DONE 200 /rest/v1/rpc/create_voice_note "7ff5a756-8851-4877-8994-a92c44706dc2"
+15:01:10.288 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/7ff5a756-8851-4877-8994-a92c44706dc2.audio ------WebKitFormBoundarykd8YAjWGLnPVGVWp
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundarykd8YAjWGLnPVGVWp
+Content-Disposi
+15:01:11.274 REQ POST /functions/v1/voice-draft {"note":"7ff5a756-8851-4877-8994-a92c44706dc2"}
+15:01:11.274 ROUTE fail intercepted
+15:01:11.274 ROUTE forced 502 (control: draft not made, audio must stay)
+15:01:11.270 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/7ff5a756-8851-4877-8994-a92c44706dc2.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/7ff5a756-8851-4877-8994-a92c44706dc2.audio","Id":"b65aeed6-d337-48f2-9e1d-901c2d1e2706","version":"69def2c2-4dc7-4412-8d38-1f7a64cf8545"}
+15:01:11.331 DONE 502 /functions/v1/voice-draft {"code":"PROVIDER"}
+15:01:11.830 REQ POST /storage/v1/object/list/voice-notes {"prefix":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","limit":100}
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++2s The draft could not be made. Your recording is kept. Try again.
