@@ -7,6 +7,7 @@ import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
 import { parseAuthLink } from './rules';
+import { onSessionRejected } from './sessionSignals';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -95,6 +96,18 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     });
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [revision]);
+
+  // QA-DEF-3801: a request refused with 401 means the session may have ended on the server. Check once with the server;
+  // only when it is really gone, sign out on this device so the SIGNED_OUT handler shows M18 and the sign-in screen.
+  const checkingRejection = useRef(false);
+  useEffect(() => onSessionRejected(() => {
+    if (!supabase || checkingRejection.current) return;
+    checkingRejection.current = true;
+    void supabase.auth.getUser().then(async ({ data, error: failure }) => {
+      const status = failure && typeof failure === 'object' && 'status' in failure ? Number((failure as { status?: unknown }).status) : 0;
+      if (!data?.user && (status === 401 || status === 403 || (failure as { name?: string } | null)?.name === 'AuthSessionMissingError')) await supabase!.auth.signOut({ scope: 'local' });
+    }).catch(() => { /* offline or unknown: keep the session; the screen keeps its own retry */ }).finally(() => { checkingRejection.current = false; });
+  }), []);
 
   const [linkFailed, setLinkFailed] = useState<'' | 'recovery' | 'confirm'>('');
   const userId = session?.user.id;
