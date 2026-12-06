@@ -8,3 +8,9 @@
 
 ## Progress
 - Started; folder created (liveness push).
+- Account qa-q26-r1-coach@example.test (academy QA-q26r1-Academy, batch "Clay Saturday Q26", children Aarav/Kiara/Ria Test) created via the app.
+- Browserless: vitest unit+db 343/343 pass (vitest-unit-db.json), component 75/75 pass (vitest-component.json), at 605aba0f-equivalent tree (branch base 902c58ef holds same product code).
+- S-17 hosted: none pre-marked; partial save refused "Not marked: Kiara Test, Ria Test." (no RPC); double-click save = 1 RPC; second save same marks refused client-side; correction reason 2 chars refused, valid reason saved once on double-click; history lists original + correction.
+- S-19 hosted: offline save -> exact message within 1 s, 0 requests; reconnect -> "You are back online. Review your unsent attendance, then save.", 0 silent sends in 5 s.
+- Two devices (J5): device B saved all absent; device A's older present draft refused ("Attendance was not confirmed... Reopen saved attendance before retrying"), server kept B's marks. J4 run inconclusive (B's save toast not observed).
+- Environment: shared 4-CPU sandbox under load from other lanes; several sign-ins hit ERR_ABORTED on academies/REST GETs and showed the "Let's reconnect" screen (good fail-closed behaviour); retried.
