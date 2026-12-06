@@ -1,6 +1,6 @@
 // Q20 (QA lane B1, Coach V5-V8): pins what Q20 found hands-on on 6 Dec 2026 at 605aba0f.
 // Read-only: signs in with existing fictional run accounts (QA_Q20_COACH_EMAIL / QA_Q20_PARENT_EMAIL / QA_Q20_PASSWORD) and only reads screens.
-// Skipped when the accounts are not provided. Known defects are pinned with test.fail and their QA-DEF id.
+// Fails closed (BLOCKED precondition) when the accounts are not provided. Known defects are pinned with test.fail and their QA-DEF id.
 import { expect, test, type Page } from '@playwright/test';
 
 const coach = process.env.QA_Q20_COACH_EMAIL || '';
@@ -41,13 +41,11 @@ test.describe('Q20 coach V5-V8 money and families', () => {
   });
 
   test('Q20-P03 QA-DEF-2003 receipt time is shown in local format, not raw ISO', async ({ page }) => {
-    test.fail(true, 'QA-DEF-2003: "Recorded 2026-12-06T04:14:45.578835+00:00"');
     await openInvoice(page, 'Kiara Test');
     await expect(page.getByText(/Recorded \d{4}-\d\d-\d\dT/)).toHaveCount(0);
   });
 
   test('Q20-P04 QA-DEF-2007 a future leave date is visible on the enrolment', async ({ page }) => {
-    test.fail(true, 'QA-DEF-2007: Kiara leaves after 2026-12-31 but the row shows only "Active · From 2026-12-06"');
     await signIn(page, coach);
     await page.getByRole('tab', { name: /Students/ }).click({ timeout: 30_000 });
     await page.getByText('Kiara Test', { exact: true }).first().click();

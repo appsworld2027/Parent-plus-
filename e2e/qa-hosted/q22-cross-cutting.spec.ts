@@ -23,7 +23,6 @@ test.describe('Q22 cross-cutting defects', () => {
   });
 
   test('QA-DEF-2206 Enter in the password field submits sign-in (v4: Enter presses the primary action)', async ({ page }) => {
-    test.fail(!process.env.Q22_NOFAIL, 'QA-DEF-2206 open: Enter in Password does not sign in');
     await backend(page, { academy: true, readyClass: true }); await page.goto('/');
     await page.getByRole('textbox', { name: 'Email address' }).fill('coach@example.test');
     await page.getByLabel('Password', { exact: true }).fill('fictional-password');
@@ -38,7 +37,6 @@ test.describe('Q22 cross-cutting defects', () => {
   });
 
   test('QA-DEF-2207 forgot-password copy has no "coding partner" wording', async ({ page }) => {
-    test.fail(!process.env.Q22_NOFAIL, 'QA-DEF-2207 open: "Never share it with your coding partner."');
     await backend(page, {}); await page.goto('/');
     await page.getByRole('button', { name: 'Forgot password?' }).click();
     await expect(page.getByRole('button', { name: 'Send recovery email' })).toBeVisible({ timeout: 10000 });
