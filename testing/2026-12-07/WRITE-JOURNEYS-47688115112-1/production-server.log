@@ -1,0 +1,4 @@
+127.0.0.1 - - [06/Dec/2026 19:44:12] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 19:44:13] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 19:44:13] "GET /_expo/static/js/web/index-caeca67eb0caba5895036fdd74ac2f7a.js HTTP/1.1" 200 -
+127.0.0.1 - - [06/Dec/2026 19:44:14] "GET /assets/assets/fonts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf HTTP/1.1" 200 -

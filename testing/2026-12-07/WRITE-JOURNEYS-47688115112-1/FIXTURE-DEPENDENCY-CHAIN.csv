@@ -1,0 +1,14 @@
+sequence,entity_type,entity_id,created_by_scenario,consumed_by_scenarios,cleanup_status,notes
+1,Academy,4c2b5218-3e29-451f-8649-efbaa45af087,core-academy-onboarding-X-002,core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,CLEANUP NEEDS ATTENTION,Created through Coach onboarding; Asia/Kolkata; INR
+3,Batch,f3fdf7d1-cc38-4d2f-9629-10737f4beb03,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47688115112-1-Batch; monthly fee paise=250000
+3,Batch,38b5ce2d-cbf7-4d99-819c-0775cfdd5f21,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47688115112-1-Unassigned-Batch; monthly fee paise=100000
+2,Student / Child,e206060d-21c2-477a-bf51-d00b9657d71e,core-roster-X-002,core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA Student WRITE-JOURNEYS-47688115112-1
+4,Enrollment,7393cac1-58de-4274-a656-b8b8cc0a79d0,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,student=e206060d-21c2-477a-bf51-d00b9657d71e; batch=f3fdf7d1-cc38-4d2f-9629-10737f4beb03
+5,Class session,72b1e472-1dde-4ec0-b040-432bc6f3bc13,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+5,Class session,a843be68-579a-4931-a506-505707057e79,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+5,Class session,638a219c-c6dd-440c-983a-003862cbfdc1,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+8,Parent family child,e6c7a661-c136-4bd3-bd7d-18e96089ffc6,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,QA Child WRITE-JOURNEYS-47688115112-1
+7,Parent family,90ac078e-0914-4fc9-a8c7-d9866bf2a5e7,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47688115112-1-Family
+11,Fee invoice,91d02646-2a7b-4583-8483-0999e394a9fd,core-fees-X-002,core-fees-X-002,CLEANUP NEEDS ATTENTION,enrolment=7393cac1-58de-4274-a656-b8b8cc0a79d0; student=QA Student WRITE-JOURNEYS-47688115112-1; amount paise=250000
+12,Synthetic manual fee payment,5e34bd78-3366-4a83-a90d-7be84f631e96,core-fees-X-002,core-fees-X-002 reversal,CLEANUP NEEDS ATTENTION,invoice=91d02646-2a7b-4583-8483-0999e394a9fd; amount paise=100000
+13,Synthetic fee payment reversal,5e34bd78-3366-4a83-a90d-7be84f631e96,core-fees-X-002,core-fees-X-002 audit history,CLEANUP NEEDS ATTENTION,payment=5e34bd78-3366-4a83-a90d-7be84f631e96
