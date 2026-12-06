@@ -98,6 +98,10 @@ export async function loadPendingDrafts(client: ReviewClient = defaultReviewClie
 }
 
 // Row for Needs you / wrap-up. Counts only: never child text, so it is safe on a lock screen or shared device.
+// QA-DEF-2701: the draft made from one recording, if the server finished it (for example after the request was cut).
+export async function draftForNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<PendingDraft | null> {
+  return (await loadPendingDrafts(client)).find(d => d.noteId === noteId) ?? null;
+}
 export function voiceDraftsNeedsYou(drafts: PendingDraft[]): { count: number; title: string; action: string } | null {
   if (!drafts.length) return null;
   const safety = voiceSafetyGlance(drafts);
