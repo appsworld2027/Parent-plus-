@@ -56,7 +56,13 @@ export async function createAndUploadVoiceNote(batchId: string, audio: RecordedA
 
 export async function requestVoiceDraft(voiceNoteId: string, client: VoiceClient = defaultVoiceClient()): Promise<VoiceDraft> {
   try { return await client.invoke('voice-draft', { note: voiceNoteId }); }
-  catch { throw new Error('The draft could not be made. Your recording is kept. Try again.'); }
+  catch (e) {
+    const failure = new Error('The draft could not be made. Your recording is kept. Try again.') as Error & { late?: true };
+    // The app gave up (network or time budget): the server may still save the draft, so the caller looks for it (P28 review of #332).
+    const name = e && typeof e === 'object' && 'name' in e ? String((e as { name?: unknown }).name) : '';
+    if (name === 'FunctionsFetchError' || name === 'AbortError' || name === 'TimeoutError') failure.late = true;
+    throw failure;
+  }
 }
 
 // ---- Review, approve, discard (W1-T7) -----------------------------------------------------------------------------
@@ -101,6 +107,17 @@ export async function loadPendingDrafts(client: ReviewClient = defaultReviewClie
 // QA-DEF-2701: the draft made from one recording, if the server finished it (for example after the request was cut).
 export async function draftForNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<PendingDraft | null> {
   return (await loadPendingDrafts(client)).find(d => d.noteId === noteId) ?? null;
+}
+// P28 review of #332: the server path (auth, quota, audio, transcription, split, save) can outlast the 45 s client budget.
+// Look for the draft a few times (default 3 looks, 15 s apart) before telling the tutor the recording is kept.
+export async function awaitLateDraft(noteId: string, opts: { tries?: number; intervalMs?: number; find?: (id: string) => Promise<PendingDraft | null>; wait?: (ms: number) => Promise<void> } = {}): Promise<PendingDraft | null> {
+  const { tries = 3, intervalMs = 15000, find = (id: string) => draftForNote(id), wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms)) } = opts;
+  for (let i = 0; i < tries; i++) {
+    if (i > 0) await wait(intervalMs);
+    const found = await find(noteId).catch(() => null);
+    if (found) return found;
+  }
+  return null;
 }
 export function voiceDraftsNeedsYou(drafts: PendingDraft[]): { count: number; title: string; action: string } | null {
   if (!drafts.length) return null;
