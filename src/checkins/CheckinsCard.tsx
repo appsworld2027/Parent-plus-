@@ -11,8 +11,9 @@ import { sendCheckIn } from './rules';
 // Kind check-in (G6, CK-01..05). A fact, never a prediction. Nothing is sent until the coach taps; only the coach sees this.
 type Store = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> };
 const defaultStore = (): Store => ({ get: k => Promise.resolve(deviceStorage.getItem(k)).then(v => v ?? null), set: async (k, v) => { await deviceStorage.setItem(k, v); } });
-const Btn = ({ label, onPress, soft }: { label: string; onPress: () => void; soft?: boolean }) =>
-  <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.btn, soft && s.soft]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
+// `describedBy`: id of the text that names the child, so each identical "Send in Parent Plus" button is announced with its child (G4 review P85).
+const Btn = ({ label, onPress, soft, hint, describedBy }: { label: string; onPress: () => void; soft?: boolean; hint?: string; describedBy?: string }) =>
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} {...(describedBy ? { 'aria-describedby': describedBy } as object : {})} onPress={onPress} style={[s.btn, soft && s.soft]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 type SendResult = { ok: true } | { ok: false; reason: string };
 // Default in-app send: finds the child's active parent link, then sends the shown text through the family thread (never WhatsApp, no phone read).
 async function sendInApp(academy: string, r: CheckinRow, text: string): Promise<SendResult> {
@@ -50,10 +51,10 @@ export function CheckinsCard({ academy, academyName, timezone, load, store, send
     {!!note && <Text accessibilityRole="alert" style={s.small}>{note}</Text>}
     {shown.map(r => { const msg = checkinMessage(academyName, r.name, r.batch);
       return <View key={dismissKey(r)} style={s.row}>
-        <Text style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
+        <Text nativeID={`checkin-${dismissKey(r)}`} style={s.bold}>{r.name} · {r.batch}</Text><Text style={s.msg}>“{msg}”</Text>
         <View style={s.wrap}>
-          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp. Send it from Messages.</Text>
-          <Btn label={`Send in Parent Plus to ${r.name}`} onPress={() => { void sendOne(r, msg); }} />
+          <Text style={s.small}>This check-in names a child, so it stays inside the app and is not sent by WhatsApp.</Text>
+          <Btn label="Send in Parent Plus" hint={`Sends this check-in to ${r.name}'s family in the app`} describedBy={`checkin-${dismissKey(r)}`} onPress={() => { void sendOne(r, msg); }} />
           <Btn label={`Dismiss for ${r.name}`} soft onPress={() => { void dismiss(r); }} />
         </View>
       </View>; })}

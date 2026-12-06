@@ -15,6 +15,12 @@ describe('S-13 invite text carries no child content', () => {
     expect(inviteMessage('', '', 'c')).toBe('Hi! Your coach invites you to join their class on Parent Plus. Open the Parent workspace and use Connect a coach with this code: c');
     expect(text).not.toContain('wa.me');
   });
+  it('S-13 v4 wording with a link: "invites you to join", "Open this link to connect", then the same single-use code; still no child content', () => {
+    const linked = inviteMessage('Meera', 'Creative Hands', 'b'.repeat(64), 'https://coach.example.test/parent');
+    expect(linked).toBe(`Hi! Meera invites you to join Creative Hands on Parent Plus. Open this link to connect: https://coach.example.test/parent and enter this code: ${'b'.repeat(64)}`);
+    for (const n of NAMES) expect(linked).not.toContain(n);
+    expect(inviteMessage('Meera', 'Creative Hands', 'c', '  ')).toBe(inviteMessage('Meera', 'Creative Hands', 'c'));
+  });
 });
 describe('families ring and lists', () => {
   const rows = [row('1', 'Ria', 'connected'), row('2', 'Aditya', 'invited', 2, '2026-12-20T00:00:00Z'), row('3', 'Zoya', 'left', 3), row('4', 'Kabir', 'not_invited', 0), row('5', 'Anu', 'requested', 2)];

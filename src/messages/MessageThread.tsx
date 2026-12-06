@@ -13,6 +13,7 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
 export function MessageThread({ link, role, otherName, timezone, client = supabase as unknown as Client | null, ended = false }: { link: string; role: Side; otherName: string; timezone: string; client?: Client | null; ended?: boolean }) {
   const [msgs, setMsgs] = useState<Msg[] | null>(null), [blockedBy, setBlockedBy] = useState<Side | null>(null), [failed, setFailed] = useState(false), [text, setText] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [asking, setAsking] = useState<'block' | 'report' | null>(null), [reason, setReason] = useState('');
+  const [reported, setReported] = useState(false), [offline, setOffline] = useState(false); // S-38 v4: pill after a report; offline line after a failed action
   const lock = useRef(false), reportKey = useRef<string | null>(null);
   const load = useCallback(async () => {
     if (!client) { setFailed(true); return; }
@@ -21,10 +22,10 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
       if (m.error || st.error) throw m.error ?? st.error; setMsgs(((m.data ?? []) as Msg[]).slice().reverse()); setBlockedBy((st.data?.blocked_by ?? null) as Side | null); setFailed(false); if (((m.data ?? []) as Msg[]).some(x => x.sender !== role)) void markThreadRead(client, link);
     } catch { setFailed(true); }
   }, [client, link, role]);
-  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); void load(); }, [load]);
+  useEffect(() => { setMsgs(null); setError(''); setNotice(''); setAsking(null); setReported(false); setOffline(false); void load(); }, [load]);
   async function run<R extends { ok: true } | { ok: false; reason: string }>(fn: () => Promise<R>, done: string | ((r: Extract<R, { ok: true }>) => string), after?: () => void) {
-    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await fn();
-    if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else setError(r.reason); lock.current = false; setBusy(false);
+    if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setOffline(false); const r = await fn();
+    if (r.ok) { setNotice(typeof done === 'function' ? done(r as Extract<R, { ok: true }>) : done); after?.(); await load(); } else { setError(r.reason); setOffline(typeof navigator !== 'undefined' && navigator.onLine === false); } lock.current = false; setBusy(false);
   }
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text accessibilityRole="alert" style={s.err}>Messages could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void load(); }} /></View>;
   if (!msgs) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Messages with {otherName}</Text><Text style={s.small}>Loading…</Text></View>;
@@ -36,18 +37,20 @@ export function MessageThread({ link, role, otherName, timezone, client = supaba
     {msgs.map(x => <View key={x.id} style={s.msg}><Text style={s.bold}>{x.sender === role ? 'You' : otherName} · {timeLabel(x.created_at, timezone)}</Text><Text style={s.body}>{x.body}</Text></View>)}
     {!!line && <Text accessibilityRole="alert" style={s.err}>{line}</Text>}
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}{!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
+    {offline && <Text style={s.err}>You are offline. Nothing was changed or sent.</Text>}
+    {reported && <View style={s.wrap}><Text style={s.pill}>Reported · case opened</Text><Text accessibilityRole="alert" style={s.small}>Reported privately.</Text></View>}
     {ended && <Text style={s.small}>This connection has ended. Earlier messages stay readable.</Text>}
     {!blockedBy && !ended && <View>
       <TextInput accessibilityLabel="Message" value={text} onChangeText={v => { setText(v.slice(0, 1000)); setError(''); }} placeholder="Write a message" multiline style={s.input} />
       <Btn label="Send message" disabled={busy} onPress={() => { const bad = checkBody(text); if (bad) { setError(bad); return; } void run(() => sendMessage(client, link, text), 'Message saved.', () => setText('')); }} />
     </View>}
     {blockedBy === role && !ended && <Btn label="Unblock conversation" soft disabled={busy} onPress={() => { void run(() => unblockThread(client, link), 'Conversation unblocked.'); }} />}
-    {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it.</Text><Btn label="Confirm block" disabled={busy} onPress={() => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
+    {asking === 'block' && <View><Text style={s.small}>Block this conversation? Neither of you can send messages until you unblock it. No new messages either way.</Text><Btn label="Confirm block" disabled={busy} onPress={() => { void run(() => blockThread(client, link), 'Conversation blocked.', () => setAsking(null)); }} /><Btn label="Cancel" soft onPress={() => setAsking(null)} /></View>}
     {asking === 'report' && <View><Text style={s.small}>Tell us what happened. The other person is not told who reported.</Text>
       <TextInput accessibilityLabel="Reason for report" value={reason} onChangeText={v => { setReason(v.slice(0, 300)); reportKey.current = null; }} placeholder="What happened?" style={s.input} />
-      <Btn label="Send report" disabled={busy} onPress={() => { const bad = checkReason(reason); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key), r => `Report received by independent Parent Plus support. Reference ${r.reference}. The other person is not told.`, () => { setAsking(null); setReason(''); reportKey.current = null; }); }} /><Btn label="Cancel" soft onPress={() => { setAsking(null); reportKey.current = null; }} /></View>}
-    {!asking && <View style={s.wrap}>{!blockedBy && !ended && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}<Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} /></View>}
+      <Btn label="Send report" disabled={busy} onPress={() => { const bad = checkReason(reason); if (bad) { setError(bad); return; } reportKey.current ??= newRequestKey(); const key = reportKey.current; void run(() => reportThread(client, link, reason, key), r => `Report received by independent Parent Plus support. Reference ${r.reference}. The other person is not told.`, () => { setAsking(null); setReason(''); reportKey.current = null; setReported(true); }); }} /><Btn label="Cancel" soft onPress={() => { setAsking(null); reportKey.current = null; }} /></View>}
+    {!asking && <View style={s.wrap}>{!blockedBy && !ended && <Btn label="Block conversation" soft disabled={busy} onPress={() => setAsking('block')} />}{!reported && <Btn label="Report conversation" soft disabled={busy} onPress={() => setAsking('report')} />}</View>}
   </View>;
 }
-const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', fontSize: 12 }, body: { color: c.text, marginTop: 2 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, msg: { marginTop: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', fontSize: 12 }, body: { color: c.text, marginTop: 2 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, msg: { marginTop: 8 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 }, pill: { color: c.text, fontWeight: '700', fontSize: 12, borderWidth: 1, borderColor: c.text, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3, marginTop: 8 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 10, marginTop: 8, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' }, soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' } });

@@ -27,7 +27,7 @@ describe('SupportCasesCard', () => {
     await mount(client(rows, async (n, a) => { calls.push([n, a]); await gate; rows.push(sc('c1', 'Fictional fee dispute')); return { data: 'c1', error: null }; }));
     await click('Add case'); expect(text()).toContain('Describe the case'); expect(calls).toHaveLength(0);
     await click('Category fee'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fee dispute'); const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
-    expect(calls).toEqual([['open_support_case', { target_academy: 'a', category_in: 'fee', urgency_in: 'urgent', summary_in: 'Fictional fee dispute' }]]); expect(text()).toContain('Fictional fee dispute');
+    expect(calls).toEqual([['open_support_case_v2', { target_academy: 'a', category_in: 'fee', urgency_in: 'urgent', summary_in: 'Fictional fee dispute' }]]); expect(text()).toContain('Fictional fee dispute');
   });
   it('SC-03 urgent cases come first', async () => { await mount(client([sc('a', 'Routine one'), sc('b', 'Child hurt', 'urgent', 'open', null, '2026-11-05T00:00:00Z')], () => ({ data: null, error: null }))); expect(text().indexOf('Child hurt')).toBeLessThan(text().indexOf('Routine one')); expect(text()).toContain('Urgent'); });
   it('SC-04 each outcome closes through the database function; no plain tick', async () => {
@@ -76,11 +76,19 @@ describe('SupportCasesCard', () => {
   });
   it('SC-10 (S-44) an urgent case whose alert is not confirmed (plain id answer) fails closed: call now, and a failed retry keeps it', async () => {
     const rows: any[] = []; const calls: string[] = [];
-    await mount(client(rows, (n: string) => { calls.push(n); if (n === 'open_support_case') { rows.push(sc('c1', 'Fictional fall at gate', 'urgent')); return { data: 'c1', error: null }; } return { data: null, error: { message: 'x' } }; }));
+    await mount(client(rows, (n: string) => { calls.push(n); if (n === 'open_support_case_v2') { rows.push(sc('c1', 'Fictional fall at gate', 'urgent')); return { data: 'c1', error: null }; } return { data: null, error: { message: 'x' } }; }));
     await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fall at gate'); await click('Add case');
     expect(text()).toContain('No alert was confirmed. Call them now. In immediate danger, call 112.'); expect(text()).toContain('Urgent · other: Fictional fall at gate');
-    await click('Send alert again'); expect(calls).toEqual(['open_support_case', 'alert_case_owner']);
+    await click('Send alert again'); expect(calls).toEqual(['open_support_case_v2', 'alert_case_owner']);
     expect(text()).toContain('The alert failed again. Call them now.'); expect(text()).toContain('Call them now. In immediate danger, call 112.');
+  });
+  it('SC-14 (S-44, D-K5-ALERT) an urgent case goes through open_support_case_v2; a confirmed alert shows the reference and no call-now; a normal case keeps open_support_case', async () => {
+    const rows: any[] = []; const calls: string[] = [];
+    await mount(client(rows, (n: string) => { calls.push(n); rows.push(sc(`c${calls.length}`, `Fictional case ${calls.length}`, n === 'open_support_case_v2' ? 'urgent' : 'normal')); return n === 'open_support_case_v2' ? { data: { id: 'c1', reference: 'SC-ABC123', alert: 'sent' }, error: null } : { data: 'c2', error: null }; }));
+    await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fall at gate'); await click('Add case');
+    expect(text()).toContain('Case SC-ABC123 opened.'); expect(text()).not.toMatch(/call them now/i);
+    await type('Case summary', 'Fictional fee query'); await click('Add case');
+    expect(calls).toEqual(['open_support_case_v2', 'open_support_case']); expect(text()).toContain('Case added.');
   });
   it('SC-11 (S-44) a normal case never shows call now, and the emergency notice is shown even when cases cannot load', async () => {
     await mount(client([], () => ({ data: 'c2', error: null })));

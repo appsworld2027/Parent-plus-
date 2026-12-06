@@ -4,7 +4,6 @@
 // Fictional data; fixture backend (e2e/support/backend.ts). The Today screen does not mount the check-in card yet (P42), so those journeys are blocked.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage } from './_blocked-page';
 
 const BATCH = '00000000-0000-0000-0000-000000000031';
 const sid = (n: number) => `00000000-0000-0000-0000-0000000002${String(n).padStart(2, '0')}`;
@@ -54,7 +53,7 @@ test('S-37 T2 the card carries the fixed fact sub line and the message with no p
   // The "in the app, not WhatsApp" rule is asserted on controls (T3: Send in Parent Plus, no wa.me link or WhatsApp button), not on an invented sentence.
   expect(await page.locator('body').innerText()).not.toMatch(/\b(likely|probably|drop out|quit|deadline|other children)\b/i);
 });
-blockedPage('P42', 'S-37 T3 the card offers "Send in Parent Plus" (in the app) and no WhatsApp link or button', 'V4', async page => {
+test('S-37 T3 the card offers "Send in Parent Plus" (in the app) and no WhatsApp link or button', async ({ page }) => {
   await openToday(page, MISSED_TWO);
   await expect(page.getByRole('button', { name: 'Send in Parent Plus', exact: true })).toBeVisible({ timeout: 3000 });
   expect(await page.locator('a[href*="wa.me"], a[href*="whatsapp"]').count()).toBe(0);

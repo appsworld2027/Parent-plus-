@@ -1,6 +1,7 @@
 // S-16: clashes and travel warnings for the coach's week. Pure; carries no student, fee or note data (only time, venue and academy).
 export const MIN_TRAVEL_MINUTES = 30;
-export type WeekEvent = { id: string; academy: string; kind: 'batch' | 'private'; venue: string; startsAt: string; endsAt: string; allDay?: boolean; cancelled?: boolean };
+// `venue` is the place key compared for travel; `label` (optional) is how the place is named in a sentence (e.g. the room only).
+export type WeekEvent = { id: string; academy: string; kind: 'batch' | 'private'; venue: string; label?: string; startsAt: string; endsAt: string; allDay?: boolean; cancelled?: boolean };
 export type WeekWarning = { id: string; academy: string; kind: 'clash' | 'travel'; with: string };
 export function weekWarnings(events: WeekEvent[]): WeekWarning[] {
   const live = events.filter(e => !e.allDay && !e.cancelled).map(e => ({ e, s: Date.parse(e.startsAt), f: Date.parse(e.endsAt) })).filter(x => Number.isFinite(x.s) && Number.isFinite(x.f));
@@ -25,14 +26,28 @@ export function ownSlotEvent(o: OwnSlot, offsetMinutes = 330): WeekEvent {
   const at = (hhmm: string) => new Date(Date.parse(`${o.date}T${hhmm}:00Z`) - offsetMinutes * 60000).toISOString();
   return { id: o.id, academy: 'Private', kind: 'private', venue: o.place, startsAt: at(o.start), endsAt: at(o.end) };
 }
-// One sentence per item id: a clash names the other place; a short gap names the minutes. Never carries student, fee or note data.
+// One sentence per item id: a clash names the other place (on both items); a short gap names the minutes. Never carries student, fee or note data.
+// Prototype v4 `myweek`: the short-gap sentence sits on the LATER item only (the place you travel to), measured from the item that ends last before
+// it (where the coach is coming from), and only when that is another place, so a gap reads once. Order per item: clash with an earlier-starting
+// item, then the short gap, then a clash with a later-starting item.
 export function weekWarningTexts(events: WeekEvent[]): Map<string, string> {
-  const byId = new Map(events.map(e => [e.id, e])); const out = new Map<string, string>();
-  for (const w of weekWarnings(events)) {
-    const me = byId.get(w.id), other = byId.get(w.with); if (!me || !other) continue;
-    if (w.kind === 'clash') { out.set(w.id, `Clash: overlaps ${other.venue.trim() || other.academy}.`); continue; }
-    const a = Date.parse(me.endsAt) <= Date.parse(other.startsAt) ? [me, other] : [other, me];
-    out.set(w.id, `Only ${Math.round((Date.parse(a[1].startsAt) - Date.parse(a[0].endsAt)) / 60000)} minutes to reach the next place.`);
+  const out = new Map<string, string>();
+  const place = (e: WeekEvent) => e.label?.trim() || e.venue.trim() || e.academy;
+  const key = (e: WeekEvent) => e.venue.trim().toLowerCase();
+  const live = events.filter(e => !e.allDay && !e.cancelled).map(e => ({ e, s: Date.parse(e.startsAt), f: Date.parse(e.endsAt) })).filter(x => Number.isFinite(x.s) && Number.isFinite(x.f));
+  // Same overlap rule as weekWarnings: two batches of one academy never clash with each other.
+  const clashes = (x: (typeof live)[number]) => live.filter(y => y !== x && x.s < y.f && y.s < x.f && !(x.e.academy === y.e.academy && x.e.kind === 'batch' && y.e.kind === 'batch'));
+  for (const x of live) {
+    const all = clashes(x), earlier = all.filter(y => y.s < x.s || (y.s === x.s && y.e.id < x.e.id)).sort((p, q) => q.s - p.s)[0];
+    // 1) a clash with something already under way when this starts (v4 marks the later item)
+    if (earlier) { out.set(x.e.id, `Clash: overlaps ${place(earlier.e)}.`); continue; }
+    // 2) a short gap from where the coach is just before (the item that ends last before this starts), at another place
+    const before = live.filter(y => y !== x && y.f <= x.s).sort((p, q) => q.f - p.f)[0];
+    const gap = key(x.e) && before && key(before.e) && key(before.e) !== key(x.e) ? Math.round((x.s - before.f) / 60000) : Infinity;
+    if (gap < MIN_TRAVEL_MINUTES) { out.set(x.e.id, `Only ${gap} minutes to reach the next place.`); continue; }
+    // 3) otherwise a clash with something that starts later (so both items of a clash are marked, oracle S-16 B5)
+    const later = all.sort((p, q) => p.s - q.s)[0];
+    if (later) out.set(x.e.id, `Clash: overlaps ${place(later.e)}.`);
   }
   return out;
 }

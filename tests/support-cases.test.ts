@@ -9,8 +9,12 @@ describe('support case rules', () => {
   it('SC-03 urgent first, then oldest', () => { expect(sortOpen([k('n1', 'normal', '2026-11-01'), k('u2', 'urgent', '2026-11-03'), k('u1', 'urgent', '2026-11-02')]).map(r => r.id)).toEqual(['u1', 'u2', 'n1']); });
   it('SC-01 openCase sends trimmed fields; invalid never reaches the database', async () => {
     const c = rpc({ data: 'c1' }); expect(await openCase(c, 'a', { category: 'safety', urgency: 'urgent', summary: ' Fictional Ria hurt knee ' })).toEqual({ ok: true, id: 'c1' });
-    expect(c.calls[0]).toEqual(['open_support_case', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Fictional Ria hurt knee' }]);
+    expect(c.calls[0]).toEqual(['open_support_case_v2', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Fictional Ria hurt knee' }]);
     const b = rpc({}); expect((await openCase(b, 'a', { category: 'x' as never, urgency: 'normal', summary: 'ok' })).ok).toBe(false); expect((await openCase(b, 'a', { category: 'fee', urgency: 'normal', summary: '' })).ok).toBe(false); expect(b.calls).toHaveLength(0);
+  });
+  it('SC-01b (D-K5-ALERT) a normal case keeps open_support_case; an urgent v2 answer is parsed into reference and alert', async () => {
+    const n = rpc({ data: 'c2' }); expect(await openCase(n, 'a', { category: 'fee', urgency: 'normal', summary: 'Fictional fee query' })).toEqual({ ok: true, id: 'c2' }); expect(n.calls[0][0]).toBe('open_support_case');
+    const u = rpc({ data: { id: 'c3', reference: 'SC-ABC123', alert: 'sent' } }); expect(await openCase(u, 'a', { category: 'safety', urgency: 'urgent', summary: 'Fictional fall' })).toEqual({ ok: true, id: 'c3', reference: 'SC-ABC123', alert: 'sent' }); expect(u.calls[0][0]).toBe('open_support_case_v2');
   });
   it('SC-04 closeCase needs a listed outcome', async () => { const c = rpc({ data: true }); expect((await closeCase(c, 'c1', 'Resolved')).ok).toBe(true); expect((await closeCase(c, 'c1', '' as never)).ok).toBe(false); expect(c.calls).toHaveLength(1); });
   it('SC-07 failures, throws and null client are readable', async () => { for (const x of [() => openCase(rpc({ error: { message: 'x' } }), 'a', { category: 'fee', urgency: 'normal', summary: 'x' }), () => closeCase(rpc('throw'), 'c', 'Resolved'), () => closeCase(null, 'c', 'Resolved')]) { const r = await x(); expect(r.ok).toBe(false); if (!r.ok) expect(r.reason.length).toBeGreaterThan(5); } });
