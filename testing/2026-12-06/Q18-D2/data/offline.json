@@ -1,0 +1,21 @@
+{
+ "offlineText": [
+  "Not saved. You are offline. Your marks are kept as an unsent draft.",
+  "You are offline. Saved data may be out of date. Changes are refused or kept as drafts."
+ ],
+ "offlineWrites": [],
+ "retryWrites": [
+  "POST lwojln.supabase.co/rest/v1/rpc/save_class_attendance_checked"
+ ],
+ "afterRetryText": [
+  "✓ Attendance saved to class",
+  "Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0.",
+  "Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0.",
+  "Showing saved class attendance · 3/3 marked",
+  "Mark all present",
+  "present",
+  "present",
+  "present"
+ ],
+ "doubleTapWrites": []
+}

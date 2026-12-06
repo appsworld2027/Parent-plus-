@@ -1,0 +1,337 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/qa-q29/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "qa/hosted/playwright.config.ts",
+      "e2e/qa-hosted/q29-performance.spec.ts"
+    ],
+    "configFile": "/home/claude/qa-q29/qa/hosted/playwright.config.ts",
+    "rootDir": "/home/claude/qa-q29",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/claude/qa-q29/qa-results/headless-live/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/qa-q29",
+        "testIgnore": [],
+        "testMatch": [
+          "/qa\\/hosted\\/headless-live\\.spec\\.ts$/",
+          "/e2e\\/qa-hosted\\/.*\\.spec\\.ts$/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/claude/qa-q29/qa-results/headless-live/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/claude/qa-q29",
+        "snapshotDir": "/home/claude/qa-q29",
+        "testIgnore": [],
+        "testMatch": [
+          {},
+          {}
+        ],
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "trace": "off",
+          "screenshot": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          },
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json",
+        {
+          "outputFile": "../../qa-results/headless-live/results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "e2e/qa-hosted/q29-performance.spec.ts",
+      "file": "e2e/qa-hosted/q29-performance.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Q29 performance pins",
+          "file": "e2e/qa-hosted/q29-performance.spec.ts",
+          "line": 15,
+          "column": 6,
+          "specs": [
+            {
+              "title": "QA-DEF-1101 main JS bundle is split (no single script above 1 MB decoded)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-1101 open: one 1.77 MB decoded bundle on 605aba0f",
+                      "location": {
+                        "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                        "line": 17,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "failed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1255,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m1000000\u001b[39m\nReceived:   \u001b[31m1773892\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m1000000\u001b[39m\nReceived:   \u001b[31m1773892\u001b[39m\n    at /home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts:21:49",
+                        "location": {
+                          "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                          "column": 49,
+                          "line": 21
+                        },
+                        "snippet": " \u001b[90m 19 |\u001b[39m     \u001b[36mconst\u001b[39m js \u001b[33m=\u001b[39m files\u001b[33m.\u001b[39mfilter(f \u001b[33m=>\u001b[39m f\u001b[33m.\u001b[39murl\u001b[33m.\u001b[39mendsWith(\u001b[32m'.js'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m 20 |\u001b[39m     expect(js\u001b[33m.\u001b[39mlength)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 21 |\u001b[39m     expect(\u001b[33mMath\u001b[39m\u001b[33m.\u001b[39mmax(\u001b[33m...\u001b[39mjs\u001b[33m.\u001b[39mmap(f \u001b[33m=>\u001b[39m f\u001b[33m.\u001b[39mdecoded)))\u001b[33m.\u001b[39mtoBeLessThan(\u001b[35m1_000_000\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 22 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 23 |\u001b[39m\n \u001b[90m 24 |\u001b[39m   test(\u001b[32m'QA-DEF-2903 hashed static assets are cacheable (not max-age=0)'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                            "column": 49,
+                            "line": 21
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBeLessThan\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected: < \u001b[32m1000000\u001b[39m\nReceived:   \u001b[31m1773892\u001b[39m\n\n  19 |     const js = files.filter(f => f.url.endsWith('.js'));\n  20 |     expect(js.length).toBeGreaterThan(0);\n> 21 |     expect(Math.max(...js.map(f => f.decoded))).toBeLessThan(1_000_000);\n     |                                                 ^\n  22 |   });\n  23 |\n  24 |   test('QA-DEF-2903 hashed static assets are cacheable (not max-age=0)', async ({ page }) => {\n    at /home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts:21:49"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T10:09:55.445Z",
+                      "annotations": [
+                        {
+                          "type": "fail",
+                          "description": "QA-DEF-1101 open: one 1.77 MB decoded bundle on 605aba0f",
+                          "location": {
+                            "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                            "line": 17,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/claude/qa-q29/qa-results/headless-live/test-results/e2e-qa-hosted-q29-performa-13be3--script-above-1-MB-decoded-/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                        "column": 49,
+                        "line": 21
+                      }
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7b26d72bf39de5d121d0-7f5d33e134b1c243a723",
+              "file": "e2e/qa-hosted/q29-performance.spec.ts",
+              "line": 16,
+              "column": 3
+            },
+            {
+              "title": "QA-DEF-2903 hashed static assets are cacheable (not max-age=0)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-2903 open: hashed bundle and font served with max-age=0, must-revalidate",
+                      "location": {
+                        "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                        "line": 25,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "failed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 1303,
+                      "error": {
+                        "message": "Error: https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/max-age=0/\u001b[39m\nReceived string:      \u001b[31m\"public, \u001b[7mmax-age=0\u001b[27m, must-revalidate\"\u001b[39m",
+                        "stack": "Error: https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/max-age=0/\u001b[39m\nReceived string:      \u001b[31m\"public, \u001b[7mmax-age=0\u001b[27m, must-revalidate\"\u001b[39m\n    at /home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts:28:52",
+                        "location": {
+                          "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                          "column": 52,
+                          "line": 28
+                        },
+                        "snippet": " \u001b[90m 26 |\u001b[39m     \u001b[36mconst\u001b[39m files \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m appBundle(page)\u001b[33m;\u001b[39m\n \u001b[90m 27 |\u001b[39m     expect(files\u001b[33m.\u001b[39mlength)\u001b[33m.\u001b[39mtoBeGreaterThan(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 28 |\u001b[39m     \u001b[36mfor\u001b[39m (\u001b[36mconst\u001b[39m f \u001b[36mof\u001b[39m files) expect(f\u001b[33m.\u001b[39mcc\u001b[33m,\u001b[39m f\u001b[33m.\u001b[39murl)\u001b[33m.\u001b[39mnot\u001b[33m.\u001b[39mtoMatch(\u001b[35m/max-age=0/\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                    \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 29 |\u001b[39m   })\u001b[33m;\u001b[39m\n \u001b[90m 30 |\u001b[39m\n \u001b[90m 31 |\u001b[39m   test(\u001b[32m'sign-in screen is usable within 3 s on the normal network'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ page }) \u001b[33m=>\u001b[39m {"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                            "column": 52,
+                            "line": 28
+                          },
+                          "message": "Error: https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/max-age=0/\u001b[39m\nReceived string:      \u001b[31m\"public, \u001b[7mmax-age=0\u001b[27m, must-revalidate\"\u001b[39m\n\n  26 |     const files = await appBundle(page);\n  27 |     expect(files.length).toBeGreaterThan(0);\n> 28 |     for (const f of files) expect(f.cc, f.url).not.toMatch(/max-age=0/);\n     |                                                    ^\n  29 |   });\n  30 |\n  31 |   test('sign-in screen is usable within 3 s on the normal network', async ({ page }) => {\n    at /home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts:28:52"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T10:09:56.841Z",
+                      "annotations": [
+                        {
+                          "type": "fail",
+                          "description": "QA-DEF-2903 open: hashed bundle and font served with max-age=0, must-revalidate",
+                          "location": {
+                            "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                            "line": 25,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/claude/qa-q29/qa-results/headless-live/test-results/e2e-qa-hosted-q29-performa-2596a-re-cacheable-not-max-age-0-/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/claude/qa-q29/e2e/qa-hosted/q29-performance.spec.ts",
+                        "column": 52,
+                        "line": 28
+                      }
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7b26d72bf39de5d121d0-497f0a712e8a7f69e5a5",
+              "file": "e2e/qa-hosted/q29-performance.spec.ts",
+              "line": 24,
+              "column": 3
+            },
+            {
+              "title": "sign-in screen is usable within 3 s on the normal network",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 793,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-06T10:09:58.159Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7b26d72bf39de5d121d0-2f0e81b5ab1450461973",
+              "file": "e2e/qa-hosted/q29-performance.spec.ts",
+              "line": 31,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T10:09:55.122Z",
+    "duration": 3937.2659999999996,
+    "expected": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
