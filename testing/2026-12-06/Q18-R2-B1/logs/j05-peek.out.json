@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "result": {
+    "t": "! Action needs attention | Enter a student name, up to 100 characters. | Dismiss | ‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [✓] Q40 Clay | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Discard your unsaved changes? | Keep editing to retain this form, or discard it to go back. | Discard changes | Keep editing",
+    "c": {
+      "inputs": [
+        "Student name",
+        "Age (optional)",
+        "Guardian name",
+        "Guardian email",
+        "Guardian phone"
+      ],
+      "buttons": [
+        "Dismiss",
+        "‹",
+        "🔔",
+        "☰",
+        "Scan a student list instead",
+        "Create a new batch",
+        "Save student and add photo",
+        "Save student",
+        "Back to students",
+        "Discard changes",
+        "Keep editing"
+      ]
+    }
+  }
+}

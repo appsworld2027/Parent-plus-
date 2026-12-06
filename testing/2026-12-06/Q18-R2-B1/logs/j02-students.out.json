@@ -1,0 +1,29 @@
+{
+  "ok": true,
+  "result": {
+    "list": "✓ Workspace created | Your academy was saved. Loading your workspace… | Dismiss | ‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 4 children · 1 batch | Search students | Search | All batches | Q40 Clay | Archived | T | Tara Test | No attendance yet | Q40 Clay | › | A | Aarav Test | No attendance yet | Q40 Clay | › | K | Kiara Test | No attendance yet | Q40 Clay | › | R | Ria Test | No attendance yet | Q40 Clay | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Search students"
+      ],
+      "buttons": [
+        "Dismiss",
+        "‹",
+        "🔔",
+        "☰",
+        "Search",
+        "All batches",
+        "Q40 Clay",
+        "Archived",
+        "T Tara Test No attendance yet Q40 Clay ›",
+        "A Aarav Test No attendance yet Q40 Clay ›",
+        "K Kiara Test No attendance yet Q40 Clay ›",
+        "R Ria Test No attendance yet Q40 Clay ›",
+        "Add a student",
+        "Scan student list",
+        "Refresh roster",
+        "Batches"
+      ]
+    }
+  }
+}
