@@ -4,7 +4,7 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { announcementLimit } from '../today/announcementRules';
-import { loadAudience, retryFailedDeliveries, sendBatchAnnouncement, type Audience, type RpcLike } from './announcementService';
+import { connectedGuardians, loadAudience, retryFailedDeliveries, sendBatchAnnouncement, type Audience, type RpcLike } from './announcementService';
 
 const newKey = () => (globalThis.crypto && 'randomUUID' in globalThis.crypto ? globalThis.crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-4000-8000-${Math.random().toString(16).slice(2, 14).padEnd(12, '0')}`);
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -35,7 +35,7 @@ export function AnnounceSendCard({ batch, client = supabase as unknown as RpcLik
     {!!aud && !aud.children.length && <Text style={s.small}>No children in this class yet.</Text>}
     {!!aud && aud.children.length > 0 && <View>
       <Text style={s.bold}>{plural(aud.recipients, 'family', 'families')} will be told in the app.</Text>
-      <Text style={s.small}>{aud.recipients} connected guardians</Text>
+      <Text style={s.small}>{connectedGuardians(aud.recipients)}</Text>
       {aud.unconnected.length > 0 && <Text style={s.small}>{aud.unconnected.length} {aud.unconnected.length === 1 ? 'child has no connected parent and will not receive it' : 'children have no connected parent and will not receive it'}: {aud.unconnected.map(u => u.name).join(', ')}.</Text>}
     </View>}
     <TextInput accessibilityLabel="Announcement text" multiline value={text} onChangeText={edit} placeholder="Write one message for the whole class. Do not name a child." style={s.input} />
