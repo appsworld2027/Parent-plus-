@@ -15,7 +15,7 @@ import { observationDrafts } from './localDrafts';
 import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
-import { createAndUploadVoiceNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
+import { awaitLateDraft, createAndUploadVoiceNote, draftForNote, loadPendingDrafts, requestVoiceDraft, type PendingDraft } from '../voice/service';
 import { SpeakScreen } from '../voice/SpeakScreen';
 import { loadFamilies } from '../roster/familiesService';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
@@ -30,14 +30,17 @@ function Button({ title, action, disabled = false, soft = false }: { title: stri
 
 // A single device draft prevents accidental silent replacement. Each save carries
 // its own UUID and revision, so a lost response can be retried without duplication.
-export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: {
-  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void; onDirtyChange: (dirty: boolean) => void;
+export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange }: {
+  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void;
+  /** QA-DEF-1903: a waiting voice draft chosen in Needs you opens straight on its review. */
+  voiceDraft?: PendingDraft | null; onVoiceDraftHandled?: () => void; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const [context, setContext] = useState(emptyContext);
   const [history, setHistory] = useState<Observation[]>([]);
   const [more, setMore] = useState(false);
   const [ready, setReady] = useState(false);
+  const [reviewDraft, setReviewDraft] = useState<PendingDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
@@ -53,17 +56,27 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   }, []);
   // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3); the Speak screen owns that flow.
   const makeDraft = async (id: string): Promise<PendingDraft> => {
-    const made = await requestVoiceDraft(id).catch(e => { throw new Error(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.'); });
+    let made: { draftId: string };
+    try { made = await requestVoiceDraft(id); }
+    catch (e) {
+      // QA-DEF-2701: the server may have finished the draft after this request gave up. Open it instead of asking to retry.
+      // P28 review of #332: when the app gave up on time, keep looking for about 30 s more; a server refusal is checked once.
+      const late = e && typeof e === 'object' && (e as { late?: boolean }).late ? await awaitLateDraft(id).catch(() => null) : await draftForNote(id).catch(() => null);
+      if (late) return late;
+      throw new Error(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.');
+    }
     const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
     if (!found) throw new Error('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
     return found;
   };
+  // The Needs-you review path needs the family-link set too, so its done screen shows the inbox / held pills.
+  const reviewing = !!reviewDraft || !!voiceDraft;
   useEffect(() => {
-    if (!speaking) return;
+    if (!speaking && !reviewing) return;
     let live = true;
     void loadFamilies(academy.id).then(rows => { if (live) setLinkedIds(new Set(rows.filter(r => r.status === 'connected').map(r => r.student_id))); }).catch(() => { if (live) setLinkedIds(undefined); });
     return () => { live = false; };
-  }, [speaking, academy.id]);
+  }, [speaking, reviewing, academy.id]);
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -73,6 +86,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [pending, setPending] = useState<'widen' | 'discard' | null>(null);
   const [conflict, setConflict] = useState<ObservationDraft | null>(null);
   const mounted = useRef(true);
+  const voiceHandled = useRef(onVoiceDraftHandled); voiceHandled.current = onVoiceDraftHandled;
   const writer = useRef(observationDrafts.token());
   const current = useRef<DeviceObservation | null>(null);
   const persisted = useRef('');
@@ -119,7 +133,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         } else setStored(saved);
       } catch { if (mounted.current) { setStorageBlocked(true); publish('Your saved device draft could not be read. Retry or explicitly discard it before starting another note.'); } }
       try { await refresh(); }
-      catch (error) { if (mounted.current) publish(observationFailure(error, 'Observations could not load. Check your connection and retry.')); }
+      catch (error) { if (mounted.current) { publish(observationFailure(error, 'Observations could not load. Check your connection and retry.')); voiceHandled.current?.(); } }
       finally { if (mounted.current) setBusy(false); }
     })();
     return () => { mounted.current = false; onDirtyChange(false); onBusyChange(false); };
@@ -238,6 +252,14 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const names = (ids: string[]) => ids.map(id => context.students.find(student => student.id === id)?.name ?? 'Student no longer available').join(', ');
   const disabled = busy || photoBusy || parentBusy || storageBlocked;
 
+  useEffect(() => { if (ready && voiceDraft) { setReviewDraft(voiceDraft); onVoiceDraftHandled?.(); } }, [ready, voiceDraft]);
+  // P28 review of #332: a voice launch never outlives this screen. Leaving (or a failed load, above) clears it, so Post never opens a stale draft later.
+  useEffect(() => () => { voiceHandled.current?.(); }, []);
+  if (reviewDraft) {
+    const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
+      linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+  }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
   if (speaking && draft?.batch) {
     const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
