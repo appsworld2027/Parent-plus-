@@ -1,0 +1,25 @@
+const W = (net, n0) => net.slice(n0).filter(n => n.m !== 'GET').map(n => `${n.m} ${n.u} ${n.s}`);
+export default async ({ page, shot, texts, controls, wait, net }) => {
+  const openAtt = async () => { await page.getByRole('tab', { name: 'Schedule' }).first().click(); await wait(1500); await page.getByRole('button', { name: 'Tue, 8 Dec' }).click(); await wait(1200); await page.getByRole('button', { name: /^Attendance for QA Clay Juniors at 17:30/ }).click(); await wait(2500); };
+  await openAtt();
+  for (const n of ['Aarav', 'Kiara', 'Ria']) await page.getByLabel(`${n}: present`, { exact: true }).click();
+  await wait(1500);
+  await page.context().setOffline(true); await wait(1000);
+  let n0 = net.length;
+  await page.getByRole('button', { name: /Save attendance/ }).first().click(); await wait(8000);
+  const t = await texts();
+  console.log('offline save writes', W(net, n0), JSON.stringify(t.split('\n').filter(l => /offline|Not saved|draft|saved|Saved/i.test(l)).slice(0, 6)));
+  await shot('core-classes-attendance-V4-S-19', '01-offline-save', 'Save attendance to class');
+  await page.context().setOffline(false); await wait(3000);
+  await page.reload(); await page.getByRole('tab', { name: 'Today' }).first().waitFor({ timeout: 30000 }); await wait(2000);
+  n0 = net.length;
+  await openAtt();
+  const t2 = await texts();
+  console.log('after reload', JSON.stringify(t2.split('\n').filter(l => /draft|marked|Not saved|unsent/i.test(l)).slice(0, 6)), 'Aarav present?', await page.getByLabel('Aarav: present').getAttribute('aria-checked'));
+  await wait(3000); console.log('silent writes after reconnect', W(net, n0));
+  await shot('core-classes-attendance-X-040', '01-draft-after-reload', 'Aarav');
+  await page.getByLabel('Vihaan: absent', { exact: true }).click();
+  n0 = net.length; await page.getByRole('button', { name: /Save attendance/ }).first().click(); await wait(3500);
+  console.log('deliberate save', W(net, n0), JSON.stringify((await texts()).split('\n').filter(l => /saved|Saved/.test(l)).slice(0, 3)));
+  await shot('core-classes-attendance-V4-S-19', '02-saved-after-reconnect', 'Save attendance to class');
+};
