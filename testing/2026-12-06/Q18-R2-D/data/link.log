@@ -1,0 +1,37 @@
+(node:24382) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+code ok 64
+requested
+ERR locator.waitFor: Timeout 25000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/Connection approved/).first() to be visible[22m
+
+URL https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/parent/signup
+P
+Parent Plus
+↻
+Explore
+Tools for your family
+Connection request sent. Feedback stays private until the coach verifies and approves the guardian and child match.
+Dismiss
+Ri
+Ria Test
+＋ Add child
+Connection request: pending
+Ria Test · qa-q39-r2a-parent@example.test
+Cancel pending connection request
+Your family tools
+Connect a coach
+Add a family plan
+Add a reminder
+Save a family memory
+Connected coaches
+Ask your coach for a Parent Plus invitation code.
+Coach space
+Parent space
+Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default
+Home
+Week
+Together
+Explore
+CTRLS My family setup | Refresh family records | Dismiss Parent update | Choose child Ria Test | Add a child | Cancel pending connection request | Connect a coach | Add a family plan | Add a reminder | Save a family memory | Open Coach space | Parent Home | Parent Week | Log a family moment | Parent Together | Parent Explore

@@ -1,0 +1,7 @@
+[
+{"key":"p-badge","steps":[{"tab":"^Mark as read"},{"key":"Enter","after":3000},{"shot":"read"},{"expect":"^((?!1 new update)[\\s\\S])*$","secs":8}]},
+{"key":"p-attendance","steps":[{"tab":"^Refresh attendance"},{"key":"Enter","after":3000},{"shot":"read"},{"expect":"Coach recorded"}]},
+{"key":"p-signals","steps":[{"tab":"^Running late"},{"key":"Enter","after":3500},{"shot":"sent"},{"expect":"late|sent|told|coach"},{"tab":"Missing today|Change|Undo","max":20},{"key":"Enter","after":3500},{"shot":"changed"},{"tab":"Undo|Cancel|Remove","max":20},{"key":"Enter","after":3500},{"shot":"undone"},{"expect":"undone|removed|cancel|Tell your coach"}]},
+{"key":"p-push","steps":[{"tab":"^Turn on notifications"},{"key":"Enter","after":3500},{"shot":"after"},{"expect":"notif|alert|blocked|allow|turned"}]},
+{"key":"p-timeline","steps":[{"tab":"^Refresh$"},{"key":"Enter","after":3000},{"tab":"Manage coach media","max":10},{"shot":"updates"},{"expect":"From coaches"}]}
+]
