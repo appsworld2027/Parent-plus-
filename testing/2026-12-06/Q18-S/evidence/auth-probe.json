@@ -1,0 +1,59 @@
+{
+ "enum_signin": {
+  "existing": [
+   400,
+   "Invalid login credentials",
+   "invalid_credentials"
+  ],
+  "missing": [
+   400,
+   "Invalid login credentials",
+   "invalid_credentials"
+  ]
+ },
+ "enum_signup_existing": {
+  "error": "User already registered",
+  "user_identities": null,
+  "session": false
+ },
+ "enum_recover": {
+  "existing": "Email address \"qa-q28-0409-ownerx@example.test\" is invalid",
+  "missing": "ok"
+ },
+ "server_weak_password": {
+  "error": null,
+  "code": null,
+  "created": true
+ },
+ "server_short_password": {
+  "error": "Password should be at least 6 characters.",
+  "code": "weak_password",
+  "created": false
+ },
+ "signin_bruteforce_15": [
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials",
+  "400:invalid_credentials"
+ ],
+ "owner_after_bruteforce_can_sign_in": true,
+ "forged_jwt": {
+  "status": 401,
+  "body": "{\"code\":\"PGRST301\",\"details\":\"None of the keys was able to decode the JWT\",\"hint\":null,\"message\":\"No suitable key or wrong key type\"}"
+ },
+ "refresh_after_signout": {
+  "error": "Invalid Refresh Token: Refresh Token Not Found",
+  "session": false
+ }
+}

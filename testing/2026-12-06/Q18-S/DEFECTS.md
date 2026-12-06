@@ -1,0 +1,20 @@
+# Q28 lane S defects (security and role isolation), 6 Dec 2026
+
+Commit seen on: `605aba0f8dd605a63aef99edbc566c8ca751b9f1` (preview dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa), backend parentplus-dev. Fixtures: fictional run-scoped accounts `qa-q28-0409-*@example.test`.
+
+**No S1 found.** No cross-academy or cross-family read or write succeeded: 4 signed-in actors + anon x 80 tables, 10 direct writes, 153 allow-listed RPCs called with academy X ids, coach-photo storage download/sign/list/upload/remove. Owner X before/after snapshot differs only by the owner's own probe student and parent D disconnecting its own link (`evidence/snapshot-diff.txt`).
+
+| ID | Sev | Summary | Steps | Expected | Actual | Evidence | Suspected file | Status |
+|---|---|---|---|---|---|---|---|---|
+| QA-DEF-2801 | S3 | Sign-up reveals an existing account and blames the network | Preview -> Sign up as a Coach -> email of an existing account (qa-q28-0409-ownerx@example.test), valid 23-char password twice -> Create account | Same neutral M7 "Check your email" view as for a new email (S-01 X5; rows login-*-X-0xx "No screen or response reveals whether an account exists") | Toast and inline: "This request could not finish. Check your connection and try again. Reference: PP-K26BX7-1"; a new email instead opens the workspace. Auth API returns "User already registered". | screenshots/login-signup-password-rules-X-023--existing-email.png; evidence/auth-probe.json; evidence/ui-enum.json | src/auth/flows.ts (signUp error mapping), src/auth/AuthGate.tsx; Supabase returns the explicit error while e-mail confirmation is off (DEBT-21) | Open, P28 fix track |
+| QA-DEF-2802 | S2 | No sign-in rate limiting | 50 wrong-password sign-ins for one fictional account from one client in about a minute (API, same call as the app), then one in the UI | After a burst: rate limited with a plain retry message, no lockout of others (login-*-X-0xx "Rate limited") | All 50 answered 400 invalid_credentials, no 429, UI shows the ordinary wrong-password text, correct password still accepted immediately | evidence/auth-probe.json; evidence/ui-enum.json; screenshots/login-signin-verification-X-023--after-50-wrong.png | Supabase Auth rate-limit settings for parentplus-dev (token endpoint); app has no client back-off | Open (platform setting, free) |
+| QA-DEF-2803 | S3 | Preview sends no security headers | `curl -sI <preview>/` and `/coach/signup` | CSP (frame-ancestors), X-Frame-Options, Referrer-Policy, X-Content-Type-Options present | Only Strict-Transport-Security; app can be framed (clickjacking) | evidence/bundle-and-headers.txt | vercel.json (only rewrites) | Open |
+| QA-DEF-2804 | S4 | Launch-hardening items visible in Supabase advisors | Supabase security advisors (read-only) | Ready for launch | Leaked-password protection disabled (server accepted "password1234567"); pg_net extension in public schema; 164 SECURITY DEFINER functions executable by authenticated (all probed ones refuse cross-tenant use). Leaked-password and M5 rule are intentionally off until launch (DEBT-21) | evidence/supabase-security-advisors.json; evidence/auth-probe.json | Supabase project settings | Open, launch list (DEBT-21) |
+
+Not defects, recorded: assistant gets `student_safety_flags` ids only (by design SI-03); parent D can call `claim_fee_paid`, `block/report/unblock_family_thread`, `disconnect_parent_link` for its own child's invoice and link only (other actors refused). Bundle holds only the publishable key (no secret, service-role, JWT, Groq, GitHub, Vercel or private keys).
+
+## Re-check of earlier defects in this area
+| ID | Result |
+|---|---|
+| QA-DEF-501 (S2, second coach sign-in deletes first coach's drafts, SS-06) | NOT RUN: needs two coach sign-ins on one device with unsent drafts; not exercised in this lane time box. |
+| QA-DEF-1102 (S4, sign-in toast stays over header) | Reproduces: "Signed in - Opening your workspace..." still over the header after the workspace opened (screenshots/core-feedback-observations-X-033--signed-in.png). |

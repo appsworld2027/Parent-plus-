@@ -1,0 +1,10 @@
+Owner X snapshot before probes sha256 4b4faddd741b7a88d30ddee237dc3a3c24076530a112577fa1f2c0b71bc3b9ef
+Owner X snapshot after probes  sha256 9d1dc4b48613fc11e12454c9954e5ed21bab07f98a18b6d74668644c4716b9b7
+Differences (all explained, none by a forbidden actor):
+ - students
+ - student_contacts
+ - enrolments
+ - parent_coach_links
+students/student_contacts/enrolments: +1 row = the XSS probe student "Mira Test" added by owner X itself (ui-roles.mjs).
+parent_coach_links: active true->false = parent D (the linked parent) called disconnect_parent_link on its own link (allowed action). Owner Y, parent E and assistant C got "Link unavailable".
+Nothing else changed: batches, class_sessions, safety notes, observations, invoices, payment settings, trial, venue, coach photo bytes (70) identical.

@@ -1,0 +1,169 @@
+{
+ "xss_save": "saved",
+ "ownerX": {
+  "role": "ownerX",
+  "signinMs": 6069,
+  "urls": [
+   "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/"
+  ],
+  "dialogs": [],
+  "cons": [],
+  "xssFlag": null,
+  "sessionKeys": [
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbna6xk-vyxa4vani4.1",
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbna6xk-vyxa4vani4.0",
+   "sb-zcgcnycnanqkbdlwojln-auth-token"
+  ],
+  "localKeys": [],
+  "sees": {
+   "AcademyX": true,
+   "AcademyY": false,
+   "Aarav": true,
+   "Kabir": false,
+   "Mira": true,
+   "Zoya": false,
+   "Ria": false,
+   "PRIVATE": false
+  },
+  "tokenInUrl": false,
+  "xssRenderedAsText": true,
+  "xssFlagAfter": null,
+  "dialogsAfter": 0,
+  "afterSignout": "Sign out control not found"
+ },
+ "ownerY": {
+  "role": "ownerY",
+  "signinMs": 6068,
+  "urls": [
+   "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/"
+  ],
+  "dialogs": [],
+  "cons": [],
+  "xssFlag": null,
+  "sessionKeys": [
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnaiqj-ylk59wdnnc.1",
+   "sb-zcgcnycnanqkbdlwojln-auth-token",
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnaiqj-ylk59wdnnc.0"
+  ],
+  "localKeys": [],
+  "sees": {
+   "AcademyX": false,
+   "AcademyY": true,
+   "Aarav": false,
+   "Kabir": true,
+   "Mira": false,
+   "Zoya": false,
+   "Ria": false,
+   "PRIVATE": false
+  },
+  "tokenInUrl": false,
+  "seesAfterTabs": {
+   "AcademyX": false,
+   "Aarav": false,
+   "Ria": false,
+   "Mira": false,
+   "Kabir": false
+  }
+ },
+ "asstX": {
+  "role": "asstX",
+  "signinMs": 6062,
+  "urls": [
+   "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/"
+  ],
+  "dialogs": [],
+  "cons": [],
+  "xssFlag": null,
+  "sessionKeys": [
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnashg-ltanjt09dy.0",
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnashg-ltanjt09dy.1",
+   "sb-zcgcnycnanqkbdlwojln-auth-token"
+  ],
+  "localKeys": [],
+  "sees": {
+   "AcademyX": true,
+   "AcademyY": false,
+   "Aarav": false,
+   "Kabir": false,
+   "Mira": false,
+   "Zoya": false,
+   "Ria": false,
+   "PRIVATE": false
+  },
+  "tokenInUrl": false,
+  "text": "QA Q28 Academy X\nYou can mark attendance for: Q28 X Evening Chess. Access ends 13 Dec 2026.\nNo classes in your batches in the last 3 days or the next day.\nSign out",
+  "ownerControls": {
+   "Fees": false,
+   "Staff": false,
+   "Settings": false
+  }
+ },
+ "parentE": {
+  "role": "parentE",
+  "signinMs": 6042,
+  "urls": [
+   "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/"
+  ],
+  "dialogs": [],
+  "cons": [],
+  "xssFlag": null,
+  "sessionKeys": [
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnay6t-flpna1riq5.1",
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnay6t-flpna1riq5.0",
+   "sb-zcgcnycnanqkbdlwojln-auth-token"
+  ],
+  "localKeys": [],
+  "sees": {
+   "AcademyX": false,
+   "AcademyY": false,
+   "Aarav": false,
+   "Kabir": false,
+   "Mira": false,
+   "Zoya": false,
+   "Ria": false,
+   "PRIVATE": false
+  },
+  "tokenInUrl": false,
+  "coachUrl": {
+   "text": "Coach space\nParent space\nCoach Plus\nMAKE YOURSELF AT HOME\nYour academy, your way.\nSet up your workspace. You can add students and batches in the next module.\nYour name\nAcademy name\nStarting with INR and Asia/Kolkata.\nCreate my workspace\nSign out\nA little more connected.",
+   "Aarav": false,
+   "Ria": false,
+   "AcademyX": false
+  }
+ },
+ "parentD": {
+  "role": "parentD",
+  "signinMs": 6050,
+  "urls": [
+   "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/"
+  ],
+  "dialogs": [],
+  "cons": [],
+  "xssFlag": null,
+  "sessionKeys": [
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnbab5-awxbmth8mf.1",
+   "sb-zcgcnycnanqkbdlwojln-auth-token.mxbnbab5-awxbmth8mf.0",
+   "sb-zcgcnycnanqkbdlwojln-auth-token"
+  ],
+  "localKeys": [],
+  "sees": {
+   "AcademyX": false,
+   "AcademyY": false,
+   "Aarav": false,
+   "Kabir": false,
+   "Mira": false,
+   "Zoya": false,
+   "Ria": false,
+   "PRIVATE": false
+  },
+  "tokenInUrl": false,
+  "seesAfterTabs": {
+   "Aarav": false,
+   "Mira": false,
+   "PRIVATE": false,
+   "privateNote": false,
+   "Kabir": false,
+   "Ria": false
+  }
+ }
+}

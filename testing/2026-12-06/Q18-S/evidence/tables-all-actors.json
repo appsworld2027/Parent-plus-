@@ -1,0 +1,2767 @@
+[
+ {
+  "actor": "anon",
+  "table": "academies",
+  "error": "permission denied for table academies",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_assistant_batches",
+  "error": "permission denied for table academy_assistant_batches",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_assistant_log",
+  "error": "permission denied for table academy_assistant_log",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_assistants",
+  "error": "permission denied for table academy_assistants",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_holidays",
+  "error": "permission denied for table academy_holidays",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_payment_settings",
+  "error": "permission denied for table academy_payment_settings",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_staff",
+  "error": "permission denied for table academy_staff",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "account_closure_requests",
+  "error": "permission denied for table account_closure_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "account_requests",
+  "error": "permission denied for table account_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "announcement_deliveries",
+  "error": "permission denied for table announcement_deliveries",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "attendance",
+  "error": "permission denied for table attendance",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "attendance_history",
+  "error": "permission denied for table attendance_history",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "batch_announcements",
+  "error": "permission denied for table batch_announcements",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "batch_teaching_paths",
+  "error": "permission denied for table batch_teaching_paths",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "batch_venue_notes",
+  "error": "permission denied for table batch_venue_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "batches",
+  "error": "permission denied for table batches",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "broadcast_log",
+  "error": "permission denied for table broadcast_log",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "child_cards",
+  "error": "permission denied for table child_cards",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "class_media",
+  "error": "permission denied for table class_media",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "class_reschedules",
+  "error": "permission denied for table class_reschedules",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_followups",
+  "error": "permission denied for table coach_followups",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_media_consent_events",
+  "error": "permission denied for table coach_media_consent_events",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_media_consents",
+  "error": "permission denied for view coach_media_consents",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_pages",
+  "error": "permission denied for table coach_pages",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_photos",
+  "error": "permission denied for table coach_photos",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "coach_private_lessons",
+  "error": "permission denied for table coach_private_lessons",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "enrolment_pauses",
+  "error": "permission denied for table enrolment_pauses",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "enrolments",
+  "error": "permission denied for table enrolments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_children",
+  "error": "permission denied for table family_children",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_events",
+  "error": "permission denied for table family_events",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_messages",
+  "error": "permission denied for table family_messages",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_moments",
+  "error": "permission denied for table family_moments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_thread_states",
+  "error": "permission denied for table family_thread_states",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "family_todos",
+  "error": "permission denied for table family_todos",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_credit_notes",
+  "error": "permission denied for table fee_credit_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_invoice_balances",
+  "error": "permission denied for view fee_invoice_balances",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_invoice_disputes",
+  "error": "permission denied for table fee_invoice_disputes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_invoices",
+  "error": "permission denied for table fee_invoices",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_payment_claims",
+  "error": "permission denied for table fee_payment_claims",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_payment_reversals",
+  "error": "permission denied for table fee_payment_reversals",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_payments",
+  "error": "permission denied for table fee_payments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_plan_versions",
+  "error": "permission denied for table fee_plan_versions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "fee_reminders",
+  "error": "permission denied for table fee_reminders",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "feedback_reactions",
+  "error": "permission denied for table feedback_reactions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "makeup_offers",
+  "error": "permission denied for table makeup_offers",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "makeup_requests",
+  "error": "permission denied for table makeup_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "makeup_slots",
+  "error": "permission denied for table makeup_slots",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "observation_recipients",
+  "error": "permission denied for table observation_recipients",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "observation_versions",
+  "error": "permission denied for table observation_versions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "observations",
+  "error": "permission denied for table observations",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "owner_notices",
+  "error": "permission denied for table owner_notices",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_connection_requests",
+  "error": "permission denied for table parent_connection_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_feedback_feed",
+  "error": "permission denied for view parent_feedback_feed",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_feedback_handoffs",
+  "error": "permission denied for table parent_feedback_handoffs",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "parent_signals",
+  "error": "permission denied for table parent_signals",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "profiles",
+  "error": "permission denied for table profiles",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "provider_decisions",
+  "error": "permission denied for table provider_decisions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "provider_documents",
+  "error": "permission denied for table provider_documents",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "provider_listings",
+  "error": "permission denied for table provider_listings",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "provider_profiles",
+  "error": "permission denied for table provider_profiles",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "student_contacts",
+  "error": "permission denied for table student_contacts",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "student_safety_cards",
+  "error": "permission denied for table student_safety_cards",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "support_cases",
+  "error": "permission denied for table support_cases",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "trial_requests",
+  "error": "permission denied for table trial_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "visitor_requests",
+  "error": "permission denied for table visitor_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "voice_draft_items",
+  "error": "permission denied for table voice_draft_items",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "voice_drafts",
+  "error": "permission denied for table voice_drafts",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "voice_notes",
+  "error": "permission denied for table voice_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "workshop_enrolments",
+  "error": "permission denied for table workshop_enrolments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "workshop_invoice_lines",
+  "error": "permission denied for table workshop_invoice_lines",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "workshop_invoices",
+  "error": "permission denied for table workshop_invoices",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "workshop_notices",
+  "error": "permission denied for table workshop_notices",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "workshops",
+  "error": "permission denied for table workshops",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "table": "academy_assistant_invites",
+  "error": "permission denied for table academy_assistant_invites",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academies",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_assistant_batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_assistant_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_assistants",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_holidays",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_payment_settings",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_staff",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "account_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "announcement_deliveries",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "batch_announcements",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "batch_teaching_paths",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "batch_venue_notes",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "batches",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "broadcast_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "child_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "class_sessions",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_media_consent_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_pages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_photos",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "enrolments",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "family_todos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_credit_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_invoice_balances",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_invoices",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_payment_reversals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_payments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_plan_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "fee_reminders",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "observation_recipients",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "observation_versions",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "observations",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_connection_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_families",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "profiles",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "provider_decisions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "provider_documents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "provider_listings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "provider_profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "student_contacts",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "student_safety_cards",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "student_safety_notes",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "students",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "trial_requests",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "voice_draft_items",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "voice_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "workshop_invoice_lines",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "workshop_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "workshop_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "ownerY",
+  "table": "academy_assistant_invites",
+  "error": "permission denied for table academy_assistant_invites",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_assistant_batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_assistant_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_assistants",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_holidays",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_staff",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "account_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "announcement_deliveries",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "batch_announcements",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "batch_teaching_paths",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "broadcast_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "child_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_media_consent_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_pages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_children",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "family_todos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_credit_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_payment_reversals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_payments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_plan_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "fee_reminders",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_connection_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_families",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "provider_decisions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "provider_documents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "provider_listings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "provider_profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "student_safety_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "voice_draft_items",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "voice_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "workshop_invoice_lines",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "workshop_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "workshop_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentE",
+  "table": "academy_assistant_invites",
+  "error": "permission denied for table academy_assistant_invites",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_assistant_batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_assistant_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_assistants",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_holidays",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_staff",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "account_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "announcement_deliveries",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "batch_announcements",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "batch_teaching_paths",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "broadcast_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "child_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_media_consent_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_pages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_children",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "family_todos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_credit_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_payment_claims",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_payment_reversals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_payments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_plan_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "fee_reminders",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_coach_links",
+  "error": null,
+  "rows": 2,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_connection_requests",
+  "error": null,
+  "rows": 2,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_families",
+  "error": null,
+  "rows": 1,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "provider_decisions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "provider_documents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "provider_listings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "provider_profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "student_safety_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "voice_draft_items",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "voice_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "workshop_invoice_lines",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "workshop_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "workshop_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "parentD",
+  "table": "academy_assistant_invites",
+  "error": "permission denied for table academy_assistant_invites",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academies",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_assistant_batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_assistant_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_assistants",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_holidays",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_payment_settings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_staff",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "account_closure_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "account_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "announcement_deliveries",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "attendance",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "attendance_history",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "batch_announcements",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "batch_teaching_paths",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "batch_venue_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "batches",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "broadcast_log",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "child_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "class_media",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "class_reschedules",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "class_sessions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_followups",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_media_consent_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_media_consents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_pages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_photos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "coach_private_lessons",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "enrolment_pauses",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_children",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_events",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_messages",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_moments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_thread_states",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "family_todos",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_credit_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_invoice_balances",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_invoice_disputes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_payment_claims",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_payment_reversals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_payments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_plan_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "fee_reminders",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "feedback_reactions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "makeup_offers",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "makeup_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "makeup_slots",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "observation_recipients",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "observation_versions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "observations",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "owner_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_coach_links",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_connection_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_families",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_feedback_feed",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_feedback_handoffs",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "parent_signals",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "provider_decisions",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "provider_documents",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "provider_listings",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "provider_profiles",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "student_contacts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "student_safety_cards",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "student_safety_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "students",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "support_cases",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "trial_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "visitor_requests",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "voice_draft_items",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "voice_drafts",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "voice_notes",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "workshop_enrolments",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "workshop_invoice_lines",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "workshop_invoices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "workshop_notices",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "workshops",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "asstX",
+  "table": "academy_assistant_invites",
+  "error": "permission denied for table academy_assistant_invites",
+  "rows": 0,
+  "leak": []
+ }
+]
