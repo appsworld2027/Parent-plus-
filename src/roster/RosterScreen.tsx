@@ -445,7 +445,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
         <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
-        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
+        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />
