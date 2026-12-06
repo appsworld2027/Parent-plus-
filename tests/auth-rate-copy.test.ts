@@ -18,3 +18,19 @@ describe('describeSignInFailure and rate limits', () => {
     expect(describeSignInFailure({ status: 500 }).message).toBe(AUTH_COPY.M11);
   });
 });
+// QA-DEF-3804 (P107): "Send recovery email" failed with the generic connection text and no way forward. A refused recovery
+// request says why when known (rate limit) and always offers the support path with the reference shown under it.
+import { recoverFailureText } from '../src/auth/flows';
+describe('recoverFailureText', () => {
+  it('a rate-limited recovery request shows RATE and the support path', () => {
+    const t = recoverFailureText({ status: 429, code: 'over_email_send_rate_limit' });
+    expect(t.startsWith(AUTH_COPY.RATE)).toBe(true); expect(t).toContain(AUTH_COPY.SUPPORT);
+  });
+  it('any other failure keeps M11 and adds the support path', () => {
+    const t = recoverFailureText({ status: 500 });
+    expect(t.startsWith(AUTH_COPY.M11)).toBe(true); expect(t).toContain(AUTH_COPY.SUPPORT);
+  });
+  it('never says whether the account exists', () => {
+    expect(recoverFailureText({ status: 400, code: 'user_not_found' })).not.toMatch(/not found|no account|does not exist/i);
+  });
+});

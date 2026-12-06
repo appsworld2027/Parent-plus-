@@ -21,7 +21,7 @@ function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
 import { AuthMode, validateAuth } from './rules';
-import { createAccount, describeSignInFailure, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, recoverFailureText, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -122,7 +122,8 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : '';
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
-      const text = authText(error); // the whole error, so a 429 with no code still shows RATE (QA-DEF-2802)
+      // The whole error, so a 429 with no code still shows RATE (QA-DEF-2802); recovery adds the support path (QA-DEF-3804).
+      const text = mode === 'recover' ? recoverFailureText(error) : authText(error);
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
     } finally { inFlight.current = false; setBusy(false); }
   }
