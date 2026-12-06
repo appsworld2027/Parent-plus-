@@ -1,0 +1,1 @@
+{"viewport":"1280x800","account":"qa-q17-parent-mxb9avgu@example.test (fictional)","saveChildRect":{"top":847,"bottom":893,"innerHeight":800},"click":"Timeout 6000ms: element is outside of the viewport (Playwright could not scroll it into view)","childSaved":false,"script":"scripts/hdr.mjs"}

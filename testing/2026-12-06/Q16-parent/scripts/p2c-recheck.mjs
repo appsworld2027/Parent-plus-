@@ -1,0 +1,26 @@
+import { BASE, state, save, launch, page, shot, note, flush, result } from './lib.mjs';
+const b = await launch(); const p = await page(b);
+const by = (n) => p.getByRole('button', { name: n, exact: true }); const lbl = (n) => p.getByLabel(n, { exact: true });
+const body = async () => (await p.locator('body').innerText());
+await p.goto(BASE + '/parent', { waitUntil: 'networkidle' });
+await lbl('Email address').fill(state.parentA); await lbl('Password').fill(state.pw); await by('Sign in').click();
+await p.getByRole('tab', { name: 'Choose child ' + state.childA, exact: true }).click({ timeout: 25000 });
+await p.getByRole('tab', { name: 'Parent Week', exact: true }).click(); await p.waitForTimeout(1200);
+const t2 = await body(); const ok = t2.includes('Offline moment ' + state.run) && t2.includes('Clay fair ' + state.run);
+const ev = await shot(p, 'core-parent-workspace-X-010', '02-after-sign-in-child-selected');
+const sel = await p.locator('[role=tab][aria-selected=true]').first().innerText();
+note('X-010', `default-selected child after sign-in differs from last used; with ${state.childA} selected Week shows saved records: ${ok}`);
+result('core-parent-workspace-X-010', ok ? 'PASS' : 'FAIL', `After reload and sign-out/sign-in the saved moments, reminder and family plan are all still there for ${state.childA}: ${ok}. Note: after sign-in the app selects the alphabetically first child, not the last one used, so the Week first looked empty (screenshot 01).`, ev);
+// sign out then Back
+await by('My family setup').click(); await by('Sign out').click(); await p.waitForTimeout(1500);
+const c = p.getByRole('button', { name: /^Sign out$/ }).last(); if (await c.isVisible().catch(() => false)) await c.click();
+await by('Sign in').waitFor({ timeout: 15000 });
+note('hist', 'url after sign out ' + p.url());
+await p.goBack(); await p.waitForTimeout(5000); note('hist', 'url after back ' + p.url());
+const tb = await body(); await shot(p, 'core-parent-identity-X-011', '03-back-after-signout-5s');
+note('X-011', 'body after back: ' + tb.slice(0, 200).replace(/\n/g, ' | '));
+await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(2000);
+const tr = await body(); await shot(p, 'core-parent-identity-X-011', '04-reload-after-back');
+note('X-011', 'body after reload: ' + tr.slice(0, 200).replace(/\n/g, ' | '));
+state.backAfterSignout = { back: tb.slice(0, 200), reload: tr.slice(0, 200) }; save();
+flush('p2c-recheck'); await b.close();

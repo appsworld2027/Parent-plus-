@@ -1,0 +1,22 @@
+{
+  "res": {
+    "result": "New workshop\nCreate workshop\nAcademy unavailable\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents",
+    "http": [
+      "403 POST /rest/v1/rpc/get_coach_families",
+      "403 POST /rest/v1/rpc/create_workshop"
+    ]
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "403 POST /rest/v1/rpc/get_coach_families",
+      "403 POST /rest/v1/rpc/create_workshop"
+    ],
+    "requests": 55
+  }
+}

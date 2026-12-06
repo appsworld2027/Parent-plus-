@@ -1,0 +1,59 @@
+{
+  "res": {
+    "person-empty": [
+      "clicked",
+      "Enter a valid email address."
+    ],
+    "person-bad": [
+      "clicked",
+      "Enter a valid email address."
+    ],
+    "person-script": [
+      "clicked",
+      "Choose 1 to 50 batches for a coach."
+    ],
+    "person-unknown": [
+      "clicked",
+      "Choose 1 to 50 batches for a coach."
+    ],
+    "personValid": [
+      "clicked",
+      "qa-staff-q159a0a5@example.test · Coach",
+      "QA-q159a0a5-Batch · added 6 Dec 2026",
+      "Remove qa-staff-q159a0a5@example.test",
+      "Added."
+    ],
+    "asst-bad-email": [
+      "clicked",
+      "Enter a valid email address."
+    ],
+    "asst-days-0": [
+      "clicked",
+      "Choose at least one batch."
+    ],
+    "asst-days-neg": [
+      "clicked",
+      "Choose at least one batch."
+    ],
+    "asst-days-huge": [
+      "clicked",
+      "Choose at least one batch."
+    ],
+    "asst-unknown-user": [
+      "clicked",
+      "Choose at least one batch."
+    ],
+    "inviteNoBatch": [
+      "clicked",
+      "Choose at least one batch.",
+      "Choose at least one batch."
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 71
+  }
+}

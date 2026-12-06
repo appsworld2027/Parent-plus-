@@ -1,0 +1,32 @@
+{
+  "res": {
+    "students": "🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n0 children · 0 batches\nSafety flags could not load. Do not assume nobody has a safety note: open the child to check.\nSearch students\nSearch\nAll batches\nArchived\nNo students yet. Add your first student.\nAdd a student\nScan student list\nRefresh roster\nBatches\n",
+    "schedule": "🔔\n☰\nSchedule\nClass sessions and repeating plans\nFri, 4 Dec\nSat, 5 Dec\nSun, 6 Dec\nMon, 7 Dec\nTue, 8 Dec\nWed, 9 Dec\nThu, 10 Dec\nFri, 11 Dec\nSat, 12 Dec\nSun, 13 Dec\nMon, 14 Dec\nTue, 15 Dec\nWed, 16 Dec\nThu, 17 Dec\nWeekly rhythm\nNo batches yet. Add a class to create one.\nSun, 6 Dec\nNo classes scheduled for 2026-12-06.\nAdd a class\nRepeating schedule\nHolidays\nJump to a date\n",
+    "Workshops": "🔔\n☰\nWorkshops and camps\nFee and kit are separate lines. Cancelling tells enrolled families inside the app only; refunds are never automatic.\nNew workshop\nCreate workshop\n",
+    "Families": "🔔\n☰\nThe Families list could not be loaded. Check your connection and try again.\nTry again\n",
+    "Reports": "🔔\n☰\nReports\nAttendance report · December 2026\n◀ Previous\nNo classes were scheduled this month.\nClasses held: Classes in the month that have already started and were not cancelled. Cancelled classes are counted separately.\nAttendance rate: Present and late marks as a share of present, late and absent marks. Excused and unmarked classes are left out.\nExcused: Marks recorded as excused. They are never counted as absent.\n",
+    "Child cards": "🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n0 children · 0 batches\nSafety flags could not load. Do not assume nobody has a safety note: open the child to check.\nSearch students\nSearch\nAll batches\nArchived\nNo students yet. Add your first student.\nAdd a student\nScan student list\nRefresh roster\nBatches\n",
+    "My Teaching Path": "🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n0 children · 0 batches\nSafety flags could not load. Do not assume nobody has a safety note: open the child to check.\nSearch students\nSearch\nAll batches\nArchived\nNo students yet. Add your first student.\nAdd a student\nScan student list\nRefresh roster\nBatches\n"
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "403 POST /rest/v1/rpc/get_coach_families",
+      "403 POST /rest/v1/rpc/student_safety_flags",
+      "403 POST /rest/v1/rpc/student_safety_flags",
+      "403 POST /rest/v1/rpc/get_coach_families",
+      "403 POST /rest/v1/rpc/student_safety_flags",
+      "403 POST /rest/v1/rpc/student_safety_flags"
+    ],
+    "requests": 98
+  }
+}

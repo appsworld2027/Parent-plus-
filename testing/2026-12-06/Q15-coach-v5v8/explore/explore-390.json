@@ -1,0 +1,262 @@
+{
+  "signInMs": 689,
+  "screens": [
+    {
+      "row": "Families",
+      "ms": 2805,
+      "requests": 30,
+      "headings": [
+        "Families connected",
+        "Not connected yet",
+        "Connected"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nFamilies connected\nUpdates are only visible inside Parent Plus.\n1/1\n1 of 1 families connected\n0 updates held for 0 families.\nQA-q159a0a5-Batch\n1 of 1 connected\n100%\nQA-q159a0a5-Unassigned-Batch\n0 of 0 connected\n0%\nNot connected yet\nEveryone is connected.\nConnected\nQA Student q159a0a5\nConnected\nOpen ›\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Workshops",
+      "ms": 2915,
+      "requests": 30,
+      "headings": [],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nWorkshops and camps\nFee and kit are separate lines. Cancelling tells enrolled families inside the app only; refunds are never automatic.\nNew workshop\nCreate workshop\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "All coach journeys",
+      "ms": 2902,
+      "requests": 33,
+      "headings": [
+        "All coach journeys"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nAll coach journeys\nNot built yet\nThis part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.\nBack to the menu\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "My Teaching Path",
+      "ms": 3606,
+      "requests": 68,
+      "headings": [
+        "Students"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n1 child · 2 batches\nSearch students\nSearch\nAll batches\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nArchived\nQ\nQA Student q159a0a5\n100% attendance · no update yet\nQA-q159a0a5-Batch\n›\nAdd a student\nScan student list\nRefresh roster\nBatches\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Child cards",
+      "ms": 3314,
+      "requests": 68,
+      "headings": [
+        "Students"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n1 child · 2 batches\nSearch students\nSearch\nAll batches\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nArchived\nQ\nQA Student q159a0a5\n100% attendance · no update yet\nQA-q159a0a5-Batch\n›\nAdd a student\nScan student list\nRefresh roster\nBatches\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "My Class Page",
+      "ms": 2946,
+      "requests": 57,
+      "headings": [
+        "My Class Page",
+        "Coach page for parents"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nMy Class Page\nYour own page for WhatsApp. It is not a public directory.\nSharing needs a checked profile (requirement 1.3-F2). You can preview now.\nPreview as a parent\nCoach page for parents\nOff\nOff until you share it. Parents who get your link see only what is below. Never add children's names or a street address.\nGet verified first\nGo to Profile\nActivity\nWhat you teach, in general words, for example Clay modelling\nAbout your classes\nWho the classes are for and how you teach, 20 to 600 characters\nAge group\nFor example 4 to 7\nArea or city\nArea or city only, not a street address\nPrice note\nOptional, for example Fictional 1500 per month\nSave draft\nPreview what parents see\nShare page by link\nBack to listing\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Waitlist and seats",
+      "ms": 2876,
+      "requests": 42,
+      "headings": [
+        "Waitlist and seats"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nWaitlist and seats\nNot built yet\nThis part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.\nBack to the menu\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "My Week",
+      "ms": 2837,
+      "requests": 32,
+      "headings": [
+        "My Week",
+        "My week"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nMy Week\nMy week\nSun 6 Dec\n07:33 · QA-q159a0a5-Batch · QA-q159a0a5-Academy\n09:03 · QA-q159a0a5-Batch · QA-q159a0a5-Academy\n10:03 · QA-q159a0a5-Unassigned-Batch · QA-q159a0a5-Academy · Only 15 minutes to reach the next place.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Packs, terms, camps",
+      "ms": 3140,
+      "requests": 36,
+      "headings": [
+        "Fees"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nFees\nA record of money received outside the app. Coach Plus takes no payment.\nNov\nDec\nJan\n₹0\nof ₹0\nDue ₹0 · Overdue (this month) ₹0\nReview all overdue follow-ups\nAll\nOverdue · all months\nDue\nPaid\nVoided\nQ\nQA Student q159a0a5\nQA-q159a0a5-Batch · 2026-12 · ₹2,500\nVoided\nCreate monthly invoices\nFee plan\nReconciliation\nRefresh fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Quick start",
+      "ms": 4187,
+      "requests": 101,
+      "headings": [
+        "Good morning",
+        "QA-q159a0a5-Batch · Sun 6 Dec 09:03",
+        "🎙 Speak your feedback",
+        "Spotlight today",
+        "My week",
+        "Needs you",
+        "Messages",
+        "Follow-ups",
+        "Parent connections",
+        "Your academy, taking shape"
+      ],
+      "body": "Coach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n1\n☰\nGood morning\nSunday, 6 Dec\nNo data\nFees collected\n100%\nAttendance\n0%\nChildren updated\nNext class · Sun 6 Dec 09:03\nQA-q159a0a5-Batch\nOpen\nQA-q159a0a5-Batch · Sun 6 Dec 09:03\nAttendance, today's topics and a few children, in one flow. Attendance comes first, so notes only go to children who were there.\nRun one-minute class\nShort travel gap today\nCheck My Week\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\n1/1\n1 of 1 families connected\nSpotlight today\nQA Student q159a0a5\nQA-q159a0a5-Batch · No note yet\nMy week\nSun 6 Dec\n07:33 · QA-q159a0a5-Batch · QA-q159a0a5-Academy\n09:03 · QA-q159a0a5-Batch · QA-q159a0a5-Academy\n10:03 · QA-q159a0a5-Unassigned-Batch · QA-q159a0a5-Academy · Only 15 minutes to reach the next place.\nNeeds you\n1\n1 child needs feedback\nNo update for over a week\nMessages\nNo new messages from families.\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\nAnnounce to a batch\nQA-q159a0a5-Batch\nQA-q159a0a5-Unassigned-Batch\n1 connected guardians\nPost\nI cannot teach today\n3\nClasses today\n0\nCancelled\n1\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n3 classes · 0 cancelled\n1 classes have an attendance save.\n07:33\nQA-q159a0a5-Batch\nQA Fee Room · Attendance saved\nOpen attendance\n09:03\nQA-q159a0a5-Batch\nQA Fee Room · Attendance to record\nStart class\n10:03\nQA-q159a0a5-Unassigned-Batch\nQA Unassigned Room · Attendance to record\nStart class\nOpen classes and attendance\nParent connections\nCheck the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian.\nRefresh Parent requests\nNo claims waiting for you.\nYour teaching workspace\nWrite feedback for parents\nCreate a batch\nSchedule a class\nSTART WITH YOUR OWN STUDENTS\nYour academy, taking shape\nCreate or choose a batch, photograph your register, then review and save your student list.\n1 students\n2 batches\nCreate batch and scan students\nHave students already? Add another batch or import more students here.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Reports",
+      "ms": 3096,
+      "requests": 59,
+      "headings": [
+        "Reports",
+        "Attendance report · December 2026"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nReports\nAttendance report · December 2026\n◀ Previous\nClasses held: 1\nPresent 1 · Late 0 · Absent 0 · Excused 0\nAttendance rate: 100%\nClasses held: Classes in the month that have already started and were not cancelled. Cancelled classes are counted separately.\nAttendance rate: Present and late marks as a share of present, late and absent marks. Excused and unmarked classes are left out.\nExcused: Marks recorded as excused. They are never counted as absent.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Messages and announcements",
+      "ms": 3029,
+      "requests": 60,
+      "headings": [
+        "Messages and announcements",
+        "Messages"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nMessages and announcements\nMessages\nNo new messages from families.\nAnnounce to a batch\nQA-q159a0a5-Batch\nQA-q159a0a5-Unassigned-Batch\n1 connected guardians\nPost\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Updates",
+      "ms": 3081,
+      "requests": 62,
+      "headings": [
+        "Post update"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nPost update\nWrite feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.\nObservation draft\nChoose a batch and review exactly which students this note belongs to.\nFeedback batch\nChoose a batch\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nWho is this for?\nWhole batch\nOne child\nSpeak feedback\nChoose a batch to speak feedback.\nSelected students: 0\nNone selected\nReusable snippets\nEffort\nConfidence\nTry at home\nWhat happened today?\n0/10,000 characters\nSkills worked on (you choose; none are generated)\nColour mixing\nFine motor\nFocus\nSharing\nConfidence\nFollowing steps\nMilestone (optional)\nTry at home (optional)\nNothing reaches a parent until you review the audience and publish. Review the exact students above, then save and use Review and share.\nObservation photo\nNo photo was attached.\nFor new class photos and videos, record guardian permission and capture/upload from the class attendance screen. Link that class here to review media for the Parent module. Older attached photos remain private and unchanged.\nSave draft to workspace\nSaving fixes the class and selected students for this note. Review and share with parents after saving.\nSave feedback\nStart a new update\nWorkspace history\nNo observations saved yet.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Trials",
+      "ms": 2985,
+      "requests": 57,
+      "headings": [
+        "Trials",
+        "Trial requests from your page"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nTrials\nTrial requests from your page\nNo requests yet. They appear here when a family uses the form on your shared page.\nTrial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.\nOpen batches in Students\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Batches",
+      "ms": 3253,
+      "requests": 41,
+      "headings": [
+        "Students"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n1 child · 2 batches\nSearch students\nSearch\nAll batches\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nArchived\nQ\nQA Student q159a0a5\n100% attendance · no update yet\nQA-q159a0a5-Batch\n›\nAdd a student\nScan student list\nRefresh roster\nBatches\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Profile and verification",
+      "ms": 2916,
+      "requests": 48,
+      "headings": [
+        "Provider profile"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nProvider profile\nNot submitted\nFull name\nPhone number\nAbout you\nSports you coach\nYears of experience\nSave profile\nDocuments\nOne photo ID and one qualification. JPG, PNG or PDF, up to 5 MB each. Only you and a reviewer can see them.\nPhoto ID: not attached\nAttach photo ID\nQualification: not attached\nAttach qualification\nSubmit for review\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Listing",
+      "ms": 2961,
+      "requests": 56,
+      "headings": [
+        "Provider listing"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nProvider listing\nGet verified first\nYou can describe what you offer once your profile is verified.\nGo to Profile\nOpen coach page for parents\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Staff and roles",
+      "ms": 2918,
+      "requests": 41,
+      "headings": [
+        "Staff and roles",
+        "Admin and coaches",
+        "Assistants"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nStaff and roles\nAdmin and coaches\nAn Admin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees.\nNo admins or coaches yet.\nAdd a person\nAdmin\nCoach\nQA-q159a0a5-Batch\nQA-q159a0a5-Unassigned-Batch\nAdd person\nAssistants\nAn assistant can see and mark attendance for the batches you choose, and nothing else: no fees, messages, cases or other batches. Access ends on the date shown, or when you remove them.\nNo assistants yet.\nAdd an assistant\nQA-q159a0a5-Batch\nQA-q159a0a5-Unassigned-Batch\nAdd assistant\nOr invite by link\nUses the batches and days chosen above. The link works once, for 7 days. Send it only to the person you mean; anyone who opens it while signed in with a verified account joins.\nCreate invite link\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Support and safety",
+      "ms": 2861,
+      "requests": 30,
+      "headings": [
+        "Support and safety",
+        "Support and safety cases",
+        "Report a problem"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nSupport and safety\nCases and moderation\nSupport and safety cases\nNot an emergency service. In immediate danger, call 112.\nPrivate to you. A case closes only when you record an outcome.\nNo open cases.\nTry again\nfee\nattendance\nsafety\nconduct\n✓ other\nUrgency: normal (tap for urgent)\nAdd case\nReport a problem\nTechnical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.\nPrepare report\nShare problem report\nConnection status\nPublic configuration\nProvided\nSupabase connection\nWorkspace loaded\nPayment collection\nNot enabled\nAcademy: QA-q159a0a5-Academy\nReport a problem\nShare a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials.\nPrepare diagnostic report\nClear local diagnostic report\nReports contain up to 30 safe events, saved on this device when storage is available. Saved events older than 14 days are removed when restored. Sign-out clears them. Remote/native crash monitoring is not connected.\nDevelopment checks\nThese controls intentionally exercise error handling. They are excluded when the app environment is production.\nRun safe error check\nTest screen recovery\nTypography · Bricolage Grotesque · OFL 1.1 ⌄\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Settings and account",
+      "ms": 2987,
+      "requests": 58,
+      "headings": [
+        "Settings and account",
+        "Your holidays"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nSettings and account\nPreferences, password, data\nYour account\nCoach space\nParent space\nSettings\nSign out\nYour holidays\nDates your classes are off. Repeating classes skip them. Nothing is cancelled for you.\nNo holidays saved.\nAdd holiday\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    },
+    {
+      "row": "Activity history",
+      "ms": 2925,
+      "requests": 51,
+      "headings": [
+        "Activity history"
+      ],
+      "body": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nActivity history\nNot built yet\nThis part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.\nBack to the menu\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+    }
+  ],
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [
+      "POST /rest/v1/rpc/get_coach_feedback_reactions net::ERR_ABORTED",
+      "GET /rest/v1/owner_notices net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "POST /rest/v1/rpc/get_coach_families net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/students net::ERR_ABORTED",
+      "GET /rest/v1/enrolments net::ERR_ABORTED",
+      "GET /rest/v1/coach_private_lessons net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "POST /rest/v1/rpc/list_message_inbox net::ERR_ABORTED",
+      "GET /rest/v1/students net::ERR_ABORTED",
+      "GET /rest/v1/student_contacts net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/enrolments net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/observations net::ERR_ABORTED",
+      "GET /rest/v1/coach_followups net::ERR_ABORTED",
+      "GET /rest/v1/coach_followups net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/parent_signals net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/students net::ERR_ABORTED",
+      "GET /rest/v1/enrolments net::ERR_ABORTED",
+      "POST /rest/v1/rpc/get_coach_parent_requests net::ERR_ABORTED",
+      "GET /rest/v1/students net::ERR_ABORTED",
+      "GET /rest/v1/student_contacts net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/enrolments net::ERR_ABORTED",
+      "GET /rest/v1/fee_invoice_balances net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/batches net::ERR_ABORTED",
+      "GET /rest/v1/class_sessions net::ERR_ABORTED",
+      "GET /rest/v1/voice_drafts net::ERR_ABORTED",
+      "GET /rest/v1/students net::ERR_ABORTED",
+      "GET /rest/v1/enrolments net::ERR_ABORTED",
+      "GET /rest/v1/observations net::ERR_ABORTED",
+      "GET /rest/v1/fee_invoice_balances net::ERR_ABORTED"
+    ],
+    "http4xx5xx": [],
+    "requests": 1446
+  }
+}

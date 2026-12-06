@@ -1,0 +1,110 @@
+{
+ "schedule-360x640": [
+  {
+   "t": "Attendance for QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 366,
+   "vw": 360,
+   "clipped": true
+  },
+  {
+   "t": "Edit class QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 329,
+   "vw": 360,
+   "clipped": false
+  },
+  {
+   "t": "Remind families about QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 415,
+   "vw": 360,
+   "clipped": true
+  },
+  {
+   "t": "Cancel class QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 348,
+   "vw": 360,
+   "clipped": false
+  }
+ ],
+ "schedule-390x844": [
+  {
+   "t": "Attendance for QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 366,
+   "vw": 390,
+   "clipped": false
+  },
+  {
+   "t": "Edit class QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 329,
+   "vw": 390,
+   "clipped": false
+  },
+  {
+   "t": "Remind families about QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 415,
+   "vw": 390,
+   "clipped": true
+  },
+  {
+   "t": "Cancel class QA-q17 Maths Grade 5 at 17:30",
+   "left": 33,
+   "right": 348,
+   "vw": 390,
+   "clipped": false
+  }
+ ],
+ "attendanceChips": [
+  {
+   "text": "present",
+   "focusableAncestorRole": "radio",
+   "tabIndex": 0,
+   "label": "Aarav QA: present",
+   "checked": "false"
+  },
+  {
+   "text": "late",
+   "focusableAncestorRole": "radio",
+   "tabIndex": 0,
+   "label": "Aarav QA: late",
+   "checked": "false"
+  },
+  {
+   "text": "absent",
+   "focusableAncestorRole": "radio",
+   "tabIndex": 0,
+   "label": "Aarav QA: absent",
+   "checked": "false"
+  },
+  {
+   "text": "excused",
+   "focusableAncestorRole": "radio",
+   "tabIndex": 0,
+   "label": "Aarav QA: excused",
+   "checked": "false"
+  }
+ ],
+ "classTabOrder": [
+  "button:Go back",
+  "button:3 items need you",
+  "button:Open support and diagnostics",
+  "button:Class photos, videos and consent",
+  "button:Mark all present",
+  "radio:Aarav QA: present",
+  "radio:Aarav QA: late",
+  "radio:Aarav QA: absent",
+  "radio:Aarav QA: excused",
+  "radio:Diya QA: present",
+  "radio:Diya QA: late",
+  "radio:Diya QA: absent",
+  "radio:Diya QA: excused",
+  "radio:Kabir QA: present",
+  "radio:Kabir QA: late",
+  "radio:Kabir QA: absent"
+ ]
+}

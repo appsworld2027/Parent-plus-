@@ -1,0 +1,25 @@
+journey_id,title,playwright_status,duration_ms,first_error_line
+core-academy-onboarding-X-001,core-academy-onboarding-X-001 coach sign-in opens academy onboarding,passed,3436,
+core-academy-onboarding-X-002,core-academy-onboarding-X-002 coach creates a new academy in DEV,passed,5233,
+core-roster-X-001,core-roster-X-001 coach opens the student roster,passed,2956,
+core-roster-X-002,core-roster-X-002 coach creates a batch and enrols a fictional student,passed,8075,
+core-classes-attendance-X-001,core-classes-attendance-X-001 coach opens the class schedule,passed,2746,
+core-classes-attendance-X-002,core-classes-attendance-X-002 coach creates a class and saves attendance,failed,8942,Error: expect(locator).toBeVisible() failed
+core-parent-workspace-X-001,core-parent-workspace-X-001 parent sign-in opens the private family setup,passed,2128,
+core-parent-workspace-X-002,core-parent-workspace-X-002 parent creates a family and adds a fictional child,passed,7924,
+core-parent-identity-X-001,core-parent-identity-X-001 parent claims the coach invitation and requests approval,passed,11537,
+core-parent-identity-X-002,core-parent-identity-X-002 coach approves the parent and the parent sees the connection,failed,39727,Error: expect(locator).toBeVisible() failed
+core-fees-X-001,core-fees-X-001 coach opens the Fees screen without errors,passed,3698,
+core-fees-X-002,"core-fees-X-002 coach creates an invoice, records a synthetic payment, reverses it and voids the invoice",failed,10238,Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.
+staff-assistant-invite-X-001,"staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch",failed,180,Error: Blocked by incomplete fixture prerequisite: core-classes-attendance-X-002
+QA-SCH-CONTRAST-001,QA-SCH-CONTRAST-001 capture Schedule Not marked chip contrast and enlarged text evidence,failed,232,Error: Blocked by incomplete fixture prerequisite: core-classes-attendance-X-002
+coach-v5-families-X-001,coach-v5-families-X-001 coach opens Families connected from the menu (prototype V.families),passed,3777,
+coach-v5-upi-X-001,coach-v5-upi-X-001 invalid UPI id is refused before save (negative),passed,2749,
+coach-v5-recon-X-001,coach-v5-recon-X-001 coach opens monthly Reconciliation,passed,3204,
+coach-v6-growth-X-001,coach-v6-growth-X-001 Owner menu lists every New in v3 entry from the prototype,passed,2470,
+coach-v6-classpage-X-001,coach-v6-classpage-X-001 My Class Page opens its own page (prototype V.classpage),failed,2582,Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.
+coach-v6-feetypes-X-001,"coach-v6-feetypes-X-001 Packs, terms and camps opens its records page (prototype V.feetypes)",failed,27539,Error: expect(locator).toBeVisible() failed
+coach-v7-paths-X-001,coach-v7-paths-X-001 My Teaching Path opens the per-batch path list (prototype V.paths),failed,27517,Error: expect(locator).toBeVisible() failed
+coach-v7-cards-X-001,coach-v7-cards-X-001 Child cards opens the monthly card list (prototype V.cards),failed,28252,Error: expect(locator).toBeVisible() failed
+coach-v8-reports-X-001,coach-v8-reports-X-001 Reports opens from the menu without a load error,passed,2764,
+coach-v6-myweek-X-001,coach-v6-myweek-X-001 My week card finishes loading on Today within 15 s,failed,2653,Error: Authenticated QA must use only allowlisted DEV writes and must not bypass email confirmation.

@@ -1,0 +1,89 @@
+{
+  "res": {
+    "emptyPropose": [
+      "Propose a time before accepting.",
+      "Propose a time for QA Trial Kid",
+      "Propose a time before accepting.",
+      "Propose a time for QA Student q159a0a5"
+    ],
+    "proposed": [
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "Time proposed for QA Trial Kid q159a0a5. No place is held.",
+      "Propose a time before accepting.",
+      "Propose a time for QA Trial Kid",
+      "Propose a time before accepting.",
+      "Propose a time for QA Student q159a0a5",
+      "Propose a time before accepting.",
+      "Propose a time for <b>x</b>",
+      "QA Trial Kid q159a0a5 · Proposed",
+      "Accept QA Trial Kid q159a0a5",
+      "Waitlist QA Trial Kid q159a0a5",
+      "Decline QA Trial Kid q159a0a5",
+      "Propose a time for QA Trial Kid q159a0a5",
+      "Proposed: Saturday 12 Dec, 10:00"
+    ],
+    "acceptCount": 1,
+    "accepted": [
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "QA Trial Kid q159a0a5: accepted. A seat is held for 48 hours and nobody is enrolled automatically.",
+      "QA Trial Kid q159a0a5 · Accepted",
+      "Seat held for 47h 59m",
+      "Propose a time for QA Trial Kid q159a0a5",
+      "Send proposed time to QA Trial Kid q159a0a5 on WhatsApp",
+      "Accepted. Waiting for the family's reply.",
+      "Family said yes for QA Trial Kid q159a0a5",
+      "Family said no for QA Trial Kid q159a0a5",
+      "Cancel request for QA Trial Kid q159a0a5"
+    ],
+    "enrolCount": 0,
+    "proposeForm": [
+      "Make-up class date",
+      "Make-up class time",
+      "Rental end date",
+      "Proposed day and time for QA Trial Kid",
+      "Proposed day and time for QA Student q159a0a5",
+      "Proposed day and time for <b>x</b>",
+      "Proposed day and time for QA Trial Kid q159a0a5"
+    ],
+    "afterProposeClick": [
+      "QA Trial Kid q159a0a5: accepted. A seat is held for 48 hours and nobody is enrolled automatically.",
+      "QA Trial Kid · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "Propose a time before accepting.",
+      "Propose a time for QA Student q159a0a5",
+      "Propose a time before accepting.",
+      "Propose a time for <b>x</b>",
+      "QA Trial Kid q159a0a5 · Accepted"
+    ],
+    "buttons": [
+      "Schedule a class for this batch",
+      "Repeat a class weekly",
+      "Add make-up class",
+      "Save venue note",
+      "Save rental end",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "Propose a time for QA Student q159a0a5",
+      "Propose a time for <b>x</b>",
+      "Propose a time for QA Trial Kid q159a0a5",
+      "Send proposed time to QA Trial Kid q159a0a5 on WhatsApp",
+      "Family said yes for QA Trial Kid q159a0a5",
+      "Family said no for QA Trial Kid q159a0a5",
+      "Cancel request for QA Trial Kid q159a0a5",
+      "Add a trial request"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 100
+  }
+}

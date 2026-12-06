@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import { launch, page, signIn, text, shot, RUN, priv } from './lib.mjs';
+const { run } = priv();
+const res = {}; const b = await launch(); const q = await page(b);
+const menu = async (row) => { await q.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await q.getByRole('heading', { name: 'New in v3', exact: true }).waitFor(); await q.getByRole('button', { name: row, exact: true }).click(); await q.waitForTimeout(3000); };
+await signIn(q, 'staff'); await q.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 30000 });
+await menu('Workshops');
+const F = l => q.getByLabel(l, { exact: true });
+await F('Workshop title').fill(`QA Staff Camp ${run}`); await F('Starts on (YYYY-MM-DD)').fill('2026-12-20'); await F('Ends on (YYYY-MM-DD)').fill('2026-12-21'); await F('Capacity').fill('3'); await F('Fee in rupees').fill('100');
+await q.getByRole('button', { name: 'Create workshop', exact: true }).click(); await q.waitForTimeout(3000);
+const t = await text(q); res.result = t.slice(t.indexOf('New workshop'), t.indexOf('New workshop') + 300);
+res.http = q.diag.http4xx5xx;
+await shot(q, 'coach-w4-business-SC-012', 'staff-coach-create-workshop-attempt', { full: true });
+fs.writeFileSync(RUN + '/diagnostics/staff4.json', JSON.stringify({ res, diag: q.diag }, null, 2));
+console.log(JSON.stringify(res, null, 1));
+await b.close();

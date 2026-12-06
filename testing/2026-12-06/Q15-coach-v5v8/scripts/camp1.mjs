@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import { launch, page, signIn, text, shot, RUN, priv } from './lib.mjs';
+const { run } = priv(); const student = `QA Student ${run}`;
+const res = {}; const b = await launch(); const p = await page(b);
+const sect = async () => { const t = await text(p); const i = t.indexOf('Workshops and camps'); return t.slice(i, i + 1500).replace(/Thoughtful[\s\S]*/, ''); };
+const menu = async (row) => { await p.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await p.getByRole('heading', { name: 'New in v3', exact: true }).waitFor(); await p.getByRole('button', { name: row, exact: true }).click(); await p.waitForTimeout(2000); };
+await signIn(p, 'coach'); await p.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 30000 });
+await menu('Workshops');
+const F = l => p.getByLabel(l, { exact: true });
+const fill = async (v) => { await F('Workshop title').fill(v[0]); await F('Starts on (YYYY-MM-DD)').fill(v[1]); await F('Ends on (YYYY-MM-DD)').fill(v[2]); await F('Capacity').fill(v[3]); await F('Fee in rupees').fill(v[4]); await F('Kit fee in rupees (optional)').fill(v[5]); };
+const create = p.getByRole('button', { name: 'Create workshop', exact: true });
+const cases = { empty: ['', '', '', '', '', ''], capZero: ['QA Camp cap0', '2026-12-20', '2026-12-22', '0', '1500', ''], feeNeg: ['QA Camp neg', '2026-12-20', '2026-12-22', '5', '-10', ''], endBeforeStart: ['QA Camp dates', '2026-12-22', '2026-12-20', '5', '1500', ''], badDate: ['QA Camp bad', '2026-02-30', '2026-03-01', '5', '1500', ''], hugeFee: ['QA Camp huge', '2026-12-20', '2026-12-22', '5', '99999999999', ''], script: ['<script>alert(1)</script>', '2026-12-20', '2026-12-22', '5', '1500', ''], long: ['L'.repeat(5000), '2026-12-20', '2026-12-22', '5', '1500', ''] };
+for (const [k, v] of Object.entries(cases)) { await fill(v); await create.click(); await p.waitForTimeout(1800); res[k] = (await sect()).split('\n').slice(-4); await shot(p, 'coach-w5-tutor-extras-Q7-001', 'camp-' + k); }
+await fill([`QA Clay Camp ${run}`, '2026-12-20', '2026-12-22', '2', '1500', '300']);
+await create.dblclick(); await p.waitForTimeout(3500);
+res.created = await sect(); await shot(p, 'coach-w5-tutor-extras-SC-005', 'camp-created-after-double-tap', { full: true });
+await p.getByRole('checkbox', { name: `Include kit for ${student} in QA Clay Camp ${run}` }).first().click().catch(e => res.kitErr = e.message.split('\n')[0]);
+const en = p.getByRole('button', { name: `Enrol ${student} in QA Clay Camp ${run}` }).first();
+await en.dblclick().catch(e => res.enrolErr = e.message.split('\n')[0]); await p.waitForTimeout(3500);
+res.enrolled = await sect(); await shot(p, 'coach-w5-tutor-extras-SC-005', 'camp-enrolled-fee-and-kit-lines', { full: true });
+fs.writeFileSync(RUN + '/diagnostics/camp1.json', JSON.stringify({ res, diag: p.diag }, null, 2));
+console.log(JSON.stringify(res, null, 1));
+await b.close();

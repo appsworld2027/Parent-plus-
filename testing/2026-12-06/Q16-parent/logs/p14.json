@@ -1,0 +1,7 @@
+{
+  "results": [],
+  "log": [
+    "2026-12-06T03:30:25.125Z def502 1280x800 {\"vh\":800,\"saveBottomBefore\":893,\"saveBottomAfterWheel\":893,\"windowScrollY\":0,\"reachable\":false}",
+    "2026-12-06T03:30:31.542Z def502 844x390 {\"vh\":390,\"saveBottomBefore\":750,\"saveBottomAfterWheel\":750,\"windowScrollY\":0,\"reachable\":false}"
+  ]
+}

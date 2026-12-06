@@ -1,0 +1,11 @@
+import { launch, page, signIn, text, EXPLORE, shot } from './lib.mjs';
+const b = await launch(); const p = await page(b);
+await signIn(p, 'coach');
+await p.getByRole('tab', { name: 'Fees', exact: true }).click();
+await p.getByRole('heading', { name: 'Fees', exact: true }).waitFor();
+await p.getByRole('button', { name: 'Fee plan', exact: true }).click();
+await p.waitForTimeout(2500);
+const t = await text(p); console.log(t.slice(t.indexOf('Owner'), t.indexOf('Owner') + 3000));
+for (const el of await p.locator('input,textarea,select').all()) console.log('INPUT', await el.getAttribute('aria-label'), await el.getAttribute('placeholder'));
+await shot(p, 'Q15-EXP-feeplan', '390', { dir: EXPLORE, full: true });
+await b.close();
