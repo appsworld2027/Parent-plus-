@@ -1,0 +1,13 @@
+import { open, BASE, shot, texts, controls, signIn } from './lib.mjs';
+const TAG = process.env.TAG; const { browser, page, log } = await open();
+page.on('response', async r => { if (/rpc\/(share|publish|unshare|stop|set_coach_page|.*coach_page)/.test(r.url()) && r.request().method()==='POST') console.log('RESP', r.url().split('rpc/')[1], r.status(), (await r.text()).slice(0, 200)); });
+await signIn(page, 'qa-q24-1206a-coach@example.test');
+await page.getByText('☰').first().click(); await page.waitForTimeout(800); await page.getByRole('button', { name: 'My Class Page', exact: true }).click();
+await page.getByRole('button', { name: 'Save draft' }).waitFor({ timeout: 30000 }); await page.waitForTimeout(1500);
+await shot(page, 'Q24-CP', TAG + '-30-before-share');
+const sh = page.getByRole('button', { name: 'Share page by link' });
+console.log('share disabled', await sh.isDisabled());
+await sh.click({ force: true }); await page.waitForTimeout(4000);
+const t = await texts(page); const i = t.indexOf('My Class Page |'); console.log('AFTER SHARE', t.slice(i, i + 1500)); console.log(await controls(page));
+await shot(page, 'Q24-CP', TAG + '-31-after-share');
+console.log(JSON.stringify(log)); await browser.close();
