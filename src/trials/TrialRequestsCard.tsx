@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { holdLabel, nextWaitlisted, sweepTrials } from './seats';
-import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
+import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting holds one seat for 48 hours (S-09) but never enrols anyone: the coach enrols by hand.
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -35,9 +35,15 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   }, [academy, batch, client]);
   useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); setReply(''); setTimeBy({}); setGuardBy({}); setSameBy({}); setConfirmBy({}); void load(); }, [load]);
   const lock = useRef(false); // a ref, not state: two taps before a re-render must not both run
+  const retry = useRef<{ entry: string; since: string } | null>(null);
   async function add() {
     if (busy || lock.current) return; const bad = checkTrialInput({ name, phone, note }); if (bad) { setError(bad); return; }
-    lock.current = true; setBusy(true); setError(''); const r = await logTrial(client, batch, { name, phone, note });
+    lock.current = true; setBusy(true); setError('');
+    // QA-DEF-3601: after a failed save the server may still have stored the request (lost answer); a retry of the same entry first looks for it.
+    const input = { name, phone, note }, sameEntry = JSON.stringify([name.trim(), trialStoredPhone(phone)]);
+    const earlier = retry.current?.entry === sameEntry ? await findLoggedTrial(client, academy, batch, input, retry.current.since) : null;
+    const r = earlier ? { ok: true as const, id: earlier } : await logTrial(client, batch, input);
+    retry.current = r.ok ? null : { entry: sameEntry, since: retry.current?.entry === sameEntry ? retry.current.since : new Date(Date.now() - 10 * 60_000).toISOString() };
     if (r.ok) { setName(''); setPhone(''); setNote(''); setAdding(false); setNotice('Trial request saved. Nothing is held for this child yet.'); await load(); } else setError(r.reason);
     lock.current = false; setBusy(false);
   }

@@ -17,6 +17,21 @@ export function trialWhatsappPhone(raw: string | null | undefined): string | nul
   const m = /^(?:0|91)?([6-9]\d{9})$/.exec(v);
   return m ? `+91${m[1]}` : null;
 }
+/** Stored form (P28 follow-up to QA-DEF-2409): an Indian mobile is kept as its 10 digits, the same form the roster uses, so the enrol
+ *  same-child guard (digits compared exactly) still matches; WhatsApp links add +91 on display. Anything else is stored as typed. */
+export function trialStoredPhone(raw: string): string {
+  const v = raw.trim(), m = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(v.replace(/[\s().-]/g, ''));
+  return m ? m[1] : v;
+}
+/** QA-DEF-3601: after a save whose answer was lost, find the request the server may already have stored (same batch, child and stored phone, since `sinceIso`). Errors mean "not found". */
+export async function findLoggedTrial(c: { from: (t: string) => any } | null | undefined, academy: string, batch: string, i: TrialInput, sinceIso: string): Promise<string | null> {
+  if (!c) return null;
+  try {
+    const phone = trialStoredPhone(i.phone); // the server stores a blank phone as null
+    const r = await c.from('trial_requests').select('id').eq('academy_id', academy).eq('batch_id', batch)[phone ? 'eq' : 'is']('guardian_phone', phone || null).eq('child_name', i.name.trim()).gte('created_at', sinceIso).limit(1);
+    const id = !r.error && Array.isArray(r.data) ? r.data[0]?.id : null; return typeof id === 'string' ? id : null;
+  } catch { return null; }
+}
 /** Why there is no WhatsApp button: nothing saved, or a saved number WhatsApp cannot use. */
 export const noWhatsappReason = (raw: string | null | undefined, kind: 'reply' | 'message'): string => (raw ?? '').trim()
   ? `WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp ${kind}.`
@@ -36,7 +51,7 @@ export function replyText(o: { academy: string; batch: string; child: string; de
 const fail = (m: string) => ({ ok: false as const, reason: m });
 export async function logTrial(c: RpcLike | null | undefined, batch: string, i: TrialInput): Promise<{ ok: true; id: string | null } | { ok: false; reason: string }> {
   const bad = checkTrialInput(i); if (bad) return fail(bad); if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: trialWhatsappPhone(i.phone) ?? i.phone.trim(), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
+  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: trialStoredPhone(i.phone), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
   catch { return fail('Could not save the request. Check the connection and try again.'); }
 }
 // Plain-English refusals from the database that are safe to show as they are (S-09 T1 pack wording, S-09 T5 archived batch).

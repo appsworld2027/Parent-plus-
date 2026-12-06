@@ -11,7 +11,7 @@ vi.mock('../../src/roster/ParentLinkCard', () => ({ ParentLinkCard: (p: { onChan
 import { FamiliesMount } from '../../src/ui/FamiliesMount';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
-const row = (status: string) => ({ student_id: 's1', student_name: 'Ria Test', status, link_id: status === 'connected' ? 'L1' : null, request_id: null, held_count: 0, oldest_held_expires_at: null });
+const row = (status: string, held = 0) => ({ student_id: 's1', student_name: 'Ria Test', status, link_id: status === 'connected' ? 'L1' : null, request_id: null, held_count: held, oldest_held_expires_at: held ? '2026-12-20T00:00:00Z' : null });
 const btn = (t: string) => Array.from(host.querySelectorAll('[role=button]')).find(e => e.textContent?.includes(t)) as HTMLElement;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); vi.clearAllMocks(); svc.loadFamilies.mockReset(); svc.loadBatchMembership.mockResolvedValue(undefined); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
@@ -38,5 +38,22 @@ describe('FamiliesMount detail refresh (QA-DEF-2002)', () => {
     await act(async () => { btn('open Ria').click(); });
     await act(async () => { btn('card action done').click(); }); await act(async () => {});
     expect(host.textContent).toContain('Ria Test'); expect(host.textContent).toContain('footer:not_invited');
+  });
+  it('after Approve the "Connected. N held updates delivered." notice stays visible although the invite card is gone', async () => {
+    svc.loadFamilies.mockResolvedValueOnce([row('requested', 2)]).mockResolvedValueOnce([row('connected', 0)]);
+    await act(async () => { root.render(<FamiliesMount academy="a1" />); });
+    await act(async () => { btn('open Ria').click(); });
+    await act(async () => { btn('card action done').click(); }); await act(async () => {});
+    expect(btn('card action done')).toBeUndefined(); expect(host.textContent).toContain('Connected. 2 held updates delivered.');
+  });
+  it('a reload that finishes after the coach went back to the list does not reopen the family', async () => {
+    let late!: (v: unknown) => void;
+    svc.loadFamilies.mockResolvedValueOnce([row('not_invited')]).mockReturnValueOnce(new Promise(r => { late = r; }));
+    await act(async () => { root.render(<FamiliesMount academy="a1" />); });
+    await act(async () => { btn('open Ria').click(); });
+    await act(async () => { btn('card action done').click(); });
+    await act(async () => { btn('All families').click(); });
+    await act(async () => { late([row('invited')]); }); await act(async () => {});
+    expect(btn('open Ria')).toBeTruthy(); expect(host.textContent).not.toContain('Ria Test');
   });
 });
