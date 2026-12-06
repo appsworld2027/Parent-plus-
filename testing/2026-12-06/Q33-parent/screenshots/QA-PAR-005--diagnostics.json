@@ -1,0 +1,8 @@
+{
+  "test_id": "QA-PAR-005",
+  "status": "interrupted",
+  "console": [
+    "Received `%s` for a non-boolean attribute `%s`.\n\nIf you want to write it to the DOM, pass a string instead: %s=\"%s\" or %s={value.toString()}.\n\nIf you used to conditionally omit it with %s={condition && value}, pass %s={condition ? value : undefined} instead. false accessible accessible false accessi"
+  ],
+  "failed": []
+}

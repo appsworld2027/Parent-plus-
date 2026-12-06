@@ -1,0 +1,39 @@
+{
+ "today": {
+  "myWeekCount": 1,
+  "myWeekLoadingAfter13s": false,
+  "h1": [
+   "Good morning",
+   "QA-q17 Maths Grade 5 · Sun 6 Dec 17:30",
+   "🎙 Speak your feedback",
+   "Spotlight today",
+   "My week",
+   "Needs you",
+   "Messages",
+   "Follow-ups",
+   "Parent connections",
+   "Your academy, taking shape"
+  ],
+  "greeting": "Good morning"
+ },
+ "post": {
+  "v4Copy": true,
+  "subtitle": "Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.",
+  "whatsappMention": true
+ },
+ "fees": {
+  "months": [
+   "Nov",
+   "Dec",
+   "Jan"
+  ]
+ },
+ "backGlyph": {
+  "text": "‹",
+  "font": "Bricolage"
+ },
+ "schedule": {
+  "myWeekCount": 0,
+  "loading": false
+ }
+}

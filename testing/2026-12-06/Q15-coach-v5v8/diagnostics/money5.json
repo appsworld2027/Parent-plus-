@@ -1,0 +1,45 @@
+{
+  "res": {
+    "dispute": "Owner\n🔔\n☰\nQA Student q159a0a5 · 2027-01\nQA-q159a0a5-Batch · amount fixed at ₹2,500 · due Sun 10 Jan\nDue\nBalance ₹2,400\nDispute Open\nRecorded received: ₹0. Manual entries are not gateway verified.\nCreated 2026-12-06 · by you · Ledger reference 78109a9f-1e81-45ac-87fa-15fd55edc66a\nRecord manual payment\nRefresh invoice\nBack to fees\nReceipts\n₹500\nReversed\n2026-12-06 · Cash\nRecorded 2026-12-06T03:16:15.525094+00:00 · by you\nReversed 2026-12-06T03:16:30.772082+00:00. Reason: QA reversal: entered by mistake\nPay by UPI · ₹2,400 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nupi://pay?pa=qa-coach.q15%40examplebank&pn=QA%20Coach%20Q15&am=2400.00&cu=INR&tn=QA-q159a0a5-Batch%202027-01\nCredit note\nThis lowers what the family owes. It cannot be more than the balance.\nIssue credit note\nCorrections\nReason (required)\nVoid invoice\nResolve dispute\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "paid": "Owner\n🔔\n☰\nQA Student q159a0a5 · 2027-01\nQA-q159a0a5-Batch · amount fixed at ₹2,500 · due Sun 10 Jan\nPaid\nBalance ₹0\nDispute Open\nRecorded received: ₹2,400. Manual entries are not gateway verified.\nCreated 2026-12-06 · by you · Ledger reference 78109a9f-1e81-45ac-87fa-15fd55edc66a\nRefresh invoice\nBack to fees\nReceipts\n₹2,400\n2026-12-06 · Cash\nRecorded 2026-12-06T03:17:03.127013+00:00 · by you\nView receipt\nReverse\n₹500\nReversed\n2026-12-06 · Cash\nRecorded 2026-12-06T03:16:15.525094+00:00 · by you\nReversed 2026-12-06T03:16:30.772082+00:00. Reason: QA reversal: entered by mistake\nPay by UPI · ₹0 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nNothing is due.\nCorrections\nReason (required)\nVoid invoice\nResolve dispute\nPreview receipt to this family\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "receiptPreview": "Owner\n🔔\n☰\nQA Student q159a0a5 · 2027-01\nQA-q159a0a5-Batch · amount fixed at ₹2,500 · due Sun 10 Jan\nPaid\nBalance ₹0\nDispute Open\nRecorded received: ₹2,400. Manual entries are not gateway verified.\nCreated 2026-12-06 · by you · Ledger reference 78109a9f-1e81-45ac-87fa-15fd55edc66a\nRefresh invoice\nBack to fees\nReceipts\n₹2,400\n2026-12-06 · Cash\nRecorded 2026-12-06T03:17:03.127013+00:00 · by you\nHide receipt\nQA-q159a0a5-Academy — Fee receipt\nReceipt no: RCPT-A50DDAC6\nStudent: QA Student q159a0a5\nBatch: QA-q159a0a5-Batch\nFee month: 2027-01\nAmount received: ₹2,400\nDate: 2026-12-06\nMethod: CASH\nShare receipt RCPT-A50DDAC6\nNo parent phone number on file. Use Share, or add a number in Students.\nReverse\n₹500\nReversed\n2026-12-06 · Cash\nRecorded 2026-12-06T03:16:15.525094+00:00 · by you\nReversed 2026-12-06T03:16:30.772082+00:00. Reason: QA reversal: entered by mistake\nPay by UPI · ₹0 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nNothing is due.\nCorrections\nReason (required)\nVoid invoice\nResolve dispute\nPreview receipt to this family\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "waLinks": [],
+    "buttons": [
+      "Dismiss",
+      "‹",
+      "🔔",
+      "☰",
+      "Refresh invoice",
+      "Back to fees",
+      "Hide receipt",
+      "Share receipt RCPT-A50DDAC6",
+      "Reverse",
+      "Void invoice",
+      "Resolve dispute",
+      "Preview receipt to this family"
+    ],
+    "viewReceipt": "Owner\n🔔\n☰\nQA Student q159a0a5 · 2027-01\nQA-q159a0a5-Batch · amount fixed at ₹2,500 · due Sun 10 Jan\nPaid\nBalance ₹0\nDispute Open\nRecorded received: ₹2,400. Manual entries are not gateway verified.\nCreated 2026-12-06 · by you · Ledger reference 78109a9f-1e81-45ac-87fa-15fd55edc66a\nRefresh invoice\nBack to fees\nReceipts\n₹2,400\n2026-12-06 · Cash\nRecorded 2026-12-06T03:17:03.127013+00:00 · by you\nHide receipt\nQA-q159a0a5-Academy — Fee receipt\nReceipt no: RCPT-A50DDAC6\nStudent: QA Student q159a0a5\nBatch: QA-q159a0a5-Batch\nFee month: 2027-01\nAmount received: ₹2,400\nDate: 2026-12-06\nMethod: CASH\nShare receipt RCPT-A50DDAC6\nNo parent phone number on file. Use Share, or add a number in Students.\nReverse\n₹500\nReversed\n2026-12-06 · Cash\nRecorded 2026-12-06T03:16:15.525094+00:00 · by you\nReversed 2026-12-06T03:16:30.772082+00:00. Reason: QA reversal: entered by mistake\nPay by UPI · ₹0 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nNothing is due.\nCorrections\nReason (required)\nVoid invoice\nResolve dispute\nPreview receipt to this family\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "waLinks2": [],
+    "buttons2": [
+      "Dismiss",
+      "‹",
+      "🔔",
+      "☰",
+      "Refresh invoice",
+      "Back to fees",
+      "Hide receipt",
+      "Share receipt RCPT-A50DDAC6",
+      "Reverse",
+      "Void invoice",
+      "Resolve dispute",
+      "Preview receipt to this family"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 87
+  }
+}

@@ -30,7 +30,8 @@ def repo(tmp_path):
     t = tmp_path / "testing"
     write_csv(t / "test-pack/scenarios.csv", COLS, [
         dict(test_id="feat-A-001", area="Coach Plus", feature="feat-a", test_type="Functional", priority="P0",
-             expected_result="shows A", tester_status="PASS", actual_result="A shown", commit_sha="abc1234", date="2026-12-05"),
+             expected_result="shows A", tester_status="PASS", actual_result="A shown", commit_sha="abc1234", date="2026-12-05",
+             tester_evidence="testing/run/shots/feat-A-001--01-open.png"),
         dict(test_id="feat-A-002", area="Coach Plus", feature="feat-a", test_type="Functional", tester_status="FAIL",
              actual_result="crash", issue_id="QA-DEF-900", date="2026-12-05"),
         dict(test_id="par-X-001", area="Parent", feature="par", test_type="Accessibility", tester_status="NOT RUN"),
@@ -112,14 +113,15 @@ def test_evidence_glob_prefix_resolves_screenshots(repo):
     assert qa.build(repo)["rows_by_id"]["a11y-X-009"]["screenshots"] == ["testing/x5/shots/QA-X5-C04--390x844.png"]
 
 
-def test_vitest_only_pass_is_not_counted_as_ui(repo):
+def test_vitest_only_evidence_cannot_pass_a_ui_row(repo):
     s = qa.build(repo)["summary"]
     assert "unit-X-001" not in s["ui_pass_without_screenshot"]
     with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
         csv.writer(f).writerow(["fn-X-010", "Coach Plus", "feat-a", "Functional", "P1", "x", "PASS", "ok",
                                 "testing/run/vitest-lane.json"] + [""] * 10)
-    s = qa.build(repo)["summary"]
-    assert "fn-X-010" in s["browserless_pass"] and "fn-X-010" not in s["ui_pass_without_screenshot"]
+    data = qa.build(repo)
+    assert data["rows_by_id"]["fn-X-010"]["tester_status"] == "BLOCKED"
+    assert "fn-X-010" in data["summary"]["browserless_pass"]
 
 
 def test_unmatched_remarks_kept_and_impact_normalised(repo):
@@ -136,6 +138,64 @@ def test_embed_thumbs_inlines_images(repo):
     html = (out / "pub.html").read_text()
     assert "data:image/jpeg;base64," in html and "https://raw.example/testing/run/shots/feat-A-001--01-open.png" in html
     assert html.count("data:image/jpeg;base64,") == 1  # one thumbnail, stored once
+
+
+def test_historical_screenshot_cannot_support_new_pass(repo):
+    old_shot = repo / "testing/earlier/screenshots/retested--before.png"
+    old_shot.parent.mkdir(parents=True)
+    old_shot.write_bytes(PNG)
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["retested", "Coach Plus", "feat-a", "Functional", "P0", "shows A", "PASS", "A shown",
+                                "testing/latest/trace.json", "", "a" * 40, "2026-12-06"])
+    row = qa.build(repo)["rows_by_id"]["retested"]
+    assert row["screenshots"] == []
+    assert row["tester_status"] == "BLOCKED"
+    assert "screenshot" in row["status_reason"]
+
+
+def test_review_and_full_commit_in_both_formats(repo):
+    commit = "a" * 40
+    state = repo / "testing/QA_SESSION_STATE.md"
+    with state.open("a") as f:
+        f.write(f"\n**Base:** `MM/development` @ `{commit}`\n")
+        f.write(f"**Independent review verdict:** NOT READY @ {commit} — QA-DEF-900 blocks founder testing.\n")
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["not-ready", "Parent", "par", "Functional", "P0", "shows status",
+                                "BLOCKED", "SUPABASE_DEV unreachable", "", "", commit, "2026-12-06"])
+    out = qa.generate(repo, "2026-12-06")
+    report = (out / "QA_Report.html").read_text()
+    assert commit in report
+    assert "QA-DEF-900 blocks founder testing." in report
+    import openpyxl
+    workbook = openpyxl.load_workbook(out / "QA_Report.xlsx")
+    assert ("Coverage by app", "Executed", "Total", "PASS") in set(
+        row[:4] for row in workbook["Executive summary"].values
+    )
+    rows = list(workbook["Scenario results"].values)
+    column = {name: i for i, name in enumerate(rows[0])}
+    row = next(row for row in rows[1:] if row[0] == "not-ready")
+    assert row[column["commit"]] == commit
+    assert row[column["status_reason"]] == "SUPABASE_DEV unreachable"
+
+
+def test_no_ready_without_matching_independent_review(repo):
+    commit = "a" * 40
+    state = repo / "testing/QA_SESSION_STATE.md"
+    state.write_text(f"**Base:** `MM/development` @ `{commit}`\n"
+                     f"**Independent review verdict:** READY @ {'b' * 40} — prior commit\n")
+    verdict = qa.build(repo)["summary"]["verdict"]
+    assert verdict.startswith("NOT READY")
+    assert "independent review pending" in verdict
+
+
+def test_coverage_counts_only_executed_outcomes(repo):
+    with (repo / "testing/test-pack/scenarios.csv").open("a", newline="") as f:
+        csv.writer(f).writerow(["blocked-test", "Parent", "par", "Functional", "P0", "result",
+                                "BLOCKED", "missing account", "", "", "", ""])
+    report = qa.build(repo)
+    assert report["summary"]["total"] == 5
+    assert report["summary"]["executed"] == 4
+    assert next(r for r in report["summary"]["by_app"] if r[0] == "Parent") == ["Parent", 1, 2, 1]
 
 
 def test_parity_images_match_multiword_screens_and_lane_names(tmp_path):
@@ -170,7 +230,8 @@ def test_vitest_folder_and_api_evidence_classified(repo):
     s = qa.build(repo)["summary"]
     assert "fn-X-011" in s["browserless_pass"] and "fn-X-011" not in s["ui_pass_without_screenshot"]
     assert "db-X-012" not in s["ui_pass_without_screenshot"] and "pp-X-013" not in s["ui_pass_without_screenshot"]
-    assert "ui-X-014" in s["ui_pass_without_screenshot"]  # a browser row still needs its screenshot
+    assert "ui-X-014" not in s["ui_pass_without_screenshot"]
+    assert qa.build(repo)["rows_by_id"]["ui-X-014"]["tester_status"] == "BLOCKED"
 
 
 def test_overlay_never_replaces_a_recorded_not_run(repo):

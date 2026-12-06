@@ -92,9 +92,10 @@ def build_rows(previous, product=PRODUCT):
 
 def sheet(ws, cols, rows, widths):
     ws.append(cols)
-    for r in rows:
+    for row_number, r in enumerate(rows, start=2):
         ws.append([r.get(c,'') for c in cols])
-        for c in ws[ws.max_row]:
+        for column_number in range(1, len(cols) + 1):
+            c = ws.cell(row_number, column_number)
             if isinstance(c.value,str): c.data_type='s'
             c.font=Font(name='Arial',size=10)
             c.alignment=Alignment(wrap_text=True,vertical='top')

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "Q35-R01",
+    "oracle": "Coach empty password has plain validation before auth",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "actual": "Empty password message before token request.",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R02",
+    "oracle": "Coach Forgot password opens an email field and send action",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "actual": "Send recovery email | Back to sign in | Explore interface preview",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R03",
+    "oracle": "My Teaching Path opens a dedicated destination (QA-DEF-902)",
+    "width": 390,
+    "height": 844,
+    "result": "FAIL",
+    "actual": "Students",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R04",
+    "oracle": "Child cards opens a dedicated destination (QA-DEF-902)",
+    "width": 1280,
+    "height": 800,
+    "result": "FAIL",
+    "actual": "Students",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R05",
+    "oracle": "Parent sign-up leads to workspace directly in prelaunch copy (DEBT-21)",
+    "width": 390,
+    "height": 844,
+    "result": "FAIL",
+    "actual": "Create your account, verify your email, then set up your family.",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R06",
+    "oracle": "Parent can reach Save child and open Home on mobile",
+    "width": 390,
+    "height": 844,
+    "result": "PASS",
+    "actual": "Child chooser reached after save.",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R07",
+    "oracle": "Parent can reach Save child within the desktop dialog (QA-DEF-502)",
+    "width": 1280,
+    "height": 800,
+    "result": "FAIL",
+    "actual": "{\"before\":{\"x\":454,\"y\":846.796875,\"width\":372,\"height\":46.203125},\"after\":{\"x\":454,\"y\":846.796875,\"width\":372,\"height\":46.203125},\"click\":false,\"reached\":false}",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  },
+  {
+    "id": "Q35-R08",
+    "oracle": "Parent child tablist meets required-child semantics (QA-DEF-503)",
+    "width": 390,
+    "height": 844,
+    "result": "FAIL",
+    "actual": "[{\"id\":\"aria-required-children\",\"impact\":\"critical\",\"targets\":[[\".r-1w6e6rj\"],[\".r-94qs64\"]]}]",
+    "externalTokenRequests": 0,
+    "consoleErrors": [],
+    "failedRequests": []
+  }
+]

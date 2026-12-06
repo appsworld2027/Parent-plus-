@@ -1,0 +1,7 @@
+{
+  "results": [],
+  "log": [
+    "2026-12-06T03:02:46.914Z coach after signup: Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Starting with INR and Asia/Kolkata. | Create my workspace | Sign out | A little more connected.",
+    "2026-12-06T03:02:52.982Z coach diag {\"console\":[\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-19ad3202-eaec-4bb4-bd54-41b5e2783ebb:0 (2.119.0) 2026-12-06T03:02:40.048Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \"],\"failed\":[],\"requests\":89}"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "res": {
+    "batchSelected": "Fee plan versions\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nCurrent fee: ₹2,500 a month\nSave new fee\n",
+    "afterSave": "Fee plan versions\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nCurrent fee: ₹2,500 a month\nSaved from 2026-12-07. Past invoices are not changed.\nSave new fee\n",
+    "duplicateDay": "Fee plan versions\nQA-q159a0a5-Unassigned-Batch\nQA-q159a0a5-Batch\nCurrent fee: ₹2,500 a month\nNot saved. Refresh and try again.\nSave new fee\n",
+    "feesMain": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nFees\nA record of money received outside the app. Coach Plus takes no payment.\nNov\nDec\nJan\n₹0\nof ₹0\nDue ₹0 · Overdue (this month) ₹0\nReview all overdue follow-ups\nAll\nOverdue · all months\nDue\nPaid\nVoided\nQ\nQA Student q159a0a5\nQA-q159a0a5-Batch · 2026-12 · ₹2,500\nVoided\nCreate monthly invoices\nFee plan\nReconciliation\nRefresh fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "monthly": "‹\nCoach Plus\nQA-q159a0a5-Academy\n · Owner\n🔔\n☰\nMonthly invoices\nOne per enrolment per month.\nDec\nJan\nFeb\n1 invoice · ₹2,500\nQA Student q159a0a5 (QA-q159a0a5-Batch) ₹2,500\nCreate these invoices\nDue on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 409 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "409 POST /rest/v1/rpc/set_fee_plan"
+    ],
+    "requests": 81
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "res": {
+    "aboutShort": [
+      "About your classes: enter 20 to 600 characters."
+    ],
+    "aboutLong": [
+      "Your page was not saved. Your entries are still here; try again."
+    ],
+    "phone": [
+      "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+    ],
+    "street": [
+      "Use your area or city only, not a street address."
+    ],
+    "email": [
+      "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+    ],
+    "childName": [
+      "Do not name children on this page."
+    ],
+    "script": [
+      "Your page was not saved. Your entries are still here; try again."
+    ],
+    "promise": [
+      "Your page was not saved. Your entries are still here; try again."
+    ],
+    "valid": [
+      "Your page was not saved. Your entries are still here; try again."
+    ],
+    "shareDisabled": false,
+    "share": [
+      "Get verified first, then you can share a page. You can preview now."
+    ],
+    "preview": "🔔\n☰\nMy Class Page\nYour own page for WhatsApp. It is not a public directory.\nSharing needs a checked profile (requirement 1.3-F2). You can preview now.\nPreview as a parent\nCoach page for parents\nOff\nOff until you share it. Parents who get your link see only what is below. Never add children's names or a street address.\nGet verified first\nGo to Profile\nActivity\nWhat you teach, in general words, for example Clay modelling\nAbout your classes\nWho the classes are for and how you teach, 20 to 600 characters\nAge group\nFor example 4 to 7\nArea or city\nArea or city only, not a street address\nPrice note\nOptional, for example Fictional 1500 per month\nSave draft\nHide preview\nClay modelling\nSmall friendly clay classes for young children, learning by doing with plenty of time to play.\n4 to 7 · Indiranagar, Bengaluru · Fictional 1500 per month\nPreview only. Nothing is public.\nShare page by link\nGet verified first, then you can share a page. You can preview now.\nBack to listing\n",
+    "afterReload": ""
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()",
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "403 POST /rest/v1/rpc/save_coach_page",
+      "403 POST /rest/v1/rpc/save_coach_page",
+      "403 POST /rest/v1/rpc/save_coach_page",
+      "403 POST /rest/v1/rpc/save_coach_page"
+    ],
+    "requests": 143
+  }
+}

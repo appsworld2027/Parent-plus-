@@ -1,0 +1,10 @@
+import { chromium } from '@playwright/test';
+const U='https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app';
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+const p=await b.newPage({viewport:{width:390,height:844}});
+await p.goto(U,{waitUntil:'networkidle'});
+await p.getByRole('button',{name:'Create an account'}).click();
+await p.waitForTimeout(1500);
+console.log((await p.locator('body').innerText()).slice(0,1500));
+for (const el of await p.locator('input').all()) console.log(await el.getAttribute('aria-label'), await el.getAttribute('type'));
+await b.close();

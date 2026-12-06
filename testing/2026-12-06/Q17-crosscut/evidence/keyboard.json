@@ -1,0 +1,105 @@
+{
+ "coachSigninOrder": [
+  {
+   "n": "A:Sign up as a Coach",
+   "ring": true
+  },
+  {
+   "n": "A:Sign up as a Parent",
+   "ring": true
+  },
+  {
+   "n": "INPUT:Email address",
+   "ring": true
+  },
+  {
+   "n": "INPUT:Password",
+   "ring": true
+  },
+  {
+   "n": "button:Show password",
+   "ring": true
+  },
+  {
+   "n": "button:Sign in",
+   "ring": true
+  },
+  {
+   "n": "button:Create an account",
+   "ring": true
+  },
+  {
+   "n": "button:Forgot password?",
+   "ring": true
+  },
+  {
+   "n": "button:Explore interface preview",
+   "ring": true
+  }
+ ],
+ "coachEnterSubmits": false,
+ "coachFocusBeforeSubmit": "button:Sign in",
+ "coachSigninMs": 1286,
+ "toast1102": {
+  "1000": {
+   "toast": true,
+   "toastText": "✓ Signed in",
+   "menuCovered": false
+  },
+  "3000": {
+   "toast": true,
+   "toastText": "✓ Signed in",
+   "menuCovered": false
+  },
+  "6000": {
+   "toast": false,
+   "toastText": null,
+   "menuCovered": false
+  },
+  "10000": {
+   "toast": false,
+   "toastText": null,
+   "menuCovered": false
+  }
+ },
+ "coachTabKeyboard": {
+  "next": {
+   "n": "tab:Schedule",
+   "ring": true
+  },
+  "scheduleSelected": "true"
+ },
+ "coachMenu": {
+  "openedByEnter": true,
+  "closedByEscape": false,
+  "focusAfter": "button:Open support and diagnostics"
+ },
+ "parentEnterSubmits": false,
+ "parentFocusBeforeSubmit": "button:Sign in",
+ "parentKeyboardButtonSignin": true,
+ "parentAddChildDialog": {
+  "dialogNode": {
+   "role": "dialog",
+   "modal": "true",
+   "label": null
+  },
+  "focusOnOpen": "button:Close Parent form",
+  "tabSequence": [
+   "INPUT:Child name",
+   "INPUT:Birth date (optional)",
+   "INPUT:Birth date (optional)",
+   "INPUT:Birth date (optional)",
+   "INPUT:Birth date (optional)",
+   "radio:Child colour sun",
+   "radio:Child colour rose",
+   "radio:Child colour sky",
+   "radio:Child colour mint",
+   "radio:Child colour grape",
+   "radio:Child colour tang",
+   "button:Save child",
+   "button:Close Parent form",
+   "INPUT:Child name"
+  ],
+  "escapeCloses": true
+ }
+}
