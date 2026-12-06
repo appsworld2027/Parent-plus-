@@ -25,7 +25,7 @@ Source: `docs/product/coach-plus-pm-pack/05-scenarios.md` row S-46; `08-rules-st
 - N3 service-ended session keeps drafts (only a chosen sign out removes them): T4.
 - N4 corrupt stored draft does not crash sign in and is not shown: T5.
 - N5 confirm cancelled changes nothing: existing `S-46-sign-out-warning.test.ts` (M19) and not re-tested here.
-- N6 A's drafts survive B signing in and out; A returns on day 3 and finds them: T6 (BLOCKED, currently deleted when B signs in).
+- N6 A's drafts survive B signing in and out; A returns on day 3 and finds them: T6 (passes since P31's draft parking, `src/auth/draftLock.ts`; also browser B9).
 
 ## X1 to X10
 - X5 Access: signed-in coach B cannot read coach A's unsent drafts (T3); an expired session does not delete them (T4).
@@ -40,5 +40,8 @@ Source: `docs/product/coach-plus-pm-pack/05-scenarios.md` row S-46; `08-rules-st
 | S-46-T3 | unit | same | other coach cannot read A's drafts | PASS |
 | S-46-T4 | unit | same | service-ended session keeps drafts | PASS |
 | S-46-T5 | unit | same | corrupt draft not shown | PASS |
-| S-46-T6 | unit | same | A's drafts survive B signing in and out | BLOCKED-BY P31 |
+| S-46-T6 | unit | same | A's drafts survive B signing in and out | PASS (also browser B9) |
 | S-46-L1..L6 | unit | testing/v4/unit/auth/S-46-sign-out-warning.test.ts | warning, M19, global scope, offline (existing, not edited) | PASS (existing) |
+
+## Browser journey (round 2)
+`testing/v4/e2e/S-46-browser.spec.ts` B1 to B9 plus B6b: warning lists '1 unsent attendance draft', Keep editing changes nothing, no warning without drafts, exact M19 text with cancel, sign out everywhere confirm, day 7 kept, 6 days 23:59 kept, day 8 gone, coach B sees none of A's drafts, A's draft survives B signing in and out and A finds it on day 3. Attendance draft only; observation and voice drafts are covered by the unit tests.

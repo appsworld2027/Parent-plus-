@@ -1,6 +1,7 @@
 // Shared fixture for the V3 family database tests (S-13 invite/claim/approve, S-14 held updates). DISPOSABLE in-memory Postgres only. Fictional data only.
-// Tables and functions come from supabase/migrations up to 202611160014 (supabaseDatabase); expected behaviour comes from PM pack R-G1..R-G6.
+// Tables and functions come from supabase/migrations up to 202611160014 (supabaseDatabase) plus 202612051200 (held expiry, left child); expected behaviour comes from PM pack R-G1..R-G6.
 import type { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
 import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
 
@@ -10,6 +11,8 @@ export const [academy, rivalAcademy, ria, kabir, batch, session, note, family, o
 
 export async function boot(): Promise<PGlite> {
   const db = await supabaseDatabase(); await db.exec('reset role');
+  // V3 rules applied on parentplus-dev (held expiry, child left ends access): the same file the hosted project ran.
+  await db.exec(readFileSync('supabase/migrations/202612051200_families_held_left.sql', 'utf8')); await db.exec('reset role');
   for (const [u, e] of [[coach, 'meera'], [parent, 'parent'], [other, 'other'], [rival, 'rohan']]) await db.query('insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())', [u, `${e}@creative.test`]);
   return db;
 }
