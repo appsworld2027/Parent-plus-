@@ -80,6 +80,8 @@ describe('S-45 requests are recorded once, by the owner, and delete nothing', ()
 
 describe('S-45 verification (state model: received, then verified; nothing is deleted before it)', () => {
   it('S-45 T7 a requester whose e-mail is not confirmed is refused and nothing is recorded', async () => {
+    // #276 (DEBT-21) put this rule behind the launch switch, off before launch; check it with the switch on (rolled back after each test).
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
     await as(unverifiedOwner);
     let refused = false; let code = '';
     await db.exec('savepoint v');
@@ -132,6 +134,8 @@ describe('S-45 closure request through the wired screen (request_account_closure
     expect(Number((await one('select count(*)::int n from public.account_closure_requests where academy_id=$1', [academy])).n)).toBe(2);
   });
   it('S-45 T23 an owner whose e-mail is not confirmed cannot file a closure request through the wired screen either', async () => {
+    // #276 (DEBT-21) put this rule behind the launch switch, off before launch; check it with the switch on (rolled back after each test).
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
     await as(unverifiedOwner);
     let refused = false;
     await db.exec('savepoint v');

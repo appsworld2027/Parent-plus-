@@ -87,6 +87,12 @@ One QA orchestrator session (QA chain, `Claude QA | Q<n> | QA Orchestrator`, rec
 
 Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templates/QA_AGENT_PROMPT.md).
 
+### 0.9 Report, review and liveness rules (founder, 6 Dec 2026; added by Q13)
+1. **Report definition of done.** Every QA run ends by running `python3 scripts/qa_report.py`, which writes `testing/reports/<YYYY-MM-DD>/QA_Report.html` and `QA_Report.xlsx` from repository data only: executive summary, one row per scenario (status, actual, commit, date, screenshot thumbnail, defect, remark columns), defect register, prototype parity, improvement list. A run is **incomplete** without this per-scenario HTML and Excel; a counts-only dashboard does not count. Give the founder the htmlpreview link (`https://htmlpreview.github.io/?https://github.com/appsworld2027/Parent-plus-/blob/MM/development/testing/reports/<date>/QA_Report.html`) and the raw Excel link. For screenshots to match, name them `<test_id>--<step>.png` under `testing/**`, and record results in `testing/test-pack/scenarios.csv` or a run `*results*.csv` (columns `test_id` or `prd_scenario_id`, `status`, `evidence_file`).
+2. **Exploratory review is mandatory.** Every screen a run tests is reviewed against all six remark categories (section 0.6); for each category write a remark in the run's `REMARKS.csv` or an explicit "no issue found". The lane report states the screens reviewed.
+3. **Real backend first.** Test against the preview with `parentplus-dev`. Fixture transport is allowed only with a stated reason in the run record and the results row (for example: signed-in writes need the write workflow).
+4. **Liveness.** A launched QA session must show real test activity (a commit, a run folder or a results row) within 30 minutes; if it does not, the session that launched it reports that to the founder.
+
 ## 1. The chain that must hold (every run)
 
 Right branch and commit → matching preview → right backend → run-scoped accounts → seeded data → user journeys → screenshots and logs → register → GitHub evidence.

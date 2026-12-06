@@ -1,0 +1,34 @@
+{
+  "phone:coach-w3-money-Q7-007": {
+    "ms": 49,
+    "hscroll": false
+  },
+  "phone:coach-w3-money-SC-028": {
+    "ms": 49,
+    "hscroll": false
+  },
+  "phone:coach-w4-business-Q7-009": {
+    "ms": 95,
+    "hscroll": false
+  },
+  "phone:coach-w5-tutor-extras-Q7-010": {
+    "ms": 82,
+    "hscroll": false
+  },
+  "desktop:coach-w3-money-Q7-007": {
+    "ms": 42,
+    "hscroll": false
+  },
+  "desktop:coach-w3-money-SC-028": {
+    "ms": 32,
+    "hscroll": false
+  },
+  "desktop:coach-w4-business-Q7-009": {
+    "ms": 97,
+    "hscroll": false
+  },
+  "desktop:coach-w5-tutor-extras-Q7-010": {
+    "ms": 72,
+    "hscroll": false
+  }
+}

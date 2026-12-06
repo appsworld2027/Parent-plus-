@@ -1,0 +1,11 @@
+{
+  "test_id": "QA-X5-P02",
+  "screen": "Parent signup",
+  "viewport": "1280x800",
+  "url": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app/parent/signup",
+  "loadMs": 1503,
+  "axe": [],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 0
+}
