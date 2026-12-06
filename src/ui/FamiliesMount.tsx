@@ -19,9 +19,9 @@ export function FamiliesMount({ academy, academyName, coachName }: { academy: st
     try { const found = (await loadFamilies(academy)).find(r => r.student_id === studentId); if (found) setRow(found); else setError('That child is no longer on your list.'); }
     catch (e) { setError(familiesFailure(e)); }
   }
-  // QA-DEF-2002: after Create invitation or Approve, reload this family so the header and footer follow the action. A failed reload keeps the current view.
+  // QA-DEF-2002: after Create invitation or Approve, reload this family so the header and footer follow the action. A failed reload keeps the current view; a late reload never reopens a family the coach already left.
   async function refresh(studentId: string) {
-    try { const found = (await loadFamilies(academy)).find(r => r.student_id === studentId); if (found) setRow(found); } catch { /* keep the current detail */ }
+    try { const found = (await loadFamilies(academy)).find(r => r.student_id === studentId); if (found) setRow(cur => cur && cur.student_id === studentId ? found : cur); } catch { /* keep the current detail */ }
   }
   if (row) return <View style={s.wrap}>
     <Pressable accessibilityRole="button" onPress={() => setRow(null)} style={s.back}><Text style={s.link}>‹ All families</Text></Pressable>
