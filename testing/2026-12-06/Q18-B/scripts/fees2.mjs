@@ -1,0 +1,15 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+const rpc = [];
+page.on('response', async r => { if (r.url().includes('/rpc/') ) rpc.push({ status: r.status(), u: r.url().split('/rpc/')[1], body: (await r.text().catch(() => '')).slice(0, 200) }); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+await page.getByRole('tab', { name: /Fees/ }).click(); await page.waitForTimeout(2500);
+await step('create invoices open', () => btn(page, 'Create monthly invoices').click(), 'core-fees-Q20--create-invoices-preview');
+await step('create invoices', async () => { await btn(page, 'Create these invoices').dblclick(); await page.waitForTimeout(5000); }, 'core-fees-Q20--invoices-created');
+await page.screenshot({ path: '../screenshots/core-fees-Q20--invoices-created-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+save('fees2.json', { R, log, rpc });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 1300));
+console.log(JSON.stringify(rpc));
+await browser.close();

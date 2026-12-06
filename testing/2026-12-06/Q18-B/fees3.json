@@ -1,0 +1,60 @@
+{
+  "R": {
+    "pick dec": {
+      "ok": true,
+      "ms": 2236,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 3 invoices · ₹4,500 | Ria Test (Pinch pots) ₹1,500, Aarav Test (Pinch pots) ₹1,500, Kiara Test (Pinch pots) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--dec-preview.png"
+    },
+    "create": {
+      "ok": true,
+      "ms": 2248,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 3 invoices · ₹4,500 | Ria Test (Pinch pots) ₹1,500, Aarav Test (Pinch pots) ₹1,500, Kiara Test (Pinch pots) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Create these invoices? | 3 invoices for 2026-12, ₹4,500 in total. Amounts are fixed once created. No payment request is sent. | Confirm fee save | Keep editing"
+    },
+    "confirm x2": {
+      "ok": true,
+      "ms": 7235,
+      "text": "✓ Saved to your workspace | 3 invoices created. Their amounts are fixed. No payment request was sent. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Pinch pots · 2026-12 · ₹1,500 | Due | A | Aarav Test | Pinch pots · 2026-12 · ₹1,500 | Due | R | Ria Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--dec-created.png"
+    },
+    "back": {
+      "ok": false,
+      "ms": 30001,
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "text": "✓ Saved to your workspace | 3 invoices created. Their amounts are fixed. No payment request was sent. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Pinch pots · 2026-12 · ₹1,500 | Due | A | Aarav Test | Pinch pots · 2026-12 · ₹1,500 | Due | R | Ria Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--fees-dec.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1872
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "status": 200,
+      "u": "apply_due_fee_plans",
+      "body": "1"
+    },
+    {
+      "status": 200,
+      "u": "create_fee_invoice",
+      "body": "\"dd4f2f60-5878-41aa-a709-2acd9fb342f6\""
+    },
+    {
+      "status": 200,
+      "u": "create_fee_invoice",
+      "body": "\"186e4443-268c-46c1-ab86-253e907d617b\""
+    },
+    {
+      "status": 200,
+      "u": "create_fee_invoice",
+      "body": "\"830efe43-9fba-422c-bc5f-52c2d29a7455\""
+    }
+  ]
+}

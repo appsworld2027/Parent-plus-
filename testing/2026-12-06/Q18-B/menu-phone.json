@@ -1,0 +1,573 @@
+{
+  "M": {
+    "Families": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Loading families… | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Workshops": {
+      "error": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/\", waiting until \"networkidle\"\u001b[22m\n",
+      "text": "Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Good morning | Sunday, 6 Dec | No data | Fees collected | No data | Attendance | Not available | Children updated | Next class · Sun 6 Dec 17:00 | Pinch pots | Open | Pinch pots · Sun 6 Dec 17:00 | Attendance, today's topics and a few children, in one flow. Attendance comes first, so notes only go to children who were there. | Run one-minute class | Worth a kind check-in | Check-ins could not be loaded. Nothing was changed. | Try again | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak feedback | 0/3 |"
+    },
+    "All coach journeys": {
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Open support and diagnostics' })\u001b[22m\n",
+      "text": "Coach space | Parent space | ! Account needs attention | Your workspace could not be loaded. Check your connection and retry. Reference: PP-AIHB4O-1 | Dismiss | Coach Plus | Let’s reconnect. | Your workspace is not shown as empty while we cannot check it. | Your workspace could not be loaded. Check your connection and retry. Reference: PP-AIHB4O-1 | Retry | Sign out | A little more connected."
+    },
+    "My Teaching Path": {
+      "selectedTab": "☺ Students",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Child cards": {
+      "selectedTab": "☺ Students",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 3 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "My Class Page": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | My Class Page | Your own page for WhatsApp. It is not a public directory. | Sharing needs a checked profile (requirement 1.3-F2). You can preview now. | Preview as a parent | Coach page for parents | Off | Off until you share it. Parents who get your link see only what is below. Never add children's names or a street address. | Get verified first | Go to Profile | Activity | What you teach, in general words, for example Clay modelling | About your classes | Who the classes are for and how you teach, 20 to 600 characters | Age group | For example 4 to 7 | Area or city | Area or city only, not a street address | Price note | Optional, for example Fictional 1500 per month | Save draft | Preview what parents see | Share page by link | Back to listing | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Waitlist and seats": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Waitlist and seats | Not built yet | This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent. | Back to the menu | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "My Week": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | My Week | My week | Only you see this. From other academies it shows time and place only: no children or fees. | Sun 6 Dec | 17:00 · Pinch pots · QA-q20r1-Academy | Add your own slot | Date | Start | End | Where or what | Add to My Week | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Packs, terms, camps": {
+      "selectedTab": "₹ Fees",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Quick start": {
+      "selectedTab": "⌂ Today",
+      "text": "Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Good morning | Sunday, 6 Dec | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak feedback | My week | Only you see this. From other academies it shows time and place only: no children or fees. | Loading your week… | Add your own slot | Date | Start | End | Where or what | Add to My Week | Needs you | Checking… | Loading messages… | Follow-ups | Loading… | I cannot teach today | Today’s classes | Loading today’s classes… | Open classes and attendance | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Your teaching workspace | Write feedback for parents | Create a batch | Schedule a class | START WITH YOUR OWN STUDENTS | Set up your first teaching batch | Create or choose a batch, photograph your register, then review and save your student list. | Create batch and scan students | Have students already? Add another batch or import more students here. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Reports": {
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Open support and diagnostics' })\u001b[22m\n",
+      "text": "Coach space | Parent space | ! Account needs attention | Your workspace could not be loaded. Check your connection and retry. Reference: PP-HHQ4T7-1 | Dismiss | Coach Plus | Let’s reconnect. | Your workspace is not shown as empty while we cannot check it. | Your workspace could not be loaded. Check your connection and retry. Reference: PP-HHQ4T7-1 | Retry | Sign out | A little more connected."
+    },
+    "Messages and announcements": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Messages and announcements | Messages | No new messages from families. | Announce to a batch | Pinch pots | 0 connected guardians · 3 children have no connected parent and will not receive it: Aarav Test, Kiara Test, Ria Test | Post | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Updates": {
+      "selectedTab": "+ Post",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Post update | Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp. | Observation draft | Choose a batch and review exactly which students this note belongs to. | Feedback batch | Choose a batch | Pinch pots | Who is this for? | Whole batch | One child | Speak feedback | Choose a batch to speak feedback. | Selected students: 0 | None selected | Reusable snippets | Effort | Confidence | Try at home | What happened today? | 0/10,000 characters | Skills worked on (you choose; none are generated) | Colour mixing | Fine motor | Focus | Sharing | Confidence | Following steps | Milestone (optional) | Try at home (optional) | Nothing reaches a parent until you review the audience and publish. Review the exact students above, then save and use Review and share. | Observation photo | No photo was attached. | For new class photos and videos, record guardian permission and capture/upload from the class attendance screen. Link that class here to review media for the Parent module. Older attached photos remain private and unchanged. | Save draft to workspace | Saving fixes the class and selected students for this note. Review and share with parents after saving. | Save feedback | Start a new update | Workspace history | No observations saved yet. | Thoughtful teach"
+    },
+    "Trials": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Trials | Trial requests from your page | No requests yet. They appear here when a family uses the form on your shared page. | Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students. | Open batches in Students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Batches": {
+      "selectedTab": "☺ Students",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 3 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Profile and verification": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Provider profile | Not submitted | Full name | Phone number | About you | Sports you coach | Years of experience | Save profile | Documents | One photo ID and one qualification. JPG, PNG or PDF, up to 5 MB each. Only you and a reviewer can see them. | Photo ID: not attached | Attach photo ID | Qualification: not attached | Attach qualification | Submit for review | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Listing": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Provider listing | Get verified first | You can describe what you offer once your profile is verified. | Go to Profile | Open coach page for parents | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Staff and roles": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Staff and roles | Admin and coaches | An Admin can run the academy day to day but cannot add other Admins or hand over ownership. A Coach sees only the batches you choose, takes attendance and messages parents, and never sees fees. | No admins or coaches yet. | Add a person | Admin | Coach | Pinch pots | Add person | Assistants | An assistant can see and mark attendance for the batches you choose, and nothing else: no fees, messages, cases or other batches. Access ends on the date shown, or when you remove them. | No assistants yet. | Add an assistant | Pinch pots | Add assistant | Or invite by link | Uses the batches and days chosen above. The link works once, for 7 days. Send it only to the person you mean; anyone who opens it while signed in with a verified account joins. | Create invite link | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Support and safety": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Support and safety | Cases and moderation | Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | No open cases. | Try again | fee | attendance | safety | conduct | ✓ other | Urgency: normal (tap for urgent) | Add case | Report a problem | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it. | Prepare report | Share problem report | Connection status | Public configuration | Provided | Supabase connection | Workspace loaded | Payment collection | Not enabled | Academy: QA-q20r1-Academy | Report a problem | Share a sanitized report with your coding partner. Reports contain error references and app version, never student details or credentials. | Prepare diagnostic report | Clear local diagnostic report | Reports contain up to 30 safe events, saved on this device when storage is available. Saved events older than 14 days are removed when restored. Sign-out clears them. Remote/native crash monitoring is not connected. | Development checks | These controls intentionally exercise error handling. They are excluded when the app environment is production. | Run safe error check | Test screen recovery | T"
+    },
+    "Settings and account": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Settings and account | Preferences, password, data | Your account | Coach space | Parent space | Settings | Sign out | Your holidays | Dates your classes are off. Repeating classes skip them. Nothing is cancelled for you. | No holidays saved. | Add holiday | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "Activity history": {
+      "selectedTab": "",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Activity history | Not built yet | This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent. | Back to the menu | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_families",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/student_safety_flags",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_feedback_reactions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/voice_drafts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_feedback_reactions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/owner_notices",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_families",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/list_message_inbox",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_signals",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_parent_requests",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/voice_drafts",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances",
+        "err": "net::ERR_ABORTED"
+      },
+      {
+        "status": "failed",
+        "method": "GET",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies",
+        "err": "net::ERR_ABORTED"
+      }
+    ],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 5084
+      },
+      {
+        "step": "menu Families",
+        "ms": 2556
+      },
+      {
+        "step": "menu My Teaching Path",
+        "ms": 2560
+      },
+      {
+        "step": "menu Child cards",
+        "ms": 2557
+      },
+      {
+        "step": "menu My Class Page",
+        "ms": 2536
+      },
+      {
+        "step": "menu Waitlist and seats",
+        "ms": 2539
+      },
+      {
+        "step": "menu My Week",
+        "ms": 2546
+      },
+      {
+        "step": "menu Packs, terms, camps",
+        "ms": 2542
+      },
+      {
+        "step": "menu Quick start",
+        "ms": 2576
+      },
+      {
+        "step": "menu Messages and announcements",
+        "ms": 2528
+      },
+      {
+        "step": "menu Updates",
+        "ms": 2533
+      },
+      {
+        "step": "menu Trials",
+        "ms": 2529
+      },
+      {
+        "step": "menu Batches",
+        "ms": 2537
+      },
+      {
+        "step": "menu Profile and verification",
+        "ms": 2536
+      },
+      {
+        "step": "menu Listing",
+        "ms": 2548
+      },
+      {
+        "step": "menu Staff and roles",
+        "ms": 2540
+      },
+      {
+        "step": "menu Support and safety",
+        "ms": 2527
+      },
+      {
+        "step": "menu Settings and account",
+        "ms": 2549
+      },
+      {
+        "step": "menu Activity history",
+        "ms": 2544
+      }
+    ]
+  }
+}

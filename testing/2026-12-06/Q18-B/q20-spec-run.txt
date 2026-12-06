@@ -1,0 +1,4 @@
+  ✘  4 e2e/qa-hosted/q20-coach-v5-v8.spec.ts:47:3 › Q20 coach V5-V8 money and families › Q20-P04 QA-DEF-2007 a future leave date is visible on the enrolment (19.0s)
+  ✘  5 e2e/qa-hosted/q20-coach-v5-v8.spec.ts:55:3 › Q20 coach V5-V8 money and families › Q20-P05 QA-DEF-2001 connected parent sees a pay by UPI / I have paid control (15.0s)
+
+  5 passed (1.3m)

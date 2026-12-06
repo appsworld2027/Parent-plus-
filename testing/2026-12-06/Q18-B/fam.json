@@ -1,0 +1,32 @@
+{
+  "R": {
+    "settings inner": {
+      "ok": true,
+      "ms": 7972,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Settings | Change password | Current password | New password | Confirm password | Use at least 15 characters. A few unrelated words work well. | Save password | Sign out of all devices | Use this if a phone is lost or someone else may know your password. | Sign out of all devices | Your data | Download your students, classes, attendance and notes as one file you keep. | Export my data | Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Request account closure | Back to support | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/account-export-closure-V4-S-45--settings.png"
+    },
+    "families": {
+      "ok": true,
+      "ms": 7965,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Families connected | Updates are only visible inside Parent Plus. | 0/3 | 0 of 3 families connected | 0 updates held for 0 families. | Pinch pots | 0 of 3 connected | 0% | Not connected yet | Aarav Test | Not invited | Invite › | Kiara Test | Not invited | Invite › | Ria Test | Not invited | Invite › | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--before.png"
+    },
+    "invite ria": {
+      "ok": true,
+      "ms": 2241,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--invite-open.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1366
+      }
+    ]
+  }
+}

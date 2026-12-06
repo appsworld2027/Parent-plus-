@@ -1,0 +1,32 @@
+{
+  "R": {
+    "families list": {
+      "ok": true,
+      "ms": 8445,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Families connected | Updates are only visible inside Parent Plus. | 0/3 | 0 of 3 families connected | 0 updates held for 0 families. | Pinch pots | 0 of 3 connected | 0% | Not connected yet | Aarav Test | Not invited | Invite › | Kiara Test | Not invited | Invite › | Ria Test | Pending approval | Invite › | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--coach-families-pending.png"
+    },
+    "open ria": {
+      "ok": true,
+      "ms": 2228,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Pending approval | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | Coach student: Ria Test | Guardian: Ria Parent Test · verified email: qa-q20-r1-parent@example.test | Parent’s child: Ria Test · birth date: not provided | ☐ I verified this guardian and child match. | Approve | Wrong child: reject | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--coach-ria.png"
+    },
+    "refresh": {
+      "ok": true,
+      "ms": 2244,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Pending approval | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | Coach student: Ria Test | Guardian: Ria Parent Test · verified email: qa-q20-r1-parent@example.test | Parent’s child: Ria Test · birth date: not provided | ☐ I verified this guardian and child match. | Approve | Wrong child: reject | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--coach-claim.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1871
+      }
+    ]
+  }
+}

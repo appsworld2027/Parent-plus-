@@ -1,0 +1,27 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper, controls } from './lib.mjs';
+const { browser, page } = await launch();
+const rpc = [];
+page.on('response', async r => { if (r.request().method() !== 'GET' && r.url().includes('/rpc/') && !/get_coach|list_message|announcement|reactions|parent_requests|safety_flags|inbox|get_fee|student_safety/.test(r.url())) rpc.push({ s: r.status(), u: r.url().split('/rpc/')[1], b: (await r.text().catch(() => '')).slice(0, 160) }); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const clip = t => (t || '').replace(/^.*?☰ \| /, '');
+const fees = async () => { await page.goto(BASE, { waitUntil: 'domcontentloaded' }); await page.getByRole('tab', { name: /Fees/ }).click({ timeout: 25000 }); await page.waitForTimeout(3500); };
+await fees();
+for (const f of ['Overdue · all months', 'Due', 'Paid', 'Voided', 'Nov', 'Jan']) await step('filter ' + f, () => btn(page, f).click(), 'fees-v3-parity-Q20--filter-' + f.replace(/[^A-Za-z]+/g, ''));
+await step('overdue followups', async () => { await btn(page, 'Dec').click(); await page.waitForTimeout(1500); await btn(page, 'Review all overdue follow-ups').click(); }, 'needs-you-fees-overdue-Q20--review-all');
+await fees();
+await step('recreate dec', async () => { await btn(page, 'Create monthly invoices').click(); await page.waitForTimeout(2000); await btn(page, 'Dec').click(); await page.waitForTimeout(2000); }, 'core-fees-Q20--recreate-dec-preview');
+await fees();
+await page.getByRole('button', { name: /Ria Test/ }).first().click(); await page.waitForTimeout(3000);
+const amt = page.getByLabel('Credit amount in rupees'), why = page.getByLabel('Credit reason');
+for (const [i, [a, b]] of [['0', 'x'], ['-100', 'Fictional discount'], ['2000', 'Fictional discount'], ['200', '']].entries())
+  await step(`credit ${a}/${b}`, async () => { await amt.fill(a); await why.fill(b); await btn(page, 'Issue credit note').click(); }, `coach-w3-money-SC-013--credit-invalid-${i}`);
+await step('credit valid x2', async () => { await amt.fill('200'); await why.fill('Fictional sibling discount'); await btn(page, 'Issue credit note').dblclick(); await page.waitForTimeout(5000); }, 'coach-w3-money-SC-013--credit-saved');
+await page.screenshot({ path: '../screenshots/coach-w3-money-SC-013--credit-saved-full.png', fullPage: true });
+await step('dispute', async () => { await page.getByLabel('Reason (required)').fill('Fictional: parent says paid in cash'); await btn(page, 'Open dispute').click(); await page.waitForTimeout(1500); const c = page.getByRole('button', { name: /Confirm/ }).first(); if (await c.count()) await c.click(); await page.waitForTimeout(4000); }, 'coach-w3-money-SC-014--dispute-open');
+await page.screenshot({ path: '../screenshots/coach-w3-money-SC-014--dispute-open-full.png', fullPage: true });
+R.ctl = { text: JSON.stringify(await controls(page)) };
+save('fees7.json', { R, log, rpc });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + clip(v.text).slice(0, 800));
+console.log(JSON.stringify(rpc));
+await browser.close();

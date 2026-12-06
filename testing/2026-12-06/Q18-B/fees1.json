@@ -1,0 +1,105 @@
+{
+  "R": {
+    "fees tab": {
+      "ok": true,
+      "ms": 6558,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--fees-tab.png"
+    },
+    "fee plan open": {
+      "ok": true,
+      "ms": 2252,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Add a batch before setting a fee plan. | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-028--feeplan-before.png"
+    },
+    "upi bad \"\"": {
+      "ok": true,
+      "ms": 2258,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Enter a valid UPI id such as name@bank. | Save payment details | Add a batch before setting a fee plan. | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-027--invalid-upi-0.png"
+    },
+    "upi bad \"no-at-sign\"": {
+      "ok": true,
+      "ms": 2259,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Enter a valid UPI id such as name@bank. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-027--invalid-upi-1.png"
+    },
+    "upi bad \"qa q20@okfictional\"": {
+      "ok": true,
+      "ms": 2262,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Enter a valid UPI id such as name@bank. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-027--invalid-upi-2.png"
+    },
+    "upi bad \"a@b\"": {
+      "ok": true,
+      "ms": 2261,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Enter a valid UPI id such as name@bank. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-027--invalid-upi-3.png"
+    },
+    "upi bad \"qa-q20@okfictional&am=1\"": {
+      "ok": true,
+      "ms": 2259,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Enter a valid UPI id such as name@bank. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-027--invalid-upi-4.png"
+    },
+    "upi valid": {
+      "ok": true,
+      "ms": 4267,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-028--after-save.png"
+    },
+    "fee bad -500": {
+      "ok": true,
+      "ms": 2246,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-invalid-0.png"
+    },
+    "fee bad 0": {
+      "ok": true,
+      "ms": 2244,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-invalid-1.png"
+    },
+    "fee bad 99999999999": {
+      "ok": true,
+      "ms": 2242,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-invalid-2.png"
+    },
+    "fee bad abc": {
+      "ok": true,
+      "ms": 2244,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-invalid-3.png"
+    },
+    "fee bad 1500.555": {
+      "ok": true,
+      "ms": 2252,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Not saved. Check the details and try again. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-invalid-4.png"
+    },
+    "fee valid 1500": {
+      "ok": true,
+      "ms": 4252,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Not saved. Check the details and try again. | Save payment details | Fee plan versions | Pinch pots | Current fee: not set | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--feeplan-saved.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [
+      {
+        "status": "failed",
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/set_academy_payment_settings",
+        "err": "net::ERR_ABORTED"
+      }
+    ],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 5066
+      }
+    ]
+  }
+}

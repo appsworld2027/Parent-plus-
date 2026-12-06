@@ -1,0 +1,14 @@
+import { launch, shot, text, log, signin, save } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+await page.getByLabel('Your name').fill('Coach Q20 Test');
+await page.getByLabel('Academy name').fill('QA-q20r1-Academy');
+await shot(page, 'Q20-EXP-onboarding--filled');
+await page.getByRole('button', { name: 'Create my workspace' }).click();
+await page.waitForTimeout(7000);
+console.log(await text(page));
+await shot(page, 'Q20-EXP-home--after-onboarding');
+console.log(await page.getByRole('button').allInnerTexts());
+console.log(await page.getByRole('tab').allInnerTexts());
+console.log(JSON.stringify(log));
+await browser.close();
