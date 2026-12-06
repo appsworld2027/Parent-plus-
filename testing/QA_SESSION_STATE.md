@@ -148,3 +148,63 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **New defects:** QA-DEF-1601 S3 (plan end-before-start shows server-failure copy), 1602 S3 (parent attendance in UTC), 1603 S3 a11y (Enter does not submit Parent sign-in), 1604 S3 (coach profile loses "Disconnect Parent access" after reload), 1605 S3 (feedback card lacks coach, class, scope).
 - **Re-checks:** 502, 503, 504, 509, 601 (wider), 1101 all still reproduce.
 - **Cleanup not done** (service role refused); leftovers listed in Q16 RUN_LOG.md.
+
+## Run 2 (6 Dec 2026): Q14 to Q17 helper agents, integrated by the founder's Claude Code session
+**Target:** `MM/development` @ 4ad87d4e, preview READY `dpl_J4gj5qmikoWb5SJYYZkBmbCdqp2D` (https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app), backend parentplus-dev, real backend (no fixture transport), headless Chrome in the cloud session. No scheduler (founder, 6 Dec 08:27 IST): lanes ran as helper agents inside one Claude Code session, each in its own clone.
+
+| Lane | Branch @ SHA | Rows run | PASS | FAIL | BLOCKED | N/A | Screens reviewed (6 categories each) | Remarks (issues) |
+|---|---|---|---|---|---|---|---|---|
+| Q14 Coach V1-V4 | qa/run-20261206-coach-v1v4 @ c6ab08c1 | 82 | 51 | 11 | 11 | 9 | 18 | 62 |
+| Q15 Coach V5-V8 | qa/run-20261206-coach-v5v8 @ a96d3cfc | 134 | 80 | 18 | 0 | 0 | 24 | 108 |
+| Q16 Parent app | qa/run-20261206-parent @ 071982f6 | 154 | 65 | 8 | 45 | 0 | 18 | 47 |
+| Q17 Cross-cutting | qa/run-20261206-crosscut @ 42dc7290 | 102 | 39 | 63 | 0 | 0 | 29 | 67 |
+
+Integration: qa/run-20261206-integration. 25 rows run by both Q17 and an area lane keep the area lane's pack result; Q17's own result for them stays in `testing/2026-12-06/Q17-crosscut/results.csv`. Not done: cleanup of fictional data (no service key; leftovers listed in each lane's RUN_LOG.md), screen reader, real devices, 500-row data, second academy probes. Q15's fix to the write-journey guard allow-list (QA-DEF-1501) was refused by the session permission check and needs the guard owner.
+
+### Run 2 defect register (latest status wins over earlier tables)
+| ID | Sev | Summary | Retest 6 Dec | Status |
+|---|---|---|---|---|
+| QA-DEF-201/506 | S2 | Two "My week" cards, one stuck loading | does not reproduce on real backend (Q14, Q15, Q17) | Fixed (verified 6 Dec, 4ad87d4e) |
+| QA-DEF-505 | S3 | ⚡ overlaps first tab | gone (Q17) | Fixed |
+| QA-DEF-1102 | S4 | Sign-in toast stays over Coach header | Q17: gone by 6 s; Q14, Q15: still reproduces | Open (disputed; independent review to settle) |
+| QA-DEF-509 | S3 a11y | targets under 24 px | Coach fixed (Q14, Q17); Parent Home 4-5 still | Open (Parent only) |
+| QA-DEF-902 | S2 | Menu v3 rows open existing tabs | My Class Page fixed; Teaching Path, Child cards, Packs still wrong (Q15) | Open (partly fixed) |
+| QA-DEF-1402 | S2 | Sign-up with an existing email says "Check your connection"; 422 reveals the account exists (`src/auth/AuthGate.tsx`) | Q14 | Open |
+| QA-DEF-1405 | S2 | Auth accepts a 14-character password when the app is bypassed (likely Auth minimum length on parentplus-dev) | Q14 | Open |
+| QA-DEF-1504 | S2 | Parent app has no invoice, UPI link or "I have paid" (S-29 parent side); also seen by Q16 | Q15, Q16 | Open |
+| QA-DEF-1507 | S2 | Staff with Coach role sees an empty workspace and owner actions (server refuses writes) | Q15 | Open |
+| QA-DEF-1512 | S2 | Workshop cancel says "1 family told in the app" but the parent sees nothing | Q15 | Open |
+| QA-DEF-1401/1603/1704 | S3 a11y | Enter does not submit sign-in or sign-up, Coach and Parent (`src/auth/AuthGate.tsx`) | Q14, Q16, Q17 | Open |
+| QA-DEF-1403 | S3 | My Week has no "Add your own slot"; overlapping classes never flagged | Q14 | Open |
+| QA-DEF-1404 | S3 a11y | Contrast: "Completed" pill 1.48:1, upload input 1.16:1 | Q14 | Open |
+| QA-DEF-1406 | S4 | Future class shows "Completed" and counts toward attendance % | Q14 | Open |
+| QA-DEF-1407 | S4 | Wording: "1 items", picker hints, holiday name, "Not built yet" | Q14 | Open |
+| QA-DEF-1408 | S4 | Academy name over 100 characters silently cut | Q14 | Open |
+| QA-DEF-1409 | S3 | "Voice note drafts to review" opens Post, not drafts | Q14 | Open |
+| QA-DEF-1410 | S3 | One-minute class close has no Share step | Q14 | Open |
+| QA-DEF-1501 | S4 test | Write-journey guard allow-list misses 4 calls; 2 test texts stale (`qa/hosted/write-journeys.spec.ts`) | Q15 | Open (tooling, needs guard owner) |
+| QA-DEF-1502 | S3 | Second fee version on the same start date fails; saved versions not listed | Q15 | Open |
+| QA-DEF-1503 | S3 | Receipts show raw UTC timestamps and internal ids | Q15 | Open |
+| QA-DEF-1505 | S3 | Workshop form shows raw database errors | Q15 | Open |
+| QA-DEF-1506 | S3 | Workshop enrol list empty after reload | Q15 | Open |
+| QA-DEF-1508 | S3 | My Class Page fails until a provider profile exists | Q15 | Open |
+| QA-DEF-1509 | S4 | Trial phone "12" accepted | Q15 | Open |
+| QA-DEF-1510 | S3 a11y | Critical axe error on Staff role selector | Q15 | Open |
+| QA-DEF-1511 | S3 | Reports has attendance only | Q15 | Open |
+| QA-DEF-1513 | S4 | Invite button greyed with no reason | Q15 | Open |
+| QA-DEF-1514 | S3 | Invite differs from v4: parent pastes a 64-character code | Q15, Q16 | Open |
+| QA-DEF-1515 | S4 | Boundary messages give the wrong reason; class page text stops at 600 silently | Q15 | Open |
+| QA-DEF-1516 | S3 | Waitlist and seats "Not built yet" | Q15 | Open |
+| QA-DEF-1601 | S3 | Plan end before start shows server-failure and "Retry family connection" (`src/parent/service.ts`) | Q16 | Open |
+| QA-DEF-1602 | S3 | Parent attendance shows times in UTC (`src/parent/ParentAttendance.tsx`) | Q16 | Open |
+| QA-DEF-1604 | S3 | Coach "Disconnect Parent access" gone after reload (`src/roster/ParentLinkCard.tsx`) | Q16 | Open |
+| QA-DEF-1605 | S3 | Parent feedback card misses coach name, class and audience (PRD P7.2) | Q16 | Open |
+| QA-DEF-1701 | S3 | 1280x800 and 200% zoom: bottom tabs below the fold (same cause as 502) | Q17 | Open |
+| QA-DEF-1702 | S3 a11y | Parent child-colour radios lack aria-checked; child sheet unnamed | Q17 | Open |
+| QA-DEF-1703 | S3 | Schedule reminder button overflows at 360/390 px and 200% (`src/classes/ClassesScreen.tsx`) | Q17 | Open |
+| QA-DEF-1705 | S4 | Offline follow-up says "You may have 200 open already" (`src/followups/rules.ts`) | Q17 | Open |
+| QA-DEF-1706 | S3 | Parent Refresh gives no offline feedback | Q17 | Open |
+| QA-DEF-1707 | S4 | Existing parent sees the create-family form for 0.6 s on sign-in | Q17 | Open |
+| QA-DEF-1708 | S4 | Chevrons render like ( ) in Bricolage | Q17 | Open |
+| QA-DEF-1709 | S3 a11y | ☰ labelled "support and diagnostics" opens the Menu; v4 compass missing (`src/ui/CoachTopBar.tsx`) | Q17 | Open |
+| QA-DEF-1710 | S3 | Forgot password says "Never share it with your coding partner" | Q17 | Open |
