@@ -2,7 +2,7 @@ import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
 import { forgetInvite } from '../staff/inviteLink';
 import { SignOutButton } from './SignOutButton';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
@@ -79,17 +79,19 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const wait = Math.max(0, Math.ceil((until - now) / 1000));
   function startWait() { const t = Date.now() + RESEND_WAIT_MS; setUntil(t); setNow(Date.now()); void deviceStorage.setItem(RESEND_KEY, String(t)).catch(() => undefined); }
   const [busy, setBusy] = useState(false);
+  // A ref, not the busy state: two Enter presses in one frame both see the old state value.
+  const inFlight = useRef(false);
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
   const titles = { login: 'Welcome back.', signup: parent ? 'More time for the little things.' : 'A calmer teaching day starts here.', recover: 'Let’s get you back in.', updatePassword: 'Choose a new password.' };
   function choose(next: AuthMode) { setSelected(next); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
   async function submit() {
-    if (busy) return;
+    if (busy || inFlight.current) return;
     setMessage(''); setFailure('');
     const invalid = validateAuth(mode, email, password, confirm);
     if (invalid) { setFailure(invalid); return; }
-    if (!supabase) { setFailure('The project connection needs configuration. Your coding partner can help.'); return; }
-    setBusy(true); feedback.dismiss();
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       if ((mode === 'signup' || mode === 'recover') &&
         (!globalThis.crypto?.getRandomValues || !globalThis.crypto?.subtle?.digest || typeof TextEncoder === 'undefined')) {
@@ -122,21 +124,21 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
       const text = authText(code);
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   async function resend() {
-    if (busy || wait > 0) return;
+    if (busy || inFlight.current || wait > 0) return;
     setMessage(''); setFailure('');
     const invalid = validateAuth('recover', email, '', '');
     if (invalid) { setFailure(invalid); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
-    setBusy(true); feedback.dismiss();
+    inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       const r = await resendConfirmation(supabase as never, { email, until, now: Date.now(), redirectTo: authRedirect(false, auth.module) });
       if (r.ok) { setMessage(RESEND_SENT); startWait(); }
       else if (r.message) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     // resendConfirmation never throws: a send limit gets the same neutral M17 (SI-10), other failures get their mapped message.
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
   // After sign-up the same panel shows for a new and an existing email, so it never reveals who has an account.
@@ -150,7 +152,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   </Page>;
   return <Page signup disabled={busy || forceRecovery}>
     <Text style={[s.kicker,parent&&s.parentText]}>{parent?'YOUR FAMILY WORKSPACE':'YOUR COACH WORKSPACE'}</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{titles[mode]}</Text>
-    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, verify your email, then set up your family.' : 'Create your owner account. Verify your email before setting up your academy.' : 'We will email you a link to choose a new password.'}</Text>
+    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, verify your email, then set up your family.' : 'Create your owner account. Verify your email before setting up your academy.' : mode === 'recover' ? 'We will email you a link to choose a new password.' : 'Enter your new password twice to finish resetting it.'}</Text>
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
     {!!auth.error && <Text style={s.error}>{auth.error}</Text>}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
