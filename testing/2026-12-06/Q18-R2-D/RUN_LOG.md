@@ -33,3 +33,6 @@ Coach audits: no console errors on the audited screens. Parent: POST rpc/send_pa
 
 ## Leftover fictional data (kept, per founder decision 6 Dec)
 Accounts: qa-q39-r2a-coach@example.test (Q44 Test Academy; students Ria, Aarav, Kabir (archived), Anaya Test; batch/class "Q44 Maths Evening" 6 Dec 19:30, class 20 Dec 18:00), qa-q39-r2a-big@example.test (Q44 Big Academy, academy id 797822b4-1f6c-4f65-b184-67a63ed9815e: 20 batches, 500 students, 1,044 classes, 26,000 attendance marks, today's attendance saved for one batch), qa-q39-r2a-onb@example.test (no workspace), qa-q39-r2a-parent@example.test (Q44 Test Family, child Ria Test, connected to Q44 Test Academy). Passwords were never stored or printed.
+
+## Verification
+`npm run check` on 812263dd (this branch): typecheck OK; unit 303 files, 3039 passed + 2 expected fail; component 119 files, 838 passed; check:docs 0 problems; check:v4-register OK; exit 0.
