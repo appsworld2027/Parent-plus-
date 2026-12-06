@@ -2,7 +2,6 @@
 // DISPOSABLE in-memory database only. "Held" is the existing handoff waiting for a parent link (state awaiting_parent_link); "day 0" is its reviewed_at.
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { blocked } from '../../helpers';
 import { academy, as, boot, claim, coach, count, id, issue, parent, queueUpdate, review, rival, seed, ria, session, note } from './support';
 
 let db: PGlite;
@@ -23,14 +22,14 @@ describe('S-14 held updates', () => {
       await db.exec('rollback to savepoint day; release savepoint day');
     }
   });
-  blocked('P43', 'S-14 T13 connecting on day 31 delivers nothing: the held update is Expired and the parent sees no update', async () => {
+  it('S-14 T13 connecting on day 31 delivers nothing: the held update is Expired and the parent sees no update', async () => {
     const h = await queueUpdate(db); await age(h, '31 days'); await connect();
     expect(await feed(), 'update older than 30 days was delivered').toEqual([]); expect(await stateOf(h)).toBe('expired');
-  }, 'V3');
-  blocked('P43', 'S-14 T14 boundary: an update held 30 days and 1 minute is not delivered', async () => {
+  });
+  it('S-14 T14 boundary: an update held 30 days and 1 minute is not delivered', async () => {
     const h = await queueUpdate(db); await age(h, '30 days 1 minute'); await connect();
     expect(await feed(), 'update held for 30d 1m was delivered').toEqual([]); expect(await stateOf(h)).toBe('expired');
-  }, 'V3');
+  });
   it('S-14 T15 after disconnect nothing is delivered: the parent loses the feed and the connection at once and the update is cancelled', async () => {
     const h = await queueUpdate(db); const { link } = await connect(); expect(await feed()).toEqual([h]);
     await as(db, coach); await db.query('select public.disconnect_parent_link($1)', [link]);
