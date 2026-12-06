@@ -5,10 +5,11 @@ export type Category = (typeof CATEGORIES)[number];
 export type Outcome = (typeof OUTCOMES)[number];
 export type SupportCase = { id: string; category: Category; urgency: 'normal' | 'urgent'; summary: string; status: 'open' | 'closed'; outcome: Outcome | null; created_at: string };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
-// QA-DEF-2507: same rule and message as open_support_case / open_support_case_v2 (candidate 202612061520_support_case_no_phone, errcode 22023):
-// 7 or more digits in a row, or 10 or more digits joined by short separators.
+// QA-DEF-2507: same rule and message as open_support_case / open_support_case_v2 (P102 #353, errcode 22023): an Indian phone shape,
+// optional +91 / 91 / 0, then 10 digits starting 6-9, separators only space or hyphen. Dates, times, amounts and number lists pass.
 export const PHONE_IN_SUMMARY = "Remove phone numbers from the summary. Contact details stay in the child's profile.";
-const phoneInSummary = (t: string) => { const n = t.normalize('NFKC'); return /\d{7,}/.test(n) || [...n.matchAll(/\d(?:[\s().\/+-]{0,2}\d)+/g)].some(m => m[0].replace(/\D/g, '').length >= 10); };
+export const PHONE_SHAPE = /(?<![\d+])(?:(?:\+91|91)[\s-]?|0)?[6-9](?:[\s-]?\d){9}(?![\d])/;
+const phoneInSummary = (t: string) => PHONE_SHAPE.test(t.normalize('NFKC'));
 export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if ([...n].length > 300) return 'Keep the summary to 300 characters or fewer.'; if (phoneInSummary(n)) return PHONE_IN_SUMMARY; return null; };
 export function sortOpen(rows: SupportCase[]): SupportCase[] {
   return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
