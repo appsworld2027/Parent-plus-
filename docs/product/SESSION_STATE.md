@@ -31,7 +31,7 @@ Founder decisions on 6 Dec: urgent-case alert goes to the owner only for M1 (D-K
 **M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
 
 ## 2d. Done since the 5 Dec stop (6 Dec 2026)
-Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #296, #298, #299, #291, #292, #300, #301, #302, #303, #304, #305, #306, #307, #308, #310, #312, #313, #314, #315, #316, #317, #318. Hosted on parentplus-dev and read back: 202612051202, 202612051880, 202612061000 (×2), 202612061100, 202612061200, 202612061900. **Checkpoint (P101, 6 Dec 15:00 UTC):** applying candidate 202612061300_trial_last_seat (QA-DEF-2410, merged in #333) to parentplus-dev next; rollback = the trial_enrol_seat_guard body from 202612051540_trial_fixes.sql. 61 closed sessions archived. The 5-hour usage limit was hit at 04:29 UTC and everything was resumed at 07:30. Keep at most 4 sessions in parallel.
+Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #296, #298, #299, #291, #292, #300, #301, #302, #303, #304, #305, #306, #307, #308, #310, #312, #313, #314, #315, #316, #317, #318. Hosted on parentplus-dev and read back: 202612051202, 202612051880, 202612061000 (×2), 202612061100, 202612061200, 202612061900, 202612061300 (QA-DEF-2410, P101; checkpoint db69f1d9 first; rollback = the trial_enrol_seat_guard body from 202612051540_trial_fixes.sql). 61 closed sessions archived. The 5-hour usage limit was hit at 04:29 UTC and everything was resumed at 07:30. Keep at most 4 sessions in parallel.
 
 ## 3. Next actions
 | Who | Action |
