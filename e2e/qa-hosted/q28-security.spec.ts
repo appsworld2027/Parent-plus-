@@ -41,7 +41,7 @@ test('Q28-SEC-04 shipped JS bundle carries no secret keys', async ({ request, ba
   expect(js).not.toMatch(/sb_secret_[A-Za-z0-9_-]{10,}|"service_role"|eyJhbGciOi[A-Za-z0-9._-]{40,}|gsk_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|glpat-|PRIVATE KEY/);
 });
 
-test.fail('Q28-SEC-05 QA-DEF-2803 preview sends anti-framing and referrer headers', async ({ request, baseURL }) => {
+test('Q28-SEC-05 QA-DEF-2803 preview sends anti-framing and referrer headers', async ({ request, baseURL }) => {
   const h = (await request.get(baseURL ?? '/')).headers();
   expect(h['x-frame-options'] ?? h['content-security-policy'] ?? '').toMatch(/deny|sameorigin|frame-ancestors/i);
   expect(h['referrer-policy']).toBeTruthy();

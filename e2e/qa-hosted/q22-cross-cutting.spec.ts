@@ -15,7 +15,6 @@ const menuButton = (page: Page) => page.getByRole('banner').or(page.locator('bod
 
 test.describe('Q22 cross-cutting defects', () => {
   test('QA-DEF-2203 Space activates a bottom tab (ARIA tab pattern, WCAG 2.1.1)', async ({ page }) => {
-    test.fail(!process.env.Q22_NOFAIL, 'QA-DEF-2203 open: Space does nothing on tabs and radios; only Enter works');
     await coachHome(page);
     await page.getByRole('tab', { name: 'Fees', exact: true }).focus();
     await page.keyboard.press('Space');

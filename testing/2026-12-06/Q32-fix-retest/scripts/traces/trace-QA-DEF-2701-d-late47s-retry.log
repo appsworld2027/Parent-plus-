@@ -1,0 +1,35 @@
+14:59:11.889 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:59:11.893 DONE 200 /rest/v1/rpc/list_message_inbox []
+14:59:11.894 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:59:11.897 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:59:15.645 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:59:15.893 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:59:22.267 STOP
+14:59:22.545 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":5,"note_mime":"au
+14:59:22.811 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/6605e87a-aec4-4b8e-a949-7c3db1d362de.audio ------WebKitFormBoundaryw3Y0w2CMkoI2F2E6
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundaryw3Y0w2CMkoI2F2E6
+Content-Disposi
+14:59:22.807 DONE 200 /rest/v1/rpc/create_voice_note "6605e87a-aec4-4b8e-a949-7c3db1d362de"
+14:59:23.408 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/6605e87a-aec4-4b8e-a949-7c3db1d362de.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/6605e87a-aec4-4b8e-a949-7c3db1d362de.audio","Id":"636032c4-b91c-4645-b623-0336aeae2301","version":"efa40707-f7e2-4e8e-83dc-689943b75046"}
+14:59:23.416 REQ POST /functions/v1/voice-draft {"note":"6605e87a-aec4-4b8e-a949-7c3db1d362de"}
+14:59:23.416 ROUTE late:47 intercepted
+15:00:08.414 FAIL /functions/v1/voice-draft net::ERR_ABORTED
+15:00:10.416 ROUTE forwarding to server now
+15:00:17.653 ROUTE server answered 200 after 54237 ms: {"draftId":"9ba3941e-50ea-4563-8ebd-ded238b231ff","noteId":"6605e87a-aec4-4b8e-a949-7c3db1d362de","transcript":"Fictional sample feedback from the test transcri
+15:00:17.655 ROUTE delivered to app at 54239 ms
+15:00:30.601 REQ POST /storage/v1/object/list/voice-notes {"prefix":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","limit":100}
+15:00:31.407 ROUTE removed: Try again goes straight to the server
+15:00:31.404 DONE 200 /storage/v1/object/list/voice-notes []
+15:00:31.410 TRY AGAIN
+15:00:31.443 REQ POST /functions/v1/voice-draft {"note":"6605e87a-aec4-4b8e-a949-7c3db1d362de"}
+15:00:41.484 DONE 200 /functions/v1/voice-draft {"draftId":"9ba3941e-50ea-4563-8ebd-ded238b231ff","noteId":"6605e87a-aec4-4b8e-a949-7c3db1d362de","transcript":"Fictional sample feedback from the test transcriber. Nothing was recognised from the rec
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++2s Making a draft…
++48s The draft could not be made. Your recording is kept. Try again.

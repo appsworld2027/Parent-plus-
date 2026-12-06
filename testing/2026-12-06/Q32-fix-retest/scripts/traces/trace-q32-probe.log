@@ -1,0 +1,20 @@
+14:53:17.727 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:53:17.743 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:53:17.760 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:53:17.803 DONE 200 /rest/v1/rpc/list_message_inbox []
+14:53:21.265 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:53:21.587 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:53:27.882 STOP
+14:53:28.197 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":5,"note_mime":"au
+14:53:28.566 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/93f1ce8b-638f-4e5f-86ac-b467304dcbda.audio 
+14:53:28.566 DONE 200 /rest/v1/rpc/create_voice_note "93f1ce8b-638f-4e5f-86ac-b467304dcbda"
+14:53:29.299 REQ POST /functions/v1/voice-draft {"note":"93f1ce8b-638f-4e5f-86ac-b467304dcbda"}
+14:53:29.297 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/93f1ce8b-638f-4e5f-86ac-b467304dcbda.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/93f1ce8b-638f-4e5f-86ac-b467304dcbda.audio","Id":"f4ef235f-7993-4169-9988-e1cd43f849d3","version":"778a7398-b0f9-46d9-a822-d1c3d3fa13aa"}
+14:53:35.874 DONE 200 /functions/v1/voice-draft {"draftId":"892c41fd-1f1d-46f9-819b-379d1a15393d","noteId":"93f1ce8b-638f-4e5f-86ac-b467304dcbda","transcript":"Fictional sample feedback from the test transcriber. Nothing was recognised from the rec
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++2s Making a draft…
++9s Needs assigning (2) | Approve and send in app

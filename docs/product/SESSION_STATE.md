@@ -1,10 +1,10 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 6 Dec 2026, 10:50 UTC (P28) · **Parent branch:** `MM/development` @ 22a400a · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
+**Updated:** 6 Dec 2026, 15:00 UTC (P28) · **Parent branch:** `MM/development` @ df501d01 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`. Lane handovers live in the PR bodies named below, not here (feature PRs must not edit this file: it caused the merge-conflict loop; the orchestrator P28 batches).
 
 ## 1. Status
-✅ **All eight V4 gates have PASSED fresh independent reviews (6 Dec 2026).** The test register is 45 PASS, 1 pending re-derive (S-15 passes since #306), 0 fail. Nothing is live for real users. Hosted changes are on `parentplus-dev` only. Release PR #309 (`MM/development` → `main`) is waiting for the founder (one conflict from #166 on `main`, then `/approve`).
+✅ **All eight V4 gates have PASSED fresh independent reviews (6 Dec 2026).** The test register is 45 PASS, 1 pending re-derive (S-15 passes since #306), 0 fail. Nothing is live for real users. Hosted changes are on `parentplus-dev` only. Release PR #309 (`MM/development` → `main`) is waiting for the founder (one conflict from #166 on `main`, then `/approve`). **Now: QA defect fixing before M1.** Founder decision (6 Dec, via Q18): ALL QA defects are fixed and closed (register: `testing/QA_SESSION_STATE.md`, "Defect register (Q18 consolidated…)"); QA retests each on the merged preview and closes it; QA may create test accounts and adds the QA_Q20_*/Q25_* secrets itself; fictional test data stays (no cleanup, so QA-DEF-904 is won't-fix).
 
 ## 2. Roadmap (plan in `docs/product/coach-build/V4-ROADMAP-WITH-GATES.md`)
 `G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · G5 ✅ · G6 ✅ · G7 ✅ · G8 ✅`
@@ -31,20 +31,27 @@ Founder decisions on 6 Dec: urgent-case alert goes to the owner only for M1 (D-K
 **M2 (later):** V3, V7, V8 gates PASS, then the founder `/approve` decision for `main`.
 
 ## 2d. Done since the 5 Dec stop (6 Dec 2026)
-Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #296, #298, #299, #291, #292, #300, #301, #302, #303, #304, #305, #306, #307, #308, #310, #312, #313, #314, #315, #316, #317, #318. Hosted on parentplus-dev and read back: 202612051202, 202612051880, 202612061000 (×2), 202612061100, 202612061200, 202612061900. 61 closed sessions archived. The 5-hour usage limit was hit at 04:29 UTC and everything was resumed at 07:30. Keep at most 4 sessions in parallel.
+Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #296, #298, #299, #291, #292, #300, #301, #302, #303, #304, #305, #306, #307, #308, #310, #312, #313, #314, #315, #316, #317, #318. Hosted on parentplus-dev and read back: 202612051202, 202612051880, 202612061000 (×2), 202612061100, 202612061200, 202612061900, 202612061300 (QA-DEF-2410, P101; checkpoint db69f1d9 first; rollback = the trial_enrol_seat_guard body from 202612051540_trial_fixes.sql). 61 closed sessions archived. The 5-hour usage limit was hit at 04:29 UTC and everything was resumed at 07:30. Keep at most 4 sessions in parallel.
+
+**Defect fixing (6 Dec afternoon).** Merged after a P28 independent review workflow (fresh reviewers + refutation pass): #324 (1907/2206, 1908/2207), #325 (2003, 2007 partial), #327 (2101, 601, PAR-007, parent 509), #328 (2203, 2205; its 2209 ellipsis was rejected), #331 (2803, 2903 headers), #332 (1903, 2701 partial: a very late draft can still say "recording kept"), #333 (2410; candidate 202612061300 NOT yet applied, P101 applies it). QA pin removals: #326, #329. #330 (502, 503, 509 Coach, PAR-008, 2209 coach) review PASS (PR comment); contract-lock red only for a legitimate test replacement → waiting on the founder's click. Verification of MM 881e484 found new defects: AuthGate update-password copy, receipt UTC date when paid_on is null (both queued with P101). Lane plan (disjoint files): P101 auth/voice/top bar/fees and roster screens; P102 DB guards and quick start; P103 schedule, attendance, My Week; P104 menu views and support page; next round: lane D (families, trials, provider, money panel, messages) and a parent-app lane once P101 releases `src/parent/ParentApp.tsx`. Not fixable without the founder: 2202 (locked acceptance selector), 2513 (wording decision), 2804 (paid plan, rejected under no-budget). Branches fix/p100-* are merged; renaming them to Delete/* was refused, so they are on the founder deletion list.
 
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI (P28)** | Merge P97's evidence PR (screens and register). Test the M1 preview. Keep #309 current. |
-| **Founder** | (1) Test M1 on the preview (section 2c). (2) Release #309: resolve its one conflict (keep MM's side), then merge with `/approve`. (3) Delete the merged branches listed in the 6 Dec branch audit. (4) Accept or reject the screen differences listed in V4_DELTA and the G4 README. |
+| **AI (P28)** | Review and merge lane PRs from P101–P104 one at a time; start lane D and the parent-app lane as lanes finish (keep about 4 Active); tell QA the fixed IDs per PR; post the M1 preview when the S2 defects are closed. Keep #309 current. |
+| **Founder** | (0) Merge #330 (contract-lock click; review PASS on the PR). (1) Test M1 on the preview (section 2c). (2) Release #309: resolve its one conflict (keep MM's side), then merge with `/approve`. (3) Delete the merged branches listed in the 6 Dec branch audit. (4) Accept or reject the screen differences listed in V4_DELTA and the G4 README. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P100)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P105)
 All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
 | # | Tag | Session title (exact) | State at stop |
 |---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | Owns the backlog in section 2d |
 |  └ P93 | Closed | `Closed \| P93 \| Test integrity (S-44 sync, register refresh)` | Handover 6 Dec: synced #293/#294 (both merged via #294 4ad87d4; #293 closed as superseded); committed `testing/v4/tools/derive-register.mjs` (tests in `testing/v4/unit/tools/`); REGISTER re-derived (#304 at 8c6c805, then again at 20b88eb after #299/#302): 44 PASS, 2 BLOCKED (S-15 P42; S-30 P36), 0 fail, 0 not run; `check:v4-clock` +60 and +400 PASS (2964 + 2 expected fail; the +60 attendance time bomb was fixed in e09af98). Next for the lane: re-run `node testing/v4/tools/derive-register.mjs --run` after each lane merge (for example #295 S-16) |
+|  └ P100 | Closed | `Closed \| P100 \| Defect fixes before M1` | Merged #324, #325, #327, #328 (two before review); opened #330–#333; handed over to P101 at 14:19 UTC |
+|  &nbsp;&nbsp;└ P101 | **Active** | `Active \| P101 \| Defect fix lane (M1)` | Auth, voice, top bar, fees and roster screens; applies 202612061300 to dev |
+|  └ P102 | **Active** | `Active \| P102 \| DB guards and quick start` | 2401, 2408, 2504, 301, 2415, 2512; migration-number owner |
+|  └ P103 | **Active** | `Active \| P103 \| Schedule, attendance and My Week` | 1901, 1906, 1910, 2601, 2602, 1911, 2604 |
+|  └ P104 | **Active** | `Active \| P104 \| Menu views and support page` | 902, 1912, 2907, 2505, 2506 |
 | P45, P74, P81, P88, P90 | Closed | lane sessions | Handovers received 5 Dec 20:44-21:11 UTC; their content is in section 2d (branches, heads, next steps) |
 
 QA chain (separate from P28): see testing/QA_SESSION_STATE.md
