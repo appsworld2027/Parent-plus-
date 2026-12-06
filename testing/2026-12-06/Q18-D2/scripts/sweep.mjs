@@ -1,14 +1,14 @@
 // node sweep.mjs <w>x<h> [parity]  -> coach screens: overflow, clipped controls, requests, timings, screenshots
 import {launch,BASE,DIR} from './lib.mjs'; import fs from 'node:fs';
 const [size,mode]=process.argv.slice(2); const [w,h]=size.split('x').map(Number);
-const EMAIL='qa-q29-r1-coach@example.test', PW='QaQ29-Str0ng!Pass-2026';
+const EMAIL='qa-q29-r1-coach@example.test', PW=process.env.QA_PW;
 const b=await launch();
 const MENU=[['families','Families'],['workshops','Workshops'],['journeys','All coach journeys'],['path','My Teaching Path'],['cards','Child cards'],['class-page','My Class Page'],['waitlist','Waitlist and seats'],['my-week','My Week'],['packs-terms-camps','Packs, terms, camps'],['quick-start','Quick start'],['reports','Reports'],['messages','Messages and announcements'],['updates','Updates'],['trials','Trials'],['batches','Batches'],['profile','Profile and verification'],['listing','Listing'],['staff','Staff and roles'],['support','Support and safety'],['settings','Settings and account'],['activity','Activity history']];
 const out=[]; const cons=[]; let reqs=[];
 function hook(p){ p.on('console',m=>{if(m.type()==='error')cons.push(m.text().slice(0,160))}); p.on('request',r=>reqs.push(r.url())); p.on('requestfailed',r=>cons.push('REQFAILED '+(r.failure()?.errorText)+' '+r.url().slice(0,110))); p.on('response',r=>{if(r.status()>=400)cons.push('HTTP '+r.status()+' '+r.url().slice(0,120))}); }
 async function measure(p,name,t0){
   await p.waitForTimeout(300);
-  await p.waitForFunction(()=>!/Loading(…|\.\.\.)/.test(document.body.innerText),null,{timeout:15000}).catch(()=>console.log('  still Loading at 15s:',name));
+  await p.waitForFunction(()=>!/Loading|Checking…/.test(document.body.innerText)&&!document.querySelector('[role=progressbar]'),null,{timeout:15000}).catch(()=>console.log('  still Loading at 15s:',name));
   const settle=Date.now()-t0; await p.waitForLoadState('networkidle',{timeout:8000}).catch(()=>{}); await p.waitForTimeout(400);
   const m=await p.evaluate(()=>{ const W=innerWidth; const de=document.documentElement;
     const ctr=[...document.querySelectorAll('button,[role=button],[role=tab],a[href],input,textarea,select')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0});
@@ -34,7 +34,7 @@ await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:30000}); con
 await p.getByRole('button',{name:/Dismiss/}).first().click({timeout:3000}).catch(()=>{});
 await measure(p,'today',t0); out.at(-1).first_usable_ms=firstUsable;
 for(const tab of ['Schedule','Post','Students','Fees']){ reqs=[]; t0=Date.now(); await p.getByRole('tab',{name:tab,exact:true}).click(); await measure(p,tab.toLowerCase(),t0); }
-const todayRevisit=[]; async function home(){ reqs=[]; await p.getByRole('tab',{name:'Today',exact:true}).click(); await p.waitForTimeout(1200); todayRevisit.push(reqs.length); }
+const todayRevisit=[]; async function home(){ reqs=[]; const t=Date.now(); await p.getByRole('tab',{name:'Today',exact:true}).click(); await p.waitForTimeout(300); await p.waitForFunction(()=>!/Loading|Checking…/.test(document.body.innerText)&&!document.querySelector('[role=progressbar]'),null,{timeout:25000}).catch(()=>{}); todayRevisit.push([reqs.length,Date.now()-t]); }
 await home(); reqs=[]; t0=Date.now(); await p.getByText('☰').click(); await measure(p,'menu',t0);
 for(const [name,label] of MENU){ await home(); await p.getByText('☰').click(); await p.waitForTimeout(500);
   if(!await p.getByRole('button',{name:label}).first().isVisible()){ await home(); await p.getByText('☰').click(); await p.waitForTimeout(1500);} 

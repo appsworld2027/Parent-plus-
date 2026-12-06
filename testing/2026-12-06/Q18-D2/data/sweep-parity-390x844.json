@@ -1,37 +1,115 @@
 {
  "todayRevisit": [
-  53,
-  53,
-  53,
-  53,
-  46,
-  53,
-  51,
-  53,
-  53,
-  41,
-  41,
-  0,
-  53,
-  51,
-  53,
-  49,
-  41,
-  41,
-  41,
-  41,
-  41,
-  41,
-  41,
-  0,
-  4,
-  41
+  [
+   53,
+   1804
+  ],
+  [
+   53,
+   1465
+  ],
+  [
+   53,
+   1162
+  ],
+  [
+   52,
+   1084
+  ],
+  [
+   53,
+   2312
+  ],
+  [
+   53,
+   2440
+  ],
+  [
+   53,
+   4683
+  ],
+  [
+   48,
+   15080
+  ],
+  [
+   53,
+   3582
+  ],
+  [
+   53,
+   1987
+  ],
+  [
+   53,
+   2731
+  ],
+  [
+   0,
+   338
+  ],
+  [
+   45,
+   15087
+  ],
+  [
+   53,
+   3048
+  ],
+  [
+   53,
+   2544
+  ],
+  [
+   53,
+   1635
+  ],
+  [
+   53,
+   1357
+  ],
+  [
+   53,
+   1744
+  ],
+  [
+   53,
+   2137
+  ],
+  [
+   46,
+   15098
+  ],
+  [
+   53,
+   3476
+  ],
+  [
+   53,
+   6936
+  ],
+  [
+   53,
+   3275
+  ],
+  [
+   53,
+   4960
+  ],
+  [
+   0,
+   351
+  ],
+  [
+   0,
+   355
+  ]
  ],
  "out": [
   {
    "screen": "sign-in",
    "size": "390x844",
-   "settle_ms": 969,
+   "settle_ms": 988,
    "requests": 3,
    "pageOverflowX": 0,
    "clipped": [],
@@ -43,7 +121,7 @@
   {
    "screen": "sign-up",
    "size": "390x844",
-   "settle_ms": 577,
+   "settle_ms": 522,
    "requests": 3,
    "pageOverflowX": 0,
    "clipped": [],
@@ -55,7 +133,7 @@
   {
    "screen": "forgot-password",
    "size": "390x844",
-   "settle_ms": 1457,
+   "settle_ms": 1359,
    "requests": 3,
    "pageOverflowX": 0,
    "clipped": [],
@@ -67,21 +145,21 @@
   {
    "screen": "today",
    "size": "390x844",
-   "settle_ms": 6594,
-   "requests": 51,
+   "settle_ms": 8532,
+   "requests": 56,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 27,
+   "controls": 37,
    "shot": "screenshots/PARITY-today--app.png",
-   "first_usable_ms": 3861
+   "first_usable_ms": 6398
   },
   {
    "screen": "schedule",
    "size": "390x844",
-   "settle_ms": 2093,
-   "requests": 12,
+   "settle_ms": 1561,
+   "requests": 7,
    "pageOverflowX": 0,
    "clipped": [
     "Tue, 8 Dec [365..446]",
@@ -101,7 +179,7 @@
   {
    "screen": "post",
    "size": "390x844",
-   "settle_ms": 364,
+   "settle_ms": 384,
    "requests": 5,
    "pageOverflowX": 0,
    "clipped": [],
@@ -113,31 +191,31 @@
   {
    "screen": "students",
    "size": "390x844",
-   "settle_ms": 371,
-   "requests": 6,
-   "pageOverflowX": 0,
-   "clipped": [],
-   "nClipped": 0,
-   "hiddenOverflowDivs": 0,
-   "controls": 12,
-   "shot": "screenshots/PARITY-students--app.png"
-  },
-  {
-   "screen": "fees",
-   "size": "390x844",
-   "settle_ms": 396,
-   "requests": 12,
+   "settle_ms": 660,
+   "requests": 11,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
    "controls": 20,
+   "shot": "screenshots/PARITY-students--app.png"
+  },
+  {
+   "screen": "fees",
+   "size": "390x844",
+   "settle_ms": 15389,
+   "requests": 7,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 21,
    "shot": "screenshots/PARITY-fees--app.png"
   },
   {
    "screen": "menu",
    "size": "390x844",
-   "settle_ms": 404,
+   "settle_ms": 389,
    "requests": 0,
    "pageOverflowX": 0,
    "clipped": [],
@@ -155,25 +233,25 @@
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 8,
+   "controls": 11,
    "shot": "screenshots/PARITY-families--app.png"
   },
   {
    "screen": "workshops",
    "size": "390x844",
-   "settle_ms": 362,
+   "settle_ms": 652,
    "requests": 2,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 8,
+   "controls": 15,
    "shot": "screenshots/PARITY-workshops--app.png"
   },
   {
    "screen": "journeys",
    "size": "390x844",
-   "settle_ms": 350,
+   "settle_ms": 340,
    "requests": 0,
    "pageOverflowX": 0,
    "clipped": [],
@@ -185,7 +263,7 @@
   {
    "screen": "path",
    "size": "390x844",
-   "settle_ms": 365,
+   "settle_ms": 647,
    "requests": 11,
    "pageOverflowX": 0,
    "clipped": [],
@@ -197,7 +275,7 @@
   {
    "screen": "cards",
    "size": "390x844",
-   "settle_ms": 351,
+   "settle_ms": 1104,
    "requests": 11,
    "pageOverflowX": 0,
    "clipped": [],
@@ -209,7 +287,7 @@
   {
    "screen": "class-page",
    "size": "390x844",
-   "settle_ms": 367,
+   "settle_ms": 1886,
    "requests": 2,
    "pageOverflowX": 0,
    "clipped": [],
@@ -221,7 +299,7 @@
   {
    "screen": "waitlist",
    "size": "390x844",
-   "settle_ms": 357,
+   "settle_ms": 329,
    "requests": 0,
    "pageOverflowX": 0,
    "clipped": [],
@@ -233,7 +311,7 @@
   {
    "screen": "my-week",
    "size": "390x844",
-   "settle_ms": 374,
+   "settle_ms": 481,
    "requests": 4,
    "pageOverflowX": 0,
    "clipped": [],
@@ -245,31 +323,31 @@
   {
    "screen": "packs-terms-camps",
    "size": "390x844",
-   "settle_ms": 468,
+   "settle_ms": 15351,
    "requests": 7,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 20,
+   "controls": 21,
    "shot": "screenshots/PARITY-packs-terms-camps--app.png"
   },
   {
    "screen": "quick-start",
    "size": "390x844",
-   "settle_ms": 15117,
-   "requests": 42,
+   "settle_ms": 1844,
+   "requests": 53,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 29,
+   "controls": 40,
    "shot": "screenshots/PARITY-quick-start--app.png"
   },
   {
    "screen": "reports",
    "size": "390x844",
-   "settle_ms": 1021,
+   "settle_ms": 591,
    "requests": 2,
    "pageOverflowX": 0,
    "clipped": [],
@@ -281,7 +359,7 @@
   {
    "screen": "messages",
    "size": "390x844",
-   "settle_ms": 372,
+   "settle_ms": 900,
    "requests": 3,
    "pageOverflowX": 0,
    "clipped": [],
@@ -293,7 +371,7 @@
   {
    "screen": "updates",
    "size": "390x844",
-   "settle_ms": 346,
+   "settle_ms": 375,
    "requests": 5,
    "pageOverflowX": 0,
    "clipped": [],
@@ -305,7 +383,7 @@
   {
    "screen": "trials",
    "size": "390x844",
-   "settle_ms": 587,
+   "settle_ms": 646,
    "requests": 2,
    "pageOverflowX": 0,
    "clipped": [],
@@ -317,7 +395,7 @@
   {
    "screen": "batches",
    "size": "390x844",
-   "settle_ms": 408,
+   "settle_ms": 668,
    "requests": 11,
    "pageOverflowX": 0,
    "clipped": [],
@@ -329,44 +407,44 @@
   {
    "screen": "profile",
    "size": "390x844",
-   "settle_ms": 364,
+   "settle_ms": 375,
    "requests": 1,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 8,
+   "controls": 17,
    "shot": "screenshots/PARITY-profile--app.png"
   },
   {
    "screen": "listing",
    "size": "390x844",
-   "settle_ms": 351,
+   "settle_ms": 583,
    "requests": 1,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 8,
+   "controls": 10,
    "shot": "screenshots/PARITY-listing--app.png"
   },
   {
    "screen": "staff",
    "size": "390x844",
-   "settle_ms": 15049,
-   "requests": 2,
+   "settle_ms": 13414,
+   "requests": 5,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 10,
+   "controls": 14,
    "shot": "screenshots/PARITY-staff--app.png"
   },
   {
    "screen": "support",
    "size": "390x844",
-   "settle_ms": 6141,
-   "requests": 5,
+   "settle_ms": 543,
+   "requests": 7,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
@@ -377,19 +455,19 @@
   {
    "screen": "settings",
    "size": "390x844",
-   "settle_ms": 15032,
-   "requests": 3,
+   "settle_ms": 450,
+   "requests": 1,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 12,
+   "controls": 14,
    "shot": "screenshots/PARITY-settings--app.png"
   },
   {
    "screen": "activity",
    "size": "390x844",
-   "settle_ms": 360,
+   "settle_ms": 364,
    "requests": 0,
    "pageOverflowX": 0,
    "clipped": [],
@@ -401,54 +479,72 @@
   {
    "screen": "speak",
    "size": "390x844",
-   "settle_ms": 358,
+   "settle_ms": 407,
    "requests": 5,
    "pageOverflowX": 0,
    "clipped": [],
    "nClipped": 0,
    "hiddenOverflowDivs": 0,
-   "controls": 9,
+   "controls": 27,
    "shot": "screenshots/PARITY-speak--app.png"
+  },
+  {
+   "screen": "unwell",
+   "size": "390x844",
+   "settle_ms": 720,
+   "requests": 5,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 40,
+   "shot": "screenshots/PARITY-unwell--app.png"
+  },
+  {
+   "screen": "followups",
+   "size": "390x844",
+   "settle_ms": 306,
+   "requests": 0,
+   "pageOverflowX": 0,
+   "clipped": [],
+   "nClipped": 0,
+   "hiddenOverflowDivs": 0,
+   "controls": 40,
+   "shot": "screenshots/PARITY-followups--app.png"
+  },
+  {
+   "screen": "attendance",
+   "size": "390x844",
+   "settle_ms": 1247,
+   "requests": 13,
+   "pageOverflowX": 0,
+   "clipped": [
+    "Tue, 8 Dec [365..446]",
+    "Wed, 9 Dec [452..539]",
+    "Thu, 10 Dec [545..631]",
+    "Fri, 11 Dec [637..714]",
+    "Sat, 12 Dec [720..803]",
+    "Sun, 13 Dec [809..896]",
+    "Mon, 14 Dec [902..992]",
+    "Tue, 15 Dec [998..1083]"
+   ],
+   "nClipped": 10,
+   "hiddenOverflowDivs": 0,
+   "controls": 31,
+   "shot": "screenshots/PARITY-attendance--app.png"
   }
  ],
  "console": [
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/owner_notices?select=id%2Cacademy_id%2Ccase_id%2Ckind%2Crefer",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_families",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Cr",
+  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchive",
+  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_i",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cen",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons?select=id%2Clesson_date%2Cstart_time%2C",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at%2Cprofici",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts?select=student_id%2Cname%2Cemail%2Cphone&aca",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchive",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus%2Cattendance_re",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id&academy_id=eq.eb69a448-8b50-41f6-a7b3-",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups?select=id%2Ctitle%2Ckind%2Cstudent_id%2Cdue_o",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_signals?select=id%2Cstudent_id%2Ckind%2Cchanged_at&aca",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_i",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_parent_requests",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname&academy_id=eq.eb69a448-8b50-41f6-a7b",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances?select=*&academy_id=eq.eb69a448-8b50-41f",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Carchived_at&academy_id=eq.eb69a44",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Cmonthly_fee_paise%2Carchived_at&ac",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_disputes?select=invoice_id&academy_id=eq.eb69a448",
   "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/attendance?select=session_id%2Cstudent_id%2Cstatus&academy_id",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_feedback_reactions",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&acad",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/list_message_inbox",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus&academy_id=eq.e",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/voice_drafts?select=id%2Ccreated_at%2Cacademy_id%2Cvoice_note",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Cstatus%2Crecorded_at&academy_id=eq.e",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Ccreated_at&academy_id=eq.eb69a448-8b",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observation_recipients?select=observation_id%2Cstudent_id&aca",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances?select=id%2Cenrolment_id&academy_id=eq.e",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_photos?select=entity_id%2Cobject_path&academy_id=eq.eb6",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_my_provider_profile",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_my_provider_listing",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/list_staff",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/list_assistants",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpau",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academy_holidays?select=id%2Con_date%2Cname&academy_id=eq.eb6",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Crecorded_at&academy_id=eq.eb69a448-8",
-  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/attendance?select=student_id&academy_id=eq.eb69a448-8b50-41f6"
+  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/announcement_audience",
+  "REQFAILED net::ERR_ABORTED https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpau"
  ]
 }

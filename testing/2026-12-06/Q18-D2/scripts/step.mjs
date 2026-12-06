@@ -1,6 +1,6 @@
 // usage: node step.mjs <coach|parent> <w>x<h> '<js body using p>'
 import {launch,BASE,dump,shot,DIR} from './lib.mjs';
-export const EMAIL={coach:'qa-q29-r1-coach@example.test',parent:'qa-q29-r1-parent@example.test'}; const PW='QaQ29-Str0ng!Pass-2026';
+export const EMAIL={coach:'qa-q29-r1-coach@example.test',parent:'qa-q29-r1-parent@example.test'}; const PW=process.env.QA_PW;
 const [role,size,body]=process.argv.slice(2); const [w,h]=size.split('x').map(Number);
 const b=await launch(); const ctx=await b.newContext({viewport:{width:w,height:h}}); const p=await ctx.newPage();
 p.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,200))});
