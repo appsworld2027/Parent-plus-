@@ -36,6 +36,14 @@ function Field({ label, value, onChange, disabled, money = false, max = 10 }: { 
     editable={!disabled} maxLength={max} autoCorrect={false} autoCapitalize="none" keyboardType={money ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
+// QA-DEF-2211: the payment method is a radio group; the selection is announced by aria-checked, not only as text.
+type Method = 'cash' | 'bank' | 'upi' | 'other';
+function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (value: Method) => void; disabled: boolean }) {
+  return <View accessibilityRole="radiogroup" aria-labelledby="fee-method-label" style={s.methods}>
+    {(['cash', 'bank', 'upi', 'other'] as const).map(m => <Pressable key={m} accessibilityRole="radio" aria-checked={value === m} accessibilityState={{ checked: value === m, disabled }} disabled={disabled}
+      onPress={() => onChange(m)} style={[s.button, value !== m && s.soft, disabled && { opacity: 0.5 }]}><Text style={[s.buttonText, value !== m && s.softText]}>{m.toUpperCase()}</Text></Pressable>)}
+  </View>;
+}
 export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onViewChange }: {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
@@ -336,7 +344,9 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
     </> : view === 'plan' ? <>
       <PaymentSettingsForm academy={academy.id} />
-      <FeePlanVersionCard academy={academy.id} batches={(context?.batches ?? []).filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
+      {/* QA-DEF-2004: wait for the batches before the plan card decides there are none. */}
+      {context ? <FeePlanVersionCard academy={academy.id} batches={context.batches.filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
+        : <View style={s.card}><ActivityIndicator accessibilityLabel="Loading your batches" /><Text style={s.body}>Loading your batches…</Text></View>}
       <FeePlanCard defaultOpen />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'recon' ? <>
@@ -360,8 +370,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Text style={s.title}>Pending: {formatFee(collectTarget.pending)}</Text>
       <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={value=>{setAmount(value);setDirty(true);}} />
       <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={value=>{setDate(value);setDirty(true);}} />
-      <Text style={s.label}>Received via</Text>
-      {(['cash','bank','upi','other'] as const).map(value=><Button key={value} label={`${value.toUpperCase()}${method===value?' · selected':''}`} soft={method!==value} disabled={disabled} onPress={()=>{setMethod(value);setDirty(true);}} />)}
+      <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+      <MethodChips value={method} disabled={disabled} onChange={value=>{setMethod(value);setDirty(true);}} />
       <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={value=>{setReference(value);setDirty(true);}} />
       <Text style={s.body}>Record money already received outside the app. The monthly charge and receipt are saved together; you do not need to create an invoice first.</Text>
       <Button label="Review fee received" disabled={disabled} onPress={review} />
@@ -387,8 +397,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
           <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={text => { setDate(text); setDirty(true); }} />
-          <Text style={s.label}>Received via</Text>
-          {(['cash', 'bank', 'upi', 'other'] as const).map(value => <Button key={value} label={`${value.toUpperCase()}${method === value ? ' · selected' : ''}`} soft={method !== value} disabled={disabled} onPress={() => { setMethod(value); setDirty(true); }} />)}
+          <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+          <MethodChips value={method} disabled={disabled} onChange={value => { setMethod(value); setDirty(true); }} />
           <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={text => { setReference(text); setDirty(true); }} />
           <Text style={s.body}>Only record money you have already received. This app does not collect or independently verify it.</Text>
           <Button label="Save receipt" disabled={disabled} onPress={saveReceipt} />
@@ -446,6 +456,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
   </View>;
 }
 const s = StyleSheet.create({
+  methods: { gap: 8 },
   headline:{flexDirection:'row',alignItems:'baseline',gap:8},summaryHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:12},heroLabel:{color:c.muted,fontSize:12,lineHeight:18},heroAmount:{color:c.text,fontSize:24,letterSpacing:-0.8,fontWeight:'700'},metricRow:{flexDirection:'row',justifyContent:'space-between',gap:12,flexWrap:'wrap'},metricValue:{color:c.text,fontSize:19,letterSpacing:-0.6,fontWeight:'700'},moneyValue:{color:c.text,fontSize:19,fontWeight:'700'},monthRow:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},batchHeading:{gap:6},
   root:{gap:16},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},heading:{color:c.text,fontSize:30,lineHeight:31.5,letterSpacing:-1.2,fontWeight:'700'},title:{color:c.text,fontSize:15.5,fontWeight:'700',letterSpacing:-0.2},
   body:{color:c.muted,fontSize:13,lineHeight:20},caption:{color:c.muted,fontSize:11.5,lineHeight:17},card:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:14},
