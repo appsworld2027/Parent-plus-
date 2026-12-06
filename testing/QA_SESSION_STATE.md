@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 6 Dec 2026 (Q18) · **Base:** `MM/development` @ 605aba0f · **Preview under test:** READY `dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa` (githubCommitSha 605aba0f8dd6, verified via Vercel connector) at https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app · **Next Q index:** Q24 (Q18 orchestrator; Q19-Q22 lanes A-D; Q23 independent reviewer lane E). Q12 was reserved for a reviewer but never ran; Q14-Q17 and `qa/run-20261206-*` do not exist (checked 6 Dec), so nothing to reuse from them.
+**Updated:** 6 Dec 2026 (Q18) · **Base:** `MM/development` @ 605aba0f · **Preview under test:** READY `dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa` (githubCommitSha 605aba0f8dd6, verified via Vercel connector) at https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app · **Next Q index:** Q30 (Q18 orchestrator; lanes Q19-Q22, Q24-Q29; Q23 independent reviewer lane E). Q12 was reserved for a reviewer but never ran; Q14-Q17 and `qa/run-20261206-*` do not exist (checked 6 Dec), so nothing to reuse from them.
 
 ## Sessions
 | # | Tag | Session title | Purpose | Note |
@@ -24,10 +24,16 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 | # | Tag | Session title (exact) | Type (session / helper agent) | Parent | Branch | Purpose | State / next step |
 |---|---|---|---|---|---|---|---|
 | Q18 | **active** | `Active \| Q18 \| QA Orchestrator` | session | - | ccr-864109a0-wy4gpp (integration, PR into MM/development) | full QA cycle on 605aba0f: lanes, integration, review, report | running |
-|   Q19 | active | `Claude QA \| Q19 \| Coach V1-V4` | helper agent | Q18 | qa/q18-lane-a | lane A rows (LANE_ROWS.csv) | running |
-|   Q20 | active | `Claude QA \| Q20 \| Coach V5-V8` | helper agent | Q18 | qa/q18-lane-b | lane B rows | running |
-|   Q21 | active | `Claude QA \| Q21 \| Parent app` | helper agent | Q18 | qa/q18-lane-c | lane C rows | running |
-|   Q22 | active | `Claude QA \| Q22 \| Cross-cutting` | helper agent | Q18 | qa/q18-lane-d | lane D rows | running |
+|   Q19 | active | `Claude QA \| Q19 \| Coach V1-V4` | helper agent | Q18 | qa/q18-lane-a | lane A1: login, Today shell/nav/tiles, needs-you, end of day (394) | running |
+|   Q20 | active | `Claude QA \| Q20 \| Coach V5-V8` | helper agent | Q18 | qa/q18-lane-b | lane B1: families, roster, fees, UPI, receipts, reminders, packs (420) | running |
+|   Q21 | active | `Claude QA \| Q21 \| Parent app` | helper agent | Q18 | qa/q18-lane-c | lane C: Parent app + family isolation + PRD trace (397) | running |
+|   Q22 | active | `Claude QA \| Q22 \| Cross-cutting` | helper agent | Q18 | qa/q18-lane-d | lane D1: accessibility, keyboard, usability, device (321) | running |
+|   Q24 | active | `Claude QA \| Q24 \| Coach growth and trials` | helper agent | Q18 | qa/q18-lane-b2 | lane B2: business, onboarding, provider, coach page, class share, trials (493) | running |
+|   Q25 | active | `Claude QA \| Q25 \| Coach progress, reports, menu` | helper agent | Q18 | qa/q18-lane-b3 | lane B3: path, child card, reports, menu, staff, safety, support, export, push (490) | running |
+|   Q26 | active | `Claude QA \| Q26 \| Coach classes and attendance` | helper agent | Q18 | qa/q18-lane-a2 | lane A2: classes, schedule, attendance, announcements, reminders (411) | running |
+|   Q27 | active | `Claude QA \| Q27 \| Coach voice and media` | helper agent | Q18 | qa/q18-lane-a3 | lane A3: voice feedback, observations, media, check-ins (128) | running |
+|   Q28 | active | `Claude QA \| Q28 \| Security and role isolation` | helper agent | Q18 | qa/q18-lane-s | lane S: authorization, security, privacy rows of all coach features (389) | running |
+|   Q29 | active | `Claude QA \| Q29 \| Parity, responsive, performance` | helper agent | Q18 | qa/q18-lane-d2 | lane D2: prototype parity, visual, responsive, compatibility, performance (247) | running |
 |   Q23 | planned | `Claude QA \| Q23 \| Independent reviewer` | helper agent | Q18 | none (read-only, report into Q18) | lane E, after A-D | waiting |
 
 Closed (history in Git): Q1 to Q11, Q13.
@@ -105,8 +111,8 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - Taken Q18 (free); header said next Q12 although Q13 had run: stale, corrected.
 - Pack completeness: S_TRACE covers S-01..S-46, every trace id exists in the pack. 12 rows lacked preconditions/input/expected: filled in `docs/product/{coach-plus-restyle,pause-resume,trial-guards}/SCENARIOS.csv`; 110 recorded pack results archived to `testing/2026-12-06/Q18-orchestrator/pack-results-archived-before-rebuild.csv` (the report overlays them); pack rebuilt: 86 features, 3,690 scenarios, 0 rows missing preconditions, data, steps or expected.
 - `npm run qa:ai:coverage`: 87 PRD sub-features, 60 traced to a feature folder, 27 (P1.1-P11.3 Parent side) traced only by the AI-drafted `parent-prd-trace` slug (242 rows), which the tool excludes by design. Counted as covered-by-draft; lane C refines them hands-on and marks ORACLE-MISSING where PRD + Aurora prototype do not settle a row.
-- Lane split by `testing/2026-12-06/Q18-orchestrator/LANE_ROWS.csv` (disjoint): A 1,081 (Coach V1-V4), B 1,644 (Coach V5-V8), C 397 (Parent), D 568 (all accessibility/performance/compatibility/usability/device/visual rows). Lanes write their own `testing/2026-12-06/Q18-<lane>/` folder and only their rows in the pack.
-- Branch cap: rename to `Delete/...` refused (HTTP 403, gh api proxy). Merged and retirable: qa/ai-qa-automation, qa/coach-v1-v4, qa/coach-v5-v8, qa/cross-cutting, qa/parent-app, qa/qa-report, qa/test-pack-data. Unmerged stale: qa/consolidated-20261203, qa/reports, qa/hosted-journey-assertion-repair-20261204 (founder rename). Q18 opens 4 lane branches; integration rides on the session branch `ccr-864109a0-wy4gpp`, not a fifth qa/* branch.
+- Lane split by `testing/2026-12-06/Q18-orchestrator/LANE_ROWS.csv` (disjoint). First cut A/B/C/D; re-cut the same day after the founder raised the branch cap to 20 and asked for rigorous, complete testing: A1 394, A2 411, A3 128, B1 420, B2 493, B3 490, C 397, D1 321, D2 247, S 389 (ten lanes, within the ten-active-children cap). Lanes write their own `testing/2026-12-06/Q18-<lane>/` folder and only their rows in the pack.
+- Branch cap: rename to `Delete/...` refused (HTTP 403, gh api proxy). Merged and retirable: qa/ai-qa-automation, qa/coach-v1-v4, qa/coach-v5-v8, qa/cross-cutting, qa/parent-app, qa/qa-report, qa/test-pack-data. Unmerged stale: qa/consolidated-20261203, qa/reports, qa/hosted-journey-assertion-repair-20261204 (founder rename). Founder (6 Dec, chat): up to 20 branches allowed. Q18 opens 10 lane branches; integration rides on the session branch `ccr-864109a0-wy4gpp`, not a fifth qa/* branch.
 - Nested sessions: run as helper agents (Agent tool) in clones `/home/claude/qa-q<n>`; no scheduler.
 
 ## Q6 run 1 outcome (5 Dec)
