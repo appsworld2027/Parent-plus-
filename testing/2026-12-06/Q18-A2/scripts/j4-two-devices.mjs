@@ -1,0 +1,43 @@
+// Q26 J4: offline draft -> reconnect (no silent send) -> other device saves -> stale save refused; two-device correction race.
+import { browser, session, shot, text, toClasses } from './jlib.mjs';
+const b = await browser();
+const A = await session(b, 'qa-q26-r1-coach@example.test'); const B = await session(b, 'qa-q26-r1-coach@example.test');
+async function openCls(S, day, label) { await toClasses(S.page); if (day) { await S.page.getByRole('button', { name: 'Jump to a date' }).click(); await S.page.getByLabel('Class date (YYYY-MM-DD)').fill(day); await S.page.getByRole('button', { name: 'Show date' }).click(); await S.page.waitForTimeout(2500); } await S.page.getByRole('button', { name: label }).click(); await S.page.getByText(/marked/).first().waitFor(); await S.page.waitForTimeout(1500); }
+const L = 'Attendance for Clay Saturday Q26 at 23:30';
+await openCls(A, '2026-12-31', L); await openCls(B, '2026-12-31', L);
+const p = A.page, q = B.page;
+console.log('31 Dec attendance screen', (await text(p)).match(/[^\n]*(marked|future|not started|class day)[^\n]*/gi));
+for (const n of ['Aarav', 'Kiara', 'Ria']) await p.getByRole('radio', { name: `${n} Test: present` }).click();
+await A.ctx.setOffline(true); await p.getByRole('button', { name: 'Save attendance to class' }).click(); await p.waitForTimeout(2500);
+await shot(p, 'core-classes-attendance-V4-S-17--06-offline-draft');
+await A.ctx.setOffline(false); const w1 = A.log.writes.length; await p.waitForTimeout(5000);
+console.log('RECONNECT silent sends', A.log.writes.slice(w1), (await text(p)).match(/[^\n]*(review|draft|offline|online)[^\n]*/gi));
+await shot(p, 'core-classes-attendance-X-020--04-reconnected-no-silent-send');
+for (const n of ['Aarav', 'Kiara', 'Ria']) await q.getByRole('radio', { name: `${n} Test: absent` }).click();
+await q.getByRole('button', { name: 'Save attendance to class' }).click(); await q.waitForTimeout(4000);
+console.log('B saved', (await text(q)).split('\n').slice(0, 2).join(' | '));
+const w2 = A.log.writes.length; const s = p.getByRole('button', { name: 'Save attendance to class' });
+console.log('A save enabled?', await s.isEnabled().catch(() => 'n/a'));
+await s.click({ timeout: 5000 }).catch(e => console.log('A click', String(e).split('\n')[0])); await p.waitForTimeout(5000);
+console.log('A STALE', (await text(p)).split('\n').slice(0, 3).join(' | '), A.log.writes.slice(w2));
+await shot(p, 'core-classes-attendance-V4-S-17--07-stale-second-device');
+const C = await session(b, 'qa-q26-r1-coach@example.test'); await openCls(C, '2026-12-31', L);
+console.log('SERVER TRUTH', await C.page.getByRole('radio', { checked: true }).evaluateAll(es => es.map(e => e.getAttribute('aria-label'))));
+await shot(C.page, 'core-classes-attendance-V4-S-17--08-server-truth');
+// correction race on 18:00 (saved all absent by J2 device B)
+const L2 = 'Attendance for Clay Saturday Q26 at 18:00';
+await openCls(A, null, L2); await openCls(B, null, L2);
+await p.getByRole('radio', { name: 'Aarav Test: present' }).click(); await p.getByLabel('Reason for the correction').fill('Arrived, marked wrongly');
+await q.getByRole('radio', { name: 'Aarav Test: late' }).click(); await q.getByLabel('Reason for the correction').fill('Came 10 minutes late');
+const wa = A.log.writes.length, wb = B.log.writes.length;
+await Promise.all([p.getByRole('button', { name: 'Save correction with reason' }).click(), q.getByRole('button', { name: 'Save correction with reason' }).click()]);
+await p.waitForTimeout(6000);
+console.log('RACE A', (await text(p)).split('\n').slice(0, 2).join(' | '), A.log.writes.slice(wa));
+console.log('RACE B', (await text(q)).split('\n').slice(0, 2).join(' | '), B.log.writes.slice(wb));
+await shot(p, 'attendance-correction-X-030--04-race-device-a'); await shot(q, 'attendance-correction-X-030--05-race-device-b');
+const D = await session(b, 'qa-q26-r1-coach@example.test'); await openCls(D, null, L2);
+await D.page.getByRole('button', { name: 'View attendance history' }).click(); await D.page.waitForTimeout(2000);
+console.log('RACE HISTORY', ((await text(D.page)).match(/Aarav Test[^\n]*\n[^\n]*/g) || []).join(' || '));
+await shot(D.page, 'attendance-correction-X-030--06-race-history');
+console.log('FAILED', JSON.stringify([A.log.failed.slice(0, 5), B.log.failed.slice(0, 5)]));
+await b.close();
