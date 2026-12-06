@@ -1,7 +1,7 @@
 import { prototypeWeight } from '../ui/prototypeTheme';
 import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { whatsappLink, whatsappNumber } from '../outbound/familyWhatsapp';
 import { supabase } from '../auth/client';
@@ -99,6 +99,14 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [, error] = useFeedbackMessage('error', 'Fees need attention');
   const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
+  // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
+  const screen = useRef<React.ComponentRef<typeof View>>(null);
+  const [focusTurn, setFocusTurn] = useState(0);
+  useEffect(() => {
+    if (!focusTurn || Platform.OS !== 'web') return;
+    const node = (screen.current as unknown as HTMLElement | null)?.querySelector?.<HTMLElement>('[role="heading"]');
+    node?.setAttribute('tabindex', '-1'); node?.focus();
+  }, [focusTurn]);
   const disabled = busy || loading || storageBlocked || !!pending;
   const billable = context && invExisting ? billableForMonth(context, invExisting, invMonth) : null;
   const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
@@ -202,7 +210,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
         : (o.kind === 'payment' || o.kind === 'collection') ? 'Manual payment recorded. This app did not move money or verify a gateway payment.'
         : o.kind === 'reverse' ? 'Manual record reversed. The original entry and correction remain in history. No refund was made.'
         : 'Invoice voided. Its original details and reason remain in history.'));
-      setView('detail');
+      setView('detail'); setFocusTurn(n => n + 1);
       try { const result = await getInvoice(academy.id, id); if (alive.current) setDetail(result); }
       catch (failure) { error(feeFailure(failure, 'The save is confirmed, but the updated invoice could not be loaded. Go back and refresh.')); }
     } catch (failure) {
@@ -243,7 +251,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       }
       if (!alive.current) return;
       notice(made === 1 ? 'Invoice created. Its amount is fixed. No payment request was sent.' : `${made} invoices created. Their amounts are fixed. No payment request was sent.`);
-      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false);
+      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false); setFocusTurn(n => n + 1);
       await reload(plan.month);
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
@@ -288,7 +296,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   const invoice = detail?.invoice;
-  return <View style={s.root}>
+  return <View ref={screen} style={s.root}>
     <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : view === 'recon' ? 'Reconciliation' : 'Fees'}</Text>
     {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
