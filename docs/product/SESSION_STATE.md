@@ -37,6 +37,8 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 6 Dec, before a hosted change):** after #343 (ea2b370), P102 applies to parentplus-dev only: candidates 202612061410_visitor_request_dedupe, 202612061420_close_case_clears_notice (with its one-off read_at repair) and re-installs the dev-only `qa_cleanup_parent_plus_run` (QA-DEF-301). APPLIED and read back 18:19 UTC (hosted versions 20261206181806, 20261206181846, 20261206181859; 0 unread notices on closed cases; grants as intended).
 
+**Checkpoint (P102, 6 Dec ~19:45 UTC, before hosted changes):** after #361, P102 applies candidate 202612061530_visitor_v4 (QA-DEF-2407) to parentplus-dev only, and for the QA retest of 2408/2407 shares the coach page of ONE fictional QA account (qa-q24-1206a-coach@example.test, already staff-verified) the way publish_coach_page does (status shared, new token). Read-back in the P102 apply PR.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
