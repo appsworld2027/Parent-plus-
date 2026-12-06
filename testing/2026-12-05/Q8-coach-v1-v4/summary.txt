@@ -1,0 +1,70 @@
+{'startTime': '2026-12-05T17:27:24.159Z', 'duration': 62886.851, 'expected': 69, 'skipped': 0, 'unexpected': 0, 'flaky': 0}
+passed passed 2.8 S-01 T20 a 14-character password shows M3 and makes zero sign-up requests
+passed passed 2.4 S-01 T21 a password the service reports as leaked (weak_password) shows M5, keeps the emai
+passed passed 1.8 S-01 T22 boundary: exactly 15 characters passes the length rule and opens Check your email
+passed passed 2.3 S-01 T23 a mismatched confirmation shows M4 and makes no request; a short password reports
+passed passed 2.1 S-01 T24 offline sign-up shows M11 and keeps the entries; no account and no Check-your-ema
+passed passed 6.5 S-01 T25 a 15+ character password containing a banned word (my-password-is-long) shows M5 
+passed passed 6.8 S-01 T25 a 15+ character password containing a banned word (abc123456abcdefg) shows M5 loc
+passed passed 6.8 S-01 T25 a 15+ character password containing a banned word (QWERTY-xyz-lantern) shows M5 l
+passed passed 7.1 S-01 T26 order: a banned-word password with a mismatched confirmation reports M5 before M4
+passed passed 2.5 S-01 T27 invalid email shows M1 and empty password shows M2, each with zero requests
+passed passed 2.0 S-01 T28 boundary: length counts characters, so 15 emoji pass the length rule
+passed passed 2.8 S-02 B1 an unconfirmed account sees M9 and an enabled "Resend confirmation email" control,
+passed passed 3.2 S-02 B2 resend sends once, shows neutral M17, then waits 60 s (still disabled near the end
+passed passed 2.4 S-02 B3 the service send limit shows the same neutral M17 and still starts the wait (no hi
+passed passed 3.3 S-02 B4 the 60 s wait survives a reload and is not restarted
+passed passed 1.9 S-02 B5 an offline resend shows M11 and does not start the wait
+passed passed 2.2 S-02 B6 a wrong password shows M8 only: no resend control and no hint about which part was
+passed passed 1.9 S-02 B7 a confirmation link opened on another device does not sign that device in and show
+passed passed 5.6 S-02 B8 boundary: a far-future stored wait is capped at 60 s, and a bad stored value (NaN,
+passed passed 3.2 S-16 B1 the week lists today's batch with its time and academy, and no child or fee text
+passed passed 2.4 S-16 B2 a cancelled class never reads as a clash and is marked cancelled
+passed passed 2.0 S-16 B3 a failed academy is named and the week never reads as empty
+passed passed 2.2 S-16 B4 no classes at all shows the exact empty message and no warning
+passed passed 5.4 S-16 B5 a private lesson 17:30-18:00 over the 17:00-18:00 batch is added and both are mark
+passed passed 5.1 S-16 B6 two places 20 minutes apart show "Only 20 minutes to reach the next place." [BLOCK
+passed passed 4.8 S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not [BLOCKED-BY P42]
+passed passed 5.3 S-16 B8 the screen states the privacy rule for other academies [BLOCKED-BY P42]
+passed passed 3.5 S-17 B1 nobody is pre-marked: 3 children, 12 radios, none selected, 0/3 marked
+passed passed 2.6 S-17 B2 saving with unmarked children saves nothing and keeps the marks on screen
+passed passed 2.9 S-17 B3 saving with Aarav and Kiara unmarked lists their names: "Not marked: Fictional Aar
+passed passed 3.5 S-17 B4 the roster changes while marking: the save is refused, nothing is saved, the coach
+passed passed 1.9 S-17 B5 a roster change says "The roster changed while you were marking. Review it, then s
+passed passed 3.1 S-17 B6 a double tap on Save sends one save and shows one success
+passed passed 3.8 S-17 B7 a saved class cannot be saved twice: tapping Save again must not send another save
+passed passed 2.7 S-17 B8 a saved mark changes only with a reason: the correction button stays disabled unti
+passed passed 3.3 S-17 B9 two devices: another device saved first; this stale screen is refused and the othe
+passed passed 3.4 S-18 B1 the 3 suggested children are the longest-unnoticed among those present or late: Ki
+passed passed 2.2 S-18 B2 fewer than 3 eligible: 2 present children give exactly 2 suggestions, no filler
+passed passed 2.5 S-18 B3 nobody present: no one can be noticed and the box says so
+passed passed 3.6 S-18 B4 ties are stable: two never-noticed children are offered in name order every time
+passed passed 2.5 S-18 B5 the scripted one-minute class (attendance, 2 taps, save notes) finishes in under 6
+passed passed 4.3 S-18 B6 a group update naming a child is refused and cannot be previewed
+passed passed 4.1 S-18 B7 after attendance the class asks what was done: "What did the class do?" with "Tap 
+passed passed 3.3 S-18 B8 a topic is never counted as a child achievement: "A class topic is never counted a
+passed passed 2.0 S-19 B0 going offline shows the honest banner: "You are offline. Saved data may be out of 
+passed passed 2.9 S-19 B1 offline Save: nothing is saved on the server and no success message appears
+passed passed 3.2 S-19 B2 offline Save keeps every mark on screen as an unsent draft
+passed passed 2.6 S-19 B3 the offline message is exactly "Not saved. You are offline. Your marks are kept as
+passed passed 4.7 S-19 B4 the draft survives a refresh: after reconnecting and reloading, the marks come bac
+passed passed 6.8 S-19 B5 reconnecting never sends the draft by itself: 3 seconds back online, still no save
+passed passed 4.4 S-19 B6 after reconnecting, the coach saves on purpose: the same draft is saved once and t
+passed passed 4.3 S-19 B7 a second device edited meanwhile: the old draft is not applied silently; the serve
+passed passed 1.8 S-19 B8 offline correction of a saved mark changes nothing and shows no success
+passed passed 3.1 S-20 B1 speak, review five notes (four children and the class), approve: five in-app updat
+passed passed 2.4 S-20 B2 N2 a double tap on Send publishes once
+passed passed 2.1 S-21 B1 the shared-name sentence waits unassigned and Send is disabled; nothing is queued 
+passed passed 3.4 S-21 B2 N1 assigning the sentence to Ria Das enables Send; the choice is saved first and o
+passed passed 3.5 S-21 B3 N2 skipping (discarding) the sentence enables Send; only the first child’s note is
+passed passed 2.6 S-21 B4 the screen has a "Needs assigning (1)" section and says "Assign or discard 1 unass
+passed passed 3.5 S-23 B1 assigning "Ria made a bowl, unlike Aarav ..." to Ria and sending is refused with "
+passed passed 2.0 S-24 B1 after a transcription failure the recording is kept, nothing is sent and nothing i
+passed passed 3.2 S-24 B2 a "Try again" button asks for the draft again with the SAME recording and then sho
+passed passed 3.2 S-24 B3 the failure screen promises the retention: "The audio is kept up to 24 hours. Noth
+passed passed 2.9 S-25 B1 at 179 s the recorder is still recording and nothing has been uploaded
+passed passed 3.8 S-25 B2 at 180 s it stops by itself and uploads exactly one 180 second note (no loss), the
+passed passed 2.9 S-25 B3 N1 one second past the cap changes nothing: still exactly one note
+passed passed 1.8 S-25 B4 the coach is told why it stopped, exactly once: "Reached 180 seconds. We used what
+passed passed 3.7 S-26 B1 the photo of a child with no consent cannot be ticked, the screen says everyone pi
+passed passed 4.0 S-26 B2 the block says whose consent is missing: "Media blocked. No recorded ... consent f

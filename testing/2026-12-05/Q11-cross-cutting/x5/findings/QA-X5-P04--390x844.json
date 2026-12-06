@@ -1,0 +1,24 @@
+{
+  "test_id": "QA-X5-P04",
+  "screen": "Parent Explore",
+  "viewport": "390x844",
+  "url": "https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app/parent",
+  "loadMs": 1265,
+  "axe": [
+    {
+      "id": "aria-required-children",
+      "impact": "critical",
+      "nodes": 2,
+      "help": "Certain ARIA roles must contain particular children"
+    },
+    {
+      "id": "label-content-name-mismatch",
+      "impact": "serious",
+      "nodes": 3,
+      "help": "Elements must have their visible text as part of their accessible name"
+    }
+  ],
+  "overflowPx": 0,
+  "unlabeledControls": 0,
+  "smallTargets": 1
+}
