@@ -35,6 +35,7 @@ describe('offersConnectionRetry (QA-DEF-601)', () => {
   });
   it('is true for load and connection failures', () => {
     expect(offersConnectionRetry('This could not be confirmed. Keep your entries and retry, or refresh your saved records.')).toBe(true);
+    expect(offersConnectionRetry('Child saved, but profiles could not refresh. Retry loading child profiles to continue.')).toBe(true);
     expect(offersConnectionRetry('Coach updates could not load. Your family records are here; retry to load them.')).toBe(true);
   });
   it('is false with no error', () => { expect(offersConnectionRetry('')).toBe(false); });

@@ -37,7 +37,7 @@ export async function saveFamilyRecord(table:'family_children'|'family_moments'|
   if(!supabase)throw new Error('Unavailable');const result=await supabase.from(table).upsert(value,{onConflict:'id'});if(result.error)throw result.error;
 }
 // QA-DEF-601: form validation messages never offer a connection retry; load and save failures do.
-export const PARENT_VALIDATION=/^(Enter |Choose |Review |Use |The end|This invitation|Sign in with|The Parent connection|Child saved)/;
+export const PARENT_VALIDATION=/^(Enter |Choose |Review |Use |The end|This invitation|Sign in with|The Parent connection)/;
 export function offersConnectionRetry(error:string) { return !!error&&!PARENT_VALIDATION.test(error); }
 // QA-DEF-2101: the family stays on screen when only the coach-feedback feed failed.
 export const FEED_FAILED='Coach updates could not load. Your family records are here; retry to load them.';

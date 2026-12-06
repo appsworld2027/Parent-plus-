@@ -112,7 +112,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   async function signal(row:TodaySignal,kind:SignalKind){await sendSignal(row,kind);await loadSignals();setNotice(`${signalLabels[kind]} sent to your coach.`);}
   async function unsignal(row:TodaySignal){await withdrawSignal(row);await loadSignals();setNotice('Signal withdrawn.');}
   const refresh=useCallback(async(expectedChild?:string)=>{
-    if(!owner){setLoading(false);return false;}
+    if(!owner){setLoading(false);setFamilyChecked(true);return false;}
     const version=++generation.current;setLoading(true);
     try{const next=await loadFamily(owner);if(version!==generation.current)return;setFamily(next);setFamilyChecked(true);const records=next?await loadParentData(next.id):null;if(version!==generation.current)return;
       if(expectedChild&&!records?.children.some(item=>item.id===expectedChild&&!item.archived_at))throw new Error('Saved child is not available yet');
@@ -142,7 +142,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
   },[journey,data,loading]);
   async function run(action:()=>Promise<void>) {
     if(lock.current)return;lock.current=true;setBusy(true);setError('');
-    try{await action();}catch(failure){if(alive.current)setError(failure instanceof Error&&PARENT_VALIDATION.test(failure.message)?failure.message:parentFailure(failure));}
+    try{await action();}catch(failure){if(alive.current)setError(failure instanceof Error&&(PARENT_VALIDATION.test(failure.message)||failure.message.startsWith("Child saved"))?failure.message:parentFailure(failure));}
     finally{lock.current=false;if(alive.current)setBusy(false);}
   }
   async function refreshedAfterSave(message:string) {setNotice(message);setSheet(null);setDirty(false);if(!await refresh())setError('Saved, but this view could not refresh. Refresh your family records before entering it again.');}
