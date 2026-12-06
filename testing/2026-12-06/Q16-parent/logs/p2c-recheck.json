@@ -1,0 +1,18 @@
+{
+  "results": [
+    {
+      "test_id": "core-parent-workspace-X-010",
+      "tester_status": "PASS",
+      "actual_result": "After reload and sign-out/sign-in the saved moments, reminder and family plan are all still there for Fictional Anaya q169ag99: true. Note: after sign-in the app selects the alphabetically first child, not the last one used, so the Week first looked empty (screenshot 01).",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-010--02-after-sign-in-child-selected.png"
+    }
+  ],
+  "log": [
+    "2026-12-06T03:11:39.809Z X-010 default-selected child after sign-in differs from last used; with Fictional Anaya q169ag99 selected Week shows saved records: true",
+    "2026-12-06T03:11:39.809Z core-parent-workspace-X-010 PASS: After reload and sign-out/sign-in the saved moments, reminder and family plan are all still there for Fictional Anaya q169ag99: true. Note: after sign-in the app selects the alphabetically first child, not the last one used, so the Week first looked empty (screenshot 01).",
+    "2026-12-06T03:11:41.510Z hist url after sign out https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app/parent",
+    "2026-12-06T03:11:46.568Z hist url after back about:blank",
+    "2026-12-06T03:11:46.652Z X-011 body after back: ",
+    "2026-12-06T03:11:49.218Z X-011 body after reload: "
+  ]
+}

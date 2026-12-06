@@ -132,3 +132,11 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **Report:** `python3 scripts/qa_report.py` → testing/reports/2026-12-05/QA_Report.html + .xlsx. 302 of 3,675 executed: PASS 190, FAIL 109, BLOCKED 3, NOT RUN 3,373. Readiness **NOT READY** (open S2: QA-DEF-201/506, 301, 501, 502, 503, 902).
 - **Screenshot gap:** 10 UI PASS rows without a test_id-named screenshot (Q8 V4 rows S-02, S-17..S-21, S-23..S-26; evidence run.txt). Per README 0.3 these need screenshots or re-status to BLOCKED by the next lane run. 6 PASS rows rest on browserless Vitest only.
 - **Verified:** headless Chrome render (0 broken images, filters work), Excel 253 + 9 + 12 images anchored on their own rows, pytest 15/15.
+
+## Q16 Parent app (6 Dec 2026)
+**Target:** `MM/development` @ 4ad87d4e, preview READY `dpl_J4gj5qmikoWb5SJYYZkBmbCdqp2D` (commit verified via Vercel API), parentplus-dev, real backend, headless Chrome, run `q169ag99`. Branch `qa/run-20261206-parent` (no PR). Evidence `testing/2026-12-06/Q16-parent/` (results.csv, REMARKS.csv, DEFECTS.md, RUN_LOG.md).
+- **Rows (154 written to the pack):** PASS 65 · FAIL 8 · BLOCKED 45 (mostly parent features not built: fees/UPI "I have paid", calendar, discovery, trials, account deletion, preferences) · NOT RUN 36 (second academy, forced load failures, controlled clock). Other parent rows stay NOT RUN.
+- **Layer 2:** 18 screens × 6 categories = 108 remark rows (47 issues, 61 "no issue found").
+- **New defects:** QA-DEF-1601 S3 (plan end-before-start shows server-failure copy), 1602 S3 (parent attendance in UTC), 1603 S3 a11y (Enter does not submit Parent sign-in), 1604 S3 (coach profile loses "Disconnect Parent access" after reload), 1605 S3 (feedback card lacks coach, class, scope).
+- **Re-checks:** 502, 503, 504, 509, 601 (wider), 1101 all still reproduce.
+- **Cleanup not done** (service role refused); leftovers listed in Q16 RUN_LOG.md.

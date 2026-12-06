@@ -1,0 +1,28 @@
+import { BASE, state, save, launch, page, shot, note, flush, result } from './lib.mjs';
+const b = await launch();
+const H = (p) => ({ by: n => p.getByRole('button', { name: n, exact: true }), lbl: n => p.getByLabel(n, { exact: true }), body: async () => p.locator('body').innerText() });
+async function signIn(p, url, email, ready) { const h = H(p); await p.goto(BASE + url, { waitUntil: 'networkidle' }); await h.lbl('Email address').fill(email); await h.lbl('Password').fill(state.pw); await h.by('Sign in').click(); await ready.waitFor({ timeout: 30000 }); await p.waitForTimeout(2500); }
+const C = await page(b), A = await page(b); const c = H(C), a = H(A);
+await signIn(C, '/', state.coachEmail, C.getByRole('tab', { name: 'Students', exact: true }));
+await C.getByRole('tab', { name: 'Students', exact: true }).click(); await c.by('View profile for ' + state.student).click(); await C.waitForTimeout(3000);
+await shot(C, 'Q16-COACH', '01-profile-no-disconnect-after-reload');
+note('profile-has-disconnect', String(await C.getByText('Disconnect Parent access', { exact: true }).count()));
+await C.getByRole('button', { name: /☰|menu/i }).first().click().catch(async () => { await C.getByText('☰').click(); });
+await C.waitForTimeout(800); await C.getByText('Families', { exact: true }).first().click(); await C.waitForTimeout(3000);
+await shot(C, 'core-parent-identity-X-034', '00-coach-families');
+await C.getByRole('button', { name: `Open ${state.student}'s family`, exact: true }).click(); await C.waitForTimeout(2500);
+await c.by('Disconnect parent').click(); await C.waitForTimeout(800);
+await shot(C, 'core-parent-identity-X-034', '00b-confirm');
+await c.by('Disconnect now').click(); await C.waitForTimeout(4000);
+note('after', ((await c.body()).match(/[^\n]*(disconnected|Disconnect|Not connected|Left)[^\n]*/gi) || []).join(' / '));
+await shot(C, 'core-parent-identity-X-034', '01-coach-disconnected');
+await signIn(A, '/parent', state.parentA, A.getByRole('tab', { name: 'Choose child ' + state.childA, exact: true }));
+await A.getByRole('tab', { name: 'Choose child ' + state.childA, exact: true }).click(); await A.waitForTimeout(3500);
+const ta = await a.body(); const x = { note: ta.includes(state.note), msgs: ta.includes('Messages with ' + state.academy), signal: ta.includes('Today’s class'), attendance: ta.includes('Class attendance') };
+await A.getByRole('tab', { name: 'Parent Explore', exact: true }).click(); await A.waitForTimeout(800); x.explore = (await a.body()).includes(state.academy);
+await shot(A, 'core-parent-identity-X-034', '02-parent-explore-after-revoke');
+await A.getByRole('tab', { name: 'Parent Home', exact: true }).click(); await A.waitForTimeout(500);
+const ev = await shot(A, 'core-parent-identity-X-034', '03-parent-home-after-revoke');
+state.x034 = x; save(); note('x034', JSON.stringify(x));
+note('diag', JSON.stringify({ C: C._diag.failed, A: A._diag.failed }));
+flush('p8'); await b.close();

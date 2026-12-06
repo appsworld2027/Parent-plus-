@@ -1,0 +1,146 @@
+{
+  "results": [
+    {
+      "test_id": "core-parent-identity-X-003",
+      "tester_status": "PASS",
+      "actual_result": "Sign-up email values \"\"=>refused; kept=true | \"coach01\"=>refused; kept=true | \"coach01@\"=>refused; kept=true | \"coach01@example\"=>refused; kept=true | \"a b@example.test\"=>refused; kept=true",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-003--01-invalid-email.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-006",
+      "tester_status": "PASS",
+      "actual_result": "SQL-style probe in Parent email: refused with \"Enter a valid email address.\"; no dialog/script (0 dialogs); layout intact",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-006--01-email-probe.png"
+    },
+    {
+      "test_id": "parent-prd-trace-X-007",
+      "tester_status": "PASS",
+      "actual_result": "Short password refused (message: 15 characters. A few unrelated words work well.); mismatched confirm refused with a match message; still on sign-up",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/parent-prd-trace-X-007--02-mismatch.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-005",
+      "tester_status": "PASS",
+      "actual_result": "Email with surrounding spaces was trimmed and accepted; account created and family setup opened (no e-mail confirmation in DEV per DEBT-21)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-005--01-signup-trimmed-email.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-001",
+      "tester_status": "PASS",
+      "actual_result": "Parent app opened at family setup (\"Your family, your space\"); console errors: none",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-001--01-family-setup.png"
+    },
+    {
+      "test_id": "parent-prd-trace-X-037",
+      "tester_status": "PASS",
+      "actual_result": "After family creation Home shows \"Start with your child\" with \"Add my first child\"; Explore later shows \"Ask your coach for a Parent Plus invitation code.\" (empty state explains how to connect)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/parent-prd-trace-X-037--01-home-no-child.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-007",
+      "tester_status": "PASS",
+      "actual_result": "Empty child name: \"Enter a child name, up to 100 characters.\"; spaces only: refused; children saved: 0; \"Retry family connection\" shown: true",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-007--02-spaces-child-name.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-008",
+      "tester_status": "PASS",
+      "actual_result": "101-character child name: field holds 100 characters (max length enforced at input); 1 and 100 characters accepted (see X-009 run)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-008--01-101-chars.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-010",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-010--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-031",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-031--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-003",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-003--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-006",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.fill: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-006--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-005",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-005--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-012",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-012--zz-step-error.png"
+    },
+    {
+      "test_id": "Q16-SCREENS-390",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/Q16-SCREENS-390--zz-step-error.png"
+    },
+    {
+      "test_id": "Q16-PLAN",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/Q16-PLAN--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-014",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-014--zz-step-error.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-010",
+      "tester_status": "FAIL",
+      "actual_result": "Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-010--zz-step-error.png"
+    }
+  ],
+  "log": [
+    "2026-12-06T03:04:30.729Z timing parent signup load 1542 ms",
+    "2026-12-06T03:04:35.293Z core-parent-identity-X-003 PASS: Sign-up email values \"\"=>refused; kept=true | \"coach01\"=>refused; kept=true | \"coach01@\"=>refused; kept=true | \"coach01@example\"=>refused; kept=true | \"a b@example.test\"=>refused; kept=true",
+    "2026-12-06T03:04:36.227Z core-parent-identity-X-006 PASS: SQL-style probe in Parent email: refused with \"Enter a valid email address.\"; no dialog/script (0 dialogs); layout intact",
+    "2026-12-06T03:04:38.116Z parent-prd-trace-X-007 PASS: Short password refused (message: 15 characters. A few unrelated words work well.); mismatched confirm refused with a match message; still on sign-up",
+    "2026-12-06T03:04:39.543Z timing parent A sign-up to family setup 1368 ms",
+    "2026-12-06T03:04:39.657Z core-parent-identity-X-005 PASS: Email with surrounding spaces was trimmed and accepted; account created and family setup opened (no e-mail confirmation in DEV per DEBT-21)",
+    "2026-12-06T03:04:39.768Z core-parent-workspace-X-001 PASS: Parent app opened at family setup (\"Your family, your space\"); console errors: none",
+    "2026-12-06T03:04:40.694Z family empty submit body: P | Parent Plus | ↻ | Good morning | Sunday, 6 December | Enter your name and a family name. | Retry family connection | Your family, your space | Start with your name and a family name. Your personal family records stay separate from the Coach workspace. | Your parent name | Family name | Create my family workspace | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "2026-12-06T03:04:42.664Z parent-prd-trace-X-037 PASS: After family creation Home shows \"Start with your child\" with \"Add my first child\"; Explore later shows \"Ask your coach for a Parent Plus invitation code.\" (empty state explains how to connect)",
+    "2026-12-06T03:04:45.509Z core-parent-identity-X-007 PASS: Empty child name: \"Enter a child name, up to 100 characters.\"; spaces only: refused; children saved: 0; \"Retry family connection\" shown: true",
+    "2026-12-06T03:04:45.676Z core-parent-identity-X-008 PASS: 101-character child name: field holds 100 characters (max length enforced at input); 1 and 100 characters accepted (see X-009 run)",
+    "2026-12-06T03:05:17.751Z core-parent-identity-X-010 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:05:17.804Z core-parent-identity-X-010 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:05:47.819Z core-parent-workspace-X-031 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:05:47.891Z core-parent-workspace-X-031 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:06:17.896Z core-parent-workspace-X-003 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:06:17.928Z core-parent-workspace-X-003 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:06:47.929Z core-parent-workspace-X-006 STEP ERROR TimeoutError: locator.fill: Timeout 30000ms exceeded.",
+    "2026-12-06T03:06:47.980Z core-parent-workspace-X-006 FAIL: Step error: TimeoutError: locator.fill: Timeout 30000ms exceeded.",
+    "2026-12-06T03:07:17.985Z core-parent-workspace-X-005 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:07:18.027Z core-parent-workspace-X-005 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:07:48.041Z core-parent-workspace-X-012 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:07:48.078Z core-parent-workspace-X-012 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:08:18.083Z Q16-SCREENS-390 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:08:18.125Z Q16-SCREENS-390 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:08:48.129Z Q16-PLAN STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:08:48.173Z Q16-PLAN FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:09:18.184Z core-parent-workspace-X-014 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:09:18.265Z core-parent-workspace-X-014 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:09:48.277Z core-parent-workspace-X-010 STEP ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:09:48.358Z core-parent-workspace-X-010 FAIL: Step error: TimeoutError: locator.click: Timeout 30000ms exceeded.",
+    "2026-12-06T03:09:48.358Z diag {\"console\":[\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-e7b68740-5852-4057-a4d5-b66ad8bb51e5:0 (2.119.0) 2026-12-06T03:04:29.948Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \"],\"failed\":[],\"requests\":36}"
+  ]
+}
