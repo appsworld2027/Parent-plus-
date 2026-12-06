@@ -1,0 +1,9 @@
+import { chromium } from '/home/claude/qa-q17/node_modules/@playwright/test/index.mjs';
+export const BASE='https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app';
+export const SHOTS='/home/claude/qa-q17/testing/2026-12-06/Q17-crosscut/screenshots';
+export async function launch(){ return chromium.launch({executablePath:'/usr/bin/google-chrome', args:['--no-sandbox']}); }
+export async function controls(page){ return page.evaluate(()=>[...document.querySelectorAll('button,[role=button],[role=tab],a[href],input,textarea,select,[role=link],[role=switch],[role=checkbox]')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0}).map(e=>{const r=e.getBoundingClientRect();return `${e.tagName.toLowerCase()}[${e.getAttribute('role')||''}] "${(e.getAttribute('aria-label')||e.textContent||e.getAttribute('placeholder')||'').trim().slice(0,50)}" ${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`}));}
+export const PW='Fictional-Q17-pass-2026';
+export async function signIn(p,email,path='/'){ await p.goto(BASE+path); await p.getByLabel('Email address',{exact:true}).fill(email); await p.getByLabel('Password',{exact:true}).fill(PW); await p.getByRole('button',{name:'Sign in',exact:true}).click(); await p.waitForTimeout(5000);}
+export function net(p,log=console.log){ p.on('console',m=>{if(m.type()==='error')log('CONSOLE '+m.text().slice(0,200))}); p.on('response',r=>{if(r.url().includes('supabase')&&r.status()>=400)log(`NET ${r.status()} ${r.request().method()} ${r.url().replace(/\?.*/,'').slice(-60)}`)}); p.on('pageerror',e=>log('PAGEERROR '+e.message.slice(0,200)));}
+export async function dump(p){ console.log('---TEXT\n'+(await p.locator('body').innerText()).slice(0,3000)); console.log('---CTRL\n'+(await controls(p)).join('\n')); }

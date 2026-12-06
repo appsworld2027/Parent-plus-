@@ -1,0 +1,45 @@
+[
+ {
+  "run": 0,
+  "setupVisibleMs": 565,
+  "firstSetupAt": 1041,
+  "buttonEnabledDuringFlash": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "childShownAt": 1708
+ },
+ {
+  "run": 1,
+  "setupVisibleMs": 626,
+  "firstSetupAt": 897,
+  "buttonEnabledDuringFlash": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "childShownAt": 1637
+ },
+ {
+  "run": 2,
+  "setupVisibleMs": 512,
+  "firstSetupAt": 976,
+  "buttonEnabledDuringFlash": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "childShownAt": 1590
+ }
+]
