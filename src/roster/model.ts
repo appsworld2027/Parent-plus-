@@ -49,6 +49,12 @@ export function validateStudent(draft: StudentDraft): string | null {
   if (draft.batches.length > 50) return 'Choose no more than 50 batches.';
   return null;
 }
+// QA-DEF-2007: a planned leave date stays visible on the enrolment row.
+export function enrolmentDates(e: Pick<Enrolment, 'starts_on' | 'ends_on'>, today: string) {
+  const from = `From ${e.starts_on}`;
+  if (!e.ends_on) return from;
+  return e.ends_on === today ? `${from} · Last class today` : `${from} · Leaves after ${e.ends_on}`;
+}
 export function formatFee(paise: number) { return `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`; }
 
 export function batchStudents(roster: Roster, batch: string, day: string) {

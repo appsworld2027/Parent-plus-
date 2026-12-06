@@ -61,6 +61,16 @@ export function billableForMonth(context: FeeContext, invoices: Invoice[], month
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 // "Thu 26 Nov" (V3 day label). Falls back to the raw text for anything that is not a calendar day.
+// QA-DEF-2003: receipt and reversal times in the academy's local day and time, never a raw ISO string.
+export function recordedAtLabel(iso: string, timezone: string) {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return iso;
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at);
+    const get = (type: string) => parts.find(p => p.type === type)?.value ?? '';
+    return `${dayLabel(`${get('year')}-${get('month')}-${get('day')}`)}, ${get('hour')}:${get('minute')}`;
+  } catch { return iso.slice(0, 10); }
+}
 export function dayLabel(day: string) {
   if (!validDay(day)) return day;
   const d = new Date(`${day}T00:00:00Z`);
