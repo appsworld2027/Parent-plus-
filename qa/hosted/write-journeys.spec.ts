@@ -726,8 +726,22 @@ test('coach-v5-upi-X-001 invalid UPI id is refused before save (negative)', asyn
   await capture(page, 'coach-v5-upi-X-001', 'invalid-upi-refused');
 });
 
-// coach-v5-upi-X-002 (save UPI + reload) is held: QA-DEF-301, hosted qa_cleanup_parent_plus_run does not delete
-// academy_payment_settings (FK to academies, no cascade), so a save would make run cleanup fail. Re-add once cleanup covers it.
+// Released by QA-DEF-301 (P102): the dev-only qa_cleanup_parent_plus_run now deletes academy_payment_settings and fee_plan_versions
+// before the academy. Needs that function re-installed on parentplus-dev before the next hosted run (P28 go-ahead).
+test('coach-v5-upi-X-002 coach saves a UPI id and it is still there after a reload (SC-028/029 precondition)', async ({ page }) => {
+  await signIn(page, 'coach');
+  await openFeePlan(page);
+  const vpa = 'qa.coach' + runId.replace(/[^A-Za-z0-9]/g, '').slice(-8).toLowerCase() + '@okbank';
+  await page.getByLabel('UPI id', { exact: true }).fill(vpa);
+  await page.getByLabel('Name families see', { exact: true }).fill('QA Coach ' + runId.slice(-10));
+  await page.getByRole('button', { name: 'Save payment details', exact: true }).click();
+  await expect(page.getByText('Saved. Families see this name and UPI id when they pay.', { exact: true })).toBeVisible({ timeout: 25000 });
+  await capture(page, 'coach-v5-upi-X-002', 'upi-saved');
+  await page.reload();
+  await openFeePlan(page);
+  await expect(page.getByLabel('UPI id', { exact: true })).toHaveValue(vpa, { timeout: 25000 });
+  await capture(page, 'coach-v5-upi-X-002', 'upi-kept-after-reload');
+});
 
 test('coach-v5-recon-X-001 coach opens monthly Reconciliation', async ({ page }) => {
   await signIn(page, 'coach');
