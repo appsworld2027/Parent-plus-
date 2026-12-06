@@ -51,7 +51,11 @@
       "Bash(tsc *)",
       "Bash(git push origin *)",
       "Bash(git push origin --delete:*)",
-      "Bash(git -C * -c push.negotiate=true push *)"
+      "Bash(git -C * -c push.negotiate=true push *)",
+      "Bash(git fetch)",
+      "mcp__claude-code-remote__list_sessions",
+      "mcp__claude-code-remote__list_events",
+      "mcp__claude-code-remote__get_session"
     ],
     "deny": [
       "Bash(git push --force*)",
