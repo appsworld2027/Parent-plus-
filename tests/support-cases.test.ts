@@ -34,6 +34,7 @@ describe('support case rules', () => {
 describe('G8 P96 name matching survives lookalike letters (S-43)', () => {
   it('SC-17 fullwidth letters in the text still match a known name', () => { expect(scrubProblemText('\uFF32\uFF49\uFF41 could not save', ['Ria Sen'])).toBe('[name] could not save'); });
   it('SC-18 dotless and dotted i lookalikes still match a known name', () => { expect(scrubProblemText('R\u0131a and R\u0130A could not save', ['Ria Sen'])).toBe('[name] and [name] could not save'); });
+});
 describe('G8 P96 alert_case_owner fails closed (S-44)', () => {
   const c = (data: unknown) => ({ rpc: async () => ({ data, error: null }) });
   it('SC-19 only an explicit { alert: "sent" } (or a bare true) counts as alerted; null, undefined and anything else fail closed', async () => {
