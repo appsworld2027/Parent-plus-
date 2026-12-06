@@ -32,3 +32,5 @@ export async function retryFailedDeliveries(c: RpcLike | null | undefined, annou
     return { ok: true, requeued: r.data };
   } catch { return fail('Could not retry. Check the connection. Nothing was resent.'); }
 }
+// S-39 copy (P97): singular for exactly one recipient.
+export const connectedGuardians = (n: number) => n === 1 ? '1 connected guardian' : `${n} connected guardians`;
