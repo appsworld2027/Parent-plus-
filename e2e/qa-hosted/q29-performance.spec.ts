@@ -22,7 +22,6 @@ test.describe('Q29 performance pins', () => {
   });
 
   test('QA-DEF-2903 hashed static assets are cacheable (not max-age=0)', async ({ page }) => {
-    test.fail(true, 'QA-DEF-2903 open: hashed bundle and font served with max-age=0, must-revalidate');
     const files = await appBundle(page);
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) expect(f.cc, f.url).not.toMatch(/max-age=0/);
