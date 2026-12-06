@@ -171,7 +171,7 @@ test.describe('Q11 keyboard-only journeys', () => {
     await email.focus(); await page.keyboard.type('coach@example.test'); await page.keyboard.press('Tab'); await page.keyboard.type('FictionalCoachPassword123');
     const ring = await page.evaluate(() => { const s = getComputedStyle(document.activeElement as Element); return s.outlineStyle !== 'none' || s.boxShadow !== 'none'; });
     await page.keyboard.press('Enter');
-    let reached = await page.getByRole('tab', { name: 'Today', exact: true }).isVisible({ timeout: 8000 }).catch(() => false);
+    let reached = await page.getByRole('tab', { name: 'Today', exact: true }).waitFor({ timeout: 15000 }).then(() => true, () => false);
     if (!reached) { await page.getByRole('button', { name: 'Sign in', exact: true }).focus(); await page.keyboard.press('Enter'); }
     reached = await page.getByRole('tab', { name: 'Today', exact: true }).waitFor({ timeout: 15000 }).then(() => true, () => false);
     await shot(page, 'Q11-KB-01--after-submit'); await record('Q11-KB-01', { order, focusRingOnPassword: ring, enterInPasswordSubmits: reached });

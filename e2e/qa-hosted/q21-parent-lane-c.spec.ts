@@ -45,7 +45,6 @@ test('Q21-PIN-01 control: existing family opens Home on its child', async ({ pag
 
 // parent-prd-trace-X-038 / core-parent-workspace-X-017: a failed load must never look like a brand-new account.
 test('QA-DEF-2101 feedback feed failure shows the create-family form to an existing family', async ({ page }) => {
-  test.fail(true, 'QA-DEF-2101: when parent_feedback_feed fails, Parent shows "Your family, your space" (create family) instead of the family with a retry');
   await start(page, { seeded: true, failFeed: true });
   await page.waitForTimeout(8000);
   await snap(page, 'QA-DEF-2101', '01-feed-503');
@@ -55,7 +54,6 @@ test('QA-DEF-2101 feedback feed failure shows the create-family form to an exist
 
 // QA-DEF-601 extension: a plain validation error (empty family form) must not offer a connection retry.
 test('QA-DEF-601 empty family form error offers no "Retry family connection"', async ({ page }) => {
-  test.fail(true, 'QA-DEF-601: validation alerts on Parent forms also show "Retry family connection"');
   await start(page);
   await expect(page.getByLabel('Your parent name', { exact: true })).toBeVisible({ timeout: 20000 });
   await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click();
