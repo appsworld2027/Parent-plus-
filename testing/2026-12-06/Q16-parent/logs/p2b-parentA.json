@@ -1,0 +1,85 @@
+{
+  "results": [
+    {
+      "test_id": "core-parent-identity-X-010",
+      "tester_status": "PASS",
+      "actual_result": "Child name \"<img src=x onerror=alert(1)>\" saved and shown as plain text; script dialogs: 0; child tabs: <i <img src=x onerror=alert(1)> / Fi Fictional Anaya q169ag99",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-010--01-probe-child-name.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-031",
+      "tester_status": "PASS",
+      "actual_result": "Switched between 2 children 6 times quickly; selected after: Fi Fictional Anaya q169ag99,Home; no other child's data under the selected child (both children have no feedback yet, so only the header and empty cards changed)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-031--01-quick-switch.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-003",
+      "tester_status": "PASS",
+      "actual_result": "Empty note: \"Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440.\"; spaces only: \"Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440.\"; sheet stays open",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-003--02-spaces-moment.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-006",
+      "tester_status": "PASS",
+      "actual_result": "Probe note saved and listed under Week as inert text: true; script dialogs: 0; no layout break",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-006--01-probe-moment-week.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-005",
+      "tester_status": "PASS",
+      "actual_result": "Hindi + accented note with surrounding spaces saved; after reload Week shows it exactly: true",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-005--01-unicode-after-reload.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-012",
+      "tester_status": "PASS",
+      "actual_result": "Double-click + Enter on Save family record for reminder: reminder appears 1 time(s) on Home",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-012--01-double-tap-reminder.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-014",
+      "tester_status": "PASS",
+      "actual_result": "Offline save: message \"This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\"; input kept: true; after reconnect and retry the moment appears 1 time(s)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-014--02-after-retry.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-011",
+      "tester_status": "FAIL",
+      "actual_result": "After sign-out, direct /parent and browser Back show the sign-in screen; private child/moment text visible: false",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-011--02-direct-and-back.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-007",
+      "tester_status": "PASS",
+      "actual_result": "Same journey as core-parent-identity-X-011: sign-in required; no family records shown after sign-out, direct address or Back",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-011--02-direct-and-back.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-010",
+      "tester_status": "FAIL",
+      "actual_result": "After reload and sign-out/sign-in: Week still shows the saved moments and family plan: false (second device simulated by a fresh sign-in; same server data)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-X-010--01-after-sign-in-again.png"
+    }
+  ],
+  "log": [
+    "2026-12-06T03:10:18.504Z core-parent-identity-X-010 PASS: Child name \"<img src=x onerror=alert(1)>\" saved and shown as plain text; script dialogs: 0; child tabs: <i <img src=x onerror=alert(1)> / Fi Fictional Anaya q169ag99",
+    "2026-12-06T03:10:19.749Z core-parent-workspace-X-031 PASS: Switched between 2 children 6 times quickly; selected after: Fi Fictional Anaya q169ag99,Home; no other child's data under the selected child (both children have no feedback yet, so only the header and empty cards changed)",
+    "2026-12-06T03:10:22.689Z core-parent-workspace-X-003 PASS: Empty note: \"Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440.\"; spaces only: \"Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440.\"; sheet stays open",
+    "2026-12-06T03:10:26.829Z moment after probe save: F | Parent Plus | ↻ | Good morning, Fictional | Sunday, 6 December | Saved to your family. | Dismiss | <i | <img src=x onerror=alert(1)> | Fi | Fictional Anaya q169ag99 | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 20 | This week | Open to-dos | 0 | This week | Moments | 1 | Thi",
+    "2026-12-06T03:10:27.782Z core-parent-workspace-X-006 PASS: Probe note saved and listed under Week as inert text: true; script dialogs: 0; no layout break",
+    "2026-12-06T03:10:38.353Z core-parent-workspace-X-005 PASS: Hindi + accented note with surrounding spaces saved; after reload Week shows it exactly: true",
+    "2026-12-06T03:10:43.515Z core-parent-workspace-X-012 PASS: Double-click + Enter on Save family record for reminder: reminder appears 1 time(s) on Home",
+    "2026-12-06T03:10:44.626Z a11y Home 390: axe [{\"id\":\"aria-required-children\",\"impact\":\"critical\",\"nodes\":2,\"help\":\"Certain ARIA roles must contain particular children\"},{\"id\":\"label-content-name-mismatch\",\"impact\":\"serious\",\"nodes\":5,\"help\":\"Elements must have their visible text as part of their accessible name\"},{\"id\":\"landmark-one-main\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Document should have one main landmark\"},{\"id\":\"page-has-heading-one\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Page should contain a level-one heading\"},{\"id\":\"region\",\"impact\":\"moderate\",\"nodes\":31,\"help\":\"All page content should be contained by landmarks\"}] small [\"Dismiss Parent update 324x15\",\"See week → 61x15\",\"Add 21x15\",\"Add 21x15\",\"Refresh 42x15\"] overflowX false",
+    "2026-12-06T03:10:45.700Z a11y Week 390: axe [{\"id\":\"aria-required-children\",\"impact\":\"critical\",\"nodes\":2,\"help\":\"Certain ARIA roles must contain particular children\"},{\"id\":\"label-content-name-mismatch\",\"impact\":\"serious\",\"nodes\":4,\"help\":\"Elements must have their visible text as part of their accessible name\"},{\"id\":\"landmark-one-main\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Document should have one main landmark\"},{\"id\":\"page-has-heading-one\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Page should contain a level-one heading\"},{\"id\":\"region\",\"impact\":\"moderate\",\"nodes\":14,\"help\":\"All page content should be contained by landmarks\"}] small [\"Dismiss Parent update 324x15\",\"Add 21x15\",\"Add 21x15\"] overflowX false",
+    "2026-12-06T03:10:46.658Z a11y Together 390: axe [{\"id\":\"aria-required-children\",\"impact\":\"critical\",\"nodes\":2,\"help\":\"Certain ARIA roles must contain particular children\"},{\"id\":\"label-content-name-mismatch\",\"impact\":\"serious\",\"nodes\":4,\"help\":\"Elements must have their visible text as part of their accessible name\"},{\"id\":\"landmark-one-main\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Document should have one main landmark\"},{\"id\":\"page-has-heading-one\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Page should contain a level-one heading\"},{\"id\":\"region\",\"impact\":\"moderate\",\"nodes\":19,\"help\":\"All page content should be contained by landmarks\"}] small [\"Dismiss Parent update 324x15\"] overflowX false",
+    "2026-12-06T03:10:47.647Z a11y Explore 390: axe [{\"id\":\"aria-required-children\",\"impact\":\"critical\",\"nodes\":2,\"help\":\"Certain ARIA roles must contain particular children\"},{\"id\":\"label-content-name-mismatch\",\"impact\":\"serious\",\"nodes\":4,\"help\":\"Elements must have their visible text as part of their accessible name\"},{\"id\":\"landmark-one-main\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Document should have one main landmark\"},{\"id\":\"page-has-heading-one\",\"impact\":\"moderate\",\"nodes\":1,\"help\":\"Page should contain a level-one heading\"},{\"id\":\"region\",\"impact\":\"moderate\",\"nodes\":12,\"help\":\"All page content should be contained by landmarks\"}] small [\"Dismiss Parent update 324x15\"] overflowX false",
+    "2026-12-06T03:10:50.444Z plan end before start alert: This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+    "2026-12-06T03:10:54.473Z plan week: F | Parent Plus | ↻ | Your week | A little view of your family’s rhythm | Saved to your family. | Dismiss | <i | <img src=x onerror=alert(1)> | Fi | Fictional Anaya q169ag99 | ＋ Add child | Your family plans | Add | Clay fair q169ag99 | 2026-12-08 · 17:00–18:30 | Fictional Park | Memories and together time | Add | <script>alert(1)</script> Robert'); DROP TABLE students;-- q169ag99 | 2026-12-06 · 20 minutes | आरव ने मिट्टी का कटोरा बनाया · Zoë O'Neil-D’Souza q169ag99 | 2026-12-06 · 15 minutes | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "2026-12-06T03:11:06.573Z core-parent-workspace-X-014 PASS: Offline save: message \"This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\"; input kept: true; after reconnect and retry the moment appears 1 time(s)",
+    "2026-12-06T03:11:07.171Z settings F | Parent Plus | ↻ | Your week | A little view of your family’s rhythm | Saved to your family. | Dismiss | <i | <img src=x onerror=alert(1)> | Fi | Fictional Anaya q169ag99 | ＋ Add child | Your family plans | Add | Clay fair q169ag99 | 2026-12-08 · 17:00–18:30 | Fictional Park | Memories and together time | Add | Offline moment q169ag99 | 2026-12-06 · 5 minutes | <script>alert(1)</script> Robert'); DROP TABLE students;-- q169ag99 | 2026-12-06 · 20 minutes | आरव ने मिट्टी का कटोरा बनाया · Zoë O'Neil-D’Souza q169ag99 | 2026-12-06 · 15 minutes | Coach space | Parent space |  | Save or close your current form before switching spaces. |  | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | My family setup | Close | Fictional Sharma Family q169ag99 | Fictional Priya q169ag99 · Asia/Kolkata | <img src=x onerror=alert(1)> | Birthday not entered | Edit child <img src=x onerror=alert(1)> | Fictional Anaya q169ag99 | Birthday not entered | Edit child Fictional Anaya q169ag99 | One family owner is supported in this version. Additional caregivers will be supported later. | Sign out | Typography · Bricolage Grotesque · OFL 1.1 ⌄",
+    "2026-12-06T03:11:11.031Z core-parent-identity-X-011 FAIL: After sign-out, direct /parent and browser Back show the sign-in screen; private child/moment text visible: false",
+    "2026-12-06T03:11:11.031Z core-parent-workspace-X-007 PASS: Same journey as core-parent-identity-X-011: sign-in required; no family records shown after sign-out, direct address or Back",
+    "2026-12-06T03:11:14.021Z core-parent-workspace-X-010 FAIL: After reload and sign-out/sign-in: Week still shows the saved moments and family plan: false (second device simulated by a fresh sign-in; same server data)",
+    "2026-12-06T03:11:14.021Z diag {\"console\":[\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-0cca4b7d-7ad3-4afa-9753-8c67ca75eca3:0 (2.119.0) 2026-12-06T03:10:09.456Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \",\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-aad94a61-c9ae-4bd1-82dd-47cfb41c7657:0 (2.119.0) 2026-12-06T03:10:32.137Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \",\"error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED\",\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-10ed858e-b2f8-4721-801e-8f4347d14e7a:0 (2.119.0) 2026-12-06T03:11:08.884Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \",\"warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-e1314f98-ddbd-48db-9a36-8ac5e9f88ce7:0 (2.119.0) 2026-12-06T03:11:11.130Z The \\\"lock\\\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, \"],\"failed\":[\"FAILED POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments net::ERR_INTERNET_DISCONNECTED\"],\"requests\":133}"
+  ]
+}

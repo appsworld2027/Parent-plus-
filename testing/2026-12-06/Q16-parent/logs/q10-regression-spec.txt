@@ -1,0 +1,16 @@
+npx playwright test -c qa/hosted/playwright.config.ts e2e/qa-hosted/parent-app.spec.ts
+PLAYWRIGHT_BASE_URL=preview cdj7uzp24 (commit 4ad87d4e), fixture transport (spec design), 2026-12-06
+13 passed (24.7s); 2 are pinned defects (test.fail) that still fail as expected
+QA-PAR-001 sign-in happy path reaches family setup | expected passed | actual passed
+QA-PAR-002 wrong password shows a plain error and stays on sign-in | expected passed | actual passed
+QA-PAR-003 empty sign-in fields are refused with a field message | expected passed | actual passed
+QA-PAR-004 signup refuses invalid email, short and mismatched passwords | expected passed | actual passed
+QA-PAR-005 create family workspace | expected passed | actual passed
+QA-PAR-006 add first child, refusing an empty name | expected passed | actual passed
+QA-PAR-007 empty child name error offers no misleading connection retry | expected failed | actual failed
+QA-PAR-008 Save child is reachable at 1280x800 | expected failed | actual failed
+QA-PAR-009 Home shows week summary, plans and to-dos | expected passed | actual passed
+QA-PAR-010 Explore lists family tools and connected coach | expected passed | actual passed
+QA-PAR-011 child switcher changes the selected child | expected passed | actual passed
+QA-PAR-012 reviewed coach feedback shows for the linked child only | expected passed | actual passed
+QA-PAR-013 sign-out returns to sign-in and reload stays signed out | expected passed | actual passed

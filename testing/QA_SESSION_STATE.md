@@ -141,3 +141,10 @@ Used: verification-before-completion (checks run and read before reporting). Not
 - **Re-checks:** 201/506 fixed; 902 partly fixed (My Class Page own view; Teaching Path, Child cards, Packs/terms/camps still mis-routed); 507 and 1102 still reproduce; 301 not re-checkable (this run wrote those tables).
 - **Remarks:** 24 screens × 6 categories (144 rows) in REMARKS.csv; one remark on 28 pack rows.
 - **Cleanup:** not done (no service key); leftovers listed in RUN_LOG.md section 7. `qa_report.py` not run by this lane (orchestrator consolidates).
+## Q16 Parent app (6 Dec 2026)
+**Target:** `MM/development` @ 4ad87d4e, preview READY `dpl_J4gj5qmikoWb5SJYYZkBmbCdqp2D` (commit verified via Vercel API), parentplus-dev, real backend, headless Chrome, run `q169ag99`. Branch `qa/run-20261206-parent` (no PR). Evidence `testing/2026-12-06/Q16-parent/` (results.csv, REMARKS.csv, DEFECTS.md, RUN_LOG.md).
+- **Rows (154 written to the pack):** PASS 65 · FAIL 8 · BLOCKED 45 (mostly parent features not built: fees/UPI "I have paid", calendar, discovery, trials, account deletion, preferences) · NOT RUN 36 (second academy, forced load failures, controlled clock). Other parent rows stay NOT RUN.
+- **Layer 2:** 18 screens × 6 categories = 108 remark rows (47 issues, 61 "no issue found").
+- **New defects:** QA-DEF-1601 S3 (plan end-before-start shows server-failure copy), 1602 S3 (parent attendance in UTC), 1603 S3 a11y (Enter does not submit Parent sign-in), 1604 S3 (coach profile loses "Disconnect Parent access" after reload), 1605 S3 (feedback card lacks coach, class, scope).
+- **Re-checks:** 502, 503, 504, 509, 601 (wider), 1101 all still reproduce.
+- **Cleanup not done** (service role refused); leftovers listed in Q16 RUN_LOG.md.

@@ -1,0 +1,15 @@
+{
+  "results": [],
+  "log": [
+    "2026-12-06T03:27:31.823Z reconnect approved",
+    "2026-12-06T03:27:37.258Z old-note-after-reconnect false",
+    "2026-12-06T03:27:57.573Z timeline {\"i0\":-1,\"i1\":1283,\"badge\":\"1 new update from your coach\",\"oldVisible\":false}",
+    "2026-12-06T03:28:05.440Z badge 1 new update from your coach -> none -> reload none",
+    "2026-12-06T03:28:05.443Z sig-before Running late · sent to coach at 08:49",
+    "2026-12-06T03:28:18.509Z sig {\"s1\":\"Missing today · sent to coach at 08:58\",\"coach\":[\"Fictional Aarav q169ag99 · Missing today · 08:58\"],\"s2\":\"Tell your coach in one tap.\",\"undoWrites\":2}",
+    "2026-12-06T03:28:24.355Z sig-reload Tell your coach in one tap.",
+    "2026-12-06T03:28:34.634Z react2 {\"writes\":0,\"coach\":[\"Helpful ×1\",\"Thank you ×1\"],\"coachHasChildText\":false}",
+    "2026-12-06T03:28:34.710Z diag-C {\"console\":[],\"failed\":[],\"requests\":338}",
+    "2026-12-06T03:28:34.710Z diag-A {\"console\":[],\"failed\":[],\"requests\":119}"
+  ]
+}
