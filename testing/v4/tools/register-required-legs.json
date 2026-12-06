@@ -1,6 +1,8 @@
 {
   "about": "Legs a scenario needs before it can be PASS; a missing one makes the row NOT RUN with this reason (read by derive-register.mjs).",
   "legs": {
-    "S-46": { "browser": "7-day draft lock belongs to the voice/drafts lane; not built or tested (scenario S-46-sign-out-warning.md)" }
+    "S-46": {
+      "browser": "the 7-day draft lock and other-coach isolation are browser behaviour (S-46-browser.spec.ts B6-B9)"
+    }
   }
 }
