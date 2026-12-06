@@ -24,7 +24,8 @@ export function parseOpened(data: unknown): Opened {
 }
 export async function alertCaseOwner(c: RpcLike | null | undefined, id: string | null): Promise<boolean> {
   if (!c || !id) return false;
-  try { const r = await c.rpc('alert_case_owner', { target_case: id }); return !r.error && r.data !== false; } catch { return false; }
+  // Fail closed (G8 P96): only the server's { alert: 'sent' } (or a bare true) counts; null, undefined or any other answer is a failed alert.
+  try { const r = await c.rpc('alert_case_owner', { target_case: id }); if (r.error) return false; const d = r.data as { alert?: unknown } | boolean | null | undefined; return d === true || (!!d && typeof d === 'object' && d.alert === 'sent'); } catch { return false; }
 }
 export async function openCase(c: RpcLike | null | undefined, academy: string, i: { category: Category; urgency: 'normal' | 'urgent'; summary: string }): Promise<Opened | { ok: false; reason: string }> {
   if (!CATEGORIES.includes(i.category)) return fail('Choose a category.'); if (i.urgency !== 'normal' && i.urgency !== 'urgent') return fail('Choose how urgent it is.');
