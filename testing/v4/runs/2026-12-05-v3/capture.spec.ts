@@ -27,11 +27,11 @@ test('app V3 families, invite, pview and parent inbox', async ({ browser }) => {
   await coach.getByRole('button', { name: 'Refresh Parent requests', exact: true }).click(); await expect(coach.getByText('Parent’s child: Ria · birth date: not provided', { exact: true })).toBeVisible();
   await snap(coach, 'app-invite-claim-waiting.png');
   await coach.getByRole('checkbox', { name: 'I verified the guardian and child match for Fictional Ria', exact: true }).click();
-  await coach.getByRole('button', { name: 'Approve Parent connection for Fictional Ria', exact: true }).click(); await expect(coach.getByText(/^Connection approved\./)).toBeVisible();
+  await coach.getByRole('button', { name: 'Approve Parent connection for Fictional Ria', exact: true }).click(); await expect(coach.getByText('Connected. 1 held update delivered.', { exact: true })).toBeVisible();
   await parent.reload(); const update = parent.getByText('Fictional Ria shaped a small clay bowl and smoothed the rim.', { exact: true }); await expect(update).toBeVisible();
   await update.scrollIntoViewIfNeeded(); await parent.waitForTimeout(300); await parent.screenshot({ path: path.join(shots, 'parent-inbox-update.png') });
   await openFamilies(coach); await expect(coach.getByText('1 of 2 families connected', { exact: true })).toBeVisible(); await snap(coach, 'app-families-connected.png');
-  await coach.getByRole('button', { name: "Open Fictional Ria's family", exact: true }).click(); await expect(coach.getByText('New update from your coach', { exact: true })).toBeVisible(); await snap(coach, 'app-pview-connected.png');
+  await coach.getByRole('button', { name: "Open Fictional Ria's family", exact: true }).click(); await expect(coach.getByText('New update from your coach', { exact: true })).toBeVisible(); await expect(coach.getByRole('heading', { name: 'Fictional Ria · Fictional Clay Class', exact: true })).toBeVisible(); await snap(coach, 'app-pview-connected.png');
   await coach.getByRole('button', { name: 'Disconnect parent', exact: true }).click(); await snap(coach, 'app-disconnect-confirm.png');
   await coach.getByRole('button', { name: "‹ All families", exact: true }).click();
   await coach.getByRole('button', { name: "Invite Fictional Kabir's family", exact: true }).click(); await expect(coach.getByText(/they see nothing/)).toBeVisible(); await snap(coach, 'app-pview-not-connected.png');

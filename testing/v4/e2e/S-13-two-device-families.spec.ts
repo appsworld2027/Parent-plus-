@@ -25,6 +25,7 @@ test('S-13 T16 / S-14 T23 / S-41 T15 two devices: invite, wrong child rejected, 
   await openFamilies(coach);
   await expect(coach.getByText('Updates are only visible inside Parent Plus.', { exact: true })).toBeVisible();
   await expect(coach.getByText('0 of 2 families connected', { exact: true })).toBeVisible();
+  await expect(coach.getByLabel('Fictional Clay Class: 0 of 2 connected', { exact: true })).toBeVisible(); // v4 per-batch row
   await expect(coach.getByText('2 updates held for 2 families.', { exact: true })).toBeVisible();
   await coach.getByRole('button', { name: "Invite Fictional Ria's family", exact: true }).click();
   await expect(coach.getByRole('button', { name: '‹ All families', exact: true })).toBeVisible();
@@ -58,8 +59,11 @@ test('S-13 T16 / S-14 T23 / S-41 T15 two devices: invite, wrong child rejected, 
   // Coach sees the claim names Dev, not Ria: wrong child, reject. Nothing becomes visible.
   await coach.getByRole('button', { name: 'Refresh Parent requests', exact: true }).click();
   await expect(coach.getByText('Parent’s child: Dev · birth date: not provided', { exact: true })).toBeVisible();
+  await expect(coach.getByRole('heading', { name: 'Claim waiting for you', exact: true })).toBeVisible();
+  await expect(coach.getByRole('button', { name: 'Reject Parent connection for Fictional Ria', exact: true })).toHaveText('Wrong child: reject');
+  await expect(coach.getByRole('button', { name: 'Approve Parent connection for Fictional Ria', exact: true })).toHaveText('Approve');
   await coach.getByRole('button', { name: 'Reject Parent connection for Fictional Ria', exact: true }).click();
-  await expect(coach.getByText('Connection rejected. No feedback was released.', { exact: true })).toBeVisible();
+  await expect(coach.getByText('Rejected. Nothing became visible.', { exact: true })).toBeVisible();
   expect(store.links).toEqual([]); expect(store.pushes).toEqual([]); expect(delivered(store, RIA)).toEqual(['awaiting_parent_link']);
   await parent.reload(); await expect(parent.getByRole('tab', { name: 'Choose child Ria', exact: true })).toBeVisible();
   await expect(parent.getByText(HELD_NOTE, { exact: true })).toHaveCount(0);
@@ -81,7 +85,7 @@ test('S-13 T16 / S-14 T23 / S-41 T15 two devices: invite, wrong child rejected, 
   await expect(coach.getByText('Parent’s child: Ria · birth date: not provided', { exact: true })).toBeVisible();
   await coach.getByRole('checkbox', { name: 'I verified the guardian and child match for Fictional Ria', exact: true }).click();
   await coach.getByRole('button', { name: 'Approve Parent connection for Fictional Ria', exact: true }).click();
-  await expect(coach.getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true })).toBeVisible();
+  await expect(coach.getByText('Connected. 1 held update delivered.', { exact: true })).toBeVisible();
   await expect.poll(() => store.pushes.length).toBe(1);
   expect(store.pushes).toEqual([{ endpoint: PUSH, payload: { title: 'Parent Plus', body: 'New update from your coach', url: '/parent' } }]);
   expect(store.pushes[0].payload.body).toBe('New update from your coach');
@@ -100,12 +104,14 @@ test('S-13 T16 / S-14 T23 / S-41 T15 two devices: invite, wrong child rejected, 
   // Coach: Families shows Ria connected; "What this parent sees" lists Ria's updates only; disconnect ends access at once.
   await openFamilies(coach);
   await expect(coach.getByText('1 of 2 families connected', { exact: true })).toBeVisible();
+  await expect(coach.getByLabel('Fictional Clay Class: 1 of 2 connected', { exact: true })).toBeVisible(); await expect(coach.getByText('50%', { exact: true })).toBeVisible();
   await expect(coach.getByText('1 update held for 1 family.', { exact: true })).toBeVisible();
   await coach.getByRole('button', { name: "Open Fictional Ria's family", exact: true }).click();
   await expect(coach.getByRole('button', { name: '‹ All families', exact: true })).toBeVisible();
   await expect(coach.getByText('New update from your coach', { exact: true })).toBeVisible();
   await expect(coach.getByText(LATER_NOTE, { exact: true })).toBeVisible(); await expect(coach.getByText(OTHER_CHILD_NOTE, { exact: true })).toHaveCount(0);
   await expect(coach.getByText('Only Fictional Ria’s information is shown. Nothing about other families.', { exact: true })).toBeVisible();
+  await expect(coach.getByRole('heading', { name: 'Fictional Ria · Fictional Clay Class', exact: true })).toBeVisible(); // v4: child · batch
   await coach.getByRole('button', { name: 'Disconnect parent', exact: true }).click();
   await expect(coach.getByText('Parent access ends at once. Held updates are not delivered.', { exact: true })).toBeVisible();
   await coach.getByRole('button', { name: 'Disconnect now', exact: true }).click();
