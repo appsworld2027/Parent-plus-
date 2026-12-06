@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { blocked } from '../../helpers';
 import { supabaseDatabase } from '../../../../tests/support/supabaseDatabase';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
@@ -59,14 +58,14 @@ describe('S-05 path hidden from parents until the coach approves', () => {
 });
 
 describe('S-06 promise language cannot be stored by a direct call', () => {
-  blocked('P44', 'S-06 D1 publish_teaching_path refuses a stage "will master by age 6" with 22023 and stores nothing', async () => {
+  it('S-06 D1 publish_teaching_path refuses a stage "will master by age 6" with 22023 and stores nothing', async () => {
     await as(coach);
     const before = (await rows('select version from public.batch_teaching_paths')).length;
     expect(await publish(batch, stages({ name: 'will master by age 6' })), 'the promise guard exists only in the app; a direct call stores the promise').toBe('22023');
     expect((await rows('select version from public.batch_teaching_paths')).length).toBe(before);
-  }, 'V7');
+  });
 
-  blocked('P44', 'S-06 D2 a promise in a sign line is refused by the database as well', async () => {
+  it('S-06 D2 a promise in a sign line is refused by the database as well', async () => {
     await as(coach); expect(await publish(batch, stages({ signs: ['will be fluent by June'] }))).toBe('22023');
-  }, 'V7');
+  });
 });
