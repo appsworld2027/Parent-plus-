@@ -33,3 +33,32 @@ App captures at 390x844: `testing/2026-12-05/Q11-cross-cutting/q11/Q11-PAR-01--a
 | Coach Fees | Month chips still Nov · Dec · Jan | - | S3 | QA-DEF-507 |
 | Coach Post | v4 copy "Nothing reaches a parent until you review…" now present; layout still wrapped in "Observation draft" | order differs | S3 | QA-DEF-508 |
 | Parent Home / Explore | Tabs Home · Week · + · Together · Explore match Aurora; at 1280x800 first child still cannot be saved | - | S2 | QA-DEF-502 |
+
+## Q17 re-check (6 Dec 2026, preview cdj7uzp24 @ 4ad87d4e, real parentplus-dev sign-up)
+Method: v4 prototype and Aurora opened locally in headless Chrome (views reached through the prototype's own coverage links and bottom nav); app screens captured at 390x844 after real sign-up with fictional accounts (one class, three children). Side-by-side images: `testing/2026-12-06/Q17-crosscut/screenshots/Q17-PAR-<screen>--prototype-vs-app.png`; single captures `Q17-PAR-<screen>--proto-v4.png` / `--proto-aurora.png` and `Q17-<screen>--390x844.png`. Differences caused only by data volume (prototype has 18 children) are not counted.
+
+| Screen | Prototype screenshot | App screenshot | Functional gaps | Visual gaps | Severity |
+|---|---|---|---|---|---|
+| Coach sign-in | Q17-PAR-coach-signin--proto-v4.png | Q17-coach-signin--390x844.png | Enter in password does not submit (QA-DEF-1704) | Extra "Sign up as a Coach/Parent" pills and "Explore interface preview" | S3 |
+| Coach sign-up | Q17-PAR-coach-signup--proto-v4.png | Q17-coach-signup--390x844.png | none | v4 labels password "(at least 15 characters)"; app has no rule text on Coach | S4 |
+| Coach forgot password | Q17-PAR-coach-forgot--proto-v4.png | Q17-coach-forgot--390x844.png | none | Body copy "coding partner" (QA-DEF-1710) | S3 |
+| Coach onboarding | Q17-PAR-coach-onboarding--proto-v4.png | Q17-coach-onboarding--390x844.png | none | Matches; extra Coach/Parent space switch | S4 |
+| Coach Today | Q17-PAR-coach-today--proto-v4.png | Q17-coach-today--390x844.png | Greeting without coach name; Timing clash / Kind check-in cards not shown (no such data) | No compass in top bar (QA-DEF-1709); hero, tiles, Run one-minute class, Speak feedback match | S3 |
+| Coach Schedule | Q17-PAR-coach-schedule--proto-v4.png | Q17-coach-schedule--390x844.png | Day strip, weekly rhythm, Add a class · Repeating schedule · Holidays chips now present | Stacked full-width action buttons; "Remind families…" overflows (QA-DEF-1703) | S3 |
+| Coach Post | Q17-PAR-coach-post--proto-v4.png | Q17-coach-post--390x844.png | Draft card leads; snippets and skills below; Speak feedback disabled until batch | Different order and subtitle (QA-DEF-508) | S3 |
+| Coach Students | Q17-PAR-coach-students--proto-v4.png | Q17-coach-students--390x844.png | Separate Search button | Extra eyebrow, chevrons as ")" (QA-DEF-1708) | S4 |
+| Coach Fees | Q17-PAR-coach-fees--proto-v4.png | Q17-coach-fees--390x844.png | Months Nov·Dec·Jan (QA-DEF-507) | Matches otherwise | S3 |
+| Coach class attendance | Q17-PAR-coach-class--proto-v4.png | Q17-coach-class--390x844.png | v4 one flow (attendance, topics, children); app attendance then "Write feedback for this class" | Marks as chips per child match | S4 |
+| Coach Menu | Q17-PAR-coach-menu--proto-v4.png | Q17-coach-menu--390x844.png | Three "Not built yet" rows (All coach journeys, Waitlist, Activity history); Families and Workshops rows above "New in v3" | Chevrons as ")"; ☰ named "Open support and diagnostics" (QA-DEF-1709) | S3 |
+| Coach Families | Q17-PAR-coach-families--proto-v4.png | Q17-coach-families--390x844.png | none | Matches | none |
+| Coach Reports | Q17-PAR-coach-reports--proto-v4.png | Q17-coach-reports--390x844.png | Attendance only; no Enrolment / Collection switch; only "Previous" month | Different layout | S3 |
+| Coach Settings | Q17-PAR-coach-settings--proto-v4.png | Q17-coach-settings--390x844.png | Holidays inside Settings | Minor | S4 |
+| Coach Teaching Path | Q17-PAR-coach-path--proto-v4.png | Q17-coach-path--390x844.png | none seen (empty path) | Matches heading and copy | none |
+| Coach Trials | Q17-PAR-coach-trials--proto-v4.png | Q17-coach-trials--390x844.png | Empty card only; v4 shows request cards and statuses (no data here) | Data-only difference | QUESTION |
+| Parent Home (Aurora) | Q17-PAR-parent-home--proto-aurora.png | Q17-parent-home--390x844.png | Next countdown card and Today timeline replaced; bell + shield replaced by Refresh; first-run form flashes for 0.6 s (QA-DEF-1707); at 1280x800 Save child unreachable (QA-DEF-502) | Gradient, chips, This week tiles, 7-day strip match | S2 (1280) · S3 |
+| Parent Week | Q17-PAR-parent-week--proto-aurora.png | Q17-parent-week--390x844.png | Plans and memories lists instead of time rings | Header matches | S3 |
+| Parent Together | Q17-PAR-parent-together--proto-aurora.png | Q17-parent-together--390x844.png | none | Matches | none |
+| Parent Explore | Q17-PAR-parent-explore--proto-aurora.png | Q17-parent-explore--390x844.png | none | Matches | none |
+| All screens at 1280x800 | - | Q17-RESP-1280--coach-after-background-scroll.png | Bottom bar below the fold (QA-DEF-1701) | Phone frame taller than the window | S3 |
+
+Changes since Q11: QA-DEF-505 still gone; QA-DEF-1102 fixed; QA-DEF-201/506 not seen on the real backend; QA-DEF-507, 508, 502 still reproduce.
