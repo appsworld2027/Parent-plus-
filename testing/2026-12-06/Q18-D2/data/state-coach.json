@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app",
+      "localStorage": [
+        {
+          "name": "parentplus.pkce.v1.sb-zcgcnycnanqkbdlwojln-auth-token-flow-1ad07bd871d13e3568c15d57af9f4892-code-verifier",
+          "value": "{\"version\":1,\"expiresAt\":1796533587022,\"value\":\"\\\"e9deeda06f42044a2ae4cbbbb8f5a74075e64fde2f271005135a30df264342bd9dbba1727c9da391db2e3ea28b1dc1e430c5ea6a47b375b1\\\"\"}"
+        }
+      ]
+    }
+  ]
+}
