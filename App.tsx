@@ -52,7 +52,8 @@ import { getStudentsNeedingFeedback } from './src/today/needsYou';
 import { overdueRows } from './src/today/overdueFees';
 import { CoachMessagesToday } from './src/messages/inboxToday';
 import { ActionFeedback, FeedbackProvider, useFeedbackMessage } from './src/ui/ActionFeedback';
-import { NeedsYou } from './src/today/NeedsYou';
+import { NeedsFeedbackList, NeedsYou, feedbackLaunchFor } from './src/today/NeedsYou';
+import { loadObservationContext } from './src/observations/service';
 import { appRole, canOpenTab, canOpenMenuKey } from './src/auth/role';
 import { CheckinsCard } from './src/checkins/CheckinsCard';
 import { VoiceDraftsRow } from './src/today/VoiceDraftsRow';
@@ -86,7 +87,7 @@ import type { Observation } from './src/observations/model';
 import type { Recipient } from './src/observations/model';
 
 
-type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps' | 'Support';
+type Screen = 'Today' | 'Schedule' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps' | 'Support' | 'NeedsFeedback';
 const glyphs: Record<string, string> = { Today: 'home', Schedule: 'cal', Post: 'plus', Students: 'users', Fees: 'wallet', Profile: 'users', Listing: 'star' };
 const stages: Record<string, { title: string; body: string; detail: string }> = {
   Schedule: { title: 'A little structure. More room to teach.', body: 'Your batches and dated class sessions will live here.', detail: 'Scheduling follows account and academy setup. No classes have been loaded.' },
@@ -215,6 +216,15 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     } else if (target.type === 'view') setMenuView(target.view);
     else { setNotBuiltTitle(row.title); setMenuView('notBuilt'); }
   }
+  // QA-DEF-1912: a child picked from "Children who need feedback" opens Post update preset to that child and their latest class.
+  async function openFeedbackFor(studentId: string) {
+    if (!auth.academy) return;
+    const tz = auth.academy.timezone ?? 'Asia/Kolkata';
+    const launch = await loadObservationContext(auth.academy.id).then(ctx => feedbackLaunchFor(ctx, studentId, tz)).catch(() => null);
+    if (launch) { setFeedbackLaunch(launch); navigate('Post'); return; }
+    navigate('Post');
+    setNotice('This child has no class yet to link the update to. Choose their batch and tap One child.');
+  }
   function runDiagnostic() {
     const event = diagnostics.record('CONTROLLED_FAILURE');
     setNotice(`Diagnostic check recorded. Reference: ${event.reference}. The app is still working.`);
@@ -285,7 +295,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               recipients={needsYouRecipients}
               invoices={needsYouInvoices}
               onPressFees={() => navigate('Fees')}
-              onPress={() => navigate('Post')}
+              onPress={() => navigate('NeedsFeedback')}
               loading={needsYouLoading}
               error={needsYouError}
               feedbackError={needsYouFeedbackError}
@@ -384,7 +394,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Text style={styles.emptyBody}>This part of Coach Plus V3 is planned but does not exist in the app yet. Nothing here is saved or sent.</Text>
             <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
           </View>
-        </>) : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+        </>) : screen === 'NeedsFeedback' && auth.academy ? <NeedsFeedbackList academy={auth.academy} students={needsYouStudents} enrolments={needsYouEnrolments} observations={needsYouObservations} recipients={needsYouRecipients}
+          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
