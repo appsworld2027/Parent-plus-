@@ -3,6 +3,7 @@
 // voice_note_roster, save_voice_draft, all service_role only). Apply that candidate before deploying.
 import {createVoiceHandler,type VoiceDeps,type VoiceNote} from './handler.ts';
 import {selectTranscriber} from './transcriber.ts';
+import {draftRows} from './draftRows.ts';
 const url=Deno.env.get('SUPABASE_URL')??'',pub=Deno.env.get('SUPABASE_ANON_KEY')??'',svc=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'';
 const service={apikey:svc,Authorization:`Bearer ${svc}`,'Content-Type':'application/json'};
 const t=()=>AbortSignal.timeout(10000);
@@ -29,11 +30,9 @@ const deps:VoiceDeps={
     return r.ok?await r.json():[];
   },
   async saveDraft({note,transcript,language,items,unassigned,unassignedFlag,batch}){
-    // Batch note and flagged loose text travel inside draft_items so save_voice_draft keeps its signature (candidate 202612050030).
-    const rows:unknown[]=[...items.map(i=>({studentId:i.studentId,text:i.text,flag:i.flag??null}))];
-    if(batch)rows.push({studentId:null,text:batch,scope:'batch'});
-    const loose=unassignedFlag?'':unassigned;if(unassignedFlag&&unassigned)rows.push({studentId:null,text:unassigned,flag:unassignedFlag});
-    const r=await fetch(`${url}/rest/v1/rpc/save_voice_draft`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id,transcript_text:transcript,detected_language:language,draft_items:rows,unassigned_text:loose}),signal:t()});
+    // Batch note, flagged loose text and each unassigned sentence (QA-DEF-1904) travel inside draft_items so save_voice_draft keeps its signature (candidate 202612050030).
+    const {rows,unassignedText}=draftRows({items,unassigned,unassignedFlag,batch});
+    const r=await fetch(`${url}/rest/v1/rpc/save_voice_draft`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id,transcript_text:transcript,detected_language:language,draft_items:rows,unassigned_text:unassignedText}),signal:t()});
     if(!r.ok)throw new Error('save');return {draftId:await r.json()};
   },
   // QA-DEF-2702: no Content-Type on a bodiless DELETE (Storage rejects it with 400), same shape as voice-retention storageDeleteRequest.
