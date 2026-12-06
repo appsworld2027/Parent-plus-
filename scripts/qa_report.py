@@ -45,8 +45,16 @@ def app_of(area: str) -> str:
     return "Parent" if "parent" in (area or "").lower() else ("Platform" if (area or "") in ("Platform", "Login") else "Coach")
 
 
+NONUI_WORDS = ("unit", "database", "postgres", " db", "db ", "rls", "permission", "privacy", "security", "authorization", "api")
+
+
 def is_ui(row) -> bool:
-    return (row.get("test_type") or "").strip().lower() not in NONUI_TYPES
+    t = (row.get("test_type") or "").strip().lower()
+    if t in NONUI_TYPES:
+        return False
+    if "browser" in t or "e2e" in t or "playwright" in t:
+        return True
+    return not any(w in f" {t} " for w in NONUI_WORDS)
 
 
 def md_tables(text: str):
@@ -98,7 +106,7 @@ def prefix_refs(text: str, shots):
 
 def browserless(row) -> bool:
     ev = [t for t in re.split(r"[;,\s]+", row.get("tester_evidence") or "") if t]
-    return bool(ev) and all(Path(t).name.startswith("vitest") or t.endswith((".test.ts", ".test.tsx")) for t in ev)
+    return bool(ev) and all(Path(t).name.startswith("vitest") or Path(t).parent.name == "vitest" or t.endswith((".test.ts", ".test.tsx")) for t in ev)
 
 
 def build(root: Path):
@@ -126,7 +134,7 @@ def build(root: Path):
             st = d.get("status") or d.get("result") or d.get("tester_status")
             if not r or not st:
                 continue
-            if r["tester_status"] == "NOT RUN":
+            if r["tester_status"] == "NOT RUN" and not (r.get("actual_result") or "").strip():
                 r["tester_status"] = norm_status(st)
                 r["actual_result"] = r.get("actual_result") or d.get("actual_result") or d.get("actual") or d.get("detail") or d.get("notes") or ""
                 ev = d.get("evidence_file") or d.get("evidence") or d.get("tester_evidence") or ""
