@@ -1,0 +1,7 @@
+200 GET /rest/v1/students?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000 [{"id":"69c52374-b257-4071-a014-5592e70fb00f","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","name":"Kiara Test","age_years":null,"archived_at":null,"created_at":"2026-12-06T04:13:34.997388+00:00
+200 GET /rest/v1/student_contacts?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000 []
+200 GET /rest/v1/batches?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000 [{"id":"7fafe368-26af-4002-81da-d0eb6d42cedc","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","name":"Q25 Clay Saturday","room":"","monthly_fee_paise":0,"archived_at":null,"created_at":"2026-12-06
+[ 'Export my data ' ]
+
+AFTER YES know your password. | Sign out of all devices | Your data | Download your students, classes, attendance and notes as one file you keep. | Export my data | Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Request closure of Q25 Fictional Clay Studio? | Yes, request closure | Keep my account | Back to support | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+{"console":[],"failed":[]}

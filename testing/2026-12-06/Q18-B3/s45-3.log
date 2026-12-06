@@ -1,0 +1,33 @@
+EXPORT ms 12041
+REQ GET /rest/v1/students?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+REQ GET /rest/v1/student_contacts?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+200 /rest/v1/students?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc [{"id":"69c52374-b257-4071-a014-5592e70fb00f","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","name":"Kiara Test","age_years":null,"archived_at":null,"creat
+REQ GET /rest/v1/batches?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+200 /rest/v1/student_contacts?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&orde []
+REQ GET /rest/v1/enrolments?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+200 /rest/v1/batches?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc& [{"id":"7fafe368-26af-4002-81da-d0eb6d42cedc","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","name":"Q25 Clay Saturday","room":"","monthly_fee_paise":0,"ar
+REQ GET /rest/v1/class_sessions?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+200 /rest/v1/enrolments?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.a [{"id":"9248da11-310a-4ab5-8e29-537370d840a8","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","student_id":"9adde9bf-0813-4fab-863d-f79626378329","batch_id"
+REQ GET /rest/v1/attendance?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=session_id.asc%2Cstudent_id.asc&of
+200 /rest/v1/class_sessions?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order= [{"id":"b3a49c5e-326a-49b7-9a3b-fc846dd6e9be","academy_id":"80e796ab-bfc8-49f0-a78f-ad1ae72e437b","batch_id":"7fafe368-26af-4002-81da-d0eb6d42cedc","starts_at":
+REQ GET /rest/v1/observations?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id.asc&offset=0&limit=1000
+200 /rest/v1/attendance?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=sess []
+200 /rest/v1/observations?select=*&academy_id=eq.80e796ab-bfc8-49f0-a78f-ad1ae72e437b&order=id []
+DOWNLOAD /home/claude/qa-q25/testing/2026-12-06/Q18-B3/export-q25-fictional-clay-studio-export-2026-12-06.json
+[ 'Export my data ', 'export-2026-12-06.json. ' ]
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Request account closure' })[22m
+
+    at /home/claude/qa-q25/testing/2026-12-06/Q18-B3/scripts/s45c.mjs:17:65 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Request account closure' })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5

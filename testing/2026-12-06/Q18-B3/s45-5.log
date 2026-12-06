@@ -1,0 +1,10 @@
+ON OPEN Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Closure requested. | Cancel closure request | Back to support
+AFTER CANCEL Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Request account closure | Closure request cancelled. | Back to support
+second tap: button gone/disabled
+requested visible after ~ 1 s
+AFTER RE-REQUEST Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Closure requested. | Cancel closure request | Closure requested. Nothing was deleted. | Back to support
+1796530865311 200 POST /rest/v1/rpc/cancel_account_closure true
+1796530872456 200 POST /rest/v1/rpc/request_account_closure true
+FINAL CANCEL Close my account | This records your request. Nothing is deleted when you tap it, your records are kept so you can change your mind, and you can cancel any time. | Request account closure | Closure request cancelled. | Back to support
+1796530874933 200 POST /rest/v1/rpc/cancel_account_closure true
+{"console":[],"failed":[]}
