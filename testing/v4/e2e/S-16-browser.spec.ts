@@ -5,7 +5,6 @@
 // Fictional data; fixture backend (e2e/support/backend.ts) plus classes pushed into window.__coachFixture. No edit to the shared fixture.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedTest } from './blocked';
 
 const BATCH = '00000000-0000-0000-0000-000000000031';
 const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
@@ -56,17 +55,17 @@ test('S-16 B4 no classes at all shows the exact empty message and no warning', a
   await expect(page.getByText(/Clash|minutes to reach/)).toHaveCount(0);
 });
 
-blockedTest('P42', 'S-16 B5 a private lesson 17:30-18:00 over the 17:00-18:00 batch is added and both are marked "Clash: overlaps <place>."', 'V4', async ({ page }) => {
+test('S-16 B5 a private lesson 17:30-18:00 over the 17:00-18:00 batch is added and both are marked "Clash: overlaps <place>."', async ({ page }) => {
   await openWeek(page, [{ id: 'c1', start: '17:00', end: '18:00', room: 'Fictional Arts studio' }]);
   await expect(page.getByText('Add your own slot', { exact: true })).toBeVisible({ timeout: 3000 });
-  await page.getByLabel('Start').fill('17:30'); await page.getByLabel('End').fill('18:00');
-  await page.getByLabel('Where or what').fill('Fictional home visit');
+  await page.getByLabel('Start', { exact: true }).fill('17:30'); await page.getByLabel('End', { exact: true }).fill('18:00');
+  await page.getByLabel('Where or what', { exact: true }).fill('Fictional home visit');
   await page.getByRole('button', { name: 'Add to My Week', exact: true }).click();
   await expect(page.getByText('Clash: overlaps Fictional home visit.')).toBeVisible({ timeout: 3000 });
   await expect(page.getByText('Clash: overlaps Fictional Arts studio.')).toBeVisible({ timeout: 3000 });
 });
 
-blockedTest('P42', 'S-16 B6 two places 20 minutes apart show "Only 20 minutes to reach the next place."', 'V4', async ({ page }) => {
+test('S-16 B6 two places 20 minutes apart show "Only 20 minutes to reach the next place."', async ({ page }) => {
   await openWeek(page, [{ id: 'c1', start: '17:00', end: '18:00', room: 'Fictional Arts studio' }, { id: 'c2', start: '18:20', end: '19:00', room: 'Fictional Sports ground' }]);
   await expect(items(page)).toHaveCount(2);
   await expect(page.getByText('Only 20 minutes to reach the next place.', { exact: true })).toBeVisible({ timeout: 3000 });
@@ -74,7 +73,7 @@ blockedTest('P42', 'S-16 B6 two places 20 minutes apart show "Only 20 minutes to
   await expect(page.getByText(/Clash:/)).toHaveCount(0);
 });
 
-blockedTest('P42', 'S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not', 'V4', async ({ page }) => {
+test('S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes does not', async ({ page }) => {
   await openWeek(page, [{ id: 'c1', start: '17:00', end: '18:00', room: 'Fictional Arts studio' }, { id: 'c2', start: '18:29', end: '19:00', room: 'Fictional Sports ground' }, { id: 'c3', start: '19:30', end: '20:00', room: 'Fictional Third hall' }]);
   await expect(items(page)).toHaveCount(3);
   await expect(page.getByText('Only 29 minutes to reach the next place.', { exact: true })).toBeVisible({ timeout: 3000 });
@@ -82,7 +81,7 @@ blockedTest('P42', 'S-16 B7 boundary: a 29 minute gap warns, exactly 30 minutes 
   await expect(page.getByText(/Only \d+ minutes to reach/)).toHaveCount(1);
 });
 
-blockedTest('P42', 'S-16 B8 the screen states the privacy rule for other academies', 'V4', async ({ page }) => {
+test('S-16 B8 the screen states the privacy rule for other academies', async ({ page }) => {
   await openWeek(page, []);
   await expect(page.getByText('Only you see this. From other academies it shows time and place only: no children or fees.', { exact: true })).toBeVisible({ timeout: 3000 });
 });
