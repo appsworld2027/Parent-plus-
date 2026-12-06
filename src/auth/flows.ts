@@ -18,10 +18,13 @@ export const AUTH_COPY = {
 
 const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
 
-export function describeSignInFailure(code: unknown): { message: string; needsConfirm: boolean } {
-  const c = typeof code === 'string' ? code : '';
-  const message = c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5
-    : c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' ? AUTH_COPY.RATE : AUTH_COPY.M11;
+// Takes the error code, or the whole error. QA-DEF-2802: Supabase's hosted rate limit answers HTTP 429, sometimes with no
+// listed code; that is RATE, never M11 or a wrong-password message.
+export function describeSignInFailure(codeOrError: unknown): { message: string; needsConfirm: boolean } {
+  const c = typeof codeOrError === 'string' ? codeOrError : codeOf(codeOrError);
+  const status = typeof codeOrError === 'object' && codeOrError !== null && 'status' in codeOrError ? Number((codeOrError as { status?: unknown }).status) : 0;
+  const message = c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || status === 429 ? AUTH_COPY.RATE
+    : c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : AUTH_COPY.M11;
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
@@ -32,7 +35,7 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
   if (invalid) return { ok: false, message: invalid };
   try {
     const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
-    if (r.error) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
+    if (r.error) return { ok: false, message: describeSignInFailure(r.error).message };
     return { ok: true, message: AUTH_COPY.M7 };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
 }
@@ -53,7 +56,7 @@ export async function resendConfirmation(client: ResendClient, i: { email: strin
   try {
     const r = await client.auth.resend({ type: 'signup', email: i.email.trim().toLowerCase(), options: { emailRedirectTo: i.redirectTo } });
     // A send limit is only reached by an account that needs confirming; the neutral M17 never reveals that.
-    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(codeOf(r.error)).message, until: i.until };
+    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(r.error).message, until: i.until };
     return { ok: true, message: AUTH_COPY.M17, until: started };
   } catch { return { ok: false, message: AUTH_COPY.M11, until: i.until }; }
 }

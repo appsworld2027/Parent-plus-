@@ -122,7 +122,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : '';
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
-      const text = authText(code);
+      const text = authText(error); // the whole error, so a 429 with no code still shows RATE (QA-DEF-2802)
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
     } finally { inFlight.current = false; setBusy(false); }
   }
