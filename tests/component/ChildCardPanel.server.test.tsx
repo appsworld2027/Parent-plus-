@@ -16,7 +16,7 @@ vi.mock('../../src/auth/client', async () => {
   const { client } = fakeSupabase(c => c.table === 'class_sessions' ? { data: [{ id: 's1', starts_at: now, status: 'held' }, { id: 's2', starts_at: now, status: 'held' }] } : c.table === 'attendance' ? { data: state.att } : { data: [] });
   return { supabase: { ...client, rpc } };
 });
-import { ChildCardPanel } from '../../src/reports/ChildCardPanel';
+import { ChildCardPanel, SNAPSHOT_V4 } from '../../src/reports/ChildCardPanel';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement, store: Record<string, string>;
 const kv = { getItem: async (k: string) => store[k] ?? null, setItem: async (k: string, v: string) => { store[k] = v; }, removeItem: async (k: string) => { delete store[k]; } };
@@ -58,4 +58,30 @@ describe('ChildCardPanel server card (S-27 T9)', () => {
     await click('Send card in Parent Plus');
     expect(send).not.toHaveBeenCalled(); expect(calls('withdraw_child_card').length).toBe(1);
   });
+  it('CS-06 (G7 P98) Reopen waits for the server withdraw; if it fails the card stays approved and the coach is told', async () => {
+    await mount(); await click('Approve card');
+    rpc.mockImplementation(async (fn: string) => fn === 'withdraw_child_card' ? { data: null, error: { code: '08006' } } : { data: null, error: null });
+    await click('Reopen to edit');
+    expect(host.textContent).toContain('The card could not be withdrawn. Check the connection and try again.');
+    expect(q('Reopen to edit')).not.toBeNull(); expect(Object.keys(store).length).toBe(1);
+  });
+  it('CS-07 (G7 P98) records changed and the server withdraw fails: the coach is told and nothing can be sent', async () => {
+    await mount(); await click('Approve card'); await act(async () => { root.unmount(); });
+    rpc.mockImplementation(async (fn: string) => fn === 'withdraw_child_card' ? { data: null, error: { code: '08006' } } : { data: null, error: null });
+    state.att = [{ session_id: 's1', status: 'present' }, { session_id: 's2', status: 'absent' }]; root = createRoot(host); await mount();
+    expect(host.textContent).toContain('The records changed after you approved this card. Check it again.');
+    expect(host.textContent).toContain('The card could not be withdrawn. Check the connection and try again.');
+    expect(q('Send card in Parent Plus')).toBeNull();
+  });
+  it('CS-08 (G7 P98) the server refuses promise wording in the card: the coach sees the reason, nothing is approved', async () => {
+    rpc.mockImplementation(async () => ({ data: null, error: { code: '22023', message: 'The card promises an outcome. Edit the note so it says what happened in class.' } }));
+    await mount(); await click('Approve card');
+    expect(host.textContent).toContain('The card promises an outcome. Edit the note so it says what happened in class.');
+    expect(Object.keys(store)).toEqual([]);
+  });
+  it('CS-09 (G7 P98, S-27 c) a sent card is a dated snapshot: the panel says a later change makes a new card and the sent one is not edited', async () => {
+    await mount(); await click('Approve card'); await click('Send card in Parent Plus');
+    expect(host.textContent).toContain(SNAPSHOT_V4);
+  });
 });
+

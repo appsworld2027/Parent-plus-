@@ -1,9 +1,10 @@
 // V7 G7 evidence: app screenshots of the teaching path talk step and approved path, for comparison with v4 prototype views `talk` and `paths`.
-// Only runs the capture; assertions are minimal. Output: testing/v4/runs/2026-12-05-v7/screens/app-*.png (fictional data).
+// Only runs the capture; assertions are minimal. Fictional data. Output goes to an UNTRACKED folder (test-results/v7-screens, git-ignored) so an
+// ordinary e2e run never rewrites committed evidence. To refresh committed evidence on purpose: V7_SCREENS_DIR=testing/v4/runs/<date>-v7/screens.
 import { expect, test } from '@playwright/test';
 import { backend, login } from './support/backend';
 import type { Page } from '@playwright/test';
-const out = (n: string) => `testing/v4/runs/2026-12-05-v7/screens/app-${n}.png`;
+const out = (n: string) => `${process.env.V7_SCREENS_DIR ?? 'test-results/v7-screens'}/app-${n}.png`;
 test('V7 screens: talk step and approved path', async ({ page }) => {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
@@ -46,4 +47,21 @@ test('V7 screens: monthly child card', async ({ page }) => {
   await page.getByRole('button', { name: 'Approve card', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Reopen to edit', exact: true })).toBeVisible();
   await page.screenshot({ path: out('card-approved') });
+});
+
+// v4 view `cards` ("<Month> child cards" with "Little to show" / "Ready to check" pills), opened from Menu > Child cards (P98).
+test('V7 screens: month child cards list', async ({ page }) => {
+  await open(page, true);
+  await page.getByRole('tab', { name: 'Today', exact: true }).click();
+  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Child cards', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /^[A-Z][a-z]+ child cards$/ })).toBeVisible();
+  await expect(page.getByText('Built from attendance, class topics and your observations. You approve each one.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Open Fictional Ria card, 0 observations, Little to show$/ })).toBeVisible();
+  const toast = page.getByRole('button', { name: 'Dismiss', exact: true }); if (await toast.isVisible()) await toast.click();
+  await page.screenshot({ path: out('cards') });
+  await page.getByRole('button', { name: /^Open Fictional Ria card/ }).click();
+  await expect(page.getByRole('button', { name: 'Approve card', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to child cards', exact: true }).click();
+  await expect(page.getByRole('heading', { name: /child cards$/ })).toBeVisible();
 });

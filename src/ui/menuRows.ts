@@ -5,7 +5,7 @@ export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' 
   | 'journeys' | 'paths' | 'cards' | 'classpage' | 'waitlist' | 'myweek' | 'feetypes' | 'quick';
 export type MenuRow = { key: MenuKey; title: string; subtitle: string };
 // Pages shown inside the menu screen (back returns to the menu root).
-export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'notBuilt';
+export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'cards' | 'notBuilt';
 export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps';
 export type MenuTarget = { type: 'screen'; screen: MenuScreen } | { type: 'view'; view: Exclude<MenuView, 'root' | 'notBuilt'> } | { type: 'notBuilt' };
 
@@ -69,7 +69,7 @@ const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
   support: { type: 'view', view: 'support' },
   settings: { type: 'view', view: 'settings' },
   paths: { type: 'screen', screen: 'Students' },
-  cards: { type: 'screen', screen: 'Students' },
+  cards: { type: 'view', view: 'cards' }, // v4 V.cards "<Month> child cards" list (P98); the card also stays inside the student profile
   classpage: { type: 'screen', screen: 'Listing' },
   myweek: { type: 'view', view: 'myweek' },
   feetypes: { type: 'screen', screen: 'Camps' }, // v4 V.feetypes: records-only page with camps (P95)
