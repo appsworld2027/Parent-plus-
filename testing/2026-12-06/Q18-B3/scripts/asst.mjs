@@ -1,0 +1,11 @@
+import {open,BASE,shot,texts,signin,PW} from './lib.mjs';
+const {browser,ctx,page,log}=await open();
+const net=[]; page.on('response',async r=>{if(r.url().includes('supabase.co/rest')){let b='';try{b=(await r.text()).slice(0,120)}catch{} net.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^https:\/\/[^/]+/,'').slice(0,80)+' '+b)}});
+await page.goto(BASE); await page.getByLabel('Email address').waitFor(); await page.waitForTimeout(2500);
+await page.getByLabel('Email address').fill(process.argv[2]); await page.getByLabel('Password',{exact:true}).fill(PW);
+await page.getByRole('button',{name:'Sign in',exact:true}).click(); await page.waitForTimeout(10000);
+console.log('ASSISTANT HOME',await texts(page));
+await shot(page,'staff-roles-V4-S-40','10-assistant-home');
+console.log(JSON.stringify(await page.getByRole('button').allInnerTexts()));
+console.log('NET',net.join('\n'));
+console.log(JSON.stringify(log)); await browser.close();

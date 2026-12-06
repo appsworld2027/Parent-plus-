@@ -14,7 +14,7 @@ export async function open(opts={}){
 }
 export const shot=(page,id,step)=>page.screenshot({path:`${SS}/${id}--${step}.png`,fullPage:true});
 export async function texts(page){return (await page.locator('body').innerText()).replace(/\n+/g,' | ').slice(0,3000)}
-export const PW='Quiet-orchard-lantern-2026-q25';
+export const PW=process.env.Q25_PW; if(!PW) throw new Error('set Q25_PW');
 export async function signin(page,email,tries=3){
   for(let i=1;i<=tries;i++){ try{ await signin1(page,email); return; }catch(e){ console.log('signin retry',i); if(i===tries) throw e; await page.waitForTimeout(3000);} }
 }
@@ -30,3 +30,4 @@ export async function menu(page,row){
   await page.getByText('☰',{exact:true}).first().click(); await page.waitForTimeout(1000);
   await page.getByText(row,{exact:true}).first().click(); await page.waitForTimeout(2500);
 }
+export async function settle(page,max=25){const t0=Date.now(); for(let i=0;i<max;i++){ if(!/Loading…/.test(await page.locator('body').innerText())) break; await page.waitForTimeout(1000);} return Date.now()-t0;}

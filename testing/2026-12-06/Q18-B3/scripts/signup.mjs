@@ -1,6 +1,6 @@
 import {open,BASE,shot,texts} from './lib.mjs';
 const [,, email, role='Coach', statefile]=process.argv;
-const PW='Quiet-orchard-lantern-2026-q25';
+import {PW} from './lib.mjs';
 const {browser,ctx,page,log}=await open();
 await page.goto(BASE); await page.getByText('Sign up as a '+role).click(); await page.waitForTimeout(1000);
 await page.getByLabel('Email address').fill(email);
