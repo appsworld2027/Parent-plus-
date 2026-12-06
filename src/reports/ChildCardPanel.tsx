@@ -14,22 +14,32 @@ import { cutChars, flagged, mentionsOtherChild, monthKey, monthLabel, monthlyRep
 import { loadFacts } from './MonthlyReportCard';
 // V7 child card (v4 view `card`, S-27): this month's facts in sections, one optional idea for home, an explicit Approve card.
 // Approval is stored on the device with a fingerprint of the records; if attendance or a note changes afterwards it is withdrawn and the coach must check and approve again.
+// S-27 T9: the approval is also stored in public.child_cards (approve_child_card; fails closed: no server approval, no approval) and withdrawn there
+// (withdraw_child_card) on reopen or when the records change. Parents can read only approved cards of their own linked child (RLS).
 export const THIN_V4 = 'Only a little was noted this month. This says nothing about how the child is doing.';
 export const WITHDRAWN_V4 = 'The records changed after you approved this card. Check it again.';
 export const NOTHING_TO_SHARE = 'There is nothing recorded to share yet.';
+// S-27 (c), PROVISIONAL decision by P28 (6 Dec 2026, DECISIONS_LOG): a sent card is a dated snapshot; a later change produces a new card.
+export const SNAPSHOT_V4 = 'A sent card is a dated snapshot. If the records change later, you approve and send a new card; the one already sent is never edited.';
+export const WITHDRAW_FAILED = 'The card could not be withdrawn. Check the connection and try again.';
 const key = (academy: string, student: string, month: string) => `childcard:v1:${academy}:${student}:${month}`;
+type Rpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ error: unknown }>;
+const serverReason = (e: unknown) => { const x = e as { code?: string; message?: string } | null; return x?.code === '22023' && typeof x.message === 'string' && x.message.trim() ? x.message : ''; };
+const server = (): Rpc | null => { const r = (supabase as unknown as { rpc?: Rpc } | null)?.rpc; return typeof r === 'function' ? r.bind(supabase) : null; };
 type Saved = { fingerprint: string; approvedAt: string; idea: string; text: string; sent?: boolean };
 async function readSaved(kv: KV, k: string): Promise<Saved | null> { try { const raw = await kv.getItem(k); if (!raw) return null; const v = JSON.parse(raw); return typeof v?.fingerprint === 'string' && typeof v.approvedAt === 'string' ? { fingerprint: v.fingerprint, approvedAt: v.approvedAt, idea: typeof v.idea === 'string' ? v.idea : '', text: typeof v.text === 'string' ? v.text : '', sent: v.sent === true } : null; } catch { return null; } }
 export function ChildCardPanel({ academy, academyName, timezone, student, name, disabled, kv = deviceStorage, onSent }: { academy: string; academyName: string; timezone: string; student: string; name: string; disabled: boolean; kv?: KV; onSent?: (month: string) => void }) {
   const month = monthKey(new Date().toISOString(), timezone), k = key(academy, student, month);
   const [facts, setFacts] = useState<(CardFacts & { student: string }) | null>(null), [saved, setSaved] = useState<Saved | null>(null), [failed, setFailed] = useState(false);
   const [idea, setIdea] = useState(''), [msg, setMsg] = useState(''), [withdrawn, setWithdrawn] = useState(false), [sent, setSent] = useState(false), [busy, setBusy] = useState(false);
+  // G7 (P98): the withdraw is awaited and its error checked; the server also withdraws by trigger when the records change (candidate 202612061200).
+  const withdrawOnServer = useCallback(async () => { const r = server(); if (!r) return true; try { const { error } = await r('withdraw_child_card', { target_academy: academy, target_student: student, card_month: month }); return !error; } catch { return false; } }, [academy, student, month]);
   const ids = useRef<{ obs: string; req: string } | null>(null), gen = useRef(0), [reload, setReload] = useState(0);
   const load = useCallback(async () => {
     if (!supabase) { setFailed(true); return null; }
     try { const f = await loadFacts(supabase, academy, student, month, timezone); const s = await readSaved(kv, k); return { f: { marks: f.marks, notes: f.notes, others: f.others, student }, s }; } catch { setFailed(true); return null; }
   }, [academy, student, month, timezone, kv, k, reload]);
-  useEffect(() => { let on = true; setFacts(null); setSaved(null); setFailed(false); setMsg(''); setSent(false); setWithdrawn(false); ids.current = null; void load().then(r => { if (!on || !r) return; setFacts(r.f); if (r.s && r.s.fingerprint === factsFingerprint(r.f)) { setSaved(r.s); setIdea(r.s.idea); setSent(!!r.s.sent); } else { setIdea(r.s?.idea ?? ''); if (r.s) { setWithdrawn(true); void kv.removeItem(k); } } }); return () => { on = false; }; }, [load, kv, k]);
+  useEffect(() => { let on = true; setFacts(null); setSaved(null); setFailed(false); setMsg(''); setSent(false); setWithdrawn(false); ids.current = null; void load().then(r => { if (!on || !r) return; setFacts(r.f); if (r.s && r.s.fingerprint === factsFingerprint(r.f)) { setSaved(r.s); setIdea(r.s.idea); setSent(!!r.s.sent); } else { setIdea(r.s?.idea ?? ''); if (r.s) { setWithdrawn(true); void kv.removeItem(k); void withdrawOnServer().then(ok => { if (on && !ok) setMsg(WITHDRAW_FAILED); }); } } }); return () => { on = false; }; }, [load, kv, k, withdrawOnServer]);
   if (failed) return <View style={s.card}><Text accessibilityRole="alert" style={s.err}>The card could not be prepared. Check the connection and try again.</Text><Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => setReload(n => n + 1)} style={s.chip}><Text style={s.btnText}>Try again</Text></Pressable></View>;
   if (!facts || facts.student !== student) return <View style={s.card}><Text style={s.body}>Preparing {name}'s card…</Text></View>;
   const report = monthlyReport(academyName, name, month, timezone, facts.marks, facts.notes, '', facts.others);
@@ -40,10 +50,12 @@ export function ChildCardPanel({ academy, academyName, timezone, student, name, 
     setMsg(''); setWithdrawn(false); gen.current++; ids.current = null;
     if (report.empty) { setMsg(NOTHING_TO_SHARE); return; }
     if (ideaProblem) { setMsg(ideaProblem); return; }
-    try { const card = approveCard(draftCard(report, facts!, month, student), facts!, new Date()); const sv = { fingerprint: card.fingerprint, approvedAt: card.approvedAt!, idea: idea.trim(), text: report.text }; await kv.setItem(k, JSON.stringify(sv)); setSaved(sv); }
+    try { const card = approveCard(draftCard(report, facts!, month, student), facts!, new Date()); const r = server();
+      if (r) { const { error } = await r('approve_child_card', { target_academy: academy, target_student: student, card_month: month, card_signature: card.fingerprint, card_idea: idea.trim(), card_body: report.text }); if (error) { setMsg(serverReason(error) || 'The card could not be approved. Check the connection and try again.'); return; } }
+      const sv = { fingerprint: card.fingerprint, approvedAt: card.approvedAt!, idea: idea.trim(), text: report.text }; await kv.setItem(k, JSON.stringify(sv)); setSaved(sv); }
     catch (e) { setMsg(e instanceof Error ? e.message : 'The card could not be approved.'); }
   }
-  async function reopen() { gen.current++; ids.current = null; try { await kv.removeItem(k); } catch { try { await kv.setItem(k, ''); } catch { setMsg('Could not reopen the card on this device. Try again.'); return false; } } setSaved(null); setSent(false); setMsg(''); return true; }
+  async function reopen() { gen.current++; ids.current = null; if (!(await withdrawOnServer())) { setMsg(WITHDRAW_FAILED); return false; } try { await kv.removeItem(k); } catch { try { await kv.setItem(k, ''); } catch { setMsg('Could not reopen the card on this device. Try again.'); return false; } } setSaved(null); setSent(false); setMsg(''); return true; }
   async function suggest() { try { const h = await loadTicks(kv, academy, student); const first = homeIdeas(tickedSkills(h))[0]; setMsg(first ? '' : 'Tick a skill for this child first to get a suggested idea.'); if (first) { setIdea(first); setSaved(null); } } catch { setMsg('The skills could not be read.'); } }
   async function send() {
     if (!approved || busy || disabled || !supabase || !saved) return; setBusy(true); setMsg(''); const my = gen.current;
@@ -80,6 +92,7 @@ export function ChildCardPanel({ academy, academyName, timezone, student, name, 
       <Text accessibilityRole="alert" style={s.body}>Approved. Send it to this family inside Parent Plus.</Text>
       {!sent && <Pressable accessibilityRole="button" accessibilityLabel="Send card in Parent Plus" disabled={busy || disabled} onPress={() => { void send(); }} style={s.btn}><Text style={s.btnText}>{busy ? 'Sending…' : 'Send in Parent Plus'}</Text></Pressable>}
       {sent && <Text accessibilityRole="alert" style={s.body}>Sent in the app. {name}'s family will see it once their account is linked.</Text>}
+      {sent && <Text style={s.small}>{SNAPSHOT_V4}</Text>}
       <Pressable accessibilityRole="button" accessibilityLabel="Reopen to edit" disabled={busy} onPress={() => { void reopen(); }} style={s.chip}><Text style={s.btnText}>Reopen to edit</Text></Pressable>
     </View> : <Pressable accessibilityRole="button" accessibilityLabel="Approve card" disabled={disabled} onPress={() => { void approve(); }} style={s.btn}><Text style={s.btnText}>Approve card</Text></Pressable>}
   </View>;

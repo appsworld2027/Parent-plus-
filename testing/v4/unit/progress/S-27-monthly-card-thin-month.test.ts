@@ -1,10 +1,10 @@
 // S-27 Monthly card on a thin month; approval withdrawn when records change. Expectations come from
 // docs/product/coach-plus-pm-pack/05-scenarios.md S-27, 08-rules-states-data.md (child card states, rule 13), 09 (guardrails 3 and 4)
-// and prototype v4 V.card / A.okcard. Fictional data only. Owner of the open parts: P44 (progress lane).
+// and prototype v4 V.card / A.okcard. Fictional data only. Built by lane L7 (P54, P95); no open parts remain (6 Dec 2026, P98).
 import { describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { blocked, ROOT } from '../../helpers';
+import { ROOT } from '../../helpers';
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
@@ -71,14 +71,14 @@ describe('S-27 child card approval and withdrawal (prototype v4 V.card, state mo
     const src = sourceText();
     expect(src.includes('The records changed after you approved this card. Check it again.'), 'copy "The records changed after you approved this card. Check it again." is not in src/').toBe(true);
   });
-  blocked('P44', 'S-27 T9 child_card is stored with student, month, status (approved or withdrawn), signature of the records and idea; parents read only approved cards', () => {
+  it('S-27 T9 child_card is stored with student, month, status (approved or withdrawn), signature of the records and idea; parents read only approved cards', () => {
     const sql = sqlText();
     const table = /create table (?:if not exists )?public\.child_cards?\b[\s\S]*?\);/i.exec(sql)?.[0] ?? '';
     expect(table !== '', 'no table public.child_card(s) in supabase/').toBe(true);
     for (const col of ['student_id', 'month', 'status', 'signature', 'idea']) expect(new RegExp(`\\b${col}\\b`).test(table), `column ${col} missing`).toBe(true);
     expect(/approved/.test(table) && /withdrawn/.test(table), 'status must allow approved and withdrawn').toBe(true);
     expect(/child_cards?[\s\S]{0,1500}status\s*=\s*'approved'/i.test(sql), 'parent read must be limited to status approved').toBe(true);
-  }, 'V7');
+  });
   it('S-27 T10 approving a card with nothing recorded is refused with "There is nothing recorded to share yet."', () => {
     expect(sourceText().includes('There is nothing recorded to share yet.'), 'refusal copy "There is nothing recorded to share yet." is not in src/').toBe(true);
   });

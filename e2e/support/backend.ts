@@ -164,6 +164,24 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
       } else if (url.pathname.endsWith('/rpc/publish_teaching_path')) {
         const f = ((window as unknown as { __pathFixture?: { published: unknown[]; fails: number } }).__pathFixture ??= { published: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.published.push(payload); data = f.published.length; }
+      } else if (url.pathname.endsWith('/rpc/create_workshop') || url.pathname.endsWith('/workshops') || url.pathname.endsWith('/workshop_enrolments')) {
+        // V7 S-42: camps and workshops (candidate 202612051600). create_workshop stores one; the tables read back what was stored.
+        const f = ((window as unknown as { __workshopFixture?: { rows: Record<string, unknown>[] } }).__workshopFixture ??= { rows: [] });
+        if (url.pathname.endsWith('/rpc/create_workshop')) {
+          if (!f.rows.some(r => r.id === payload.workshop_id)) f.rows.push({ id: payload.workshop_id, title: payload.title_in, starts_on: payload.starts_on_in, ends_on: payload.ends_on_in, capacity: payload.capacity_in, fee_paise: payload.fee_paise_in, kit_fee_paise: payload.kit_fee_paise_in, status: 'open' });
+          data = payload.workshop_id;
+        } else data = url.pathname.endsWith('/workshops') ? f.rows : [];
+      } else if (url.pathname.endsWith('/rpc/approve_child_card') || url.pathname.endsWith('/rpc/withdraw_child_card')) {
+        // V7 S-27 T9: server copy of the child card (public.child_cards). Approve stores it approved; withdraw marks it withdrawn.
+        const f = ((window as unknown as { __cardFixture?: { cards: Record<string, { status: string; signature?: string }> } }).__cardFixture ??= { cards: {} });
+        const k = `${payload.target_student}:${payload.card_month}`;
+        if (url.pathname.endsWith('/rpc/approve_child_card')) { f.cards[k] = { status: 'approved', signature: payload.card_signature }; data = 'card-' + k; }
+        else { if (f.cards[k]) f.cards[k].status = 'withdrawn'; data = null; status = 204; }
+      } else if (url.pathname.endsWith('/child_cards')) {
+        // V7 S-27 v4 `cards` list (P98): the owner reads this month's server cards (same fixture as approve/withdraw above).
+        const f = ((window as unknown as { __cardFixture?: { cards: Record<string, { status: string }> } }).__cardFixture ??= { cards: {} });
+        const month = url.searchParams.get('month')?.replace(/^eq\./, '');
+        data = Object.entries(f.cards).filter(([k]) => !month || k.endsWith(`:${month}`)).map(([k, v]) => ({ student_id: k.split(':')[0], status: v.status }));
       } else if (url.pathname.endsWith('/rpc/get_coach_teaching_path')) {
         const f = (window as unknown as { __pathFixture?: { published: { new_stages: unknown }[] } }).__pathFixture; const last = f?.published[f.published.length - 1];
         data = last ? [{ version: f!.published.length, stages: last.new_stages, approved_at: '2026-11-30T10:00:00Z' }] : [];

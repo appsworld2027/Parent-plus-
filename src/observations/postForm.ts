@@ -41,3 +41,18 @@ export function finalizeNote(note: string) {
   }
   return rows.join('\n');
 }
+// V7 home practice (S-28, W5-T3): rule-based ideas for the fixed skill tags above. Only ticked skills that are on the list
+// give an idea (0 to 3); nothing is written into the note by itself: the coach picks, edits or ignores an idea.
+// Each idea is a short activity to try at home, never a promise, rank, comparison or diagnosis (guarded by tests with `flagged`).
+export const HOME_IDEAS: Record<string, string> = {
+  'Colour mixing': 'Mix two paints or food colours in water and name the new colour together.',
+  'Fine motor': 'Roll playdough snakes together and make a spiral.',
+  Focus: 'Pick one small puzzle and finish it together without the TV on.',
+  Sharing: 'Play a short game where you take turns with one set of crayons.',
+  Confidence: 'Ask your child to show you one thing from class and cheer the try.',
+  'Following steps': 'Make a simple snack together, one step at a time.',
+};
+export const MAX_HOME_IDEAS = 3;
+export function homeIdeas(ticked: string[]): { skill: string; text: string }[] {
+  return [...new Set(ticked)].filter(s => SKILLS.includes(s) && !!HOME_IDEAS[s]).slice(0, MAX_HOME_IDEAS).map(skill => ({ skill, text: HOME_IDEAS[skill] }));
+}

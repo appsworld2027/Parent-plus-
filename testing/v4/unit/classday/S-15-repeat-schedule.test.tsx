@@ -29,13 +29,16 @@ const mount = async (p: Partial<React.ComponentProps<typeof RepeatClassesCard>> 
   await act(async () => { root.render(<RepeatClassesCard academy="a" timezone={TZ} batch="b1" batchName="Fictional Clay Saturday" room="Studio 1" loadExisting={async () => EXISTING} loadHolidays={async () => [HOLIDAY]} save={async () => {}} newId={() => `id${++n}`} {...p} />); });
   await tick(); await click('Repeat a class weekly');
 };
-async function fillRule(weeks = '8') { await type('First class date', '2026-12-05'); await type('Start time', '17:00'); await type('End time', '18:00'); await type('Number of weeks', weeks); }
+// P97 (option C, v4 control): the rule "first Saturday 2026-12-05 for <weeks> weeks" is typed as the Saturday chip, Starting from 2026-12-05
+// and Generate up to 2026-12-05 + 7 x (weeks - 1). Assertions below are unchanged.
+const plus7 = (weeks: number) => new Date(Date.parse('2026-12-05T12:00:00Z') + 7 * (weeks - 1) * 86_400_000).toISOString().slice(0, 10);
+async function fillRule(weeks = '8') { await click('Saturday'); await type('Starting from', '2026-12-05'); await type('Start time', '17:00'); await type('End time', '18:00'); await type('Generate up to', plus7(Number(weeks))); }
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('S-15 repeating schedule', () => {
   it('S-15 T1 preview lists 6 dates, skips the holiday and the existing class, and saves nothing', async () => {
-    const save = vi.fn(async () => {}); await mount({ save }); await fillRule(); await click('Preview repeating classes');
+    const save = vi.fn(async () => {}); await mount({ save }); await fillRule(); await click('Preview dates');
     expect(text()).toContain('6 classes will be created');
     for (const d of SIX) expect(text()).toContain(d);
     expect(text()).toContain(`Skipped: ${HOLIDAY} (holiday`);
@@ -52,35 +55,35 @@ describe('S-15 repeating schedule', () => {
     const committed: string[] = []; let failing = true; let created: string[] = [];
     const save = async (_a: string, d: { startDate: string }) => { if (failing) throw new Error('Could not save a class.'); committed.push(d.startDate); };
     await mount({ save, loadExisting: async () => [...EXISTING, ...committed.map(d => ({ batch_id: 'b1', starts_at: `${d}T11:30:00.000Z` }))] });
-    await fillRule('3'); await click('Preview repeating classes'); await click('Create 2 classes');
+    await fillRule('3'); await click('Preview dates'); await click('Create 2 classes');
     expect(text()).toContain('2 could not be saved'); expect(committed).toEqual([]);
-    failing = false; await click('Preview repeating classes'); await click('Create 2 classes'); created = [...committed];
+    failing = false; await click('Preview dates'); await click('Create 2 classes'); created = [...committed];
     expect(created).toEqual(['2026-12-05', '2026-12-19']); expect(new Set(created).size).toBe(created.length);
   });
   it('S-15 T4 a partly saved run: previewing again offers only the missing dates, never a date already saved', async () => {
     const committed: string[] = []; let calls = 0;
     const save = async (_a: string, d: { startDate: string }) => { calls++; if (calls === 2) throw new Error('lost'); committed.push(d.startDate); };
     await mount({ save, loadHolidays: async () => [], loadExisting: async () => committed.map(d => ({ batch_id: 'b1', starts_at: `${d}T11:30:00.000Z` })) });
-    await fillRule('4'); await click('Preview repeating classes'); await click('Create 4 classes');
+    await fillRule('4'); await click('Preview dates'); await click('Create 4 classes');
     expect(committed).toEqual(['2026-12-05', '2026-12-19', '2026-12-26']);
-    await click('Preview repeating classes');
+    await click('Preview dates');
     expect(text()).toContain('1 class will be created'); expect(text()).toContain('Skipped: 2026-12-05 (already scheduled)'); expect(text()).toContain('Skipped: 2026-12-19 (already scheduled)');
     await click('Create 1 class'); expect(committed).toEqual(['2026-12-05', '2026-12-19', '2026-12-26', '2026-12-12']);
     expect(new Set(committed).size).toBe(4);
   });
   it('S-15 T5 changing the rule after a preview hides the old list and Create until a new preview', async () => {
-    const save = vi.fn(async () => {}); await mount({ save }); await fillRule(); await click('Preview repeating classes'); expect(el('Create 6 classes')).toBeTruthy();
-    await type('Number of weeks', '4'); expect(el('Create 6 classes')).toBeNull(); expect(text()).not.toContain('6 classes will be created'); expect(save).not.toHaveBeenCalled();
-    await click('Preview repeating classes'); expect(text()).toContain('2 classes will be created'); expect(el('Create 2 classes')).toBeTruthy();
+    const save = vi.fn(async () => {}); await mount({ save }); await fillRule(); await click('Preview dates'); expect(el('Create 6 classes')).toBeTruthy();
+    await type('Generate up to', plus7(4)); expect(el('Create 6 classes')).toBeNull(); expect(text()).not.toContain('6 classes will be created'); expect(save).not.toHaveBeenCalled();
+    await click('Preview dates'); expect(text()).toContain('2 classes will be created'); expect(el('Create 2 classes')).toBeTruthy();
   });
   it('S-15 T6 offline (the check for existing classes fails): nothing is created and the coach is told', async () => {
-    const save = vi.fn(async () => {}); await mount({ save, loadExisting: async () => { throw new TypeError('Failed to fetch'); } }); await fillRule(); await click('Preview repeating classes');
+    const save = vi.fn(async () => {}); await mount({ save, loadExisting: async () => { throw new TypeError('Failed to fetch'); } }); await fillRule(); await click('Preview dates');
     expect(text()).toContain('Could not check existing classes. Nothing was created.'); expect(save).not.toHaveBeenCalled(); expect(el('Create 6 classes')).toBeNull();
   });
   it('S-15 T7 two quick taps on Create save each class once', async () => {
     const dates: string[] = []; let release!: () => void; const gate = new Promise<void>(r => { release = r; });
     await mount({ loadHolidays: async () => [], loadExisting: async () => [], save: async (_a, d) => { dates.push(d.startDate); await gate; } });
-    await fillRule('2'); await click('Preview repeating classes'); const b = el('Create 2 classes')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
+    await fillRule('2'); await click('Preview dates'); const b = el('Create 2 classes')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
     expect(dates).toEqual(['2026-12-05', '2026-12-12']);
   });
   it('S-15 T8 occurrence count: 0 and 53 are refused with nothing planned; 1 is accepted', () => {

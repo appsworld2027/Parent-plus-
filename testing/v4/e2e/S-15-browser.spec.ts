@@ -1,11 +1,10 @@
 // S-15 Repeating schedule preview, skip holidays and existing classes, idempotent retry (CP-D2, REQUIREMENTS 5.1-F2). Browser journey, coach screens.
 // Prototype v4 view `repeat`: "Repeating schedule", "Preview first. Retrying creates no duplicates.", "<n> classes to create",
 // empty "Nothing new: they already exist or fall on holidays.", buttons "Preview dates" / "Create these classes".
-// Product copy accepted in testing/v4/scenarios/S-15-*.md: "Preview repeating classes", "<n> classes will be created", "Skipped: <date> (...)", "Create <n> classes".
+// Product copy accepted in testing/v4/scenarios/S-15-*.md: "Preview dates" (v4, P97), "<n> classes will be created", "Skipped: <date> (...)", "Create <n> classes".
 // Fictional data; fixture backend (e2e/support/backend.ts) plus own fetch wrapper for the coach's own holiday. No edit to the shared fixture.
 import { expect, test, type Page } from '@playwright/test';
 import { backend, login } from '../../../e2e/support/backend';
-import { blockedPage } from './_blocked-page';
 
 const SIX = ['2026-12-05', '2026-12-19', '2027-01-02', '2027-01-09', '2027-01-16', '2027-01-23'];
 const SIX_STARTS = SIX.map(d => new Date(`${d}T17:00:00+05:30`).toISOString());
@@ -34,13 +33,20 @@ async function openRepeat(page: Page) {
   await page.getByRole('button', { name: 'Repeat a class weekly', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Repeat a class weekly' })).toBeVisible();
 }
+// P97 (option C, v4 control): the rule "first class <date> for <weeks> weeks" is typed as that weekday's chip only, Starting from <date>
+// and Generate up to <date> + 7 x (weeks - 1). The assertions in T1 to T4, T6 to T8 are unchanged; T5 now checks the v4 control's own limits.
+const DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const plus = (d: string, k: number) => new Date(Date.parse(`${d}T12:00:00Z`) + k * 86_400_000).toISOString().slice(0, 10);
 async function fill(page: Page, v: { date?: string; start?: string; end?: string; weeks?: string }) {
-  await page.getByLabel('First class date').fill(v.date ?? '2026-12-05');
+  const date = v.date ?? '2026-12-05', weeks = Number(v.weeks ?? '8');
+  for (const d of DAY) { const chip = page.getByRole('button', { name: d, exact: true }); if (await chip.getAttribute('aria-pressed') === 'true') await chip.click(); }
+  await page.getByRole('button', { name: DAY[new Date(`${date}T12:00:00Z`).getUTCDay()], exact: true }).click();
+  await page.getByLabel('Starting from', { exact: true }).fill(date);
   await page.getByLabel('Start time').fill(v.start ?? '17:00');
   await page.getByLabel('End time').fill(v.end ?? '18:00');
-  await page.getByLabel('Number of weeks').fill(v.weeks ?? '8');
+  await page.getByLabel('Generate up to', { exact: true }).fill(plus(date, 7 * (weeks - 1)));
 }
-const preview = (page: Page) => page.getByRole('button', { name: 'Preview repeating classes', exact: true }).click();
+const preview = (page: Page) => page.getByRole('button', { name: 'Preview dates', exact: true }).click();
 
 test('S-15 T1 preview lists the six dates, names the two skipped dates, and saves nothing', async ({ page }) => {
   await openRepeat(page); await fill(page, {});
@@ -95,7 +101,7 @@ test('S-15 T3 a lost save then a retry creates each class once: the second previ
 test('S-15 T4 changing any rule input hides the old list and Create until Preview is tapped again', async ({ page }) => {
   await openRepeat(page); await fill(page, {}); await preview(page);
   await expect(page.getByRole('button', { name: 'Create 6 classes', exact: true })).toBeVisible();
-  await page.getByLabel('Number of weeks').fill('4');
+  await page.getByLabel('Generate up to', { exact: true }).fill('2026-12-26'); // 4 weeks
   await expect(page.getByRole('button', { name: 'Create 6 classes', exact: true })).toHaveCount(0);
   await expect(page.getByText('6 classes will be created')).toHaveCount(0);
   await expect(page.getByText(/^Skipped: /)).toHaveCount(0);
@@ -108,20 +114,28 @@ test('S-15 T4 changing any rule input hides the old list and Create until Previe
   expect(await rpcSaves(page)).toBe(0);
 });
 
-test('S-15 T5 boundary: 0, 13 and 2.5 weeks are refused with a message and nothing is planned or created', async ({ page }) => {
+test('S-15 T5 boundary: Generate up to before the start, more than 12 weeks out, a bad date, or no day is refused; nothing is planned or created', async ({ page }) => {
   await openRepeat(page);
-  for (const w of ['0', '13', '2.5', '-1']) {
-    await fill(page, { weeks: w }); await preview(page);
-    await expect(page.getByText('Choose between 1 and 12 weeks.', { exact: true })).toBeVisible();
+  const refused: [{ weeks?: string; end?: string }, string, string?][] = [
+    [{ weeks: '0' }, 'Generate up to must be on or after the start date.'],
+    [{ weeks: '-1' }, 'Generate up to must be on or after the start date.'],
+    [{ weeks: '13' }, 'Choose a Generate up to date within 12 weeks of the start.'],
+    [{ weeks: '1' }, 'Enter the Generate up to date as YYYY-MM-DD.', '2027-02-30'],
+  ];
+  for (const [v, message, until] of refused) {
+    await fill(page, v); if (until) await page.getByLabel('Generate up to', { exact: true }).fill(until);
+    await preview(page);
+    await expect(page.getByText(message, { exact: true })).toBeVisible();
     await expect(page.getByText(/classes? will be created/)).toHaveCount(0);
     await expect(page.getByRole('button', { name: /^Create \d+ class/ })).toHaveCount(0);
   }
+  await fill(page, { weeks: '1' }); await page.getByRole('button', { name: 'Saturday', exact: true }).click(); await preview(page); // no day chosen
+  await expect(page.getByText('Pick at least one day.', { exact: true })).toBeVisible();
   await fill(page, { weeks: '1' }); await preview(page);
   await expect(page.getByText('1 class will be created', { exact: true })).toBeVisible();
-  await expect(page.getByText('Choose between 1 and 12 weeks.')).toHaveCount(0);
+  await expect(page.getByRole('alert').filter({ hasText: /Generate up to|Pick at least/ })).toHaveCount(0);
   await fill(page, { weeks: '12' }); await preview(page);
   await expect(page.getByText('10 classes will be created', { exact: true })).toBeVisible(); // 12 weeks from 12-05 minus 12-12 existing and 12-26 holiday
-  await expect(page.getByText('Choose between 1 and 12 weeks.')).toHaveCount(0);
   await fill(page, { weeks: '1', end: '17:00' }); await preview(page);
   await expect(page.getByText('Class end must be after its start.', { exact: true })).toBeVisible();
   expect(await rpcSaves(page)).toBe(0);
@@ -146,7 +160,7 @@ test('S-15 T7 two quick taps on Create save each class once', async ({ page }) =
   expect(new Set(await startsOf(page)).size).toBe((await startsOf(page)).length);
 });
 
-blockedPage('P42', 'S-15 T8 prototype copy: a preview with nothing new says "Nothing new: they already exist or fall on holidays." and the button reads "Preview dates"', 'V4', async page => {
+test('S-15 T8 prototype copy: a preview with nothing new says "Nothing new: they already exist or fall on holidays." and the button reads "Preview dates"', async ({ page }) => {
   await openRepeat(page); await fill(page, { weeks: '1', date: '2026-12-12' });
   await expect(page.getByRole('button', { name: 'Preview dates', exact: true }), 'prototype v4 names the button "Preview dates"').toBeVisible({ timeout: 3000 });
   await page.getByRole('button', { name: 'Preview dates', exact: true }).click({ timeout: 3000 });

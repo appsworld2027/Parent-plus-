@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
@@ -16,6 +16,7 @@ export const booked = (sl: Slot, reqs: Req[]) => sl.booked_base + reqs.filter(r 
 export const roomText = (sl: Slot, reqs: Req[]) => { const b = booked(sl, reqs); return b >= sl.capacity ? `Full, ${b} of ${sl.capacity}` : `${b} of ${sl.capacity} booked`; };
 export function MakeupProposeCard({ academy, batch, timezone, members, client = supabase as unknown as Client | null }: { academy: string; batch: string; timezone: string; members: Member[]; client?: Client | null }) {
   const [data, setData] = useState<{ requests: Req[]; slots: Slot[] } | null>(null), [loadFailed, setLoadFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+  const uid = `makeup${useId().replace(/[^A-Za-z0-9_-]/g, '')}`;
   const [date, setDate] = useState(''), [time, setTime] = useState(''), [cap, setCap] = useState('8'), [already, setAlready] = useState('0');
   const lock = useRef(false);
   const load = useCallback(async () => {
@@ -58,12 +59,13 @@ export function MakeupProposeCard({ academy, batch, timezone, members, client = 
     </View>; })}
     {open.map(r => <View key={r.id} style={s.row}><Text style={s.bold}>{name(r.student_id)} · proposed</Text><Text style={s.small}>{(() => { const sl = data.slots.find(x => x.id === r.slot_id); return sl ? when(sl.starts_at) : 'Class proposed'; })()}{r.expires_at ? ` · answer by ${localParts(r.expires_at, timezone).date}` : ''}</Text></View>)}
     <Text style={[s.bold, { marginTop: 14 }]}>Add a make-up class</Text>
-    <TextInput accessibilityLabel="Make-up class date" value={date} onChangeText={setDate} placeholder="Date, e.g. 2026-12-12" style={s.input} />
-    <TextInput accessibilityLabel="Make-up class time" value={time} onChangeText={setTime} placeholder="Time, e.g. 16:00" style={s.input} />
-    <TextInput accessibilityLabel="Make-up class capacity" value={cap} onChangeText={setCap} placeholder="Class size" style={s.input} />
-    <TextInput accessibilityLabel="Make-up class already booked" value={already} onChangeText={setAlready} placeholder="Already booked" style={s.input} />
+    {/* S-35 C4 (P97): each field has a visible label that is also its accessible name (aria-labelledby); ids are unique per card. */}
+    {([['date', 'Date', 'Make-up class date', date, setDate, 'e.g. 2026-12-12'], ['time', 'Time', 'Make-up class time', time, setTime, 'e.g. 16:00'], ['cap', 'Capacity', 'Make-up class capacity', cap, setCap, 'Class size'], ['booked', 'Already booked', 'Make-up class already booked', already, setAlready, 'Places already taken']] as [string, string, string, string, (v: string) => void, string][]).map(([key, label, a11y, value, set, hint]) => <View key={key}>
+      <Text nativeID={`${uid}-${key}`} style={s.label}>{label}</Text>
+      <TextInput accessibilityLabel={a11y} aria-labelledby={`${uid}-${key}`} value={value} onChangeText={set} placeholder={hint} style={s.input} />
+    </View>)}
     <Btn label="Add make-up class" disabled={busy} onPress={addClass} />
   </View>;
 }
-const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700' }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, row: { marginTop: 10 },
+const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700' }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, row: { marginTop: 10 }, label: { color: c.text, fontWeight: '600', marginTop: 10 },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 12, marginTop: 8, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' }, soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' } });

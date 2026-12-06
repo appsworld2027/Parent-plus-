@@ -13,7 +13,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
 import { canReceipt, receiptNumber, receiptText } from './receipt';
-import { nextMonth, operationSummary, paymentAmount, validDay } from './model';
+import { nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
@@ -152,20 +152,30 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       setConfirmation({kind:'collection',id:randomUUID(),enrolment:collectTarget.enrolment,month:`${filterMonth}-01`,invoice:collectTarget.invoice?.id??null,
         fee:collectTarget.expected,amount:paise,date,method,reference:reference.trim()});
     } else if (detail && form === 'payment') {
-      const paise = paymentAmount(amount, detail.invoice.balance_paise);
-      if (paise === null || !validDay(date) || date > today || reference.length > 120) {
-        error('Enter a positive amount within the outstanding balance and a valid received date no later than today.'); return;
-      }
-      setConfirmation({ kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paise, date, method, reference: reference.trim() });
+      const operation = receiptOperation();
+      if (operation) setConfirmation(operation);
     } else if (detail && form === 'reverse') {
-      if (!reason.trim() || reason.length > 500) { error('Enter a correction reason, up to 500 characters.'); return; }
+      const problem = reverseReasonProblem(reason);
+      if (problem) { error(problem, { title: '' }); return; }
       setConfirmation({ kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
     }
+  }
+  // Prototype v4 receipt form: the same checked, idempotent payment request, used by Review (with confirm) and Save receipt (direct).
+  function receiptOperation(): FeeOperation | null {
+    if (!detail) return null;
+    const problem = receiptProblem(amount, date, detail.invoice.balance_paise, today) ?? (reference.length > 120 ? 'Keep the receipt reference to 120 characters or fewer.' : null);
+    if (problem) { error(problem, { title: '' }); return null; }
+    return { kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paymentAmount(amount, detail.invoice.balance_paise) as number, date, method, reference: reference.trim() };
+  }
+  function saveReceipt() {
+    error(''); Keyboard.dismiss();
+    const operation = receiptOperation();
+    if (operation) void run({ version: 1, owner, academy: academy.id, operation }, 'Receipt saved.');
   }
   // Persist the complete immutable request before sending it. An uncertain
   // response freezes this request across navigation/restart until an exact retry
   // confirms it. New amounts never reuse its idempotency ID.
-  async function run(snapshot: PendingFee) {
+  async function run(snapshot: PendingFee, saved_message?: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setConfirmation(null); error(''); notice(''); setPending(snapshot);
     setPendingDurable(pendingDurable && JSON.stringify(pending) === JSON.stringify(snapshot));
@@ -180,10 +190,10 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       if (!alive.current) return;
       setPending(null); setPendingDurable(false); setDirty(false); setForm(null); setDetail(null);
       const o = snapshot.operation;
-      notice(o.kind === 'invoice' ? 'Invoice created. Its amount is fixed. No payment request was sent.'
+      notice(saved_message ?? (o.kind === 'invoice' ? 'Invoice created. Its amount is fixed. No payment request was sent.'
         : (o.kind === 'payment' || o.kind === 'collection') ? 'Manual payment recorded. This app did not move money or verify a gateway payment.'
         : o.kind === 'reverse' ? 'Manual record reversed. The original entry and correction remain in history. No refund was made.'
-        : 'Invoice voided. Its original details and reason remain in history.');
+        : 'Invoice voided. Its original details and reason remain in history.'));
       setView('detail');
       try { const result = await getInvoice(academy.id, id); if (alive.current) setDetail(result); }
       catch (failure) { error(feeFailure(failure, 'The save is confirmed, but the updated invoice could not be loaded. Go back and refresh.')); }
@@ -381,10 +391,12 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           {(['cash', 'bank', 'upi', 'other'] as const).map(value => <Button key={value} label={`${value.toUpperCase()}${method === value ? ' · selected' : ''}`} soft={method !== value} disabled={disabled} onPress={() => { setMethod(value); setDirty(true); }} />)}
           <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={text => { setReference(text); setDirty(true); }} />
           <Text style={s.body}>Only record money you have already received. This app does not collect or independently verify it.</Text>
-          <Button label="Review manual payment" disabled={disabled} onPress={review} />
+          <Button label="Save receipt" disabled={disabled} onPress={saveReceipt} />
+          <Button label="Review manual payment" soft disabled={disabled} onPress={review} />
         </> : form === 'reverse' ? <>
           <Text style={s.title}>Reverse receipt</Text>
-          <Text style={s.body}>A reversal is not a refund. The original is kept. Record the correct entry afterwards if needed.</Text>
+          <Text style={s.body}>{`${formatFee(detail?.payments.find(entry => entry.id === payment)?.amount_paise ?? 0)}. A reversal is not a refund. The original is kept.`}</Text>
+          <Text style={s.caption}>Record the correct entry afterwards if needed.</Text>
           <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
           <Button label="Review correction" disabled={disabled} onPress={review} />
         </> : <>
@@ -398,7 +410,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {!detail.payments.length && <Text style={s.body}>None recorded.</Text>}
         {detail.payments.map(entry => <View key={entry.id} testID="fee-receipt" style={s.ledger}>
           <View style={s.headline}><Text style={s.title}>{formatFee(entry.amount_paise)}</Text>{entry.reversal && <StatusPill label="Reversed" />}</View>
-          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}</Text>
+          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}{entry.reversal ? ` · reversed: ${entry.reversal.reason}` : ''}</Text>
           {!!entry.reference && <Text style={s.body}>Reference: {entry.reference}</Text>}
           <Text style={s.caption}>Recorded {entry.recorded_at} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
           {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
