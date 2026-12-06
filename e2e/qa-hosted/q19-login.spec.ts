@@ -23,7 +23,6 @@ test('Q19-L02 wrong credentials: neutral message with a reference, no raw servic
 });
 
 test('Q19-L03 QA-DEF-1907 Enter in the password field submits sign-in', async ({ page }) => {
-  test.fail(true, 'QA-DEF-1907: Enter in Password sends no request on 605aba0f');
   let calls = 0;
   page.on('request', r => { if (r.url().includes('/auth/v1/token')) calls++; });
   await page.goto('/');
@@ -34,7 +33,6 @@ test('Q19-L03 QA-DEF-1907 Enter in the password field submits sign-in', async ({
 });
 
 test('Q19-L04 QA-DEF-1908 recovery screen has coach-facing copy (no "coding partner")', async ({ page }) => {
-  test.fail(true, 'QA-DEF-1908: subtitle says "Never share it with your coding partner." on 605aba0f');
   await page.goto('/');
   await page.getByRole('button', { name: 'Forgot password?' }).click();
   await expect(page.getByRole('button', { name: 'Send recovery email' })).toBeVisible();
