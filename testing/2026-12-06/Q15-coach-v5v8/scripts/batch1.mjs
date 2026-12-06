@@ -1,0 +1,18 @@
+import fs from 'node:fs';
+import { launch, page, signIn, text, shot, RUN, EXPLORE, priv } from './lib.mjs';
+const { run } = priv(); const batch = `QA-${run}-Batch`;
+const res = {}; const b = await launch(); const p = await page(b);
+await signIn(p, 'coach'); await p.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 30000 });
+await p.getByRole('tab', { name: 'Students', exact: true }).click(); await p.waitForTimeout(1500);
+await p.getByRole('button', { name: 'Batches', exact: true }).click(); await p.waitForTimeout(1500);
+res.batchesButtons = await p.getByRole('button').allInnerTexts();
+const bb = p.getByRole('button', { name: new RegExp(batch.replace(/[-]/g, '\\-') + '(?!-)') });
+res.count = await bb.count();
+await p.getByRole('button', { name: 'Open batch ' + batch, exact: true }).click(); await p.waitForTimeout(2500);
+const t = await text(p); res.detail = t.slice(t.indexOf('· Owner') + 8, t.indexOf('· Owner') + 5000).replace(/Thoughtful[\s\S]*/, '');
+res.buttons = await p.getByRole('button').allInnerTexts();
+res.inputs = await p.locator('input,textarea').evaluateAll(es => es.map(e => e.getAttribute('aria-label')));
+await shot(p, 'Q15-EXP-batch-detail', '390', { dir: EXPLORE, full: true });
+fs.writeFileSync(EXPLORE + '/batch-detail.json', JSON.stringify(res, null, 1));
+console.log(res.detail); console.log(JSON.stringify(res.buttons)); console.log(JSON.stringify(res.inputs));
+await b.close();

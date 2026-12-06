@@ -1,0 +1,43 @@
+{
+  "res": {
+    "confirmStep": [
+      "Monthly invoices",
+      "1 invoice · ₹2,500",
+      "Create these invoices",
+      "Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice.",
+      "Create these invoices?",
+      "1 invoice for 2027-01, ₹2,500 in total. Amounts are fixed once created. No payment request is sent.",
+      "Confirm fee save"
+    ],
+    "created": [
+      "Invoice created. Its amount is fixed. No payment request was sent.",
+      "Create monthly invoices"
+    ],
+    "openButtons": 1,
+    "invoice": "Owner\n🔔\n☰\nQA Student q159a0a5 · 2027-01\nQA-q159a0a5-Batch · amount fixed at ₹2,500 · due Sun 10 Jan\nDue\nBalance ₹2,500\nRecorded received: ₹0. Manual entries are not gateway verified.\nCreated 2026-12-06 · by you · Ledger reference 78109a9f-1e81-45ac-87fa-15fd55edc66a\nRecord manual payment\nRefresh invoice\nBack to fees\nReceipts\nNone recorded.\nPay by UPI · ₹2,500 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nupi://pay?pa=qa-coach.q15%40examplebank&pn=QA%20Coach%20Q15&am=2500.00&cu=INR&tn=QA-q159a0a5-Batch%202027-01\nCredit note\nThis lowers what the family owes. It cannot be more than the balance.\nIssue credit note\nCorrections\nReason (required)\nVoid invoice\nOpen dispute\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "inputs": [
+      "Credit amount in rupees",
+      "Credit reason",
+      "Reason (required)"
+    ],
+    "buttons": [
+      "Dismiss",
+      "‹",
+      "🔔",
+      "☰",
+      "Record manual payment",
+      "Refresh invoice",
+      "Back to fees",
+      "Issue credit note",
+      "Void invoice",
+      "Open dispute"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 87
+  }
+}

@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import { launch, page, signIn, text, shot, RUN, priv } from './lib.mjs';
+const { run } = priv(); const batch = `QA-${run}-Batch`;
+const res = {}; const b = await launch(); const p = await page(b);
+const body = async () => { const t = await text(p); const i = t.indexOf('Owner'); return t.slice(i + 6, i + 2600); };
+const menu = async (row) => { await p.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await p.getByRole('heading', { name: 'New in v3', exact: true }).waitFor(); await p.getByRole('button', { name: row, exact: true }).click(); await p.waitForTimeout(2000); };
+await signIn(p, 'coach');
+await p.getByRole('tab', { name: 'Students', exact: true }).waitFor({ timeout: 30000 });
+// add a second fictional student with no guardian, same batch
+await p.getByRole('tab', { name: 'Students', exact: true }).click();
+await p.getByRole('button', { name: 'Add a student', exact: true }).click();
+await p.getByLabel('Student name', { exact: true }).fill(`QA Second ${run}`);
+await p.getByRole('checkbox', { name: batch, exact: true }).click();
+await p.getByRole('button', { name: 'Save student', exact: true }).click(); await p.waitForTimeout(4000);
+res.addSecond = (await body()).slice(0, 400);
+await menu('Families');
+res.families = await body(); await shot(p, 'coach-w1-families-SC-012', 'families-ring-1-of-2', { full: true });
+const openBtns = p.getByRole('button', { name: /Open|Invite/ });
+res.familiesButtons = await p.getByRole('button').allInnerTexts();
+fs.writeFileSync(RUN + '/diagnostics/fam1.json', JSON.stringify({ res, diag: p.diag }, null, 2));
+for (const [k, v] of Object.entries(res)) console.log('####', k, '\n', typeof v === 'string' ? v.slice(0, 2000) : JSON.stringify(v));
+await b.close();

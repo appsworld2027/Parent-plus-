@@ -1,0 +1,119 @@
+{
+ "Staff and roles": {
+  "inputs": [
+   "Staff email:INPUT",
+   "Assistant email:INPUT",
+   "Access days:INPUT"
+  ],
+  "buttons": [
+   "Dismiss",
+   "‹",
+   "🔔",
+   "☰",
+   "Add person",
+   "Add assistant",
+   "Create invite link"
+  ],
+  "checkboxes": [
+   "Batch QA-q159a0a5-Batch",
+   "Batch QA-q159a0a5-Unassigned-Batch",
+   "Batch QA-q159a0a5-Batch",
+   "Batch QA-q159a0a5-Unassigned-Batch"
+  ]
+ },
+ "My Class Page": {
+  "inputs": [
+   "Activity:INPUT",
+   "About your classes:TEXTAREA",
+   "Age group:INPUT",
+   "Area or city:INPUT",
+   "Price note:INPUT"
+  ],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "Preview as a parent",
+   "Go to Profile",
+   "Save draft",
+   "Preview what parents see",
+   "Share page by link",
+   "Back to listing"
+  ],
+  "checkboxes": []
+ },
+ "Profile and verification": {
+  "inputs": [
+   "Full name:INPUT",
+   "Phone number:INPUT",
+   "About you:TEXTAREA",
+   "Sports you coach:INPUT",
+   "Years of experience:INPUT"
+  ],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "Save profile",
+   "Attach photo ID",
+   "Attach qualification",
+   "Submit for review"
+  ],
+  "checkboxes": []
+ },
+ "Listing": {
+  "inputs": [],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "Go to Profile",
+   "Open coach page for parents"
+  ],
+  "checkboxes": []
+ },
+ "Trials": {
+  "inputs": [],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "Open batches in Students"
+  ],
+  "checkboxes": []
+ },
+ "My Week": {
+  "inputs": [],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰"
+  ],
+  "checkboxes": []
+ },
+ "Reports": {
+  "inputs": [],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "◀ Previous"
+  ],
+  "checkboxes": []
+ },
+ "Settings and account": {
+  "inputs": [
+   "Holiday date:INPUT",
+   "Holiday name:INPUT"
+  ],
+  "buttons": [
+   "‹",
+   "🔔",
+   "☰",
+   "Settings",
+   "Sign out",
+   "Add holiday"
+  ],
+  "checkboxes": []
+ }
+}

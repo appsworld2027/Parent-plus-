@@ -1,0 +1,161 @@
+{
+  "res": {
+    "upi-empty": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-empty-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-empty.png",
+    "upi-no-at": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-no-at-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-no-at.png",
+    "upi-at-only": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-at-only-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-at-only.png",
+    "upi-no-handle": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-no-handle-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-no-handle.png",
+    "upi-space": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-space-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-space.png",
+    "upi-script": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-script-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-script.png",
+    "upi-long": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter a valid UPI id such as name@bank.",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-long-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-long.png",
+    "upi-valid-empty-name": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Enter the name families will see (up to 60 characters).",
+      "Enter an amount to see the proposal."
+    ],
+    "upi-valid-empty-name-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-Q7-001--upi-valid-empty-name.png",
+    "saveMs": 833,
+    "upiSaved": [
+      "Families pay you directly by UPI. We never hold the money.",
+      "Saved. Families see this name and UPI id when they pay."
+    ],
+    "upiSavedShot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-028--upi-saved.png",
+    "upiDouble": [
+      "Saved. Families see this name and UPI id when they pay."
+    ],
+    "upiAfterReload": [
+      "qa-coach.q15@examplebank",
+      "QA Coach Q15"
+    ],
+    "upiReloadShot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-028--upi-after-reload.png",
+    "fee-zero": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-zero-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-zero.png",
+    "fee-negative": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-negative-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-negative.png",
+    "fee-letters": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-letters-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-letters.png",
+    "fee-huge": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-huge-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-huge.png",
+    "fee-decimal": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-decimal-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-decimal.png",
+    "fee-past-date": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "A new fee starts today or later. Past invoices are not changed.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-past-date-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-past-date.png",
+    "fee-bad-date": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter the start date as YYYY-MM-DD.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-bad-date-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-bad-date.png",
+    "fee-empty": [
+      "Fee plan",
+      "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.",
+      "Fee plan versions",
+      "Current fee: not set",
+      "Enter a fee above zero with up to 2 decimals.",
+      "Save new fee",
+      "Fee plan helper",
+      "Rupees per month"
+    ],
+    "fee-empty-shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/coach-w3-money-SC-021--fee-empty.png"
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 143
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "res": {
+    "future11": [],
+    "menuBusy": [
+      true,
+      false
+    ],
+    "familiesAfterFuture": [
+      "Families connected",
+      "1 of 2 families connected",
+      "1 of 2 connected",
+      "0 of 0 connected",
+      "Not connected yet",
+      "QA Second q159a0a5",
+      "Invited",
+      "Connected",
+      "QA Student q159a0a5",
+      "Connected"
+    ],
+    "parentAfterFuture": [
+      "QA-q159a0a5-Academy · QA-q159a0a5-Batch",
+      "Coach recorded: present",
+      "QA-q159a0a5-Academy · QA-q159a0a5-Batch",
+      "Messages with QA-q159a0a5-Academy",
+      "Get alerts from your coach",
+      "QA-q159a0a5-Batch",
+      "Tell your coach in one tap.",
+      "QA-q159a0a5-Batch",
+      "Tell your coach in one tap.",
+      "From coaches",
+      "Your coach is connected",
+      "Reviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos.",
+      "Manage coach media choices",
+      "Coach space"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 107
+  },
+  "qdiag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 21
+  }
+}

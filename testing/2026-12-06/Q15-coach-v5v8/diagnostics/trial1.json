@@ -1,0 +1,97 @@
+{
+  "res": {
+    "add-empty": [
+      "clicked",
+      "Trial requests",
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "No trial requests yet.",
+      "Enter the child's name.",
+      "Save trial request",
+      "Cancel",
+      ""
+    ],
+    "add-badPhone": [
+      "clicked",
+      "Trial requests",
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "Trial request saved. Nothing is held for this child yet.",
+      "QA Trial Kid · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "Add a trial request",
+      ""
+    ],
+    "add-sameAsEnrolled": [
+      "clicked",
+      "Trial requests",
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "Trial request saved. Nothing is held for this child yet.",
+      "QA Trial Kid · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "QA Student q159a0a5 · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Student q159a0a5"
+    ],
+    "add-script": [
+      "clicked",
+      "Trial requests",
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "Trial request saved. Nothing is held for this child yet.",
+      "QA Trial Kid · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "QA Student q159a0a5 · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Student q159a0a5"
+    ],
+    "addValid": [
+      "clicked",
+      "Trial requests",
+      "Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.",
+      "Trial request saved. Nothing is held for this child yet.",
+      "QA Trial Kid · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "QA Student q159a0a5 · New request",
+      "Propose a time before accepting.",
+      "Waitlist QA Student q159a0a5",
+      "Decline QA Student q159a0a5",
+      "Propose a time for QA Student q159a0a5"
+    ],
+    "trialButtons": [
+      "Waitlist QA Trial Kid",
+      "Decline QA Trial Kid",
+      "Propose a time for QA Trial Kid",
+      "Cancel request for QA Trial Kid",
+      "Decline QA Student q159a0a5",
+      "Propose a time for QA Student q159a0a5",
+      "Decline <b>x</b>",
+      "Propose a time for <b>x</b>",
+      "Waitlist QA Trial Kid q159a0a5",
+      "Decline QA Trial Kid q159a0a5",
+      "Propose a time for QA Trial Kid q159a0a5",
+      "Cancel request for QA Trial Kid q159a0a5",
+      "Add a trial request"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 112
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "res": {
+    "form": "Teaching path\nTell us how you teach\nQuestion 1 of 4. Speak in English, Hindi or a mix. You can also type.\nWhat do you do with a new child in the first month?\nNext question\nSkip\nPrefer to say it all at once? Write it in one box instead.\nDraft my path\nI would rather start from a sample\nBack\n",
+    "inputs": [
+      "Your words (check and correct)",
+      "Describe how you teach",
+      "Message to the family (optional)"
+    ],
+    "buttons": [
+      "Save venue note",
+      "Save rental end",
+      "Next question",
+      "Draft my path",
+      "I would rather start from a sample"
+    ],
+    "draft": "Teaching path\nTemplate draft (built from your words). Edit anything; nothing is official until you approve.\nDraft. Parents cannot see it. Edit anything that does not sound like you.\nRemove stage 1\nRemove stage 2\nAdd stage\nApprove path\nBack\n",
+    "draftButtons": [
+      "Edit QA-q159a0a5-Batch",
+      "Save venue note",
+      "Save rental end",
+      "Remove stage 1",
+      "Remove stage 2",
+      "Add stage",
+      "Approve path",
+      "Edit QA Second q159a0a5",
+      "Edit QA Student q159a0a5"
+    ],
+    "approved": "Teaching path\nTemplate draft (built from your words). Edit anything; nothing is official until you approve.\nDraft. Parents cannot see it. Edit anything that does not sound like you.\nRemove stage 1\nRemove stage 2\nAdd stage\nThis reads as a promise about a child. Say what the class works on instead.\nApprove path\nBack\n",
+    "afterReload": "Teaching path\nOnly you can see this for now. Parents do not see it yet.\nIn this web preview it is kept in this browser only; closing this browser tab clears it.\nDraft (not approved)\nTemplate draft (built from your words)\nContinue editing draft\nDescribe how you teach\n",
+    "reportsPrev": "Reports\nAttendance report · November 2026\n◀ Previous\nNext ▶\nNo classes were scheduled this month.\nClasses held: Classes in the month that have already started and were not cancelled. Cancelled classes are counted separately.\nAttendance rate: Present and late marks as a share of present, late and absent marks. Excused and unmarked classes are left out.\nExcused: Marks recorded as excused. They are never counted as absent.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "reportButtons": [
+      "‹",
+      "🔔",
+      "☰",
+      "◀ Previous",
+      "Next ▶"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 178
+  }
+}
