@@ -177,6 +177,11 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         const k = `${payload.target_student}:${payload.card_month}`;
         if (url.pathname.endsWith('/rpc/approve_child_card')) { f.cards[k] = { status: 'approved', signature: payload.card_signature }; data = 'card-' + k; }
         else { if (f.cards[k]) f.cards[k].status = 'withdrawn'; data = null; status = 204; }
+      } else if (url.pathname.endsWith('/child_cards')) {
+        // V7 S-27 v4 `cards` list (P98): the owner reads this month's server cards (same fixture as approve/withdraw above).
+        const f = ((window as unknown as { __cardFixture?: { cards: Record<string, { status: string }> } }).__cardFixture ??= { cards: {} });
+        const month = url.searchParams.get('month')?.replace(/^eq\./, '');
+        data = Object.entries(f.cards).filter(([k]) => !month || k.endsWith(`:${month}`)).map(([k, v]) => ({ student_id: k.split(':')[0], status: v.status }));
       } else if (url.pathname.endsWith('/rpc/get_coach_teaching_path')) {
         const f = (window as unknown as { __pathFixture?: { published: { new_stages: unknown }[] } }).__pathFixture; const last = f?.published[f.published.length - 1];
         data = last ? [{ version: f!.published.length, stages: last.new_stages, approved_at: '2026-11-30T10:00:00Z' }] : [];

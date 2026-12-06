@@ -67,3 +67,10 @@ describe('Workshops menu entry', () => {
 describe('Packs, terms, camps menu entry', () => {
   it('opens the Camps screen', () => { expect(menuTarget('feetypes')).toEqual({ type: 'screen', screen: 'Camps' }); });
 });
+
+describe('Child cards row opens the v4 month list (G7 screens, P98)', () => {
+  it('"Child cards" opens the menu page "cards", not the Students screen', async () => {
+    const { menuTarget } = await import('../src/ui/menuRows');
+    expect(menuTarget('cards')).toEqual({ type: 'view', view: 'cards' });
+  });
+});

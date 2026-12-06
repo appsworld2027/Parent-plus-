@@ -1,10 +1,10 @@
 // S-27 Monthly card on a thin month; approval withdrawn when records change. Expectations come from
 // docs/product/coach-plus-pm-pack/05-scenarios.md S-27, 08-rules-states-data.md (child card states, rule 13), 09 (guardrails 3 and 4)
-// and prototype v4 V.card / A.okcard. Fictional data only. Owner of the open parts: P44 (progress lane).
+// and prototype v4 V.card / A.okcard. Fictional data only. Built by lane L7 (P54, P95); no open parts remain (6 Dec 2026, P98).
 import { describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { blocked, ROOT } from '../../helpers';
+import { ROOT } from '../../helpers';
 
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));

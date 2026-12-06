@@ -70,6 +70,7 @@ import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { WorkshopsSection } from './src/workshops/WorkshopsSection';
 import { PacksTermsCamps } from './src/workshops/PacksTermsCamps';
+import { ChildCardsList } from './src/reports/ChildCardsList';
 import { QuickStartGate } from './src/quickstart/QuickStartGate';
 import { CoachAttendanceAlerts } from './src/today/CoachAttendanceAlerts';
 import { loadNeedsYouData } from './src/today/service';
@@ -333,6 +334,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'myweek' ? <>
           <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
           {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
+        </> : menuView === 'cards' ? <>
+          {auth.academy ? <ChildCardsList key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} disabled={false} /> : <Text style={styles.small}>Sign in to see your child cards.</Text>}
         </> : menuView === 'settings' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Settings and account</Text>
           <Text style={styles.subtitle}>Preferences, password, data</Text>
