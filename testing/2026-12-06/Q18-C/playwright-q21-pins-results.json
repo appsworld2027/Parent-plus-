@@ -1,0 +1,879 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/qa-q21/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "qa/hosted/playwright.config.ts",
+      "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+      "e2e/qa-hosted/parent-app.spec.ts"
+    ],
+    "configFile": "/home/claude/qa-q21/qa/hosted/playwright.config.ts",
+    "rootDir": "/home/claude/qa-q21",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/claude/qa-q21/qa-results/headless-live/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/qa-q21",
+        "testIgnore": [],
+        "testMatch": [
+          "/qa\\/hosted\\/headless-live\\.spec\\.ts$/",
+          "/e2e\\/qa-hosted\\/.*\\.spec\\.ts$/"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/home/claude/qa-q21/qa-results/headless-live/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/home/claude/qa-q21",
+        "snapshotDir": "/home/claude/qa-q21",
+        "testIgnore": [],
+        "testMatch": [
+          {},
+          {}
+        ],
+        "timeout": 45000,
+        "use": {
+          "baseURL": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "trace": "off",
+          "screenshot": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          },
+          "video": "off"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json",
+        {
+          "outputFile": "../../qa-results/headless-live/results.json"
+        }
+      ],
+      [
+        "list",
+        null
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "e2e/qa-hosted/parent-app.spec.ts",
+      "file": "e2e/qa-hosted/parent-app.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "QA-PAR-001 sign-in happy path reaches family setup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1284,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:01.955Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-71bbed8428325a0da707",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 88,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-002 wrong password shows a plain error and stays on sign-in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1000,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:03.413Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-28678fb6d9e01e8538be",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-003 empty sign-in fields are refused with a field message",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1146,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:04.421Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-aa513cee42270c69ea06",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-004 signup refuses invalid email, short and mismatched passwords",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1387,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:05.595Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-0300f6a65dba6ddf4016",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-005 create family workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1199,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:06.997Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-653d0025f1ec4b59156b",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 139,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-006 add first child, refusing an empty name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2048,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:08.206Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-e2ff66bba1c85d5cbb96",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 146,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-007 empty child name error offers no misleading connection retry",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "QA-DEF-601: child-name validation alert shows \"Retry family connection\"",
+                  "location": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                    "line": 161,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4342,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts:167:92",
+                    "location": {
+                      "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                      "column": 92,
+                      "line": 167
+                    },
+                    "snippet": " \u001b[90m 165 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m'Enter a child name, up to 100 characters.'\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 166 |\u001b[39m   \u001b[36mawait\u001b[39m snap(page\u001b[33m,\u001b[39m \u001b[32m'QA-PAR-007'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'01-retry-shown'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 167 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Retry family connection'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 168 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 169 |\u001b[39m\n \u001b[90m 170 |\u001b[39m \u001b[90m// parent-prd-trace-X-041 (P2.2 accessibility/reach at desktop size)\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                        "column": 92,
+                        "line": 167
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  165 |   await expect(page.getByText('Enter a child name, up to 100 characters.').first()).toBeVisible();\n  166 |   await snap(page, 'QA-PAR-007', '01-retry-shown');\n> 167 |   await expect(page.getByRole('button', { name: 'Retry family connection', exact: true })).toHaveCount(0, { timeout: 3000 });\n      |                                                                                            ^\n  168 | });\n  169 |\n  170 | // parent-prd-trace-X-041 (P2.2 accessibility/reach at desktop size)\n    at /home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts:167:92"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:10.274Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-601: child-name validation alert shows \"Retry family connection\"",
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                        "line": 161,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/qa-q21/qa-results/headless-live/test-results/e2e-qa-hosted-parent-app-Q-83499-misleading-connection-retry/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                    "column": 92,
+                    "line": 167
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-0413bb395ddc6a81f67d",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 160,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-008 Save child is reachable at 1280x800",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "QA-DEF-502: Save child can sit off-screen at 1280x800",
+                  "location": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                    "line": 172,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 6287,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Save child', exact: true })\nExpected: in viewport\nReceived: viewport ratio 0\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'Save child', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Save child', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-14lw9ot r-1867qdf r-1777fci r-peo1c r-1slz7xr\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Save child', exact: true })\nExpected: in viewport\nReceived: viewport ratio 0\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'Save child', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Save child', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-14lw9ot r-1867qdf r-1777fci r-peo1c r-1slz7xr\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0\"\u001b[22m\n\n    at /home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts:179:22",
+                    "location": {
+                      "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                      "column": 22,
+                      "line": 179
+                    },
+                    "snippet": " \u001b[90m 177 |\u001b[39m   \u001b[36mconst\u001b[39m save \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Save child'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 178 |\u001b[39m   \u001b[36mawait\u001b[39m snap(page\u001b[33m,\u001b[39m \u001b[32m'QA-PAR-008'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'01-sheet-1280'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 179 |\u001b[39m   \u001b[36mawait\u001b[39m expect(save)\u001b[33m.\u001b[39mtoBeInViewport({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 180 |\u001b[39m   \u001b[36mawait\u001b[39m save\u001b[33m.\u001b[39mclick({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 181 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'tab'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Choose child Fictional Mira'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m10000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 182 |\u001b[39m })\u001b[33m;\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                        "column": 22,
+                        "line": 179
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeInViewport\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Save child', exact: true })\nExpected: in viewport\nReceived: viewport ratio 0\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toBeInViewport\" getByRole('button', { name: 'Save child', exact: true }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Save child', exact: true })\u001b[22m\n\u001b[2m    14 × locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-14lw9ot r-1867qdf r-1777fci r-peo1c r-1slz7xr\">…</button>\u001b[22m\n\u001b[2m       - unexpected value \"viewport ratio 0\"\u001b[22m\n\n\n  177 |   const save = page.getByRole('button', { name: 'Save child', exact: true });\n  178 |   await snap(page, 'QA-PAR-008', '01-sheet-1280');\n> 179 |   await expect(save).toBeInViewport({ timeout: 5000 });\n      |                      ^\n  180 |   await save.click({ timeout: 5000 });\n  181 |   await expect(page.getByRole('tab', { name: 'Choose child Fictional Mira', exact: true })).toBeVisible({ timeout: 10000 });\n  182 | });\n    at /home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts:179:22"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:14.634Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-502: Save child can sit off-screen at 1280x800",
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                        "line": 172,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/qa-q21/qa-results/headless-live/test-results/e2e-qa-hosted-parent-app-Q-667b4-ld-is-reachable-at-1280x800/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/parent-app.spec.ts",
+                    "column": 22,
+                    "line": 179
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-96080b332f790b8320bc",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 171,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-009 Home shows week summary, plans and to-dos",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1323,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:20.958Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-86c31b82c440ef75b14c",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 185,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-010 Explore lists family tools and connected coach",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1294,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:22.300Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-6ab1ee88912e605af596",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 192,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-011 child switcher changes the selected child",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1427,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:23.609Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-bd759213b1bc155ae9b3",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 201,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-012 reviewed coach feedback shows for the linked child only",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1258,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:25.056Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-5992f193d04deb8f2813",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 213,
+          "column": 1
+        },
+        {
+          "title": "QA-PAR-013 sign-out returns to sign-in and reload stays signed out",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1681,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:26.335Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "eced0dd408dc205e18fe-f5f5320d64ee97a490b8",
+          "file": "e2e/qa-hosted/parent-app.spec.ts",
+          "line": 221,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+      "file": "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "Q21-PIN-01 control: existing family opens Home on its child",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1238,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:28.040Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b439b99a04c826339d79-44c6e956a33c3ebccd4f",
+          "file": "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "QA-DEF-2101 feedback feed failure shows the create-family form to an existing family",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "QA-DEF-2101: when parent_feedback_feed fails, Parent shows \"Your family, your space\" (create family) instead of the family with a retry",
+                  "location": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                    "line": 48,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 19147,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Create my family workspace', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Create my family workspace', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Create my family workspace', exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Create my family workspace', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Create my family workspace', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Create my family workspace', exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts:52:95",
+                    "location": {
+                      "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                      "column": 95,
+                      "line": 52
+                    },
+                    "snippet": " \u001b[90m 50 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mwaitForTimeout(\u001b[35m8000\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 51 |\u001b[39m   \u001b[36mawait\u001b[39m snap(page\u001b[33m,\u001b[39m \u001b[32m'QA-DEF-2101'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'01-feed-503'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 52 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Create my family workspace'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                               \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 53 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'tab'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Choose child Fictional Mira'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoBeVisible({ timeout\u001b[33m:\u001b[39m \u001b[35m5000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 54 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 55 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                        "column": 95,
+                        "line": 52
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Create my family workspace', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  10000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Create my family workspace', exact: true }) with timeout 10000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Create my family workspace', exact: true })\u001b[22m\n\u001b[2m    24 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  50 |   await page.waitForTimeout(8000);\n  51 |   await snap(page, 'QA-DEF-2101', '01-feed-503');\n> 52 |   await expect(page.getByRole('button', { name: 'Create my family workspace', exact: true })).toHaveCount(0);\n     |                                                                                               ^\n  53 |   await expect(page.getByRole('tab', { name: 'Choose child Fictional Mira', exact: true })).toBeVisible({ timeout: 5000 });\n  54 | });\n  55 |\n    at /home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts:52:95"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:29.291Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-2101: when parent_feedback_feed fails, Parent shows \"Your family, your space\" (create family) instead of the family with a retry",
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                        "line": 48,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/qa-q21/qa-results/headless-live/test-results/e2e-qa-hosted-q21-parent-l-529a7--form-to-an-existing-family/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                    "column": 95,
+                    "line": 52
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b439b99a04c826339d79-2401f67443fe534ad120",
+          "file": "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+          "line": 47,
+          "column": 1
+        },
+        {
+          "title": "QA-DEF-601 empty family form error offers no \"Retry family connection\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 45000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "QA-DEF-601: validation alerts on Parent forms also show \"Retry family connection\"",
+                  "location": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                    "line": 58,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 4159,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n    at /home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts:64:92",
+                    "location": {
+                      "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                      "column": 92,
+                      "line": 64
+                    },
+                    "snippet": " \u001b[90m 62 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[32m'Enter your name and a family name.'\u001b[39m)\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m 63 |\u001b[39m   \u001b[36mawait\u001b[39m snap(page\u001b[33m,\u001b[39m \u001b[32m'QA-DEF-601'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'02-empty-family-form'\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 64 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Retry family connection'\u001b[39m\u001b[33m,\u001b[39m exact\u001b[33m:\u001b[39m \u001b[36mtrue\u001b[39m }))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m3000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 65 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 66 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                        "column": 92,
+                        "line": 64
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByRole('button', { name: 'Retry family connection', exact: true })\nExpected: \u001b[32m0\u001b[39m\nReceived: \u001b[31m1\u001b[39m\nTimeout:  3000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByRole('button', { name: 'Retry family connection', exact: true }) with timeout 3000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Retry family connection', exact: true })\u001b[22m\n\u001b[2m    10 × locator resolved to 1 element\u001b[22m\n\u001b[2m       - unexpected value \"1\"\u001b[22m\n\n\n  62 |   await expect(page.getByText('Enter your name and a family name.').first()).toBeVisible();\n  63 |   await snap(page, 'QA-DEF-601', '02-empty-family-form');\n> 64 |   await expect(page.getByRole('button', { name: 'Retry family connection', exact: true })).toHaveCount(0, { timeout: 3000 });\n     |                                                                                            ^\n  65 | });\n  66 |\n    at /home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts:64:92"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T04:10:48.453Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "QA-DEF-601: validation alerts on Parent forms also show \"Retry family connection\"",
+                      "location": {
+                        "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                        "line": 58,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/home/claude/qa-q21/qa-results/headless-live/test-results/e2e-qa-hosted-q21-parent-l-4310c-no-Retry-family-connection-/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/home/claude/qa-q21/e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+                    "column": 92,
+                    "line": 64
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b439b99a04c826339d79-82ea7b5474d35eb28047",
+          "file": "e2e/qa-hosted/q21-parent-lane-c.spec.ts",
+          "line": 57,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T04:10:01.493Z",
+    "duration": 51279.657999999996,
+    "expected": 16,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,183 @@
+{
+  "res": [
+    {
+      "note": "signup requests sent during email checks (password deliberately short, so none expected)",
+      "count": 0
+    },
+    {
+      "field": "Child name",
+      "id": "D-04",
+      "value": "a",
+      "typedLen": 1,
+      "saved": true,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-06",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "typedLen": 100,
+      "saved": true,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-08",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "typedLen": 100,
+      "saved": true,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-14",
+      "err": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Add a child', exact: true }).first"
+    },
+    {
+      "field": "Child name",
+      "id": "D-16",
+      "value": "Zoë O'Neil-D’Souza",
+      "typedLen": 18,
+      "saved": true,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-18",
+      "value": "<script>alert(1)</script>",
+      "typedLen": 25,
+      "saved": false,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-19",
+      "value": "Robert'); DROP TABLE students;",
+      "typedLen": 32,
+      "saved": false,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-20",
+      "value": "<img src=x onerror=alert(1)>",
+      "typedLen": 28,
+      "saved": false,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "field": "Child name",
+      "id": "D-21",
+      "value": "=1+1",
+      "typedLen": 4,
+      "saved": true,
+      "formStillOpen": false,
+      "alerts": ""
+    },
+    {
+      "note": "children tabs after reload",
+      "tabs": [
+        "Home",
+        "Week",
+        "Together",
+        "Explore"
+      ],
+      "dialogs": 0
+    },
+    {
+      "field": "Moment note",
+      "id": "D-05",
+      "value": "",
+      "len": 0,
+      "saved": false,
+      "alerts": "Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440."
+    },
+    {
+      "field": "Moment note",
+      "id": "D-06",
+      "value": "     ",
+      "len": 5,
+      "saved": false,
+      "alerts": "Enter a memory and minutes between 0 and 1,440.\nRetry family connection / Enter a memory and minutes between 0 and 1,440."
+    },
+    {
+      "field": "Moment note",
+      "id": "D-02",
+      "value": "a",
+      "len": 1,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-03",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "len": 500,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-04",
+      "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "len": 501,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-07",
+      "value": "आरव शर्मा",
+      "len": 9,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-08",
+      "value": "Zoë O'Neil-D’Souza",
+      "len": 18,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-09",
+      "value": "<script>alert(1)</script>",
+      "len": 25,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-10",
+      "value": "Robert'); DROP TABLE students;",
+      "len": 32,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "field": "Moment note",
+      "id": "D-12",
+      "value": "=1+1",
+      "len": 4,
+      "saved": true,
+      "alerts": ""
+    },
+    {
+      "note": "week view after moments",
+      "unicode": true,
+      "zoe": true,
+      "script": true,
+      "formula": true,
+      "dialogs": 0
+    }
+  ]
+}

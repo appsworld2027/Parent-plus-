@@ -1,0 +1,36 @@
+{
+  "notes": [
+    "duplicate sign-up: ! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-0XZI8H-1\nDismiss | family setup shown=0",
+    "attendance date 2026-02-30: requests=0 text= times below are shown in UTC. | Refresh attendance | Enter a valid class date as YYYY-MM-DD. | Messages with Q21 Fictional Academy q21r1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They f",
+    "attendance date abc: requests=0 text= times below are shown in UTC. | Refresh attendance | Enter a valid class date as YYYY-MM-DD. | Messages with Q21 Fictional Academy q21r1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They f",
+    "attendance date 2026-12-05: requests=2 text= times below are shown in UTC. | Refresh attendance | Messages with Q21 Fictional Academy q21r1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. ",
+    "todo after complete: checked=false metrics=Open to-dos 1",
+    "todo after reopen: checked=false",
+    "undo buttons visible near reactions: 1",
+    "after undo: no sent line",
+    "media choices sheet: Class media choices | Close | Q21 Fictional Academy q21r1 · Mira Test | Choose what this coach may capture and share for your child. No choice is required to read text feedback. Withdrawing media permission removes current access to affected media and cancels its held feedback; an already-open preview can last up to 60 seconds. | Allow class photos of my child | Allow class videos of my child | Allow approved class media to be shared with linked parents | I am the guardian and confirm these choices | Save my media choices",
+    "compliance claims on screens: none",
+    "block question: Block this conversation? Neither of you can send messages until you unblock it. No new messages either way.",
+    "after block: composer=1 line=Conversation blocked.",
+    "after unblock composer=0",
+    "empty report: Attendance could not be loaded. Retry to check the latest records. Reference: PP-31UM6Q-1 / Conversation unblocked. / Tell us what happened.",
+    "after report: PP-31UM6Q-1 | Report received by independent Parent Plus support. Reference PP-07EAFB49. The other person is not told. | Reported · case opened | Reported privately.",
+    "B (no coach link) home: noClassToday=false runningLate=false banner=false"
+  ],
+  "diagB": {
+    "console": [],
+    "failed": [],
+    "requests": [
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      }
+    ]
+  }
+}
