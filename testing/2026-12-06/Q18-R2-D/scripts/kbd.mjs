@@ -8,10 +8,10 @@ const focusInfo=()=>p.evaluate(()=>{const e=document.activeElement; if(!e||e===d
  const s=getComputedStyle(e); const vis=(s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0)||s.boxShadow!=='none';
  const nm=(e.getAttribute('aria-label')||(e.labels&&e.labels[0]?.textContent)||e.getAttribute('placeholder')||e.textContent||'').trim().replace(/\s+/g,' ').slice(0,60);
  const r=e.getBoundingClientRect(); return {name:nm,vis,tag:e.tagName,role:e.getAttribute('role'),inDialog:!!e.closest('[role=dialog],[aria-modal=true]'),y:Math.round(r.top)};});
-if(acct!=='none'){ await signin(p,EMAIL(acct),PW); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:40000}).catch(()=>{}); await idle(); }
+if(acct!=='none'){ await signin(p,EMAIL(acct),PW,acct==='parent'?'parent':'coach'); await p.getByRole('tab',{name:acct==='parent'?'Parent Home':'Today',exact:true}).waitFor({timeout:40000}).catch(()=>{}); await idle(); }
 const all={};
 for(const f of F){ const log=[]; let ok=true; let fail='';
- try{ if(f.start){ await p.goto(BASE+f.start,{waitUntil:'networkidle'}); } else if(acct!=='none'){ await p.getByRole('tab',{name:'Today',exact:true}).click().catch(()=>{}); await idle(); }
+ try{ if(f.start){ await p.goto(BASE+f.start,{waitUntil:'networkidle'}); } else if(acct!=='none'){ await p.getByRole('tab',{name:acct==='parent'?'Parent Home':'Today',exact:true}).click().catch(()=>{}); await idle(); }
   await p.evaluate(()=>{document.activeElement?.blur(); window.scrollTo(0,0);}); await p.mouse.click(2,300).catch(()=>{});
   let i=0; for(const s of f.steps){ i++;
    if(s.go){ const fn=new Function('p','return (async()=>{'+s.go+'})()'); await fn(p); await idle(); log.push({setup:s.go.slice(0,60)}); continue; }
@@ -22,7 +22,7 @@ for(const f of F){ const log=[]; let ok=true; let fail='';
    if(s.key){ await p.keyboard.press(s.key); await p.waitForTimeout(s.after||1200); await idle(); const fi=await focusInfo(); log.push({key:s.key,focusAfter:fi.name.slice(0,40),focusTag:fi.tag}); continue; }
    if(s.type!==undefined){ await p.keyboard.type(s.type,{delay:5}); log.push({type:s.type.slice(0,30)}); continue; }
    if(s.expect){ const re=new RegExp(s.expect,'i'); let t=''; for(let k=0;k<(s.secs||15);k++){ t=await p.locator('body').innerText(); if(re.test(t)) break; await p.waitForTimeout(1000);} 
-     if(!re.test(t)){ ok=false; fail=`step ${i}: expected /${s.expect}/ not shown`; log.push({expect:s.expect,found:false}); break; } log.push({expect:s.expect,found:true}); continue; }
+     if(!re.test(t)){ ok=false; fail=`step ${i}: expected /${s.expect}/ not shown`; log.push({expect:s.expect,found:false}); break; } const live=await p.evaluate(()=>[...document.querySelectorAll('[role=alert],[role=status],[aria-live]')].map(e=>(e.getAttribute('role')||'')+'/'+(e.getAttribute('aria-live')||'')+':'+e.textContent.trim().slice(0,50)).filter(x=>x.length>4)); log.push({expect:s.expect,found:true,live}); continue; }
    if(s.shot){ await p.screenshot({path:`${DIR}/screenshots/Q44-KBD-${f.key}--${s.shot}.png`}); log.push({shot:`Q44-KBD-${f.key}--${s.shot}.png`}); continue; }
   }
  }catch(e){ ok=false; fail='error '+e.message.slice(0,150); }

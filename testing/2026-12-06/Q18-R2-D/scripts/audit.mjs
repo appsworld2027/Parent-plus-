@@ -16,9 +16,9 @@ async function geo(){ return p.evaluate(()=>{ const W=innerWidth; const de=docum
  return {ovX:Math.max(de.scrollWidth,document.body.scrollWidth)-W,nClipped:clipped.length,clipped:clipped.slice(0,5),tabOverlap,tabLabelOverflow,trunc}; }); }
 async function nav(t){ await p.setViewportSize({width:390,height:844});
  if(t.unauth){ await p.goto(BASE+t.unauth,{waitUntil:'networkidle'}); }
- else { await p.getByRole('tab',{name:'Today',exact:true}).click().catch(()=>{}); await idle(); }
+ else { await p.getByRole('tab',{name:acct==='parent'?'Parent Home':'Today',exact:true}).click().catch(()=>{}); await idle(); }
  const fn=new Function("p","BASE",'return (async()=>{'+t.go+'})()'); await fn(p,BASE); await idle(); }
-if(acct!=='none'){ await signin(p,EMAIL(acct),PW); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:40000}).catch(()=>{}); await idle(); }
+if(acct!=='none'){ await signin(p,EMAIL(acct),PW,acct==='parent'?'parent':'coach'); await p.getByRole('tab',{name:acct==='parent'?'Parent Home':'Today',exact:true}).waitFor({timeout:40000}).catch(()=>{}); await idle(); }
 for(const t of T){ const r={key:t.key}; try{ await nav(t);
  await p.screenshot({path:`${DIR}/screenshots/Q44-A11Y-${t.key}--390x844.png`,fullPage:true});
  await p.addScriptTag({content:AXE});
