@@ -38,3 +38,4 @@ Public sign-up on the preview (DEBT-21, no email confirmation). No service key i
 - Classes: 2026-11-28 10:00; 2026-12-06 16:00, 18:00 (instructor Kabir Test, Studio 1), 20:00 (cancelled, Coach unavailable); 2026-12-19, 2027-01-02, 01-09, 01-16, 01-23, 01-30, 02-06 17:00; 2026-12-30 10:00; 2026-12-31 20:00 and 23:30; attendance and one correction on several.
 - Holiday 2026-12-26 "Q26 own holiday"; private lesson 2026-12-06 16:30 "Fictional home visit"; announcement "Bring an apron on Saturday. Q26 test notice."; class notices.
 - Not deleted: the app has no academy/account delete; remove with qa_cleanup via qa-hosted-write-journeys.yml (service key).
+- npm run check: exit 0 (      Tests  2954 passed | 2 expected fail (2956)       Tests  790 passed (790) )
