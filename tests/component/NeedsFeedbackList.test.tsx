@@ -47,8 +47,13 @@ describe('feedbackLaunchFor: preset the Post form to that child and batch', () =
     const out = feedbackLaunchFor(ctx([s('future', 'b1', '2026-12-07T10:00:00Z'), s('cancel', 'b1', '2026-12-06T09:00:00Z', 'cancelled'), s('other', 'b2', '2026-12-06T10:00:00Z'), s('last', 'b1', '2026-12-05T10:00:00Z'), s('older', 'b1', '2026-12-01T10:00:00Z')]), 'k1', 'Asia/Kolkata', now);
     expect(out).toEqual({ session: expect.objectContaining({ id: 'last' }), students: ['k1'] });
   });
-  it('no class yet for that batch: null (the caller opens the form unpreset and says why)', () => {
-    expect(feedbackLaunchFor(ctx([s('future', 'b1', '2026-12-07T10:00:00Z')]), 'k1', 'Asia/Kolkata', now)).toBeNull();
-    expect(feedbackLaunchFor(ctx([]), 'nobody', 'Asia/Kolkata', now)).toBeNull();
+  // P28 review of #358: the preset must not depend on the time of day (AC-09 passed only after the fixture's class had started).
+  it('before today\'s class starts: falls back to the child\'s next class in their batch (soonest first, not cancelled)', () => {
+    const out = feedbackLaunchFor(ctx([s('later', 'b1', '2026-12-06T18:00:00Z'), s('tomorrow', 'b1', '2026-12-07T10:00:00Z'), s('cxl', 'b1', '2026-12-06T13:00:00Z', 'cancelled'), s('other', 'b2', '2026-12-06T12:30:00Z')]), 'k1', 'Asia/Kolkata', now);
+    expect(out).toEqual({ session: expect.objectContaining({ id: 'later' }), students: ['k1'] });
+  });
+  it('no class at all for that batch, or the child is not enrolled: null', () => {
+    expect(feedbackLaunchFor(ctx([s('cxl', 'b1', '2026-12-07T10:00:00Z', 'cancelled')]), 'k1', 'Asia/Kolkata', now)).toBeNull();
+    expect(feedbackLaunchFor(ctx([s('x', 'b1', '2026-12-05T10:00:00Z')]), 'nobody', 'Asia/Kolkata', now)).toBeNull();
   });
 });

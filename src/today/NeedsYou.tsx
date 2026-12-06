@@ -131,13 +131,16 @@ export function NeedsFeedbackList({ academy, students, enrolments, observations,
   </View>;
 }
 
-// Presets the Post form through ObservationsScreen's existing initialClass prop: the child's latest class that has started
-// in a batch they are enrolled in today (not cancelled). null when there is none; the caller then opens the form unpreset.
+// Presets the Post form through ObservationsScreen's existing initialClass prop: the child's latest class that has started in a
+// batch they are enrolled in today (not cancelled), else their next class. null when the batch has no class at all.
 export function feedbackLaunchFor(context: ObservationContext, studentId: string, timezone: string, now: Date = new Date()): { session: ClassSession; students: string[] } | null {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
   const batches = new Set(context.enrolments.filter(e => e.student_id === studentId && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.batch_id));
-  const session = context.sessions.filter(x => batches.has(x.batch_id) && x.status !== 'cancelled' && Date.parse(x.starts_at) <= now.getTime())
-    .sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0];
+  const mine = context.sessions.filter(x => batches.has(x.batch_id) && x.status !== 'cancelled');
+  const t = now.getTime();
+  // Latest class that has started; before the first one, the soonest coming class (P28 review: never depend on the time of day).
+  const session = mine.filter(x => Date.parse(x.starts_at) <= t).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0]
+    ?? mine.filter(x => Date.parse(x.starts_at) > t).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
   return session ? { session, students: [studentId] } : null;
 }
 
