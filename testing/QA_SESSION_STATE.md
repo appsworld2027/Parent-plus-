@@ -11,16 +11,24 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 | # | Tag | Session title (exact) | Type | Parent | Branch | Purpose | State / next step |
 |---|---|---|---|---|---|---|---|
-| Q30 | active | Active \| Q30 \| QA Orchestrator | session | — | qa/q30-continuation | Reconcile prior evidence and verify development | Evidence and reports in integration worktree; merge pending |
-|   Q31 | active | Active \| Q31 \| Coach V1-V4 | helper agent | Q30 | qa/q30-coach-v1-v4 (local) | Coach early-wave and public auth | 9 verified archive PASS; authenticated journeys NOT RUN; handed to Q30 |
-|   Q32 | active | Active \| Q32 \| Coach V5-V8 | helper agent | Q30 | qa/q30-coach-v5-v8 (local) | Coach later-wave journeys | Local fixture retests, Dev journeys NOT RUN; handed to Q30 |
-|   Q33 | active | Active \| Q33 \| Parent app | helper agent | Q30 | qa/q30-parent (local) | Parent journeys and PRD trace | 303 canonical hosted rows NOT RUN; supplemental evidence handed to Q30 |
-|   Q34 | active | Active \| Q34 \| Cross-cutting | helper agent | Q30 | qa/q30-crosscut (local) | Accessibility, responsive, visual and performance | One exact-bundle fixture FAIL; local probes interrupted; recorded artifacts handed to Q30 |
-|   Q35 | active | Active \| Q35 \| Independent reviewer | helper agent | Q30 | q30-integration via orchestrator | Independent evidence and journey audit | NOT READY at b92bfa8f; reviewed 35 PASS rows and reran eight fictional journeys |
+| Q30 | closed | Closed \| Q30 \| QA Orchestrator | session | — | qa/q30-continuation | Reconcile prior evidence and verify development | Evidence merged via #323; hosted Dev cycle BLOCKED, handover below |
+|   Q31 | closed | Closed \| Q31 \| Coach V1-V4 | helper agent | Q30 | qa/q30-coach-v1-v4 (local) | Coach early-wave and public auth | 9 verified archive PASS; authenticated journeys NOT RUN; handed to Q30 |
+|   Q32 | closed | Closed \| Q32 \| Coach V5-V8 | helper agent | Q30 | qa/q30-coach-v5-v8 (local) | Coach later-wave journeys | Local fixture retests, Dev journeys NOT RUN; handed to Q30 |
+|   Q33 | closed | Closed \| Q33 \| Parent app | helper agent | Q30 | qa/q30-parent (local) | Parent journeys and PRD trace | 303 canonical hosted rows NOT RUN; supplemental evidence handed to Q30 |
+|   Q34 | closed | Closed \| Q34 \| Cross-cutting | helper agent | Q30 | qa/q30-crosscut (local) | Accessibility, responsive, visual and performance | One exact-bundle fixture FAIL; local probes interrupted; recorded artifacts handed to Q30 |
+|   Q35 | closed | Closed \| Q35 \| Independent reviewer | helper agent | Q30 | qa/q30-continuation via orchestrator | Independent evidence and journey audit | NOT READY at b92bfa8f; reviewed 35 PASS rows and reran eight fictional journeys |
 
 ## Q30 continuation (6 Dec 2026)
 
 **Independent review verdict:** NOT READY @ b92bfa8fbfdbcd7546d090139a5d98556232e2e6 — Q35 independently reproduced QA-DEF-502, QA-DEF-503 and QA-DEF-902 using fictional fixtures. Authenticated Dev evidence is still missing.
+
+**Integration:** [PR #323](https://github.com/appsworld2027/Parent-plus-/pull/323) merged green into `MM/development` at `7d3ceca8f8b3612c3b7d4850247d001a00d42496`. Verified the remote SHA and both [Q30 reports](reports/2026-12-06/Q30/QA_Report.html) on the destination. Q18's [HTML](reports/2026-12-06/QA_Report.html) and [Excel](reports/2026-12-06/QA_Report.xlsx) remain the original 6 December report. Subsequent verification matched all 873 scenario, 102 defect and 86 parity Excel thumbnails to their respective source files and anchors.
+
+**Post-merge preview:** The existing GitHub Actions preview job created deployment `dpl_8BK3oHv3LiZnnzVbKRKgSoZpU5KF` for `7d3ceca8f8b3612c3b7d4850247d001a00d42496` and recorded READY. The immutable hostname still needs a Vercel metadata read for signed-in Dev runs. [Post-merge preview run](https://github.com/appsworld2027/Parent-plus-/actions/runs/47648341429)
+
+**Post-merge browser:** Run 47648341383 reached the two Q30 expected-failure assertions on the merged preview. The runner's 10 unexpected errors were all missing-account preconditions in the same Q20/Q25 suites as the earlier exact-tip run. Record the authenticated cases as BLOCKED. [Post-merge browser run](https://github.com/appsworld2027/Parent-plus-/actions/runs/47648341383)
+
+**Handover saved; successor confirmation pending.** Q36 is next. Re-read this record, pin the then-current `MM/development` tip, and obtain its immutable READY Vercel hostname. Use the existing preview-ensure workflow if Vercel remains unavailable. Its current output proves the deployment ID and READY state. If connector access is still unavailable, use the existing preview script's authenticated Vercel metadata response to report the verified hostname and Git SHA without changing the workflow. Capture the immutable URL before approving a write request. Refresh the existing one-time request for that preview, run fictional Dev signup and authenticated writes, verify two-family and staff isolation, retest open defects, and prove cleanup. The Q30 run created no hosted data. Its full browser, delivery, device and screen-reader coverage remains NOT RUN on the current tip. Reserve a fresh independent reviewer after the execution lanes.
 
 - Q30 first pinned `b92bfa8f`. While paused, PR #321 merged Q18's reviewed report. The resumed integration parent is `MM/development` @ `ef53a71c2ce7b13c5b84d865692b34d0a2f36cde`; Q18's canonical 6 Dec report remains in place. Q30 uses the same format in the date's `Q30/` subdirectory. Earlier Q14–Q17 and Q18 evidence retains its original provenance.
 - The latest target's deployment creation and READY state were verified from GitHub Actions 47645529112, deployment `dpl_3Dnm6nEJBA6U3sbAm5rZkSU3CBr6`. Hosted headless run 47645529169 recorded nine supported public-auth PASS rows and failed ten signed-in specs at their missing-account precondition. See the [current-tip archive audit](2026-12-06/Q30-orchestrator/current-tip/RUN_LOG.md). The Vercel connector requires reauthentication. Cloud tunnel access to Vercel and Supabase Dev returned 403, and shared Cloud Chrome failed to start. The write workflow requires an immutable hostname bound to the deployment and a fresh request file. Its existing request names a different commit and was left intact. Signed-in Dev writes, live role isolation, push and voice integration, full device/screen-reader coverage, and cleanup verification remain NOT RUN. Q30 created no hosted fixtures.
@@ -63,7 +71,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 |   Q29 | closed | `Closed \| Q29 \| Parity, responsive, performance` | helper agent | Q18 | qa/q18-lane-d2 | lane D2: prototype parity, visual, responsive, compatibility, performance (247) | **done**, merged into integration (b14825c3); results, remarks, defects in `testing/2026-12-06/Q18-*/` |
 |   Q23 | done | `Closed \| Q23 \| Independent reviewer` | helper agent | Q18 | `qa/q18-review` @ 710799b5 (merged) | lane E | NOT READY: 7 S2 blocking; 5 false positives, 7 false negatives corrected |
 
-Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec). Historical successor: Q30.
+Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec); Q30 to Q35 (follow-up evidence merged, hosted Dev cycle blocked).
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
