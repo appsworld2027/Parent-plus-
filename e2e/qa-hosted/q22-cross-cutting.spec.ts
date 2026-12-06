@@ -52,7 +52,7 @@ test.describe('Q22 cross-cutting defects', () => {
     await page.getByRole('button', { name: 'Staff and roles', exact: true }).click();
     await expect(page.getByText('Staff and roles').first()).toBeVisible({ timeout: 10000 });
     const radios = await page.getByRole('radio', { name: /^Role / }).count();
-    test.skip(radios === 0, 'Fixture transport renders no staff invite form; real-backend evidence: testing/2026-12-06/Q18-D/screenshots/QA-DEF-2205--staff.png');
+    expect(radios, 'Fixture transport renders no staff invite form; real-backend evidence: testing/2026-12-06/Q18-D/screenshots/QA-DEF-2205--staff.png').toBeGreaterThan(0);
     const r = await new AxeBuilder({ page }).withRules(['aria-required-attr']).analyze();
     expect(r.violations.map(v => v.id)).toEqual([]);
   });

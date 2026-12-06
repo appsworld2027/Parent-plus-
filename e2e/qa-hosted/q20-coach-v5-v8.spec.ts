@@ -22,7 +22,9 @@ async function openInvoice(page: Page, child: string) {
 }
 
 test.describe('Q20 coach V5-V8 money and families', () => {
-  test.skip(!coach || !password, 'QA_Q20_* accounts not provided');
+  test.beforeEach(() => {
+    if (!coach || !password) throw new Error('BLOCKED precondition: QA_Q20_* accounts not provided');
+  });
   test.setTimeout(150_000);
 
   test('Q20-P01 QA-DEF-507 fees month chips follow v4 (previous two months and current)', async ({ page }) => {
@@ -53,7 +55,7 @@ test.describe('Q20 coach V5-V8 money and families', () => {
   });
 
   test('Q20-P05 QA-DEF-2001 connected parent sees a pay by UPI / I have paid control', async ({ page }) => {
-    test.skip(!parent, 'parent account not provided');
+    if (!parent) throw new Error('BLOCKED precondition: parent account not provided');
     test.fail(true, 'QA-DEF-2001: no parent pay screen exists');
     await signIn(page, parent, true);
     await expect(page.getByText('Ria Test').first()).toBeVisible({ timeout: 30_000 });

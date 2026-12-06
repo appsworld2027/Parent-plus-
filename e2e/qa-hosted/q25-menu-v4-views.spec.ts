@@ -19,7 +19,9 @@ async function openRow(page: Page, title: string) {
 }
 
 test.describe('Q25 menu v4 views', () => {
-  test.skip(!email || !password, 'Q25_OWNER_EMAIL / Q25_PW not set');
+  test.beforeEach(() => {
+    if (!email || !password) throw new Error('BLOCKED precondition: Q25_OWNER_EMAIL / Q25_PW not set');
+  });
 
   test('Q25-MENU-01 My Class Page opens its own view (QA-DEF-902 part fixed)', async ({ page }) => {
     await signIn(page);
