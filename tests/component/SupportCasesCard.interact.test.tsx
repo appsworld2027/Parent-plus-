@@ -65,12 +65,12 @@ describe('SupportCasesCard', () => {
     expect(text()).not.toContain('could not be checked'); expect(d).not.toHaveBeenCalled();
     await click('Share problem report'); expect(d.mock.calls).toEqual([['coach-plus-problem.txt', v]]);
   });
-  it('SC-09 (S-43) names that cannot be read leave a visible warning; editing the text discards the preview', async () => {
+  it('SC-09 (S-43) names that cannot be read refuse the preview (fail closed, G8 P96); editing the text keeps it empty', async () => {
     const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve({ data: null, error: { message: 'x' } }).then(f) };
     const d = vi.fn(async () => true);
     await mount({ from: () => c, rpc: async () => ({ data: null, error: null }) }, d);
     await type('Problem description', 'Login failed for aarav@x.com'); await click('Prepare report');
-    expect(text()).toContain('Student names could not be checked. Remove any names yourself.');
+    expect(text()).toContain('Student names could not be checked. Tap Prepare report and check it first.'); expect(el('Report preview')).toBeNull();
     await type('Problem description', 'Login failed for aarav@x.com again'); expect(el('Report preview')).toBeNull();
     await click('Share problem report'); expect(text()).toContain('Remove emails and phone numbers before sharing.'); expect(d).not.toHaveBeenCalled();
   });

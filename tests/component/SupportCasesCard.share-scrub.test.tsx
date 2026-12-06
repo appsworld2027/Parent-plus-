@@ -28,4 +28,26 @@ describe('S-43 share without a prepared preview', () => {
     await type('Problem description', 'Ria could not save'); await click('Share problem report');
     expect(d).not.toHaveBeenCalled(); expect(text()).toContain('Student names could not be checked. Tap Prepare report and check it first.');
   });
+  it('SC-14 (G8 P96) when names cannot be read, Prepare report refuses and shows no preview, so Share delivers nothing', async () => {
+    const d = vi.fn(async () => true); await mount(true, d);
+    await type('Problem description', 'Ria could not save'); await click('Prepare report');
+    expect(el('Report preview')).toBeNull(); expect(text()).toContain('Student names could not be checked. Tap Prepare report and check it first.');
+    await click('Share problem report');
+    expect(d).not.toHaveBeenCalled();
+  });
+  it('SC-15 (G8 P96) a preview built from text that changed during the name lookup is discarded', async () => {
+    let release!: () => void; const gate = new Promise<void>(r => { release = r; });
+    const slow = (t: string) => { const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => (t === 'support_cases' ? Promise.resolve({ data: [], error: null }) : gate.then(() => ({ data: t === 'students' ? [{ name: 'Ria Sen' }] : [], error: null }))).then(f) }; return c; };
+    const d = vi.fn(async () => true);
+    await act(async () => { root.render(<SupportCasesCard academy="a" client={{ from: slow, rpc: async () => ({ data: null, error: null }) } as any} deliver={d} build="9.9.9+test" />); }); await tick();
+    await type('Problem description', 'Save froze'); await click('Prepare report');
+    await type('Problem description', 'Save froze for Ria'); release(); await tick();
+    expect(el('Report preview')).toBeNull();
+  });
+  it('SC-16 (G8 P96) when the name lists hit their limit, the preview carries a warning to check names', async () => {
+    const big = (t: string) => { const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve({ data: t === 'students' ? Array.from({ length: 2000 }, (_, i) => ({ name: `Kid${i}` })) : [], error: null }).then(f) }; return c; };
+    await act(async () => { root.render(<SupportCasesCard academy="a" client={{ from: big, rpc: async () => ({ data: null, error: null }) } as any} deliver={vi.fn(async () => true)} build="9.9.9+test" />); }); await tick();
+    await type('Problem description', 'Save froze'); await click('Prepare report');
+    expect(el('Report preview')).not.toBeNull(); expect(text()).toContain('Not every student name could be checked. Remove any names yourself.');
+  });
 });
