@@ -312,6 +312,9 @@ test('AC-10 a student with an overdue fee who also needs feedback: both items, e
   await expect(feedbackItem(page)).toContainText('1 child needs feedback');
   await expectFees(page, '1 fee overdue', '₹2,000');
   await feedbackItem(page).click();
+  // Contract change 6 Dec 2026, founder-requested (QA-DEF-1912): the item lists those children; a child opens "Post update".
+  await expect(page.getByRole('heading', { name: 'Children who need feedback', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Fictional Zoya', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
   await expect(heading(page)).toBeVisible();
