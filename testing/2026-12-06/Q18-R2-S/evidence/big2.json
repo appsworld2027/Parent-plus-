@@ -1,0 +1,17 @@
+{
+ "cancel-notice": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "d": [
+   "✓ Notice sent",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.",
+   "Dismiss",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown."
+  ]
+ }
+}
