@@ -1,0 +1,7 @@
+{
+ "console": [
+  "warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-eaab5b20-22c1-40e8-84cf-3e7bf5a68c39:0 (2.119.0) 2026-12-06T03:36:40.920Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://gith"
+ ],
+ "failed": [],
+ "pageerror": []
+}

@@ -1,0 +1,28 @@
+{
+ "out": {
+  "email": "qa-q19-a1-coach@example.test",
+  "steps": [
+   {
+    "name": "signup-form",
+    "t": 1796528126134,
+    "text": "Sign up as a Coach | Sign up as a Parent | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create your owner account. Verify your email before setting up your academy. | Email address | Password | Confirm password | Use at least 15 characters. A few unrelated words work well. | Show password | Create account | Back to sign in | Development preview only. No signed-in records are loaded. | Explore interface preview | A little more connected."
+   },
+   {
+    "name": "after-signup",
+    "t": 1796528166683,
+    "text": "Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Starting with INR and Asia/Kolkata. | Create my workspace | Sign out | A little more connected."
+   }
+  ]
+ },
+ "log": {
+  "console": [
+   "warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-f630d963-8140-48fc-9d79-09156d0a13e4:0 (2.119.0) 2026-12-06T03:35:24.552Z The \"lock\" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://gith"
+  ],
+  "failed": [],
+  "pageerror": []
+ },
+ "authReq": [
+  "POST signup",
+  "GET user"
+ ]
+}

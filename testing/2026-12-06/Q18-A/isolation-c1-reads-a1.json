@@ -1,0 +1,12 @@
+{
+ "hasToken": true,
+ "res": {
+  "academies": "200 []",
+  "students": "200 []",
+  "class_sessions": "200 []",
+  "voice_notes": "200 []",
+  "batches": "200 []",
+  "own academies": "200 [{\"name\":\"Q19 Fictional Studio c1\"}]",
+  "rpc announcement_audience(A batch)": "404 {\"code\":\"PGRST202\",\"details\":\"Searched for the function public.announcement_audience with parameter p_batch_id or with a single unnamed json/jsonb parameter, but no matches were found in the schema ca"
+ }
+}
