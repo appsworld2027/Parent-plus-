@@ -1,0 +1,109 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "form": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Last class date in Q40 Fee decimal (YYYY-MM-DD) | Ria Test stays in all other batches. Attendance already recorded is kept. A future date can be undone. | Confirm leaving Q40 Fee decimal | Keep in Q40 Fee decimal | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Photo and video ",
+      "c": {
+        "inputs": [
+          "Last class date in Q40 Fee decimal (YYYY-MM-DD)",
+          "Invitation guardian email",
+          "Safety and health note",
+          "Emergency contact",
+          "Who may pick up",
+          "One idea for home (optional)",
+          "What the class works on next (optional)"
+        ],
+        "buttons": [
+          "‹",
+          "🔔 23",
+          "☰",
+          "Open batch Q40 Clay",
+          "Pause",
+          "Leave this batch",
+          "Transfer",
+          "Open batch Q40 Fee decimal",
+          "Confirm leaving Q40 Fee decimal",
+          "Keep in Q40 Fee decimal",
+          "Edit student details",
+          "Add batch to this student",
+          "Create Parent invitation",
+          "Check Parent connection",
+          "Refresh Parent requests",
+          "Save safety note",
+          "Save safety card",
+          "Add photo",
+          "Use a suggested idea",
+          "Approve card",
+          "December 2026",
+          "November 2026",
+          "Archive Ria Test",
+          "Back to students"
+        ]
+      }
+    },
+    {
+      "dateLbl": "Last class date in Q40 Fee decimal (YYYY-MM-DD)"
+    },
+    {
+      "d": "",
+      "names": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "cn": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "al": [
+        "! Action needs attention\nEnter the last class date as YYYY-MM-DD."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Last class date in Q40 Fee decimal (YYYY-MM-DD) | Ria Test stays in all other batches. Attendance already recorded is kept. A future date can be undone. | Confirm leaving Q40 Fee decimal | Keep in Q40 Fee decimal | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child,"
+    },
+    {
+      "d": "abc",
+      "names": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "cn": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "al": [
+        "! Action needs attention\nEnter the last class date as YYYY-MM-DD."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Last class date in Q40 Fee decimal (YYYY-MM-DD) | Ria Test stays in all other batches. Attendance already recorded is kept. A future date can be undone. | Confirm leaving Q40 Fee decimal | Keep in Q40 Fee decimal | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child,"
+    },
+    {
+      "d": "2026-02-30",
+      "names": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "cn": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "al": [
+        "! Action needs attention\nEnter the last class date as YYYY-MM-DD."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Last class date in Q40 Fee decimal (YYYY-MM-DD) | Ria Test stays in all other batches. Attendance already recorded is kept. A future date can be undone. | Confirm leaving Q40 Fee decimal | Keep in Q40 Fee decimal | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child,"
+    },
+    {
+      "d": "2026-12-05",
+      "names": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "cn": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "al": [
+        "! Action needs attention\nThe last date cannot be before the student joined this batch (2026-12-06)."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Last class date in Q40 Fee decimal (YYYY-MM-DD) | Ria Test stays in all other batches. Attendance already recorded is kept. A future date can be undone. | Confirm leaving Q40 Fee decimal | Keep in Q40 Fee decimal | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child,"
+    },
+    {
+      "d": "2026-12-31",
+      "names": [
+        "Confirm leaving Q40 Fee decimal"
+      ],
+      "cn": [],
+      "al": [],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 · Leaves after 2026-12-31 | Open batch Q40 Fee decimal | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian emai"
+    }
+  ]
+}

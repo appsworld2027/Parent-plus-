@@ -1,0 +1,26 @@
+{
+ "parent-view": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "checks": {
+   "Hello": true,
+   "water": true,
+   "hall": true,
+   "puzzle": true,
+   "reminder": true,
+   "safety": false,
+   "card": false,
+   "asthma": false,
+   "Mira": false,
+   "Aarav": false,
+   "Robert": true,
+   "unwell": false,
+   "guardian": false,
+   "ledger": false
+  }
+ }
+}

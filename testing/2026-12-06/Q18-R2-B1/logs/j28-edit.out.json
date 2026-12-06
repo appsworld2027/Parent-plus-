@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "result": {
+    "ec": {
+      "inputs": [
+        "Student name",
+        "Age (optional)",
+        "Guardian name",
+        "Guardian email",
+        "Guardian phone"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Create a new batch",
+        "Add photo",
+        "Save student",
+        "Back to profile"
+      ]
+    },
+    "cbCount": 1,
+    "after": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your",
+    "al": []
+  }
+}
