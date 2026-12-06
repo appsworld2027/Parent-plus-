@@ -63,3 +63,19 @@ describe('voice-draft immediate audio delete (QA-DEF-2702)',()=>{
     expect(line).toContain("method:'DELETE'");expect(line).not.toMatch(/headers:service|Content-Type/);
   });
 });
+// P107 (found reading back 202612061500 on parentplus-dev): Storage answers a DELETE of an object that was never uploaded with
+// HTTP 400 {"statusCode":"404","error":"not_found"}, not 404. The queue row then failed every hour forever. A missing object
+// is already gone. Typed drafts (QA-DEF-1902) never upload audio, so every one of them hits this path.
+import {storageObjectGone} from '../supabase/functions/voice-retention/handler';
+describe('storageObjectGone',()=>{
+  it('2xx and 404 are gone',()=>{expect(storageObjectGone(200,'')).toBe(true);expect(storageObjectGone(404,'')).toBe(true);});
+  it('400 not_found (missing object) is gone',()=>{
+    expect(storageObjectGone(400,'{"statusCode":"404","error":"not_found","message":"Object not found"}')).toBe(true);
+  });
+  it('any other failure stays queued',()=>{
+    expect(storageObjectGone(400,'{"statusCode":"400","error":"FST_ERR_CTP_EMPTY_JSON_BODY"}')).toBe(false);
+    expect(storageObjectGone(400,'not json')).toBe(false);
+    expect(storageObjectGone(403,'{"statusCode":"404","error":"not_found"}')).toBe(false);
+    expect(storageObjectGone(500,'')).toBe(false);
+  });
+});
