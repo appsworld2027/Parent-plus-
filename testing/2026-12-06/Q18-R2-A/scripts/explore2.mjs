@@ -1,0 +1,14 @@
+import {open,shot,dump,STATE,BASE,text,log,saveState} from './lib.mjs';
+const {browser,ctx,page}=await open({state:STATE});
+const p=page; await p.goto(BASE,{waitUntil:'networkidle'}); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:45000});
+await p.getByRole('tab',{name:'Fees',exact:true}).click(); await p.waitForTimeout(3000);
+await p.getByRole('button',{name:'Fee plan',exact:true}).click(); await p.waitForTimeout(3000);
+log('FEEPLAN',(await text(p,3000)).replace(/\n/g,' | '));
+log('labels', JSON.stringify(await p.locator('input,textarea,select').evaluateAll(e=>e.map(x=>[x.getAttribute('aria-label'),x.placeholder,x.type]))));
+await shot(p,'q38-explore','feeplan');
+await p.getByRole('tab',{name:'Schedule',exact:true}).click(); await p.waitForTimeout(2500);
+await p.getByRole('button',{name:'Add a class',exact:true}).click(); await p.waitForTimeout(2000);
+log('ADDCLASS',(await text(p,2500)).replace(/\n/g,' | '));
+log('labels', JSON.stringify(await p.locator('input,textarea,select').evaluateAll(e=>e.map(x=>[x.getAttribute('aria-label'),x.placeholder,x.value]))));
+await shot(p,'q38-explore','addclass');
+await saveState(ctx,p); dump('explore2'); await browser.close();

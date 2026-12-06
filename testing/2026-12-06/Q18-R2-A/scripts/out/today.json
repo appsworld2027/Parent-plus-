@@ -1,0 +1,210 @@
+{
+ "net": [
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "status": 500,
+   "method": "GET",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "status": 500,
+   "method": "GET",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies"
+  }
+ ],
+ "cons": [
+  {
+   "t": "2026-12-06T15:20:36.790Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:36.801Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:37.800Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:37.807Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:39.810Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:39.812Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:43.814Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:43.816Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:46.341Z",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+   "t": "2026-12-06T15:20:46.343Z",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+   "t": "2026-12-06T15:20:55.384Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:56.389Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:20:58.396Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:21:02.405Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  }
+ ],
+ "R": {
+  "loadMs": 8705,
+  "today390": {
+   "title": "Coach Plus",
+   "consErrors": 0
+  },
+  "needsyou": "Needs you\n3\n3 children need feedback\nNo update for over a week\nMessages\nNo new messages from families.\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\nAn",
+  "topbar": {
+   "error": "TimeoutError: locator.getAttribute: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /🔔|otif|lert/ }).first()\u001b[22m\n"
+  },
+  "tapNeedsYou": "‹\nCoach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nPost update\nWrite feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.\nObservation draft\nChoose a batch and review exactly which students this note belongs to.\nFeedback batch\nChoose a batch\nKeys Juniors\nWho is this for?\nWhole batch\nOne child\nSpeak feedback\nChoose a batch to speak feedback.\nSelected students: 0\nNone selected\nReusable snippets\nEffort\nConfidence\nTry at home\nWhat happened today?\n0/10,000 characters\nSkills worked on (you choose; none are generated)\nColour mixing\nFine motor\nFocus\nSharing\nConfidence\nFollowing steps\nMilestone (optional)\nTry at home (optional)\nNothing reaches a parent until you review the audience and publish. Review the exact students above, then save and use Review and share.\nObservation photo\nNo photo was attached.\nFor new class photos and ",
+  "nav": {
+   "tabs": [
+    "⌂\nToday",
+    "▦\nSchedule",
+    "+\nPost",
+    "☺\nStudents",
+    "₹\nFees"
+   ],
+   "bb": [
+    [
+     "Today",
+     {
+      "x": 15,
+      "y": 778,
+      "width": 72,
+      "height": 49
+     }
+    ],
+    [
+     "Schedule",
+     {
+      "x": 87,
+      "y": 778,
+      "width": 72,
+      "height": 49
+     }
+    ],
+    [
+     "Post",
+     {
+      "x": 159,
+      "y": 778,
+      "width": 72,
+      "height": 49
+     }
+    ],
+    [
+     "Students",
+     {
+      "x": 231,
+      "y": 778,
+      "width": 72,
+      "height": 49
+     }
+    ],
+    [
+     "Fees",
+     {
+      "x": 303,
+      "y": 778,
+      "width": 72,
+      "height": 49
+     }
+    ]
+   ]
+  },
+  "students": "‹\nCoach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nTHE PEOPLE BEHIND YOUR TEACHING\nStudents\n3 children · 1 batch\nSearch students\nSearch\nAll batches\nKeys Juniors\nArchived\nK\nKiara Test\nNo attendance yet\nKeys Juniors\n›\nA\nAarav Test\nNo attendance yet\nKeys Juniors\n›\nR\nRia Test\nNo attendance yet\nKeys Juniors\n›\nAdd a student\nScan student list\nRefresh roster\nBatches\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+  "brand": {
+   "found": [],
+   "title": "Coach Plus"
+  },
+  "menu": "‹\nCoach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nF\nFamilies\nWho is connected, invites, held updates\n›\nW\nWorkshops\nOne-off sessions, kits and who is in\n›\nNew in v3\nNew · proposed\nA\nAll coach journeys\nEvery phase, step by step\nNot built yet\n›\nM\nMy Teaching Path\nYour method in your words\n›\nC\nChild cards\nMonthly, from your notes\n›\nM\nMy Class Page\nShare on WhatsApp\n›\nW\nWaitlist and seats\nFill seats fairly\nNot built yet\n›\nM\nMy Week\nAll your teaching places\n›\nP\nPacks, terms, camps\nRecords only\n›\nQ\nQuick start\nOne class, a few names\n›\nMenu\nR\nReports\nAttendance, enrolment, fees, updates\n›\nM\nMessages and announcements\nParents\n›\nU\nUpdates\nDrafts, published, failed\n›\nT\nTrials\nRequests and conversion\n›\nB\nBatches\nCreate, edit, archive\n›\nP\nProfile and verification\nProvider details\n›\nL\nListing\nPreview and publish\n›\nS\nStaff and roles\nInvite, assign, remove\n›\nS\nSupport and safety\nCases and moderation\n›\nS\nSettings and account\nPreferences, password, data\n›\nA\nActivity history\nWho changed what\nNot built yet\n›\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+  "today1280": "ok",
+  "tz": {
+   "head": "Coach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\n0%\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split i",
+   "classes": "Today’s classes\n2026-12-06 · Asia/Kolkata\n0 classes · 0 cancelled\n0 classes have an attendance ",
+   "device": "Mon Dec 07 2026 05:20:34 GMT+1400 (Line Islands Time)"
+  },
+  "nyFeedbackFail": {
+   "ny": "Needs you\nFeedback could not load. Reference: PP-TB0W4W-1\nMessages\nNo new messages from families.\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\nAnnounce to a batch\nKeys Juniors\n0 connected guardians · 3 children have no connected parent and will not r",
+   "top": "Coach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNot available\nChildren upda"
+  },
+  "nyBothFail500": {
+   "ny": "Needs you\nFeedback could not load. Reference: PP-C2J3ZW-1\nMessages\nNo new messages from families.\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\nAnnounce to a batch\nKeys Juniors\n0 connected guardians · 3 children have no connected parent and will not r",
+   "bell": "Coach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNot available\nChildren updated\n🎙 Spe"
+  },
+  "allFail": "Coach space\nParent space\n! Account needs attention\nYour workspace could not be loaded. Check your connection and retry. Reference: PP-9AQCMY-1\nDismiss\nCoach Plus\nLet’s reconnect.\nYour workspace is not shown as empty while we cannot check it.\nYour workspace could not be loaded. Check your connection and retry. Reference: PP-9AQCMY-1\nRetry\nSign out\nA little more connected.",
+  "retryAfter": "Coach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\n0%\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\n0/3\n0 of 3 families connected\nMy week\nOnly you see this. Fro"
+ }
+}
