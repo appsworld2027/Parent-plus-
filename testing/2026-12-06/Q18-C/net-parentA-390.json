@@ -1,0 +1,320 @@
+{
+  "token_present": true,
+  "captured": [
+    {
+      "m": "GET",
+      "u": "/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"owner_id\":\"c10a42e9-9256-4f80-b3f9-566c84bb13ea\",\"parent_name\":\"Q21 parentA\",\"name\":\"Q21 parentA family\",\"timezone\":\"Asia/Kolkata\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"name\":\"Mira Test\",\"born_on\":null,\"color\":\"sun\",\"archived_at\":null}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_media_permissions",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"allow_photos\":false,\"allow_videos\":false,\"allow_parent_sharing\":false,\"source\":\"parent_account\",\"recorded_at\":\"2026-12-06T03:53:28.57531+00:00\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"e6ac81a9-4018-442f-9933-a6f1391a3ac4\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"snapshot\":{\"note\": \"Q21 fictional note: Mira Test shaped a clay bowl on her own today.\", \"batch_id\": \"253960d1-0308-4dfb-b0b2-b2ce18a07fb5\", \"revision\": 1, \"media_ids\": [], \"session_id\": null, \"student_id\": \"acd92d19-f5a4-4b25-a179-619e6945d87a\", \"recorded_at\": \"2026-12-06T03:55:20.333372+00:00\", \"academy_name\": \"Q21 Fictional Academy q21r1\", \"student_name\": \"Mira Test\", \"observation_id\": \"fc69323a-5757-4cd6-96c9-be50cd1916b9\", \"schema_version\": 1},\"reviewed_at\":\"2026-12-06T03:55:23.38396+00:00\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_connection_requests",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"id\":\"4c602614-0a9c-4686-8217-c60aad47b595\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"parent_user_id\":\"c10a42e9-9256-4f80-b3f9-566c84bb13ea\",\"invite_id\":\"e80a4fe7-9a98-471a-9447-67576a30a8a0\",\"guardian_email\":\"qa-q21-q21r1-parenta@example.test\",\"parent_name\":\"Q21 parentA\",\"child_name\":\"Mira Test\",\"born_on\":null,\"status\":\"approved\",\"requested_at\":\"2026-12-06T03:53:14.157103+00:00\",\"reviewed_at\":\"2026-12-06T03:53:28.557494+00:00\",\"reviewed_by\":\"2957b1da-4343-4ead-a5f3-d1727c8190cb\",\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_coach_connections",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"active\":true,\"academy_name\":\"Q21 Fictional Academy q21r1\",\"student_name\":\"Mira Test\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_teaching_paths",
+      "s": 200,
+      "post": "{}",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_today_signals",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"kind\":null,\"changed_at\":null}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T05:54:00+00:00\",\"kind\":null,\"changed_at\":null}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_announcements",
+      "s": 200,
+      "post": "{}",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_attendance_sessions",
+      "s": 200,
+      "post": "{\"target_child\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"target_day\":\"2026-12-06\",\"after_start\":null,\"after_id\":null}",
+      "body": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"ends_at\":\"2026-12-06T03:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":\"present\"}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T05:54:00+00:00\",\"ends_at\":\"2026-12-06T06:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":null}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"598284e4-c70e-424d-a01a-6cbe1c224a9b\",\"sender\":\"coach\",\"body\":\"Q21 fictional coach message for Mira Test's family.\",\"created_at\":\"2026-12-06T03:56:18.247101+00:00\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/mark_family_thread_read",
+      "s": 200,
+      "post": "{\"target_link\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}",
+      "body": "true"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"owner_id\":\"c10a42e9-9256-4f80-b3f9-566c84bb13ea\",\"parent_name\":\"Q21 parentA\",\"name\":\"Q21 parentA family\",\"timezone\":\"Asia/Kolkata\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"name\":\"Mira Test\",\"born_on\":null,\"color\":\"sun\",\"archived_at\":null}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_media_permissions",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"allow_photos\":false,\"allow_videos\":false,\"allow_parent_sharing\":false,\"source\":\"parent_account\",\"recorded_at\":\"2026-12-06T03:53:28.57531+00:00\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_coach_connections",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"active\":true,\"academy_name\":\"Q21 Fictional Academy q21r1\",\"student_name\":\"Mira Test\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"e6ac81a9-4018-442f-9933-a6f1391a3ac4\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"snapshot\":{\"note\": \"Q21 fictional note: Mira Test shaped a clay bowl on her own today.\", \"batch_id\": \"253960d1-0308-4dfb-b0b2-b2ce18a07fb5\", \"revision\": 1, \"media_ids\": [], \"session_id\": null, \"student_id\": \"acd92d19-f5a4-4b25-a179-619e6945d87a\", \"recorded_at\": \"2026-12-06T03:55:20.333372+00:00\", \"academy_name\": \"Q21 Fictional Academy q21r1\", \"student_name\": \"Mira Test\", \"observation_id\": \"fc69323a-5757-4cd6-96c9-be50cd1916b9\", \"schema_version\": 1},\"reviewed_at\":\"2026-12-06T03:55:23.38396+00:00\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_connection_requests",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"id\":\"4c602614-0a9c-4686-8217-c60aad47b595\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"parent_user_id\":\"c10a42e9-9256-4f80-b3f9-566c84bb13ea\",\"invite_id\":\"e80a4fe7-9a98-471a-9447-67576a30a8a0\",\"guardian_email\":\"qa-q21-q21r1-parenta@example.test\",\"parent_name\":\"Q21 parentA\",\"child_name\":\"Mira Test\",\"born_on\":null,\"status\":\"approved\",\"requested_at\":\"2026-12-06T03:53:14.157103+00:00\",\"reviewed_at\":\"2026-12-06T03:53:28.557494+00:00\",\"reviewed_by\":\"2957b1da-4343-4ead-a5f3-d1727c8190cb\",\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"598284e4-c70e-424d-a01a-6cbe1c224a9b\",\"sender\":\"coach\",\"body\":\"Q21 fictional coach message for Mira Test's family.\",\"created_at\":\"2026-12-06T03:56:18.247101+00:00\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_teaching_paths",
+      "s": 200,
+      "post": "{}",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_today_signals",
+      "s": 200,
+      "post": "{}",
+      "body": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"kind\":null,\"changed_at\":null}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T05:54:00+00:00\",\"kind\":null,\"changed_at\":null}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_announcements",
+      "s": 200,
+      "post": "{}",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_attendance_sessions",
+      "s": 200,
+      "post": "{\"target_child\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"target_day\":\"2026-12-06\",\"after_start\":null,\"after_id\":null}",
+      "body": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"ends_at\":\"2026-12-06T03:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":\"present\"}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T05:54:00+00:00\",\"ends_at\":\"2026-12-06T06:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":null}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/mark_family_thread_read",
+      "s": 200,
+      "post": "{\"target_link\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}",
+      "body": "true"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/react_to_feedback",
+      "s": 204,
+      "post": "{\"target_handoff\":\"e6ac81a9-4018-442f-9933-a6f1391a3ac4\",\"reaction_kind\":\"thanks\"}",
+      "body": ""
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/send_parent_signal",
+      "s": 403,
+      "post": "{\"target_session\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"target_student\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"signal\":\"running_late\"}",
+      "body": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/send_family_message",
+      "s": 200,
+      "post": "{\"target_link\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"body_in\":\"<script>alert(1)</script> Q21 reply from parentA ' OR 1=1 --\"}",
+      "body": "\"62d90167-f38d-407b-a368-c6364d3a6c0d\""
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"62d90167-f38d-407b-a368-c6364d3a6c0d\",\"sender\":\"parent\",\"body\":\"<script>alert(1)</script> Q21 reply from parentA ' OR 1=1 --\",\"created_at\":\"2026-12-06T03:57:40.920233+00:00\"}, \n {\"id\":\"598284e4-c70e-424d-a01a-6cbe1c224a9b\",\"sender\":\"coach\",\"body\":\"Q21 fictional coach message for Mira Test's family.\",\"created_at\":\"2026-12-06T03:56:18.247101+00:00\"}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/mark_family_thread_read",
+      "s": 200,
+      "post": "{\"target_link\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}",
+      "body": "true"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+      "s": 200,
+      "post": "",
+      "body": "[{\"reaction\":\"thanks\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+      "s": 200,
+      "post": "",
+      "body": "[{\"id\":\"62d90167-f38d-407b-a368-c6364d3a6c0d\",\"sender\":\"parent\",\"body\":\"<script>alert(1)</script> Q21 reply from parentA ' OR 1=1 --\",\"created_at\":\"2026-12-06T03:57:40.920233+00:00\"}, \n {\"id\":\"598284e4-c70e-424d-a01a-6cbe1c224a9b\",\"sender\":\"coach\",\"body\":\"Q21 fictional coach message for Mira Test's family.\",\"created_at\":\"2026-12-06T03:56:18.247101+00:00\"}]"
+    },
+    {
+      "m": "GET",
+      "u": "/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+      "s": 200,
+      "post": "",
+      "body": "[]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/get_parent_attendance_sessions",
+      "s": 200,
+      "post": "{\"target_child\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"target_day\":\"2026-12-06\",\"after_start\":null,\"after_id\":null}",
+      "body": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"ends_at\":\"2026-12-06T03:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":\"present\"}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"academy_name\":\"Q21 Fictional Academy q21r1\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T05:54:00+00:00\",\"ends_at\":\"2026-12-06T06:39:00+00:00\",\"session_status\":\"scheduled\",\"attendance_status\":null}]"
+    },
+    {
+      "m": "POST",
+      "u": "/rest/v1/rpc/mark_family_thread_read",
+      "s": 200,
+      "post": "{\"target_link\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\"}",
+      "body": "true"
+    }
+  ]
+}
