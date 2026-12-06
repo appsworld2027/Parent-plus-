@@ -83,6 +83,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [archiveTarget, setArchiveTarget] = useState<Student | null>(null);
   const [archiveBatchTarget, setArchiveBatchTarget] = useState<Batch | null>(null);
   const [transferring, setTransferring] = useState<Batch | null>(null);
+  // QA-DEF-2006: a Pause, Leave or Transfer form belongs to one child; opening another child (or none) closes it.
+  useEffect(() => { setPausing(null); setLeaving(null); setTransferring(null); }, [profileId]);
   const [connectionKey, setConnectionKey] = useState(0);
   const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
   // Ignore stale responses after another reload or unmount. This avoids restoring
@@ -142,11 +144,18 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   }
   // Close only after the write succeeds. On failure keep the same draft/UUID so
   // Retry is safe. Drafts are in memory; full offline/durable drafts are not built.
+  const sameNameWarned = useRef('');
   async function save() {
     if (writeLock.current) return;
     const invalid = batchDraft
       ? validateBatch(batchDraft, data?.batches ?? []) : studentDraft ? validateStudent(studentDraft) : 'Open a record first.';
     if (invalid) { setError(invalid); onViewChange(); return; }
+    // QA-DEF-2005 (rule 3): a new child with the same name as an active child is kept separate, and the coach is warned first.
+    if (!batchDraft && studentDraft && !data?.students.some(x => x.id === studentDraft.id)) {
+      const key = studentDraft.name.trim().toLowerCase().replace(/\s+/g, ' ');
+      const twin = data?.students.find(x => !x.archived_at && x.name.trim().toLowerCase().replace(/\s+/g, ' ') === key);
+      if (twin && sameNameWarned.current !== key) { sameNameWarned.current = key; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
+    }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     try {
       if (batchDraft) {
@@ -156,7 +165,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           setBatchDraft(null); setDirty(true);
           setNotice('Batch created and selected. Save the student to finish.');
         } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
-      } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice('Student saved.'); }
+      } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice(sameNameWarned.current ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
       await reload();
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
     finally { writeLock.current = false; setBusy(false); }
