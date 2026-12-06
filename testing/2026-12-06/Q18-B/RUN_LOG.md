@@ -56,6 +56,6 @@ None. Every journey used the real preview and parentplus-dev.
 - Note: `qa_cleanup_parent_plus_run` does not remove `academy_payment_settings` or `fee_plan_versions` (QA-DEF-301 still open), so a hosted cleanup will leave those two rows.
 
 ## npm run check
-See section below (filled after the run).
+Passed (exit 0, `npm-check.log`): typecheck; vitest 289 files, 2,954 passed + 2 expected fail; component 108 files, 790 passed; check:docs; check:v4-register. Run after the pack and folder changes on this branch.
 
 Used skills: verification-before-completion (all statuses from runs read in this session). Not used: writing-plans/TDD (QA only, no product code).
