@@ -1,5 +1,6 @@
 // Keeps browser sessions alive in one process so generated passwords stay in memory only (never written or printed).
 import http from 'node:http';
+process.on('uncaughtException',e=>console.log('UNCAUGHT',String(e).slice(0,300)));process.on('unhandledRejection',e=>console.log('UNHANDLED',String(e).slice(0,300)));
 import * as L from './lib.mjs';
 const S={pw:{}, pages:{}, L};
 S.mk=async(name,opts={})=>{ const o=await L.open(opts); S.pages[name]=o; return o; };
