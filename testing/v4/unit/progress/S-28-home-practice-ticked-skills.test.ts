@@ -3,7 +3,6 @@
 // Contract proposed by the test author (the builder may rename in agreement with the reviewer): src/observations/postForm.ts exports
 //   homeIdeas(ticked: string[]): { skill: string; text: string }[]   (0 to 3 items, every item.skill is one of `ticked`).
 import { describe, expect, it, vi } from 'vitest';
-import { blocked } from '../../helpers';
 
 vi.mock('../../../../src/auth/client', () => ({ supabase: null }));
 import { SKILLS, finalizeNote, readSkills, toggleSkill } from '../../../../src/observations/postForm';
@@ -37,23 +36,23 @@ describe('S-28 home practice from ticked skills', () => {
     expect(SKILLS).toContain(COIL); expect(SKILLS).toContain(GLAZE);
     expect(new Set(SKILLS).size).toBe(SKILLS.length);
   });
-  blocked('P44', 'S-28 T4 with "Fine motor" ticked and "Colour mixing" unticked, suggestions come from Fine motor only (1 to 3 ideas)', async () => {
+  it('S-28 T4 with "Fine motor" ticked and "Colour mixing" unticked, suggestions come from Fine motor only (1 to 3 ideas)', async () => {
     const ideas = await ideasFor([COIL]);
     expect(ideas.length).toBeGreaterThanOrEqual(1); expect(ideas.length).toBeLessThanOrEqual(3);
     for (const i of ideas) { expect(i.skill).toBe(COIL); expect(i.text.trim().length).toBeGreaterThan(0); }
     expect(ideas.some(i => i.skill === GLAZE)).toBe(false);
-  }, 'V7');
-  blocked('P44', 'S-28 T5 with no skills ticked there is no suggestion at all', async () => {
+  });
+  it('S-28 T5 with no skills ticked there is no suggestion at all', async () => {
     expect(await ideasFor([])).toEqual([]);
-  }, 'V7');
-  blocked('P44', 'S-28 T6 a skill that is not on the list is never turned into an idea', async () => {
+  });
+  it('S-28 T6 a skill that is not on the list is never turned into an idea', async () => {
     expect(await ideasFor(['Telepathy'])).toEqual([]);
     const mixed = await ideasFor([COIL, 'Telepathy']);
     expect(mixed.every(i => i.skill === COIL)).toBe(true);
-  }, 'V7');
-  blocked('P44', 'S-28 T7 no idea reads as a promise, rank, comparison or diagnosis (same guard as the card text)', async () => {
+  });
+  it('S-28 T7 no idea reads as a promise, rank, comparison or diagnosis (same guard as the card text)', async () => {
     const ideas = await ideasFor([...SKILLS]);
     expect(ideas.length).toBeGreaterThan(0);
     for (const i of ideas) expect(flagged(i.text), i.text).toBe(false);
-  }, 'V7');
+  });
 });

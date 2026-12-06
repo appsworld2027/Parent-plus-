@@ -37,6 +37,24 @@ begin
   return true;
 end $$;
 
+-- V7 S-06 (6 Dec 2026): the database refuses promise language too, so a direct call cannot store what the app guard refuses.
+-- Mirrors src/teachingpath/promise.ts promiseIn (English and Hindi patterns; \y is the Postgres word boundary). Keep both in step.
+create or replace function public.text_reads_as_promise(v text) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(normalize(v, NFC), '') ~* '\y(will (master|be (able|fluent|ready|perfect|reading|writing|speaking|best)|become|learn|pass|win|read|write|speak|finish)|guarantee[ds]?|guaranteed|promise[ds]?|surely|definitely|certain(ly)? (to|will)|for sure|best in (the )?(class|batch|city)|top of (the )?class|(master|fluent|ready|perfect|proficient)\w* (in|by) (just )?([0-9]+ (weeks?|months?|years?)|age [0-9]+|june|july|[a-z]+ [0-9]{4})|by (the )?age (of )?[0-9]+|by (the )?(end of )?(january|february|march|april|may|june|july|august|september|october|november|december)|(better|worse|faster|slower|smarter|ahead|behind) (than|of) (the )?(other|rest|everyone|all)|than (the )?other (children|kids|students)|compared (to|with) (the )?other)\y'
+      or coalesce(normalize(v, NFC), '') ~* '100 ?%'
+      or coalesce(normalize(v, NFC), '') ~* '(पक्का|पक्की|ज़रूर|जरूर|गारंटी|वादा|जाएगा|जाएगी|पाएगा|पाएगी|\y(pakka|pakki|zaroor|jaroor|guarantee|vaada|wada)\y|\y(seekh|sikh|ban|bol|padh|likh)\s+(jayega|jayegi|jaega|jaegi|payega|payegi)\y|\y\w+ (jayega|jayegi)\y)'
+$$;
+create or replace function public.teaching_path_has_promise(st jsonb) returns boolean
+language sql immutable set search_path = '' as $$
+  select coalesce(bool_or(public.text_reads_as_promise(x)), false) from (
+    select g->>'name' x from jsonb_array_elements(case when jsonb_typeof(st) = 'array' then st else '[]'::jsonb end) g
+    union all select g->>'when' from jsonb_array_elements(case when jsonb_typeof(st) = 'array' then st else '[]'::jsonb end) g
+    union all select t #>> '{}' from jsonb_array_elements(case when jsonb_typeof(st) = 'array' then st else '[]'::jsonb end) g,
+      lateral jsonb_array_elements(case when jsonb_typeof(g->'acts') = 'array' then g->'acts' else '[]'::jsonb end || case when jsonb_typeof(g->'signs') = 'array' then g->'signs' else '[]'::jsonb end) t
+  ) s
+$$;
+
 create or replace function public.publish_teaching_path(target_batch uuid, new_stages jsonb)
 returns integer language plpgsql security definer set search_path = '' as $$
 declare b record; next_version integer; clean jsonb; latest record;
@@ -45,6 +63,7 @@ begin
   select id, academy_id into b from public.batches where id = target_batch and archived_at is null and coach_private.owns_academy(academy_id) for update;
   if b.id is null then raise exception 'Not available' using errcode = '42501'; end if;
   if not public.teaching_path_stages_ok(new_stages) then raise exception 'Teaching path is not valid' using errcode = '22023'; end if;
+  if public.teaching_path_has_promise(new_stages) then raise exception 'This reads as a promise about a child. Say what the class works on instead.' using errcode = '22023'; end if;
   -- Keep only the known keys so nothing extra is stored or sent to parents.
   select jsonb_agg(jsonb_build_object('name', g->'name', 'when', g->'when', 'acts', g->'acts', 'signs', g->'signs') order by ord) into clean from jsonb_array_elements(new_stages) with ordinality as x(g, ord);
   -- Sending the same stages again (a retry after a lost reply) returns the existing version instead of adding a copy.
@@ -70,4 +89,6 @@ language sql stable security definer set search_path = '' as $$
    order by p.batch_id, l.child_id, p.version desc
 $$;
 revoke all on function public.teaching_path_stages_ok(jsonb), public.publish_teaching_path(uuid,jsonb), public.get_parent_teaching_paths() from public, anon;
+revoke all on function public.text_reads_as_promise(text), public.teaching_path_has_promise(jsonb) from public, anon;
+grant execute on function public.text_reads_as_promise(text), public.teaching_path_has_promise(jsonb) to authenticated;
 grant execute on function public.teaching_path_stages_ok(jsonb), public.publish_teaching_path(uuid,jsonb), public.get_parent_teaching_paths() to authenticated;
