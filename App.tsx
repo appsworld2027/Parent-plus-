@@ -27,6 +27,7 @@ import { SignOutButton } from './src/auth/SignOutButton';
 import { todayGreeting } from './src/today/todayHeader';
 import { AccountSettings } from './src/auth/AccountSettings';
 import { AccountDataCard } from './src/account/AccountDataCard';
+import { DataRequestsCard } from './src/settings/DataRequestsCard';
 import { AcademyReportCard } from './src/reports/AcademyReportCard';
 import { captureInvite } from './src/staff/inviteLink';
 import { StaffView } from './src/ui/StaffView';
@@ -308,7 +309,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           </View>}
           {auth.academy&&<CoachSetupCard academy={auth.academy.id} onStart={()=>{setLaunchRosterSetup(true);navigate('Students');}}/>}
           {!auth.academy&&<View style={styles.card}><Text style={styles.sectionTitle}>Your classes and students belong here</Text><Text style={styles.small}>Sign in to load your workspace. No sample students, attendance or parent engagement figures are shown.</Text></View>}
-        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} />}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
+        </> : screen === 'Support' && settingsOpen ? <AccountSettings onBack={() => setSettingsOpen(false)}>{auth.academy && <><DataRequestsCard key={`req-${auth.academy.id}`} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} /><AccountDataCard key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /></>}</AccountSettings> : screen === 'Support' ? (menuView === 'root' ? <>
           <MenuList rows={[FAMILIES_ROW, WORKSHOPS_ROW]} onOpen={row => navigate(row.key === 'workshops' ? 'Workshops' : 'Families')} />
           {menuSectionsFor(role).map(section => <React.Fragment key={section.heading}>
             <Text accessibilityRole="header" style={styles.heading}>{section.heading}</Text>
