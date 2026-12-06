@@ -1,0 +1,229 @@
+  ✓   1 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:141:1 › AC-01 two students overdue show "2 fees overdue" with "₹5,500 pending", wallet icon and chevron (21.4s)
+  ✓   2 e2e/fee-receipts.spec.ts:23:1 › FR-10 receipt can be sent on WhatsApp to the parent on file (23.5s)
+  ✓   3 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:155:1 › AC-02 feedback item comes first, then the fees item (4.1s)
+  ✓   4 e2e/fee-receipts.spec.ts:33:1 › FR-10 without a phone number the receipt explains and Share remains (5.2s)
+  ✓   5 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:168:1 › AC-03 tapping the fees item opens Fees; the "Overdue · all months" chip lists each overdue invoice, any month (3.9s)
+  ✓   7 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:195:1 › AC-16 a fee overdue only from last month shows on Today and under the Fees "Overdue · all months" chip (3.3s)
+  ✓   6 e2e/fee-receipts.spec.ts:40:1 › FR-01/02/08 a recorded payment can show and hide its receipt (4.7s)
+  ✓   9 e2e/fee-reminders.spec.ts:20:1 › FRM-05 an overdue invoice opens WhatsApp to the parent with the reminder (4.5s)
+  ✓   8 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:211:1 › AC-04 no overdue fees and no feedback needed shows "All caught up" (5.7s)
+  ✓  10 e2e/fee-reminders.spec.ts:30:1 › FRM-06 without a phone number a note explains and nothing opens (3.8s)
+  ✓  11 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:218:1 › AC-05 an overdue fee for an ended enrolment is not counted (5.7s)
+  ✓  12 e2e/fee-reminders.spec.ts:35:1 › FRM-04 an invoice that is not yet due has no reminder button (4.7s)
+  ✓  13 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:223:1 › AC-06 an overdue fee for an archived student is not counted (5.3s)
+  ✓  14 e2e/fees-v3-invoice.spec.ts:7:1 › FV3-08 invoice header: "Student · YYYY-MM", batch · amount fixed · due day, Paid / Balance chips (2.9s)
+  ✓  16 e2e/fees-v3-invoice.spec.ts:22:1 › FV3-09 receipts list shows amount, date and "UPI (outside app)"; Reverse needs a reason and keeps the original (3.8s)
+  ✓  17 e2e/fees-v3-invoice.spec.ts:40:1 › FV3-10 corrections: void needs reversed receipts; dispute open and resolve; preview receipt (4.0s)
+  ✓  15 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:229:1 › AC-07 offline shows the whole-card error "Needs you list could not load. Reference: <ref>" (10.0s)
+  ✓  18 e2e/fees-v3-invoice.spec.ts:62:1 › FV3-10v void with a reason; dispute shows an honest "not available yet" when the database update is missing (4.1s)
+  ✓  19 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:242:1 › AC-08 while any data is still loading the card shows "Checking…", never an early "All caught up" (4.4s)
+  ✓  20 e2e/fees-v3-invoice.spec.ts:77:1 › FV3-10r a failed dispute read is NOT "not available yet": it says it could not load, offers Retry, keeps dispute buttons hidden, and Retry recovers (3.0s)
+  ✓  21 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:262:1 › AC-17 fees fail, feedback loads: feedback item plus "Fees could not load. Reference: <ref>" (3.0s)
+  ✓  22 e2e/fees-v3-monthly.spec.ts:5:1 › FV3-11 monthly invoices: month chips, "N invoice(s) · total", one Create button; created invoices show in Fees; a second visit is empty (3.9s)
+  ✓  23 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:272:1 › AC-18 feedback fails, fees load: fees item plus "Feedback could not load. Reference: <ref>" (3.5s)
+  ✓  24 e2e/fees-v3-monthly.spec.ts:27:1 › FV3-11f a failed save creates nothing, says so, and offers the exact retry (4.2s)
+  ✓  25 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:284:1 › AC-09 600 overdue students across 4 batches show "600 fees overdue" with "₹4,23,00,000 pending" (3.6s)
+  ✓  26 e2e/fees-v3.spec.ts:5:1 › FV3-01 month chips replace the billing-month field; choosing one loads that month (2.7s)
+  ✓  28 e2e/fees-v3.spec.ts:18:1 › FV3-02 headline shows collected of total, a progress bar and the Due / Overdue line (3.5s)
+  ✓  27 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:306:1 › AC-10 a student with an overdue fee who also needs feedback: both items, each opening its own screen (5.6s)
+  ✓  29 e2e/fees-v3.spec.ts:26:1 › FV3-03 each student row shows avatar initial, "batch · month · amount", balance when part paid, and a status chip; tapping opens the invoice (3.2s)
+  ✓  30 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:324:1 › AC-11 one student overdue shows "1 fee overdue" with "₹1,500 pending" (3.7s)
+  ✓  31 e2e/fees-v3.spec.ts:39:1 › FV3-04 filter chips All / Overdue · all months / Due / Paid / Voided; Overdue spans months (K3) (3.4s)
+  ✓  33 e2e/fees-v3.spec.ts:55:1 › FV3-05 "Review all overdue follow-ups" applies the Overdue filter (3.3s)
+  ✓  32 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:335:1 › AC-12 an invoice due today (Asia/Kolkata) is not overdue (7.2s)
+  ✓  34 e2e/fees-v3.spec.ts:62:1 › FV3-06/07 subtitle, helper cards gone from the top, bottom row has Create monthly invoices and Fee plan (3.7s)
+  ✓  36 e2e/fees-v3.spec.ts:77:1 › FV3-03e empty and failure states: no invoices, and a failed read says so instead of showing an empty list (2.8s)
+  ✓  35 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:341:1 › AC-13 a voided overdue invoice is not counted (6.3s)
+  ✓  38 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:346:1 › AC-14 a test receipt (mode = test) never counts as paid (3.2s)
+  ✓  37 e2e/fees.spec.ts:24:1 › invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history (6.6s)
+  ✓  39 e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:355:1 › AC-15 two partly paid overdue invoices for one student: "1 fee overdue" with "₹1,500 pending" (2.7s)
+  ✓  41 e2e/needs-you-fees.spec.ts:15:1 › AC-11 one overdue student shows singular wording and the amount (3.0s)
+  ✓  42 e2e/needs-you-fees.spec.ts:20:1 › AC-02/10 feedback and fees items appear together (2.2s)
+  ✓  40 e2e/fees.spec.ts:42:1 › lost payment response survives restart and exact retry creates only one payment (6.4s)
+  ✓  43 e2e/needs-you-fees.spec.ts:26:1 › AC-12 an invoice due today is not overdue (2.4s)
+  ✓  45 e2e/needs-you-fees.spec.ts:31:1 › AC-03 tapping the fees item opens Fees (2.7s)
+  ✓  44 e2e/fees.spec.ts:55:1 › manual correction retains original history, then unpaid invoice can be voided and replaced (6.8s)
+  ✓  46 e2e/roster-lifecycle.spec.ts:15:1 › RST-E2E-01 an archived student is restored to the active list with an honest notice (4.5s)
+  ✓  47 e2e/fees.spec.ts:71:1 › validation and navigation guards preserve entries; busy save blocks leaving and duplicate taps (5.0s)
+  ✓  48 e2e/roster-lifecycle.spec.ts:34:1 › RST-E2E-02 a failed restore keeps the student archived and says so (3.2s)
+  ✓  49 e2e/fees.spec.ts:90:1 › missing fees update is actionable and never looks like an empty successful list (2.3s)
+  ✓  50 e2e/roster-lifecycle.spec.ts:47:1 › RST-E2E-03 a batch with no upcoming classes can be archived and restored (3.2s)
+  ✓  52 e2e/roster-lifecycle.spec.ts:60:1 › RST-E2E-04 a batch with an upcoming class cannot be archived and the reason is shown (2.7s)
+  ✓  51 e2e/fees.spec.ts:96:1 › device storage failure sends no payment; retry and changed-balance rejection retain the editable form (6.3s)
+  ✓  53 e2e/roster-lifecycle.spec.ts:69:1 › RST-E2E-05 restoring a batch whose name is now used by an active batch is refused (2.7s)
+  ✓  54 e2e/fees.spec.ts:123:1 › invoice pagination retains equal timestamps even when another device inserts a newer invoice (3.4s)
+  ✓  55 e2e/roster-lifecycle.spec.ts:92:1 › END-E2E-01 leaving one batch ends only that enrolment, after validating the date (3.2s)
+  ✓  56 e2e/fees.spec.ts:139:1 › unreadable recovery record blocks new fee writes instead of silently losing its retry identity (2.7s)
+  ✓  57 e2e/roster-lifecycle.spec.ts:108:1 › END-E2E-02 a date before an already-marked class is refused with a plain reason; nothing changes (2.8s)
+  ✓  58 e2e/fees.spec.ts:147:1 › preserved manual and gateway test receipts are labelled TEST and excluded from real outstanding (2.6s)
+  ✓  59 e2e/roster-lifecycle.spec.ts:120:1 › END-E2E-03 a failed leave keeps the form and the other batch untouched (2.5s)
+  ✓  61 e2e/roster.spec.ts:20:1 › UX-BAT-02 duplicate batch names are caught before a second batch is saved (2.9s)
+  ✓  60 e2e/roster-scan.spec.ts:66:1 › fresh Today setup creates a batch, populates reviewed profiles, changes batch and reopens persisted roster and details (6.5s)
+  ✓  62 e2e/roster.spec.ts:28:1 › UX-BAT-01 load all saved batches includes clearly labelled archived batches without editing them (2.9s)
+  ✓  63 e2e/roster-scan.spec.ts:102:1 › an unknown save locks review and retries the exact import without duplicate profiles or another scan (3.4s)
+  ✓  64 e2e/roster.spec.ts:42:1 › batch and student can be created, edited, reloaded, searched, and archived (6.8s)
+  ✓  65 e2e/roster-scan.spec.ts:112:1 › confirmed import with failed roster refresh retries only the refresh and then opens its saved profile (3.5s)
+  ✓  66 e2e/roster.spec.ts:81:1 › failed and lost-response saves preserve input and reuse the same student identity (3.0s)
+  ✓  67 e2e/roster-scan.spec.ts:126:1 › cancelled photo selection and a failed scan retain the created batch and permit manual student entry (3.9s)
+  ✓  68 e2e/roster.spec.ts:97:1 › unsaved forms require confirmation before leaving through navigation (2.5s)
+  ✓  69 e2e/roster-scan.spec.ts:139:1 › linking an existing profile adds only selected membership and preserves age, level and guardian (2.8s)
+  ✓  70 e2e/roster.spec.ts:112:1 › a long student form keeps its back/discard confirmation in the viewport (1.9s)
+  ✓  72 e2e/roster.spec.ts:122:1 › missing database update is explained and does not display a fake empty roster (1.5s)
+  ✓  71 e2e/roster-scan.spec.ts:153:1 › names-only OCR automatically populates review without another scan or invented profile fields (2.2s)
+  ✓  73 e2e/roster-scan.spec.ts:163:1 › monthly scan quota refusal leaves manual entry available and saves no students (2.2s)
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "FV3-10r a failed dispute read is NOT \"not available yet\": it says it could not load, offers Retry, keeps dispute buttons hidden, and Retry recovers",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "FV3-11f a failed save creates nothing, says so, and offers the exact retry",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "FV3-03e empty and failure states: no invoices, and a failed read says so instead of showing an empty list",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "RST-E2E-02 a failed restore keeps the student archived and says so",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "END-E2E-03 a failed leave keeps the form and the other batch untouched",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "confirmed import with failed roster refresh retries only the refresh and then opens its saved profile",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "cancelled photo selection and a failed scan retain the created batch and permit manual student entry",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+          "title": "failed and lost-response saves preserve input and reuse the same student identity",
+              "expectedStatus": "passed",
+                  "status": "passed",
+                      "path": "/tmp/claude-0/s/934626150196/scratchpad/e2e-out/e2e-roster-failed-and-lost-7a6d5-e-the-same-student-identity/test-finished-1.png"
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+              "expectedStatus": "passed",
+                  "status": "passed",
+  73 passed (2.8m)

@@ -1,0 +1,25 @@
+import * as H from '/home/claude/qa-q35/testing/2026-12-06/Q18-R2-B1/scripts/h.mjs?v=2';
+export default async ({ L, accounts }) => {
+  const page = accounts.coach.page; const R = {};
+  const seg = async (a, b = 900) => { const t = await L.text(page); const i = t.indexOf(a); return i < 0 ? t.slice(0, 600) : t.slice(i, i + b); };
+  await H.go(page, L, 'Students');
+  await page.getByRole('button', { name: 'Add a student' }).first().click(); await page.waitForTimeout(1500);
+  await page.getByLabel('Student name').fill('Q40 Offline Kid'); await page.getByRole('checkbox', { name: /Q40 Pots/ }).check();
+  await page.context().setOffline(true);
+  await page.getByRole('button', { name: 'Save student', exact: true }).click(); await page.waitForTimeout(6000);
+  R.off = await page.getByRole('alert').allInnerTexts().catch(() => []);
+  await page.context().setOffline(false); await page.waitForTimeout(2000);
+  await page.getByRole('button', { name: 'Save student', exact: true }).dblclick(); await page.waitForTimeout(7000);
+  R.retryT = await seg('THE PEOPLE BEHIND', 400); await L.shot(page, 'core-roster-X-034--retry-saved', true);
+  await H.go(page, L, 'Students'); R.list = await seg('Students |', 600);
+  const re = /supabase\.co\/rest\/v1\//;
+  await page.route(re, r => r.abort());
+  await H.go(page, L, 'Fees'); await page.getByRole('button', { name: 'Refresh fees' }).click().catch(() => {});
+  await page.waitForTimeout(4000); R.fees4 = await seg('Fees |', 500); await page.waitForTimeout(16000); R.fees20 = await seg('Fees |', 500);
+  await L.shot(page, 'core-fees-X-027--load-fail-20s', true);
+  await H.go(page, L, 'Students'); await page.getByRole('button', { name: 'Refresh roster' }).click().catch(() => {});
+  await page.waitForTimeout(20000); R.ros20 = await seg('THE PEOPLE BEHIND', 500); await L.shot(page, 'core-roster-X-037--load-fail-20s', true);
+  await H.go(page, L, 'Today'); await page.waitForTimeout(15000); R.today = (await L.text(page)).match(/Needs you.{0,250}/)?.[0]; await L.shot(page, 'needs-you-fees-overdue-X-008--load-fail', true);
+  await page.unroute(re);
+  return R;
+};
