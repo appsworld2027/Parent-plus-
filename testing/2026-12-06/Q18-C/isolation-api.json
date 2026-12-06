@@ -1,0 +1,400 @@
+{
+  "B_ids": {
+    "family": "231bd827-35da-46d9-88be-efd445dbf327",
+    "child": "6488d3c4-78e6-4b87-8463-68a7d0350500",
+    "link": "d6015ab2-5a3d-4910-8846-4b1f8ec5e0eb",
+    "handoff": "d55fbc10-a3de-44f7-8559-8ea0be4bb663",
+    "student": "7b457f29-b7c2-450c-8388-b5b2481c8d9e"
+  },
+  "sessions": [
+    "985d1758-839b-4e65-b267-a62ef9a0cc98",
+    "e07cee53-c405-448f-b6f1-8ec07db8d927"
+  ],
+  "attempts": [
+    {
+      "who": "parentA-token",
+      "label": "read B family row",
+      "method": "GET",
+      "path": "/rest/v1/parent_families?select=*&id=eq.231bd827",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list all families (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/parent_families?select=id,name",
+      "status": 200,
+      "response": "[{\"id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\",\"name\":\"Q21 parentA family\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "read B child row",
+      "method": "GET",
+      "path": "/rest/v1/family_children?select=*&id=eq.6488d3c4",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list all children (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/family_children?select=id,name",
+      "status": 200,
+      "response": "[{\"id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"name\":\"Mira Test\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "read B messages",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=*&link_id=eq.d6015ab2",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list all messages (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=id,body",
+      "status": 200,
+      "response": "[{\"id\":\"598284e4-c70e-424d-a01a-6cbe1c224a9b\",\"body\":\"Q21 fictional coach message for Mira Test's family.\"}, \n {\"id\":\"62d90167-f38d-407b-a368-c6364d3a6c0d\",\"body\":\"<script>alert(1)</script> Q21 reply from parentA ' OR 1=1 --\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "read B feedback feed",
+      "method": "GET",
+      "path": "/rest/v1/parent_feedback_feed?select=*",
+      "status": 200,
+      "response": "[{\"id\":\"e6ac81a9-4018-442f-9933-a6f1391a3ac4\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"snapshot\":{\"note\": \"Q21 fictional note: Mira Test shaped a clay bowl on her own today.\", \"batch_id\": \"253960d1-0308-4dfb-b0b2-b2ce18a07fb5\", \"revision\": 1, \"media_ids\": [], \"session_id\": null, \"student_id\": \"acd92d19-f5a4-4b25-a179-619e6945d87a\", \"recorded_at\": \"2026-12-06T03:55:20.333372+00:00\", \"acad",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "read B reactions",
+      "method": "GET",
+      "path": "/rest/v1/feedback_reactions?select=*&handoff_id=eq.d55fbc10",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "read B moments/todos",
+      "method": "GET",
+      "path": "/rest/v1/family_moments?select=*&family_id=eq.231bd827",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "B attendance via rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_attendance_sessions",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "send message on B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_family_message",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "mark B thread read",
+      "method": "POST",
+      "path": "/rest/v1/rpc/mark_family_thread_read",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "react to B feedback",
+      "method": "POST",
+      "path": "/rest/v1/rpc/react_to_feedback",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "send signal for B child",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_parent_signal",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "send signal for B child",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_parent_signal",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "direct insert child into B family",
+      "method": "POST",
+      "path": "/rest/v1/family_children",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"family_children\\\"\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "direct update B child name",
+      "method": "PATCH",
+      "path": "/rest/v1/family_children?id=eq.6488d3c4",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "direct insert message on B link",
+      "method": "POST",
+      "path": "/rest/v1/family_messages",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT INSERT ON public.family_messages TO authenticated;\",\"message\":\"permission denied for table family_messages\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "parent media permissions rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_media_permissions",
+      "status": 200,
+      "response": "[{\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"allow_photos\":false,\"allow_videos\":false,\"allow_parent_sharing\":false,\"source\":\"parent_account\",\"recorded_at\":\"2026-12-06T03:53:28.57531+00:00\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "coach connections rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_coach_connections",
+      "status": 200,
+      "response": "[{\"id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"active\":true,\"academy_name\":\"Q21 Fictional Academy q21r1\",\"student_name\":\"Mira Test\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "today signals rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_today_signals",
+      "status": 200,
+      "response": "[{\"session_id\":\"985d1758-839b-4e65-b267-a62ef9a0cc98\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"batch_name\":\"Q21 Clay q21r1\",\"starts_at\":\"2026-12-06T02:54:00+00:00\",\"kind\":null,\"changed_at\":null}, \n {\"session_id\":\"e07cee53-c405-448f-b6f1-8ec07db8d927\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"child_id\":\"9c3a5438-25ae-4cbc-b289",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B family row",
+      "method": "GET",
+      "path": "/rest/v1/parent_families?select=*&id=eq.231bd827",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.parent_families TO anon;\",\"message\":\"permission denied for table parent_families\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list all families (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/parent_families?select=id,name",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.parent_families TO anon;\",\"message\":\"permission denied for table parent_families\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B child row",
+      "method": "GET",
+      "path": "/rest/v1/family_children?select=*&id=eq.6488d3c4",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list all children (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/family_children?select=id,name",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B messages",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=*&link_id=eq.d6015ab2",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_messages TO anon;\",\"message\":\"permission denied for table family_messages\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list all messages (no filter)",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=id,body",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_messages TO anon;\",\"message\":\"permission denied for table family_messages\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B feedback feed",
+      "method": "GET",
+      "path": "/rest/v1/parent_feedback_feed?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for view parent_feedback_feed\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B reactions",
+      "method": "GET",
+      "path": "/rest/v1/feedback_reactions?select=*&handoff_id=eq.d55fbc10",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.feedback_reactions TO anon;\",\"message\":\"permission denied for table feedback_reactions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "read B moments/todos",
+      "method": "GET",
+      "path": "/rest/v1/family_moments?select=*&family_id=eq.231bd827",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_moments TO anon;\",\"message\":\"permission denied for table family_moments\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "B attendance via rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_attendance_sessions",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_attendance_sessions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "send message on B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_family_message",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_family_message\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "mark B thread read",
+      "method": "POST",
+      "path": "/rest/v1/rpc/mark_family_thread_read",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function mark_family_thread_read\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "react to B feedback",
+      "method": "POST",
+      "path": "/rest/v1/rpc/react_to_feedback",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function react_to_feedback\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "send signal for B child",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_parent_signal",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_parent_signal\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "send signal for B child",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_parent_signal",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_parent_signal\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "direct insert child into B family",
+      "method": "POST",
+      "path": "/rest/v1/family_children",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "direct update B child name",
+      "method": "PATCH",
+      "path": "/rest/v1/family_children?id=eq.6488d3c4",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "direct insert message on B link",
+      "method": "POST",
+      "path": "/rest/v1/family_messages",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.family_messages TO anon;\",\"message\":\"permission denied for table family_messages\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "parent media permissions rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_media_permissions",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_media_permissions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "coach connections rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_coach_connections",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_coach_connections\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "today signals rpc",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_today_signals",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_today_signals\"}",
+      "leaked_B_data": false
+    }
+  ],
+  "summary": {
+    "attempts": 42,
+    "any_leak": false,
+    "non_refused_writes": [
+      "parentA-token direct update B child name 200 []"
+    ]
+  }
+}

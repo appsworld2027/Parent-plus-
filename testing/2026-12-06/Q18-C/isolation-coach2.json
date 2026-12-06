@@ -1,0 +1,147 @@
+{
+  "notes": [
+    "coach2 UI shows first academy data: false",
+    "coach2 Students shows first academy students: false"
+  ],
+  "attempts": [
+    {
+      "who": "coach2-token",
+      "label": "read first academy messages",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=*&link_id=eq.35474e84",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list all messages",
+      "method": "GET",
+      "path": "/rest/v1/family_messages?select=id,body",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "send coach message on first academy link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/send_family_message",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list students",
+      "method": "GET",
+      "path": "/rest/v1/students?select=id,name",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read student A",
+      "method": "GET",
+      "path": "/rest/v1/students?select=*&id=eq.acd92d19",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list attendance",
+      "method": "GET",
+      "path": "/rest/v1/attendance?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list parent_coach_links",
+      "method": "GET",
+      "path": "/rest/v1/parent_coach_links?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list feedback_reactions",
+      "method": "GET",
+      "path": "/rest/v1/feedback_reactions?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list parent_signals",
+      "method": "GET",
+      "path": "/rest/v1/parent_signals?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list families",
+      "method": "GET",
+      "path": "/rest/v1/parent_families?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list children",
+      "method": "GET",
+      "path": "/rest/v1/family_children?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach inbox",
+      "method": "POST",
+      "path": "/rest/v1/rpc/list_message_inbox",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "disconnect first academy link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/disconnect_parent_link",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Link unavailable\"}",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list class_media",
+      "method": "GET",
+      "path": "/rest/v1/class_media?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list observations",
+      "method": "GET",
+      "path": "/rest/v1/observations?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked": false
+    }
+  ],
+  "summary": {
+    "any_leak": false,
+    "writes_ok": []
+  }
+}

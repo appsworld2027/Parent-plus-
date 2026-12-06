@@ -1,0 +1,409 @@
+{
+  "attempts": [
+    {
+      "who": "parentA-token",
+      "label": "list class_media (photos/videos)",
+      "method": "GET",
+      "path": "/rest/v1/class_media?select=id,object_path,subject_ids",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list storage bucket parentplus-class-media",
+      "method": "POST",
+      "path": "/storage/v1/object/list/parentplus-class-media",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "sign URL for guessed B media path",
+      "method": "POST",
+      "path": "/storage/v1/object/sign/parentplus-class-media/7b457f29/x.jpg",
+      "status": 400,
+      "response": "{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\",\"code\":\"NoSuchKey\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "set media consent on B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/parent_media_permission",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Link unavailable\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "remove reaction on B feedback",
+      "method": "POST",
+      "path": "/rest/v1/rpc/remove_feedback_reaction",
+      "status": 204,
+      "response": "",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "withdraw B signal",
+      "method": "POST",
+      "path": "/rest/v1/rpc/withdraw_parent_signal",
+      "status": 204,
+      "response": "",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "withdraw B signal",
+      "method": "POST",
+      "path": "/rest/v1/rpc/withdraw_parent_signal",
+      "status": 204,
+      "response": "",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "report B thread",
+      "method": "POST",
+      "path": "/rest/v1/rpc/submit_family_thread_report",
+      "status": 404,
+      "response": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function public.submit_family_thread_report with parameters reason_in, request_key, target_link or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.\",\"hint\":\"Perhaps you meant to call the function public.submit_family_thread_report(reason_in, request_key_in, target_link)\",\"message\":\"Could not find the function ",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "disconnect B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/disconnect_parent_link",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Link unavailable\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list parent_coach_links",
+      "method": "GET",
+      "path": "/rest/v1/parent_coach_links?select=id,child_id,student_id",
+      "status": 200,
+      "response": "[{\"id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"child_id\":\"9c3a5438-25ae-4cbc-b289-ad54fddd9d67\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list feedback_reactions",
+      "method": "GET",
+      "path": "/rest/v1/feedback_reactions?select=*",
+      "status": 200,
+      "response": "[{\"handoff_id\":\"e6ac81a9-4018-442f-9933-a6f1391a3ac4\",\"parent_user_id\":\"c10a42e9-9256-4f80-b3f9-566c84bb13ea\",\"academy_id\":\"97f638df-7637-442d-b689-6df3e25dd9a4\",\"reaction\":\"helpful\",\"reacted_at\":\"2026-12-06T04:03:12.5898+00:00\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list family_thread_states",
+      "method": "GET",
+      "path": "/rest/v1/family_thread_states?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "announcements rpc (notifications)",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_announcements",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "coach inbox rpc as parent",
+      "method": "POST",
+      "path": "/rest/v1/rpc/list_message_inbox",
+      "status": 200,
+      "response": "[{\"link_id\":\"35474e84-c06d-4641-b5dc-f4a89afd963d\",\"student_id\":\"acd92d19-f5a4-4b25-a179-619e6945d87a\",\"student_name\":\"Mira Test\",\"side\":\"parent\",\"last_sender\":\"parent\",\"last_body\":\"Q21 offline attempt\",\"last_at\":\"2026-12-06T04:02:55.195377+00:00\",\"unread_count\":0,\"thread_open\":true}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "coach parent-requests rpc as parent",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_coach_parent_requests",
+      "status": 404,
+      "response": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function public.get_coach_parent_requests without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.\",\"hint\":null,\"message\":\"Could not find the function public.get_coach_parent_requests without parameters in the schema cache\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list push_subscriptions",
+      "method": "GET",
+      "path": "/rest/v1/push_subscriptions?select=*",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.push_subscriptions TO authenticated;\",\"message\":\"permission denied for table push_subscriptions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list family_events",
+      "method": "GET",
+      "path": "/rest/v1/family_events?select=id,title,family_id",
+      "status": 200,
+      "response": "[{\"id\":\"56490fa6-db8b-4d27-8768-2c48573a1e54\",\"title\":\"Q21 museum visit\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list family_todos",
+      "method": "GET",
+      "path": "/rest/v1/family_todos?select=id,title,family_id",
+      "status": 200,
+      "response": "[{\"id\":\"9c201d75-8441-4927-baab-8dc1c420d46c\",\"title\":\"Q21 pack clay apron\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list family_moments",
+      "method": "GET",
+      "path": "/rest/v1/family_moments?select=id,note,family_id",
+      "status": 200,
+      "response": "[{\"id\":\"0f0bc70e-eec3-4c5b-8e98-59e3f9f7e78b\",\"note\":\"<img src=x onerror=alert(1)> मीरा ने कटोरा बनाया 🎨 ' OR 1=1 -- Q21 moment\",\"family_id\":\"6fb0887d-408f-4999-9b45-2ec37a25a24b\"}]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list students (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/students?select=id,name",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list attendance (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/attendance?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "parentA-token",
+      "label": "list observations (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/observations?select=*",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list class_media (photos/videos)",
+      "method": "GET",
+      "path": "/rest/v1/class_media?select=id,object_path,subject_ids",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.class_media TO anon;\",\"message\":\"permission denied for table class_media\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list storage bucket parentplus-class-media",
+      "method": "POST",
+      "path": "/storage/v1/object/list/parentplus-class-media",
+      "status": 200,
+      "response": "[]",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "sign URL for guessed B media path",
+      "method": "POST",
+      "path": "/storage/v1/object/sign/parentplus-class-media/7b457f29/x.jpg",
+      "status": 400,
+      "response": "{\"statusCode\":\"404\",\"error\":\"not_found\",\"message\":\"Object not found\",\"code\":\"NoSuchKey\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "set media consent on B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/parent_media_permission",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function parent_media_permission\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "remove reaction on B feedback",
+      "method": "POST",
+      "path": "/rest/v1/rpc/remove_feedback_reaction",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function remove_feedback_reaction\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "withdraw B signal",
+      "method": "POST",
+      "path": "/rest/v1/rpc/withdraw_parent_signal",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function withdraw_parent_signal\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "withdraw B signal",
+      "method": "POST",
+      "path": "/rest/v1/rpc/withdraw_parent_signal",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function withdraw_parent_signal\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "report B thread",
+      "method": "POST",
+      "path": "/rest/v1/rpc/submit_family_thread_report",
+      "status": 404,
+      "response": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function public.submit_family_thread_report with parameters reason_in, request_key, target_link or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.\",\"hint\":\"Perhaps you meant to call the function public.submit_family_thread_report(reason_in, request_key_in, target_link)\",\"message\":\"Could not find the function ",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "disconnect B link",
+      "method": "POST",
+      "path": "/rest/v1/rpc/disconnect_parent_link",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function disconnect_parent_link\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list parent_coach_links",
+      "method": "GET",
+      "path": "/rest/v1/parent_coach_links?select=id,child_id,student_id",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.parent_coach_links TO anon;\",\"message\":\"permission denied for table parent_coach_links\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list feedback_reactions",
+      "method": "GET",
+      "path": "/rest/v1/feedback_reactions?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.feedback_reactions TO anon;\",\"message\":\"permission denied for table feedback_reactions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list family_thread_states",
+      "method": "GET",
+      "path": "/rest/v1/family_thread_states?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_thread_states TO anon;\",\"message\":\"permission denied for table family_thread_states\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "announcements rpc (notifications)",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_parent_announcements",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_announcements\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "coach inbox rpc as parent",
+      "method": "POST",
+      "path": "/rest/v1/rpc/list_message_inbox",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function list_message_inbox\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "coach parent-requests rpc as parent",
+      "method": "POST",
+      "path": "/rest/v1/rpc/get_coach_parent_requests",
+      "status": 404,
+      "response": "{\"code\":\"PGRST202\",\"details\":\"Searched for the function public.get_coach_parent_requests without parameters or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.\",\"hint\":null,\"message\":\"Could not find the function public.get_coach_parent_requests without parameters in the schema cache\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list push_subscriptions",
+      "method": "GET",
+      "path": "/rest/v1/push_subscriptions?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.push_subscriptions TO anon;\",\"message\":\"permission denied for table push_subscriptions\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list family_events",
+      "method": "GET",
+      "path": "/rest/v1/family_events?select=id,title,family_id",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_events TO anon;\",\"message\":\"permission denied for table family_events\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list family_todos",
+      "method": "GET",
+      "path": "/rest/v1/family_todos?select=id,title,family_id",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_todos TO anon;\",\"message\":\"permission denied for table family_todos\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list family_moments",
+      "method": "GET",
+      "path": "/rest/v1/family_moments?select=id,note,family_id",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_moments TO anon;\",\"message\":\"permission denied for table family_moments\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list students (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/students?select=id,name",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.students TO anon;\",\"message\":\"permission denied for table students\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list attendance (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/attendance?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.attendance TO anon;\",\"message\":\"permission denied for table attendance\"}",
+      "leaked_B_data": false
+    },
+    {
+      "who": "signed-out(public key)",
+      "label": "list observations (coach table)",
+      "method": "GET",
+      "path": "/rest/v1/observations?select=*",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.observations TO anon;\",\"message\":\"permission denied for table observations\"}",
+      "leaked_B_data": false
+    }
+  ],
+  "summary": {
+    "attempts": 44,
+    "any_leak": false,
+    "writes_not_refused": [
+      "parentA-token remove reaction on B feedback 204 ",
+      "parentA-token withdraw B signal 204 ",
+      "parentA-token withdraw B signal 204 "
+    ]
+  }
+}
