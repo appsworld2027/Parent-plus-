@@ -51,15 +51,8 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Open support and diagnostics' }).click();
   await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
-  await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
-  if (process.env.QA_TARGET_ENV === 'production') {
-    // Production builds intentionally omit developer failure controls.
-    await expect(page.getByRole('button', { name: 'Run safe error check' })).toHaveCount(0);
-  } else {
-    const safeCheck = page.getByRole('button', { name: 'Run safe error check' });
-    await expect(safeCheck).toBeVisible();
-    await safeCheck.click();
-  }
+  // QA-DEF-2907 (P104, P28 OK): Support shows the signed-in case list; developer diagnostics are a dev-only route (?devtools=1).
+  await expect(page.getByRole('button', { name: 'Open a case', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
