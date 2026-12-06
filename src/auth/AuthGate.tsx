@@ -32,9 +32,10 @@ function Button({ title, onPress, disabled = false, soft = false, pressed }: { t
     <Text style={[s.buttonLabel, soft && s.softLabel, parent && (soft ? s.parentText : s.parentButtonText)]}>{title}</Text>
   </Pressable>;
 }
-function Field({ label, value, onChange, password = false, email = false, reveal = false, hint }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; hint?: 'current-password' | 'new-password' }) {
+// QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
+function Field({ label, value, onChange, password = false, email = false, reveal = false, hint, onSubmit }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; hint?: 'current-password' | 'new-password'; onSubmit?: () => void }) {
   const parent = useAuth().module === 'parent';
-  return <View style={s.field}><Text style={[s.label,parent&&s.parentText]}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChange}
+  return <View style={s.field}><Text style={[s.label,parent&&s.parentText]}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChange} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
     secureTextEntry={password && !reveal} autoComplete={password ? hint : email ? 'email' : undefined} autoCapitalize={password || email ? 'none' : 'words'} autoCorrect={false}
     keyboardType={email ? 'email-address' : 'default'} style={[s.input,parent&&s.parentInput]} maxLength={password ? 1024 : email ? 320 : 100} /></View>;
 }
@@ -149,14 +150,14 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   </Page>;
   return <Page signup disabled={busy || forceRecovery}>
     <Text style={[s.kicker,parent&&s.parentText]}>{parent?'YOUR FAMILY WORKSPACE':'YOUR COACH WORKSPACE'}</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{titles[mode]}</Text>
-    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, verify your email, then set up your family.' : 'Create your owner account. Verify your email before setting up your academy.' : 'Your password stays private. Never share it with your coding partner.'}</Text>
+    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, verify your email, then set up your family.' : 'Create your owner account. Verify your email before setting up your academy.' : 'We will email you a link to choose a new password.'}</Text>
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
     {!!auth.error && <Text style={s.error}>{auth.error}</Text>}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
     <View style={[s.card,parent&&s.parentCard]}>
-      {mode !== 'updatePassword' && <Field label="Email address" email value={email} onChange={value => { setEmail(value); setNeedsConfirm(false); }} />}
-      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={setPassword} />}
-      {(mode === 'signup' || mode === 'updatePassword') && <><Field label="Confirm password" password reveal={reveal} hint="new-password" value={confirm} onChange={setConfirm} /><Text style={[s.hint,parent&&s.parentText]}>Use at least 15 characters. A few unrelated words work well.</Text></>}
+      {mode !== 'updatePassword' && <Field label="Email address" email value={email} onChange={value => { setEmail(value); setNeedsConfirm(false); }} onSubmit={() => { void submit(); }} />}
+      {mode !== 'recover' && <Field label={mode === 'updatePassword' ? 'New password' : 'Password'} password reveal={reveal} hint={mode === 'login' ? 'current-password' : 'new-password'} value={password} onChange={setPassword} onSubmit={() => { void submit(); }} />}
+      {(mode === 'signup' || mode === 'updatePassword') && <><Field label="Confirm password" password reveal={reveal} hint="new-password" value={confirm} onChange={setConfirm} onSubmit={() => { void submit(); }} /><Text style={[s.hint,parent&&s.parentText]}>Use at least 15 characters. A few unrelated words work well.</Text></>}
       {mode !== 'recover' && <Button pressed={reveal} title={reveal ? 'Hide password' : 'Show password'} onPress={() => setReveal(value => !value)} soft disabled={busy} />}
       {!!failure && <Text style={s.error}>{failure}</Text>}
       {mode === 'login' && needsConfirm && resendButton}
