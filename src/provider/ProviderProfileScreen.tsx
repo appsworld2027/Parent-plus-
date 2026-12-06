@@ -3,7 +3,7 @@ import { Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
-import { approvalDate, missingForSubmit, statusLabel, toValues, validateDocument, validateProfile, type DocumentKind, type ProviderErrors, type ProviderValues, type ProviderView } from './model';
+import { approvalDate, documentSignatureError, missingForSubmit, statusLabel, toValues, validateDocument, validateProfile, type DocumentKind, type ProviderErrors, type ProviderValues, type ProviderView } from './model';
 import { decide, loadProfile, loadReviewQueue, loadVerifiedProviders, type VerifiedProvider, pickDocument, saveProfile, signedDocumentUrl, submitProfile, uploadDocument, type ReviewItem } from './service';
 
 // Contract C1.2. Fields lock while Pending or Verified; every status change happens in the database, never here.
@@ -87,6 +87,8 @@ export function ProviderProfileScreen() {
     setDocError('');
     const file = await pickDocument(); if (!file) return;
     const refused = validateDocument(file); if (refused) { setDocError(refused); return; }
+    let bytes: Uint8Array; try { bytes = await file.read(); } catch { setDocError('This file could not be read. Try another file.'); return; }
+    const fake = documentSignatureError(bytes, file.mime); if (fake) { setDocError(fake); return; }
     if (!view!.profile.name) { setDocError('Save your profile before adding documents.'); return; }
     void guarded(async () => { apply(await uploadDocument(kind, file)); setMissing(''); }, 'The document was not saved. Try again.');
   }

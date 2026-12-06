@@ -290,7 +290,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       } catch { /* unreadable roster: nothing is sent either way */ }
       setNotice('Attendance is already saved for this class. To change a mark, tap it and add a reason.'); onViewChange(); return;
     }
-    if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setError(unmarkedProblem(active.marks, context, active.session, academy.timezone) ?? 'Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
+    if (!completeMarks(active.marks, context, active.session, academy.timezone)) { setNotice(''); /* QA-DEF-1901: the earlier device-draft note must not stay beside the refusal */ setError(unmarkedProblem(active.marks, context, active.session, academy.timezone) ?? 'Mark each enrolled student before saving (up to 500 students).'); onViewChange(); return; }
     setBusy(true); setError(''); setNotice('');
     // S-17: the roster is re-read first; a change since the class was opened needs a review, never a silent save.
     try {

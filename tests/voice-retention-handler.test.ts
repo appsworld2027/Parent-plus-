@@ -40,3 +40,26 @@ describe('voice-retention sweep',()=>{
     expect((await call(make(),'GET')).status).toBe(405);expect((await call(make(),'OPTIONS')).status).toBe(200);
   });
 });
+
+// QA-DEF-2702: on parentplus-dev every Storage DELETE returned 400 FST_ERR_CTP_EMPTY_JSON_BODY because the request
+// said Content-Type: application/json with no body, so queued audio blobs were never removed.
+import {storageDeleteRequest} from '../supabase/functions/voice-retention/handler';
+describe('storageDeleteRequest (QA-DEF-2702)',()=>{
+  const [url,init]=storageDeleteRequest('https://ref.supabase.co','service-key','a1/b2.audio');
+  const headers=new Headers(init.headers);
+  it('sends no Content-Type and no body on the DELETE',()=>{
+    expect(init.method).toBe('DELETE');expect(headers.has('content-type')).toBe(false);expect(init.body).toBeUndefined();
+  });
+  it('authenticates with the service key and targets the voice-notes object, encoding each path segment',()=>{
+    expect(headers.get('apikey')).toBe('service-key');expect(headers.get('authorization')).toBe('Bearer service-key');
+    expect(url).toBe('https://ref.supabase.co/storage/v1/object/voice-notes/a1/b2.audio');
+    expect(storageDeleteRequest('https://r','k','a b/c#d.audio')[0]).toBe('https://r/storage/v1/object/voice-notes/a%20b/c%23d.audio');
+  });
+});
+describe('voice-draft immediate audio delete (QA-DEF-2702)',()=>{
+  it('sends the bodiless DELETE without the JSON Content-Type header',async()=>{
+    const src=(await import('node:fs')).readFileSync('supabase/functions/voice-draft/index.ts','utf8');
+    const line=src.split('\n').find(l=>l.includes('async deleteAudio('))!;
+    expect(line).toContain("method:'DELETE'");expect(line).not.toMatch(/headers:service|Content-Type/);
+  });
+});

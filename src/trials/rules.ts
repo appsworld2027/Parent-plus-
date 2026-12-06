@@ -10,6 +10,17 @@ export function checkTrialInput(i: TrialInput): string | null {
   if (i.note.trim().length > 300) return 'Keep the note to 300 characters or fewer.';
   return null;
 }
+// QA-DEF-2409: WhatsApp needs an international number. A 10-digit Indian mobile (optionally with 0 or 91 in front) becomes +91…; anything else must already carry its country code.
+export function trialWhatsappPhone(raw: string | null | undefined): string | null {
+  const v = (raw ?? '').trim().replace(/[\s().-]/g, '');
+  if (/^\+[1-9]\d{7,14}$/.test(v)) return v;
+  const m = /^(?:0|91)?([6-9]\d{9})$/.exec(v);
+  return m ? `+91${m[1]}` : null;
+}
+/** Why there is no WhatsApp button: nothing saved, or a saved number WhatsApp cannot use. */
+export const noWhatsappReason = (raw: string | null | undefined, kind: 'reply' | 'message'): string => (raw ?? '').trim()
+  ? `WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp ${kind}.`
+  : `No phone number saved, so no WhatsApp ${kind}.`;
 // Position among waitlisted requests of the same batch, oldest first (1 = first in line). Null when not waitlisted.
 export function waitlistPosition(rows: TrialRow[], id: string): number | null {
   const me = rows.find(r => r.id === id); if (!me || me.status !== 'waitlisted') return null;
@@ -25,7 +36,7 @@ export function replyText(o: { academy: string; batch: string; child: string; de
 const fail = (m: string) => ({ ok: false as const, reason: m });
 export async function logTrial(c: RpcLike | null | undefined, batch: string, i: TrialInput): Promise<{ ok: true; id: string | null } | { ok: false; reason: string }> {
   const bad = checkTrialInput(i); if (bad) return fail(bad); if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: i.phone.trim(), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
+  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: trialWhatsappPhone(i.phone) ?? i.phone.trim(), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
   catch { return fail('Could not save the request. Check the connection and try again.'); }
 }
 // Plain-English refusals from the database that are safe to show as they are (S-09 T1 pack wording, S-09 T5 archived batch).

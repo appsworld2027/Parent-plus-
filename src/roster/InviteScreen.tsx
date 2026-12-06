@@ -7,7 +7,7 @@ import { disconnectFamily, familiesFailure } from './familiesService';
 import { DISCONNECT_CONFIRM, familyStatusLabel, heldNote, type FamilyRow } from './families';
 
 // v4 view "invite": status, held-update note, invitation (reused ParentLinkCard) and disconnect with a confirm step.
-export function InviteScreen({ academy, row, coachName, academyName, onDone, now = () => new Date() }: { academy: string; row: FamilyRow; coachName?: string; academyName?: string; onDone: () => void; now?: () => Date }) {
+export function InviteScreen({ academy, row, coachName, academyName, onDone, onChanged, now = () => new Date() }: { academy: string; row: FamilyRow; coachName?: string; academyName?: string; onDone: () => void; onChanged?: () => void; now?: () => Date }) {
   const [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const lock = useRef(false);
   const note = heldNote(row.held_count, row.oldest_held_expires_at, now());
@@ -20,7 +20,7 @@ export function InviteScreen({ academy, row, coachName, academyName, onDone, now
     <Text accessibilityRole="header" style={s.title}>{row.student_name}</Text>
     <Text style={s.body}>{familyStatusLabel(row.status)}</Text>
     {!!note && <Text style={s.body}>{note}</Text>}
-    {row.status !== 'left' && !row.link_id && <ParentLinkCard academy={academy} student={row.student_id} name={row.student_name} disabled={busy} onWorking={setBusy} coachName={coachName} academyName={academyName} heldCount={row.held_count} />}
+    {row.status !== 'left' && !row.link_id && <ParentLinkCard academy={academy} student={row.student_id} name={row.student_name} disabled={busy} onWorking={setBusy} coachName={coachName} academyName={academyName} heldCount={row.held_count} onChanged={onChanged} />}
     {row.status === 'connected' && row.link_id && !confirm && btn('Disconnect parent', () => setConfirm(true))}
     {confirm && <View style={s.card}>
       <Text accessibilityRole="alert" style={s.body}>{DISCONNECT_CONFIRM}</Text>

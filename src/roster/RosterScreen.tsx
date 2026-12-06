@@ -198,6 +198,17 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     catch (failure) { setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')); }
     finally { writeLock.current = false; setBusy(false); }
   }
+  // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
+  async function undoLeave(student: Student, batch: Batch) {
+    if (busy || writeLock.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    try { await endEnrolment(student.id, batch.id, null); await reload(); setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); }
+    catch (failure) {
+      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+      setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
+    }
+    finally { writeLock.current = false; setBusy(false); }
+  }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
   async function confirmLeave(student: Student) {
     if (!leaving || busy || writeLock.current) return;
@@ -354,7 +365,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             {currentPause(data?.pauses,enrolment.id,today)
               ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
-            <Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>
+            {enrolment.ends_on&&enrolment.ends_on>=today
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
+              :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
             <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
           </View>)}
         </View>)}
