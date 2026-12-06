@@ -79,7 +79,18 @@ describe('S-45 requests are recorded once, by the owner, and delete nothing', ()
 });
 
 describe('S-45 verification (state model: received, then verified; nothing is deleted before it)', () => {
-  // T7 (unconfirmed e-mail refused) is launch-only: testing/v4/launch/S-45-launch.test.ts (DEBT-21, AGENTS.md section 8 '5 Dec 2026 (evening)').
+  it('S-45 T7 a requester whose e-mail is not confirmed is refused and nothing is recorded', async () => {
+    // #276 (DEBT-21) put this rule behind the launch switch, off before launch; check it with the switch on (rolled back after each test).
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
+    await as(unverifiedOwner);
+    let refused = false; let code = '';
+    await db.exec('savepoint v');
+    try { await db.query('select public.request_account_action($1,$2)', [unverifiedAcademy, 'closure']); } catch (e) { refused = true; code = (e as { code?: string }).code ?? ''; }
+    await db.exec('rollback to savepoint v; release savepoint v');
+    expect(refused, 'an owner with an unconfirmed e-mail was able to file a closure request').toBe(true);
+    expect(code).toBe('42501');
+    expect(await count('account_requests')).toBe(0);
+  });
   it('S-45 T8 a request can move from "received" to "verified" and even then no student, class or note is deleted', async () => {
     await as(owner); const r = await request(academy, 'closure');
     await db.exec('reset role');
@@ -122,5 +133,14 @@ describe('S-45 closure request through the wired screen (request_account_closure
     await db.exec('reset role');
     expect(Number((await one('select count(*)::int n from public.account_closure_requests where academy_id=$1', [academy])).n)).toBe(2);
   });
-  // T23 (unconfirmed owner cannot file a closure request) is launch-only: testing/v4/launch/S-45-launch.test.ts.
+  it('S-45 T23 an owner whose e-mail is not confirmed cannot file a closure request through the wired screen either', async () => {
+    // #276 (DEBT-21) put this rule behind the launch switch, off before launch; check it with the switch on (rolled back after each test).
+    await db.exec(`reset role; create or replace function coach_private.require_confirmed_email() returns boolean language sql stable set search_path = '' as 'select true';`);
+    await as(unverifiedOwner);
+    let refused = false;
+    await db.exec('savepoint v');
+    try { await db.query('select public.request_account_closure($1)', [unverifiedAcademy]); } catch { refused = true; }
+    await db.exec('rollback to savepoint v; release savepoint v');
+    expect(refused, 'an owner with an unconfirmed e-mail filed a closure request').toBe(true);
+  });
 });
