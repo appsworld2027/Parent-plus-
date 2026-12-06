@@ -7,7 +7,16 @@ import { supabase } from '../auth/client';
 import { notifyFamilies } from './pushNotify';
 import { announcementLimit, announcementProblem } from './announcementRules';
 import { loadAudience, type Audience } from '../messages/announcementService';
+import { isOnline } from '../ui/useOnline';
 type Batch = { id: string; name: string };
+// S-39: the server refuses the same text to the same class on the same day (23505, HTTP 409); that is not a failure to retry.
+export const ALREADY_SENT = 'This announcement was already sent.';
+export const OFFLINE_NOTHING_SENT = 'You are offline. Nothing was sent.';
+export const POST_FAILED = 'Could not post. Your text is kept. Retry failed only: families already told are never sent it twice.';
+export function announceFailure(error: unknown): string {
+  const e = (error && typeof error === 'object' ? error : {}) as { code?: unknown; status?: unknown };
+  return String(e.code ?? '') === '23505' || Number(e.status) === 409 ? ALREADY_SENT : POST_FAILED;
+}
 
 // One announcement to one batch's linked families (CA-01..05).
 export function CoachAnnounce({ academyId }: { academyId: string }) {
@@ -33,13 +42,14 @@ export function CoachAnnounce({ academyId }: { academyId: string }) {
     const problem = announcementProblem(text);
     if (problem) { setNote(problem); return; }
     if (!supabase || !batch || busy) return;
+    if (!isOnline(typeof navigator === 'undefined' ? undefined : navigator)) { setNote(OFFLINE_NOTHING_SENT); return; }
     setBusy(true); setNote(null);
     try {
       const r = await supabase.rpc('post_batch_announcement', { target_batch: batch, message: text.trim() });
       if (r.error) throw r.error;
       void notifyFamilies(batch, text.trim());
       setNote(`Posted to ${batches.find(b => b.id === batch)?.name ?? 'batch'}.`); setText('');
-    } catch { setNote('Could not post. Your text is kept. Retry failed only: families already told are never sent it twice.'); }
+    } catch (failure) { setNote(announceFailure(failure)); }
     setBusy(false);
   }
   return <View style={s.card}>
