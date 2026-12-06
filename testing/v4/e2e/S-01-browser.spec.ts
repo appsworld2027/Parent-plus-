@@ -2,7 +2,6 @@
 // Sources: prototype v4 `M`, `badPw`, `A.signupdo`; 05-scenarios.md S-01. Fictional data; fixture backend (e2e/support/backend.ts) records auth paths in __coachFixture.calls.
 import { expect, test } from '@playwright/test';
 import { backend } from '../../../e2e/support/backend';
-import { blockedTest } from './blocked';
 
 const M3 = 'Choose a password with at least 15 characters. A few unrelated words work well.';
 const M4 = 'The passwords do not match.';
@@ -87,24 +86,7 @@ test('S-01 T24 offline sign-up shows M11 and keeps the entries; no account and n
   expect(await signupCalls(page)).toBe(0);
 });
 
-for (const pwd of ['my-password-is-long', 'abc123456abcdefg', 'QWERTY-xyz-lantern']) {
-  blockedTest('P28', `S-01 T25 a 15+ character password containing a banned word (${pwd}) shows M5 locally with zero requests`, 'V1', async ({ page }) => {
-    await openSignup(page);
-    await fill(page, EMAIL, pwd);
-    await expect(page.getByRole('alert')).toContainText(M5);
-    await expect(page.getByRole('alert')).not.toContainText(M3);
-    expect(await signupCalls(page)).toBe(0);
-    await expect(page.getByRole('heading', { name: 'Check your email', exact: true })).toHaveCount(0);
-  });
-}
-
-blockedTest('P28', 'S-01 T26 order: a banned-word password with a mismatched confirmation reports M5 before M4', 'V1', async ({ page }) => {
-  await openSignup(page);
-  await fill(page, EMAIL, 'my-password-is-long', 'my-password-is-lonX');
-  await expect(page.getByRole('alert')).toContainText(M5);
-  await expect(page.getByRole('alert')).not.toContainText(M4);
-  expect(await signupCalls(page)).toBe(0);
-});
+// T25 and T26 (local banned-word refusal) are launch-only: testing/v4/launch/S-01-launch.spec.ts (DEBT-21, AGENTS.md section 8 '5 Dec 2026 (evening)').
 
 test('S-01 T27 invalid email shows M1 and empty password shows M2, each with zero requests', async ({ page }) => {
   await openSignup(page);

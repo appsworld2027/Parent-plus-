@@ -20,7 +20,7 @@ export function InviteScreen({ academy, row, coachName, academyName, onDone, now
     <Text accessibilityRole="header" style={s.title}>{row.student_name}</Text>
     <Text style={s.body}>{familyStatusLabel(row.status)}</Text>
     {!!note && <Text style={s.body}>{note}</Text>}
-    {row.status !== 'left' && !row.link_id && <ParentLinkCard academy={academy} student={row.student_id} name={row.student_name} disabled={busy} onWorking={setBusy} coachName={coachName} academyName={academyName} />}
+    {row.status !== 'left' && !row.link_id && <ParentLinkCard academy={academy} student={row.student_id} name={row.student_name} disabled={busy} onWorking={setBusy} coachName={coachName} academyName={academyName} heldCount={row.held_count} />}
     {row.status === 'connected' && row.link_id && !confirm && btn('Disconnect parent', () => setConfirm(true))}
     {confirm && <View style={s.card}>
       <Text accessibilityRole="alert" style={s.body}>{DISCONNECT_CONFIRM}</Text>

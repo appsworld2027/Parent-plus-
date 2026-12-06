@@ -12,3 +12,6 @@ Fixtures (fictional): email `meera.sample@creative.test`; passwords `short-pass-
 Boundary: 15 characters exactly passes; length counts characters not bytes (15 emoji pass the length rule; the 72-byte service limit still refuses over-long, existing rule).
 Negative: refusal never calls the service (no account, no email sent). Password never appears in a message.
 X-notes: X1 empty/loading n/a; X2 refusal shows once, form values kept; X3 permissions n/a (pre-auth); X5 same neutral M7 for new and existing email; X7 offline = case 6; X9 accessibility: message in an alert/status text, show/hide password toggle keeps value.
+
+## Launch-only tests (DEBT-21)
+Pre-launch there is no local banned-word password rule (founder decision, AGENTS.md section 8, '5 Dec 2026 (evening)'). Browser tests T25 (3 passwords containing password, 123456 or qwerty show M5 locally, zero requests) and T26 (M5 before M4) moved verbatim to `testing/v4/launch/S-01-launch.spec.ts`; run `npm run check:v4-launch`; move back at launch. They currently fail by assertion because the rule is off, which is intended.

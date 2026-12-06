@@ -46,3 +46,6 @@ View `settings`, block "Your data". Exact copy: "Request data export", "Request 
 | S-45 T19 | component | same | statusLabel('verified') reads "Verified" | BLOCKED-BY P28 |
 
 Open questions: the retention period (D-27) is undecided, so no test asserts a deletion date; two parallel implementations exist: `AccountDataCard` (wired in `App.tsx`; table `account_closure_requests`, export includes attendance and notes, no export request is recorded) and `DataRequestsCard` (not imported by any screen; table `account_requests`; export holds students, enrolments, batches). The db tests T1 to T9 cover `account_requests`, T20 to T23 the wired closure path; the component tests T10 to T19 cover `DataRequestsCard`. The builder should keep one and say which; the export-own-academy filter of the wired `AccountDataCard` (`.eq('academy_id', ...)` on every table) is not covered by a V4 test yet.
+
+## Launch-only tests (DEBT-21)
+Pre-launch the data-request functions accept an owner without a confirmed e-mail (founder decision, AGENTS.md section 8, '5 Dec 2026 (evening)'). T7 and T23 (unconfirmed e-mail refused) moved verbatim to `testing/v4/launch/S-45-launch.test.ts`; run `npm run check:v4-launch`; move back at launch. They pass today because the product still refuses; they must keep passing at launch.
