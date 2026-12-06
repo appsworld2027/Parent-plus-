@@ -1,0 +1,22 @@
+import {start,menu,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const area=async(a,n=600)=>{const t=await body(p); const i=t.indexOf(a); return t.slice(i,i+n);};
+const step=async(n,f)=>{ try{ await f(); }catch(e){ console.log('STEP FAIL',n,e.message.slice(0,150)); await shot(p,'q45-fail--'+n,true);} };
+if(0) await step('pay',async()=>{ await tab(p,'Fees'); await p.getByText('Jan',{exact:true}).click(); await p.waitForTimeout(2000); await p.getByText('Ria Test',{exact:true}).first().click(); await p.waitForTimeout(2500);
+ await p.getByText('Record manual payment').click(); await p.waitForTimeout(1500);
+ for(const pr of ['<script>window.__q45=1</script>','=1+1',"Robert'); DROP"]){ await p.getByLabel('Amount received (₹)').fill(pr); await p.getByText('Save receipt').click(); await p.waitForTimeout(2000); const a=await area('Record a receipt',900); await rec(p,'pay-'+pr.slice(0,6),{msg:a.split('\n').filter(l=>/enter|amount|valid|saved|review|must/i.test(l))}); }
+ await shot(p,'core-fees-X-016--refused'); await tab(p,'Fees'); });
+await step('announce',async()=>{ await tab(p,'Today'); await p.getByLabel('Announcement message').fill(`Bring water bottles ${ALL}`); await p.getByText('Post',{exact:true}).last().click(); await p.waitForTimeout(3000);
+ await rec(p,'announce',{a:await area('Announce to a batch',600)}); await p.getByLabel('Announcement message').scrollIntoViewIfNeeded(); await shot(p,'class-announcements-X-006--coach'); });
+await step('cancel',async()=>{ await tab(p,'Schedule'); await p.getByText('Tue, 8 Dec').click().catch(()=>{}); await p.waitForTimeout(1500); await p.getByRole('button',{name:/^Cancel class QS.*17:00/}).first().click(); await p.waitForTimeout(2000);
+ await p.getByLabel(/^Reason for cancelling/).fill(`Hall closed ${ALL}`); await shot(p,'cancel-reason-X-006--typed'); await p.getByText('Confirm cancel class').click(); await p.waitForTimeout(3000);
+ const a=await area('Schedule',2500); await rec(p,'cancel',{a:a.slice(a.indexOf('Tue, 8 Dec\nQ'),a.indexOf('Tue, 8 Dec\nQ')+900)}); await shot(p,'cancel-reason-X-006--after',true);
+ console.log('BTNS',await p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(x=>/otif|amil|Restore|Remind/i.test(x)))); });
+await step('newclass',async()=>{ await tab(p,'Schedule'); await p.getByText('Add a class',{exact:true}).click(); await p.waitForTimeout(2000);
+ await p.getByLabel('Start date (YYYY-MM-DD)').fill('2026-12-06'); await p.getByLabel(/^Start time/).fill('23:15'); await p.getByLabel(/^End time/).fill('23:45'); const e=p.getByLabel(/^End date/); if(await e.count()) await e.fill('2026-12-06');
+ await p.getByText('Save class').click(); await p.waitForTimeout(3000); await rec(p,'newclass',{a:(await area('Class saved',120))});
+ await p.getByRole('button',{name:/^Remind families about QS.*23:15/}).first().click(); await p.waitForTimeout(2500); const a=await body(p); const i=a.indexOf('emind');
+ await rec(p,'remind-open',{a:a.slice(i-200,i+1200)}); await shot(p,'class-reminders-X-015--open',true);
+ console.log('INS',await p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder)+'='+e.value.slice(0,80))));
+ console.log('BTNS',await p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(x=>/emind|end|otif|hare|opy/i.test(x)))); });
+dump('big'); await b.close();

@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "result": {
+    "a": "Kiara Test · 2026-11 | Q40 Clay · amount fixed at ₹1,500 · due Tue 10 Nov | Overdue | Balance ₹1,500 | Remind parent on WhatsApp | Add to follow-ups | No parent phone number on file. Add one in Students to send a reminder. | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 52b781c4-6ca4-41e9-ba89-161817320f0e | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=q40test%40okfictional&pn=QA%20Q40%20Studio&am=1500.00&cu=INR&tn=Q40%20Clay%202026-11 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Credit amount in rupees",
+        "Credit reason",
+        "Reason (required)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Remind parent on WhatsApp",
+        "Add to follow-ups",
+        "Record manual payment",
+        "Refresh invoice",
+        "Back to fees",
+        "Issue credit note",
+        "Void invoice",
+        "Open dispute"
+      ]
+    },
+    "links": [],
+    "popups": []
+  }
+}

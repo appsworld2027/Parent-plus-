@@ -1,0 +1,45 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "open": "‹ | Coach Plus | QA-q40r2c-Academy |  · Owner | 🔔 | 5 | ☰ | BATCH → PHOTO → REVIEW → SAVE | Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "c": {
+        "inputs": [
+          "Batch for these students"
+        ],
+        "buttons": [
+          "‹",
+          "🔔 5",
+          "☰",
+          "+ Create a new batch",
+          "Take or choose register photo",
+          "Type names instead",
+          "Back to student entry"
+        ]
+      }
+    },
+    {
+      "fileInputs": 0
+    },
+    {
+      "f": "photo.gif",
+      "err": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]').first()\u001b[22m\n"
+    },
+    {
+      "f": "empty.jpg",
+      "err": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]').first()\u001b[22m\n"
+    },
+    {
+      "f": "fake.jpg",
+      "err": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]').first()\u001b[22m\n"
+    },
+    {
+      "f": "big.png",
+      "err": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]').first()\u001b[22m\n"
+    },
+    {
+      "f": "blank.png",
+      "err": "TimeoutError: locator.setInputFiles: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[type=file]').first()\u001b[22m\n"
+    }
+  ]
+}

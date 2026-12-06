@@ -1,0 +1,104 @@
+{
+ "net": [
+  {
+   "status": 400,
+   "method": "POST",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  },
+  {
+   "status": 400,
+   "method": "POST",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  }
+ ],
+ "cons": [
+  {
+   "t": "2026-12-06T15:31:07.775Z",
+   "text": "Failed to load resource: the server responded with a status of 400 ()"
+  },
+  {
+   "t": "2026-12-06T15:37:25.259Z",
+   "text": "Failed to load resource: the server responded with a status of 400 ()"
+  }
+ ],
+ "R": {
+  "signup": {
+   "ok": true,
+   "ms": 14255,
+   "email": "qa-q38-lzqbro-login@example.test"
+  },
+  "su12": {
+   "status": 200,
+   "body": "{\"access_token\":\"<token redacted>"
+  },
+  "su12b_common": {
+   "status": 200,
+   "body": "{\"access_token\":\"<token redacted>"
+  },
+  "ss01": {
+   "refreshed": 0,
+   "opening": false,
+   "val": "Q38 half-typed note for renewal"
+  },
+  "ss02": {
+   "refreshed": 0,
+   "menuStillOpen": true
+  },
+  "ss10": {
+   "t": "Coach Plus\nFictional Login Academy Q38 lzqbro\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNo data\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\nMy week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nNo classes this week.\nAdd your own slot\nDate\nStart\nEnd\nWhere or what\nAdd to My Week\nNeeds you\nAll caught up\nNew requests will show here\nMessages\nNo new messages from families.\nStart with one class\nThree answers, about a minute. You can change everythin",
+   "signedIn": 1
+  },
+  "settings": "‹\nCoach Plus\nFictional Login Academy Q38 lzqbro\n · Owner\n🔔\n☰\nSettings\nChange password\nCurrent password\nNew password\nConfirm password\nUse at least 15 characters. A few unrelated words work well.\nSave password\nSign out of all devices\nUse this if a phone is lost or someone else may know your password.\nSign out of all devices\nYour data\nDownload your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap.\nDownload my data\nRequest account closure\nFull backup\nDownload your students, contacts, classes, attendance and notes as one file you keep.\nExport my data\nBack to support\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+  "cpFail": {
+   "btns": "‹;🔔;☰;Save password;Sign out of all devices;Download my data;Request account closure;Export my data;Back to support",
+   "t": "Change password\nCurrent password\nNew password\nConfirm password\nUse at least 15 characters. A few unrelated words work well.\nEnter your password.\nSave password\nSign out of all devices\nUse this if a phone is lost or someone else may know your password.\nSign out of all devices\nYour data\nDownload your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap.\nDownload my data\nRequest account closure\nFull backup\nDownloa"
+  },
+  "Bsignin": true,
+  "cpOk": "Change password\nCurrent password\nNew password\nConfirm password\nUse at least 15 characters. A few unrelated words work well.\nEnter your password.\nSave password\nSign out of all devices\nUse this if a phone is lost or someone else may know your password.\nSign out of all devices\nYour data\nDownload your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note ",
+  "so11": {
+   "st": [],
+   "t": "Coach Plus\nFictional Login Academy Q38 lzqbro\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNo data\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\nMy week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nNo classes this week.\nAdd your own slot\nDate\nStart\nEnd\nWhere or what\nAdd to My Week\nNeeds you\nAll caught up\nNew requests will show here\nMessages\nNo new messages from families.\nStart with one class\nThree answers, about a minute. You can change everythin"
+  },
+  "so01": {
+   "store": {
+    "ss": [
+     "sb-zcgcnycnanqkbdlwojln-auth-token.mxbzqh5f-vvkmaxc72j.0",
+     "sb-zcgcnycnanqkbdlwojln-auth-token.mxbzqh5f-vvkmaxc72j.1",
+     "sb-zcgcnycnanqkbdlwojln-auth-token"
+    ],
+    "ls": []
+   },
+   "t": "Coach Plus\nFictional Login Academy Q38 lzqbro\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNo data\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\nMy week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nNo classes this week.\nAdd your own slot\nDate\nStart\nE",
+   "today": 1
+  },
+  "signinFail": {
+   "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Email address', { exact: true })\u001b[22m\n"
+  },
+  "wrongPw": {
+   "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Email address', { exact: true })\u001b[22m\n"
+  },
+  "burst": {
+   "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Email address', { exact: true })\u001b[22m\n"
+  },
+  "recoverFail": "no forgot link (B signed in?) Coach Plus\nFictional Login Academy Q38 lzqbro\n · Owner\n🔔\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\nNo data\nChildren updated\n🎙 Speak your feedback\nTalk about the class. W",
+  "su07": {
+   "len": 258,
+   "kept": 258,
+   "msg": [
+    "Use at least 15 characters. A few unrelated words work well."
+   ]
+  },
+  "su10": "Coach space\nParent space\nCoach Plus\nMAKE YOURSELF AT HOME\nYour academy, your way.\nSet up your workspace. You can add students and batches in the next module.\nYour name\nAcademy name\nStarting with INR and Asia/Kolkata.\nCreate my workspace\nSign out\nA little more connected.",
+  "suFail": {
+   "error": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByLabel('Email address', { exact: true })\u001b[22m\n"
+  },
+  "ss09": "Sign up as a Coach\nSign up as a Parent\nCoach Plus\nYOUR COACH WORKSPACE\nWelcome back.\nSign in to keep your classes and parent feedback together.\nEmail address\nPassword\nShow password\nSign in\nCreate an account\nForgot password?\nDevelopment preview only. No signed-in records are loaded.\nExplore interface preview\nA little more connected.",
+  "so06": {
+   "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Open support and diagnostics' })\u001b[22m\n"
+  },
+  "so05": {
+   "error": "Error: locator.count: Target page, context or browser has been closed"
+  }
+ },
+ "email": "qa-q38-lzqbro-login@example.test"
+}

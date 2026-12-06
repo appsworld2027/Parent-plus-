@@ -1,0 +1,6 @@
+[
+{"key":"signin","unauth":"/coach/signin","go":"await p.waitForTimeout(300);"},
+{"key":"signup","unauth":"/coach/signup","go":"await p.waitForTimeout(300);"},
+{"key":"forgot","unauth":"/coach/signin","go":"await p.getByText('Forgot password?').click();"},
+{"key":"parent-signin","unauth":"/parent/signin","go":"await p.waitForTimeout(300);"}
+]

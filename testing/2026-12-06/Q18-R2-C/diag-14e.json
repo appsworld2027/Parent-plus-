@@ -1,0 +1,41 @@
+{
+  "momentsBefore": "[{\"note\":\"Q43 minutes 0\",\"minutes\":0}, \n {\"note\":\"Q43 minutes 1\",\"minutes\":1}, \n {\"note\":\"Q43 minutes 1440\",\"minutes\":1440}]",
+  "devanagari": {
+    "alerts": "",
+    "status": "Child saved to your family.\nDismiss",
+    "stored": "[{\"name\":\"Tara Test\"}, \n {\"name\":\"Zoë O'Neil-D’Souza\"}, \n {\"name\":\"Q\"}, \n {\"name\":\"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"}, \n {\"name\":\"आरव शर्मा\"}]"
+  },
+  "typed1441": "1441",
+  "m1441": {
+    "alerts": "Enter a memory and minutes between 0 and 1,440. / Enter a memory and minutes between 0 and 1,440.",
+    "status": ""
+  },
+  "typed-1": "-1",
+  "m-1": {
+    "alerts": "Enter a memory and minutes between 0 and 1,440. / Enter a memory and minutes between 0 and 1,440.",
+    "status": ""
+  },
+  "typed0": "0",
+  "m0": {
+    "alerts": "",
+    "status": "Saved to your family.\nDismiss"
+  },
+  "momentsAfter": "[{\"note\":\"Q43 minutes 0\",\"minutes\":0}, \n {\"note\":\"Q43 minutes 1\",\"minutes\":1}, \n {\"note\":\"Q43 minutes 1440\",\"minutes\":1440}, \n {\"note\":\"Q43 min-check 0\",\"minutes\":0}]",
+  "plan_feb30": {
+    "alerts": "Enter dates as YYYY-MM-DD and times as HH:MM. / Enter dates as YYYY-MM-DD and times as HH:MM.",
+    "status": ""
+  },
+  "plan_same": {
+    "alerts": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, ",
+    "status": ""
+  },
+  "plan_badtime": {
+    "alerts": "Enter dates as YYYY-MM-DD and times as HH:MM. / Enter dates as YYYY-MM-DD and times as HH:MM.",
+    "status": ""
+  },
+  "plan_late": {
+    "alerts": "",
+    "status": "Saved to your family.\nDismiss"
+  },
+  "events": "[{\"title\":\"Q43 plan late\",\"starts_at\":\"2026-12-31T17:30:00+00:00\",\"ends_at\":\"2026-12-31T18:29:00+00:00\"}]"
+}

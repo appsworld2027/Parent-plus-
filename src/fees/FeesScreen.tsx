@@ -1,7 +1,7 @@
 import { prototypeWeight } from '../ui/prototypeTheme';
 import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { whatsappLink, whatsappNumber } from '../outbound/familyWhatsapp';
 import { supabase } from '../auth/client';
@@ -36,6 +36,14 @@ function Field({ label, value, onChange, disabled, money = false, max = 10 }: { 
     editable={!disabled} maxLength={max} autoCorrect={false} autoCapitalize="none" keyboardType={money ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
+// QA-DEF-2211: the payment method is a radio group; the selection is announced by aria-checked, not only as text.
+type Method = 'cash' | 'bank' | 'upi' | 'other';
+function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (value: Method) => void; disabled: boolean }) {
+  return <View accessibilityRole="radiogroup" aria-labelledby="fee-method-label" style={s.methods}>
+    {(['cash', 'bank', 'upi', 'other'] as const).map(m => <Pressable key={m} accessibilityRole="radio" aria-checked={value === m} accessibilityState={{ checked: value === m, disabled }} disabled={disabled}
+      onPress={() => onChange(m)} style={[s.button, value !== m && s.soft, disabled && { opacity: 0.5 }]}><Text style={[s.buttonText, value !== m && s.softText]}>{m.toUpperCase()}</Text></Pressable>)}
+  </View>;
+}
 export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onViewChange }: {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
@@ -91,6 +99,14 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [, error] = useFeedbackMessage('error', 'Fees need attention');
   const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
+  // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
+  const screen = useRef<React.ComponentRef<typeof View>>(null);
+  const [focusTurn, setFocusTurn] = useState(0);
+  useEffect(() => {
+    if (!focusTurn || Platform.OS !== 'web') return;
+    const node = (screen.current as unknown as HTMLElement | null)?.querySelector?.<HTMLElement>('[role="heading"]');
+    node?.setAttribute('tabindex', '-1'); node?.focus();
+  }, [focusTurn]);
   const disabled = busy || loading || storageBlocked || !!pending;
   const billable = context && invExisting ? billableForMonth(context, invExisting, invMonth) : null;
   const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
@@ -194,7 +210,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
         : (o.kind === 'payment' || o.kind === 'collection') ? 'Manual payment recorded. This app did not move money or verify a gateway payment.'
         : o.kind === 'reverse' ? 'Manual record reversed. The original entry and correction remain in history. No refund was made.'
         : 'Invoice voided. Its original details and reason remain in history.'));
-      setView('detail');
+      setView('detail'); setFocusTurn(n => n + 1);
       try { const result = await getInvoice(academy.id, id); if (alive.current) setDetail(result); }
       catch (failure) { error(feeFailure(failure, 'The save is confirmed, but the updated invoice could not be loaded. Go back and refresh.')); }
     } catch (failure) {
@@ -235,7 +251,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       }
       if (!alive.current) return;
       notice(made === 1 ? 'Invoice created. Its amount is fixed. No payment request was sent.' : `${made} invoices created. Their amounts are fixed. No payment request was sent.`);
-      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false);
+      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false); setFocusTurn(n => n + 1);
       await reload(plan.month);
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
@@ -280,7 +296,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   const invoice = detail?.invoice;
-  return <View style={s.root}>
+  return <View ref={screen} style={s.root}>
     <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : view === 'recon' ? 'Reconciliation' : 'Fees'}</Text>
     {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
@@ -336,7 +352,9 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
     </> : view === 'plan' ? <>
       <PaymentSettingsForm academy={academy.id} />
-      <FeePlanVersionCard academy={academy.id} batches={(context?.batches ?? []).filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
+      {/* QA-DEF-2004: wait for the batches before the plan card decides there are none. */}
+      {context ? <FeePlanVersionCard academy={academy.id} batches={context.batches.filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
+        : <View style={s.card}><ActivityIndicator accessibilityLabel="Loading your batches" /><Text style={s.body}>Loading your batches…</Text></View>}
       <FeePlanCard defaultOpen />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'recon' ? <>
@@ -360,8 +378,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Text style={s.title}>Pending: {formatFee(collectTarget.pending)}</Text>
       <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={value=>{setAmount(value);setDirty(true);}} />
       <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={value=>{setDate(value);setDirty(true);}} />
-      <Text style={s.label}>Received via</Text>
-      {(['cash','bank','upi','other'] as const).map(value=><Button key={value} label={`${value.toUpperCase()}${method===value?' · selected':''}`} soft={method!==value} disabled={disabled} onPress={()=>{setMethod(value);setDirty(true);}} />)}
+      <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+      <MethodChips value={method} disabled={disabled} onChange={value=>{setMethod(value);setDirty(true);}} />
       <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={value=>{setReference(value);setDirty(true);}} />
       <Text style={s.body}>Record money already received outside the app. The monthly charge and receipt are saved together; you do not need to create an invoice first.</Text>
       <Button label="Review fee received" disabled={disabled} onPress={review} />
@@ -387,8 +405,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
           <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={text => { setDate(text); setDirty(true); }} />
-          <Text style={s.label}>Received via</Text>
-          {(['cash', 'bank', 'upi', 'other'] as const).map(value => <Button key={value} label={`${value.toUpperCase()}${method === value ? ' · selected' : ''}`} soft={method !== value} disabled={disabled} onPress={() => { setMethod(value); setDirty(true); }} />)}
+          <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+          <MethodChips value={method} disabled={disabled} onChange={value => { setMethod(value); setDirty(true); }} />
           <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={text => { setReference(text); setDirty(true); }} />
           <Text style={s.body}>Only record money you have already received. This app does not collect or independently verify it.</Text>
           <Button label="Save receipt" disabled={disabled} onPress={saveReceipt} />
@@ -446,6 +464,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
   </View>;
 }
 const s = StyleSheet.create({
+  methods: { gap: 8 },
   headline:{flexDirection:'row',alignItems:'baseline',gap:8},summaryHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:12},heroLabel:{color:c.muted,fontSize:12,lineHeight:18},heroAmount:{color:c.text,fontSize:24,letterSpacing:-0.8,fontWeight:'700'},metricRow:{flexDirection:'row',justifyContent:'space-between',gap:12,flexWrap:'wrap'},metricValue:{color:c.text,fontSize:19,letterSpacing:-0.6,fontWeight:'700'},moneyValue:{color:c.text,fontSize:19,fontWeight:'700'},monthRow:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},batchHeading:{gap:6},
   root:{gap:16},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},heading:{color:c.text,fontSize:30,lineHeight:31.5,letterSpacing:-1.2,fontWeight:'700'},title:{color:c.text,fontSize:15.5,fontWeight:'700',letterSpacing:-0.2},
   body:{color:c.muted,fontSize:13,lineHeight:20},caption:{color:c.muted,fontSize:11.5,lineHeight:17},card:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:14},

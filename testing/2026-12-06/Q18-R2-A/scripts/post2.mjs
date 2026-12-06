@@ -1,0 +1,10 @@
+import {open,shot,dump,STATE,BASE,text,log,saveState,cons} from './lib.mjs';
+const R={}; const step=async(name,fn)=>{ try{ R[name]=await fn(); log('OK',name,JSON.stringify(R[name]).slice(0,1200)); }catch(e){ R[name]={error:String(e).slice(0,300)}; log('ERR',name,String(e).slice(0,300)); } };
+const {browser,ctx,page:p}=await open({state:STATE}); p.setDefaultTimeout(12000);
+const writes=[]; p.on('request',r=>{ if(r.method()!=='GET' && /supabase\.co\/(rest|functions)/.test(r.url())) writes.push(new Date().toISOString().slice(11,19)+' '+r.method()+' '+r.url().replace(/\?.*/,'').replace(/.*(rest|functions)\/v1\//,'')); });
+await p.goto(BASE,{waitUntil:'networkidle'}); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:45000}); await p.waitForTimeout(4000);
+await step('nyNow',async()=>{ await shot(p,'coach-needs-you-SC-002','01-needs-you-after-ria-recorded'); return (await text(p,9000)).match(/Needs you[\s\S]{0,120}/)?.[0]; });
+await p.getByRole('tab',{name:'Post',exact:true}).click(); await p.waitForTimeout(3000);
+await step('open',async()=>{ const o=p.getByRole('button',{name:/^Open .*observation/}).first(); log('opens',await p.getByRole('button',{name:/^Open /}).allInnerTexts()); await o.click(); await p.waitForTimeout(2500); return 'ok'; });
+await step('review',async()=>{ await p.getByRole('button',{name:'Review and share to Parent',exact:true}).click(); await p.waitForTimeout(3000); await shot(p,'core-feedback-observations-X-020','01-review-audience',true); const t=await text(p,12000); return {t:t.match(/Share to Parent[\s\S]{0,900}/)?.[0], btns:(await p.getByRole('button').allInnerTexts()).map(s=>s.replace(/\n/g,' ')).slice(-12), cbs:await p.getByRole('checkbox').allInnerTexts()}; });
+await saveState(ctx,p); dump('post2',{R,writes}); await browser.close();

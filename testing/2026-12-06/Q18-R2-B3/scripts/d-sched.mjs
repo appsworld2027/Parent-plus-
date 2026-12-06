@@ -1,0 +1,2 @@
+export default async function(S,log){ const L=S.L,page=S.pages.owner.page; await L.home(page); await page.getByRole('tab',{name:/Schedule/}).click(); await L.settle(page); await page.waitForTimeout(2000);
+await page.getByText('Sun, 6 Dec',{exact:true}).first().click(); await page.waitForTimeout(2000); const t=await L.texts(page,6000); log(t.slice(t.indexOf('Weekly rhythm'))); await L.shot(page,'Q42-peek','schedule'); log(JSON.stringify(page.__log));}
