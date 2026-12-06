@@ -25,6 +25,7 @@ describe('QA-DEF-301 dev-only cleanup covers the money tables', () => {
     const at = (t: string) => deletes.findIndex(d => d.table === t);
     for (const t of ['public.academy_payment_settings', 'public.fee_plan_versions']) { expect(at(t), t).toBeGreaterThan(-1); expect(at(t), t).toBeLessThan(at('public.batches')); }
     for (const t of ['public.fee_reminders', 'public.fee_payment_claims', 'public.fee_credit_notes']) { expect(at(t), t).toBeGreaterThan(-1); expect(at(t), t).toBeLessThan(at('public.fee_invoices')); }
+    expect(at('public.owner_notices')).toBeGreaterThan(-1); expect(at('public.owner_notices')).toBeLessThan(at('public.support_cases'));
     expect(at('public.batches')).toBeLessThan(at('public.academies'));
   });
   it('replaying the deletes in order removes an academy that saved a UPI id and a fee change (no FK error)', async () => {

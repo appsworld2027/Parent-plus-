@@ -158,6 +158,8 @@ begin
   delete from public.parent_signals where p_academy is not null and academy_id = p_academy;
   delete from public.student_safety_cards where p_academy is not null and academy_id = p_academy;
   delete from public.student_safety_notes where p_academy is not null and academy_id = p_academy;
+  -- Owner notices reference support cases (no cascade): remove them first.
+  delete from public.owner_notices where p_academy is not null and academy_id = p_academy;
   delete from public.support_cases where p_academy is not null and academy_id = p_academy;
   delete from public.trial_requests where p_academy is not null and academy_id = p_academy;
   delete from public.student_contacts where p_academy is not null and academy_id = p_academy;
