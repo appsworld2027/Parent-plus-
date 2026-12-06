@@ -37,3 +37,8 @@ describe('voice-draft typed text',()=>{
     expect((await call(make({transcriber:null}),{note:noteId,text:'Ria read well.'})).status).toBe(200);
   });
 });
+describe('voice-draft body shape (P28 review of #364)',()=>{
+  it('a JSON body that is not an object is a 400, not a 502',async()=>{
+    for(const body of [42,'x',null,true]){const r=await call(make(),body);expect(r.status).toBe(400);}
+  });
+});
