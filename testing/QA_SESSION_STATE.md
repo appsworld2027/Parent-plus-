@@ -2,9 +2,36 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 6 Dec 2026 (Q18) · **Base:** `MM/development` @ 605aba0f · **Preview under test:** READY `dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa` (githubCommitSha 605aba0f8dd6, verified via Vercel connector) at https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app · **Next Q index:** Q30 (Q18 orchestrator; lanes Q19-Q22, Q24-Q29; Q23 independent reviewer lane E). Q12 was reserved for a reviewer but never ran; Q14-Q17 and `qa/run-20261206-*` do not exist (checked 6 Dec), so nothing to reuse from them.
+**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q36
+
 
 ## Sessions
+
+### Q30 chain
+
+| # | Tag | Session title (exact) | Type | Parent | Branch | Purpose | State / next step |
+|---|---|---|---|---|---|---|---|
+| Q30 | active | Active \| Q30 \| QA Orchestrator | session | — | qa/q30-continuation | Reconcile prior evidence and verify development | Evidence and reports in integration worktree; merge pending |
+|   Q31 | active | Active \| Q31 \| Coach V1-V4 | helper agent | Q30 | qa/q30-coach-v1-v4 (local) | Coach early-wave and public auth | 9 verified archive PASS; authenticated journeys NOT RUN; handed to Q30 |
+|   Q32 | active | Active \| Q32 \| Coach V5-V8 | helper agent | Q30 | qa/q30-coach-v5-v8 (local) | Coach later-wave journeys | Local fixture retests, Dev journeys NOT RUN; handed to Q30 |
+|   Q33 | active | Active \| Q33 \| Parent app | helper agent | Q30 | qa/q30-parent (local) | Parent journeys and PRD trace | 303 canonical hosted rows NOT RUN; supplemental evidence handed to Q30 |
+|   Q34 | active | Active \| Q34 \| Cross-cutting | helper agent | Q30 | qa/q30-crosscut (local) | Accessibility, responsive, visual and performance | One exact-bundle fixture FAIL; local probes interrupted; recorded artifacts handed to Q30 |
+|   Q35 | active | Active \| Q35 \| Independent reviewer | helper agent | Q30 | q30-integration via orchestrator | Independent evidence and journey audit | NOT READY at b92bfa8f; reviewed 35 PASS rows and reran eight fictional journeys |
+
+## Q30 continuation (6 Dec 2026)
+
+**Independent review verdict:** NOT READY @ b92bfa8fbfdbcd7546d090139a5d98556232e2e6 — Q35 independently reproduced QA-DEF-502, QA-DEF-503 and QA-DEF-902 using fictional fixtures. Authenticated Dev evidence is still missing.
+
+- Q30 first pinned `b92bfa8f`. While paused, PR #321 merged Q18's reviewed report. The resumed integration parent is `MM/development` @ `ef53a71c2ce7b13c5b84d865692b34d0a2f36cde`; Q18's canonical 6 Dec report remains in place. Q30 uses the same format in the date's `Q30/` subdirectory. Earlier Q14–Q17 and Q18 evidence retains its original provenance.
+- The latest target's deployment creation and READY state were verified from GitHub Actions 47645529112, deployment `dpl_3Dnm6nEJBA6U3sbAm5rZkSU3CBr6`. Hosted headless run 47645529169 recorded nine supported public-auth PASS rows and failed ten signed-in specs at their missing-account precondition. See the [current-tip archive audit](2026-12-06/Q30-orchestrator/current-tip/RUN_LOG.md). The Vercel connector requires reauthentication. Cloud tunnel access to Vercel and Supabase Dev returned 403, and shared Cloud Chrome failed to start. The write workflow requires an immutable hostname bound to the deployment and a fresh request file. Its existing request names a different commit and was left intact. Signed-in Dev writes, live role isolation, push and voice integration, full device/screen-reader coverage, and cleanup verification remain NOT RUN. Q30 created no hosted fixtures.
+- Q31 applied nine well-supported public auth PASS results from Actions 47607962735 and left the overlong-password paste NOT RUN. Q34 captured the Schedule clipping failure on the exact hosted bundle with fixture transport. Q32's fixture run produced 18 passing and four failing assertions at 390×844 and 1280×800. Q33 recorded four supplemental checks with screenshots and did not promote them to PRD trace PASS.
+- [Independent evidence review](2026-12-06/Q35-review/REVIEW.md) reviewed 35 PASS rows, checked provenance paths for 261 FAILs across historical runs, and reran eight critical journeys. Applied the incomplete Parent link persistence and revocation corrections in the pack and preserved the original dispositions. No verdict was issued for the latest tip.
+- Pack: 86 features, 3,695 unique scenarios and 3,625 data rows; coverage CLI reports 60 direct PRD traces and 27 Parent draft traces. All V4 IDs trace to pack rows. One Add Child responsive scenario was added through the existing source catalog. Pause/Resume expected results follow whole-month invoice treatment; the numeric timing threshold remains ORACLE-MISSING.
+- Q18 and Q14–Q17 outcomes remain in their run folders and branches. The pack reconciles the latest merged record with supported Q30 rows. Observations with insufficient screenshot provenance remain in the run but cannot receive UI PASS in Q30. Restricted paths and product code remain outside QA. Lane branches stayed local when the initial shared Cloud gate was killed; integrated checks run on the new tip.
+- Integrated `npm run check` exited 0 (3,018 unit PASS, 2 expected failures, 830 component PASS; V4 register 52 rows for 46 scenarios). `npm run check:docs` reported zero problems. The 18 report tests passed. Two new hosted fixture pins reproduced their expected assertion failures on `b92bfa8f`. Historical executable evidence stays linked to its original run if excluded from this checkpoint copy.
+- Q30 HTML loaded all 467 rendered thumbnails with zero page errors; filters, sorting, and search returned the correct exact-tip row and showed its remarks. Excel has 873 scenario, 102 defect and 86 parity images; 40 sampled images match their row's screenshot. UI PASS without screenshot: 0. [Report capture](2026-12-06/Q30-orchestrator/report-verification/executive-summary.png) · [Scenario capture](2026-12-06/Q30-orchestrator/report-verification/scenario-row.png).
+- GitHub issue hand-off approval is pending. Use the existing P28 defect register and the Q30 updates below.
+
 | # | Tag | Session title | Purpose | Note |
 |---|---|---|---|---|
 | Q1 | Done | `Claude QA \| Q1 \| QA Orchestrator` | first root; QA-DEF-001 fix (#257) | superseded by Q6 |
@@ -36,7 +63,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 |   Q29 | closed | `Closed \| Q29 \| Parity, responsive, performance` | helper agent | Q18 | qa/q18-lane-d2 | lane D2: prototype parity, visual, responsive, compatibility, performance (247) | **done**, merged into integration (b14825c3); results, remarks, defects in `testing/2026-12-06/Q18-*/` |
 |   Q23 | done | `Closed \| Q23 \| Independent reviewer` | helper agent | Q18 | `qa/q18-review` @ 710799b5 (merged) | lane E | NOT READY: 7 S2 blocking; 5 false positives, 7 false negatives corrected |
 
-Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec). Next Q index: Q30.
+Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec). Historical successor: Q30.
 
 (Q4 was planned by Q1 and never started.) Independent reviewer before any readiness claim: a fresh Q session that ran none of the tests (Q12).
 
@@ -289,3 +316,16 @@ Commit seen on: `605aba0f8dd605a63aef99edbc566c8ca751b9f1`, preview `dpl_BwpBJBB
 - **Report:** `python3 scripts/qa_report.py` → testing/reports/2026-12-05/QA_Report.html + .xlsx. 302 of 3,675 executed: PASS 190, FAIL 109, BLOCKED 3, NOT RUN 3,373. Readiness **NOT READY** (open S2: QA-DEF-201/506, 301, 501, 502, 503, 902).
 - **Screenshot gap:** 10 UI PASS rows without a test_id-named screenshot (Q8 V4 rows S-02, S-17..S-21, S-23..S-26; evidence run.txt). Per README 0.3 these need screenshots or re-status to BLOCKED by the next lane run. 6 PASS rows rest on browserless Vitest only.
 - **Verified:** headless Chrome render (0 broken images, filters work), Excel 253 + 9 + 12 images anchored on their own rows, pytest 15/15.
+
+### Defect register follow-up (Q30, severity order)
+
+The historical P28 handoff above remains the source for earlier defects. These retests change the evidence on the noted commit only.
+
+| ID | Sev | App | Area | Summary | Steps | Expected | Actual | Screenshot | Commit seen on | Suspected file | Owner | Status | Retest |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| QA-DEF-502 | S2 | Parent | Child setup | Save child clipped at 1280×800 | Open Parent at 1280×800 with a fictional family and open Add child. Fill the name and scroll to Save. | Save is reachable and can complete setup. | The control sits below the window and scrolling the sheet does not reach it. Mobile control renders. | testing/2026-12-06/Q34-crosscut/screenshots/QA-DEF-502--hosted-1280x800.png | b92bfa8fbfdbcd7546d090139a5d98556232e2e6 | `src/parent/ParentApp.tsx`, `App.tsx` | P28 fix track | Open | Reproduced in hosted fixture transport and a separate local reviewer rerun. Retest current Dev tip. |
+| QA-DEF-503 | S2 | Parent | Child selector accessibility | Parent child tablist fails required-children check | Open Parent Home with one owned child and evaluate the child selector with axe. | Tablist contains accessible tab controls and passes the rule. | Axe reports two critical nodes for aria-required-children. | testing/2026-12-06/Q35-review/screenshots/Q35-R08--fail.png | b92bfa8fbfdbcd7546d090139a5d98556232e2e6 | `src/parent/ParentApp.tsx` | P28 fix track | Open | Reproduced by Q35 with fictional transport. Retest current Dev tip. |
+| QA-DEF-902 | S2 | Coach | Menu | Teaching Path and Child cards route to Students | Open the fictional Coach workspace and select both entries from Menu, at mobile and desktop widths. | Each entry opens its dedicated screen. | Both entries open Students. Packs and My Class Page opened dedicated headings on the tested fixture. | testing/2026-12-06/Q32-coach-v5-v8/screenshots/Q32-MENU-01--mobile-390--after.png | b92bfa8fbfdbcd7546d090139a5d98556232e2e6 | `src/ui/menuRows.ts`, `App.tsx` | P28 fix track | Open | Reproduced by Q32 and Q35 on fixture transport. Menu targets changed after this commit. Retest current Dev tip. |
+| QA-DEF-1703 | S3 | Coach | Schedule | Reminder action clips at 390×844 | Open Schedule with a future fictional class at 390×844 and inspect the reminder control. | The entire control fits the card and viewport. | The action extends beyond the viewport. | testing/2026-12-06/Q34-crosscut/screenshots/coach-v3-schedule-post-Q7-010--hosted-390x844.png | b92bfa8fbfdbcd7546d090139a5d98556232e2e6 | `src/classes/ClassesScreen.tsx` | P28 fix track | Open | Reproduced on the archived exact deployed bundle with fixture transport. Retest current Dev tip. |
+
+**Improvement handoff:** Parent signup still tells families to verify email when DEBT-21 has disabled confirmation. Match the copy to the configured next step in `src/auth/AuthGate.tsx`. The [signup capture](2026-12-06/Q33-parent/screenshots/QA-ENTRY-PARENT-002--parent-signup-ready-1.png) records the mismatch on `b92bfa8f`. Keep the Fees month-chip complaint under review because the canonical scenario calls for a previous/current/next sequence.

@@ -1,0 +1,17 @@
+{
+  "results": [
+    {
+      "test_id": "core-parent-identity-X-011",
+      "tester_status": "PASS",
+      "actual_result": "After sign-out: Back/Back/Forward through /parent and /parent/signup show only sign-in/sign-up screens, never Fictional Anaya q169ag99; signed-out REST read of family_children: 401 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.fa",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-011--07-forward.png"
+    }
+  ],
+  "log": [
+    "2026-12-06T03:12:13.804Z back1 https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app/parent/signup :: Sign up as a Coach | Sign up as a Parent | Parent Plus | YOUR FAMILY WORKSPACE | More time for the little things. | Create your account, verify your email, then",
+    "2026-12-06T03:12:17.912Z back2 about:blank :: ",
+    "2026-12-06T03:12:22.104Z fwd https://parent-plus-varcel-cdj7uzp24-appsworld2027.vercel.app/parent/signup :: Sign up as a Coach | Sign up as a Parent | Parent Plus | YOUR FAMILY WORKSPACE | More time for the little things. | Create your account, verify your email, then",
+    "2026-12-06T03:12:22.496Z anon 401 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.fa",
+    "2026-12-06T03:12:22.497Z core-parent-identity-X-011 PASS: After sign-out: Back/Back/Forward through /parent and /parent/signup show only sign-in/sign-up screens, never Fictional Anaya q169ag99; signed-out REST read of family_children: 401 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.fa"
+  ]
+}

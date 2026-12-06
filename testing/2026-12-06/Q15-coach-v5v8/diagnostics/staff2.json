@@ -1,0 +1,50 @@
+{
+  "res": {
+    "asst-days-0": [
+      "Choose 1 to 365 days."
+    ],
+    "asst-days-neg": [
+      "Choose 1 to 365 days."
+    ],
+    "asst-days-letters": [
+      "Choose 1 to 365 days."
+    ],
+    "asst-days-huge": [
+      "Choose 1 to 365 days."
+    ],
+    "asst-days-ok-unknown-user": [
+      "Could not add this assistant. Check the email belongs to a verified account, they are not already an assistant, and the batches are active. Nothing was changed."
+    ],
+    "staffHome": "Coach Plus\nQA-q159a0a5-Academy\n · Coach\n🔔\n☰\nGood morning\nSunday, 6 Dec\nNo data\nAttendance\nNo data\nChildren updated\n🎙 Speak your feedback\nTalk about the class. We split it by child. You approve.\nSpeak feedback\nFamilies could not load. Open Families to try again.\nMy week\nNo classes this week.\nNeeds you\nAll caught up\nNew requests will show here\nMessages\nNo new messages from families.\nStart with one class\nThree answers, about a minute. You can change everything later.\nClass name\nStart time today (24-hour)\nFirst names, one per line\nCreate my class\nNo one is marked present until you mark and save.\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\n0\nClasses today\n0\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n0 classes · 0 cancelled\n0 classes have an attendance save.\nOpen classes and attendance\nParent connections\nCheck the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian.\nRefresh Parent requests\nNo claims waiting for you.\nYour teaching workspace\nWrite feedback for parents\nCreate a batch\nSchedule a class\nSTART WITH YOUR OWN STUDENTS\nSet up your first teaching batch\nCreate or choose a batch, photograph your register, then review and save your student list.\n0 students\n0 batches\nCreate batch and scan students\nHave students already? Add another batch or import more students here.\nThoug",
+    "staffTabs": [
+      "⌂\nToday",
+      "▦\nSchedule",
+      "+\nPost",
+      "☺\nStudents"
+    ],
+    "staffFeesTab": 0,
+    "staffMenu": "Coach Plus | QA-q159a0a5-Academy |  · Coach | Families | Who is connected, invites, held updates | Workshops | One-off sessions, kits and who is in | New in v3 | New · proposed | All coach journeys | Every phase, step by step | Not built yet | My Teaching Path | Your method in your words | Child cards | Monthly, from your notes | Menu | Reports | Attendance, enrolment, fees, updates | Updates | Drafts, published, failed | Batches | Create, edit, archive | Support and safety | Cases and moderation | Settings and account | Preferences, password, data | Thoughtful teaching starts with the little things. | Today | Schedule | Post | Students"
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "400 POST /rest/v1/rpc/grant_assistant"
+    ],
+    "requests": 69
+  },
+  "qdiag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 403 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "403 POST /rest/v1/rpc/get_coach_families"
+    ],
+    "requests": 52
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "res": {
+    "Home": [],
+    "Week": [],
+    "Together": [],
+    "Explore": [],
+    "bell": 0
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 20
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "res": {
+    "empty": [
+      "New workshop",
+      "Create workshop",
+      "Give the workshop a title.",
+      ""
+    ],
+    "capZero": [
+      "New workshop",
+      "Create workshop",
+      "Capacity must be at least 1.",
+      ""
+    ],
+    "feeNeg": [
+      "New workshop",
+      "Create workshop",
+      "Fee must be an amount in rupees, zero or more.",
+      ""
+    ],
+    "endBeforeStart": [
+      "New workshop",
+      "Create workshop",
+      "The workshop must end on or after the day it starts.",
+      ""
+    ],
+    "badDate": [
+      "New workshop",
+      "Create workshop",
+      "date/time field value out of range: \"2026-02-30\"",
+      ""
+    ],
+    "hugeFee": [
+      "New workshop",
+      "Create workshop",
+      "new row for relation \"workshops\" violates check constraint \"workshops_fee_paise_check\"",
+      ""
+    ],
+    "script": [
+      "New workshop",
+      "Create workshop",
+      "Workshop created.",
+      ""
+    ],
+    "long": [
+      "Create workshop",
+      "new row for relation \"workshops\" violates check constraint \"workshops_title_check\"",
+      "Workshop created.",
+      ""
+    ],
+    "created": "Workshops and camps\nFee and kit are separate lines. Cancelling tells enrolled families inside the app only; refunds are never automatic.\n<script>alert(1)</script>\n2026-12-20 to 2026-12-22 · 0/5 enrolled · Fee ₹1,500\nCancel workshop\nQA Clay Camp q159a0a5\n2026-12-20 to 2026-12-22 · 0/2 enrolled · Fee ₹1,500 · Kit ₹300\nCancel workshop\nNew workshop\nCreate workshop\nWorkshop created.\n",
+    "kitErr": "locator.click: Timeout 30000ms exceeded.",
+    "enrolErr": "locator.dblclick: Timeout 30000ms exceeded.",
+    "enrolled": "Workshops and camps\nFee and kit are separate lines. Cancelling tells enrolled families inside the app only; refunds are never automatic.\n<script>alert(1)</script>\n2026-12-20 to 2026-12-22 · 0/5 enrolled · Fee ₹1,500\nCancel workshop\nQA Clay Camp q159a0a5\n2026-12-20 to 2026-12-22 · 0/2 enrolled · Fee ₹1,500 · Kit ₹300\nCancel workshop\nNew workshop\nCreate workshop\nWorkshop created.\n"
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [
+      "400 POST /rest/v1/rpc/create_workshop",
+      "400 POST /rest/v1/rpc/create_workshop",
+      "400 POST /rest/v1/rpc/create_workshop"
+    ],
+    "requests": 74
+  }
+}

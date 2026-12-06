@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "test_id": "core-parent-identity-X-001",
+      "tester_status": "FAIL",
+      "actual_result": "Coach issued a single-use invitation (64-hex, 48 h); parent reviewed \"Fictional Aarav q169ag99 → Fictional Anaya q169ag99\", confirmed and requested approval; Home shows \"Waiting for coach approval\"; console errors: error: Failed to load resource: the server responded with a status of 400 ()",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-001--03-parent-waiting-approval.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-013",
+      "tester_status": "PASS",
+      "actual_result": "Parent B (different verified email) entered parent A's invitation: message \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\"; academy/student/child A revealed: false; request button offered: false",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-013--01-other-parent-uses-code.png"
+    },
+    {
+      "test_id": "core-parent-workspace-Q7-001",
+      "tester_status": "PASS",
+      "actual_result": "Parent B's Home/Week/Explore show only family B (Fictional Kabir q169ag99); family A text found: none; REST reads with B's own token: {\"families\":\"401 rows=undefined mentionsA=false\",\"family_children\":\"401 rows=undefined mentionsA=false\",\"family_moments\":\"401 rows=undefined mentionsA=false\",\"family_todos\":\"401 rows=undefined mentionsA=false\",\"family_events\":\"401 rows=undefined mentionsA=false\",\"parent_connection_requests\":\"401 rows=undefined mentionsA=false\",\"parent_coach_links\":\"401 rows=undefined mentionsA=false\",\"students\":\"401 rows=undefined mentionsA=false\",\"academies\":\"401 rows=undefined mentionsA=false\",\"invoices\":\"401 rows=undefined mentionsA=false\"}",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-Q7-001--01-parentB-explore.png"
+    },
+    {
+      "test_id": "core-parent-workspace-X-009",
+      "tester_status": "PASS",
+      "actual_result": "Parent not linked to child A: UI and direct REST reads of family tables return no family A rows (see core-parent-workspace-Q7-001)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-workspace-Q7-001--01-parentB-explore.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-002",
+      "tester_status": "PASS",
+      "actual_result": "Coach approved; parent A Home shows \"Your coach is connected\" and Explore lists QA-q169ag99-Academy with \"Coach’s student record: Fictional Aarav q169ag99\"; parent B (not approved) sees no academy: true",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-002--03-parent-explore-connected.png"
+    },
+    {
+      "test_id": "core-parent-identity-X-033",
+      "tester_status": "PASS",
+      "actual_result": "Altered code: \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\" (academy revealed: false); garbage code: \"Enter the complete invitation code from your coach.\nRetry family connection / Enter the complete invitation code from your coach.\"; reused (already claimed) code: \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\", request offered: false. Expired code not tested (48 h expiry cannot be waited for)",
+      "tester_evidence": "testing/2026-12-06/Q16-parent/screenshots/core-parent-identity-X-033--03-reused-code.png"
+    }
+  ],
+  "log": [
+    "2026-12-06T03:13:42.516Z invite code format ok true; Single use · expires in 48 hours · replaces older unused invitations. No parent message has been sent.",
+    "2026-12-06T03:13:51.990Z X-033 altered: \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\" leak=false; garbage: \"Enter the complete invitation code from your coach.\nRetry family connection / Enter the complete invitation code from your coach.\"",
+    "2026-12-06T03:13:53.930Z core-parent-identity-X-001 FAIL: Coach issued a single-use invitation (64-hex, 48 h); parent reviewed \"Fictional Aarav q169ag99 → Fictional Anaya q169ag99\", confirmed and requested approval; Home shows \"Waiting for coach approval\"; console errors: error: Failed to load resource: the server responded with a status of 400 ()",
+    "2026-12-06T03:14:04.551Z core-parent-identity-X-013 PASS: Parent B (different verified email) entered parent A's invitation: message \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\"; academy/student/child A revealed: false; request button offered: false",
+    "2026-12-06T03:14:09.720Z iso {\"families\":\"401 rows=undefined mentionsA=false\",\"family_children\":\"401 rows=undefined mentionsA=false\",\"family_moments\":\"401 rows=undefined mentionsA=false\",\"family_todos\":\"401 rows=undefined mentionsA=false\",\"family_events\":\"401 rows=undefined mentionsA=false\",\"parent_connection_requests\":\"401 rows=undefined mentionsA=false\",\"parent_coach_links\":\"401 rows=undefined mentionsA=false\",\"students\":\"401 rows=undefined mentionsA=false\",\"academies\":\"401 rows=undefined mentionsA=false\",\"invoices\":\"401 rows=undefined mentionsA=false\"}",
+    "2026-12-06T03:14:09.720Z core-parent-workspace-Q7-001 PASS: Parent B's Home/Week/Explore show only family B (Fictional Kabir q169ag99); family A text found: none; REST reads with B's own token: {\"families\":\"401 rows=undefined mentionsA=false\",\"family_children\":\"401 rows=undefined mentionsA=false\",\"family_moments\":\"401 rows=undefined mentionsA=false\",\"family_todos\":\"401 rows=undefined mentionsA=false\",\"family_events\":\"401 rows=undefined mentionsA=false\",\"parent_connection_requests\":\"401 rows=undefined mentionsA=false\",\"parent_coach_links\":\"401 rows=undefined mentionsA=false\",\"students\":\"401 rows=undefined mentionsA=false\",\"academies\":\"401 rows=undefined mentionsA=false\",\"invoices\":\"401 rows=undefined mentionsA=false\"}",
+    "2026-12-06T03:14:09.720Z core-parent-workspace-X-009 PASS: Parent not linked to child A: UI and direct REST reads of family tables return no family A rows (see core-parent-workspace-Q7-001)",
+    "2026-12-06T03:14:40.226Z core-parent-identity-X-016 STEP ERROR TimeoutError: locator.waitFor: Timeout 25000ms exceeded.",
+    "2026-12-06T03:14:46.249Z core-parent-identity-X-002 PASS: Coach approved; parent A Home shows \"Your coach is connected\" and Explore lists QA-q169ag99-Academy with \"Coach’s student record: Fictional Aarav q169ag99\"; parent B (not approved) sees no academy: true",
+    "2026-12-06T03:14:50.003Z core-parent-identity-X-033 PASS: Altered code: \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\" (academy revealed: false); garbage code: \"Enter the complete invitation code from your coach.\nRetry family connection / Enter the complete invitation code from your coach.\"; reused (already claimed) code: \"This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\nRetry family connection / This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.\", request offered: false. Expired code not tested (48 h expiry cannot be waited for)",
+    "2026-12-06T03:14:50.112Z diag-coach {\"console\":[],\"failed\":[],\"requests\":160}",
+    "2026-12-06T03:14:50.112Z diag-A {\"console\":[\"error: Failed to load resource: the server responded with a status of 400 ()\",\"error: Failed to load resource: the server responded with a status of 400 ()\"],\"failed\":[\"400 POST /rest/v1/rpc/preview_parent_link\",\"400 POST /rest/v1/rpc/preview_parent_link\"],\"requests\":53}",
+    "2026-12-06T03:14:50.112Z diag-B {\"console\":[\"error: Failed to load resource: the server responded with a status of 400 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\",\"error: Failed to load resource: the server responded with a status of 401 ()\"],\"failed\":[\"400 POST /rest/v1/rpc/preview_parent_link\",\"401 GET /rest/v1/families\",\"401 GET /rest/v1/family_children\",\"401 GET /rest/v1/family_moments\",\"401 GET /rest/v1/family_todos\",\"401 GET /rest/v1/family_events\",\"401 GET /rest/v1/parent_connection_requests\",\"401 GET /rest/v1/parent_coach_links\",\"401 GET /rest/v1/students\",\"401 GET /rest/v1/academies\",\"401 GET /rest/v1/invoices\"],\"requests\":63}"
+  ]
+}

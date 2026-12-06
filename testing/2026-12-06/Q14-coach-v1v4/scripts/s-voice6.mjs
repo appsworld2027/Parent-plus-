@@ -1,0 +1,23 @@
+import { record, stopAndWait } from './voicehelp.mjs';
+export default async (h) => {
+  const { page, shot, texts, controls, wait, net } = h;
+  await wait(2000);
+  await record(h, 4);
+  await stopAndWait(h);
+  const t = await texts();
+  console.log('needs-assigning header', t.match(/Needs assigning \(\d+\)/)?.[0], 'cards', (t.match(/Which child is this for\?/g) || []).length, 'msg', t.match(/Assign or discard[^\n]*/)?.[0]);
+  await shot('coach-w1-voice-feedback-V4-S-22', '01-unknown-not-guessed', 'Needs assigning');
+  await page.getByRole('button', { name: 'Assign note 1 to Ria' }).click(); await wait(1200);
+  await page.getByLabel('Note for Ria').fill('Ria mixed blue and yellow to make green today.');
+  const n1 = net.length; const t0 = Date.now();
+  await page.getByRole('button', { name: 'Send to parents' }).dblclick(); await wait(6000);
+  console.log('approve ms', Date.now() - t0, net.slice(n1).filter(n => n.m !== 'GET').map(n => `${n.m} ${n.u} ${n.s} ${n.ms}ms`));
+  await shot('coach-w1-voice-feedback-V4-S-20', '07-after-approve');
+  console.log('=== AFTER APPROVE\n' + (await texts()).slice(0, 1500));
+  await page.getByRole('tab', { name: 'Today' }).first().click(); await wait(3000);
+  await shot('coach-v3-topbar-today-tiles-X-001', '01-tiles-after-attendance-and-feedback');
+  console.log('tiles', (await controls()).filter(c => /Open definition/.test(c)));
+  await page.getByRole('tab', { name: 'Post' }).first().click(); await wait(2500);
+  console.log('=== POST HISTORY\n' + (await texts()).match(/Workspace history[\s\S]{0,800}/)?.[0]);
+  await shot('coach-v3-schedule-post-X-002', '01-post-history', 'Workspace history');
+};

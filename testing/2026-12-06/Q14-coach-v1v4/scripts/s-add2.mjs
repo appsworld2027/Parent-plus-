@@ -1,0 +1,20 @@
+const W = (net, n0) => net.slice(n0).filter(n => n.m !== 'GET').map(n => `${n.m} ${n.u} ${n.s}`);
+export default async ({ page, shot, texts, controls, wait, net }) => {
+  await page.getByRole('tab', { name: 'Schedule' }).first().click(); await wait(2000);
+  await page.getByRole('button', { name: 'Add a class' }).click(); await wait(1500);
+  const save = page.getByRole('button', { name: 'Save class' });
+  const f = async (d, s, e, room) => { await page.getByLabel('Start date (YYYY-MM-DD)').fill(d); await page.getByLabel('Start time (HH:MM, 24 hour)').fill(s); await page.getByLabel('End time (HH:MM, 24 hour)').fill(e); await page.getByLabel('Class room or location').fill(room); };
+  const msg = async () => (await texts()).split('\n').filter(l => /Choose|Enter|must|after|before|valid|past|could not|saved|exists|overlap|clash/i.test(l)).slice(0, 5);
+  let n0 = net.length; await save.click(); await wait(1500);
+  console.log('empty', await msg(), W(net, n0)); await shot('core-classes-attendance-X-005', '01-add-empty', save);
+  await page.getByLabel('Class batch').selectOption({ label: 'QA Clay Juniors' }); await wait(800);
+  await f('2026-12-08', '18:00', '17:00', 'Studio 1'); n0 = net.length; await save.click(); await wait(1500);
+  console.log('end<start', await msg(), W(net, n0)); await shot('core-classes-attendance-X-007', '01-end-before-start', save);
+  await f('2026-02-30', '17:00', '18:00', 'Studio 1'); n0 = net.length; await save.click(); await wait(1500);
+  console.log('feb30', await msg(), W(net, n0)); await shot('core-classes-attendance-X-006', '01-invalid-date', save);
+  await f('2026-12-08', '25:00', '26:00', 'Studio 1'); n0 = net.length; await save.click(); await wait(1500);
+  console.log('25:00', await msg(), W(net, n0)); await shot('core-classes-attendance-X-006', '02-invalid-time', save);
+  await f('2026-12-08', '17:00', '18:00', '<img src=x onerror=alert(1)> Studio 1'); n0 = net.length; await save.dblclick(); await wait(4000);
+  console.log('valid dbl', await msg(), W(net, n0)); await shot('core-classes-attendance-X-028', '01-double-tap-save');
+  console.log('after save screen', (await texts()).slice(60, 900));
+};

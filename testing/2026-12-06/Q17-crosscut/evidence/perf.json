@@ -1,0 +1,104 @@
+{
+ "cold / normal": {
+  "usableMs": 700,
+  "ttfb": 257,
+  "dcl": 536,
+  "load": 538,
+  "fcp": 572,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "cold / fast3g": {
+  "usableMs": 4869,
+  "ttfb": 442,
+  "dcl": 3039,
+  "load": 3041,
+  "fcp": 3060,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "cold / slow": {
+  "usableMs": 16463,
+  "ttfb": 630,
+  "dcl": 10613,
+  "load": 10615,
+  "fcp": 10652,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "cold /parent normal": {
+  "usableMs": 599,
+  "ttfb": 223,
+  "dcl": 454,
+  "load": 457,
+  "fcp": 492,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "cold /parent fast3g": {
+  "usableMs": 4870,
+  "ttfb": 386,
+  "dcl": 3027,
+  "load": 3030,
+  "fcp": 3080,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "cold /parent slow": {
+  "usableMs": 16434,
+  "ttfb": 622,
+  "dcl": 10585,
+  "load": 10586,
+  "fcp": 10612,
+  "requests": 4,
+  "transferKB": 725
+ },
+ "largestAssets": [
+  "Script /_expo/static/js/web/index-0b32a3396beea74bf76bfbbe89ea08aa.js 472KB transferred",
+  "Font BricolageGrotesque 250KB"
+ ],
+ "coachSignin": {
+  "toTodayMs": 1373,
+  "toDataMs": 2672,
+  "requestsUntilIdle": 56
+ },
+ "coachTabs": {
+  "Schedule": {
+   "ms": 53,
+   "requests": 5
+  },
+  "Post": {
+   "ms": 48,
+   "requests": 5
+  },
+  "Students": {
+   "ms": 51,
+   "requests": 0
+  },
+  "Fees": {
+   "ms": 42,
+   "requests": 0
+  },
+  "Today": {
+   "ms": 34,
+   "requests": 0
+  }
+ },
+ "offlineAction": {
+  "message": [
+   "You are offline. Saved data may be out of date. Changes are refused or kept as drafts.",
+   "Could not save the follow-up. You may have 200 open already.",
+   "Parent connections"
+  ],
+  "titleKept": "QA-q17 offline follow-up",
+  "spinnerStuck": false,
+  "recoveredAfterOnline": true,
+  "duplicates": 1
+ },
+ "parentOffline": {
+  "offlineMsg": [],
+  "childStillShown": true,
+  "afterOnlineMsg": [],
+  "childAfter": true
+ }
+}

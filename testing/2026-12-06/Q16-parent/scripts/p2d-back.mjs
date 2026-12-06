@@ -1,0 +1,24 @@
+import { BASE, state, launch, page, shot, note, flush, result } from './lib.mjs';
+const b = await launch(); const p = await page(b);
+const by = (n) => p.getByRole('button', { name: n, exact: true }); const lbl = (n) => p.getByLabel(n, { exact: true });
+const body = async () => (await p.locator('body').innerText());
+await p.goto(BASE + '/parent/signup', { waitUntil: 'networkidle' });
+await p.goto(BASE + '/parent', { waitUntil: 'networkidle' });
+await lbl('Email address').fill(state.parentA); await lbl('Password').fill(state.pw); await by('Sign in').click();
+await p.getByRole('tab', { name: 'Choose child ' + state.childA, exact: true }).waitFor({ timeout: 25000 });
+await p.goto(BASE + '/parent', { waitUntil: 'networkidle' }); await p.getByRole('tab', { name: 'Choose child ' + state.childA, exact: true }).waitFor({ timeout: 25000 });
+await by('My family setup').click(); await by('Sign out').click(); await p.waitForTimeout(1500);
+const c = p.getByRole('button', { name: /^Sign out$/ }).last(); if (await c.isVisible().catch(() => false)) await c.click();
+await by('Sign in').waitFor({ timeout: 15000 });
+await p.goBack(); await p.waitForTimeout(4000); const t1 = await body(); note('back1', p.url() + ' :: ' + t1.slice(0, 150).replace(/\n/g, ' | '));
+await shot(p, 'core-parent-identity-X-011', '05-back-1');
+await p.goBack(); await p.waitForTimeout(4000); const t2 = await body(); note('back2', p.url() + ' :: ' + t2.slice(0, 150).replace(/\n/g, ' | '));
+await shot(p, 'core-parent-identity-X-011', '06-back-2');
+await p.goForward(); await p.waitForTimeout(4000); const t3 = await body(); note('fwd', p.url() + ' :: ' + t3.slice(0, 150).replace(/\n/g, ' | '));
+const ev = await shot(p, 'core-parent-identity-X-011', '07-forward');
+// probe REST without token for family tables
+const anon = await p.evaluate(async () => { const r = await fetch('https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=*', { headers: { apikey: 'sb_publishable_d0oW2BYcoiVac4-HOe4otQ_xpkLubU5' } }); return r.status + ' ' + (await r.text()).slice(0, 120); });
+note('anon', anon);
+const leak = [t1, t2, t3].some(t => t.includes(state.childA));
+result('core-parent-identity-X-011', !leak ? 'PASS' : 'FAIL', `After sign-out: Back/Back/Forward through /parent and /parent/signup show only sign-in/sign-up screens, never ${state.childA}; signed-out REST read of family_children: ${anon}`, ev);
+flush('p2d-back'); await b.close();

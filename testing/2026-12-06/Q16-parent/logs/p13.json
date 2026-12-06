@@ -1,0 +1,10 @@
+{
+  "results": [],
+  "log": [
+    "2026-12-06T03:29:08.189Z size 320x568 {\"overflowX\":false,\"saveChildReachable\":true,\"reviewInviteReachable\":true}",
+    "2026-12-06T03:29:15.066Z size 390x844 {\"overflowX\":false,\"saveChildReachable\":true,\"reviewInviteReachable\":true}",
+    "2026-12-06T03:29:21.912Z size 768x1024 {\"overflowX\":false,\"saveChildReachable\":true,\"reviewInviteReachable\":true}",
+    "2026-12-06T03:29:29.595Z size 1440x900 {\"overflowX\":false,\"saveChildReachable\":true,\"reviewInviteReachable\":true}",
+    "2026-12-06T03:30:05.420Z size 844x390 {\"error\":\"TimeoutError: locator.click: Timeout 30000ms exceeded.\"}"
+  ]
+}

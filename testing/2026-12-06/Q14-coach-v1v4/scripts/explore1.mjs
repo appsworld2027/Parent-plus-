@@ -1,0 +1,11 @@
+import { open, BASE, shot, texts, controls, log } from './lib.mjs';
+const { browser, page, diag } = await open();
+const t0 = Date.now();
+await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+await page.getByRole('button', { name: 'Sign in', exact: true }).waitFor({ timeout: 30000 });
+console.log('signin visible ms', Date.now() - t0);
+await shot(page, 'EXP-signin', '01');
+console.log(await texts(page));
+console.log((await controls(page)).join('\n'));
+console.log(JSON.stringify(diag, null, 1));
+await browser.close();
