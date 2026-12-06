@@ -30,14 +30,17 @@ function Button({ title, action, disabled = false, soft = false }: { title: stri
 
 // A single device draft prevents accidental silent replacement. Each save carries
 // its own UUID and revision, so a lost response can be retried without duplication.
-export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: {
-  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void; onDirtyChange: (dirty: boolean) => void;
+export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange }: {
+  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void;
+  /** QA-DEF-1903: a waiting voice draft chosen in Needs you opens straight on its review. */
+  voiceDraft?: PendingDraft | null; onVoiceDraftHandled?: () => void; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const [context, setContext] = useState(emptyContext);
   const [history, setHistory] = useState<Observation[]>([]);
   const [more, setMore] = useState(false);
   const [ready, setReady] = useState(false);
+  const [reviewDraft, setReviewDraft] = useState<PendingDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
@@ -238,6 +241,12 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const names = (ids: string[]) => ids.map(id => context.students.find(student => student.id === id)?.name ?? 'Student no longer available').join(', ');
   const disabled = busy || photoBusy || parentBusy || storageBlocked;
 
+  useEffect(() => { if (ready && voiceDraft) { setReviewDraft(voiceDraft); onVoiceDraftHandled?.(); } }, [ready, voiceDraft]);
+  if (reviewDraft) {
+    const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
+      upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+  }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
   if (speaking && draft?.batch) {
     const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));

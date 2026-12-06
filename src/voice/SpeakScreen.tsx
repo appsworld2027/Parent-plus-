@@ -10,7 +10,7 @@ import type { PendingDraft, RecordedAudio, ReviewClient } from './service';
 // V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
 // The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
 type Step = 'start' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
-export function SpeakScreen({ batchName, students, upload, makeDraft, online, onClose, client, linkedIds, initialCapped = false }: {
+export function SpeakScreen({ batchName, students, upload, makeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft }: {
   batchName: string; students: { id: string; name: string }[];
   upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   /** Turns a saved recording into the draft to review. Rejects with a message when the draft could not be made (the recording is kept). */
@@ -18,10 +18,12 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, online, on
   online: boolean; onClose: () => void; client?: ReviewClient;
   /** Children whose family is linked (delivery pill). Undefined when the family list could not be read: no pill, nothing guessed. */
   linkedIds?: ReadonlySet<string>; initialCapped?: boolean;
+  /** QA-DEF-1903: open straight on the review of a draft that is already waiting (from Needs you). */
+  initialDraft?: PendingDraft | null;
 }) {
-  const [step, setStep] = useState<Step>('start');
+  const [step, setStep] = useState<Step>(initialDraft ? 'review' : 'start');
   const [capped, setCapped] = useState(initialCapped);
-  const [draft, setDraft] = useState<PendingDraft | null>(null);
+  const [draft, setDraft] = useState<PendingDraft | null>(initialDraft ?? null);
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
   const [sent, setSent] = useState<{ studentId: string; name: string }[]>([]);
   const [outcome, setOutcome] = useState('');
