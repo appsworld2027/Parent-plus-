@@ -1,0 +1,16 @@
+import {start,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const msgs=async()=>{const t=await body(p); return t.split('Student details')[1]?.split('Thoughtful')[0]?.split('\n').filter(l=>/enter|valid|must|digits|age|email|phone|saved|Saved|error|could not|between/i.test(l)).slice(0,10);};
+const go=async()=>{ await tab(p,'Students'); await p.getByText('Add a student',{exact:true}).click(); await p.waitForTimeout(2500); };
+const fill=async(o)=>{ for(const [k,v] of Object.entries(o)) await p.getByLabel(k,{exact:true}).fill(v); };
+const batch=async()=>{ await p.getByText(/^\[ \] QS/).click().catch(()=>{}); };
+await go();
+await fill({'Student name':`Mira <img src=x onerror="window.__q45=2"> Test`,'Age (optional)':`<script>window.__q45=1</script>=1+1`,'Guardian name':'Guardian <script>window.__q45=1</script>','Guardian email':`x'); DROP TABLE students;--@example.test`,'Guardian phone':`<img src=x onerror="window.__q45=2">=1+1`});
+await batch(); await shot(p,'core-roster-X-018--typed'); await p.getByText('Save student',{exact:true}).click(); await p.waitForTimeout(2500); await shot(p,'core-roster-X-018--refused');
+await rec(p,'stu-all-probes',{msgs:await msgs()});
+await fill({'Age (optional)':'8'}); await p.getByText('Save student',{exact:true}).click(); await p.waitForTimeout(2500); await rec(p,'stu-age-ok',{msgs:await msgs()}); await shot(p,'core-roster-X-022--email-refused');
+await fill({'Guardian email':'qa-q40-1525-guardianm@example.test'}); await p.getByText('Save student',{exact:true}).click(); await p.waitForTimeout(2500); await rec(p,'stu-email-ok',{msgs:await msgs()}); await shot(p,'core-roster-X-026--phone-refused');
+await fill({'Guardian phone':'9000045451'}); await p.getByText('Save student',{exact:true}).click(); await p.waitForTimeout(3500); await rec(p,'stu-phone-ok',{msgs:await msgs()}); await shot(p,'core-roster-X-014--saved',true);
+await go(); await fill({'Student name':'Aarav Test','Age (optional)':'9'}); await batch(); await p.getByText('Save student',{exact:true}).click(); await p.waitForTimeout(3500); await rec(p,'stu-aarav',{msgs:await msgs()});
+await tab(p,'Students'); await p.waitForTimeout(2000); await shot(p,'core-roster-X-014--list',true); const t=await body(p); await rec(p,'stu-list',{list:t.slice(t.indexOf('children'),t.indexOf('Add a student'))});
+dump('addstudent'); await b.close();
