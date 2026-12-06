@@ -18,6 +18,12 @@ describe('retryOnceIfTransient', () => {
     await retryOnceIfTransient(run, async () => {});
     expect(run).toHaveBeenCalledTimes(2);
   });
+  it('does not retry a request our own 15-second deadline aborted (SI-06: M11 must show after 15 s, not 30 s)', async () => {
+    let t = 0;
+    const run = vi.fn().mockImplementation(async () => { t += 15_000; return { data: null, error: { message: 'AbortError: The operation was aborted', code: '' } }; });
+    await retryOnceIfTransient(run, async () => {}, () => t);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
   it('classifies failures', () => {
     expect(isTransientFailure({ message: 'TypeError: NetworkError when attempting to fetch resource.', code: '' })).toBe(true);
     expect(isTransientFailure({ message: 'FetchError: aborted', code: '' })).toBe(true);
