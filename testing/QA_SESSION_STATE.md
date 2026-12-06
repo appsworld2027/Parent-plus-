@@ -2,7 +2,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 
 # QA session state (Q chain, the one QA record)
 
-**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q50 (Q36-Q49 taken by Q18 helpers and reviewers, 6 Dec)
+**Updated:** 6 Dec 2026 (Q30) · **Base:** `MM/development` @ `b92bfa8fbfdbcd7546d090139a5d98556232e2e6` · **Preview under test:** GitHub Actions 47607962735, branch alias verified for that run, read-only · **Next Q index:** Q51 (Q36-Q50 taken by Q18 helpers and reviewers, 6 Dec)
 
 
 ## Sessions
@@ -84,6 +84,7 @@ Founder directive (5 Dec 2026 19:12 IST, outranks AGENTS.md per its section 2): 
 |   Q47 | closed | `Claude QA \| Q47 \| Independent reviewer #336` | helper agent | Q18 | none (read-only) | independent review of PR #336 (QA-DEF-507 oracle now matches v4 prototype and src/fees/v3.ts; Q11-KB-01 waitFor fix; pin removals): APPROVE; #336 merged over contract-lock at 53c13353. Follow-ups (non-blocking): 507 check scans page text, timezone edge at month change; KB-01 enterInPasswordSubmits field can over-report | done |
 |   Q48 | closed | `Claude QA \| Q48 \| Fix retest 2` | helper agent | Q18 | qa/q18-retest-2 | retest P28 fixes on MM 87766f14 (dpl_Cx2JaMJAxrD9277YfTyxPqzBqmqe): #334 2003, #335 2007, #342 1901/1906/2603/1910, #351 2002/2008/2510, #357 2404/2405/2409, #343 2408/2504 (SQL not yet applied) | done: merged into ccr at c9f30fa7; 12 PASS (2003 receipts+auth copy, 2007, 1901, 1906, 2603, 1910, 2002, 2008, 2510, 2404, 2405, 2409), 2408/2504 BLOCKED (#343 SQL not applied), 2702 not retested (functions not deployed) |
 |   Q49 | closed | `Claude QA \| Q49 \| Independent reviewer round 2` | helper agent | Q18 | none (read-only) | independent review of the 8 integrated round-2 lanes on ccr (status vocabulary, reasons, screenshots, commit pins, untouched rows, register evidence, secrets, protected paths) | done: CHANGES NEEDED, applied by Q18: 35 evidence paths repointed (B3 fixture-e2e .json→.out, A login-steps.json→.jsonl), 48 R2-D big-data PASS rows downgraded to NOT RUN (host-screen timing only, shared screenshot), 214 shared-screenshot rows labelled; checks 1,2,4,5,8,9 PASS |
+|   Q50 | active | `Claude QA \| Q50 \| Fix retest 3` | helper agent | Q18 | qa/q18-retest-3 | retest on MM b380c026 (dpl_5z1wSYT36QDST5pqQftwXGqA5vVN): 2701, 1904, 1902, 1905, 2702, 2408, 2504, 2004, 2211, 2005, 2006, 2210-fees, 3303, 3304, 3602, 2407; plus write-journeys run 47688115112 for 301/Q20-P02 | running |
 
 Closed (history in Git): Q1 to Q11, Q13; Q19 to Q29 (Q18 helper agents, 6 Dec); Q30 to Q35 (follow-up evidence merged, hosted Dev cycle blocked).
 
