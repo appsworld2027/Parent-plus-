@@ -23,12 +23,13 @@ beforeEach(async () => { await db.exec('reset role; begin'); await db.query(`ins
 afterEach(async () => { await db.exec('reset role; rollback'); });
 describe('QA-DEF-2507 no phone numbers in a case summary', () => {
   it('refuses the QA example and other ways of writing a number', async () => {
-    for (const s of ['Call 9876543210 about pickup', 'Call +91 98765 43210', 'ring 98765-43210 today', 'call 0 9 8 7 6 5 4 3 2 1', 'call ９８７６５４３２１０'])
+    for (const s of ['Call 9876543210 about pickup', 'Call +91 98765 43210', 'ring 98765-43210 today', 'call 9 8 7 6 5 4 3 2 1 0', 'call ９８７６５４３２１０', 'mother 919876543210', 'dad 098765 43210', 'call 987 654 3210', '+91-9876-543-210'])
       expect(await open(s), s).toMatch(/^22023:Remove phone numbers/);
   });
   it('the urgent v2 path is refused the same way', async () => { expect(await open('Call 9876543210', 'open_support_case_v2')).toMatch(/^22023:Remove phone numbers/); });
   it('ordinary summaries with small numbers still open a case', async () => {
-    for (const s of ['Fell at 4:30 pm near gate 2', 'Fee of 1500 unpaid for 2 months', 'Pickup late 3 times in 10 days'])
+    for (const s of ['Fell at 4:30 pm near gate 2', 'Fee of 1500 unpaid for 2 months', 'Pickup late 3 times in 10 days',
+      '06/12/2026 10:30', '₹1,500 ₹2,000 ₹3,000', 'Dates 06-12-2026 and 13-12-2026', 'Paid 1500 2000 3000 on 3 visits', 'Invoice 20261206 for 4500', 'Roll 1234567890 at school'])
       expect(await open(s), s).toBe('ok');
   });
 });

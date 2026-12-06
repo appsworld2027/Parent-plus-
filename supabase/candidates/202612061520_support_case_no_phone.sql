@@ -2,11 +2,13 @@
 -- "Call 9876543210 about pickup". Additive: new helper coach_private.text_has_phone(text) (immutable, no execute for
 -- public/anon/authenticated) and a body replacement of public.open_support_case(uuid,text,text,text) from 202611300076
 -- (same signature and grants) that refuses such a summary with 22023 "Remove phone numbers from the summary...".
--- open_support_case_v2 calls it, so the urgent path is covered too. A phone is 7+ digits in a row, or 10+ digits with
--- up to three separators between them (spaces, dashes, dots, brackets, +); full-width and Indian-script digits count.
+-- open_support_case_v2 calls it, so the urgent path is covered too. A phone has the shape of an Indian mobile number:
+-- optional +91 / 91 / 0, then 10 digits starting 6-9, written together, as 5+5, 3+3+4 or 4+3+3 with one space or hyphen
+-- between groups, or as single digits with spaces; full-width and Indian-script digits count. Dates, times, amounts and
+-- lists of amounts do not match (P28 review of #353).
 -- Existing cases are not changed. Rollback: re-apply open_support_case from 202611300076; drop the helper.
 create or replace function coach_private.text_has_phone(t text) returns boolean language sql immutable set search_path = '' as $$
-  select n ~ '[0-9]{7,}' or n ~ '[0-9]([^[:alpha:][:digit:]]{1,3}[0-9]|[0-9]){9,}'
+  select n ~ '(^|[^0-9])(\+?91[ -]?|0[ -]?)?([6-9][0-9]{9}|[6-9][0-9]{4}[ -][0-9]{5}|[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}|[6-9][0-9]{3}[ -][0-9]{3}[ -][0-9]{3}|[6-9]( [0-9]){9})([^0-9]|$)'
   from (select pg_catalog.translate(coalesce(t, ''),
     '０１２３４５６７８９०१२३४५६७८९০১২৩৪৫৬৭৮৯௦௧௨௩௪௫௬௭௮௯',
     '0123456789012345678901234567890123456789') as n) x
