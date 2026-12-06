@@ -38,10 +38,12 @@ View `problem`. Exact copy: title "Report a problem", sub "Technical details onl
 | S-43 T2 | unit | same | placeholders are acceptable text | PASS |
 | S-43 T3 | unit | same | empty, 500 and 501 characters | PASS |
 | S-43 T4 | unit | same | report body is build line and text | PASS |
-| S-43 T5 | unit | same | sb_secret_ key refused as a token | BLOCKED-BY P28 (defect: not refused today) |
-| S-43 T6 to T13 | unit | same | scrubProblemText: email, number, name, whole word, Indian script, token, idempotent, passes refusal check | BLOCKED-BY P28 (function missing) |
+| S-43 T5 | unit | same | sb_secret_ key refused as a token | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-43 T6 to T13 | unit | same | scrubProblemText: email, number, name, whole word, Indian script, token, idempotent, passes refusal check | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
 | S-43 T14 | component | testing/v4/unit/hardening/S-43-problem-report-preview.test.tsx | e-mail text refused, nothing delivered | PASS |
 | S-43 T15 | component | same | clean text delivered once on double tap | PASS |
 | S-43 T16 | component | same | empty text refused, nothing delivered | PASS |
-| S-43 T17 | component | same | Prepare report shows scrubbed read-only preview, nothing delivered | BLOCKED-BY P28 |
-| S-43 T18 | component | same | only the confirmed preview is delivered | BLOCKED-BY P28 |
+| S-43 T17 | component | same | Prepare report shows scrubbed read-only preview, nothing delivered | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-43 T18 | component | same | only the confirmed preview is delivered | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-43 fail closed | component | tests/component/SupportCasesCard.share-scrub.test.tsx SC-13 to SC-16, tests/support-cases.test.ts SC-17, SC-18 | names unreadable: Prepare refuses, no preview, Share delivers nothing; stale preview discarded; capped-name warning; NFKC and dotless-i matching (G8 review finding, fixed by P96 in #300) | PASS (on branch; MM after #300 merges) |
+| S-43 browser leg | browser | none | Prepare and Share in a real browser | NOT RUN: accepted gap (G8 P96). The card, delivery and name reads are covered browserlessly above; a browser leg adds only the share sheet, which differs per device. |

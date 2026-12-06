@@ -66,11 +66,12 @@ Provisional product decisions (open to reversal by the founder):
 | **AI tool (orchestrator P28 or successor)** | Work the backlog in section 2d in order; open no session before the founder resumes. |
 | **Founder** | On resume: one click each for #294 and #271 when the AI says they are ready (#277 may need one too, depending on backlog item 1). |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P93)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P94)
 All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
 | # | Tag | Session title (exact) | State at stop |
 |---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | Owns the backlog in section 2d |
+|  └ P93 | Closed | `Closed \| P93 \| Test integrity (S-44 sync, register refresh)` | Handover 6 Dec: synced #293/#294 (both merged via #294 4ad87d4; #293 closed as superseded); committed `testing/v4/tools/derive-register.mjs` (tests in `testing/v4/unit/tools/`); REGISTER re-derived at 8c6c805 (after #295): 40 PASS, 6 BLOCKED (S-06, S-27, S-28, S-42 P44; S-15 P42; S-30 P36), 0 fail, 0 not run; `check:v4-clock` +60 and +400 PASS (2964 + 2 expected fail; the +60 attendance time bomb was fixed in e09af98). Next for the lane: re-run `node testing/v4/tools/derive-register.mjs --run` after each lane merge (for example #295 S-16) |
 | P45, P74, P81, P88, P90 | Closed | lane sessions | Handovers received 5 Dec 20:44-21:11 UTC; their content is in section 2d (branches, heads, next steps) |
 
 QA chain (separate from P28): see testing/QA_SESSION_STATE.md
