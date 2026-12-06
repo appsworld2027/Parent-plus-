@@ -1,0 +1,16 @@
+import { launch, shot, text, log, signin, save, btn, stepper, controls } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const clip = t => (t || '').replace(/^.*?☰ \| /, '');
+await page.getByRole('tab', { name: /Students/ }).click(); await page.waitForTimeout(3500);
+await step('search nomatch', async () => { await page.getByLabel(/Search students/).fill('Zzqx'); await btn(page, 'Search').click(); }, 'coach-v3-students-parity-SC-003--no-match');
+await step('search ria', async () => { await page.getByLabel(/Search students/).fill('Ria'); await btn(page, 'Search').click(); }, 'coach-v3-students-parity-SC-003--search-ria');
+await page.getByLabel(/Search students/).fill(''); await btn(page, 'Search').click(); await page.waitForTimeout(1500);
+await step('archived chip', () => btn(page, 'Archived').click(), 'coach-v3-students-parity-SC-002--archived-empty');
+await btn(page, 'All batches').click(); await page.waitForTimeout(1500);
+await step('add open', () => btn(page, 'Add a student').click(), 'core-roster-Q20--add-open');
+R.addControls = { text: JSON.stringify(await controls(page)) };
+save('ros1.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + clip(v.text).slice(0, 900));
+await browser.close();

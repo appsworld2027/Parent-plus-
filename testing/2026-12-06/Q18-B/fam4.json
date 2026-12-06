@@ -1,0 +1,51 @@
+{
+  "R": {
+    "approve unticked": {
+      "ok": false,
+      "ms": 4001,
+      "err": "TimeoutError: locator.click: Timeout 4000ms exceeded.",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | ‹ All families | Ria Test | Pending approval | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | Coach student: Ria Test | Guardian: Ria Parent Test · verified email: qa-q20-r1-parent@example.test | Parent’s child: Ria Test · birth date: not provided | ☐ I verified this guardian and child match. | Approve | Wrong child: reject | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--approve-unticked.png"
+    },
+    "approve": {
+      "ok": false,
+      "ms": 30045,
+      "err": "TimeoutError: locator.dblclick: Timeout 30000ms exceeded.",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | ‹ All families | Ria Test | Pending approval | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | Coach student: Ria Test | Guardian: Ria Parent Test · verified email: qa-q20-r1-parent@example.test | Parent’s child: Ria Test · birth date: not provided | ☑ I verified this guardian and child match. | Approve | Wrong child: reject | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--after.png"
+    },
+    "back list": {
+      "ok": true,
+      "ms": 5242,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Families connected | Updates are only visible inside Parent Plus. | 0/3 | 0 of 3 families connected | 0 updates held for 0 families. | Pinch pots | 0 of 3 connected | 0% | Not connected yet | Aarav Test | Not invited | Invite › | Kiara Test | Not invited | Invite › | Ria Test | Pending approval | Invite › | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--list-after.png"
+    },
+    "kiara open": {
+      "ok": true,
+      "ms": 4742,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | ‹ All families | Kiara Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Kiara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Kiara Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "kiara invite": {
+      "ok": true,
+      "ms": 6281,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | ‹ All families | Kiara Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Kiara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☑ I checked this guardian email for Kiara Test. | Create Parent invitation | Check Parent connection | Invitation created. Share it privately with the intended guardian. | Only the entered verified guardian email can claim this. Single use · expires in 48 hours · replaces older unused invitations. No parent message has been sent. | 7c6cd8a3f5fe43d4b860d67ba1bdc336ce24e1629e404c98abfa44f2c6939fb6 | Copy Parent invitation | Open separate Parent workspace | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-Q20--kiara-invited-detail.png"
+    },
+    "back list 2": {
+      "ok": true,
+      "ms": 5750,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Families connected | Updates are only visible inside Parent Plus. | 0/3 | 0 of 3 families connected | 0 updates held for 0 families. | Pinch pots | 0 of 3 connected | 0% | Not connected yet | Aarav Test | Not invited | Invite › | Kiara Test | Invited | Invite › | Ria Test | Pending approval | Invite › | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-Q20--list-after-invite.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 6383
+      }
+    ]
+  }
+}

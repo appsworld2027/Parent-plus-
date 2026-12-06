@@ -1,0 +1,22 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const menu = async n => { await page.getByRole('tab', { name: /Today/ }).click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Open support and diagnostics' }).click(); await page.waitForTimeout(900); await page.getByText(n, { exact: true }).first().click(); await page.waitForTimeout(4500); };
+await menu('Families');
+await page.getByText('Ria Test').first().click(); await page.waitForTimeout(3000);
+const dump = async () => page.getByRole('button').evaluateAll(es => es.map(e => [e.innerText, e.getAttribute('aria-label'), e.getAttribute('aria-disabled'), e.getAttribute('disabled')]).filter(x => /Approve|reject|verified/i.test(x.join(' '))));
+console.log(await dump());
+console.log(await page.getByRole('checkbox').evaluateAll(es => es.map(e => [e.innerText, e.getAttribute('aria-label'), e.getAttribute('aria-checked')])));
+await page.getByRole('checkbox', { name: /verified the guardian and child/ }).click(); await page.waitForTimeout(800);
+console.log(await dump());
+console.log(await page.getByRole('checkbox').evaluateAll(es => es.map(e => [e.innerText, e.getAttribute('aria-label'), e.getAttribute('aria-checked')])));
+await shot(page, 'coach-w1-families-SC-002--approve-ticked');
+const ab = page.getByRole('button', { name: 'Approve Parent connection for Ria Test' });
+if ((await ab.getAttribute('aria-disabled')) !== 'true') { await ab.dblclick(); await page.waitForTimeout(5000); }
+console.log((await text(page)).replace(/^.*?☰ \| /, '').slice(0, 1200));
+await shot(page, 'coach-w1-families-SC-002--approved');
+await page.getByRole('button', { name: '‹ All families' }).click(); await page.waitForTimeout(3500);
+console.log((await text(page)).replace(/^.*?☰ \| /, '').slice(0, 600));
+await shot(page, 'coach-w1-families-SC-002--list-connected');
+console.log(JSON.stringify(log));
+await browser.close();

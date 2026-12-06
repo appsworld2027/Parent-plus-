@@ -1,0 +1,14 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+const rpc = [];
+page.on('response', async r => { if (r.url().includes('/rpc/') && !/get_coach|list_message|announcement|reactions|parent_requests|safety_flags/.test(r.url())) rpc.push({ status: r.status(), u: r.url().split('/rpc/')[1], body: (await r.text().catch(() => '')).slice(0, 160) }); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+await page.getByRole('tab', { name: /Fees/ }).click(); await page.waitForTimeout(3000);
+await step('open aarav', () => page.getByRole('button', { name: /Aarav Test/ }).first().click(), 'fee-receipts-Q20--invoice-aarav');
+await page.screenshot({ path: '../screenshots/fee-receipts-Q20--invoice-aarav-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+console.log(await page.locator('input,textarea').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.placeholder, e.value])));
+save('fees4.json', { R, log, rpc });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 2000));
+await browser.close();

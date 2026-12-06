@@ -1,0 +1,15 @@
+
+> parentplus-coach@0.14.0 check
+> npm run typecheck && npm test && npm run test:component && npm run check:docs && npm run check:v4-register
+
+
+> parentplus-coach@0.14.0 typecheck
+> tsc --noEmit
+
+
+> parentplus-coach@0.14.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /home/claude/qa-q20
+

@@ -1,0 +1,18 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+const rpc = [];
+page.on('response', async r => { if (r.url().includes('/rpc/') && !/get_coach|list_message|announcement|reactions|parent_requests|safety_flags/.test(r.url())) rpc.push({ status: r.status(), u: r.url().split('/rpc/')[1], body: (await r.text().catch(() => '')).slice(0, 160) }); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+await page.getByRole('tab', { name: /Fees/ }).click(); await page.waitForTimeout(2500);
+await btn(page, 'Create monthly invoices').click(); await page.waitForTimeout(2500);
+await step('pick dec', () => btn(page, 'Dec').click(), 'core-fees-Q20--dec-preview');
+await step('create', () => btn(page, 'Create these invoices').click());
+await step('confirm x2', async () => { await btn(page, 'Confirm fee save').dblclick(); await page.waitForTimeout(5000); }, 'core-fees-Q20--dec-created');
+await step('back', async () => { await btn(page, 'Back to fees').click(); await page.waitForTimeout(2000); await btn(page, 'Dec').click(); await page.waitForTimeout(3000); }, 'fees-v3-parity-Q20--fees-dec');
+await page.screenshot({ path: '../screenshots/fees-v3-parity-Q20--fees-dec-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+save('fees3.json', { R, log, rpc });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 1300));
+console.log(JSON.stringify(rpc));
+await browser.close();

@@ -1,0 +1,16 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper, controls } from './lib.mjs';
+const { browser, page } = await launch();
+const rpc = [];
+page.on('response', async r => { if (r.request().method() !== 'GET' && r.url().includes('/rpc/') && /archive|restore/.test(r.url())) rpc.push({ s: r.status(), u: r.url().split('/rpc/')[1], b: (await r.text().catch(() => '')).slice(0, 160) }); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const clip = t => (t || '').replace(/^.*?☰ \| /, '');
+await page.getByRole('tab', { name: /Students/ }).click(); await page.waitForTimeout(3000);
+await step('archived list', async () => { await btn(page, 'Archived').click(); await page.waitForTimeout(2500); }, 'restore-archived-SC-004--archived-list');
+await step('open archived', async () => { await page.getByText('Ria Test', { exact: true }).first().click(); await page.waitForTimeout(2500); }, 'restore-archived-SC-004--archived-detail');
+await step('restore x2', async () => { await page.getByText(/^Restore Ria Test/).first().dblclick(); await page.waitForTimeout(1500); const c = page.getByText(/^Confirm restore/).first(); if (await c.count()) await c.dblclick(); await page.waitForTimeout(4000); }, 'restore-archived-SC-004--restored');
+await step('list after', async () => { await page.goto(BASE); await page.getByRole('tab', { name: /Students/ }).click({ timeout: 25000 }); await page.waitForTimeout(3500); }, 'restore-archived-SC-004--list-after');
+save('ros6.json', { R, log, rpc });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + clip(v.text).slice(0, 600));
+console.log(JSON.stringify(rpc));
+await browser.close();

@@ -1,0 +1,49 @@
+{
+  "R": {
+    "connect open": {
+      "ok": true,
+      "ms": 2242,
+      "text": "R | Parent Plus | ↻ | Good morning, Ria | Sunday, 6 December | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Save or close your current form before switching spaces. | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | Connect your coach | Close | Choose the child this invitation is for. If this is a different child, create their private family profile here first. No child is matched automatically. | Child receiving this feedback | Choose a child — required | Ria Test | Add a different child | Your verified email, parent name, child name and optional birth date will be shared with the coach for approval. Feedback stays private until that approval. | Coach invitation code | Review coach invitation",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--connect-open.png"
+    },
+    "choose child": {
+      "ok": true,
+      "ms": 2218,
+      "text": "R | Parent Plus | ↻ | Good morning, Ria | Sunday, 6 December | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Save or close your current form before switching spaces. | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | Connect your coach | Close | Choose the child this invitation is for. If this is a different child, create their private family profile here first. No child is matched automatically. | Child receiving this feedback | Choose a child — required | Ria Test | Add a different child | Request a match for Ria Test. Your verified email, parent name, child name and optional birth date will be shared with the coach for approval. Feedback stays private until that approval. | Coach invitation code | Review coach invitation"
+    },
+    "wrong code": {
+      "ok": true,
+      "ms": 2270,
+      "text": "R | Parent Plus | ↻ | Good morning, Ria | Sunday, 6 December | This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status. | Retry family connection | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Save or close your current form before switching spaces. | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | Connect your coach | Close | This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status. | Choose the child this invitation is for. If this is a different child, create their private family profile here first. No child is matched automatically. | Child receiving this feedback | Choose a child — required | Ria Test | Add a different child | Request a match for Ria Test. Your verified email, parent name, child name and optional birth date will be shared with the coach for approval. Feedback stays private until that approval. | Coach invitation code | Review coach invitation",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-003--wrong-code.png"
+    },
+    "right code": {
+      "ok": true,
+      "ms": 2267,
+      "text": "R | Parent Plus | ↻ | Good morning, Ria | Sunday, 6 December | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Save or close your current form before switching spaces. | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore | Connect your coach | Close | Choose the child this invitation is for. If this is a different child, create their private family profile here first. No child is matched automatically. | Child receiving this feedback | Choose a child — required | Ria Test | Add a different child | Request a match for Ria Test. Your verified email, parent name, child name and optional birth date will be shared with the coach for approval. Feedback stays private until that approval. | Coach invitation code | Review coach invitation | QA-q20r1-Academy | Coach student: Ria Test → Your child: Ria Test | This is the right coach and child | Request coach approval",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--review.png"
+    },
+    "confirm": {
+      "ok": true,
+      "ms": 6299,
+      "text": "R | Parent Plus | ↻ | Good morning, Ria | Sunday, 6 December | Connection request sent. Feedback stays private until the coach verifies and approves the guardian and child match. | Dismiss | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | Waiting for coach approval | A new connection for Ria Test is waiting for coach approval. Feedback from that connection stays private; updates from approved connections remain available below. | Check connection approval | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-002--requested.png"
+    }
+  },
+  "log": {
+    "console": [
+      {
+        "url": "https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app/parent/signup",
+        "text": "Failed to load resource: the server responded with a status of 400 ()"
+      }
+    ],
+    "network": [
+      {
+        "status": 400,
+        "method": "POST",
+        "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/preview_parent_link"
+      }
+    ],
+    "timings": []
+  }
+}

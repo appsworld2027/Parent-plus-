@@ -24,6 +24,22 @@ export async function signin(page, email) {
   await page.getByLabel('Password', { exact: true }).fill(PW);
   const t = Date.now();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.waitForTimeout(5000);
+  try { await page.getByRole('tab', { name: /Today/ }).waitFor({ timeout: 25000 }); }
+  catch (e) { await page.screenshot({ path: SHOTS + 'Q20-EXP-signin-failure-' + Date.now() + '.png' }); console.log('SIGNIN FAIL: ' + (await text(page)).slice(0, 600)); throw e; }
   log.timings.push({ step: 'signin', ms: Date.now() - t });
+  await page.waitForTimeout(1500);
+}
+export function stepper(page, R, prefix) {
+  return async function step(name, fn, shotName) {
+    const t = Date.now();
+    try { await fn(); await page.waitForTimeout(2200); R[name] = { ok: true, ms: Date.now() - t, text: await text(page) }; }
+    catch (e) { R[name] = { ok: false, ms: Date.now() - t, err: String(e).split('\n')[0].slice(0, 200), text: await text(page).catch(() => '') }; }
+    if (shotName) R[name].shot = await shot(page, shotName);
+    console.log('## ' + name + (R[name].ok ? '' : ' ERR ' + R[name].err));
+    return R[name].ok;
+  };
+}
+export const btn = (page, n) => page.getByRole('button', { name: n, exact: true }).first();
+export async function controls(page) {
+  return { inputs: await page.locator('input,textarea,select').evaluateAll(es => es.filter(e => e.offsetParent !== null).map(e => e.getAttribute('aria-label') || e.placeholder)), buttons: (await page.getByRole('button').allInnerTexts()).map(s => s.replace(/\n/g, ' ')) };
 }

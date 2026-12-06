@@ -1,0 +1,45 @@
+{
+  "R": {
+    "archived list": {
+      "ok": true,
+      "ms": 4738,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 4 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 4 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | Archived | No batches yet | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/restore-archived-SC-004--archived-list.png"
+    },
+    "open archived": {
+      "ok": true,
+      "ms": 4758,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 4 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Ria Test | Age not provided · Not assessed · record c0b19d58 | Archived. Parent access is off and history is kept. | Safety facts: not provided. This does not mean there are none. | Enrolments | This student is not in a batch yet. | Edit student details | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | No guardian details yet | Safety and health note | Private to you. Parents never see this. | No safety note. | Safety card | Private to you. Use only what the parent shares. | Student photo | No photo was attached. | Restore Ria Test | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/restore-archived-SC-004--archived-detail.png"
+    },
+    "restore x2": {
+      "ok": true,
+      "ms": 7764,
+      "text": "✓ Saved to your workspace | Ria Test is back in your active list. Attendance, feedback and fee history were kept. Invites revoked when Ria Test was archived stay revoked: create a new invite if a parent needs one. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 4 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Ria Test | Ria Test is back in your active list. Attendance, feedback and fee history were kept. Invites revoked when Ria Test was archived stay revoked: create a new invite if a parent needs one. | Age not provided · Not assessed · record c0b19d58 | Safety facts: not provided. This does not mean there are none. | Enrolments | This student is not in a batch yet. | Edit student details | Add batch to this student | Parent connection | Guardian contact: none | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | No guardian details yet | No skill list for these batches yet. Skill lists exist for clay, phonics, art, craft, dance. | Portfolio: Ria Test | Nothing approved for Ria Test yet. | Safety and health note | Private to you. Parents never see this. | 0/500 | Save safety note | Safety card | Private to you. Use only what the parent shares. | Save safety card | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Add photo | Messages | Ria Test's family is not connected yet. Messages start after a parent connects and you approve. | Ria Test · December | This card compares no child with another. | Attendance | No saved attendance | What the class worked on while Ria Test was there | Not recorded | What the coach saw | Nothing noted yet. | One idea for home (optional) | Use a suggested idea | Approve card | Child card: monthly progress report | A short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared. | December 2026 | November 2026 | Archive Ria Test | Back to students | Thoughtful teaching starts with the lit",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/restore-archived-SC-004--restored.png"
+    },
+    "list after": {
+      "ok": true,
+      "ms": 6736,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 5 children · 1 batch | Search students | Search | All batches | Pinch pots | Archived | R | Ria Test | No attendance yet | Pinch pots | › | र | रिया शाह Test | No attendance yet | Pinch pots | › | K | Kiara Test | No attendance yet | Pinch pots | › | A | Aarav Test | No attendance yet | Pinch pots | › | R | Ria Test | No attendance yet | No batches yet | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/restore-archived-SC-004--list-after.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1379
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "s": 200,
+      "u": "restore_student",
+      "b": "0"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const menu = async n => { await page.getByRole('tab', { name: /Today/ }).click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Open support and diagnostics' }).click(); await page.waitForTimeout(900); await page.getByText(n, { exact: true }).first().click(); await page.waitForTimeout(4500); };
+await step('families list', () => menu('Families'), 'coach-w1-families-SC-002--coach-families-pending');
+await step('open ria', () => page.getByText('Ria Test').first().click(), 'coach-w1-families-SC-002--coach-ria');
+await step('refresh', () => btn(page, 'Refresh Parent requests').click(), 'coach-w1-families-SC-002--coach-claim');
+await page.screenshot({ path: '../screenshots/coach-w1-families-SC-002--coach-claim-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+save('fam3.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 1500));
+await browser.close();

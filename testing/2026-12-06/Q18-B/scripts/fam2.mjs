@@ -1,0 +1,17 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const menu = async n => { await page.getByRole('tab', { name: /Today/ }).click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Open support and diagnostics' }).click(); await page.waitForTimeout(900); await page.getByText(n, { exact: true }).first().click(); await page.waitForTimeout(4000); };
+await menu('Families');
+await page.getByText('Invite ›').last().click(); await page.waitForTimeout(2500);
+await step('no email', () => btn(page, 'Create Parent invitation').click(), 'coach-w1-families-SC-001--no-email');
+await step('bad email unchecked', async () => { await page.getByLabel('Invitation guardian email').fill('not-an-email'); await btn(page, 'Create Parent invitation').click(); }, 'coach-w1-families-SC-001--bad-email');
+await step('good email unchecked', async () => { await page.getByLabel('Invitation guardian email').fill('qa-q20-r1-parent@example.test'); await btn(page, 'Create Parent invitation').click(); }, 'coach-w1-families-SC-001--unchecked');
+await step('good email checked', async () => { await page.getByText('I checked this guardian email', { exact: false }).click(); await btn(page, 'Create Parent invitation').dblclick(); await page.waitForTimeout(4000); }, 'coach-w1-families-SC-001--after');
+await page.screenshot({ path: '../screenshots/coach-w1-families-SC-001--after-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+save('fam2.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 1400));
+console.log(JSON.stringify(log.network.slice(0, 10)));
+await browser.close();

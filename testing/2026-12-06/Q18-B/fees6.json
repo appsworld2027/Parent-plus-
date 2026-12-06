@@ -1,0 +1,90 @@
+{
+  "R": {
+    "confirm 500 x2": {
+      "ok": true,
+      "ms": 7248,
+      "text": "✓ Saved to your workspace | Manual payment recorded. This app did not move money or verify a gateway payment. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,000 | Recorded received: ₹500. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record manual payment | Refresh invoice | Back to fees | Receipts | ₹500 | 2026-12-06 · Cash | Recorded 2026-12-06T04:00:37.712283+00:00 · by you | View receipt | Reverse | Pay by UPI · ₹1,000 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1000.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | Preview receipt to this family | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-011--part-payment-after.png"
+    },
+    "reverse open": {
+      "ok": true,
+      "ms": 2229,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,000 | Recorded received: ₹500. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Reverse receipt | A reversal is not a refund. The original is kept. Record the correct entry afterwards if needed. | Reason (required) | Review correction | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    "reverse blank": {
+      "ok": true,
+      "ms": 2225,
+      "text": "! Fees need attention | Enter a correction reason, up to 500 characters. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,000 | Recorded received: ₹500. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Reverse receipt | A reversal is not a refund. The original is kept. Record the correct entry afterwards if needed. | Reason (required) | Review correction | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-012--reverse-no-reason.png"
+    },
+    "reverse reason": {
+      "ok": true,
+      "ms": 8286,
+      "text": "✓ Saved to your workspace | Manual record reversed. The original entry and correction remain in history. No refund was made. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record manual payment | Refresh invoice | Back to fees | Receipts | ₹500 | Reversed | 2026-12-06 · Cash | Recorded 2026-12-06T04:00:37.712283+00:00 · by you | Reversed 2026-12-06T04:00:50.788608+00:00. Reason: QA Q20 test entry, wrong amount | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-012--reversed.png"
+    },
+    "back recon": {
+      "ok": true,
+      "ms": 8304,
+      "text": "✓ Saved to your workspace | Manual record reversed. The original entry and correction remain in history. No refund was made. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Reconciliation | Reconciliation 2026-12 | Expected: ₹4,500 | Credit notes: ₹0 | Received: ₹0 | Still to collect: ₹4,500 | 1 receipt reversed | Open reversed receipt 1 of 1 | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-Q20--reconciliation.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 3388
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "status": 200,
+      "u": "get_fee_invoice",
+      "body": "{\"invoice\": {\"id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"due_on\": \"2026-12-10\", \"currency\": \"INR\", \"voided_at\": null,"
+    },
+    {
+      "status": 200,
+      "u": "get_fee_payment_target",
+      "body": "{\"vpa\": \"qa-q20b@okfictional\", \"note\": \"Pinch pots 2026-12\", \"payee\": \"QA Q20 Studio\", \"invoice_id\": \"186e4443-268c-46c1"
+    },
+    {
+      "status": 200,
+      "u": "record_manual_fee_payment",
+      "body": "\"a48fae2a-ebd6-4f58-8a23-2685300818d6\""
+    },
+    {
+      "status": 200,
+      "u": "get_fee_invoice",
+      "body": "{\"invoice\": {\"id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"due_on\": \"2026-12-10\", \"currency\": \"INR\", \"voided_at\": null,"
+    },
+    {
+      "status": 200,
+      "u": "get_fee_payment_target",
+      "body": "{\"vpa\": \"qa-q20b@okfictional\", \"note\": \"Pinch pots 2026-12\", \"payee\": \"QA Q20 Studio\", \"invoice_id\": \"186e4443-268c-46c1"
+    },
+    {
+      "status": 200,
+      "u": "reverse_manual_fee_payment",
+      "body": "\"a48fae2a-ebd6-4f58-8a23-2685300818d6\""
+    },
+    {
+      "status": 200,
+      "u": "get_fee_invoice",
+      "body": "{\"invoice\": {\"id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"due_on\": \"2026-12-10\", \"currency\": \"INR\", \"voided_at\": null,"
+    },
+    {
+      "status": 200,
+      "u": "get_fee_payment_target",
+      "body": "{\"vpa\": \"qa-q20b@okfictional\", \"note\": \"Pinch pots 2026-12\", \"payee\": \"QA Q20 Studio\", \"invoice_id\": \"186e4443-268c-46c1"
+    },
+    {
+      "status": 200,
+      "u": "fee_reconciliation",
+      "body": "{\"month\": \"2026-12\", \"reversed\": [{\"reason\": \"QA Q20 test entry, wrong amount\", \"invoice_id\": \"186e4443-268c-46c1-ab86-2"
+    }
+  ]
+}

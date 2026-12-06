@@ -1,0 +1,15 @@
+import { BASE, launch, shot, text, log, signin, save, btn, stepper } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const menu = async n => { await page.getByRole('tab', { name: /Today/ }).click(); await page.waitForTimeout(700); await page.getByRole('button', { name: 'Open support and diagnostics' }).click(); await page.waitForTimeout(900); await page.getByText(n, { exact: true }).first().click(); await page.waitForTimeout(4000); };
+await step('settings inner', async () => { await menu('Settings and account'); await btn(page, 'Settings').click(); }, 'account-export-closure-V4-S-45--settings');
+await page.screenshot({ path: '../screenshots/account-export-closure-V4-S-45--settings-full.png', fullPage: true });
+await step('families', () => menu('Families'), 'coach-w1-families-SC-001--before');
+await step('invite ria', () => page.getByText('Invite ›').last().click(), 'coach-w1-families-SC-001--invite-open');
+await page.screenshot({ path: '../screenshots/coach-w1-families-SC-001--invite-full.png', fullPage: true });
+console.log(await page.getByRole('button').allInnerTexts());
+console.log(await page.locator('input,textarea').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.placeholder])));
+save('fam.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').replace(/^.*?☰ \| /, '').slice(0, 1500));
+await browser.close();
