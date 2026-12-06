@@ -26,10 +26,10 @@ import { CorrectionBox, HistoryPanel } from './AttendanceCorrection';
 import { changedMarks, correctionProblem } from './history';
 import { cancelNote, cancelProblem, affectedFamiliesText, savedAttendanceWarning, CANCEL_REASON_MAX } from './cancel';
 import { instructorFor, instructorLine, instructorProblem } from './instructor';
-import { NOT_TOLD, QUEUED_ONCE, noticeHeld, sendNoticeLabel } from './cancelNotice';
+import { NOT_TOLD, QUEUED_ONCE, RESTORED, RESTORE_ASK, RESTORE_NOT_TOLD, RESTORE_SEND, noticeHeld, sendNoticeLabel } from './cancelNotice';
 import { noticeKey } from './unwell';
 import { cancelClass, markNoticeSent, setClassInstructor, classFailure, correctAttendance, loadAttendance, loadBatchHistory, loadClasses, loadScheduleOverview, loadSessionSignals, saveAttendance, saveClass } from './service';
-import { OVERVIEW_CAP, classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from './scheduleView';
+import { ATTENDANCE_NOT_YET, OVERVIEW_CAP, attendanceOpen, classChip, classSubtitle, dateStrip, dayLabel, missingAttendance, weeklyRhythm } from './scheduleView';
 import { RepeatClassesCard } from './RepeatClassesCard';
 import { HolidaysCard } from '../holidays/HolidaysCard';
 import { fillLabel, suggestedMarks } from './smartDefaults';
@@ -86,6 +86,8 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [repeatBatch, setRepeatBatch] = useState('');
   const [unsent, setUnsent] = useState<Notice[]>([]);
   const [cancelledHere, setCancelledHere] = useState<ReadonlySet<string>>(new Set()), [sentHere, setSentHere] = useState<ReadonlySet<string>>(new Set());
+  // QA-DEF-2602: restored classes whose families were told about the cancel, with the "on again" notice the coach may choose to send.
+  const [restoredHere, setRestoredHere] = useState<ReadonlyMap<string, Notice>>(new Map());
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
   const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
@@ -118,6 +120,30 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       }
       await markNoticeSent(session.id); setSentHere(x => new Set(x).add(session.id)); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
     } catch { setError('The notice could not be sent, so families have not been told. Tap Send notice again.'); }
+    finally { saving.current = false; setBusy(false); }
+  }
+  // S-34 / QA-DEF-2602: restore sends nothing by itself. If families were told about the cancel, the coach chooses to tell them it is on again;
+  // that notice goes once (send_batch_announcement, same per-class key on a retry), in the app only.
+  async function restoreClass(session: ClassSession) {
+    if (saving.current) return; saving.current = true; setBusy(true); setError(''); setNotice('');
+    const told = session.notice_state === 'sent' || sentHere.has(session.id);
+    try {
+      const after = withStatus(session, 'scheduled', academy.timezone);
+      await saveClass(academy.id, after, academy.timezone);
+      const n = told ? changeNotice(session, after, batchNames()[session.batch_id] ?? 'Class', session.starts_at, academy.timezone, new Date()) : null;
+      setRestoredHere(m => { const x = new Map(m); if (n) x.set(session.id, n); else x.delete(session.id); return x; });
+      setSentHere(x => { const y = new Set(x); y.delete(session.id); return y; }); setCancelledHere(x => { const y = new Set(x); y.delete(session.id); return y; });
+      setNotice(RESTORED, { kind: 'success', title: 'Class restored' });
+    } catch (failure) { setError(classFailure(failure, 'The class was not restored. Refresh and retry.')); onViewChange(); }
+    finally { saving.current = false; setBusy(false); await reload(); }
+  }
+  async function sendRestoreNotice(session: ClassSession, n: Notice) {
+    if (saving.current) return; saving.current = true; setBusy(true); setError(''); setNotice('');
+    try {
+      const r = await supabase!.rpc('send_batch_announcement', { target_batch: n.batchId, message: n.message, key_in: noticeKey(n.batchId, session.id, n.message) }); if (r.error) throw r.error;
+      const row = Array.isArray(r.data) ? r.data[0] as { duplicate?: boolean } | undefined : undefined; if (row?.duplicate !== true) void notifyFamilies(n.batchId, n.message);
+      setRestoredHere(m => { const x = new Map(m); x.delete(session.id); return x; }); setNotice(QUEUED_ONCE, { kind: 'success', title: 'Notice sent' });
+    } catch { setError(RESTORE_NOT_TOLD); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
   }
   // P5-6: cancel one class with a reason. Nothing is sent at cancel time (S-34, v4): the class shows that families have not been told until the coach sends the notice.
@@ -238,6 +264,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       }
       const loaded = await loadAttendance(academy.id, session.id);
       if (loaded.session.status === 'cancelled') throw new Error('Cancelled class');
+      if (!attendanceOpen(loaded.session, new Date().toISOString(), academy.timezone)) { setError(ATTENDANCE_NOT_YET); onViewChange(); return; } // QA-DEF-2601; the server refuses too (22023)
       const latest = await loadClasses(academy.id, localParts(loaded.session.starts_at, academy.timezone).date, academy.timezone);
       setContext(latest);
       const saved = visibleMarks(loaded.session, loaded.marks, latest);
@@ -417,6 +444,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
         {session.status === 'cancelled' && !!session.cancel_reason && <Text style={s.body}>Cancelled: {session.cancel_reason}</Text>}
         {noticeHeld(session, cancelledHere, sentHere) && <><Text style={s.body}>{NOT_TOLD}</Text><Button title={sendNoticeLabel(eligibleStudents(context, session, academy.timezone).length)} disabled={busy || loading} onPress={() => { void sendCancelNotice(session); }} /></>}
         {session.status === 'cancelled' && (sentHere.has(session.id) || session.notice_state === 'sent') && <Text style={s.body}>{QUEUED_ONCE}</Text>}
+        {session.status !== 'cancelled' && restoredHere.has(session.id) && <><Text style={s.body}>{RESTORE_ASK}</Text><Button title={RESTORE_SEND} disabled={busy || loading} onPress={() => { void sendRestoreNotice(session, restoredHere.get(session.id)!); }} /></>}
         <View style={s.row}>
         <Button title={`Attendance for ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading || session.status === 'cancelled'} onPress={() => { void openAttendance(session); }} />
         <Button title={`Edit class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => edit(session)} />
@@ -431,7 +459,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
           <Button title={busy ? 'Cancelling…' : 'Confirm cancel class'} disabled={busy} onPress={() => { void confirmCancel(); }} />
           <Button title="Keep class" disabled={busy} onPress={() => { setCancelling(null); setError(''); }} />
         </View>}
-        {canRestore(session) && <Button title={`Restore class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void setStatus([session], 'scheduled', 'Class restored.'); }} />}
+        {canRestore(session) && <Button title={`Restore class ${batchName(session.batch_id)} at ${localParts(session.starts_at, academy.timezone).time}`} disabled={busy || loading} onPress={() => { void restoreClass(session); }} />}
       </View>)}
       {overview && context && missingAttendance(overview, new Date().toISOString(), academy.timezone).length > 0 && <>
         <Text style={s.section}>Missing attendance</Text>
