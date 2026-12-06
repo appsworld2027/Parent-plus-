@@ -7,10 +7,14 @@ import { supabase } from '../auth/client';
 import { localParts, wallTime, type ClassDraft } from './model';
 import { saveClass } from './service';
 import { loadHolidayDates } from '../holidays/rules';
-import { DEFAULT_WEEKS, createRepeats, planRepeats, type RepeatItem, type RepeatSkip } from './repeat';
+import { DEFAULT_WEEKS, createRepeats, planWeekdays, type RepeatItem, type RepeatSkip } from './repeat';
 
 // Repeating classes for one batch (G2). Preview first; nothing is created until Create is tapped. New classes appear in the Parent schedule like any class; no message is sent.
+// S-15 v4 control (P97): day chips, Start and End, Starting from (today by default; the old card's first date stays possible) and Generate up to, then "Preview dates".
 type Existing = { batch_id: string; starts_at: string };
+// Monday first as in the v4 prototype; Sunday kept so no weekday the old card allowed is lost. Values use 0 = Sunday.
+const DAYS: [number, string, string][] = [[1, 'Mon', 'Monday'], [2, 'Tue', 'Tuesday'], [3, 'Wed', 'Wednesday'], [4, 'Thu', 'Thursday'], [5, 'Fri', 'Friday'], [6, 'Sat', 'Saturday'], [0, 'Sun', 'Sunday']];
+const plusDays = (d: string, k: number) => { const t = Date.parse(`${d}T12:00:00Z`); return Number.isNaN(t) ? d : new Date(t + k * 86_400_000).toISOString().slice(0, 10); };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 async function defaultLoadExisting(academy: string, batch: string, from: string): Promise<Existing[]> {
@@ -20,7 +24,8 @@ async function defaultLoadExisting(academy: string, batch: string, from: string)
 }
 export function RepeatClassesCard({ academy, timezone, batch, batchName, room, loadExisting = (a, b, f) => defaultLoadExisting(a, b, f), save = saveClass, newId = randomUUID, loadHolidays = (a: string) => supabase ? loadHolidayDates(supabase as never, a) : Promise.resolve([] as string[]) }: { academy: string; timezone: string; batch: string; batchName: string; room: string;
   loadExisting?: (academy: string, batch: string, from: string) => Promise<Existing[]>; save?: (a: string, d: ClassDraft, tz: string) => Promise<unknown>; newId?: () => string; loadHolidays?: (academy: string) => Promise<string[]> }) {
-  const [open, setOpen] = useState(false), [date, setDate] = useState(() => localParts(new Date().toISOString(), timezone).date), [start, setStart] = useState('16:00'), [end, setEnd] = useState('17:00'), [weeks, setWeeks] = useState(String(DEFAULT_WEEKS));
+  const [open, setOpen] = useState(false), [date, setDate] = useState(() => localParts(new Date().toISOString(), timezone).date), [start, setStart] = useState('16:00'), [end, setEnd] = useState('17:00');
+  const [until, setUntil] = useState(() => plusDays(date, 7 * (DEFAULT_WEEKS - 1))), [days, setDays] = useState<number[]>([]);
   const [items, setItems] = useState<RepeatItem[] | null>(null), [skipped, setSkipped] = useState<RepeatSkip[]>([]), [error, setError] = useState(''), [notice, setNotice] = useState(''), [busy, setBusy] = useState(false);
   const lock = useRef(false);
   async function preview() {
@@ -30,8 +35,7 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
       try { existing = await loadExisting(academy, batch, (() => { try { return wallTime(date, '00:00', timezone); } catch { return new Date(0).toISOString(); } })()); }
       catch { setError('Could not check existing classes. Nothing was created.'); return; }
       let holidayDates: string[] = [], missed = false; try { holidayDates = await loadHolidays(academy); } catch { missed = true; }
-      const w = /^\d+$/.test(weeks.trim()) ? Number(weeks.trim()) : NaN;
-      const plan = planRepeats({ batch, startDate: date.trim(), startTime: start.trim(), endTime: end.trim(), room, weeks: w }, { timezone, existing, holidayDates, newId });
+      const plan = planWeekdays({ batch, days, from: date.trim(), until: until.trim(), startTime: start.trim(), endTime: end.trim(), room }, { timezone, existing, holidayDates, newId });
       if (!plan.ok) { setError(plan.reason); return; }
       setItems(plan.items); setSkipped(plan.skipped); if (missed) setNotice('Your own holidays could not be checked, so none were skipped.');
     } finally { lock.current = false; setBusy(false); }
@@ -48,16 +52,23 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
   if (!open) return <View style={s.card}><Btn label="Repeat a class weekly" soft onPress={() => setOpen(true)} />{!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}</View>;
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Repeat a class weekly</Text>
-    <Text style={s.small}>Pick the first date, the times and how many weeks. You see the list before anything is created.</Text>
-    <TextInput accessibilityLabel="First class date" value={date} onChangeText={v => { setDate(v); setItems(null); }} placeholder="First class date (YYYY-MM-DD)" style={s.input} />
-    <TextInput accessibilityLabel="Start time" value={start} onChangeText={v => { setStart(v); setItems(null); }} placeholder="Start time (HH:MM)" style={s.input} />
-    <TextInput accessibilityLabel="End time" value={end} onChangeText={v => { setEnd(v); setItems(null); }} placeholder="End time (HH:MM)" style={s.input} />
-    <TextInput accessibilityLabel="Number of weeks" value={weeks} onChangeText={v => { setWeeks(v); setItems(null); }} placeholder="Number of weeks (1 to 12)" style={s.input} />
-    <Btn label="Preview repeating classes" disabled={busy} onPress={() => { void preview(); }} />
+    <Text style={s.small}>Preview first. Retrying creates no duplicates.</Text>
+    <Text style={s.label}>Days</Text>
+    <View style={s.chips}>{DAYS.map(([v, short, long]) => { const on = days.includes(v); return <Pressable key={v} accessibilityRole="button" accessibilityLabel={long} aria-pressed={on} accessibilityState={{ selected: on, disabled: busy }} disabled={busy} onPress={() => { setDays(d => on ? d.filter(x => x !== v) : [...d, v]); setItems(null); }} style={[s.chip, on && s.chipOn]}><Text style={on ? s.chipTextOn : s.chipText}>{short}</Text></Pressable>; })}</View>
+    <Text style={s.label}>Start</Text>
+    <TextInput accessibilityLabel="Start time" value={start} onChangeText={v => { setStart(v); setItems(null); }} placeholder="HH:MM" style={s.input} />
+    <Text style={s.label}>End</Text>
+    <TextInput accessibilityLabel="End time" value={end} onChangeText={v => { setEnd(v); setItems(null); }} placeholder="HH:MM" style={s.input} />
+    <Text style={s.label}>Starting from</Text>
+    <TextInput accessibilityLabel="Starting from" value={date} onChangeText={v => { setDate(v); setItems(null); }} placeholder="YYYY-MM-DD" style={s.input} />
+    <Text style={s.label}>Generate up to</Text>
+    <TextInput accessibilityLabel="Generate up to" value={until} onChangeText={v => { setUntil(v); setItems(null); }} placeholder="YYYY-MM-DD (up to 12 weeks)" style={s.input} />
+    <Btn label="Preview dates" disabled={busy} onPress={() => { void preview(); }} />
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
     {!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     {items && <View>
       <Text style={s.bold}>{items.length ? `${items.length} ${items.length === 1 ? 'class' : 'classes'} will be created` : 'No classes to create'}</Text>
+      {!items.length && <Text style={s.small}>Nothing new: they already exist or fall on holidays.</Text>}
       {items.map(i => <Text key={i.draft.id} style={s.small}>{i.date} · {i.startTime} to {i.endTime}</Text>)}
       {skipped.map(k => <Text key={k.date} style={s.small}>Skipped: {k.date} ({k.reason === 'holiday' ? `holiday, ${k.detail}` : k.reason === 'already scheduled' ? 'already scheduled' : 'clock change'})</Text>)}
       {items.length > 0 && <Btn label={`Create ${items.length} ${items.length === 1 ? 'class' : 'classes'}`} disabled={busy} onPress={() => { void create(); }} />}
@@ -65,5 +76,6 @@ export function RepeatClassesCard({ academy, timezone, batch, batchName, room, l
     <Btn label="Close" soft disabled={busy} onPress={() => { setOpen(false); setItems(null); setError(''); }} />
   </View>;
 }
-const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', marginTop: 8 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 },
+const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12 }, title: { color: c.text, fontWeight: '700', fontSize: 18 }, bold: { color: c.text, fontWeight: '700', marginTop: 8 }, small: { color: c.text, opacity: 0.7, marginTop: 4 }, err: { color: '#B3261E', marginTop: 8 }, label: { color: c.text, fontWeight: '600', marginTop: 10 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }, chip: { borderWidth: 1, borderColor: c.text, borderRadius: 999, paddingVertical: 8, paddingHorizontal: 12, minWidth: 44, alignItems: 'center' }, chipOn: { backgroundColor: c.text }, chipText: { color: c.text, fontWeight: '600' }, chipTextOn: { color: c.surface, fontWeight: '600' },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 10, padding: 10, marginTop: 6, color: c.text }, btn: { backgroundColor: c.text, borderRadius: 12, padding: 12, marginTop: 8, alignItems: 'center' }, btnText: { color: c.surface, fontWeight: '700' }, soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' } });
