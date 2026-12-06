@@ -7,7 +7,9 @@ type Query = { select(cols: string): Query; eq(col: string, v: unknown): Query; 
 export type OwnSlotClient = { from(table: string): Query };
 export type OwnSlotsResult = { ok: true; slots: OwnSlot[] } | { ok: false };
 const LIMIT = 200;
-const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number.isFinite(Date.parse(`${d}T00:00:00Z`));
+const isDateShape = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+// QA-DEF-1910: Date.parse rolls 2026-02-30 over to 2 March, so a date is real only when it round-trips unchanged.
+const isDate = (d: string) => { if (!isDateShape(d)) return false; const t = Date.parse(`${d}T00:00:00Z`); return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d; };
 const hhmm = (t: unknown) => typeof t === 'string' && /^\d{2}:\d{2}/.test(t) ? t.slice(0, 5) : null;
 
 export async function loadOwnSlots(client: OwnSlotClient | null | undefined, academy: string, from: string, to: string): Promise<OwnSlotsResult> {
@@ -30,11 +32,12 @@ export async function loadOwnSlots(client: OwnSlotClient | null | undefined, aca
 type Insert = { insert(row: Record<string, unknown>): { select(cols?: string): { single(): PromiseLike<Result> } } };
 export type OwnSlotWriter = { from(table: string): Insert };
 export type OwnSlotInput = { date: string; start: string; end: string; place: string };
-export type AddOwnSlotResult = { ok: true; slot: OwnSlot } | { ok: false; reason: string };
+export type AddOwnSlotResult = { ok: true; slot: OwnSlot } | { ok: false; reason: string; field?: 'date' };
 const isTime = (t: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 export async function addOwnSlot(client: OwnSlotWriter | null | undefined, academy: string, input: OwnSlotInput): Promise<AddOwnSlotResult> {
   const place = input.place.trim();
-  if (!isDate(input.date) || !isTime(input.start) || !isTime(input.end)) return { ok: false, reason: 'Enter a date and a start and end time.' };
+  if (!isDateShape(input.date) || !isTime(input.start) || !isTime(input.end)) return { ok: false, reason: 'Enter a date and a start and end time.' };
+  if (!isDate(input.date)) return { ok: false, reason: 'Enter a real date.', field: 'date' };
   if (input.end <= input.start) return { ok: false, reason: 'The end must be after the start.' };
   if (!place || place.length > 120) return { ok: false, reason: 'Say where or what (up to 120 characters).' };
   const failed = { ok: false as const, reason: 'Could not add the slot. Nothing was saved.' };

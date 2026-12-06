@@ -1,4 +1,4 @@
-// Coach invoice panel: UPI card (S-29) and credit note form (S-31). Loads from the server; the amount is never typed here except a credit.
+// Coach invoice panel: UPI card (S-29) and credit note form (S-31). Loads from the server; the amount is never typed here except a credit. After a credit or confirm the target is reloaded (QA-DEF-2008).
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
@@ -20,14 +20,14 @@ export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { ac
     if (lock.current) return;
     const r = creditInput(amount, reason, balancePaise); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
-    try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage('Credit note recorded.'); onChanged(); }
+    try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage('Credit note recorded.'); onChanged(); await load(); }
     catch { setMessage('Not saved. The balance may have changed. Refresh and try again.'); } finally { lock.current = false; setSaving(false); }
   }
   if (failed) return <View style={s.card}><Text style={s.body}>Payment details could not be loaded.</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
   if (!target) return null;
   return <>
     <UpiPayCard role="coach" target={target} claimId={claim} onClaim={() => claimPaid(invoiceId, randomUUID())}
-      onConfirm={async () => { await confirmClaim(academy, claim!, randomUUID()); onChanged(); }} />
+      onConfirm={async () => { await confirmClaim(academy, claim!, randomUUID()); onChanged(); await load(); }} />
     {balancePaise > 0 && <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>Credit note</Text>
       <Text style={s.body}>This lowers what the family owes. It cannot be more than the balance.</Text>

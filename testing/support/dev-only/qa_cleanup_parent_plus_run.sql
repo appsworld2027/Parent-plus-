@@ -143,6 +143,10 @@ begin
   delete from public.coach_media_consent_events where p_academy is not null and academy_id = p_academy;
   delete from public.coach_photos where p_academy is not null and academy_id = p_academy;
   delete from public.enrolment_pauses where p_academy is not null and academy_id = p_academy;
+  -- QA-DEF-301 (same gap): money v5 rows that point at invoices and the academy go first.
+  delete from public.fee_reminders where p_academy is not null and academy_id = p_academy;
+  delete from public.fee_payment_claims where p_academy is not null and academy_id = p_academy;
+  delete from public.fee_credit_notes where p_academy is not null and academy_id = p_academy;
   delete from public.fee_payment_reversals where p_academy is not null and academy_id = p_academy;
   delete from public.fee_payments where p_academy is not null and academy_id = p_academy;
   delete from public.fee_invoices where p_academy is not null and academy_id = p_academy;
@@ -159,6 +163,9 @@ begin
   delete from public.student_contacts where p_academy is not null and academy_id = p_academy;
   delete from public.enrolments where p_academy is not null and academy_id = p_academy;
   delete from public.students where p_academy is not null and academy_id = p_academy;
+  -- QA-DEF-301: money settings reference the academy and fee plan versions reference batches (no cascade).
+  delete from public.fee_plan_versions where p_academy is not null and academy_id = p_academy;
+  delete from public.academy_payment_settings where p_academy is not null and academy_id = p_academy;
   delete from public.batches where p_academy is not null and academy_id = p_academy;
   delete from public.academies where p_academy is not null and id = p_academy;
 

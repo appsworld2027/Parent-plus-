@@ -12,7 +12,7 @@ import { formatFee } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
-import { canReceipt, receiptNumber, receiptText } from './receipt';
+import { canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
 import { nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
@@ -113,7 +113,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     try {
       const saved = await pendingFees.read(owner, academy.id);
       if (alive.current) { setPending(saved); setPendingDurable(!!saved); setStorageBlocked(false); }
-    } catch { error('The pending fee save on this device could not be read. New fee saves are paused to prevent duplicates. Retry reading it; ask your coding partner if it continues.'); }
+    } catch { error('The pending fee save on this device could not be read. New fee saves are paused to prevent duplicates. Retry reading it; if it continues, contact support.'); }
   }
   useEffect(() => {
     alive.current = true; void readPending(); void reload(filterMonth);
@@ -410,14 +410,14 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {!detail.payments.length && <Text style={s.body}>None recorded.</Text>}
         {detail.payments.map(entry => <View key={entry.id} testID="fee-receipt" style={s.ledger}>
           <View style={s.headline}><Text style={s.title}>{formatFee(entry.amount_paise)}</Text>{entry.reversal && <StatusPill label="Reversed" />}</View>
-          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}{entry.reversal ? ` · reversed: ${entry.reversal.reason}` : ''}</Text>
+          <Text style={s.body}>{receiptDate(entry, academy.timezone)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}{entry.reversal ? ` · reversed: ${entry.reversal.reason}` : ''}</Text>
           {!!entry.reference && <Text style={s.body}>Reference: {entry.reference}</Text>}
           <Text style={s.caption}>Recorded {recordedAtLabel(entry.recorded_at, academy.timezone)} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
           {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
           {receiptOpen === entry.id && canReceipt(entry) && <View style={s.ledger}>
-            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry)}</Text>
-            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry)); }} />
-            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry)); if (link) void Linking.openURL(link); }} />
+            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)}</Text>
+            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); }} />
+            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); if (link) void Linking.openURL(link); }} />
               : <Text style={s.caption}>No parent phone number on file. Use Share, or add a number in Students.</Text>}
             {!!receiptNote && <Text style={s.caption}>{receiptNote}</Text>}
           </View>}

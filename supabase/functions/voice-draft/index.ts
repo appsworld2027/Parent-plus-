@@ -36,7 +36,8 @@ const deps:VoiceDeps={
     const r=await fetch(`${url}/rest/v1/rpc/save_voice_draft`,{method:'POST',headers:service,body:JSON.stringify({target_note:note.id,transcript_text:transcript,detected_language:language,draft_items:rows,unassigned_text:loose}),signal:t()});
     if(!r.ok)throw new Error('save');return {draftId:await r.json()};
   },
-  async deleteAudio(path){const r=await fetch(`${url}/storage/v1/object/voice-notes/${path}`,{method:'DELETE',headers:service,signal:t()});if(!r.ok&&r.status!==404)throw new Error('delete');},
+  // QA-DEF-2702: no Content-Type on a bodiless DELETE (Storage rejects it with 400), same shape as voice-retention storageDeleteRequest.
+  async deleteAudio(path){const r=await fetch(`${url}/storage/v1/object/voice-notes/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'DELETE',headers:{apikey:svc,Authorization:`Bearer ${svc}`},signal:t()});if(!r.ok&&r.status!==404)throw new Error('delete');},
   async queueDeletion(path){const r=await fetch(`${url}/rest/v1/rpc/queue_voice_audio_deletion`,{method:'POST',headers:service,body:JSON.stringify({target_path:path}),signal:t()});if(!r.ok)throw new Error('queue');},
 };
 Deno.serve(createVoiceHandler(deps));
