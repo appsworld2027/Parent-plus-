@@ -36,12 +36,13 @@ View `support` (title "Support and safety", sub "Not an emergency service. In im
 | Test | Level | File | Title | Status now |
 |---|---|---|---|---|
 | S-44 T1 to T5 | component | testing/v4/unit/hardening/S-44-urgent-safeguarding-call-now.test.tsx | urgent sorts first; urgent saved once; failed save keeps text; "not provided"; failed safety load | PASS |
-| S-44 T6 | component | same | permanent "Not an emergency service..." line | BLOCKED-BY P28 |
-| S-44 T7 | component | same | alert failed shows "Call them now. In immediate danger, call 112." | BLOCKED-BY P28 |
-| S-44 T8 | component | same | alert sent shows "Case CASE-105 opened." and no call-now | BLOCKED-BY P28 |
-| S-44 T9 | component | same | "Send alert again" repeats once | BLOCKED-BY P28 |
-| S-44 T10 | component | same | unsaved urgent case also says call now | BLOCKED-BY P28 |
-| S-44 T11 | browser | testing/v4/e2e/S-44-urgent-safeguarding-call-now.spec.ts | emergency notice on the screen | BLOCKED-BY P28 |
-| S-44 T12 | browser | same | failed alert shows call now | BLOCKED-BY P28 |
-| S-44 T13 | browser | same | sent alert shows reference | BLOCKED-BY P28 |
+| S-44 T6 | component | same | permanent "Not an emergency service..." line | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T7 | component | same | alert failed shows "Call them now. In immediate danger, call 112." | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T8 | component | same | alert sent shows "Case CASE-105 opened." and no call-now | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T9 | component | same | "Send alert again" repeats once | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T10 | component | same | unsaved urgent case also says call now | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T11 | browser | testing/v4/e2e/S-44-urgent-safeguarding-call-now.spec.ts | emergency notice on the screen | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T12 | browser | same | failed alert shows call now | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 T13 | browser | same | sent alert shows reference | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-44 retry fail closed | unit | tests/support-cases.test.ts SC-19 | "Send alert again" counts only { alert: 'sent' } (or true) as alerted; null and undefined fail closed (G8 finding, P96 #301) | PASS (on branch; MM after #301 merges) |
 | S-44 T14 to T17 | db | testing/v4/db/hardening/S-44-support-case-private.test.ts | urgent stored; other academy refused; signed out and direct write refused; summary boundaries | PASS |

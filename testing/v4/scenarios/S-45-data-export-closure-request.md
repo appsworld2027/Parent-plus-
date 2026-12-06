@@ -36,16 +36,18 @@ View `settings`, block "Your data". Exact copy: "Request data export", "Request 
 | Test | Level | File | Title | Status now |
 |---|---|---|---|---|
 | S-45 T1 to T6 | db | testing/v4/db/hardening/S-45-data-export-closure-request.test.ts | stored once as received, nothing deleted, duplicates, unknown kind and signed-out, other academy and direct writes, own-academy rows | PASS |
-| S-45 T7 | db | same | unverified requester refused | BLOCKED-BY P28 (defect: owner with unconfirmed e-mail can file a closure request) |
-| S-45 T8 | db | same | received to verified allowed, nothing deleted | BLOCKED-BY P28 (status check allows only 'received') |
+| S-45 T7 | db | same | unverified requester refused | MOVED to `testing/v4/launch/S-45-launch.test.ts` (DEBT-21, launch-only; runs with `npm run check:v4-launch`) |
+| S-45 T8 | db | same | received to verified allowed, nothing deleted | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
 | S-45 T9 | db | same | no deletion in the request code | PASS |
 | S-45 T20 to T22 | db | same | wired closure path (request_account_closure): once, other academy refused, cancel and re-request | PASS |
-| S-45 T23 | db | same | unverified owner refused on the wired closure path | BLOCKED-BY P28 |
+| S-45 T23 | db | same | unverified owner refused on the wired closure path | MOVED to `testing/v4/launch/S-45-launch.test.ts` (DEBT-21, launch-only) |
 | S-45 T10 to T13 | component | testing/v4/unit/hardening/S-45-data-export-closure-card.test.tsx | file keys, empty file, own-academy filter, failed load | PASS |
 | S-45 T14 to T18 | component | same | confirm step, double tap once, already open, received wording, failure | PASS |
-| S-45 T19 | component | same | statusLabel('verified') reads "Verified" | BLOCKED-BY P28 |
+| S-45 T19 | component | same | statusLabel('verified') reads "Verified" | PASS (strict run 6 Dec 2026, P96, MM 4ad87d4) |
+| S-45 one path | component + unit | tests/component/DataRequestsCard.interact.test.tsx ST-05, tests/settings-data-mount.test.ts ST-06/ST-07, tests/component/G6.interact.test.tsx CL-03, EX-04 | Settings mounts DataRequestsCard (real status incl. Verified); backup card has no closure; backup export filtered to own academy (P96 #303) | PASS (on branch; MM after #303 merges) |
+| S-45 browser leg | browser | none | request closure from Settings in a real browser | NOT RUN: accepted gap (G8 P96). The e2e fixture backend has no `account_requests` route; the card and its mount are covered browserlessly above. |
 
-Open questions: the retention period (D-27) is undecided, so no test asserts a deletion date; two parallel implementations exist: `AccountDataCard` (wired in `App.tsx`; table `account_closure_requests`, export includes attendance and notes, no export request is recorded) and `DataRequestsCard` (not imported by any screen; table `account_requests`; export holds students, enrolments, batches). The db tests T1 to T9 cover `account_requests`, T20 to T23 the wired closure path; the component tests T10 to T19 cover `DataRequestsCard`. The builder should keep one and say which; the export-own-academy filter of the wired `AccountDataCard` (`.eq('academy_id', ...)` on every table) is not covered by a V4 test yet.
+Open questions: the retention period (D-27) is undecided, so no test asserts a deletion date. Resolved 6 Dec 2026 (PROVISIONAL decision P28, built by P96 in #303): `account_requests` and `DataRequestsCard` are the one closure path and are mounted in Settings; `AccountDataCard` keeps only the full backup export (own-academy filter covered by EX-04) and no closure; table `account_closure_requests` and its functions stay (additive only) and T20 to T22 still cover them server-side.
 
 ## Launch-only tests (DEBT-21)
 Pre-launch the data-request functions accept an owner without a confirmed e-mail (founder decision, AGENTS.md section 8, '5 Dec 2026 (evening)'). T7 and T23 (unconfirmed e-mail refused) moved verbatim to `testing/v4/launch/S-45-launch.test.ts`; run `npm run check:v4-launch`; move back at launch. They pass today because the product still refuses; they must keep passing at launch.
