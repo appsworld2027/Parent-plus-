@@ -1,0 +1,17 @@
+import { launch, BASE, shot, text, log, save } from './lib.mjs';
+const email = process.argv[2], pw = 'qa q20 lantern meadow orbit 2026';
+const { browser, page } = await launch();
+await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.getByText('Sign up as a Coach').click();
+await page.getByLabel('Email address').fill(email);
+await page.getByLabel('Password', { exact: true }).fill(pw);
+await page.getByLabel('Confirm password').fill(pw);
+await page.getByRole('button', { name: 'Create account' }).click();
+await page.waitForTimeout(6000);
+console.log(await text(page));
+await shot(page, 'Q20-EXP-signup--after');
+await page.waitForTimeout(4000);
+console.log(await text(page));
+await shot(page, 'Q20-EXP-onboarding--before');
+console.log(JSON.stringify(log));
+await browser.close();
