@@ -1,0 +1,31 @@
+(node:22603) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+signup ms 3603
+ONB-500 hits 1 => Coach space | Parent space | ! Workspace needs attention | Your academy could not be saved. Your entries are still here; try again. Reference: PP-IG90FF-1 | Dismiss | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Starting with INR and Asia/Kolkata. | Your academy could not be saved. Your entries are still here; try again. Reference: PP-IG90FF-1 | Create my workspace | Sign out | A little more connected.
+kept name Q41 Fictional Clay Studio r2a
+ONB-offline => Coach space | Parent space | ! Workspace needs attention | Your academy could not be saved. Your entries are still here; try again. Reference: PP-IG90FF-2 | Dismiss | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Starting with INR and Asia/Kolkata. | Your academy could not be saved. Your entries are still here; try again. Reference: PP-IG90FF-2 | Create my workspace | Sign out | A little more connected.
+writes after retry [
+  '200 POST rpc/create_academy',
+  '200 POST rpc/get_coach_feedback_reactions',
+  '200 POST rpc/get_coach_parent_requests',
+  '200 POST rpc/list_message_inbox',
+  '200 POST rpc/get_coach_families'
+]
+TODAY => ✓ Workspace created | Your academy was saved. Loading your workspace… | Dismiss | Coach Plus | Q41 Fictional Clay Studio r2a |  · Owner | 🔔 | ☰ | Good evening | Sunday, 6 Dec | No data | Fees collected | No data | Attendance | No data | Children updated | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak feedback | My week | Only you see this. From other academies it shows time and place only: no children or fees. | No classes this week. | Add your own slot | Date | Start | End | Where or what | Add to My Week | Needs you | All caught up | New requests will show here | Messages | No new messages from families. | Start with one class | Three answers, about a minute. You can change everything later. | Class name | Start time today (24-hour) | First names, one per line | Create my class | No one is marked present until you mark and save. | Follow-ups
+RELOAD head Coach Plus | Q41 Fictional Clay Studio r2a |  · Owner | 🔔 | ☰ | Good evening | Sunday, 6 Dec | No data | Fees collected | No data | Attendance | No data | Children updated | 🎙 Speak your feedback | 
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 40000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('tab', { name: 'Today' }) to be visible[22m
+
+    at /home/claude/qa-q36/testing/2026-12-06/Q18-R2-B2/scripts/s1-onboard-qs.mjs:33:100 {
+  log: [
+    "  - waiting for getByRole('tab', { name: 'Today' }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
