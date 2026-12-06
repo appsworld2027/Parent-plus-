@@ -7,7 +7,7 @@ import type { Pause } from './pauses';
 export function rosterFailure(error: unknown, fallback: string) {
   const code = typeof error === 'object' && error && 'code' in error ? error.code : '';
   const message = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(String(code))
-    ? 'The student-management database update is needed. Your coding partner has the setup script.' : fallback;
+    ? 'This part of Students is not ready on the server yet. Your entries are not lost; try again later.' : fallback;
   let reference = 'unavailable';
   try { reference = diagnostics.record('ROSTER_FAILURE').reference; } catch { /* Preserve the original recovery path. */ }
   return `${message} Reference: ${reference}`;

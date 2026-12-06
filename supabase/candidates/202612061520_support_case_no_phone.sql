@@ -1,0 +1,32 @@
+-- QA-DEF-2507 (P102, 6 Dec 2026): the case summary field says "(no phone numbers)", but open_support_case stored
+-- "Call 9876543210 about pickup". Additive: new helper coach_private.text_has_phone(text) (immutable, no execute for
+-- public/anon/authenticated) and a body replacement of public.open_support_case(uuid,text,text,text) from 202611300076
+-- (same signature and grants) that refuses such a summary with 22023 "Remove phone numbers from the summary...".
+-- open_support_case_v2 calls it, so the urgent path is covered too. A phone is 7+ digits in a row, or 10+ digits with
+-- up to three separators between them (spaces, dashes, dots, brackets, +); full-width and Indian-script digits count.
+-- Existing cases are not changed. Rollback: re-apply open_support_case from 202611300076; drop the helper.
+create or replace function coach_private.text_has_phone(t text) returns boolean language sql immutable set search_path = '' as $$
+  select n ~ '[0-9]{7,}' or n ~ '[0-9]([^[:alpha:][:digit:]]{1,3}[0-9]|[0-9]){9,}'
+  from (select pg_catalog.translate(coalesce(t, ''),
+    '０１２３４５６７８９०१२३४५६७८९০১২৩৪৫৬৭৮৯௦௧௨௩௪௫௬௭௮௯',
+    '0123456789012345678901234567890123456789') as n) x
+$$;
+revoke all on function coach_private.text_has_phone(text) from public, anon, authenticated;
+
+create or replace function public.open_support_case(target_academy uuid, category_in text, urgency_in text, summary_in text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare t text := btrim(coalesce(summary_in, '')); new_id uuid;
+begin
+  if auth.uid() is null then raise exception 'Sign in first' using errcode = '42501'; end if;
+  if not coach_private.owns_academy(target_academy) then raise exception 'Not available' using errcode = '42501'; end if;
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(target_academy::text, 8));
+  if t !~ '[^\s  -​  　﻿]' or char_length(t) not between 1 and 300 then raise exception 'Summary must be 1 to 300 characters' using errcode = '22023'; end if;
+  if coach_private.text_has_phone(t) then raise exception 'Remove phone numbers from the summary. Contact details stay in the child''s profile.' using errcode = '22023'; end if;
+  if category_in is null or category_in not in ('fee','attendance','safety','conduct','other') then raise exception 'Unknown category' using errcode = '22023'; end if;
+  if urgency_in is null or urgency_in not in ('normal','urgent') then raise exception 'Unknown urgency' using errcode = '22023'; end if;
+  if (select count(*) from public.support_cases where academy_id = target_academy and status = 'open') >= 100 then raise exception 'Too many open cases; close some first' using errcode = '22023'; end if;
+  insert into public.support_cases(academy_id, category, urgency, summary, created_by) values (target_academy, category_in, urgency_in, t, auth.uid()) returning id into new_id;
+  return new_id;
+end $$;
+revoke all on function public.open_support_case(uuid,text,text,text) from public, anon;
+grant execute on function public.open_support_case(uuid,text,text,text) to authenticated;
