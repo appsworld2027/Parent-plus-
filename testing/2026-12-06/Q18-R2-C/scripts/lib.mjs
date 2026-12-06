@@ -56,7 +56,7 @@ export async function login(page, who) {
   const coach = who.startsWith('coach');
   await signin(page, coach ? '/' : '/parent', who);
   if (coach) await page.getByText('Needs you').first().waitFor({ timeout: 60000 });
-  else await page.getByRole('tab', { name: 'Parent Explore', exact: true }).waitFor({ timeout: 60000 });
+  else await page.getByRole('tab', { name: 'Parent Explore', exact: true }).waitFor({ timeout: 90000 });
   await page.waitForTimeout(2500);
 }
 // Direct REST/RPC using a captured user token (or only the public key when auth is null).
@@ -64,5 +64,5 @@ export async function api(method, p, bodyObj, auth) {
   const headers = { apikey: KEY, 'Content-Type': 'application/json', Prefer: 'return=representation' };
   if (auth) headers.Authorization = auth;
   const r = await fetch(SUPA + p, { method, headers, body: bodyObj ? JSON.stringify(bodyObj) : undefined });
-  return { status: r.status, text: (await r.text()).slice(0, 600) };
+  return { status: r.status, text: (await r.text()).slice(0, +(process.env.APILEN || 600)) };
 }

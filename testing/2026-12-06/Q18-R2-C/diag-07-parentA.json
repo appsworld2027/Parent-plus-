@@ -1,0 +1,38 @@
+{
+  "notes": [
+    "A attendance (Mira): Class attendance | Choose a class date at the academy. Class times below are shown in UTC. | Refresh attendance | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 14:19 UTC · scheduled | Coach recorded: present | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 17:19 UTC · scheduled | Attendance not recorded | ",
+    "after switch to Ravi with Mira response delayed (1 delayed): Class attendance | Choose a class date at the academy. Class times below are shown in UTC. | Refresh attendance | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 14:19 UTC · scheduled | Coach recorded: late | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 17:19 UTC · scheduled | Attendance not recorded | ",
+    "Ravi selected: true",
+    "Ravi view mentions Mira feedback note: false",
+    "Mira view has Mira feedback: true",
+    "after Thank you: Thank you · sent to coach | Thank you",
+    "after Running late: Running late · sent to coach at 20:54 | Thank you · sent to coach",
+    {
+      "hostile": [
+        {
+          "who": "parentB",
+          "remove": 204,
+          "withdraw": 204,
+          "rename": "[]"
+        },
+        {
+          "who": "coach2",
+          "remove": 204,
+          "withdraw": 204,
+          "rename": "[]"
+        }
+      ],
+      "reaction_unchanged": true,
+      "signals_unchanged": true,
+      "child_after": "[{\"name\":\"Mira Test\"}]",
+      "reaction_after": "[{\"handoff_id\":\"229cd62e-ec5a-40fc-8646-d27618a8b5fd\",\"parent_user_id\":\"40f9c0f8-095f-4cf9-a211-010946942199\",\"academy_id\":\"ca08dcde-cfaf-46f5-a458-007f5390b966\",\"reaction\":\"thanks\",\"reacted_at\":\"2026"
+    },
+    "X-006 reload==second device: true :: Class attendance | Choose a class date at the academy. Class times below are shown in UTC. | Refresh attendance | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 14:19 UTC · scheduled | Coach recorded: present | Q43 Fictional Academy r2c1 · Q43 Clay r2c1 | 2026-12-06 17:19 UTC · scheduled | Attendance not recorded | ",
+    "ERR Error: page.evaluate: SecurityError: Failed to read the 'sessionStorage' property from 'Window': Access is denied for this document.\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+  ],
+  "diag": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}
