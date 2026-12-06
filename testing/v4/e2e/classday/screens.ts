@@ -5,6 +5,8 @@ export const SCREEN_DIR = 'testing/v4/runs/2026-12-05-V4/screens';
 // and capture the visible screen around it (P65 review: S-35 and S-39 were the same top-of-page image).
 export async function snap(page: Page, name: string, focus?: Locator) {
   if (process.env.SCREENS !== '1') return;
-  const toast = page.getByRole('button', { name: 'Dismiss', exact: true }); if (await toast.count() === 1 && await toast.isVisible()) await toast.click(); // no "Signed in" toast in evidence
+  // No toast ("Signed in", "Class cancelled") in evidence. ActionFeedback names its button "Dismiss notification" (the old exact "Dismiss" never matched).
+  const toast = page.getByRole('button', { name: 'Dismiss notification', exact: true });
+  for (let i = 0; i < 5 && await toast.count() > 0; i++) await toast.first().click();
   if (focus) { await focus.scrollIntoViewIfNeeded(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => r(null)))); }
   await page.screenshot({ path: `${SCREEN_DIR}/${name}.png`, fullPage: !focus }); }
