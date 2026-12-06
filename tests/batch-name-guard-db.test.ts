@@ -7,6 +7,7 @@ import { supabaseDatabase } from './support/supabaseDatabase';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, academy, other, b1, b2, b3] = [1, 11, 12, 31, 32, 33].map(id);
+const intruder = id(2);
 let db: PGlite;
 const asOwner = () => db.exec(`reset role; set request.jwt.claim.sub='${owner}'; set role authenticated;`);
 async function code(sql: string, params: unknown[] = []) {
@@ -54,6 +55,16 @@ describe('QA-DEF-2401 one active batch per name', () => {
     expect(await upsert(b1, 'Clay Twins')).toBe('');
     await db.exec('reset role');
     expect(await code('insert into public.batches(id,academy_id,name) values($1,$2,$3)', [b3, other, 'Clay Twins'])).toBe('');
+  });
+  it('P28 review: another user inserting with this academy id gets the RLS refusal (42501), never 23505, and takes no lock', async () => {
+    expect(await upsert(b1, 'Clay Twins')).toBe('');
+    const locks = async () => { await db.exec('reset role'); return Number((await db.query<{ n: number }>("select count(*)::int as n from pg_locks where locktype in ('advisory','tuple') and granted")).rows[0].n); };
+    const before = await locks();
+    await db.exec(`reset role; set request.jwt.claim.sub='${intruder}'; set role authenticated;`);
+    const insert = (name: string) => code('insert into public.batches(id,academy_id,name) values($1,$2,$3)', [b2, academy, name]);
+    expect(await insert('Clay Twins')).toMatch(/^42501:/);
+    expect(await insert('Never Used Name')).toMatch(/^42501:/);
+    expect(await locks()).toBe(before);
   });
   it('existing duplicates (made before the guard) can still be edited without changing the name', async () => {
     await db.exec('reset role; alter table public.batches disable trigger batch_active_name_guard');
