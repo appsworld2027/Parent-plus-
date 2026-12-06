@@ -45,14 +45,16 @@ export function ActionFeedback() {
   }, [notice, dismiss]);
   if (!notice) return null;
   return <View style={s.position}>
-    {/* Use ARIA role, not accessibilityRole=status (unsupported on Android). */}
-    <View testID="action-feedback" role={notice.kind === 'error' ? 'alert' : 'status'}
-      accessibilityLiveRegion={notice.kind === 'error' ? 'assertive' : 'polite'}
-      style={[s.card, notice.kind === 'error' ? s.failure : notice.kind === 'success' ? s.success : s.information]}>
-      <ScrollView style={{ maxHeight: Math.min(280, height * 0.4) }} keyboardShouldPersistTaps="handled">
-        <Text style={s.title}>{notice.kind === 'error' ? '! ' : notice.kind === 'success' ? '✓ ' : 'ⓘ '}{notice.title}</Text>
-        <Text style={s.message}>{notice.message}</Text>
-      </ScrollView>
+    <View style={[s.card, notice.kind === 'error' ? s.failure : notice.kind === 'success' ? s.success : s.information]}>
+      {/* Use ARIA role, not accessibilityRole=status (unsupported on Android). The live region holds only what is announced;
+          an empty title is a plain prototype-v4 note (message only, as in the v4 money screens). */}
+      <View testID="action-feedback" role={notice.kind === 'error' ? 'alert' : 'status'}
+        accessibilityLiveRegion={notice.kind === 'error' ? 'assertive' : 'polite'}>
+        <ScrollView style={{ maxHeight: Math.min(280, height * 0.4) }} keyboardShouldPersistTaps="handled">
+          {!!notice.title && <Text style={s.title}>{notice.kind === 'error' ? '! ' : notice.kind === 'success' ? '✓ ' : 'ⓘ '}{notice.title}</Text>}
+          <Text style={s.message}>{notice.message}</Text>
+        </ScrollView>
+      </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Dismiss notification" onPress={() => dismiss()} style={s.dismiss}>
         <Text style={s.dismissLabel}>Dismiss</Text>
       </Pressable>

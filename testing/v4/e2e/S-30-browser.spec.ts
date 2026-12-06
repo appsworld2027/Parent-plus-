@@ -1,8 +1,7 @@
 // S-30 browser journey: part payment and receipt reversal screens. Reason required, balances shown.
 // Oracle: 05-scenarios.md S-30; prototype v4 views `inv` and `reverse` (exact copy). Fictional data; fixture backend (no real service).
-// Invoice Rs 1,200 with a Rs 500 receipt (balance Rs 700). The v3 Fees screen does the money rules; the v4 copy differs and is BLOCKED-BY P36.
+// Invoice Rs 1,200 with a Rs 500 receipt (balance Rs 700). The Fees screen shows the v4 copy (P99, 6 Dec 2026).
 import { expect, test, type Page } from '@playwright/test';
-import { blockedTest } from './blocked';
 import { openFees, rowOf } from '../../../e2e/support/feesV3';
 import { TODAY, MONTH, addDays } from '../../../e2e/support/feesV3';
 
@@ -51,7 +50,7 @@ test('S-30 B2 a second part payment of Rs 300 leaves "Balance ₹400" with two r
   await expect(page.getByText('Balance ₹400', { exact: true })).toBeVisible();
   await expect(receipts(page)).toHaveCount(2);
   await enter(page, '400.01');
-  await expect(feedback(page)).toContainText('within the outstanding balance');
+  await expect(feedback(page)).toContainText('That is more than the balance.');
   await expect(page.getByRole('button', { name: 'Confirm fee save', exact: true })).toHaveCount(0);
   expect(await fixturePayments(page)).toEqual([{ amount: 50000, reversed: false }, { amount: 30000, reversed: false }]);
   // Boundary: exactly the balance (₹400) is accepted and clears the balance.
@@ -80,7 +79,7 @@ test('S-30 B4 an empty reason and a reason of only spaces are refused: nothing t
   await openReverse(page);
   const review = page.getByRole('button', { name: 'Review correction', exact: true });
   await review.click();
-  await expect(feedback(page)).toContainText('correction reason');
+  await expect(feedback(page)).toContainText('A reason is required.');
   await expect(page.getByRole('button', { name: 'Confirm fee save', exact: true })).toHaveCount(0);
   await page.getByRole('textbox', { name: 'Reason (required)', exact: true }).fill('   ');
   await review.click();
@@ -102,14 +101,14 @@ test('S-30 B5 two receipts (500 and 300): reversing only the ₹300 one gives "B
 });
 test('S-30 B6 a receipt of zero, a negative amount and a future date are refused and nothing is saved', async ({ page }) => {
   await openInvoice(page);
-  await enter(page, '0'); await expect(feedback(page)).toContainText('positive amount');
+  await enter(page, '0'); await expect(feedback(page)).toContainText('Enter an amount above zero');
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('-5');
   await page.getByRole('button', { name: 'Review manual payment', exact: true }).click();
-  await expect(feedback(page)).toContainText('positive amount');
+  await expect(feedback(page)).toContainText('Enter an amount above zero');
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('100');
   await page.getByRole('textbox', { name: 'Received date (YYYY-MM-DD)', exact: true }).fill(addDays(TODAY, 1));
   await page.getByRole('button', { name: 'Review manual payment', exact: true }).click();
-  await expect(feedback(page)).toContainText('valid received date no later than today');
+  await expect(feedback(page)).toContainText('The date cannot be empty or in the future.');
   await expect(page.getByRole('button', { name: 'Confirm fee save', exact: true })).toHaveCount(0);
   expect(await fixturePayments(page)).toEqual([{ amount: 50000, reversed: false }]);
 });
@@ -123,22 +122,22 @@ test('S-30 B7 reversing the only receipt twice is impossible: after the reversal
   expect((await fixturePayments(page)).length).toBe(1);
 });
 
-// ---- Prototype v4 copy the product does not show yet (exact strings from views inv / reverse and actions receipt / doreverse) ----
-blockedTest('P36', 'S-30 B8 the reverse screen says "₹500. A reversal is not a refund. The original is kept." as one line', 'V5', async ({ page }) => {
+// ---- Prototype v4 copy (exact strings from views inv / reverse and actions receipt / doreverse) ----
+test('S-30 B8 the reverse screen says "₹500. A reversal is not a refund. The original is kept." as one line', async ({ page }) => {
   await openInvoice(page); await openReverse(page);
   await expect(page.getByText('₹500. A reversal is not a refund. The original is kept.', { exact: true })).toBeVisible({ timeout: 3000 });
 });
-blockedTest('P36', 'S-30 B9 a blank reason on Reverse says exactly "A reason is required."', 'V5', async ({ page }) => {
+test('S-30 B9 a blank reason on Reverse says exactly "A reason is required."', async ({ page }) => {
   await openInvoice(page); await openReverse(page);
   await page.getByRole('button', { name: 'Review correction', exact: true }).click();
   await expect(feedback(page)).toHaveText('A reason is required.', { timeout: 3000 });
 });
-blockedTest('P36', 'S-30 B10 a reversed receipt line reads "reversed: Cheque bounced" with a "Reversed" pill', 'V5', async ({ page }) => {
+test('S-30 B10 a reversed receipt line reads "reversed: Cheque bounced" with a "Reversed" pill', async ({ page }) => {
   await openInvoice(page); await openReverse(page); await reverseWith(page, 'Cheque bounced');
   await expect(receipts(page).first().getByText('2026-11-03 · UPI (outside app) · reversed: Cheque bounced', { exact: true })).toBeVisible({ timeout: 3000 });
   await expect(receipts(page).first().getByText('Reversed', { exact: true })).toBeVisible({ timeout: 3000 });
 });
-blockedTest('P36', 'S-30 B11 the receipt form has a "Save receipt" button that saves once and says "Receipt saved."', 'V5', async ({ page }) => {
+test('S-30 B11 the receipt form has a "Save receipt" button that saves once and says "Receipt saved."', async ({ page }) => {
   await openInvoice(page);
   await page.getByRole('button', { name: 'Record manual payment', exact: true }).click();
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('300');
@@ -149,11 +148,11 @@ blockedTest('P36', 'S-30 B11 the receipt form has a "Save receipt" button that s
   await expect(page.getByText('Balance ₹400', { exact: true })).toBeVisible({ timeout: 3000 });
   expect(await fixturePayments(page)).toEqual([{ amount: 50000, reversed: false }, { amount: 30000, reversed: false }]);
 });
-blockedTest('P36', 'S-30 B12 a receipt above the balance says "That is more than the balance. Overpayment rules are not decided (D-23)."', 'V5', async ({ page }) => {
+test('S-30 B12 a receipt above the balance says "That is more than the balance. Overpayment rules are not decided (D-23)."', async ({ page }) => {
   await openInvoice(page); await enter(page, '700.01');
   await expect(feedback(page)).toHaveText('That is more than the balance. Overpayment rules are not decided (D-23).', { timeout: 3000 });
 });
-blockedTest('P36', 'S-30 B13 a zero amount says "Enter an amount above zero with up to 2 decimals." and a future date says "The date cannot be empty or in the future."', 'V5', async ({ page }) => {
+test('S-30 B13 a zero amount says "Enter an amount above zero with up to 2 decimals." and a future date says "The date cannot be empty or in the future."', async ({ page }) => {
   await openInvoice(page); await enter(page, '0');
   await expect(feedback(page)).toHaveText('Enter an amount above zero with up to 2 decimals.', { timeout: 3000 });
   await page.getByRole('textbox', { name: 'Amount received (₹)', exact: true }).fill('100');
