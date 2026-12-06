@@ -1,0 +1,28 @@
+14:54:33.105 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:54:33.110 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:54:33.143 DONE 200 /rest/v1/rpc/list_message_inbox []
+14:54:33.150 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:54:36.692 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:54:36.996 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:54:43.282 STOP
+14:54:43.746 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":5,"note_mime":"au
+14:54:47.531 DONE 200 /rest/v1/rpc/create_voice_note "87fd547d-1ad3-42eb-ba48-38afcf95e142"
+14:54:47.539 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/87fd547d-1ad3-42eb-ba48-38afcf95e142.audio ------WebKitFormBoundaryDmZWLLp9lqOzxovh
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundaryDmZWLLp9lqOzxovh
+Content-Disposi
+14:54:50.539 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/87fd547d-1ad3-42eb-ba48-38afcf95e142.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/87fd547d-1ad3-42eb-ba48-38afcf95e142.audio","Id":"79f50aff-8d36-4405-9b6b-f9af639f837a","version":"c1569728-b0c3-4485-b51f-da19e37dcd9b"}
+14:54:50.544 REQ POST /functions/v1/voice-draft {"note":"87fd547d-1ad3-42eb-ba48-38afcf95e142"}
+14:54:50.545 ROUTE hold:25 intercepted
+14:55:17.185 ROUTE server answered 200 after 26640 ms: {"draftId":"a3a122b2-ca7f-4db5-9697-92718b6acb48","noteId":"87fd547d-1ad3-42eb-ba48-38afcf95e142","transcript":"Fictional sample feedback from the test transcri
+14:55:17.187 ROUTE delivered to app at 26642 ms
+14:55:17.189 DONE 200 /functions/v1/voice-draft {"draftId":"a3a122b2-ca7f-4db5-9697-92718b6acb48","noteId":"87fd547d-1ad3-42eb-ba48-38afcf95e142","transcript":"Fictional sample feedback from the test transcriber. Nothing was recognised from the rec
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++8s Making a draft…
++35s Needs assigning (2) | Approve and send in app
