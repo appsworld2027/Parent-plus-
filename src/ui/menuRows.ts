@@ -6,7 +6,7 @@ export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' 
 export type MenuRow = { key: MenuKey; title: string; subtitle: string };
 // Pages shown inside the menu screen (back returns to the menu root).
 export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'notBuilt';
-export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops';
+export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps';
 export type MenuTarget = { type: 'screen'; screen: MenuScreen } | { type: 'view'; view: Exclude<MenuView, 'root' | 'notBuilt'> } | { type: 'notBuilt' };
 
 export const MENU_ROWS: MenuRow[] = [
@@ -72,7 +72,7 @@ const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
   cards: { type: 'screen', screen: 'Students' },
   classpage: { type: 'screen', screen: 'Listing' },
   myweek: { type: 'view', view: 'myweek' },
-  feetypes: { type: 'screen', screen: 'Fees' },
+  feetypes: { type: 'screen', screen: 'Camps' }, // v4 V.feetypes: records-only page with camps (P95)
   quick: { type: 'screen', screen: 'Today' },
 };
 export function menuTarget(key: MenuKey): MenuTarget { return TARGETS[key] ?? { type: 'notBuilt' }; }
