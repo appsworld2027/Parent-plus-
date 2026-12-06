@@ -28,7 +28,7 @@ test('FV3-09 receipts list shows amount, date and "UPI (outside app)"; Reverse n
   await expect(page.getByRole('button', { name: /Correct manual record/ })).toHaveCount(0);
   await receipt.getByRole('button', { name: 'Reverse', exact: true }).click();
   await page.getByRole('button', { name: 'Review correction', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Enter a correction reason');
+  await expect(page.getByTestId('action-feedback')).toContainText('A reason is required.');
   await page.getByRole('textbox', { name: 'Reason (required)', exact: true }).fill('Fictional wrong receipt');
   await page.getByRole('button', { name: 'Review correction', exact: true }).click();
   await page.getByRole('button', { name: 'Confirm fee save', exact: true }).click();

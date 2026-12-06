@@ -1,6 +1,6 @@
 # S-30 Part payment, receipt reversal, reason required
 
-Source: `docs/product/coach-plus-pm-pack/05-scenarios.md` row S-30 (CP-I5); prototype v4 views `inv` and `reverse`. Features: CP-I5. Level: D B. Phase: V5. Owners: P36, P40. Status: **PASS** for the oracle tests (5 Dec 2026); screen legs NOT RUN.
+Source: `docs/product/coach-plus-pm-pack/05-scenarios.md` row S-30 (CP-I5); prototype v4 views `inv` and `reverse`. Features: CP-I5. Level: D B. Phase: V5. Owners: P36, P40. Status: **PASS** for the oracle tests (5 Dec 2026) and the browser legs B1-B13 under `V4_STRICT=1` (6 Dec 2026, P99).
 
 > Pack text: Part payment and receipt reversal: original kept, balance recalculated, reason required.
 
@@ -31,7 +31,7 @@ View `inv`: pills "Balance Rs 700", state Due/Overdue/Paid/Voided; "Receipts" li
 - X3 Safe saving: a retried reversal records once (N4).
 - X5 Access: only the owning coach reverses (N7).
 - X9 History: reversal row holds reason, actor, time; originals never change (N2, N8).
-- Not applicable: X2, X4, X6, X7, X8, X10 because the scenario has no list state, sharing, media or connection state; the offline message belongs to the screen leg NOT RUN.
+- Not applicable: X2, X4, X6, X7, X8, X10 because the scenario has no list state, sharing, media or connection state; the offline message ("Not saved. Your entry is still here.") is NOT RUN: the app keeps the v3 pending-save recovery instead.
 
 ## Tests
 | id | level | file | title | status now |
@@ -39,4 +39,4 @@ View `inv`: pills "Balance Rs 700", state Due/Overdue/Paid/Voided; "Receipts" li
 | S-30-T1..T8 | db | `testing/v4/oracle/money/S-30-part-payment-reversal.test.ts` | part payment, reversal, reason, twice, partial, limits, access, append only | PASS |
 | S-30-T9 | unit (source copy) | same | reverse screen copy | PASS |
 | builder legs | db | `testing/v4/db/money/money-database.test.ts` | builder tests (not independent) | PASS, not counted |
-| S-30-B1 | browser | none yet | Vercel preview of `inv` and `reverse` | NOT RUN |
+| S-30-B1..B13 | browser | `testing/v4/e2e/S-30-browser.spec.ts` | balances, part payments, reversal, reason, v4 copy (reverse line, plain messages, "reversed: <reason>", Save receipt) | PASS (strict, fixture backend) |

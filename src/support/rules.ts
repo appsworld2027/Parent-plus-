@@ -65,16 +65,18 @@ const looksLikePhone = (m: string) => {
   return m.startsWith('+') || /[^0-9]/.test(d) || /^(?:91|0)?[6-9]/.test(d) || /^0/.test(d);
 };
 const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// NFKC folds fullwidth and other compatibility forms; Turkish dotless/dotted i are folded to plain i so lookalikes still match (G8 P96).
+const fold = (x: string) => x.normalize('NFKC').replace(/\u0131/g, 'i').replace(/\u0130/g, 'I');
 function nameTerms(names: string[]): string[] {
   const out = new Set<string>();
   for (const raw of names) {
-    const full = raw.normalize('NFC').trim().replace(/\s+/g, ' '); if (!full) continue; out.add(full);
+    const full = fold(raw).trim().replace(/\s+/g, ' '); if (!full) continue; out.add(full);
     for (const part of full.split(' ')) if ([...part].length >= 3) out.add(part);
   }
   return [...out].sort((a, b) => [...b].length - [...a].length);
 }
 export function scrubProblemText(text: string, names: string[]): string {
-  let t = text.normalize('NFC').replace(EMAIL, '[email]').replace(TOKEN, '[token]').replace(DIGITS, (m, keep) => (keep ? m : looksLikePhone(m) ? '[number]' : m));
+  let t = fold(text).replace(EMAIL, '[email]').replace(TOKEN, '[token]').replace(DIGITS, (m, keep) => (keep ? m : looksLikePhone(m) ? '[number]' : m));
   for (const n of nameTerms(names)) {
     if (['name', 'email', 'number', 'token'].includes(n.toLowerCase())) continue; // placeholders stay stable
     t = t.replace(new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${esc(n).replace(/ /g, '\\s+')}(?![\\p{L}\\p{M}\\p{N}])`, 'giu'), '[name]');

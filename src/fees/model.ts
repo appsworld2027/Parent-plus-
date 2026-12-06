@@ -49,6 +49,18 @@ export function paymentAmount(text: string, balance: number) {
   const amount = parseFee(text);
   return amount !== null && amount > 0 && amount <= balance ? amount : null;
 }
+// Prototype v4 (views `inv` and `reverse`) copy for the receipt form and the reversal. No money moves; no auto-refund (D-23 open).
+export function receiptProblem(text: string, date: string, balance: number, today: string): string | null {
+  const amount = parseFee(text);
+  if (amount === null || amount <= 0) return 'Enter an amount above zero with up to 2 decimals.';
+  if (amount > balance) return 'That is more than the balance. Overpayment rules are not decided (D-23).';
+  if (!validDay(date) || date > today) return 'The date cannot be empty or in the future.';
+  return null;
+}
+export function reverseReasonProblem(reason: string): string | null {
+  if (!reason.trim()) return 'A reason is required.';
+  return reason.length > 500 ? 'Keep the reason to 500 characters or fewer.' : null;
+}
 export function operationSummary(operation: FeeOperation) {
   if (operation.kind === 'invoice') return `Create invoice for ${operation.month.slice(0, 7)}, due ${operation.due}`;
   if (operation.kind === 'collection') return `Record monthly fee for ${operation.month.slice(0,7)} by ${operation.method}`;
