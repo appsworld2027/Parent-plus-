@@ -30,10 +30,12 @@ export function heldNote(count: number, oldestExpiresAt: string | null, now: Dat
   return `${count} ${count === 1 ? 'update is' : 'updates are'} held until this family connects (up to ${HELD_UPDATE_DAYS} days; the oldest expires in ${days} ${days === 1 ? 'day' : 'days'}).`;
 }
 
-// The only text a coach sends. No child name, no feedback, no progress: only who invites, which class and the code.
-export function inviteMessage(coach: string, academy: string, code: string): string {
-  const who = coach.trim() || 'Your coach', where = academy.trim() || 'their class';
-  return `Hi! ${who} invites you to join ${where} on Parent Plus. Open the Parent workspace and use Connect a coach with this code: ${code}`;
+// The only text a coach sends. No child name, no feedback, no progress: only who invites, which class, a link and the code.
+// v4 wording when the Parent workspace link is known (web); the code stays single use and bound to the verified email (P43).
+export function inviteMessage(coach: string, academy: string, code: string, link?: string): string {
+  const who = coach.trim() || 'Your coach', where = academy.trim() || 'their class', url = link?.trim();
+  return url ? `Hi! ${who} invites you to join ${where} on Parent Plus. Open this link to connect: ${url} and enter this code: ${code}`
+    : `Hi! ${who} invites you to join ${where} on Parent Plus. Open the Parent workspace and use Connect a coach with this code: ${code}`;
 }
 
 export type PreviewUpdate = { id: string; kind: string; date: string; text: string };

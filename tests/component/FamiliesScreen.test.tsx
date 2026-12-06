@@ -29,6 +29,20 @@ describe('FamiliesScreen', () => {
     await act(async () => { (host.querySelector('[aria-label="Invite Aditya\'s family"]') as HTMLElement).click(); });
     expect(open).toHaveBeenCalledWith('2');
   });
+  it('S-41 / S-14 connected families are listed under Connected and open the same family screen (disconnect, what this parent sees); left children are not', async () => {
+    load.mockResolvedValue([row('1', 'Ria', 'connected'), row('2', 'Aditya', 'invited'), row('3', 'Kabir', 'left')]);
+    const open = await show();
+    expect(host.textContent).toContain('Connected');
+    expect(host.querySelector('[aria-label="Open Ria\'s family"]')).not.toBeNull();
+    expect(host.querySelector('[aria-label="Open Aditya\'s family"]')).toBeNull();
+    expect(host.querySelector('[aria-label="Open Kabir\'s family"]')).toBeNull();
+    await act(async () => { (host.querySelector('[aria-label="Open Ria\'s family"]') as HTMLElement).click(); });
+    expect(open).toHaveBeenCalledWith('1');
+  });
+  it('no Connected section while nobody is connected', async () => {
+    load.mockResolvedValue([row('2', 'Aditya', 'invited')]); await show();
+    expect(host.querySelector('[aria-label^="Open "]')).toBeNull();
+  });
   it('empty state says everyone is connected', async () => {
     load.mockResolvedValue([row('1', 'Ria', 'connected')]); await show();
     expect(host.textContent).toContain('Everyone is connected.');
