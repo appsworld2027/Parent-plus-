@@ -1,0 +1,10 @@
+import { open, BASE, shot, texts, controls, dump } from './lib.mjs';
+const RUN = process.env.RUN || 'r2a';
+const { browser, page, log } = await open({ vp: { width: 1280, height: 800 }, state: RUN });
+await page.goto(BASE); await page.waitForTimeout(9000);
+console.log('DEVICE2', (await texts(page)).slice(0, 300)); await shot(page, 'core-academy-onboarding-X-014', '02-second-device-1280');
+await page.route(/rest\/v1\/(academy_members|academies|staff_roles|profiles)/, r => r.request().method() === 'GET' ? r.fulfill({ status: 503, body: '{}' }) : r.continue());
+await page.route(/rpc\/(my_staff_academy|staff_role)/, r => r.fulfill({ status: 503, body: '{}' }));
+await page.reload(); await page.waitForTimeout(12000);
+console.log('LOADFAIL =>', (await texts(page)).slice(0, 900)); await shot(page, 'core-academy-onboarding-X-021', '01-load-fails');
+console.log(log.failed.slice(0, 12)); await browser.close();
