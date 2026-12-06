@@ -21,6 +21,6 @@ await shot(page, 'coach-v3-nav-today-SC-001', '01-today');
 console.log('TODAY', await text(page));
 console.log('TABS', await page.getByRole('tab').allInnerTexts());
 console.log('BUTTONS', (await page.getByRole('button').allInnerTexts()).map(s => s.replace(/\n/g, ' ')));
-await ctx.storageState({ path: `../state-${RUN}.json` });
+
 fs.writeFileSync(`../workspace-${RUN}.log.json`, JSON.stringify(log, null, 1));
 await browser.close();

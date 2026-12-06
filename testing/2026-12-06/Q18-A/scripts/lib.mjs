@@ -3,8 +3,8 @@ import { chromium } from '/home/user/Parent-plus-/node_modules/playwright/index.
 export const BASE = process.env.BASE || 'https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app';
 export const OUT = '/home/claude/qa-q19/testing/2026-12-06/Q18-A';
 export async function open(vp = { width: 390, height: 844 }, storage) {
-  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-  const ctx = await browser.newContext({ viewport: vp, storageState: storage });
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const ctx = await browser.newContext({ viewport: vp, storageState: storage, permissions: ['microphone'] });
   const page = await ctx.newPage();
   const log = { console: [], failed: [], pageerror: [] };
   page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') log.console.push(`${m.type()}: ${m.text().slice(0, 300)}`); });
@@ -15,7 +15,7 @@ export async function open(vp = { width: 390, height: 844 }, storage) {
 }
 export const shot = (page, id, step) => page.screenshot({ path: `${OUT}/screenshots/${id}--${step}.png`, fullPage: false });
 export async function text(page) { return (await page.locator('body').innerText()).replace(/\n+/g, ' | ').slice(0, 3000); }
-export const PW = 'Tulip-lantern-orbit-q19';
+export const PW = process.env.Q19_PW; // run-scoped, never committed (scratchpad)
 export const emailFor = (run) => `qa-q19-${run}-coach@example.test`;
 export async function signIn(page, email, pw = PW) {
   await page.goto(BASE);
@@ -23,7 +23,9 @@ export async function signIn(page, email, pw = PW) {
   await page.getByLabel('Password', { exact: true }).fill(pw);
   const t = Date.now();
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.waitForFunction(() => !document.body.innerText.includes('Welcome back.'), null, { timeout: 30000 }).catch(() => {});
-  await page.waitForTimeout(2500);
+  await page.getByRole('tab', { name: /Today/ }).first().waitFor({ timeout: 30000 }).catch(() => {});
+  const ms = Date.now() - t;
+  await page.waitForFunction(() => !/Loading|Checking…/.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+  return ms;
   return Date.now() - t;
 }

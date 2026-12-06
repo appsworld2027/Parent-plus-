@@ -3,7 +3,7 @@ import { open, BASE, shot, text } from './lib.mjs';
 import fs from 'node:fs';
 const RUN = process.env.RUN || 'r1';
 const email = `qa-q19-${RUN}-coach@example.test`;
-const pw = 'Tulip-lantern-orbit-q19';
+const pw = process.env.Q19_PW;
 const { browser, ctx, page, log } = await open();
 const out = { email, steps: [] };
 const step = async (name) => { out.steps.push({ name, t: Date.now(), text: await text(page) }); };
@@ -36,6 +36,6 @@ await page.waitForTimeout(6000); console.log('VALID', await msg(), authReq.slice
 await shot(page, 'login-signup-password-rules-V4-S-01', '07-after-valid-submit');
 await step('after-signup');
 console.log('AFTER', await text(page));
-await ctx.storageState({ path: `../state-${RUN}.json` });
+
 await browser.close();
 fs.writeFileSync(`../signup-${RUN}.json`, JSON.stringify({ out, log, authReq }, null, 1));
