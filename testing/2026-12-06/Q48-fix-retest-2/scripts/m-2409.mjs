@@ -1,5 +1,5 @@
 export default async function({page,L,log}){
-  const {openBatch}=await import(new URL('./nav.mjs',import.meta.url)); await openBatch(page);
+  const {openBatch}=await import(new URL('./nav.mjs?'+Date.now(),import.meta.url)); await openBatch(page);
   log((await L.text(page,500)));
   for (const [n,ph] of [['Trial Ten','9000000202'],['Trial Short','12345'],['Trial None','']]) {
     await page.getByRole('button',{name:'Add a trial request'}).scrollIntoViewIfNeeded(); await page.getByRole('button',{name:'Add a trial request'}).click();
