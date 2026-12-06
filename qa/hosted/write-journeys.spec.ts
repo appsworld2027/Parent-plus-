@@ -54,7 +54,11 @@ const readOnlyRpcs = new Set([
   // Q9 (QA-DEF-901): STABLE SECURITY DEFINER SELECT added by #253 (D-04); caller-scoped via auth.uid().
   'my_staff_academy',
   // Q9: STABLE SECURITY DEFINER read of the caller's own listing (candidate 202611270024); opened by My Class Page.
-  'get_my_provider_listing'
+  'get_my_provider_listing',
+  // Q31 (allow-list drift found on the MM/development preview, 6 Dec): STABLE SECURITY DEFINER reads, caller-scoped.
+  'get_my_coach_page', // candidate 202611290040: caller's own coach page (My Class Page).
+  'announcement_audience', // candidate 202612051320: owner-only batch audience (Today / My week).
+  'list_staff' // candidate 202612051530: owner/admin-only staff list (Staff and roles).
 ]);
 const allowedRpcs = new Set([
   ...readOnlyRpcs,
@@ -73,8 +77,13 @@ const allowedRpcs = new Set([
   'reverse_manual_fee_payment',
   'void_fee_invoice',
   // Q31 (QA-DEF-2007 carry-over): coach sets a future last class date through Students > Leave this batch.
-  'end_enrolment'
+  'end_enrolment',
+  // Q31: called before monthly invoices; only re-syncs existing fee_plan_versions, which a run never creates (no-op).
+  'apply_due_fee_plans'
 ]);
+// Q31: best-effort content-free "connected" push after a Parent approval (src/roster/familiesService.ts notifyConnected).
+// Fictional run accounts register no device; push_sends rows are removed by qa_cleanup_parent_plus_run.
+const allowedPostFunctions = new Set(['/functions/v1/notify-batch']);
 const allowedPostTables = new Set([
   '/rest/v1/batches',
   '/rest/v1/parent_families',
@@ -167,7 +176,7 @@ async function installGuard(page: Page) {
           return;
         }
       }
-      if (method === 'POST' && allowedPostTables.has(url.pathname)) {
+      if (method === 'POST' && (allowedPostTables.has(url.pathname) || allowedPostFunctions.has(url.pathname))) {
         diagnostic.allowedWrites.push(method + ' ' + url.pathname);
         await route.continue();
         return;
@@ -471,7 +480,8 @@ test('core-classes-attendance-X-002 coach creates a class and saves attendance',
   await page.getByRole('radio', { name: studentName + ': present', exact: true }).click();
   await capture(page, 'core-classes-attendance-X-002', 'attendance-before-save');
   await page.getByRole('button', { name: 'Save attendance to class', exact: true }).click();
-  await expect(page.getByText(/Attendance saved to your class\. Present: 1/)).toBeVisible({ timeout: 25000 });
+  // The same line shows inline and in the action-feedback area.
+  await expect(page.getByText(/Attendance saved to your class\. Present: 1/).first()).toBeVisible({ timeout: 25000 });
   await capture(page, 'core-classes-attendance-X-002', 'class-attendance-saved');
 });
 
@@ -544,7 +554,8 @@ test('core-parent-identity-X-002 coach approves the parent and the parent sees t
   await expect(page.getByText('Coach student: ' + studentName, { exact: true })).toBeVisible({ timeout: 25000 });
   await page.getByRole('checkbox', { name: 'I verified the guardian and child match for ' + studentName, exact: true }).click();
   await page.getByRole('button', { name: 'Approve Parent connection for ' + studentName, exact: true }).click();
-  await expect(page.getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true })).toBeVisible({ timeout: 25000 });
+  // v4 claim card (S-13) confirms with "Connected." (plus the held-update count when there are any).
+  await expect(page.getByText(/^Connected\.( \d+ held updates? delivered\.)?$/)).toBeVisible({ timeout: 25000 });
   await capture(page, 'core-parent-identity-X-002', 'coach-approved-parent-connection');
 
   const parentPage = await newPage(browser);
@@ -607,7 +618,7 @@ test('core-fees-X-002 coach creates an invoice, records a synthetic payment, rev
   await page.getByRole('tab', { name: 'Fees', exact: true }).click();
   await page.getByRole('button', { name: 'Open invoice for ' + studentName, exact: true }).click();
   await expect(page.getByText('Voided invoice', { exact: true })).toBeVisible();
-  await expect(page.getByText(new RegExp('Synthetic QA correction ' + runId))).toBeVisible();
+  await expect(page.getByText(new RegExp('Synthetic QA correction ' + runId)).first()).toBeVisible();
   await capture(page, 'core-fees-X-002', 'voided-invoice-history-survives-reload');
 });
 
@@ -616,7 +627,8 @@ test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-si
   await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
   await page.getByRole('button', { name: 'Staff and roles', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Assistants', exact: true })).toBeVisible();
-  await page.getByRole('checkbox', { name: 'Batch ' + batchName, exact: true }).click();
+  // Staff and roles lists "Admin and coaches" first, then "Assistants": both offer per-batch checkboxes; the Assistants one is last.
+  await page.getByRole('checkbox', { name: 'Batch ' + batchName, exact: true }).last().click();
   await page.getByRole('button', { name: 'Create invite link', exact: true }).click();
   const inviteInput = page.getByLabel('Invite link', { exact: true });
   await expect(inviteInput).toBeVisible({ timeout: 20000 });
@@ -716,16 +728,17 @@ function lastDayOfMonth(offset: number) {
   return new Date(istMonthStart(offset + 1).getTime() - 86400000).toISOString().slice(0, 10);
 }
 
-test('Q20-P01 QA-DEF-507 fees month chips follow v4 (previous two months and current)', async ({ page }) => {
-  test.fail(true, 'QA-DEF-507 (open): the Fees chips show the previous, current and next month; v4 shows the previous two and the current month');
+test('Q20-P01 QA-DEF-507 fees month chips follow v4 (previous, current and next month)', async ({ page }) => {
+  // Q18 correction (6 Dec): QA-DEF-507 is not a defect. v4 (TODAY 2026-11-28) shows Oct, Nov, Dec with Nov selected,
+  // i.e. the previous, current and next month, which is what the app renders. No pin.
   await signIn(page, 'coach');
   await page.getByRole('tab', { name: 'Fees', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Fees', exact: true })).toBeVisible({ timeout: 25000 });
-  await capture(page, 'Q20-P01', 'fees-month-chips');
-  for (const offset of [-2, -1, 0]) {
+  for (const offset of [-1, 0, 1]) {
     await expect(page.getByRole('button', { name: monthLabel(offset), exact: true })).toBeVisible({ timeout: 10000 });
   }
-  await expect(page.getByRole('button', { name: monthLabel(1), exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: monthLabel(-2), exact: true })).toHaveCount(0);
+  await capture(page, 'Q20-P01', 'fees-month-chips');
 });
 
 test('Q20-P03 QA-DEF-2003 receipt and reversal times are shown in local format, not raw ISO', async ({ page }) => {
@@ -795,7 +808,7 @@ test('Q20-P04 QA-DEF-2007 a future leave date is visible on the enrolment', asyn
   await page.getByLabel('Last class date in ' + batchName + ' (YYYY-MM-DD)', { exact: true }).fill(leaveOn);
   await capture(page, 'Q20-P04', 'leave-date-before-confirm');
   await page.getByRole('button', { name: 'Confirm leaving ' + batchName, exact: true }).click();
-  await expect(page.getByText(studentName + ' will leave ' + batchName + ' after ' + leaveOn + '. Other batches are not affected.', { exact: true })).toBeVisible({ timeout: 25000 });
+  await expect(page.getByText(studentName + ' will leave ' + batchName + ' after ' + leaveOn + '. Other batches are not affected.', { exact: true }).first()).toBeVisible({ timeout: 25000 });
   await page.reload();
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
   await page.getByRole('button', { name: 'View profile for ' + studentName, exact: true }).click();
@@ -878,6 +891,7 @@ test('coach-v6-feetypes-X-001 QA-DEF-902 Packs, terms and camps opens its record
 });
 
 test('coach-v7-paths-X-001 QA-DEF-902 My Teaching Path opens the per-batch path list, not a general tab (prototype V.paths)', async ({ page }) => {
+  test.fail(true, 'QA-DEF-902 (open for this row): menuRows TARGETS still routes paths to the Students tab; Child cards, Packs and My Class Page are fixed');
   await signIn(page, 'coach');
   await openMenu(page);
   await page.getByRole('button', { name: 'My Teaching Path', exact: true }).click();
