@@ -32,6 +32,7 @@ Wave A after G1: `PP-V4 · orchestrator`, `PP-V4 · L2 voice`, `PP-V4 · L5 mone
 | L7 progress | `src/teachingpath/**`, `src/learning/**`, `src/reports/**`, `src/class-media/**`, `src/photos/**` | 1600-1699 |
 | L8 hardening | `src/support/**`, `src/privacy/**`, `src/account/**`, `src/diagnostics.ts`, audit and export | 1700-1799 |
 Shared files (navigation, theme, types, `supabase/migrations` numbering, test configs, `src/today/needsYou.ts` and `todayTiles.ts`) have one owner at a time: lanes request additions through L1 (UI) or L0 (contracts, configs). Lanes add tile or queue entries through the registry interface L1 exposes, not by editing the shared file.
+Temporary ownership (6 Dec 2026, P96, lane L8): `App.tsx` settings mount only (S-45 `DataRequestsCard`), branch `ai/v8-s45-one-path-20261206`; lane L1 is idle, so no conflict. Ownership returns to L1 when that PR merges.
 Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/`. `e2e/acceptance/**` is never touched.
 
 
