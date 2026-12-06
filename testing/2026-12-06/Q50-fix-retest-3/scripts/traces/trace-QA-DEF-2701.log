@@ -1,0 +1,28 @@
+18:57:13.248 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+18:57:13.310 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+18:57:13.393 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"3aebe673-4fbe-41f2-826a-0d26907817a6","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+18:57:16.697 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"751870b2-50f3-4e58-9d87-36baea27463c"}
+18:57:16.963 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"3aebe673-4fbe-41f2-826a-0d26907817a6","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+18:57:23.356 STOP
+18:57:23.623 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"751870b2-50f3-4e58-9d87-36baea27463c","target_batch":"5b5682ba-e97f-4428-8960-3c555337b56f","target_session":null,"seconds":5,"note_mime":"au
+18:57:23.902 DONE 200 /rest/v1/rpc/create_voice_note "1b0ab2f4-4f1a-4820-b90d-e0d31244dda6"
+18:57:23.911 REQ POST /storage/v1/object/voice-notes/751870b2-50f3-4e58-9d87-36baea27463c/1b0ab2f4-4f1a-4820-b90d-e0d31244dda6.audio ------WebKitFormBoundaryQOxBrJYAvA405HTU
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundaryQOxBrJYAvA405HTU
+Content-Disposi
+18:57:25.095 REQ POST /functions/v1/voice-draft {"note":"1b0ab2f4-4f1a-4820-b90d-e0d31244dda6"}
+18:57:25.096 ROUTE late:50 intercepted
+18:57:25.094 DONE 200 /storage/v1/object/voice-notes/751870b2-50f3-4e58-9d87-36baea27463c/1b0ab2f4-4f1a-4820-b90d-e0d31244dda6.audio {"Key":"voice-notes/751870b2-50f3-4e58-9d87-36baea27463c/1b0ab2f4-4f1a-4820-b90d-e0d31244dda6.audio","Id":"87e474aa-5ec8-4838-b016-a53acc3ea2b4","version":"71c15b2b-6b13-41e9-84a7-ddf496746cfc"}
+18:58:10.095 FAIL /functions/v1/voice-draft net::ERR_ABORTED
+18:58:15.096 ROUTE forwarding to server now
+18:58:22.739 ROUTE server answered 200 after 57643 ms: {"draftId":"08f937c6-7de2-494f-825d-010aa4eac597","noteId":"1b0ab2f4-4f1a-4820-b90d-e0d31244dda6","transcript":"Fictional sample feedback from the test transcri
+18:58:22.748 ROUTE delivered to app at 57652 ms
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++2s Making a draft…
++63s Needs assigning (2) | Approve and send in app

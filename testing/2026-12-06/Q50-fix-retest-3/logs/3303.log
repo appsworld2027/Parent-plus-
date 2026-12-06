@@ -1,0 +1,4 @@
+BEFORE:  ; tiles: 
+OPEN: Cancel today’s classes ; View today's cancelled classes
+AFTER (no reload): 1 class · 1 cancelled ; tiles: 1 Classes today,1 Cancelled,1 Attendance saves
+AFTER RELOAD: 1 class · 1 cancelled ; tiles: 1 Classes today,1 Cancelled,1 Attendance saves
