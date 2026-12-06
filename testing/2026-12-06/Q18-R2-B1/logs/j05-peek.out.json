@@ -1,27 +1,43 @@
 {
   "ok": true,
   "result": {
-    "t": "! Action needs attention | Enter a student name, up to 100 characters. | Dismiss | ‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | Guardian email | Guardian phone | Batches | Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module. | Create a new batch | [✓] Q40 Clay | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Save student and add photo | Save student | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Discard your unsaved changes? | Keep editing to retain this form, or discard it to go back. | Discard changes | Keep editing",
+    "t": "✓ Saved to your workspace | Student saved. | Dismiss | ‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Ria Test | Student saved. | Age not provided · Not assessed · record c9a282ec | Safety facts: not provided. This does not mean there are none. | Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 | Open batch Q40 Fee decimal | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | Asha Test | +910000000001 | Skills: Ria Test | Making friends with clay | ☐ Rolls a coil | ☐ Pinches a pot | Shaping with a plan | ☐ Joins two pieces | ☐ Glazes a piece | Ideas for home | Tick a skill to see ideas for home. | Portfolio: Ria Test | Nothing approved for Ria Test yet. | Safety and health note | Private to you. Parents never see this. | 0/500 | Save safety note | Safety card | Private to you. Use only what the parent shares. | Save safety card | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Add photo | Messages | Ria Test's family is not connected yet. Messages start after a parent connects and you approve. | Ria Test · December | This card compares no child with another. | Attendance | No saved attendance | What the class worked on while Ria Test was there | Not recorded | What the coach saw | Nothing noted yet. | One idea for home (optional) | Use a suggested idea | Approve card | Child card: monthly progress report | A short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared. | December 2026 | November 2026 | Archive Ria Test | Back to students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
     "c": {
       "inputs": [
-        "Student name",
-        "Age (optional)",
-        "Guardian name",
-        "Guardian email",
-        "Guardian phone"
+        "Invitation guardian email",
+        "Safety and health note",
+        "Emergency contact",
+        "Who may pick up",
+        "One idea for home (optional)",
+        "What the class works on next (optional)"
       ],
       "buttons": [
         "Dismiss",
         "‹",
-        "🔔",
+        "🔔 23",
         "☰",
-        "Scan a student list instead",
-        "Create a new batch",
-        "Save student and add photo",
-        "Save student",
-        "Back to students",
-        "Discard changes",
-        "Keep editing"
+        "Open batch Q40 Clay",
+        "Pause",
+        "Leave this batch",
+        "Transfer",
+        "Open batch Q40 Fee decimal",
+        "Pause",
+        "Leave this batch",
+        "Transfer",
+        "Edit student details",
+        "Add batch to this student",
+        "Create Parent invitation",
+        "Check Parent connection",
+        "Refresh Parent requests",
+        "Save safety note",
+        "Save safety card",
+        "Add photo",
+        "Use a suggested idea",
+        "Approve card",
+        "December 2026",
+        "November 2026",
+        "Archive Ria Test",
+        "Back to students"
       ]
     }
   }
