@@ -1,0 +1,6 @@
+Preview https://parent-plus-varcel-885d4b34r-appsworld2027.vercel.app (2026-12-06 04:09 and 04:23 UTC)
+Bundle: /_expo/static/js/web/index-433e034ec85e67d78b5023e8cdf0fe6e.js (1,773,892 bytes)
+grep for sb_secret_, service_role, eyJhbGciOi (JWT), GROQ/gsk_, sk-, ghp_, glpat-, AIza, PRIVATE KEY, VAPID_PRIVATE, VERCEL_TOKEN: 0 hits.
+Only key present: the publishable key sb_publishable_... (public by design, same as config/public-client.json). Only backend URL: zcgcnycnanqkbdlwojln.supabase.co.
+Response headers on / and /coach/signup: strict-transport-security present; content-security-policy, x-frame-options, referrer-policy, x-content-type-options, permissions-policy ABSENT (vercel.json sets only rewrites).
+PostgREST OpenAPI root with publishable key: HTTP 401 "Secret API key required" (schema not exposed to anon).
