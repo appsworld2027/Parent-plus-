@@ -136,3 +136,24 @@ def test_embed_thumbs_inlines_images(repo):
     html = (out / "pub.html").read_text()
     assert "data:image/jpeg;base64," in html and "https://raw.example/testing/run/shots/feat-A-001--01-open.png" in html
     assert html.count("data:image/jpeg;base64,") == 1  # one thumbnail, stored once
+
+
+def test_parity_images_match_multiword_screens_and_lane_names(tmp_path):
+    # Q18: lane images are named PARITY-<screen-with-hyphens>--prototype-vs-app.png in their run folder.
+    t = tmp_path / "testing"; (t / "2026-12-06/Q18-D2/screenshots").mkdir(parents=True)
+    for n in ["PARITY-child-cards--prototype-vs-app.png", "PARITY-today--prototype-vs-app.png", "PARITY-today--proto.png"]:
+        (t / "2026-12-06/Q18-D2/screenshots" / n).write_bytes(PNG)
+    (t / "PROTOTYPE_PARITY.md").write_text("| Screen | Functional gaps | Visual gaps | Severity | Defect |\n|---|---|---|---|---|\n"
+                                           "| Child cards | a | b | S3 | QA-DEF-902 |\n| Today | c | d | S4 | |\n")
+    got = {p["screen"]: [s.split("/")[-1] for s in p["screenshots"]] for p in qa.parse_parity(tmp_path)}
+    assert got["Child cards"] == ["PARITY-child-cards--prototype-vs-app.png"]
+    assert got["Today"] == ["PARITY-today--prototype-vs-app.png"]
+
+
+def test_parity_row_can_name_its_image_explicitly(tmp_path):
+    t = tmp_path / "testing"; (t / "r/screenshots").mkdir(parents=True)
+    (t / "r/screenshots/PARITY-path--prototype-vs-app.png").write_bytes(PNG)
+    (t / "PROTOTYPE_PARITY.md").write_text("| Screen | Functional gaps | Visual gaps | Severity | Defect |\n|---|---|---|---|---|\n"
+                                           "| My Teaching Path | opens Students (image `testing/r/screenshots/PARITY-path--prototype-vs-app.png`) | b | S2 | QA-DEF-902 |\n")
+    got = qa.parse_parity(tmp_path)
+    assert got[0]["screenshots"] == ["testing/r/screenshots/PARITY-path--prototype-vs-app.png"]

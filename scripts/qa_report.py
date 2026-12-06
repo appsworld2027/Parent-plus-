@@ -228,6 +228,20 @@ def parse_defects(root, by_name, rows, shots):
     return sorted(out.values(), key=lambda d: (d["sev_code"] or "S9", d["id"]))
 
 
+def _norm_screen(text):
+    return " ".join(re.findall(r"[a-z0-9]+", text.lower()))
+
+
+def _parity_key(stem):
+    """Screen name of a side-by-side parity image, or '' for single captures.
+    Accepts <prefix>PARITY--<Screen>-prototype-vs-app and PARITY-<screen>--prototype-vs-app (Q18 lanes)."""
+    if "prototype-vs-app" not in stem.lower():
+        return ""
+    head, _, tail = stem.partition("--")
+    name = tail if tail.lower() != "prototype-vs-app" else head.split("PARITY-", 1)[-1]
+    return _norm_screen(name.replace("prototype-vs-app", ""))
+
+
 def parse_parity(root):
     p = root / "testing/PROTOTYPE_PARITY.md"
     if not p.is_file():
@@ -240,10 +254,8 @@ def parse_parity(root):
         h = [x.lower() for x in header]
         get = lambda n: next((cells[i] for i, x in enumerate(h) if n in x and i < len(cells)), "")
         screen = cells[0]
-        words = set(re.findall(r"[a-z]+", screen.lower()))
-        imgs = [s.relative_to(root).as_posix() for s in shots
-                if set(re.findall(r"[a-z]+", s.stem.split("--", 1)[1].replace("prototype-vs-app", "").lower())) <= words
-                and s.stem.split("--", 1)[1].replace("-prototype-vs-app", "").lower() in screen.lower()]
+        named = [m for m in re.findall(r"testing/[\w./()-]+\.png", " ".join(cells)) if (root / m).is_file()]
+        imgs = named or [s.relative_to(root).as_posix() for s in shots if _parity_key(s.stem) and _parity_key(s.stem) == _norm_screen(screen)]
         out.append(dict(screen=screen, functional=get("functional"), visual=get("visual"), severity=get("severity"),
                         defect=get("defect"), screenshots=imgs))
     return out
