@@ -5,7 +5,7 @@ import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
-import { formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
+import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
 import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
 import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
@@ -329,7 +329,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         {!profileEnrolments.length&&<Text style={s.body}>This student is not in a batch yet.</Text>}
         {profileEnrolments.map(({enrolment,batch})=><View key={batch.id} style={s.enrolment}>
           <View style={s.studentHeading}><Text style={[s.title,s.grow]}>{batch.name}</Text>{(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p&&p.paused_from<=today&&!batch.archived_at?<Chip label="Paused" tone="warn" />:<Chip label={batch.archived_at?'Archived':'Active'} tone={batch.archived_at?'neutral':'good'} />;})()}</View>
-          <Text style={s.body}>From {enrolment.starts_on}{batch.archived_at?' · read only':''}</Text>
+          <Text style={s.body}>{enrolmentDates(enrolment,today)}{batch.archived_at?' · read only':''}</Text>
           {(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p?<Text accessibilityLabel={pauseLabel(p,today)} style={s.body}>{pauseDetail(p)} Not on the attendance list; no new fee invoice for a fully paused month.</Text>:null;})()}
           <Button label={`Open batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
           {!profile.archived_at&&!batch.archived_at&&(leaving?.batch.id===batch.id?<View style={s.card}>
