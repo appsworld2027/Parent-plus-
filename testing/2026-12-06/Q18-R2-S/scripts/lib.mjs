@@ -6,7 +6,7 @@ const cfg = JSON.parse(fs.readFileSync(ROOT+'config/public-client.json','utf8'))
 export const URL_ = cfg.supabaseUrl, KEY = cfg.supabasePublishableKey;
 export const B='https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app';
 export const DIR=ROOT+'testing/2026-12-06/Q18-R2-S/'; export const SS=DIR+'screenshots/';
-export const RUN='1525'; export const em=r=>`qa-q40-${RUN}-${r}@example.test`;
+export const RUN=process.env.Q45_RUN||'1745'; export const em=r=>`qa-q40-${RUN}-${r}@example.test`;
 // Password derived in-process from the machine boot id; never written to any file or printed.
 export const PW = crypto.createHash('sha256').update(fs.readFileSync('/proc/sys/kernel/random/boot_id','utf8')+RUN).digest('base64url').slice(0,22)+'-Qx9';
 const tfetch=(u,o={})=>fetch(u,{...o,signal:AbortSignal.timeout(20000)});
