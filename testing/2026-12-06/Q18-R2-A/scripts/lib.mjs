@@ -14,6 +14,7 @@ export const emailFor=(role,run=RUN)=>`qa-q38-${run}-${role}@example.test`;
 export async function open({state, size=[390,844], extraArgs=[], perms=['microphone'], tz}={}){
   const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream',...extraArgs]});
   const ctx=await browser.newContext({viewport:{width:size[0],height:size[1]}, storageState: state && fs.existsSync(state)? state: undefined, permissions:perms, timezoneId:tz});
+  if(state && fs.existsSync(state+'.ss')){ const ss=fs.readFileSync(state+'.ss','utf8'); await ctx.addInitScript(ss=>{ if(!sessionStorage.getItem('__q38')){ const o=JSON.parse(ss); for(const k in o) sessionStorage.setItem(k,o[k]); sessionStorage.setItem('__q38','1'); } }, ss); }
   const page=await ctx.newPage();
   page.on('console',m=>{ if(m.type()==='error') cons.push({t:new Date().toISOString(),text:m.text().slice(0,300)}); });
   page.on('pageerror',e=>cons.push({t:new Date().toISOString(),pageerror:String(e).slice(0,300)}));
@@ -49,3 +50,5 @@ export async function waitToday(page){
   return false;
 }
 export const log=(...a)=>console.log(new Date().toISOString().slice(11,19),...a);
+// The web app keeps the auth session in sessionStorage (per tab). Save it (tokens only, scratchpad, outside the repo).
+export async function saveState(ctx,page,state=STATE){ await ctx.storageState({path:state}); const ss=await page.evaluate(()=>{const o={}; for(let i=0;i<sessionStorage.length;i++){const k=sessionStorage.key(i); if(k!=='__q38') o[k]=sessionStorage.getItem(k);} return JSON.stringify(o);}); fs.writeFileSync(state+'.ss',ss); }

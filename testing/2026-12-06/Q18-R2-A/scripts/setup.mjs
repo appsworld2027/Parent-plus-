@@ -1,4 +1,4 @@
-import {open,shot,dump,RUN,BASE,STATE,genPw,emailFor,signUp,waitToday,text,log} from './lib.mjs';
+import {open,shot,dump,RUN,BASE,STATE,genPw,emailFor,signUp,waitToday,text,log} from './lib.mjs'; import {saveState} from './lib.mjs';
 const pw=genPw(); const email=emailFor('coach');
 const {browser,ctx,page}=await open();
 const t0=Date.now();
@@ -8,7 +8,7 @@ await shot(page,'q38-setup','01-after-signup');
 await page.getByLabel('Your name',{exact:true}).fill('Fictional Coach Q38');
 await page.getByLabel('Academy name',{exact:true}).fill('Fictional Music Room Q38 '+RUN);
 await page.getByRole('button',{name:'Create my workspace',exact:true}).click();
-await waitToday(page); log('today in',Date.now()-t0); await ctx.storageState({path:STATE});
+await waitToday(page); log('today in',Date.now()-t0); await saveState(ctx,page);
 await shot(page,'q38-setup','02-today-empty');
 log((await text(page,1500)).replace(/\n/g,' | '));
 await page.getByRole('tab',{name:'Students',exact:true}).click();
@@ -34,5 +34,5 @@ for (const n of ['Ria Test','Aarav Test','Kiara Test']) {
 await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(2000);
 await shot(page,'q38-setup','03-roster');
 log((await text(page,1500)).replace(/\n/g,' | '));
-await ctx.storageState({path:STATE});
+await saveState(ctx,page);
 dump('setup',{email}); await browser.close();
