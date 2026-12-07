@@ -1,0 +1,11 @@
+// FAULT-INJECTED DATA (my browser only): requests asking for due_on before today are widened to 20 Dec and responses from supabase rest/rpc have due_on 2026-12-10 rewritten to 2026-12-01 so my own 3 unpaid Dec invoices count as overdue. No data is changed on the server.
+export default async function({page,L,log}){
+  await page.route(/supabase\.co\/(rest|rpc)\//,async route=>{ if(route.request().method()==='OPTIONS') return route.continue(); try{ const u=route.request().url().replace(/due_on=lt\.2026-12-07/,'due_on=lt.2026-12-20'); const res=await route.fetch({url:u}); let b=await res.text(); if(b.includes('2026-12-10')) b=b.replaceAll('2026-12-10','2026-12-01'); await route.fulfill({response:res,body:b}); }catch{ try{ await route.continue(); }catch{} } });
+  await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(500); await page.reload({waitUntil:'networkidle'}); await L.waitToday(page); await page.waitForTimeout(6000);
+  const t=await L.text(page,9000); const i=t.indexOf('Needs you'); log('NEEDS YOU: '+t.slice(i,i+500).replace(/\n/g,' | '));
+  const item=page.getByText(/fees? overdue/i).first(); log('overdue items: '+await page.getByText(/fees? overdue/i).count()); if(!await item.count()) return;
+  await item.scrollIntoViewIfNeeded(); await L.shot(page,'needs-you-fees-overdue-X-002','01-today-needs-you-overdue-FAULT-INJECTED-DUE-DATE');
+  await item.click(); await page.waitForTimeout(6000); log('AFTER TAP: '+(await L.text(page,5000)).split('\n').slice(0,30).join(' | ')); log('chips: '+JSON.stringify((await L.buttons(page)).filter(b=>/^(✓ )?(All|Overdue|Due|Paid|Voided)/.test(b)))); await L.shot(page,'needs-you-fees-overdue-X-002','02-fees-after-tap-FAULT-INJECTED-DUE-DATE'); await L.shot(page,'core-fees-X-028','02-overdue-filter-FAULT-INJECTED-DUE-DATE');
+  await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(1500); await page.getByRole('tab',{name:'Fees',exact:true}).click(); await page.waitForTimeout(4000);
+  log('DIRECT FEES TAB chips: '+JSON.stringify((await L.buttons(page)).filter(b=>/^(✓ )?(All|Overdue|Due|Paid|Voided)/.test(b)))); await L.shot(page,'needs-you-fees-overdue-X-002','03-fees-tab-direct-all-FAULT-INJECTED-DUE-DATE');
+}
