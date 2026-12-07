@@ -2,18 +2,22 @@
 -- "Call 9876543210 about pickup". Additive: new helper coach_private.text_has_phone(text) (immutable, no execute for
 -- public/anon/authenticated) and a body replacement of public.open_support_case(uuid,text,text,text) from 202611300076
 -- (same signature and grants) that refuses such a summary with 22023 "Remove phone numbers from the summary...".
--- open_support_case_v2 calls it, so the urgent path is covered too. A phone has the shape of an Indian mobile number:
--- optional +91 / 91 (then up to two of space . ( ) -) or 0, then 10 digits starting 6-9 with up to two spaces, hyphens or
--- brackets between digits; a dot counts only inside the phone groupings 5.5, 3.3.4 and 4.3.3. Not preceded by a digit or +,
--- not followed by a digit. Before matching, digits of ten scripts (full-width, Devanagari, Bengali, Gurmukhi, Gujarati,
--- Odia, Tamil, Telugu, Kannada, Malayalam) become 0-9 and Unicode spaces become a space. ASCII only (U&'' escapes).
--- Byte-for-byte the rule of the client check src/support/phoneRule.ts (P104, #360; drift test tests/phone-rule-shared).
--- Dates, times ("Times 6.30 7.30 8.30 9.30"), amounts and lists of amounts do not match (P28 reviews of #353).
+-- open_support_case_v2 calls it, so the urgent path is covered too. What text_has_phone does:
+--   1. translate(): digits of ten scripts (full-width, Devanagari, Bengali, Gurmukhi, Gujarati, Odia, Tamil, Telugu,
+--      Kannada, Malayalam) become 0-9; NBSP, U+2000-U+200A, U+202F, U+205F and U+3000 become a plain space; the
+--      zero-width characters U+200B, U+200C, U+200D and U+FEFF (BOM) are removed.
+--   2. regex: not preceded by a digit or +; optional prefix "+91" or "91" followed by up to two of space . ( ) -, or "0";
+--      then 10 digits starting 6-9 with up to two of space ( ) - between any two digits, or written with dots only as
+--      5.5, 3.3.4 or 4.3.3; not followed by a digit.
+-- So "98765--43210", "98765  43210", "(98765) 43210", "98765.43210" and a number split by zero-width characters are
+-- refused; dates, times ("Times 6.30 7.30 8.30 9.30"), amounts and lists of amounts are allowed. Canonical rule (P28,
+-- 7 Dec): the client check in src/support/phoneRule.ts copies this function. Residual: "98765/43210" is allowed (a
+-- slash would collide with dates).
 -- Existing cases are not changed. Rollback: re-apply open_support_case from 202611300076; drop the helper.
 create or replace function coach_private.text_has_phone(t text) returns boolean language sql immutable set search_path = '' as $$
   select n ~ '(^|[^0-9+])((\+91|91)[ .()-]{0,2}|0)?([6-9]([ ()-]{0,2}[0-9]){9}|[6-9][0-9]{4}\.[0-9]{5}|[6-9][0-9]{2}\.[0-9]{3}\.[0-9]{4}|[6-9][0-9]{3}\.[0-9]{3}\.[0-9]{3})([^0-9]|$)'
   from (select pg_catalog.translate(coalesce(t, ''),
-    U&'\FF10\FF11\FF12\FF13\FF14\FF15\FF16\FF17\FF18\FF19\0966\0967\0968\0969\096A\096B\096C\096D\096E\096F\09E6\09E7\09E8\09E9\09EA\09EB\09EC\09ED\09EE\09EF\0A66\0A67\0A68\0A69\0A6A\0A6B\0A6C\0A6D\0A6E\0A6F\0AE6\0AE7\0AE8\0AE9\0AEA\0AEB\0AEC\0AED\0AEE\0AEF\0B66\0B67\0B68\0B69\0B6A\0B6B\0B6C\0B6D\0B6E\0B6F\0BE6\0BE7\0BE8\0BE9\0BEA\0BEB\0BEC\0BED\0BEE\0BEF\0C66\0C67\0C68\0C69\0C6A\0C6B\0C6C\0C6D\0C6E\0C6F\0CE6\0CE7\0CE8\0CE9\0CEA\0CEB\0CEC\0CED\0CEE\0CEF\0D66\0D67\0D68\0D69\0D6A\0D6B\0D6C\0D6D\0D6E\0D6F\00A0\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\202F\205F\3000',
+    U&'\FF10\FF11\FF12\FF13\FF14\FF15\FF16\FF17\FF18\FF19\0966\0967\0968\0969\096A\096B\096C\096D\096E\096F\09E6\09E7\09E8\09E9\09EA\09EB\09EC\09ED\09EE\09EF\0A66\0A67\0A68\0A69\0A6A\0A6B\0A6C\0A6D\0A6E\0A6F\0AE6\0AE7\0AE8\0AE9\0AEA\0AEB\0AEC\0AED\0AEE\0AEF\0B66\0B67\0B68\0B69\0B6A\0B6B\0B6C\0B6D\0B6E\0B6F\0BE6\0BE7\0BE8\0BE9\0BEA\0BEB\0BEC\0BED\0BEE\0BEF\0C66\0C67\0C68\0C69\0C6A\0C6B\0C6C\0C6D\0C6E\0C6F\0CE6\0CE7\0CE8\0CE9\0CEA\0CEB\0CEC\0CED\0CEE\0CEF\0D66\0D67\0D68\0D69\0D6A\0D6B\0D6C\0D6D\0D6E\0D6F\00A0\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\202F\205F\3000\200B\200C\200D\FEFF',
     '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789               ') as n) x
 $$;
 revoke all on function coach_private.text_has_phone(text) from public, anon, authenticated;
