@@ -201,16 +201,17 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   }, [screen, formDirty, formBusy, menuView]);
   if (crash) throw new Error('Controlled development render failure');
 
-  function navigate(next: Screen) {
-    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return; }
+  function navigate(next: Screen): boolean {
+    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
     setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
-    if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
-    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
+    if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
+    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
     if (next !== 'Listing') setListingSection('listing');
     setFeesFromOverdue(false);
     setScreen(next); setNotice('');
+    return true;
   }
   // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
   function openMenuRow(row: MenuRow) {
@@ -301,7 +302,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               observations={needsYouObservations}
               recipients={needsYouRecipients}
               invoices={needsYouInvoices}
-              onPressFees={() => { navigate('Fees'); setFeesFromOverdue(true); }}
+              onPressFees={() => { if (navigate('Fees')) setFeesFromOverdue(true); }}
               onPress={() => navigate('NeedsFeedback')}
               loading={needsYouLoading}
               error={needsYouError}

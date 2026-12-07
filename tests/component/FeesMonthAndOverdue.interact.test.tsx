@@ -44,32 +44,33 @@ describe('QA-PC-006/008 Fees opened from Needs you', () => {
     expect(pressed('All')).toBe('true');
   });
 });
-describe('QA-PC-007 Monthly invoices month', () => {
-  it('opens on the month shown in Fees (Dec), names it, and the Confirm text repeats it', async () => {
+describe('QA-PC-007 Monthly invoices month (v4 10.2-F1: chips current / next / next+1, next selected)', () => {
+  it('opens on next month, names it in words, marks the selected chip unmistakably, and the Confirm text repeats it', async () => {
     await mount();
-    expect(pressed('Dec')).toBe('true');
     await press('Create monthly invoices');
+    expect(['Dec', 'Jan', 'Feb'].map(pressed)).toEqual(['false', 'true', 'false']);
+    expect(find('Nov')).toBeNull(); // no previous-month chip: no one-tap overdue invoices for last month
+    expect(host.querySelector('[data-testid="monthly-month"]')?.textContent).toBe('Invoices for January 2027');
+    expect(find('Jan')?.textContent).toBe('✓ Jan'); expect(find('Dec')?.textContent).toBe('Dec');
+    await press('Create these invoices');
+    expect(document.body.textContent).toContain('1 invoice for January 2027, ₹1,500 in total.');
+    expect(document.body.textContent).not.toContain('2027-01');
+  });
+  it('choosing the current month says December 2026 everywhere', async () => {
+    await mount();
+    await press('Create monthly invoices');
+    await press('Dec');
     expect(pressed('Dec')).toBe('true');
-    expect(pressed('Jan')).toBe('false');
     expect(host.querySelector('[data-testid="monthly-month"]')?.textContent).toBe('Invoices for December 2026');
     await press('Create these invoices');
-    expect(document.body.textContent).toContain('1 invoice for December 2026, ₹1,500 in total.');
-    expect(document.body.textContent).not.toContain('2027-01');
+    expect(document.body.textContent).toContain('1 invoice for December 2026');
   });
   it('tapping the month that is already selected keeps the list (never stuck on Loading)', async () => {
     await mount();
     await press('Create monthly invoices');
-    await press('Dec');
+    expect(pressed('Jan')).toBe('true');
+    await press('Jan');
     expect(host.textContent).not.toContain('Loading invoices for this month');
     expect(find('Create these invoices')).not.toBeNull();
-  });
-  it('follows the month the coach picked before opening it (Jan) and says January 2027', async () => {
-    await mount();
-    await press('Jan');
-    await press('Create monthly invoices');
-    expect(pressed('Jan')).toBe('true');
-    expect(host.querySelector('[data-testid="monthly-month"]')?.textContent).toBe('Invoices for January 2027');
-    await press('Create these invoices');
-    expect(document.body.textContent).toContain('1 invoice for January 2027');
   });
 });

@@ -58,7 +58,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan' | 'recon'>('list');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
-  const [invMonth, setInvMonth] = useState(today.slice(0, 7));
+  const [invMonth, setInvMonth] = useState(nextMonth(today.slice(0, 7)).slice(0, 7));
   const [invExisting, setInvExisting] = useState<Invoice[] | null>(null);
   const [bulk, setBulk] = useState<{ month: string; rows: { id: string; student: string; batch: string; amount: number }[]; total: number } | null>(null);
   const [feeFilter, setFeeFilter] = useState<FeeFilter>(initialFilter);
@@ -346,7 +346,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           }} />)}
       </View>}
       <View style={s.monthRow}>
-        <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setInvMonth(filterMonth); setInvExisting(null); setDirty(false); error(''); notice(''); }} />
+        <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); error(''); notice(''); }} />
         <Button label="Fee plan" soft disabled={busy} onPress={() => setView('plan')} />
         <Button label="Reconciliation" soft disabled={busy} onPress={() => setView('recon')} />
       </View>
@@ -362,7 +362,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <ReconciliationCard academy={academy.id} month={filterMonth} onOpenInvoice={id => { void openInvoice(id); }} />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'create' ? <>
-      <View style={s.monthRow}>{monthChips(today).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
+      <View style={s.monthRow}>{monthChips(nextMonth(today.slice(0, 7))).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
         onPress={() => { if (chip.month !== invMonth) { setInvMonth(chip.month); setInvExisting(null); } }} />)}</View>
       <Text testID="monthly-month" style={s.title}>Invoices for {monthLong(invMonth)}</Text>
       <View style={s.card}>
