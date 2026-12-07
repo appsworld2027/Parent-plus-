@@ -59,7 +59,14 @@ one **"Save"**, then **"Review and share"** (spinner while the review loads, bui
 
 Rules kept: a draft is never recorded and never shared; nothing reaches a parent until the coach taps "Review and share" and
 confirms; edits the coach chose to discard ("Discard and leave") are not kept; an empty note is not kept.
-Tests: `tests/component/FeedbackSingleSave.test.tsx` (FSS-01..07); locked AC-06 now makes its draft by leaving with an unsaved note.
+Session rules (P115 fix, 7 Dec 2026, after the full e2e run found SS-05/06/08 failing): the automatic draft happens **only** when a
+signed-in coach moves to another screen inside the app (tab, menu or Back). It never runs on session end (M18 / SIGNED_OUT), on
+sign-out or on an academy switch. It never removes the phone copy: that copy stays locked to the coach who wrote it (another
+coach signing in parks it), and "Resume" checks it against the workspace draft. Another coach in the same workspace does not see a
+colleague's unrecorded draft note in Workspace history (residual risk: the database read rule still lets academy members read drafts;
+the screen hides them). If keeping the draft fails, the coach sees a notice with no child content and the phone copy stays.
+Tests: `tests/component/FeedbackSingleSave.test.tsx` (FSS-01..11); locked AC-06 now makes its draft by leaving with an unsaved note;
+locked SS-05, SS-06, SS-08 pass unchanged.
 
 ## Change log
 | Date | AC | Change | Founder decision link |

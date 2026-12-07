@@ -93,7 +93,9 @@ test('changed server revision requires comparison and can copy device text to a 
   await page.getByRole('tab', { name: 'Today', exact: true }).click(); // QA-PC-005: leaving keeps the unsaved note as a workspace draft
   await expect.poll(() => page.evaluate(() => window.__coachFixture.observations[0]?.status)).toBe('draft');
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
-  await page.getByRole('button', { name: 'Open draft observation', exact: true }).click();
+  // The device copy is kept (P115); Resume checks it against the workspace draft and opens that.
+  await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('already saved as a draft in your workspace');
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Unsent fictional device change.');
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   await page.evaluate(() => {
