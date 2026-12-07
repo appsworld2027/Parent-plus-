@@ -17,5 +17,8 @@ lib.mjs, h.mjs (helpers), driver.mjs (long-lived local driver, 127.0.0.1:7953, o
 ## Not covered and why
 See results.csv: rows not reached are NOT RUN "round 3 budget: not reached by Q53" (context budget of this agent ended before the big-academy performance rows, the clock-shift localization rows, layout/keyboard sweeps, concurrency and make-up/repeating/venue journeys were run). Carry rows are NOT RUN with their reason. No big-academy credentials were used.
 
+## Security probes
+scripts/sec1.mjs: parent token and anon key against seven schedule/teaching-path RPCs on my own academy ids: parent 403 Not available / Class unavailable, anon 401 permission denied; owner venue note 5000 chars 400 Too long (see logs/sec1.log). Venue note restored to 'Community hall (fictional)'.
+
 ## Counts
-Filled in by results.csv (see final summary).
+See results.csv (computed by scripts/assemble.py): the final summary of this lane lists PASS/FAIL/BLOCKED/NOT RUN.
