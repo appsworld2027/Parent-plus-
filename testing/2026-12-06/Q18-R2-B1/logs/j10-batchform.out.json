@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "result": {
+    "form": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Create a batch | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Batch name",
+        "Room or location",
+        "Instructor (optional)",
+        "Monthly fee (₹)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔",
+        "☰",
+        "Save batch",
+        "Back to batches"
+      ]
+    },
+    "attrs": [
+      [
+        "Batch name",
+        100,
+        "text",
+        ""
+      ],
+      [
+        "Room or location",
+        100,
+        "text",
+        ""
+      ],
+      [
+        "Instructor (optional)",
+        100,
+        "text",
+        ""
+      ],
+      [
+        "Monthly fee (₹)",
+        12,
+        "text",
+        "decimal"
+      ]
+    ]
+  }
+}

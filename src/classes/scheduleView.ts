@@ -17,9 +17,15 @@ export function dateStrip(today: string, selected: string, count = 14) {
   if (selected < start) start = selected; else if (selected > add(start, count - 1)) start = add(selected, -(count - 1));
   return Array.from({ length: count }, (_, i) => { const date = add(start, i); return { date, label: dayLabel(date), selected: date === selected }; });
 }
-export function classChip(session: ClassSession): { label: string; tone: 'plain' | 'good' | 'bad' } {
+// QA-DEF-2601 (S-17 Given): attendance opens on the class's local day; today's and past classes are open, later days are not.
+export const ATTENDANCE_NOT_YET = 'Attendance opens on the class day.';
+export function attendanceOpen(session: Pick<ClassSession, 'starts_at'>, nowIso: string, timezone: string): boolean {
+  return localParts(session.starts_at, timezone).date <= localParts(nowIso, timezone).date;
+}
+export function classChip(session: ClassSession, nowIso: string = new Date().toISOString()): { label: string; tone: 'plain' | 'good' | 'bad' } {
   if (session.status === 'cancelled') return { label: 'Cancelled', tone: 'bad' };
-  if (session.attendance_revision > 0) return { label: 'Completed', tone: 'good' };
+  // Completed only once the class has ended (QA-DEF-2601); saved attendance on a class still to finish stays Scheduled.
+  if (session.attendance_revision > 0) return Date.parse(session.ends_at) <= Date.parse(nowIso) ? { label: 'Completed', tone: 'good' } : { label: 'Scheduled', tone: 'plain' };
   // Marked completed by hand with nothing recorded: say so, matching the Missing attendance list.
   if (session.status === 'completed') return { label: 'Not marked', tone: 'bad' };
   return { label: 'Scheduled', tone: 'plain' };

@@ -33,7 +33,6 @@ export function ListingScreen({ onOpenProfile, initialSection = 'listing' }: { o
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.title}>My Class Page</Text>
       <Text style={s.hint}>Your own page for WhatsApp. It is not a public directory.</Text>
-      <Text testID="class-page-reason" style={s.hint}>Sharing needs a checked profile (requirement 1.3-F2). You can preview now.</Text>
       <Button label="Preview as a parent" onPress={() => setPreviewRequest(n => n + 1)} />
     </View>
     <CoachPageCard onOpenProfile={onOpenProfile} previewRequest={previewRequest} />

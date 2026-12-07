@@ -1,0 +1,33 @@
+{
+ "net": [],
+ "cons": [],
+ "R": {
+  "nyNow": "Needs you\n2\n2 children need feedback\nNo update for over a week\nMessages\nNo new messages from families.\nWrap up today\n1 class need",
+  "open": "ok",
+  "review": {
+   "t": "Share to Parent\nKeep a reviewed copy for each selected child, with optional consented class media. After approval, connected parents can read it in their separate workspace. Unconnected copies are held for a verified invitation. No WhatsApp or device notification is sent automatically.\nReview and share to Parent\nStart a new update\nRecent saved versions (up to 5)\nRevision 2 · recorded · 2026-12-06\nRia Test held the rhythm in the second piece and helped Aarav set up.  आरव \nRevision 1 · draft · 2026-12-06\nRia Test held the rhythm in the second piece and helped Aarav set up.  आरव \nWorkspace history\nKeys Juniors · recorded\n2026-12-06 · Individual · revision 2\nRia Test held the rhythm in the second piece and helped Aarav set up.  आरव \nOpen recorded observation\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+   "btns": [
+    "🔔 2",
+    "☰",
+    "Colour mixing",
+    "Fine motor",
+    "Focus",
+    "Sharing",
+    "Confidence",
+    "Following steps",
+    "Save feedback changes",
+    "Review and share to Parent",
+    "Start a new update",
+    "Open recorded observation"
+   ],
+   "cbs": []
+  }
+ },
+ "writes": [
+  "15:33:37 POST rpc/get_coach_feedback_reactions",
+  "15:33:37 POST rpc/get_coach_families",
+  "15:33:37 POST rpc/list_message_inbox",
+  "15:33:37 POST rpc/get_coach_parent_requests",
+  "15:33:38 POST rpc/announcement_audience"
+ ]
+}

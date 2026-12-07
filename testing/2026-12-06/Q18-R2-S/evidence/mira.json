@@ -1,0 +1,12 @@
+{
+ "mira-detail": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "g": "Guardian contact: Guardian <script>window.__q45=1</script>\nNot connected\nA contact is not a Parent account.\nConnect this parent to Parent Plus\nCreate an invitation for Mira <img src=x onerror=\"window.__q45=2\"> Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.\nIntended guardian email\n☐ I checked this guardian email for Mira <img src=x onerror=\"window.__q45=2\"> Test.\nCreate Pa",
+  "links": []
+ }
+}

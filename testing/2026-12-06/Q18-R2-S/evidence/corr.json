@@ -1,0 +1,20 @@
+{
+ "corr-save": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": "Class attendance\nDates and times use Asia/Kolkata.\nCorrection saved: 1 mark changed. The class history shows your reason.\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\n2026-12-06 22:00 – 23:00\nClass photos, videos and consent\nShowing saved class attendance · 5/5 marked\nMark all present\n<img src=x onerror=\"window.__q45=2\">\npresent\nlate\nabsent\nexcused\n<script>window.__q45=1</script>\npresent\nlate\nabse"
+ },
+ "corr-history": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "hist": ""
+ }
+}

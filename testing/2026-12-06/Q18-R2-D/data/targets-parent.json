@@ -1,0 +1,1 @@
+[{"key":"parent-home","go":"await p.waitForTimeout(500);"},{"key":"parent-explore","go":"await p.getByRole(\"tab\",{name:\"Parent Explore\",exact:true}).click();"},{"key":"parent-week","go":"await p.getByRole(\"tab\",{name:\"Parent Week\",exact:true}).click();"}]

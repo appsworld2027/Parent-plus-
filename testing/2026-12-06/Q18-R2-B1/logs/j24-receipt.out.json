@@ -1,0 +1,4 @@
+{
+  "ok": false,
+  "err": "Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'View receipt' }) resolved to 2 elements:\n    1) <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-t23y2h r-1777fci r-peo1c r-ywh0we r-3pj75a r-1wczczp\">…</button> aka getByTestId('fee-receipt').getByRole('button', { name: 'View receipt' })\n    2) <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-t23y2h r-1777fci r-peo1c r-ywh0we r-3pj75a r-1wczczp\">…</button> aka getByRole('button', { name: 'Preview receipt to this family' })\n\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'View receipt' })\u001b[22m\n"
+}

@@ -29,9 +29,9 @@ export function createVoiceHandler(deps:VoiceDeps){
       const user=await deps.verifyUser(match[1]);if(!user||!uuid.test(user.id))return reply(401,{code:'UNAUTHORIZED'});
       const body=await request.json().catch(()=>null) as {note?:unknown;text?:unknown}|null;
       // QA-DEF-1902: typed text ("Type instead") uses the same note, splitter and save, but no audio, transcriber or quota.
-      const typed=!!body&&'text' in body;
+      const typed=!!body&&typeof body==='object'&&'text' in body; // a primitive JSON body is a 400 below, never a thrown 502
       if(!typed&&!deps.transcriber)return reply(503,{code:'SETUP'});
-      if(!body||typeof body.note!=='string'||!uuid.test(body.note))return reply(400,{code:typed?'INVALID_TEXT':'INVALID_AUDIO'});
+      if(!body||typeof body!=='object'||typeof body.note!=='string'||!uuid.test(body.note))return reply(400,{code:typed?'INVALID_TEXT':'INVALID_AUDIO'});
       const note=await deps.getNote(body.note,match[1]);
       if(!note||note.ownerId!==user.id)return reply(403,{code:'UNAUTHORIZED'});
       if(typed){

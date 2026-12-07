@@ -1,0 +1,12 @@
+ADV radios ["Class status scheduled","Class status completed"] ["Class status","To cancel a class, use Cancel class on the class list: it asks for a reason and tells families."]
+2359 ["POST /rest/v1/rpc/save_class_session"] ["✓ Class saved","Class saved. 2026-12-30 23:59 – 2026-12-31 00:30 (Asia/Kolkata).","Class saved. 2026-12-30 23:59 – 2026-12-31 00:30 (Asia/Kolkata)."]
+STEPFAIL history-503-long TimeoutError: locator.click: Timeout 30000ms exceeded.
+‹ | Coach Plus | QA-q34-r2e-Academy |  · Owner | 🔔 | 3 | ☰ | YOUR TEACHING SCHEDULE | Class attendance | Dates and times use Asia/Kolkata. | Clay Q39 | 2026-12-06 10:00 – 11:00 | Class photos, videos and consent | Showing saved class attendance · 0/3 marked | Mark all present | Aarav Test | present | late | absent | excused | Kiara Test | present | late | absent | excused | Ria Test | present | late | absent | excused | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+HOL503 []
+JUMP 2000-01-01 ["16:30–17:30 · Studio Q39 · 0 children","Attendance for Clay Q39 at 16:30","Edit class Clay Q39 at 16:30","Cancel class Clay Q39 at 16:30"]
+JUMP 2028-02-29 ["16:30–17:30 · Studio Q39 · 3 children","Attendance for Clay Q39 at 16:30","Edit class Clay Q39 at 16:30","Remind families about Clay Q39 at 16:30","Cancel class Clay Q39 at 16:30"]
+JUMP 2100-12-31 ["Classes could not be loaded. Check the connection and refresh. Reference: PP-5ARSNN-1"]
+HOLCLOCK dec24-2359ist ["No classes scheduled for 2026-12-24."]
+HOLCLOCK dec25-0001ist ["Christmas Day is a national holiday. Tap \"Mark this day as a holiday\" if your classes are off.","No classes scheduled for 2026-12-25."]
+LOG {"f":["503 /rest/v1/academy_holidays?select=id%2Con_date%2Cname&academy_id=eq.6300ef61-aa20-48ff-9543-8020c9dc4","503 /rest/v1/academy_holidays?select=id%2Con_date%2Cname&academy_id=eq.6300ef61-aa20-48ff-9543-8020c9dc4","503 /rest/v1/academy_holidays?select=id%2Con_date%2Cname&academy_id=eq.6300ef61-aa20-48ff-9543-8020c9dc4"],"c":["Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)"]}
+JOB DONE ms 113445

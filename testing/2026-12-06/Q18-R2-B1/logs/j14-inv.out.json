@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "result": {
+    "edit": "tches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 6 active, 0 archived. | <script>alert(1)</script> | Location not set · ₹2,500/month | 0 active students | Open batch <script>alert(1)</script> | Edit <script>alert(1)</script> | Archive batch <script>alert(1)</script> | Q40 Fee zero | Location not set · ₹0/month | 0 active students | Open batch Q40 Fee zero | Edit Q40 Fee zero | Archive batch Q40 Fee zero | Q40 Clay | Location not set · ₹1,500/month | 2",
+    "cmi": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 21 invoices · ₹31,500 | Q40 Phone ok (Q40 Clay) ₹1,500, Q40 Age 1000 (Q40 Clay) ₹1,500, आरव शर्मा (Q40 Clay) ₹1,500, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (Q40 Clay) ₹1,500, Q40 Age 0 (Q40 Clay) ₹1,500, Kiara Test (Q40 Clay) ₹1,500, Tara Test (Q40 Clay) ₹1,500, Q40 Mail short (Q40 Clay) ₹1,500, Q40 Mail trim (Q40 Clay) ₹1,500, a (Q40 Clay) ₹1,500, Q40 Phone 16 (Q40 Clay) ₹1,500, aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (Q40 Clay) ₹1,500, Zoë O'Neil-D’Souza (Q40 Clay) ₹1,500, Aarav Test (Q40 Clay) ₹1,500, Ria Test (Q40 Clay) ₹1,500, <script>alert(1)</script> (Q40 Clay) ₹1,500, Q40 Age 120 (Q40 Clay) ₹1,500, Q40 Phone 31 (Q40 Clay) ₹1,500, Q40 Phone 8 (Q40 Clay) ₹1,500, Q40 Phone 7 (Q40 Clay) ₹1,500, Q40 Phone abc (Q40 Clay) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [],
+      "buttons": [
+        "‹",
+        "🔔",
+        "☰",
+        "Dec",
+        "Jan",
+        "Feb",
+        "Create these invoices",
+        "Back to fees"
+      ]
+    }
+  }
+}

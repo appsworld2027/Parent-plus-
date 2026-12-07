@@ -1,0 +1,111 @@
+
+Running 41 tests using 2 workers
+
+  ✘   2 e2e/child-progress-timeline.spec.ts:27:1 › CT-01/02/03 two months, newest first, with a count (30.4s)
+  ✘   1 e2e/attendance-patterns.spec.ts:17:1 › AP-01 three absences in a row shows an alert (30.8s)
+  ✓   4 e2e/attendance-patterns.spec.ts:22:1 › AP-02 two absences show nothing; AP-08 no card (7.6s)
+  ✓   5 e2e/attendance-patterns.spec.ts:27:1 › AP-10 a failed load hides the card and Today still works (7.9s)
+  ✓   3 e2e/child-progress-timeline.spec.ts:34:1 › CT-04 no feedback shows no timeline headings or count (16.3s)
+  ✓   6 e2e/attendance-patterns.spec.ts:33:1 › AP-12 attendance alert stays in the app: no WhatsApp control (6.8s)
+  ✓   7 e2e/coach-v3-menu.spec.ts:15:1 › MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root (8.3s)
+  ✓   8 e2e/attendance-patterns.spec.ts:39:1 › AP-13 with no phone on file the alert still shows the in-app note and no button (6.2s)
+  ✓   9 e2e/coach-v3-menu.spec.ts:26:1 › MENU-02 rows open their existing screens (10.4s)
+  ✓  10 e2e/monthly-report.spec.ts:21:1 › MR-09 the coach prepares this month and sees attendance facts (10.7s)
+  ✓  11 e2e/coach-v3-menu.spec.ts:40:1 › MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu (9.6s)
+  ✓  12 e2e/monthly-report.spec.ts:27:1 › MR-10 a month with nothing recorded says so and offers no sharing (7.2s)
+  ✓  13 e2e/coach-v3-menu.spec.ts:49:1 › MENU-04 a row with no screen yet says Not built yet and is never a dead tap (5.9s)
+  ✓  14 e2e/monthly-report.spec.ts:33:1 › MR-13 a prepared report has no coach-notes section when only batch notes exist (7.2s)
+  ✓  15 e2e/coach-v3-menu.spec.ts:59:1 › MENU-05 connection status, diagnostics and the font licence are under Support and safety (5.7s)
+  ✓  16 e2e/monthly-report.spec.ts:40:1 › CC-04/06 child card: one class is a short update; the coach adds what the class works on next and it appears in the text (5.6s)
+  ✓  17 e2e/coach-v3-menu.spec.ts:68:1 › MENU-06 Settings, Sign out and holidays are under Settings and account (5.7s)
+  ✓  18 e2e/monthly-report.spec.ts:48:1 › CC-07 an empty month ignores a typed next line and offers no sharing (5.1s)
+  ✓  19 e2e/coach-v3-menu.spec.ts:78:1 › MENU-07 the Signed in toast goes away by itself (7.9s)
+  ✓  20 e2e/monthly-report.spec.ts:55:1 › CC-08/11 a Next line with a deadline is left out with a message; an emoji at the cut does not crash the card (4.9s)
+  ✓  22 e2e/teaching-path-parent.spec.ts:8:1 › TP-22 the parent sees the coach's shared teaching path, framed as a guide and not a deadline (6.9s)
+  ✓  21 e2e/safety-notes.spec.ts:16:1 › SN-01/02/03/07 coach saves, sees after reload, changes and clears a private note (10.5s)
+  ✓  23 e2e/teaching-path-parent.spec.ts:15:1 › TP-20 with nothing shared the parent sees no teaching path area (9.0s)
+  ✓  24 e2e/safety-notes.spec.ts:30:1 › SN-06 a note over 500 characters is refused with a message and nothing is saved (5.9s)
+  ✓  26 e2e/safety-notes.spec.ts:38:1 › SN-08 a failed save keeps the text and says so; a failed load never reads as "no note" (4.8s)
+  ✓  25 e2e/teaching-path.spec.ts:12:1 › TP-14 a coach describes teaching, edits the draft, approves; it survives a reload; parents are told nothing is shared yet (9.1s)
+  ✓  27 e2e/safety-notes.spec.ts:45:1 › SN-09 when the note cannot load, the coach is warned and no editor or "No safety note" shows (4.1s)
+  ✓  28 e2e/teaching-path.spec.ts:26:1 › TP-02 a blank description is refused with a message (4.4s)
+  ✓  29 e2e/web-push.spec.ts:24:1 › WPN-01/02/06 parent turns alerts on, then off (6.0s)
+  ✓  30 e2e/teaching-path.spec.ts:32:1 › TP-07 approving with an empty stage name is refused and nothing is approved (3.6s)
+  ✓  31 e2e/web-push.spec.ts:34:1 › WPN-03 denied permission shows guidance and saves nothing (5.4s)
+  ✓  32 e2e/teaching-path.spec.ts:41:1 › TP-06 editing after approval keeps version 1 in view until approved again, then shows version 2 (5.4s)
+  ✓  34 e2e/teaching-path.spec.ts:53:1 › TP-16 the coach adds a second stage by hand, names it, and approves two stages (5.2s)
+  ✓  33 e2e/web-push.spec.ts:40:1 › WPN-05 unsupported browser shows no card (8.0s)
+  ✓  36 e2e/web-push.spec.ts:46:1 › WPN-07 a coach announcement asks the server to push to that batch (3.7s)
+  ✓  35 e2e/teaching-path.spec.ts:71:1 › TP-30 approving shares the approved stages (never a draft) with the batch and says so (4.7s)
+  ✓  37 e2e/teaching-path.spec.ts:78:1 › TP-32 if sharing fails the path stays approved on the device, the coach is told, and Share with parents retries once (4.0s)
+  ✓  38 e2e/teaching-path.spec.ts:88:1 › S-05 the four questions come one at a time with the speak-or-type hint; the draft keeps the coach words and parents are told nothing is shared (3.9s)
+  ✓  39 e2e/teaching-path.spec.ts:103:1 › S-06 a stage that reads as a promise is refused with the exact wording and nothing is approved (3.9s)
+  ✓  40 e2e/teaching-path.spec.ts:116:1 › S-05 v4 talk screen: Skip moves on, the sample route labels the draft as not expert reviewed, and nothing is approved until the coach approves (3.0s)
+  ✓  41 e2e/teaching-path.spec.ts:129:1 › S-05 v4 flow: blank Next is refused, skipping everything is refused at the summary, four answers reach the summary and make a draft (3.5s)
+
+
+  1) e2e/attendance-patterns.spec.ts:17:1 › AP-01 three absences in a row shows an alert ───────────
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator:  getByRole('heading', { name: 'Needs you', exact: true })
+    Expected: visible
+    Received: undefined
+
+
+      13 |   await backend(page, { academy: true, readyClass: true });
+      14 |   await login(page);
+    > 15 |   await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible();
+         |                                                                               ^
+      16 | }
+      17 | test('AP-01 three absences in a row shows an alert', async ({ page }) => {
+      18 |   await open(page, ['absent', 'absent', 'absent', 'present']);
+        at open (/home/claude/qa-q37/e2e/attendance-patterns.spec.ts:15:79)
+        at /home/claude/qa-q37/e2e/attendance-patterns.spec.ts:18:3
+
+    Error Context: ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-attendance-patterns-AP-7cdcd-ces-in-a-row-shows-an-alert/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-attendance-patterns-AP-7cdcd-ces-in-a-row-shows-an-alert/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-attendance-patterns-AP-7cdcd-ces-in-a-row-shows-an-alert/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/child-progress-timeline.spec.ts:27:1 › CT-01/02/03 two months, newest first, with a count ─
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.fill: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByLabel('Email address', { exact: true })
+
+
+      3 | import { parentBackend } from './support/parentBackend';
+      4 |
+    > 5 | async function loginParent(page: Page) { await page.goto('/parent'); await expect(page.getByText('YOUR FAMILY WORKSPACE', { exact: true })).toBeVisible(); await page.getByLabel('Email address', { exact: true }).fill('coach@example.test'); await page.getByLabel('Password', { exact: true }).fill('FictionalParentPassword123'); await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await expect(page.getByLabel('Your parent name', { exact: true })).toBeVisible(); }
+        |                                                                                                                                                                                                                    ^
+      6 | async function family(page: Page) { await page.getByLabel('Your parent name', { exact: true }).fill('Fictional Parent'); await page.getByLabel('Family name', { exact: true }).fill('Fictional Family'); await page.getByRole('button', { name: 'Create my family workspace', exact: true }).click(); await page.getByRole('button', { name: 'Add my first child', exact: true }).click(); await page.getByLabel('Child name', { exact: true }).fill('Fictional Family Ria'); await page.getByLabel('Birth date (optional)', { exact: true }).fill('2018-04-12'); await page.getByRole('button', { name: 'Save child', exact: true }).click(); await expect(page.getByRole('tab', { name: 'Choose child Fictional Family Ria', exact: true })).toBeVisible(); }
+      7 | // Replaces only the feedback feed with fictional reviewed updates for the first child; everything else stays on the shared backend fixture.
+      8 | async function feed(page: Page, dates: string[]) {
+        at loginParent (/home/claude/qa-q37/e2e/child-progress-timeline.spec.ts:5:212)
+        at open (/home/claude/qa-q37/e2e/child-progress-timeline.spec.ts:24:55)
+        at /home/claude/qa-q37/e2e/child-progress-timeline.spec.ts:28:3
+
+    Error Context: ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-child-progress-timelin-66483-s-newest-first-with-a-count/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-child-progress-timelin-66483-s-newest-first-with-a-count/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../tmp/claude-0/s/934626150196/scratchpad/e2eout/e2e-child-progress-timelin-66483-s-newest-first-with-a-count/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    e2e/attendance-patterns.spec.ts:17:1 › AP-01 three absences in a row shows an alert ────────────
+    e2e/child-progress-timeline.spec.ts:27:1 › CT-01/02/03 two months, newest first, with a count ──
+  39 passed (3.0m)

@@ -1,0 +1,17 @@
+{
+  "notes": {
+    "parentViewBlocked": {
+      "composer": 0,
+      "unblockBtn": 0,
+      "lines": "Messages with Q43 Fictional Academy r2c1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Q43 Fictional Academy r2c1 · 2026-12-06 20:49 | Q43 fictional coach message for Mira Test's family. | You · 2026-12-06 21:18 | Q43 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    },
+    "coachComposerAfterUnblock": 1,
+    "parentComposerAfterUnblock": 1,
+    "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Disconnect Parent access/ }).first()\u001b[22m\n"
+  },
+  "diag": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}

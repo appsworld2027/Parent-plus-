@@ -27,3 +27,14 @@ describe('draftRows',()=>{
     expect(draftRows({...base,unassigned:'   '}).rows).toHaveLength(1);
   });
 });
+// P28 review of #364 [medium]: loose text with only a wording flag (ranking, label-word) is still one card per sentence;
+// each sentence keeps its own flag. Loose text with a safety flag stays one coach-only row (it must not be split up and sent).
+describe('draftRows with flagged loose text',()=>{
+  it('a wording flag splits per sentence; each row carries only its own flag',()=>{
+    const out=draftRows({items:[],batch:'',unassigned:'Chhotu is lazy. She also helped tidy up.',unassignedFlag:'label-word'});
+    expect(out.rows).toEqual([{studentId:null,text:'Chhotu is lazy.',flag:'label-word'},{studentId:null,text:'She also helped tidy up.',flag:null}]);
+  });
+  it('a safety flag keeps the loose text as one flagged row',()=>{
+    expect(draftRows({items:[],batch:'',unassigned:'Someone was crying. Chhotu is lazy.',unassignedFlag:'distress'}).rows).toEqual([{studentId:null,text:'Someone was crying. Chhotu is lazy.',flag:'distress'}]);
+  });
+});

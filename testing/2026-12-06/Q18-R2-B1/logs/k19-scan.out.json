@@ -1,0 +1,40 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "f": "photo.gif",
+      "al": [
+        "Choose a JPEG, PNG or WebP photo."
+      ],
+      "t": "Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | Choose a JPEG, PNG or WebP photo. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts with the little things."
+    },
+    {
+      "f": "empty.jpg",
+      "al": [
+        "Choose a photo up to 5 MB."
+      ],
+      "t": "Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | Choose a photo up to 5 MB. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts with the little things. | ⌂ | "
+    },
+    {
+      "f": "fake.jpg",
+      "al": [
+        "Choose a JPEG, PNG or WebP photo."
+      ],
+      "t": "Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | Choose a JPEG, PNG or WebP photo. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts with the little things."
+    },
+    {
+      "f": "big.png",
+      "al": [
+        "Choose a photo up to 5 MB."
+      ],
+      "t": "Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | Choose a photo up to 5 MB. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts with the little things. | ⌂ | "
+    },
+    {
+      "f": "blank.png",
+      "al": [
+        "No readable students found. Try a clearer register photo."
+      ],
+      "t": "Set up your students | Start with a teaching batch, then bring your own student names into the app from a register photo. | No readable students found. Try a clearer register photo. | 1. Choose or create your batch | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | 2. Photograph your student register | One clear page, up to 50 students. The recognised list will appear automatically for review. Names, age and guardian details are copied only when readable; missing fields stay blank. | The selected image is sent to Google Cloud Vision. It is not saved as a profile photo or into academy Storage. Recognition can make mistakes. | Take or choose register photo | Type names instead | Manual entry is available through Back to student entry. Scan limits: 10 per academy/day and 900 shared attempts/month. | Back to student entry | Thoughtful teaching starts"
+    }
+  ]
+}

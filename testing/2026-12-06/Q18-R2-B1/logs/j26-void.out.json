@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "result": {
+    "al": [
+      "Confirm this correction?\nVoid an invoice. Reason: Q40 test void after reversal\nThis changes records only. No money is moved and no refund is made.\nConfirm fee save\nKeep editing"
+    ],
+    "c": [
+      "Confirm fee save"
+    ],
+    "after": "Kiara Test · 2026-11 | Q40 Clay · amount fixed at ₹1,500 · due Tue 10 Nov | Voided | Balance ₹0 | Dispute Open | Voided invoice | Voided 2026-12-06T15:43:44.650744+00:00. Reason: Q40 test void after reversal | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 52b781c4-6ca4-41e9-ba89-161817320f0e | Refresh invoice | Back to fees | Receipts | ₹500 | Reversed | 2026-12-06 · Cash · reversed: Q40 test: cash counted twice | Recorded Sun 6 Dec, 21:12 · by you | Reversed Sun 6 Dec, 21:13. Reason: Q40 test: cash counted twice | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "voidedList": "Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹1,500 | Due ₹0 · Overdue (this month) ₹1,500 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Q40 Clay · 2026-11 · ₹1,500 | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "novAll": "Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹1,500 | Due ₹0 · Overdue (this month) ₹1,500 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | R | Ria Test | Q40 Clay · 2026-11 · ₹1,500 | Overdue | K | Kiara Test | Q40 Clay · 2026-11 · ₹1,500 | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+  }
+}

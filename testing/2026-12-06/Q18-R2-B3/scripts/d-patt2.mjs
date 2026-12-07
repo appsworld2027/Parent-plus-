@@ -1,0 +1,1 @@
+export default async function(S,log){ const L=S.L; const pp=S.pages.parent.page; await pp.waitForTimeout(15000); const t=await L.texts(pp,3000); log(t.slice(0,700)); log(JSON.stringify(pp.__log.failed.slice(-6))); await L.shot(pp,'Q42-parent','05-attendance-after-wait'); }

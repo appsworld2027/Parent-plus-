@@ -1,0 +1,11 @@
+import {start,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const ins=async()=>p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder)+'='+e.value.slice(0,30)));
+const btns=async()=>p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,50)).filter(Boolean).slice(20,60));
+await tab(p,'Schedule'); await p.getByRole('button',{name:/^Edit class QS/}).first().click(); await p.waitForTimeout(2500);
+console.log('EDIT', await ins(), await btns()); await shot(p,'q45-explore--edit-class',true);
+await tab(p,'Schedule'); await p.getByRole('button',{name:/^Cancel class QS/}).first().click(); await p.waitForTimeout(2500);
+console.log('CANCEL', await ins(), await btns()); let t=await body(p); console.log(t.slice(t.indexOf('Cancel'),t.indexOf('Cancel')+600)); await shot(p,'q45-explore--cancel-class',true);
+await tab(p,'Schedule'); await p.getByRole('button',{name:/^Remind families about QS/}).first().click(); await p.waitForTimeout(2500);
+t=await body(p); console.log('REMIND', await ins(), t.slice(t.indexOf('emind'),t.indexOf('emind')+900)); await shot(p,'class-reminders-X-015--open',true);
+await b.close();

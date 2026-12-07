@@ -1,0 +1,6 @@
+# Q48 fix retest 2 (6 Dec 2026)
+Target: MM/development 87766f14, preview dpl_Cx2JaMJAxrD9277YfTyxPqzBqmqe (pinned URL), backend parentplus-dev. Branch qa/q18-retest-2 from ccr-864109a0-wy4gpp at 82c51bd3 (the branch does not contain the fixes; code was read with git show 87766f14:<path>).
+Accounts (fictional): qa-q48-r1754-coach@example.test (Fictional Clay Studio Q48 r1754, batch Clay Juniors, students Ria Sen, Aarav Test, Kiara Test) and parent qa-q48-guardian-ria@example.test. Passwords were generated in memory by the driver and never stored. Data kept (founder decision).
+Method: scripts/driver.mjs keeps the session password in memory and runs each m-*.mjs module in a fresh headless Chrome signed in as the coach; m-par2.mjs signs in as the parent. Data written: invoice Dec for three students, one Rs 500 receipt recorded then reversed, Rs 200 credit note on Ria's invoice, one class on 6 Dec, two announcements, three declined trial requests, Kiara leave then undo twice, an approved parent connection for Ria.
+Pins: no test.fail line in e2e/qa-hosted mentions any of these defect IDs.
+Not done: 2408 and 2504 BLOCKED (SQL from #343 not applied), 2702 excluded, update-password screen copy NOT RUN (needs an emailed recovery link).

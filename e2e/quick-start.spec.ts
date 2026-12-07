@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { backend, login } from './support/backend';
 
 const form = (page: import('@playwright/test').Page) => ({
-  name: page.getByLabel('Class name', { exact: true }), time: page.getByLabel('Start time today', { exact: true }), kids: page.getByLabel('Children names', { exact: true }),
+  name: page.getByLabel('Class name', { exact: true }), time: page.getByLabel('Start time today (24-hour)', { exact: true }), kids: page.getByLabel('First names, one per line', { exact: true }),
   go: page.getByRole('button', { name: 'Create my class', exact: true }),
 });
 test('QS-01/04/06 a new coach starts a first class and lands on attendance with nobody marked; the form is gone afterwards', async ({ page }) => {
