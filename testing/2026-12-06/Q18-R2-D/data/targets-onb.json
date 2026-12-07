@@ -1,0 +1,1 @@
+[{"key":"onboarding","go":"await p.goto(BASE+\"/coach\",{waitUntil:\"networkidle\"}); await p.getByLabel(\"Academy name\",{exact:true}).waitFor({timeout:20000});"}]

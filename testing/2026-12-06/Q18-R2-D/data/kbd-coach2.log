@@ -1,0 +1,14 @@
+(node:26104) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+correction OK   ["Schedule","(body)","(body)","Ria Test: absent","(body)"]
+needs-card OK   ["(body)"]
+holiday OK   ["Open support and diagnostics","(body)","(body)"]
+listing FAIL step 6: "title|name|headline|about" not reachable by Tab (40 presses)  ["Open support and diagnostics","(body)"]
+profile OK   ["Open support and diagnostics","(body)","Save profile"]
+trial FAIL step 6: "child|name" not reachable by Tab (40 presses)  ["Open support and diagnostics","(body)"]
+class-page FAIL step 15: "stop" not reachable by Tab (60 presses)  ["Open support and diagnostics","(body)","(body)","(body)","Preview as a parent"]
+instructor FAIL step 8: "instructor" not reachable by Tab (60 presses)  ["Open support and diagnostics","(body)","Q44 Maths Evening"]
+leave OK   ["Students","(body)","(body)","(body)"]
+restore FAIL step 12: "^Archived$" not reachable by Tab (120 presses)  ["Students","(body)","Confirm archive","(body)","Students"]
+shell FAIL step 13: "Open Parent space|Parent space" not reachable by Tab (80 presses)  ["Schedule","Fees","Open support and diagnostics","(body)","Prepare report"]
+schedule-restore FAIL step 13: "^Cancel class Q44" not reachable by Tab (80 presses) noRing:Start date (YYYY-MM-DD) ["Schedule","(body)","Save class"]

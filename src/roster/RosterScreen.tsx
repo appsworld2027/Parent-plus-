@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
+import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
 import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
@@ -83,6 +84,8 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [archiveTarget, setArchiveTarget] = useState<Student | null>(null);
   const [archiveBatchTarget, setArchiveBatchTarget] = useState<Batch | null>(null);
   const [transferring, setTransferring] = useState<Batch | null>(null);
+  // QA-DEF-2006: a Pause, Leave or Transfer form belongs to one child; opening another child (or none) closes it.
+  useEffect(() => { setPausing(null); setLeaving(null); setTransferring(null); }, [profileId]);
   const [connectionKey, setConnectionKey] = useState(0);
   const [leaving, setLeaving] = useState<{ batch: Batch; date: string } | null>(null);
   // Ignore stale responses after another reload or unmount. This avoids restoring
@@ -142,11 +145,18 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   }
   // Close only after the write succeeds. On failure keep the same draft/UUID so
   // Retry is safe. Drafts are in memory; full offline/durable drafts are not built.
+  const sameNameWarned = useRef('');
   async function save() {
     if (writeLock.current) return;
     const invalid = batchDraft
       ? validateBatch(batchDraft, data?.batches ?? []) : studentDraft ? validateStudent(studentDraft) : 'Open a record first.';
     if (invalid) { setError(invalid); onViewChange(); return; }
+    // QA-DEF-2005 (rule 3): a new child with the same name as an active child is kept separate, and the coach is warned first.
+    if (!batchDraft && studentDraft && !data?.students.some(x => x.id === studentDraft.id)) {
+      const key = studentDraft.name.trim().toLowerCase().replace(/\s+/g, ' ');
+      const twin = data?.students.find(x => !x.archived_at && x.name.trim().toLowerCase().replace(/\s+/g, ' ') === key);
+      if (twin && sameNameWarned.current !== key) { sameNameWarned.current = key; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
+    }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     try {
       if (batchDraft) {
@@ -156,7 +166,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           setBatchDraft(null); setDirty(true);
           setNotice('Batch created and selected. Save the student to finish.');
         } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
-      } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice('Student saved.'); }
+      } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice(sameNameWarned.current ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
       await reload();
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
     finally { writeLock.current = false; setBusy(false); }
@@ -196,6 +206,17 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
     try { await restoreBatch(batch.id); await reload(); setNotice(`${batch.name} is active again.`); }
     catch (failure) { setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')); }
+    finally { writeLock.current = false; setBusy(false); }
+  }
+  // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
+  async function undoLeave(student: Student, batch: Batch) {
+    if (busy || writeLock.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    try { await endEnrolment(student.id, batch.id, null); await reload(); setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); }
+    catch (failure) {
+      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+      setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
+    }
     finally { writeLock.current = false; setBusy(false); }
   }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
@@ -354,7 +375,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             {currentPause(data?.pauses,enrolment.id,today)
               ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
               :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
-            <Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>
+            {enrolment.ends_on&&enrolment.ends_on>=today
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
+              :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
             <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
           </View>)}
         </View>)}
@@ -410,7 +433,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
               <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
             </View>
             {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
-            <Text style={s.chevron}>›</Text>
+            <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
         </>}
         <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
@@ -432,7 +455,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
         <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
-        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
+        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />

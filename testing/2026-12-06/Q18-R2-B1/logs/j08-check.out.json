@@ -1,0 +1,43 @@
+{
+  "ok": true,
+  "result": {
+    "maxlen": [
+      [
+        "Student name",
+        100,
+        "text",
+        ""
+      ],
+      [
+        "Age (optional)",
+        3,
+        "text",
+        "numeric"
+      ],
+      [
+        "Guardian name",
+        100,
+        "text",
+        ""
+      ],
+      [
+        "Guardian email",
+        320,
+        "email",
+        ""
+      ],
+      [
+        "Guardian phone",
+        30,
+        "tel",
+        ""
+      ]
+    ],
+    "age1000": "100",
+    "name101len": 100,
+    "Q40 Age 1000": "ERR TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('butto‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 21 children · 1 batch | Search students | Search | All batches | Q40 Clay | Archived | Q | Q40 Age 1000 | No attendance yet | Q40 Clay | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | ",
+    "Q40 Phone 31": "ERR TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('butto‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 21 children · 1 batch | Search students | Search | All batches | Q40 Clay | Archived | Q | Q40 Phone 31 | No attendance yet | Q40 Clay | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | ",
+    "Q40 Mail trim": "ERR TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('butto‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 21 children · 1 batch | Search students | Search | All batches | Q40 Clay | Archived | Q | Q40 Mail trim | No attendance yet | Q40 Clay | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ |",
+    "script": "ERR TimeoutError: locator.click: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('butto‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Students | 21 children · 1 batch | Search students | Search | All batches | Q40 Clay | Archived | < | <script>alert(1)</script> | No attendance yet | Q40 Clay | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + "
+  }
+}

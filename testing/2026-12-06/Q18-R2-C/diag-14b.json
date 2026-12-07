@@ -1,0 +1,30 @@
+{
+  "childNames": {
+    "blank": "Enter a child name, up to 100 characters. / Enter a child name, up to 100 characters.",
+    "len101": 100,
+    "stored": [
+      "Tara Test",
+      "Zoë O'Neil-D’Souza",
+      "Q",
+      "Lx100"
+    ],
+    "chips": [
+      "Choose child Tara Test",
+      "Choose child Q",
+      "Choose child Zoë O'Neil-D’Souza",
+      "Choose child LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
+    ]
+  },
+  "minutes_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Save a family memory', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button tabin :: \u001b[2m       - <div class=\"css-g5y9jx r-11ubs0h r-13awgt0 r-17s6mgv\">…</div> from <div>…</div> subtree intercepts pointer events\u001b[22m",
+  "planDates_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Add a family plan', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button tabindex :: \u001b[2m    - <input rows=\"1\" dir=\"auto\" value=\"1441\" maxlength=\"4\" autocorrect=\"off\" autocomplete=\"on\" spellcheck=\"false\" inputmode=\"numeric\" autocapitalize=\"none\" virtualkeyboardpolicy=\"auto\" aria-label=\"Together minutes\" class=\"css-11aywtz r-6taxm2 r-1wczczp r-1aspwkb r-1txcine r-rs99b7 r-jwli3a r-r1x7oz r-1b43r93 r-1j4k9du r-peo1c r-xyw6el\"/> from <div>…</div> subtree intercepts pointer events\u001b[22m",
+  "uiStates": {
+    "oneOrMany": null,
+    "many": [
+      "Together mins\n1441",
+      "Open to-dos\n0",
+      "Moments\n3"
+    ],
+    "loading": "P\nParent Plus\n↻\nGood evening\nSunday, 6 December\nCoach space\nParent space\nParent v0.4.0 · build 0.14.0 · Asia/Kolkata default\nHome\nWeek\nTogether\nExplor",
+    "emptyNoFamily": "P\nParent Plus\n↻\nGood evening\nSunday, 6 December\nYour family, your space\nStart with your name and a family name. Your personal family records stay separate from the Coach workspace.\nYour parent name\nFa"
+  }
+}

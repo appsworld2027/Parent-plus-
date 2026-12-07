@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "f": "abc",
+      "t": "",
+      "al": [
+        "! Action needs attention\nEnter dates as YYYY-MM-DD, for example 2026-12-20."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal "
+    },
+    {
+      "f": "2026-02-30",
+      "t": "",
+      "al": [
+        "! Action needs attention\nEnter dates as YYYY-MM-DD, for example 2026-12-20."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal "
+    },
+    {
+      "f": "2026-12-01",
+      "t": "2026-12-20",
+      "al": [
+        "! Action needs attention\nA pause cannot start in the past. Choose today or a later day."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal "
+    },
+    {
+      "f": "2026-12-20",
+      "t": "2026-12-10",
+      "al": [
+        "! Action needs attention\nThe last paused day cannot be before the first."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal "
+    },
+    {
+      "f": "2026-12-10",
+      "t": "2028-01-10",
+      "al": [
+        "! Action needs attention\nA pause can last at most a year. Leave the last day blank to pause until you resume."
+      ],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal "
+    },
+    {
+      "f": "2026-12-10",
+      "t": "2026-12-20",
+      "al": [],
+      "s": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Q40 Fee decimal | Active | From 2026-12-06 · Leaves after 2026-12-31 | Open batch Q40 Fee decimal | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an "
+    }
+  ]
+}

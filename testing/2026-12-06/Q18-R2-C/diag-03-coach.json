@@ -1,0 +1,22 @@
+{
+  "notes": [
+    "codes: Mira Test,Ravi Nair,Kabir Test",
+    "parentA requested Mira Test",
+    "parentA requested Ravi Nair",
+    "parentB requested Kabir Test",
+    "Mira approve ERR TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true }) to",
+    "Ravi after forced 503: alerts=[\"The connection could not be confirmed. Keep your entries and refresh the saved status before retrying.\"] claimedOK=false",
+    "Ravi checkbox still checked after failure: true",
+    "Ravi approve ERR TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true }) to",
+    "Kabir approve ERR TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true }) to"
+  ],
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "failed": [
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/review_parent_connection_request"
+    ],
+    "tokens": []
+  }
+}

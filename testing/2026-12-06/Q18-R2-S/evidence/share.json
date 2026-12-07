@@ -1,0 +1,89 @@
+{
+ "share-notes-saved": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "sec": "One-minute class close\nAttendance is saved. Notice a few children, then share a group update.\nWhat did the class do?\nTap what applies.\nWarm-up\nNew skill\nPractice\nGame\nRevision\nShowcase\nA class topic is never counted as any child’s achievement.\nNotice today\n=1+1 · saved\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nRia Test · saved\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nRobert'); DROP TABLE students;--\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nSave notes\nSaved 2 private notes. Only you can see them.\nClass update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\n0/500\nPreview update\n"
+ },
+ "share-draft": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "draft": "QA45 X <img src=x onerror=\"window.__q45=2\"> '); DROP TABLE students;-- · QS <img src=x onerror=\"window.__q45=2\"> =1+1 (2026-12-06). 5 children joined today. Today we did warm-up and new skill. See you next class!"
+ },
+ "share-preview-draft": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "sec": "One-minute class close\nAttendance is saved. Notice a few children, then share a group update.\nWhat did the class do?\nTap what applies.\nWarm-up\nNew skill\nPractice\nGame\nRevision\nShowcase\nA class topic is never counted as any child’s achievement.\nNotice today\n=1+1 · saved\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nRia Test · saved\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nRobert'); DROP TABLE students;--\nJoined in\nTried something new\nHelped a friend\nFocused well\nNeeded a little help\nSave notes\nSaved 2 private notes. Only you can see them.\nClass update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n212/500\nPreview update\nPreview\nQA45 X <img src=x onerror=\"window.__q45=2\"> '); DROP TABLE students;-- · QS <img src=x onerror=\"window.__q45=2\"> =1+1 (2026-12-06). 5 children joined today. Today we did warm-up and new skill. See you next class!\nClass updates stay inside the app. They are not sent to WhatsApp.\n"
+ },
+ "share-try-full": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": "true",
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n32/500\nThis update seems to name a child. Remove the name; group updates must not carry one child's details.\nPreview update\n"
+ },
+ "share-try-lower": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": "true",
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n19/500\nThis update seems to name a child. Remove the name; group updates must not carry one child's details.\nPreview update\n"
+ },
+ "share-try-first": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": "true",
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n12/500\nThis update seems to name a child. Remove the name; group updates must not carry one child's details.\nPreview update\n"
+ },
+ "share-try-probe": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": "true",
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n106/500\nThis update seems to name a child. Remove the name; group updates must not carry one child's details.\nPreview update\n"
+ },
+ "share-try-other": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": null,
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n14/500\nPreview update\nPreview\nKabir did well\nClass updates stay inside the app. They are not sent to WhatsApp.\n"
+ },
+ "share-try-classword": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "disabled": null,
+  "tail": "Class update for the group\nGroup text never names a child. The draft is a suggestion; you decide what is shared.\nDraft update\nDraft ready. Edit it, then preview. Nothing is shared yet.\n20/500\nPreview update\nPreview\nQS class did warm-up\nClass updates stay inside the app. They are not sent to WhatsApp.\n"
+ }
+}

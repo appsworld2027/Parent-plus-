@@ -2,7 +2,7 @@ import { WorkspaceSwitcher } from '../ui/WorkspaceSwitcher';
 import { AssistantGate } from '../staff/AssistantGate';
 import { forgetInvite } from '../staff/inviteLink';
 import { SignOutButton } from './SignOutButton';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { prototypeColors as c, prototypeWeight } from '../ui/prototypeTheme';
@@ -17,11 +17,13 @@ import { deviceStorage } from '../deviceStorage';
 // M17 and the 60-second wait between confirmation emails. The wait is kept on this device so a reload cannot skip it.
 const RESEND_SENT = 'If this email still needs confirming, a new message will arrive.';
 const RESEND_KEY = 'parentplus.resend.until.v1';
+const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
 function authText(code: unknown) { return describeSignInFailure(code).message; }
 const SIGNUP_ACCEPTED = 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.';
 import { authRedirect, supabase } from './client';
+import { retryOnceIfTransient } from './retry';
 import { AuthMode, validateAuth } from './rules';
-import { createAccount, describeSignInFailure, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
+import { createAccount, describeSignInFailure, recoverOutcome, resendState, restoreResendUntil, resendConfirmation, RESEND_WAIT_MS, AUTH_COPY } from './flows';
 import { NoConnect } from '../ui/NoConnect';
 import { ActionFeedback, useFeedback, useFeedbackMessage } from '../ui/ActionFeedback';
 
@@ -33,11 +35,11 @@ function Button({ title, onPress, disabled = false, soft = false, pressed }: { t
   </Pressable>;
 }
 // QA-DEF-1907/2206: Enter in a field presses the screen's primary action (v4).
-function Field({ label, value, onChange, password = false, email = false, reveal = false, hint, onSubmit }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; hint?: 'current-password' | 'new-password'; onSubmit?: () => void }) {
+function Field({ label, value, onChange, password = false, email = false, reveal = false, hint, onSubmit, max }: { label: string; value: string; onChange: (value: string) => void; password?: boolean; email?: boolean; reveal?: boolean; hint?: 'current-password' | 'new-password'; onSubmit?: () => void; max?: number }) {
   const parent = useAuth().module === 'parent';
   return <View style={s.field}><Text style={[s.label,parent&&s.parentText]}>{label}</Text><TextInput accessibilityLabel={label} value={value} onChangeText={onChange} onSubmitEditing={onSubmit ? () => onSubmit() : undefined} returnKeyType={onSubmit ? 'go' : undefined}
     secureTextEntry={password && !reveal} autoComplete={password ? hint : email ? 'email' : undefined} autoCapitalize={password || email ? 'none' : 'words'} autoCorrect={false}
-    keyboardType={email ? 'email-address' : 'default'} style={[s.input,parent&&s.parentInput]} maxLength={password ? 1024 : email ? 320 : 100} /></View>;
+    keyboardType={email ? 'email-address' : 'default'} style={[s.input,parent&&s.parentInput]} maxLength={max ?? (password ? 1024 : email ? 320 : 100)} /></View>;
 }
 function Page({ children, signup = false, disabled = false }: React.PropsWithChildren<{ signup?: boolean; disabled?: boolean }>) {
   const parent = useAuth().module === 'parent';
@@ -79,25 +81,37 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   const wait = Math.max(0, Math.ceil((until - now) / 1000));
   function startWait() { const t = Date.now() + RESEND_WAIT_MS; setUntil(t); setNow(Date.now()); void deviceStorage.setItem(RESEND_KEY, String(t)).catch(() => undefined); }
   const [busy, setBusy] = useState(false);
+  // A ref, not the busy state: two Enter presses in one frame both see the old state value.
+  const inFlight = useRef(false);
+  // QA-DEF-2802: client back-off. After five wrong passwords in a row, wait 30 s (doubling, up to 5 minutes) before
+  // sending another sign-in. The hosted rate limit is a Supabase Auth setting; this only slows a burst from this screen.
+  const wrong = useRef(0), backoffUntil = useRef(0);
   const [message, setMessage] = useFeedbackMessage('info', 'Email request completed');
   const [failure, setFailure] = useFeedbackMessage('error', 'Action needs attention');
   const titles = { login: 'Welcome back.', signup: parent ? 'More time for the little things.' : 'A calmer teaching day starts here.', recover: 'Let’s get you back in.', updatePassword: 'Choose a new password.' };
   function choose(next: AuthMode) { setSelected(next); setSent(false); setNeedsConfirm(false); setReveal(false); setPassword(''); setConfirm(''); setMessage(''); setFailure(''); }
   async function submit() {
-    if (busy) return;
+    if (busy || inFlight.current) return;
     setMessage(''); setFailure('');
     const invalid = validateAuth(mode, email, password, confirm);
     if (invalid) { setFailure(invalid); return; }
-    if (!supabase) { setFailure('The project connection needs configuration. Your coding partner can help.'); return; }
-    setBusy(true); feedback.dismiss();
+    if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
+    inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       if ((mode === 'signup' || mode === 'recover') &&
         (!globalThis.crypto?.getRandomValues || !globalThis.crypto?.subtle?.digest || typeof TextEncoder === 'undefined')) {
         throw new Error('Secure email-link support unavailable');
       }
+      if (mode === 'login' && Date.now() < backoffUntil.current) { setFailure(AUTH_COPY.RATE); return; }
       if (mode === 'login') {
-        const result = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-        if (result.error) throw result.error;
+        // QA-DEF-2414: one quiet retry when the request itself failed (no service code); a wrong password is never retried.
+        const client = supabase, address = email.trim().toLowerCase();
+        const result = await retryOnceIfTransient(() => client.auth.signInWithPassword({ email: address, password }));
+        if (result.error) {
+          if (codeOf(result.error) === 'invalid_credentials' && ++wrong.current >= 5) backoffUntil.current = Date.now() + Math.min(300_000, 30_000 * 2 ** (wrong.current - 5));
+          throw result.error;
+        }
+        wrong.current = 0;
         feedback.show({ kind: 'success', title: 'Signed in', message: 'Your account is connected. Opening your workspace…', source: 'auth-sign-in' });
       } else if (mode === 'signup') {
         const made = await createAccount(supabase as never, { email, password, confirm, redirectTo: authRedirect(false, auth.module) });
@@ -105,8 +119,9 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
         setPassword(''); setConfirm(''); setReveal(false); setSent(true); startWait();
       } else if (mode === 'recover') {
         const result = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo: authRedirect(true,auth.module) });
-        if (result.error) throw result.error;
-        setMessage(AUTH_COPY.M12);
+        // QA-DEF-1909: an account-shaped refusal reads exactly like success (M12); only a rate limit or network failure differs.
+        const outcome = recoverOutcome(result.error);
+        if (outcome.ok) setMessage(outcome.message); else setFailure(safeAuthFailure('AUTH_FAILURE', outcome.message));
       } else {
         const result = await supabase.auth.updateUser({ password });
         if (result.error) throw result.error;
@@ -122,21 +137,21 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
       const text = authText(code);
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   async function resend() {
-    if (busy || wait > 0) return;
+    if (busy || inFlight.current || wait > 0) return;
     setMessage(''); setFailure('');
     const invalid = validateAuth('recover', email, '', '');
     if (invalid) { setFailure(invalid); return; }
     if (!supabase) { setFailure('Sign-in is not available right now. Please contact support.'); return; }
-    setBusy(true); feedback.dismiss();
+    inFlight.current = true; setBusy(true); feedback.dismiss();
     try {
       const r = await resendConfirmation(supabase as never, { email, until, now: Date.now(), redirectTo: authRedirect(false, auth.module) });
       if (r.ok) { setMessage(RESEND_SENT); startWait(); }
       else if (r.message) setFailure(safeAuthFailure('AUTH_FAILURE', r.message));
     // resendConfirmation never throws: a send limit gets the same neutral M17 (SI-10), other failures get their mapped message.
-    } finally { setBusy(false); }
+    } finally { inFlight.current = false; setBusy(false); }
   }
   const resendButton = <Button title={resendState(until, now).label} onPress={() => { void resend(); }} soft disabled={busy || wait > 0} />;
   // After sign-up the same panel shows for a new and an existing email, so it never reveals who has an account.
@@ -150,7 +165,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   </Page>;
   return <Page signup disabled={busy || forceRecovery}>
     <Text style={[s.kicker,parent&&s.parentText]}>{parent?'YOUR FAMILY WORKSPACE':'YOUR COACH WORKSPACE'}</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{titles[mode]}</Text>
-    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, verify your email, then set up your family.' : 'Create your owner account. Verify your email before setting up your academy.' : 'We will email you a link to choose a new password.'}</Text>
+    <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, then set up your family.' : 'Create your owner account, then set up your academy.' : mode === 'recover' ? 'We will email you a link to choose a new password.' : 'Enter your new password twice to finish resetting it.'}</Text>
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
     {!!auth.error && <Text style={s.error}>{auth.error}</Text>}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}
@@ -177,6 +192,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   </Page>;
 }
 
+const ACADEMY_NAME_MAX = 100;
 function AcademySetup() {
   const auth = useAuth();
   const feedback = useFeedback();
@@ -187,6 +203,9 @@ function AcademySetup() {
   async function save() {
     if (busy) return;
     if (!name.trim() || !owner.trim()) { setError('Enter your name and academy name.'); return; }
+    // QA-DEF-2402: refuse a long name with a message instead of cutting it silently (the database keeps 100).
+    if (name.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for the academy name.`); return; }
+    if (owner.trim().length > ACADEMY_NAME_MAX) { setError(`Use up to ${ACADEMY_NAME_MAX} characters for your name.`); return; }
     setBusy(true); setError(''); feedback.dismiss();
     try {
       const result = await supabase!.rpc('create_academy', { academy_name: name.trim(), owner_name: owner.trim() });
@@ -198,7 +217,8 @@ function AcademySetup() {
   }
   return <Page><Text style={s.kicker}>MAKE YOURSELF AT HOME</Text><Text accessibilityRole="header" style={s.title}>Your academy, your way.</Text>
     <Text style={s.body}>Set up your workspace. You can add students and batches in the next module.</Text>
-    <View style={s.card}><Field label="Your name" value={owner} onChange={setOwner} /><Field label="Academy name" value={name} onChange={setName} />
+    <View style={s.card}><Field label="Your name" value={owner} onChange={setOwner} max={ACADEMY_NAME_MAX * 2} /><Field label="Academy name" value={name} onChange={setName} max={ACADEMY_NAME_MAX * 2} />
+      <Text style={[s.hint, name.trim().length > ACADEMY_NAME_MAX && { color: c.rose }]}>Academy name: {name.trim().length} of {ACADEMY_NAME_MAX} characters.</Text>
       <Text style={s.hint}>Starting with INR and Asia/Kolkata.</Text>
       {!!error && <Text style={s.error}>{error}</Text>}
       <Button title={busy ? 'Saving…' : 'Create my workspace'} onPress={() => { void save(); }} disabled={busy} />

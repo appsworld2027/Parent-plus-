@@ -34,6 +34,16 @@ describe('MoneyPanel', () => {
     await act(async () => { btn('Issue credit note').click(); btn('Issue credit note').click(); });
     expect(svc.issueCredit).toHaveBeenCalledTimes(1); expect(svc.issueCredit).toHaveBeenCalledWith('a1', 'i1', 70000, 'Goodwill', expect.any(String)); expect(onChanged).toHaveBeenCalled();
   });
+  it('QA-DEF-2008 after a credit note the pay card shows the new server amount without reopening', async () => {
+    svc.loadPaymentTarget.mockResolvedValueOnce({ invoice_id: 'i1', amount_paise: 150000, vpa: 'coach@examplebank', payee: 'Fictional Studio', note: 'Pottery 2026-12', open_claim: false })
+      .mockResolvedValueOnce({ invoice_id: 'i1', amount_paise: 130000, vpa: 'coach@examplebank', payee: 'Fictional Studio', note: 'Pottery 2026-12', open_claim: false });
+    svc.loadOpenClaim.mockResolvedValue(null);
+    await act(async () => { root.render(<MoneyPanel academy="a1" invoiceId="i1" balancePaise={150000} onChanged={onChanged} />); }); await act(async () => {});
+    expect(host.textContent).toContain('am=1500.00');
+    await type('Credit amount in rupees', '200'); await type('Credit reason', 'Missed class');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); expect(host.textContent).toContain('am=1300.00'); expect(host.textContent).not.toContain('am=1500.00');
+  });
   it('a failed load shows an honest retry line, not a guess', async () => {
     svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toContain('Payment details could not be loaded');
   });
