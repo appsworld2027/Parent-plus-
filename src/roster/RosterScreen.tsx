@@ -452,7 +452,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label="Search" soft disabled={locked} onPress={() => Keyboard.dismiss()} />
           <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
             <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
-          {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : 'No students yet. Add your first student.'}</Text>}
+          {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : (ownerTools ? 'No students yet. Add your first student.' : 'No students in your batches yet. The academy owner adds students.')}</Text>}
           {list.map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
             {photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}
             <View style={s.rowText}>
@@ -519,7 +519,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <Button label="Load all saved batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />
         {showAllBatches && <Button label="Show active batches only" soft disabled={loading || working} onPress={()=>setShowAllBatches(false)} />}
         {data && <Text style={s.body}>{showAllBatches?'Showing all saved batches':'Showing active batches'} for this academy: {batches.length} active, {data.batches.length-batches.length} archived.</Text>}
-        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':'No batches yet. Create your first teaching group.'}</Text>}
+        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':(ownerTools ? 'No batches yet. Create your first teaching group.' : 'No batches assigned to you yet. Ask the academy owner to add you to a batch.')}</Text>}
         {displayedBatches.map(batch => <View key={batch.id} style={s.card}><Text style={s.title}>{batch.name}</Text>
           {!!batch.archived_at && <Text style={s.body}>Archived · read only</Text>}
           <Text style={s.body}>{batch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(batch.monthly_fee_paise)}/month` : ''}</Text>
