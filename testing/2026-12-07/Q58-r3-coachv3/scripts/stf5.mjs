@@ -1,0 +1,11 @@
+import * as H from './h5.mjs'; import fs from 'node:fs';
+export default async function({pages,L,log,q}){ const p=pages.staff; let anon=null,tok=null; p.on('request',r=>{ const h=r.headers(); if(h.apikey) anon=h.apikey; if(h.authorization&&/rest\/v1/.test(r.url())&&h.authorization.length>300) tok=h.authorization.replace(/^Bearer /,''); });
+  await p.reload({waitUntil:'networkidle'}); await p.waitForTimeout(6000); await H.shot(p,'coach-v3-nav-today-SC-013','01-coach-role-four-tabs'); await H.shot(p,'coach-v3-topbar-today-tiles-SC-012','01-coach-role-today-no-fees');
+  log('tabs: '+JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('[role=tab]')].map(t=>t.innerText.trim().replace(/\n/g,' ')))));
+  const t=await H.text(p,3500); log('tiles: '+t.split('\n').slice(3,14).join(' | ')); log('has Fees collected tile: '+/Fees collected/.test(t));
+  await H.tab(p,'Students'); await p.waitForTimeout(2500); const ts=await H.text(p,3000); log('students: '+ts.replace(/\n/g,' | ').slice(0,600)); await H.shot(p,'coach-v3-students-parity-Q7-003','01-coach-role-students'); log('sees Hidden Kid: '+/Hidden Kid/.test(ts));
+  // fees URL/route as coach role
+  await H.toToday(p).catch(()=>{}); 
+  const AC1='9abcc822-f58a-448e-9e86-f549d8904a3f'; const base='https://zcgcnycnanqkbdlwojln.supabase.co'; fs.writeFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58/testing/2026-12-07/Q58-r3-coachv3/logs/sec-staff.txt','REST probes with the Coach-role staff page token, '+new Date().toISOString()+'\n');
+  for(const [lab,path] of [['students (all academy)',`/rest/v1/students?select=name&academy_id=eq.${AC1}`],['fee_invoices',`/rest/v1/fee_invoices?select=id&academy_id=eq.${AC1}`],['observations',`/rest/v1/observations?select=id&academy_id=eq.${AC1}`],['enrolments',`/rest/v1/enrolments?select=id&academy_id=eq.${AC1}`],['batches',`/rest/v1/batches?select=name&academy_id=eq.${AC1}`]]){ const r=await fetch(base+path,{headers:{apikey:anon,Authorization:'Bearer '+tok}}); const x=await r.text(); const l=`STAFF(Coach) GET ${lab}: HTTP ${r.status} ${x.slice(0,200)}`; log(l); fs.appendFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58/testing/2026-12-07/Q58-r3-coachv3/logs/sec-staff.txt',l+'\n'); }
+}

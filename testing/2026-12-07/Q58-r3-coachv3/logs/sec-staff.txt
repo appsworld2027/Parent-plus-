@@ -1,0 +1,6 @@
+REST probes with the Coach-role staff page token, 2026-12-07T13:44:27.236Z
+STAFF(Coach) GET students (all academy): HTTP 200 []
+STAFF(Coach) GET fee_invoices: HTTP 200 []
+STAFF(Coach) GET observations: HTTP 200 []
+STAFF(Coach) GET enrolments: HTTP 200 []
+STAFF(Coach) GET batches: HTTP 200 []
