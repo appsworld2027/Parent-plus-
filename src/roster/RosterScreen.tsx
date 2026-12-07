@@ -12,6 +12,7 @@ import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, end
 import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
 import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
+import { loadCoachName } from './coachName';
 import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './ProfileCards';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
@@ -65,6 +66,9 @@ async function loadRosterBounded(academy: string) {
 }
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
+  // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
+  const [coachName, setCoachName] = useState('');
+  useEffect(() => { let live = true; loadCoachName().then(n => { if (live) setCoachName(n); }, () => { if (live) setCoachName(''); }); return () => { live = false; }; }, []);
   const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
   const openedDirectly = useRef(startWithBatch);
   const [scanOpen,setScanOpen]=useState(startWithScan);
@@ -412,7 +416,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <Button label="Create a batch for this student" soft disabled={locked} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
       </View>}
       {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
-      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} disabled={locked} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
+      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} coachName={coachName} academyName={academyName} disabled={locked} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
       <ConsentCard key={`consent-${profile.id}`} academy={academy} studentId={profile.id} readOnly={!!profile.archived_at} guardianFallback={profileContact?.name??''} />
       <View style={s.card}>
         <Text style={s.title}>Guardian</Text>
