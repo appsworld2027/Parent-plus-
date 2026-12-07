@@ -1,0 +1,8 @@
+MODULE TIMEOUT
+save valid errs=0
+B sees title=q59 Clay classes status=Draft
+after publish: Published | Published on 7 Dec 2026 | Not publicly visible. Only you and admins can see it.
+after reload status=Published
+B status after publish=Published
+edit published: errs=0 price=q59 Fictional price edited status=Published
+after unpublish: Draft title kept=q59 Clay classes | has Publish btn=1

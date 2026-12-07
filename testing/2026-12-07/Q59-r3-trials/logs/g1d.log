@@ -1,0 +1,9 @@
+MODULE TIMEOUT
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Open batch q59 Trials Batch', exact: true })[22m 
+MODULE TIMEOUT
+add true
+B sees: q59 Race · Proposed
+A after decline: q59 Race · Proposed
+B accept after A declined: alerts=[] row now: q59 Race · Proposed
+twin rows after both saved: 2
+401 on add: saved=false ["Could not save the request. Try again."]
