@@ -1,0 +1,45 @@
+feature,overlapping_suites,tests_by_suite,note
+attendance-correction,Browserless Unit; Hosted Playwright,Browserless Unit=11; Hosted Playwright=5,Suite overlap at feature level; this is not proof of duplicate test cases.
+attendance-patterns,Browserless Unit; Hosted Playwright,Browserless Unit=8; Hosted Playwright=5,Suite overlap at feature level; this is not proof of duplicate test cases.
+child-card,Browserless Unit; Hosted Playwright,Browserless Unit=49; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+child-progress-timeline,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=6; Browserless Component=1; Hosted Playwright=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+class-announcements,Browserless Unit; Hosted Playwright,Browserless Unit=23; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+class-instructor,Browserless Unit; Hosted Playwright,Browserless Unit=27; Hosted Playwright=3,Suite overlap at feature level; this is not proof of duplicate test cases.
+class-reminders,Browserless Unit; Hosted Playwright,Browserless Unit=3; Hosted Playwright=3,Suite overlap at feature level; this is not proof of duplicate test cases.
+coach-needs-you,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=40; Browserless Component=11; Hosted Playwright=34,Suite overlap at feature level; this is not proof of duplicate test cases.
+coach-plus-class-share,Browserless Unit; Hosted Playwright,Browserless Unit=24; Hosted Playwright=10,Suite overlap at feature level; this is not proof of duplicate test cases.
+coach-plus-coach-page,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=125; Browserless Component=8; Hosted Playwright=8,Suite overlap at feature level; this is not proof of duplicate test cases.
+coach-spotlight,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=23; Browserless Component=6; Hosted Playwright=14,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-academy-onboarding,Hosted Playwright; Hosted DEV write,Hosted Playwright=1; Hosted DEV write=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-class-media,Browserless Unit; Browserless Component,Browserless Unit=2; Browserless Component=1,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-classes-attendance,Browserless Unit; Browserless Component; Hosted Playwright; Hosted DEV write,Browserless Unit=1; Browserless Component=3; Hosted Playwright=1; Hosted DEV write=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-feedback-observations,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=23; Browserless Component=6; Hosted Playwright=10,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-parent-identity,Browserless Unit; Browserless Component; Hosted Playwright; Hosted DEV write,Browserless Unit=17; Browserless Component=8; Hosted Playwright=3; Hosted DEV write=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-parent-workspace,Hosted Playwright; Hosted DEV write,Hosted Playwright=5; Hosted DEV write=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-profile-photos,Browserless Unit; Hosted Playwright,Browserless Unit=1; Hosted Playwright=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-roster,Browserless Unit; Browserless Component; Hosted Playwright; Hosted DEV write,Browserless Unit=135; Browserless Component=12; Hosted Playwright=27; Hosted DEV write=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-roster-scan,Browserless Unit; Hosted Playwright,Browserless Unit=25; Hosted Playwright=7,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-shell-diagnostics,Browserless Unit; Hosted Playwright,Browserless Unit=13; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+core-whatsapp-share,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=41; Browserless Component=12; Hosted Playwright=10,Suite overlap at feature level; this is not proof of duplicate test cases.
+end-of-day-queue,Browserless Unit; Hosted Playwright,Browserless Unit=4; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+fee-receipts,Browserless Unit; Hosted Playwright,Browserless Unit=4; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+fee-reminders,Browserless Unit; Hosted Playwright,Browserless Unit=6; Hosted Playwright=3,Suite overlap at feature level; this is not proof of duplicate test cases.
+followups,Browserless Unit; Browserless Component,Browserless Unit=11; Browserless Component=1,Suite overlap at feature level; this is not proof of duplicate test cases.
+holiday-calendar,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=18; Browserless Component=4; Hosted Playwright=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+login-academy-isolation,Browserless Unit; Hosted Playwright,Browserless Unit=45; Hosted Playwright=8,Suite overlap at feature level; this is not proof of duplicate test cases.
+monthly-progress-report,Browserless Unit; Hosted Playwright,Browserless Unit=15; Hosted Playwright=6,Suite overlap at feature level; this is not proof of duplicate test cases.
+parent-attendance,Browserless Unit; Hosted Playwright,Browserless Unit=38; Hosted Playwright=3,Suite overlap at feature level; this is not proof of duplicate test cases.
+parent-messages,Browserless Unit; Hosted Playwright,Browserless Unit=34; Hosted Playwright=1,Suite overlap at feature level; this is not proof of duplicate test cases.
+parent-quick-signals,Browserless Unit; Hosted Playwright,Browserless Unit=7; Hosted Playwright=6,Suite overlap at feature level; this is not proof of duplicate test cases.
+parent-reactions,Browserless Unit; Hosted Playwright,Browserless Unit=12; Hosted Playwright=2,Suite overlap at feature level; this is not proof of duplicate test cases.
+pause-resume,Browserless Unit; Browserless Component,Browserless Unit=1; Browserless Component=11,Suite overlap at feature level; this is not proof of duplicate test cases.
+quick-start-safety-card,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=40; Browserless Component=2; Hosted Playwright=9,Suite overlap at feature level; this is not proof of duplicate test cases.
+restore-archived,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=13; Browserless Component=1; Hosted Playwright=10,Suite overlap at feature level; this is not proof of duplicate test cases.
+safety-notes,Browserless Unit; Hosted Playwright,Browserless Unit=11; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+schedule-changes,Browserless Unit; Hosted Playwright,Browserless Unit=12; Hosted Playwright=3,Suite overlap at feature level; this is not proof of duplicate test cases.
+signal-attendance,Browserless Unit; Hosted Playwright,Browserless Unit=6; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.
+teaching-path,Browserless Unit; Browserless Component; Hosted Playwright; Hosted DEV write,Browserless Unit=59; Browserless Component=6; Hosted Playwright=14; Hosted DEV write=1,Suite overlap at feature level; this is not proof of duplicate test cases.
+trial-enrolment,Browserless Unit; Browserless Component,Browserless Unit=19; Browserless Component=9,Suite overlap at feature level; this is not proof of duplicate test cases.
+trial-guards,Browserless Unit; Browserless Component,Browserless Unit=20; Browserless Component=8,Suite overlap at feature level; this is not proof of duplicate test cases.
+trial-requests,Browserless Unit; Browserless Component; Hosted Playwright,Browserless Unit=77; Browserless Component=18; Hosted Playwright=7,Suite overlap at feature level; this is not proof of duplicate test cases.
+web-push,Browserless Unit; Hosted Playwright,Browserless Unit=13; Hosted Playwright=4,Suite overlap at feature level; this is not proof of duplicate test cases.

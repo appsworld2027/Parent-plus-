@@ -1,0 +1,23 @@
+{
+  "test_title": "core-fees-X-001 coach opens the Fees screen without errors",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "auth_login_requests": [
+    "POST /auth/v1/token"
+  ],
+  "blocked_writes": [],
+  "allowed_read_paths": [
+    "POST /rest/v1/rpc/get_coach_feedback_reactions",
+    "POST /rest/v1/rpc/get_coach_families",
+    "POST /rest/v1/rpc/list_message_inbox",
+    "POST /rest/v1/rpc/get_coach_parent_requests"
+  ],
+  "allowed_write_paths": [
+    "POST /auth/v1/token"
+  ],
+  "screenshot_count": 2,
+  "note": "Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded."
+}

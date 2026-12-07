@@ -1,0 +1,19 @@
+sequence,entity_type,entity_id,created_by_scenario,consumed_by_scenarios,cleanup_status,notes
+1,Academy,eb56072b-3a33-435f-acd4-1f2eb19af30b,core-academy-onboarding-X-002,core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,DELETED + VERIFIED,Created through Coach onboarding; Asia/Kolkata; INR
+3,Batch,9c74058c-9ec7-4aa6-ae2f-17207dbf9f0b,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47817538354-1-Batch; monthly fee paise=250000
+3,Batch,f4463d90-de2a-4486-a779-1fdccf00d0d1,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47817538354-1-Unassigned-Batch; monthly fee paise=100000
+3,Batch,c91edeab-b75e-400f-bade-0125a232e88b,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47817538354-1-Batch-Contrast; monthly fee paise=0
+2,Student / Child,6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3,core-roster-X-002,core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,DELETED + VERIFIED,QA Student WRITE-JOURNEYS-47817538354-1
+4,Enrollment,301a7af5-01a1-489f-8aa6-a32c7b44d0a7,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,DELETED + VERIFIED,student=6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3; batch=9c74058c-9ec7-4aa6-ae2f-17207dbf9f0b
+5,Class session,30c650ce-2ee5-42ed-98de-c894fc386a99,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+5,Class session,937c9154-1813-4a5b-b4e0-f9825cf491ef,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+5,Class session,cf6a9566-32e2-4eab-b835-7c647abdc4a7,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,
+6,Attendance,937c9154-1813-4a5b-b4e0-f9825cf491ef:6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3,core-classes-attendance-X-002,core-parent-workspace-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,student=6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3; class=937c9154-1813-4a5b-b4e0-f9825cf491ef; status=present
+6,Attendance,cf6a9566-32e2-4eab-b835-7c647abdc4a7:6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3,core-classes-attendance-X-002,core-parent-workspace-X-002; staff-assistant-invite-X-001,DELETED + VERIFIED,student=6a1227e1-a6d9-4672-bf06-a8b0d3cfd9c3; class=cf6a9566-32e2-4eab-b835-7c647abdc4a7; status=present
+8,Parent family child,d38d97dd-212e-42d9-a64f-81f23ff1b957,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,DELETED + VERIFIED,QA Child WRITE-JOURNEYS-47817538354-1
+7,Parent family,54ca307c-b6be-44c3-a4cd-ad45ffd65e80,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,DELETED + VERIFIED,QA-WRITE-JOURNEYS-47817538354-1-Family
+11,Fee invoice,f3694f73-f0e3-472f-a687-d18b6e2026d7,core-fees-X-002,core-fees-X-002,DELETED + VERIFIED,enrolment=301a7af5-01a1-489f-8aa6-a32c7b44d0a7; student=QA Student WRITE-JOURNEYS-47817538354-1; amount paise=250000
+12,Synthetic manual fee payment,cb11d221-41df-48cf-8bce-cb4cde7d7738,core-fees-X-002,core-fees-X-002 reversal,DELETED + VERIFIED,invoice=f3694f73-f0e3-472f-a687-d18b6e2026d7; amount paise=100000
+13,Synthetic fee payment reversal,cb11d221-41df-48cf-8bce-cb4cde7d7738,core-fees-X-002,core-fees-X-002 audit history,DELETED + VERIFIED,payment=cb11d221-41df-48cf-8bce-cb4cde7d7738
+15,Staff academy assignment,c1effa54-4ca7-4643-bafd-e6ddd75aad40,staff-assistant-invite-X-001,staff-assistant-invite-X-001,DELETED + VERIFIED,staff user=dd36e05f-234f-4e20-8764-9c3548deb4f1
+14,Staff invite,a4f34841-8ccc-4704-b5df-a6ab126fbd55,staff-assistant-invite-X-001,staff-assistant-invite-X-001 redemption,DELETED + VERIFIED,
