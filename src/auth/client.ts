@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import { appConfig } from '../config';
 import { createSessionStorage, createWebAuthStorage } from './storage';
+import { isSessionRejected, reportSessionRejected } from './sessionSignals';
 
 // Native auth stays in SecureStore. Web sessions stay per-tab; only expiring
 // email-link proofs are shared within this browser origin for new-tab callbacks.
@@ -41,7 +42,11 @@ export const supabase = appConfig.configured ? createClient(appConfig.url!, appC
       init?.signal?.addEventListener('abort', abort);
       const requestURL = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const timer = setTimeout(abort, requestBudgetMs(requestURL));
-      try { return await fetch(input, { ...init, signal: controller.signal }); }
+      try {
+        const response = await fetch(input, { ...init, signal: controller.signal });
+        if (isSessionRejected(requestURL, response.status)) reportSessionRejected(); // QA-DEF-3801
+        return response;
+      }
       finally { clearTimeout(timer); init?.signal?.removeEventListener('abort', abort); }
     },
   },
