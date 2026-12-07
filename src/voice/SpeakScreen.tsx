@@ -5,15 +5,17 @@ import { coachColors as c } from '../ui/coachTheme';
 import { Recorder } from './Recorder';
 import { DraftFailed } from './DraftFailed';
 import { ReviewDraft } from './ReviewDraft';
-import type { PendingDraft, RecordedAudio, ReviewClient } from './service';
+import { draftForNote, type PendingDraft, type RecordedAudio, type ReviewClient } from './service';
 
 // V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
 // The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
 type Step = 'start' | 'type' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
-export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch }: {
+export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch, findDraft = draftForNote }: {
   batchName: string; students: { id: string; name: string }[];
   /** QA-PC-001 (v4 V.speak bsel): with more than one class, chips on the start step switch the class without leaving the recorder. */
   batches?: { id: string; name: string }[]; batchId?: string; onBatch?: (id: string) => void;
+  /** QA-PC-002: the draft the server already made for a note (e.g. after the app gave up waiting), or null. */
+  findDraft?: (noteId: string) => Promise<PendingDraft | null>;
   upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   /** Turns a saved recording into the draft to review. Rejects with a message when the draft could not be made (the recording is kept). */
   makeDraft: (noteId: string) => Promise<PendingDraft>;
@@ -38,6 +40,15 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
     setFailed(null); setStep('making');
     void makeDraft(id).then(d => { if (mounted.current) { setDraft(d); setStep('review'); } })
       .catch(e => { if (mounted.current) { setFailed({ id, message: e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.' }); setStep('fail'); } });
+  };
+  // QA-PC-002 (PROVISIONAL): Try again first opens a draft the server already made for this note. Asking again would fail,
+  // because the first run used and deleted the audio. A failed lookup is not fatal: the server is asked again as before.
+  const retry = (id: string) => {
+    setFailed(null); setStep('making');
+    void findDraft(id).catch(() => null).then(found => {
+      if (!mounted.current) return;
+      if (found) { setDraft(found); setStep('review'); } else make(id);
+    });
   };
   const typeInstead = () => { if (typeDraft) { setTypeError(''); setStep('type'); } else onClose(); };
   const makeTyped = () => {
@@ -70,7 +81,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       onFinished={r => { setOutcome(r === 'sent' ? '' : 'Recording and draft discarded.'); setStep(r === 'sent' ? 'done' : 'discarded'); }} />
   </View>;
   if (step === 'fail' && failed) return <View style={s.box}>{header}
-    <DraftFailed noteId={failed.id} message={failed.message} onRetry={make} onDiscarded={() => { setOutcome('Recording deleted.'); setStep('discarded'); }} />
+    <DraftFailed noteId={failed.id} message={failed.message} onRetry={retry} onDiscarded={() => { setOutcome('Recording deleted.'); setStep('discarded'); }} />
     <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable></View>;
   if (step === 'type') return <View style={s.box}>{header}
     <View style={s.card}>
