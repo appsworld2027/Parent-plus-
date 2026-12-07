@@ -1,5 +1,5 @@
 import 'react-native-url-polyfill/auto';
-import { requestBudgetMs } from './requestBudget';
+import { boundedFetch, requestBudgetMs } from './requestBudget';
 import { createClient, processLock } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
@@ -34,21 +34,8 @@ const storage = Platform.OS === 'web' ? createWebAuthStorage({
 export const supabase = appConfig.configured ? createClient(appConfig.url!, appConfig.publishableKey!, {
   auth: { storage, storageKey:clientStorageKey, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce', lock: processLock },
   global: {
-    fetch: async (input, init) => {
-      // Bound requests so a disconnected screen can recover. Also respect caller aborts.
-      const controller = new AbortController();
-      const abort = () => controller.abort();
-      if (init?.signal?.aborted) controller.abort();
-      init?.signal?.addEventListener('abort', abort);
-      const requestURL = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
-      const timer = setTimeout(abort, requestBudgetMs(requestURL));
-      try {
-        const response = await fetch(input, { ...init, signal: controller.signal });
-        if (isSessionRejected(requestURL, response.status)) reportSessionRejected(); // QA-DEF-3801
-        return response;
-      }
-      finally { clearTimeout(timer); init?.signal?.removeEventListener('abort', abort); }
-    },
+    // Bound each request, body included, so a disconnected screen can recover (QA-DEF-4101). Caller aborts are honoured.
+    fetch: boundedFetch((input, init) => fetch(input, init), requestBudgetMs, (url, status) => { if (isSessionRejected(url, status)) reportSessionRejected(); }), // QA-DEF-3801
   },
 }) : null;
 
