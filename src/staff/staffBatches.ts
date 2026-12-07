@@ -6,15 +6,21 @@ import type { Batch } from '../roster/model';
 import { myRole } from './roleService';
 import type { Role } from './roles';
 
+// P121 (review LOW): keyed by signed-in user AND academy, so a second user on the same device never inherits the first user's role.
 const roles = new Map<string, Promise<Role | null>>();
-/** Tests and sign-out: forget the cached roles. */
+/** Tests: forget the cached roles. (Sign-out needs no call: the next user has another key.) */
 export function resetStaffRoleCache() { roles.clear(); }
-/** The caller's role in this academy, asked once per academy. Unknown (old database, offline) is null; the database still guards. */
-export function staffRole(academy: string): Promise<Role | null> {
-  let r = roles.get(academy);
+async function signedInUser(): Promise<string> {
+  try { const r = await (supabase as unknown as { auth?: { getSession?: () => Promise<{ data?: { session?: { user?: { id?: string } } | null } }> } } | null)?.auth?.getSession?.(); return r?.data?.session?.user?.id ?? ''; }
+  catch { return ''; }
+}
+/** The caller's role in this academy, asked once per user and academy. Unknown (old database, offline) is null; the database still guards. */
+export async function staffRole(academy: string): Promise<Role | null> {
+  const key = `${await signedInUser()}|${academy}`;
+  let r = roles.get(key);
   if (!r) {
-    r = myRole(supabase as never, academy).then(x => { if (!x.ok) roles.delete(academy); return x.ok ? x.role : null; });
-    roles.set(academy, r);
+    r = myRole(supabase as never, academy).then(x => { if (!x.ok) roles.delete(key); return x.ok ? x.role : null; });
+    roles.set(key, r);
   }
   return r;
 }
@@ -26,4 +32,11 @@ export async function loadStaffBatches(academy: string): Promise<Batch[] | null>
   if (r.error) throw r.error;
   return ((r.data ?? []) as { id: string; name: string; room: string | null; instructor: string | null }[])
     .map(b => ({ id: b.id, name: b.name, room: b.room ?? '', instructor: b.instructor ?? undefined, monthly_fee_paise: 0, archived_at: null }));
+}
+export type BatchNamesRead = { data: { id: string; name: string }[] | null; error: unknown };
+/** P121: id and name of the batches a screen may show. A Coach reads staff_batch_list (a refusal throws); every other role runs the
+ * screen's own table read unchanged. */
+export async function batchNames(academy: string, ownRead: () => PromiseLike<BatchNamesRead>): Promise<BatchNamesRead> {
+  const coach = await loadStaffBatches(academy);
+  return coach ? { data: coach.map(b => ({ id: b.id, name: b.name })), error: null } : await ownRead();
 }

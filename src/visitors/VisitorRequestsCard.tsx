@@ -3,6 +3,7 @@ import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { loadStaffBatches } from '../staff/staffBatches';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { markSeen, moveToTrials, sortRequests, type RpcLike, type VisitorRequest } from './rules';
 
@@ -13,7 +14,7 @@ const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 // A 10-digit Indian mobile number gets +91 so WhatsApp can open it; anything else keeps only the Call button.
 const intl = (p: string) => p.startsWith('+') ? p : /^[6-9]\d{9}$/.test(p) ? `+91${p}` : p;
-export function VisitorRequestsCard({ client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u) }: { client?: Client | null; openLink?: (u: string) => unknown }) {
+export function VisitorRequestsCard({ academy, client = supabase as unknown as Client | null, openLink = (u: string) => Linking.openURL(u) }: { academy?: string; client?: Client | null; openLink?: (u: string) => unknown }) {
   const [rows, setRows] = useState<VisitorRequest[] | null>(null), [failed, setFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const [batches, setBatches] = useState<{ id: string; name: string }[]>([]), [choosing, setChoosing] = useState<string | null>(null), [done, setDone] = useState('');
   const lock = useRef(false);
@@ -25,9 +26,11 @@ export function VisitorRequestsCard({ client = supabase as unknown as Client | n
       if (n.error || o.error) throw n.error ?? o.error; setRows([...(n.data ?? []), ...(o.data ?? [])] as VisitorRequest[]); setFailed(false);
     } catch { setFailed(true); }
     try { // batch names and the picker for old requests; if this fails the requests still show and moving says why
-      const b = await client.from('batches').select('id,name').is('archived_at', null).order('name', { ascending: true }).limit(50); if (!b.error) setBatches((b.data ?? []) as { id: string; name: string }[]);
+      // P121: a Coach reads names through staff_batch_list (needs the academy); owner and admin keep the table read.
+      const coach = academy ? await loadStaffBatches(academy) : null;
+      const b = coach ? { data: coach.slice(0, 50), error: null } : await client.from('batches').select('id,name').is('archived_at', null).order('name', { ascending: true }).limit(50); if (!b.error) setBatches((b.data ?? []) as { id: string; name: string }[]);
     } catch { /* keep the list usable without batch names */ }
-  }, [client]);
+  }, [client, academy]);
   useEffect(() => { void load(); }, [load]);
   async function seen(id: string) { if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); const r = await markSeen(client, id); if (r.ok) await load(); else setError(r.reason); lock.current = false; setBusy(false); }
   async function move(r: VisitorRequest, batch: string | null) {

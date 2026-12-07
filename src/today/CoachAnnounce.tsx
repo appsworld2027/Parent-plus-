@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { loadStaffBatches } from '../staff/staffBatches';
 
 import { notifyFamilies } from './pushNotify';
 import { announcementLimit, announcementProblem } from './announcementRules';
@@ -32,7 +33,9 @@ export function CoachAnnounce({ academyId }: { academyId: string }) {
     let active = true;
     (async () => {
       if (!supabase) return;
-      const r = await supabase.from('batches').select('id,name').eq('academy_id', academyId).is('archived_at', null).order('name').limit(50);
+      // P121: a Coach reads names through staff_batch_list (assigned, live batches); owner and admin keep the table read. A refusal shows no picker.
+      const coach = await loadStaffBatches(academyId).catch(() => undefined); if (coach === undefined) return;
+      const r = coach ? { data: coach.slice(0, 50), error: null } : await supabase.from('batches').select('id,name').eq('academy_id', academyId).is('archived_at', null).order('name').limit(50);
       if (active && !r.error) { const list = (r.data ?? []) as Batch[]; setBatches(list); setBatch(list[0]?.id ?? null); }
     })();
     return () => { active = false; };

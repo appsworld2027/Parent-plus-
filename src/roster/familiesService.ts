@@ -1,4 +1,5 @@
 import { supabase } from '../auth/client';
+import { loadStaffBatches } from '../staff/staffBatches';
 import type { BatchMembership, FamilyRow } from './families';
 // One call: also ends access for children who left and counts held updates (database rules, S-14 and S-41). Counts only, no child content.
 export async function loadFamilies(academy: string): Promise<FamilyRow[]> {
@@ -35,8 +36,10 @@ export async function notifyConnected(linkId: string): Promise<void> {
 // Batches and current enrolments for the per-batch rows (owner reads, row security). No child content beyond ids.
 export async function loadBatchMembership(academy: string): Promise<BatchMembership> {
   if (!supabase) throw new Error('Unavailable');
+  // P121: a Coach reads names through staff_batch_list (assigned, live batches; a refusal throws); owner and admin keep the table read.
+  const coach = await loadStaffBatches(academy);
   const [b, e] = await Promise.all([
-    supabase.from('batches').select('id,name,archived_at').eq('academy_id', academy).is('archived_at', null).order('name').limit(1000),
+    coach ? Promise.resolve({ data: coach, error: null }) : supabase.from('batches').select('id,name,archived_at').eq('academy_id', academy).is('archived_at', null).order('name').limit(1000),
     supabase.from('enrolments').select('student_id,batch_id,ends_on').eq('academy_id', academy).limit(5000),
   ]);
   if (b.error) throw b.error; if (e.error) throw e.error;
