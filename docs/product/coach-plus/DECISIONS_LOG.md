@@ -104,3 +104,16 @@ Still unsettled: automatic reach to families vs coach taps send; make-up eligibi
 - 2026-12-06 (P103; AI, PROVISIONAL): QA-DEF-1901 the "Not marked: <names>." refusal is shown once, in the shared alert, and the stale device-draft note is cleared. Rendering a second inline copy broke the locked S-17 B3 locator (strict mode).
 - 2026-12-06 (P103, recorded at orchestrator P28's direction): **QA-DEF-507 is not a defect.** The Fees month chips are date-relative (previous, current, next month) as the v4 rule says; the prototype's TODAY is 28 Nov, which gives Oct·Nov·Dec, and in December the same rule gives Nov·Dec·Jan. This is pinned by `tests/fees-v3.test.ts`.
 - 6 Dec 2026 (recorded by P103 for P102) · QA-DEF-2502 / S-37 · CK-04 PROVISIONAL (AI-drafted, not separately approved): a dismissed kind check-in stays hidden on every device of the academy owner (server table checkin_dismissals, candidate 202612061510), not only "on this device"; a newer missed class still brings it back. Options: (A, recommended) server-kept, device copy as offline fallback; (B) keep device-only and leave QA-DEF-2502 as accepted S4. Reason: S-37 expects the same pair to stay hidden after a fresh sign-in. PR #353.
+
+- 2026-12-07 (FOUNDER decision via Q18 "go ahead with recommended options"; built by P109–P111, recorded by orchestrator P28; each item PROVISIONAL, reversible, founder may veto): QA remark triage `testing/2026-12-07/Q18-remark-triage/PROPOSED_CHANGES.csv`.
+  - QA-PC-001: Speak opens the recorder at once on the first active class; class chips sit on the Speak screen (v4 bsel) and lock while recording or uploading. Merged in #392.
+  - QA-PC-002: Try again opens the draft already made for the note (client-side only). Merged in #392.
+  - QA-PC-003: Coach-role staff do not see the owner setup actions; Owner and Admin do; an unknown role is treated as Coach. Merged in #392.
+  - QA-PC-005: built in part. A spinner and "Loading the review…" were added (#392). The single "Save" waits for a founder contract decision, because locked `e2e/acceptance/coach-needs-you.spec.ts` names both buttons.
+  - QA-PC-006/008: "N fees overdue" opens Fees on "Overdue · all months". Merged in #393.
+  - QA-PC-007: the v4 chips (current, next, next+1; next selected) are KEPT. The fix is clarity: an "Invoices for <Month Year>" line, the month in words in Confirm, and ✓ on the selected chip. Merged in #393. A first version moved the default to the current month and added a previous-month chip; it was rejected in review as against v4 and as allowing one-tap overdue invoices.
+  - QA-PC-004: My Week adds Venues and "I cannot teach today" (Owner/Admin only). Merged in #395.
+  - QA-PC-009: holiday marking is separated from schedule edits. Merged in #395.
+  - QA-PC-010: "Add <child> to a batch as a trial request". Merged in #395.
+  - QA-PC-011: a tap-to-open invite link (`/parent#invite=<same 64-hex code>`, carried in the URL fragment, stripped before sign-in) instead of a short code. Entropy, single use, 48 h expiry, guardian email and coach approval are unchanged. Merged in #398. A short code would be a C9 follow-up only if asked.
+  - QA-PC-012: Parent Home leads with From coaches and Today's class; attendance and messages fold into the child card. This deviates from Aurora. Merged in #394.
