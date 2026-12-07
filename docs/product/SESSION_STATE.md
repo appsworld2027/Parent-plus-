@@ -53,6 +53,10 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **7 Dec evening (P28).** Merged after independent review (C6). Where CI `foundation` was cut off by its 15-minute limit, merges used a local integrated run (check + full Playwright) instead: #403, #404 (founder-approved contract, one Save), #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418. P28's own full e2e run on #404 caught 6 regressions, including a cross-coach draft leak, before merge; fixed by P115. DB candidates merged but NOT applied (held for the founder's GO): 0300, 0310, 0320, 0330, 0400, 0600, 0610. QA: 17+ defects closed by the Q51 and wave-4 retests; QA-DEF-301 closed (#390 applied 11:08 UTC); 5805, 1507, 5901 and 2001 BLOCKED on the DB apply; 504 open; round 3 still running. G6 re-review: CONDITIONAL PASS; F1, F2, F4, F5 and F6 fixed (#408, P118); F3 is a founder decision.
 
+**Founder decisions, 7 Dec ~22:45 UTC (chat to P28: "Go ahead with all 5 Recommendation"):** (a) GO for the dev-only DB applies (AI applies with checkpoint and read-back); (b) G6 F3: a family-confirmed trial keeps the seat until enrolled; (c) close stale PR #156; (d) raise the `foundation` job timeout from 15 to 25 min; (e) contract fix for the flaky locked SI-09 (clock pauseAt).
+
+**Checkpoint (P28, 7 Dec ~22:50 UTC, before hosted changes):** on parentplus-dev ONLY, apply in this order and read each back: 202612070300_trial_p116, 0310_observation_draft_author_only, 0320_staff_coach_read, 0330_staff_admin_read, 0400_parent_fee_invoices, 0600_staff_coach_attendance_writes, 0610_staff_coach_announcements. Pre-check (read-only): none of the new functions exist; the trial_enrol_seat_guard body has the 061300 fix (md5 3363646b…); decide_trial_request md5 a22f11a3…; save_class_attendance_checked md5 33a02147…; post_batch_announcement md5 4fe3afb8…. Rollback: each candidate's ROLLBACK note in DATABASE_CHANGES.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
