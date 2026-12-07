@@ -1,0 +1,7 @@
+export default async function({page,L,log}){
+  const open=async(child)=>{ const bs=page.getByRole('button',{name:'Back to students',exact:true}); if(await bs.count()) await bs.first().click().catch(()=>{}); await page.waitForTimeout(800); await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(1500); const sb=page.getByRole('button',{name:'Students',exact:true}); if(await sb.count()) await sb.click().catch(()=>{}); await page.waitForTimeout(800);
+     await page.getByRole('button',{name:'View profile for '+child,exact:true}).click(); await page.waitForTimeout(3500); await page.getByRole('button',{name:'Prepare December 2026 report',exact:true}).click(); await page.waitForTimeout(5500); };
+  const tail=async()=>{ const t=await L.text(page,7000); const i=t.indexOf('— Your coach'); return t.slice(i,i+420).replace(/\n/g,' | '); };
+  await open('Aarav Test'); log('Aarav before: '+await tail()); await page.getByRole('button',{name:'Send report in app'}).click(); await page.waitForTimeout(6000); log('Aarav (no parent) after send: '+await tail()); await L.shot(page,'monthly-progress-report-X-014','02-unconnected-send');
+  await open('Ria Test'); await page.getByRole('button',{name:'Send report in app'}).click(); await page.waitForTimeout(6000); log('Ria (connected) after send: '+await tail()); await L.shot(page,'monthly-progress-report-X-014','03-connected-send');
+}

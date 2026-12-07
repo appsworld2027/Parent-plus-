@@ -1,6 +1,6 @@
 export default async function({page,L,log}){
   await page.reload({waitUntil:'domcontentloaded'}); await page.waitForTimeout(6000);
-  for(const [d,s,e] of [['2026-12-08','16:00','17:00'],['2026-12-09','16:00','17:00']]){
+  for(const [d,s,e] of [['2026-11-20','10:00','11:00']]){
     await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(1500);
     const back=page.getByRole('button',{name:'Back to classes',exact:true}); if(await back.count()) await back.click().catch(()=>{});
     await page.getByRole('button',{name:'Add a class'}).click(); await page.waitForTimeout(1000);
