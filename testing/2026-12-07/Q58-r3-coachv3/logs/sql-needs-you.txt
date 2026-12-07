@@ -1,0 +1,4 @@
+Read-only SELECTs on zcgcnycnanqkbdlwojln, scoped to my two academies (ids 9abcc822..., 1b07ad8b...). Run 13:10Z.
+Q1 counts per academy: Studio: students 3, archived 1, enrolments 3, observations 0 | Studio Two: students 1, archived 0, enrolments 1, observations 2 (1 draft, 1 recorded)
+Q2 integrity: recipient/student academy mismatch 0; enrolment/student academy mismatch 0; duplicate (student,batch) enrolments 0; orphan recipients 0; recipients of Studio Two observations 2.
+UI: Studio Today = "2 children need feedback" (3 - 1 archived); Studio Two = "All caught up" (1 recorded within 7 days, draft ignored). Match.
