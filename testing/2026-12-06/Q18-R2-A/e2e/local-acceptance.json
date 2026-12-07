@@ -1,0 +1,4586 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/claude/qa-q33/node_modules/.bin/playwright",
+      "test",
+      "e2e/acceptance/login-",
+      "e2e/acceptance/coach-needs-you",
+      "--reporter=json,line"
+    ],
+    "configFile": "/home/claude/qa-q33/playwright.config.ts",
+    "rootDir": "/home/claude/qa-q33",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/claude-0/s/934626150196/scratchpad/q38/e2e-out2",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/claude/qa-q33",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/claude-0/s/934626150196/scratchpad/q38/e2e-out2",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 2
+        },
+        "name": "",
+        "testDir": "/home/claude/qa-q33",
+        "snapshotDir": "/home/claude/qa-q33",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:18081",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ],
+      [
+        "line"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 2,
+    "webServer": {
+      "command": "npm run web -- --host localhost --port 18081 --clear",
+      "url": "http://127.0.0.1:18081",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "EXPO_NO_TELEMETRY": "1",
+        "EXPO_NO_DOTENV": "1",
+        "EXPO_PUBLIC_APP_ENV": "test",
+        "EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://example.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_example_public_test_key"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+      "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AC-01 two students overdue show \"2 fees overdue\" with \"₹5,500 pending\", wallet icon and chevron",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 20143,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:11.667Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-23a96b0274de08252470",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 141,
+          "column": 1
+        },
+        {
+          "title": "AC-02 feedback item comes first, then the fees item",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3809,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:32.203Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-f218320fcf4638f9b2e9",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "title": "AC-03 tapping the fees item opens Fees; the \"Overdue · all months\" chip lists each overdue invoice, any month",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3642,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:36.114Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-a4aa575307b5af699a24",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 168,
+          "column": 1
+        },
+        {
+          "title": "AC-16 a fee overdue only from last month shows on Today and under the Fees \"Overdue · all months\" chip",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5191,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:39.773Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-c84d36dfc37cd61aa83f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 195,
+          "column": 1
+        },
+        {
+          "title": "AC-04 no overdue fees and no feedback needed shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5201,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:44.997Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-8fc81533b0be89b39b89",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 211,
+          "column": 1
+        },
+        {
+          "title": "AC-05 an overdue fee for an ended enrolment is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8432,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:50.226Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-88fd1508a543522e18ee",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 218,
+          "column": 1
+        },
+        {
+          "title": "AC-06 an overdue fee for an archived student is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6230,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:58.697Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-fd7f7b013dd1f0c2123e",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 223,
+          "column": 1
+        },
+        {
+          "title": "AC-07 offline shows the whole-card error \"Needs you list could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10400,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:04.952Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-4555ce7d8d14e3dc7c89",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 229,
+          "column": 1
+        },
+        {
+          "title": "AC-08 while any data is still loading the card shows \"Checking…\", never an early \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5091,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:15.387Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-9ac15c1393a69b3e01c3",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 242,
+          "column": 1
+        },
+        {
+          "title": "AC-17 fees fail, feedback loads: feedback item plus \"Fees could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3875,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:20.493Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-c041beb349b47573c11f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 262,
+          "column": 1
+        },
+        {
+          "title": "AC-18 feedback fails, fees load: fees item plus \"Feedback could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5936,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:24.404Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-f875b63ec30315269a83",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "AC-09 600 overdue students across 4 batches show \"600 fees overdue\" with \"₹4,23,00,000 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4001,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:30.358Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-592bfd49f85f54337541",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 284,
+          "column": 1
+        },
+        {
+          "title": "AC-10 a student with an overdue fee who also needs feedback: both items, each opening its own screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5459,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:34.378Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-7db8539dfadb7ca76ec4",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 306,
+          "column": 1
+        },
+        {
+          "title": "AC-11 one student overdue shows \"1 fee overdue\" with \"₹1,500 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5312,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:39.852Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-6ae0e95f929d67b2c00f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 324,
+          "column": 1
+        },
+        {
+          "title": "AC-12 an invoice due today (Asia/Kolkata) is not overdue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5966,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:45.195Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-055e997cc1ebe1145471",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 335,
+          "column": 1
+        },
+        {
+          "title": "AC-13 a voided overdue invoice is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7046,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:51.170Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-ed075336439529523695",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 341,
+          "column": 1
+        },
+        {
+          "title": "AC-14 a test receipt (mode = test) never counts as paid",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3207,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:58.239Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-817ce0cb3d5abf6eb0a2",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 346,
+          "column": 1
+        },
+        {
+          "title": "AC-15 two partly paid overdue invoices for one student: \"1 fee overdue\" with \"₹1,500 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3092,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:01.459Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-169a1aededf9f65b2252",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 355,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/coach-needs-you.spec.ts",
+      "file": "e2e/acceptance/coach-needs-you.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AC-01 Today shows a \"Needs you\" heading above \"Your teaching workspace\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 18583,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:11.662Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-27f33a9de4c5dd782902",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "AC-02 one enrolled child with no feedback shows \"1 child needs feedback\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3889,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:30.664Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-7f1e22f19d8ef08a4997",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "AC-03 two enrolled children without feedback show \"2 children need feedback\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3304,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:34.624Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-64925e0992631d0e7f1a",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 72,
+          "column": 1
+        },
+        {
+          "title": "AC-04 a child with recorded feedback today is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4549,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:37.952Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-c33e5256e9390a6b7fc8",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "AC-05 when every child has recent recorded feedback, Today shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6585,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:42.516Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-7c2f098d26b3847b6363",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "AC-06 a draft (not recorded) feedback does not count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5018,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:49.127Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-3856a522fb73f656db4c",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "AC-07 recorded feedback older than 7 days does not count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6938,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:42:54.161Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-2cc032fb406e6cb5d5a7",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "AC-08 archived students and ended enrolments are not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3560,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:01.123Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-9abd5ab4a2bf600efda6",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "AC-09 tapping the feedback item opens \"Post update\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2596,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:04.717Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-a158a1cc32e180f9bfdb",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 117,
+          "column": 1
+        },
+        {
+          "title": "AC-10 an academy with no students shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:07.344Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-bc145a90f936419a1c90",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 123,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-academy-isolation.spec.ts",
+      "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AI-01 a verified coach with no academy sees the academy setup screen on first sign-in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2620,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:11.279Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-66150fca85f4ca03d3b5",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 60,
+          "column": 1
+        },
+        {
+          "title": "AI-02 creating the workspace opens an empty Today with the academy name, Asia/Kolkata and INR",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4094,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:13.921Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-7537d8a4a3b5734a6099",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 69,
+          "column": 1
+        },
+        {
+          "title": "AI-03 the app accepts 1 and 100 characters",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2248,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:18.035Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-d3308fdc35d58a3c3c88",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 87,
+          "column": 1
+        },
+        {
+          "title": "AI-03 the app accepts a one-character academy name and a 100-character owner name",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3002,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:20.290Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-ea6ae19110de5384f4bd",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 96,
+          "column": 1
+        },
+        {
+          "title": "AI-03 the app refuses spaces-only names without calling the database",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3730,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:23.331Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-10eadc8c76d41e356cee",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 104,
+          "column": 1
+        },
+        {
+          "title": "AI-03 the app refuses a 101-character academy or owner name without calling the database",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4150,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:27.086Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-954494e560f9dc44ff03",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "AI-04 a failed save shows M15, keeps the entries and leaves Sign out available",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2905,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:31.266Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-160908d1298ebb135720",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 130,
+          "column": 1
+        },
+        {
+          "title": "AI-04 after a failed save the coach can retry with the kept entries and reach Today",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3134,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:34.191Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "472cffe828bc79aad229-f9fc5aeed3c3a8893f21",
+          "file": "e2e/acceptance/login-academy-isolation.spec.ts",
+          "line": 149,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-recovery.spec.ts",
+      "file": "e2e/acceptance/login-recovery.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "RC-01 a known and an unknown email get the same screen and M12",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5281,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:37.385Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-dc9730da9f00275e02ec",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 214,
+          "column": 1
+        },
+        {
+          "title": "RC-02 the newest valid link in the same browser removes the code from the address bar and shows \"Choose a new password.\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5680,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:42.703Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-0349151fc0d0fc6d9e3d",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 236,
+          "column": 1
+        },
+        {
+          "title": "RC-03 reload keeps the new-password screen and never opens the workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5336,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:48.399Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-4c6d13d10f093da69c9a",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 250,
+          "column": 1
+        },
+        {
+          "title": "RC-03 Back keeps the new-password screen and never opens the workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5135,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:53.746Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-25cb1356bc82bc9957d4",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 259,
+          "column": 1
+        },
+        {
+          "title": "RC-03 opening the app again in the same tab keeps the new-password screen and never opens the workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4647,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:43:58.912Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-df614dfa54610ebe3b54",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 268,
+          "column": 1
+        },
+        {
+          "title": "RC-04 Cancel returns to sign-in with no session left",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5538,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:03.605Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-4527a05713811b8e4ba8",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 278,
+          "column": 1
+        },
+        {
+          "title": "RC-05 a 15+ character password saves: M14, the workspace opens, the new password works and the old one fails",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5722,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:09.158Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-061f704b608a7b22f663",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 293,
+          "column": 1
+        },
+        {
+          "title": "RC-05 exactly 15 characters, spaces and Unicode are accepted unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3797,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:14.892Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-787e7a171c06b74b3c14",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 309,
+          "column": 1
+        },
+        {
+          "title": "RC-06 after a password change another device cannot renew its old session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "RC-06: the other device's current access token had 3596s left when the password changed (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5975,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:18.709Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "RC-06: the other device's current access token had 3596s left when the password changed (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-a53114205c7f2220a0cd",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 320,
+          "column": 1
+        },
+        {
+          "title": "RC-07 an expired link changes nothing and shows M13 with a request-again button",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3445,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:24.712Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-e7e15f59480c7411af2f",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "RC-07 an used link changes nothing and shows M13 with a request-again button",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3330,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:28.181Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-374e7f45ebc7b2d3e87a",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "RC-07 an altered link changes nothing and shows M13 with a request-again button",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3277,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:31.524Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-3f6ee32aca3e67549708",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "RC-07 an superseded link changes nothing and shows M13 with a request-again button",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4690,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:34.818Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-e7c5082d504909367ee1",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "RC-08 a link opened in a different browser or device changes nothing and shows M13",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4876,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:39.531Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-79ce4e97911b40630460",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 370,
+          "column": 1
+        },
+        {
+          "title": "RC-09 a link carrying a raw access token is ignored",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4673,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:44.446Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-fbd4149461c8258e0b08",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 388,
+          "column": 1
+        },
+        {
+          "title": "RC-09 a link with a foreign host is ignored",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1728,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:49.145Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-820158f962845702d47d",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 408,
+          "column": 1
+        },
+        {
+          "title": "RC-10 a password under 15 characters shows M03, saves nothing and keeps the entries",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4020,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:50.890Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-749617d36afe30659f5a",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 426,
+          "column": 1
+        },
+        {
+          "title": "RC-10 a mismatched confirmation shows M04, saves nothing and keeps the entries",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3953,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:54.949Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6dcf7839e7d7cc9ae965-f43dc7cbf021c85888b1",
+          "file": "e2e/acceptance/login-recovery.spec.ts",
+          "line": 442,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-session-stability.spec.ts",
+      "file": "e2e/acceptance/login-session-stability.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SS-01 a token renewal for the same coach keeps the half-filled form, the screen and never shows \"Opening your workspace…\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7871,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:04.609Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-581177910be123fe6f5e",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 144,
+          "column": 1
+        },
+        {
+          "title": "SS-02 an open dialog stays open when the token renews",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7363,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:12.525Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-53089cd6065c08b1b64a",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "title": "SS-03 a stored valid session shows \"Opening your workspace…\" and no workspace content until the user check passes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5095,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:19.910Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-57974cf82f6814f28ab8",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 164,
+          "column": 1
+        },
+        {
+          "title": "SS-04 when the service ends the session the coach sees M18 on the sign-in screen and no private data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2279,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:25.016Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-47d62caf929da07257cf",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 178,
+          "column": 1
+        },
+        {
+          "title": "SS-05 after the session ended, the same coach signing in again gets the unsent drafts restored",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5611,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:27.311Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-f29038ca168a4c9d5b2b",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 189,
+          "column": 1
+        },
+        {
+          "title": "SS-06 after the session ended, a different coach signing in sees none of the drafts, they stay locked to the first coach for 7 days and are handed back when that coach signs in again",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6006,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:32.957Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-476745c37082c330f883",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 201,
+          "column": 1
+        },
+        {
+          "title": "SS-07 choosing Sign out then \"Remove drafts and sign out\" deletes the drafts and ends the session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6194,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:38.971Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-07edd54a9e5d9a07c54b",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 226,
+          "column": 1
+        },
+        {
+          "title": "SS-08 choosing Sign out then \"Keep editing\" changes nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5793,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:45.180Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-2cdd0d7ac4ef1c02ca69",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 239,
+          "column": 1
+        },
+        {
+          "title": "SS-09 opening offline shows \"Let’s reconnect.\" with Retry and Sign out, never an empty workspace or academy setup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4318,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:50.987Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-faab6c584ac55c81855d",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 255,
+          "column": 1
+        },
+        {
+          "title": "SS-10 a signed-in coach opening a bad or expired email link sees M13 and stays signed in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5665,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:55.319Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-9e45861bcff113fc79b6",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 270,
+          "column": 1
+        },
+        {
+          "title": "SS-11 a second tab signing in as another coach does not change the first tab’s account or data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5402,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:00.996Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-d5439d99514a9fcf52d7",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 281,
+          "column": 1
+        },
+        {
+          "title": "SS-12 the production build sign-in screen has no developer preview button or preview data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 300000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 49084,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:06.410Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "59147c89fe35f0cad62e-1c0de9ac9c70652157c0",
+          "file": "e2e/acceptance/login-session-stability.spec.ts",
+          "line": 316,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-signin-verification.spec.ts",
+      "file": "e2e/acceptance/login-signin-verification.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SI-01 a verified coach with correct credentials reaches the workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2608,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:44:59.077Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-77ec5d0528b7307096c5",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 239,
+          "column": 1
+        },
+        {
+          "title": "SI-01 a verified coach with no academy reaches academy setup",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1586,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:01.737Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-c13a8b8d2a89e90e6e82",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 247,
+          "column": 1
+        },
+        {
+          "title": "SI-02 a wrong password and an unknown email show the identical M08 and create no session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3118,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:03.334Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-a7fc68b09ca9325a8eae",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 255,
+          "column": 1
+        },
+        {
+          "title": "SI-03 an unverified account shows M09 with a working Resend action and opens no workspace",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1808,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:06.471Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-7d46fa16f2cbdece828b",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "SI-04 an older account with a 10-character password signs in and is not forced to change it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2649,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:08.304Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-5f8cec7cc0ee2c61c5ef",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 287,
+          "column": 3
+        },
+        {
+          "title": "SI-04 an older account with a 14-character password signs in and is not forced to change it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2332,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:10.978Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-471951864a8f8bf68ead",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 287,
+          "column": 3
+        },
+        {
+          "title": "SI-05 an empty password shows M02 and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2299,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:13.375Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-06bf64c3229357cf8c52",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 300,
+          "column": 1
+        },
+        {
+          "title": "SI-06 a lost connection shows M11, keeps the entries, and retry works once online",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2926,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:15.704Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-0159938958838589d57a",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 312,
+          "column": 3
+        },
+        {
+          "title": "SI-06 a request taking over 15 seconds shows M11, keeps the entries, and retry works once online",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3588,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:18.650Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-c36f6cc94ca0f5ec2bdc",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 312,
+          "column": 3
+        },
+        {
+          "title": "SI-07 too many attempts show M10 and create no session, even with the right password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 10133,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:22.312Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-88ff4cffcabc0038fb92",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 330,
+          "column": 1
+        },
+        {
+          "title": "SI-08 a failed sign-in (wrong credentials) shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2697,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:32.493Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-8a546c9fc8bc63cfb495",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "SI-08 a failed sign-in (unverified email) shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2341,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:35.204Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-82646e765deeab9ba4b1",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "SI-08 a failed sign-in (rate limit) shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2864,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:37.585Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-c5747991fba9d81b9de2",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "SI-08 a failed sign-in (lost connection) shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2938,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:40.492Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-8bebe5534b86e08bf322",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "SI-08 a failed sign-in (raw 500 service error) shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2419,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:43.459Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-c5ec3295bb2202f6d178",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 351,
+          "column": 3
+        },
+        {
+          "title": "SI-08 a failed Resend request shows a reference code and no raw service error",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2645,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:45.905Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-99e8caf16c9025e9b0ea",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 361,
+          "column": 1
+        },
+        {
+          "title": "SI-09 Resend on the Check-your-email panel sends a new email (simulated delivery), then waits 60 seconds with a countdown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2406,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:48.587Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-fd2f82178cdf15a976a2",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 373,
+          "column": 1
+        },
+        {
+          "title": "SI-09 the Resend wait started at sign-in survives a reload",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3884,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:51.025Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-50be8c84cec8dc705603",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 400,
+          "column": 1
+        },
+        {
+          "title": "SI-10 Resend after M09 shows the same neutral M17 whether the email is unverified, already verified or unknown",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 6836,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:54.961Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-6ccf4c36d4a8713d7c53",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 424,
+          "column": 1
+        },
+        {
+          "title": "SI-10 Resend on the Check-your-email panel shows the same M17 for a new and an already verified email",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 5063,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:01.825Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-5f34b5cdef61bac268f9",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 446,
+          "column": 1
+        },
+        {
+          "title": "SI-11 the confirmation link opened on the same device signs the coach in and reaches academy setup (simulated delivery)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3140,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:06.910Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-2f514a187f68715cbbfe",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 465,
+          "column": 1
+        },
+        {
+          "title": "SI-12 a confirmation link opened on another device shows M16 with Sign in and never says the email is unverified",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4164,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:10.069Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-98332e36f9ef5fdb82ba",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 493,
+          "column": 1
+        },
+        {
+          "title": "SI-12 an expired confirmation link shows M16 with Sign in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3546,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:14.275Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-1895f1af4ee19680d1fb",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 510,
+          "column": 1
+        },
+        {
+          "title": "SI-12 an already used confirmation link shows M16 with Sign in and never says the email is unverified",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4544,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:17.833Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-8365811bda2f38102530",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 522,
+          "column": 1
+        },
+        {
+          "title": "Login-wide: no password, token or email code appears in console logs, diagnostics, storage, screen or page URL after failed sign-ins",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4235,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:22.391Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "9d421be007c00ec562f7-eedc91b58899832f940e",
+          "file": "e2e/acceptance/login-signin-verification.spec.ts",
+          "line": 538,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-signout-change-password.spec.ts",
+      "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SO-01 signing out on this device leaves no private data or session, also after Back, reload and reopen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10168,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:45:55.607Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-ac8735f6fe738e22db5b",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 326,
+          "column": 1
+        },
+        {
+          "title": "SO-02 signing out with unsent drafts shows the warning first and changes nothing yet",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4511,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:05.800Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-42381060902da002c23e",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 349,
+          "column": 1
+        },
+        {
+          "title": "SO-03 Settings has \"Sign out of all devices\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2808,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:10.339Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-3e3c3d2e4cfd65e8bfa9",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 365,
+          "column": 1
+        },
+        {
+          "title": "SO-04 \"Sign out of all devices\" shows M19, and Cancel changes nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10860,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:13.168Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-7995a42e153a612ded05",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 373,
+          "column": 1
+        },
+        {
+          "title": "SO-05 confirming signs out every device: this one is cleared and another device cannot renew",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "SO-05: the other device's current access token had 3594s left when its sessions were ended (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8842,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:24.047Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "SO-05: the other device's current access token had 3594s left when its sessions were ended (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-8bc8751f5eb18b8580fa",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 400,
+          "column": 1
+        },
+        {
+          "title": "SO-06 signing out offline either clears this device or says it did not complete, never a false success",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "SO-06 outcome offline: this device was cleared"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7691,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:32.901Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "SO-06 outcome offline: this device was cleared"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-e503645b562fc9a025a3",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 419,
+          "column": 1
+        },
+        {
+          "title": "SO-07 coach B signing in after coach A on one device sees none of A’s data, cache, drafts or child selection",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9350,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:40.617Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-7e7aa0675075b02b219e",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 445,
+          "column": 1
+        },
+        {
+          "title": "SO-08 Settings has \"Change password\" with current, new and confirm fields",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3624,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:49.995Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-f0c2201f1d58ec187d54",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 471,
+          "column": 1
+        },
+        {
+          "title": "SO-09 (D2) a wrong current password shows M20 and nothing changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7848,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:53.633Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-5ba85e59accb81ed7a50",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 487,
+          "column": 1
+        },
+        {
+          "title": "SO-10 a valid change shows M14, the old password fails, the new one works and this device stays signed in",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 7512,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:01.497Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-241b1986a1907c7ea621",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 514,
+          "column": 1
+        },
+        {
+          "title": "SO-11 after a valid change another device cannot renew its session",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "evidence",
+                  "description": "SO-11: the other device's current access token had 3596s left when its sessions were ended (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5561,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:09.033Z",
+                  "annotations": [
+                    {
+                      "type": "evidence",
+                      "description": "SO-11: the other device's current access token had 3596s left when its sessions were ended (fictional fixture token; the real lifetime must be measured on a disposable test project)."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-87dd21b4947583b61c28",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 543,
+          "column": 1
+        },
+        {
+          "title": "SO-12 a new password of 14 characters shows the exact message and nothing changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2950,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:14.617Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-7db9acd0f7c3de135355",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 565,
+          "column": 3
+        },
+        {
+          "title": "SO-12 a new password of a different confirmation shows the exact message and nothing changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3381,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:17.579Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-e043cc18aa48312591d1",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 565,
+          "column": 3
+        },
+        {
+          "title": "SO-12 a new password of 25 Hindi letters (75 bytes) shows the exact message and nothing changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3412,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:20.977Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-c6817aacccd00224881d",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 565,
+          "column": 3
+        },
+        {
+          "title": "SO-12 a new password of 73 ASCII characters shows the exact message and nothing changes",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3527,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:24.403Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "31632f6db1ad13c86d17-92f04455c54ca8cd9146",
+          "file": "e2e/acceptance/login-signout-change-password.spec.ts",
+          "line": 565,
+          "column": 3
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/login-signup-password-rules.spec.ts",
+      "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SU-01 a new email and a 15-character password show M07 on a \"Check your email\" panel, clear both password fields and create an unverified account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1682,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:26.683Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-7fa538a6f861be70916c",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 129,
+          "column": 1
+        },
+        {
+          "title": "SU-02 a 14-character password shows M03, keeps the entries and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1829,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:28.378Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-96957b7190dca2b30de9",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 143,
+          "column": 1
+        },
+        {
+          "title": "SU-03 exactly 15 lowercase letters with no digit or symbol are accepted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1896,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:30.224Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-234b446c1c28ea66f380",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 159,
+          "column": 1
+        },
+        {
+          "title": "SU-04 a mismatched confirmation shows M04 and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2059,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:32.146Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-2d3323c91ad19fb7d85a",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 173,
+          "column": 1
+        },
+        {
+          "title": "SU-05 a malformed email \"new-coach@example\" shows M01 and sends nothing",
+          "ok": true,
+          "tags": [
+            "example\""
+          ],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1947,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:34.221Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-a2d38486f433ba19fbc3",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 187,
+          "column": 3
+        },
+        {
+          "title": "SU-05 a malformed email \"new-coach.example.test\" shows M01 and sends nothing",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1602,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:36.181Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-620e66bf2d0ff44998db",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 187,
+          "column": 3
+        },
+        {
+          "title": "SU-05 a malformed email \"new coach@example.test\" shows M01 and sends nothing",
+          "ok": true,
+          "tags": [
+            "example.test\""
+          ],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1468,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:37.795Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-649cbfeac58c30795582",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 187,
+          "column": 3
+        },
+        {
+          "title": "SU-05 a malformed email \"new-coach@@example.test\" shows M01 and sends nothing",
+          "ok": true,
+          "tags": [
+            "@example.test\""
+          ],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1710,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:39.278Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-12bbe5107f032a522b14",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 187,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of 73 ASCII characters shows M21, is not cut and creates no account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2087,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:41.014Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-3da11c7dddd4328e4639",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of 25 Hindi letters (75 bytes) shows M21, is not cut and creates no account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1955,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:43.122Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-d5f94e5bfb4eb35fc21f",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of a 15-character mix over 72 bytes shows M21, is not cut and creates no account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1762,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:45.096Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-47746d0d44adcc4a26ce",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 204,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of 72 ASCII characters is accepted and sent unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1607,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:46.867Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-22f9d43d77da741d65d5",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 226,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of 24 Hindi letters (72 bytes) is accepted and sent unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1707,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:48.483Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-c439555f7cd662f933cf",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 226,
+          "column": 3
+        },
+        {
+          "title": "SU-06 (D1) a password of spaces and Unicode within 72 bytes is accepted and sent unchanged",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1901,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:50.203Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-97083ba202e8b0603abb",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 226,
+          "column": 3
+        },
+        {
+          "title": "SU-07 a pasted over-long value is kept whole (no silent cut at 200) so it can be refused with M21",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2029,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:52.125Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-e42e8c1f1dfb8293598b",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 240,
+          "column": 1
+        },
+        {
+          "title": "SU-08 an email that already has an account gets the same screen and M07 as a new email, no second account and an unchanged password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 3532,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:54.173Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-da51939903c99c9c3346",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 258,
+          "column": 1
+        },
+        {
+          "title": "SU-09 the same email in different letter case creates no second account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1923,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:57.743Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-6a20263e3a3c2924e318",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 282,
+          "column": 1
+        },
+        {
+          "title": "SU-10 a breached or common password refused by the service (weak_password) shows M05, not \"check your connection\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "not run",
+                  "description": "SU-10 real-service half: leaked-password protection on a disposable real test project is NOT run here; this test covers the app mapping of weak_password only."
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1849,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:46:59.685Z",
+                  "annotations": [
+                    {
+                      "type": "not run",
+                      "description": "SU-10 real-service half: leaked-password protection on a disposable real test project is NOT run here; this test covers the app mapping of weak_password only."
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-0ddc2959c45b0218bb6d",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 293,
+          "column": 1
+        },
+        {
+          "title": "SU-11 sign-up password fields: Show password reveals and hides, paste works and autofill hints are set",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2604,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:01.545Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-4bd6d9c3eab69ede521b",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 336,
+          "column": 1
+        },
+        {
+          "title": "SU-11 the sign-in password field: Show password reveals and hides, paste works and the autofill hint is current-password",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1762,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:04.158Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-270499b583d329db9e9b",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 354,
+          "column": 1
+        },
+        {
+          "title": "SU-12 when the app is bypassed, the service refuses a 14-character password sent straight to it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fixme",
+                  "location": {
+                    "file": "/home/claude/qa-q33/e2e/acceptance/login-signup-password-rules.spec.ts",
+                    "line": 365,
+                    "column": 6
+                  }
+                }
+              ],
+              "expectedStatus": "skipped",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "skipped",
+                  "duration": 0,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-06T15:47:05.938Z",
+                  "annotations": [
+                    {
+                      "type": "fixme",
+                      "location": {
+                        "file": "/home/claude/qa-q33/e2e/acceptance/login-signup-password-rules.spec.ts",
+                        "line": 365,
+                        "column": 6
+                      }
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "skipped"
+            }
+          ],
+          "id": "bade651d3ce05bb23267-0f262b68535ce11ca05f",
+          "file": "e2e/acceptance/login-signup-password-rules.spec.ts",
+          "line": 365,
+          "column": 6
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-06T15:42:07.659Z",
+    "duration": 320931.287,
+    "expected": 126,
+    "skipped": 1,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

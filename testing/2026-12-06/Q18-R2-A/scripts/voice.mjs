@@ -1,0 +1,14 @@
+// Voice: record 6 s with the fake device, wait for the draft, then discard; count observations before/after.
+import {open,shot,dump,STATE,BASE,text,log,saveState,cons} from './lib.mjs';
+import fs from 'node:fs';
+const OUT=new URL('./out/voice-steps.jsonl',import.meta.url).pathname; fs.writeFileSync(OUT,'');
+const R={}; const step=async(name,fn)=>{ const t0=Date.now(); try{ R[name]=await fn(); }catch(e){ R[name]={error:String(e).slice(0,300)}; } fs.appendFileSync(OUT,JSON.stringify({name,ms:Date.now()-t0,r:R[name]})+'\n'); };
+const {browser,ctx,page:p}=await open({state:STATE}); p.setDefaultTimeout(15000);
+const writes=[]; p.on('request',r=>{ if(r.method()!=='GET' && /supabase\.co\/(rest|functions|storage)/.test(r.url())) writes.push(new Date().toISOString().slice(11,19)+' '+r.method()+' '+r.url().replace(/\?.*/,'').replace(/.*(rest|functions|storage)\/v1\//,'')); });
+await p.goto(BASE,{waitUntil:'networkidle'}); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:45000}); await p.waitForTimeout(3000);
+await step('open',async()=>{ await p.getByRole('button',{name:'Speak feedback',exact:true}).first().click(); await p.waitForTimeout(3000); const sel=p.locator('select'); if(await sel.count()) { await sel.first().selectOption({label:'Keys Juniors'}); await p.waitForTimeout(1500);} const sf=p.getByRole('button',{name:'Speak feedback',exact:true}); if(await sf.count()) { await sf.first().click(); await p.waitForTimeout(2000);} await shot(p,'coach-w1-voice-feedback-SC-030','01-speak-open'); return (await text(p,3000)).replace(/\n/g,' | ').slice(0,1200); });
+await step('record',async()=>{ await p.getByRole('button',{name:/Start recording/}).first().click(); await p.waitForTimeout(6000); await shot(p,'coach-w1-voice-feedback-SC-030','02-recording'); await p.getByRole('button',{name:/Stop/}).first().click(); for(let i=0;i<20;i++){ await p.waitForTimeout(2000); const t=await text(p,6000); if(/Review|Discard|Needs assigning|could not/i.test(t) && !/Making a draft/.test(t)) break; } await shot(p,'coach-w1-voice-feedback-SC-030','03-draft'); return (await text(p,6000)).replace(/\n/g,' | ').slice(0,2000); });
+await step('discard',async()=>{ const d=p.getByRole('button',{name:/Discard/}).first(); const lbl=await d.innerText(); await d.click(); await p.waitForTimeout(1500); const cf=p.getByRole('button',{name:/Discard/}); if(await cf.count()) await cf.last().click().catch(()=>{}); await p.waitForTimeout(4000); await shot(p,'coach-w1-voice-feedback-SC-030','04-after-discard'); return {lbl,t:(await text(p,3000)).replace(/\n/g,' | ').slice(0,1200)}; });
+await step('history',async()=>{ await p.getByRole('tab',{name:'Post',exact:true}).click(); await p.waitForTimeout(3000); const t=await text(p,9000); return {hist:t.match(/Workspace history[\s\S]{0,600}/)?.[0]}; });
+R.writes=writes; fs.appendFileSync(OUT,JSON.stringify({writes})+'\n');
+await saveState(ctx,p); dump('voice',{R}); await browser.close();

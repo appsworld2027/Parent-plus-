@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "result": {
+    "today": "Needs you | 21 | 21 children need feedback | No update for over a week | 2 fees overdue | ₹3,000 pending | Messages | No new messages from families. | Follow-ups | Private to you. An item closes only when you record an outcome. | No follow-ups. | Add follow-up | Announce to a batch | <script>alert(1)</script> | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "fees": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | < | <script>alert(1)</script> | Q40 Clay · 2026-12 · ₹1,500 | Due | A | a | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Q40 Clay · 2026-12 · ₹1,500 | Due | A | Aarav Test | Q40 Clay · 2026-12 · ₹1,500 | Due | K | Kiara Test | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Age 0 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Age 1000 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Age 120 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Mail short | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Mail trim | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone 16 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone 31 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone 7 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone 8 | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone abc | Q40 Clay · 2026-12 · ₹1,500 | Due | Q | Q40 Phone ok | Q40 Clay · 2026-12 ·",
+    "inv": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Record fee received | Kiara Test | Q40 Clay · 2026-12 | Pending: ₹1,500 | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Record money already received outside the app. The monthly charge and receipt are saved together; you do not need to create an invoice first. | Review fee received | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Amount received (₹)",
+        "Received date (YYYY-MM-DD)",
+        "Receipt reference (optional)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "CASH · selected",
+        "BANK",
+        "UPI",
+        "OTHER",
+        "Review fee received",
+        "Back to fees"
+      ]
+    }
+  }
+}

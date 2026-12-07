@@ -1,0 +1,69 @@
+{
+  "N": {
+    "signalsTwoTabs": {
+      "tab1": "Running late · sent to coach at 23:09",
+      "tab2": "Missing today · sent to coach at 23:09",
+      "tab1AfterReload": "Missing today · sent to coach at 23:09",
+      "stored": [
+        "\"kind\":null",
+        "\"kind\":null"
+      ]
+    },
+    "reactionsTwoTabs_err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Let your coach know:').first()\u001b[22m\n",
+    "attendanceDouble": {
+      "calls": 2,
+      "text": "Coach recorded: present",
+      "alerts": ""
+    },
+    "markReadTwoTabs": {
+      "before": [
+        1,
+        1
+      ],
+      "after": [
+        0,
+        0
+      ],
+      "errors": "",
+      "afterReload": 0
+    },
+    "todoConflict": {
+      "doubleTapRows": 1,
+      "tab1SeesBoth": true,
+      "rows": [
+        "\"title\":\"Q43 retry reminder\"",
+        "\"title\":\"Q43 lost-reply reminder\"",
+        "\"title\":\"Q43 double-tap reminder\"",
+        "\"title\":\"Q43 tab2 reminder\""
+      ]
+    },
+    "earlierReactionLoadFails": {
+      "alerts": "",
+      "near": "Let your coach know: | Thank you | Helpful | We will try this | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default"
+    },
+    "sessionEnded_err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Let your coach know:').first()\u001b[22m\n",
+    "undo": {
+      "reactions": "[]",
+      "signals": [
+        "\"kind\":null",
+        "\"kind\":null"
+      ]
+    }
+  },
+  "d1": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  },
+  "d2": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 401 ()"
+    ],
+    "failed": [
+      "401 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/send_parent_signal",
+      "401 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/react_to_feedback"
+    ],
+    "tokens": []
+  }
+}

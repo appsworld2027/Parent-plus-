@@ -1,0 +1,135 @@
+{
+ "net": [
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/save_observation"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/owner_notices"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_parent_requests"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/voice_drafts"
+  },
+  {
+   "failed": "net::ERR_ABORTED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments"
+  }
+ ],
+ "cons": [
+  {
+   "t": "2026-12-06T15:32:10.510Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  }
+ ],
+ "R": {
+  "oneChild": [
+   "Kiara Test",
+   "Aarav Test",
+   "Ria Test"
+  ],
+  "pickRia": "Selected students: 1\nRia Test",
+  "fill": "ok",
+  "saveFail": {
+   "w": [
+    "15:32:10 POST rpc/save_observation"
+   ],
+   "msg": [
+    "The action could not be confirmed. Your device draft is retained. Check your connection and retry. Reference: PP-M8LNE4-1"
+   ],
+   "kept": "Ria Test held the rhythm in the second piece and helped Aarav set up.  आरव "
+  },
+  "saveDraft": {
+   "w": [
+    "15:32:26 POST rpc/save_observation"
+   ],
+   "hist": "Workspace history\nKeys Juniors · draft\n2026-12-06 · Individual · revision 1\nRia Test held the rhythm in the second piece and helped Aarav set up.  आरव \nOpen draft observation\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+   "btns": [
+    "Save draft to workspace",
+    "Save feedback"
+   ]
+  },
+  "recordDbl": {
+   "w": [
+    "15:32:32 POST rpc/save_observation"
+   ],
+   "hist": "Workspace history\nKeys Juniors · draft\n2026-12-06 · Individual · revision 1\nRia Test held the rhythm in the second piece and helped Aarav set up.  आरव \nOpen draft observation\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+   "btns": [
+    "Save feedback changes",
+    "Review and share to Parent"
+   ]
+  },
+  "review": {
+   "t": "review and share it to the Parent app. Feedback is never sent by WhatsApp.\nEdit recorded text\nThe recorded student list and original recording time stay fixed.\nBatch: Keys Juniors\nSelected students: 1\nRia Test\nWhat happened today?\n75/10,000 characters\nSkills worked on (you choose; none are generated)\nColour mixing\nFine motor\nFocus\nSharing\nConfidence\nFollowing steps\nMilestone (optional)\nTry at home (optional)\nNothing reaches a parent until you review the audience and publish. Review the exact students above, then save and use Review and share.\nObservation photo\nNo photo was attached.\nFor new class photos and videos, record guardian permission and capture/upload from the class attendance screen. Lin",
+   "btns": [
+    "Save feedback changes",
+    "Review and share to Parent",
+    "Share approved feedback to Parent"
+   ]
+  },
+  "reviewCancel": "no cancel",
+  "reviewConfirm": {
+   "error": "TimeoutError: locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /^(Share|Publish|Confirm|Send)/ }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button disabled role=\"button\" tabindex=\"-1\" type=\"button\" aria-disabled=\"true\" class=\"css-g5y9jx r-12vffkv r"
+  },
+  "needsYouAfter": "Needs you\nChecking…\nLoading messages…\nFollow-ups\nLoading…\nI cannot teach today\nToday’s classes\nLoading today’s classes…\nOpen classes and attendance\nParent connections\nCheck the verified email and the child mat",
+  "media": {
+   "error": "TimeoutError: locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Attendance for Keys Juniors at 16:00' })\u001b[22m\n"
+  }
+ },
+ "writes": [
+  "15:31:57 POST rpc/get_coach_feedback_reactions",
+  "15:31:57 POST rpc/get_coach_families",
+  "15:31:57 POST rpc/list_message_inbox",
+  "15:31:57 POST rpc/get_coach_parent_requests",
+  "15:31:58 POST rpc/announcement_audience",
+  "15:32:10 POST rpc/save_observation",
+  "15:32:26 POST rpc/save_observation",
+  "15:32:32 POST rpc/save_observation",
+  "15:32:58 POST rpc/get_coach_feedback_reactions",
+  "15:32:58 POST rpc/get_coach_families",
+  "15:32:58 POST rpc/list_message_inbox",
+  "15:32:58 POST rpc/get_coach_parent_requests",
+  "15:33:03 POST rpc/student_safety_flags"
+ ]
+}

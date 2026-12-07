@@ -26,8 +26,11 @@ test('SC-04/SC-01/SC-02 holiday cancels the day, then one class can be restored'
   expect(await posts(page)).toEqual([expect.stringMatching(/^Holiday: no Fictional Clay Class class on .*\. Diwali$/)]);
   await expect(page.getByText('Cancelled', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: /^Restore class Fictional Clay Class/ }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Class restored. Families of 1 batch notified.');
-  expect((await posts(page))[1]).toMatch(/is on again\.$/);
+  // QA-DEF-2602 (S-34): restore sends nothing by itself; families who were told about the cancel get "on again" only when the coach chooses.
+  await expect(page.getByTestId('action-feedback')).toContainText('Restored. No duplicate class was created.');
+  expect(await posts(page)).toHaveLength(1);
+  await page.getByRole('button', { name: 'Tell families the class is on again', exact: true }).click();
+  await expect.poll(async () => (await posts(page))[1]).toMatch(/is on again\.$/);
   await expect(page.getByText('Scheduled', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Restore class/ })).toHaveCount(0);
 });

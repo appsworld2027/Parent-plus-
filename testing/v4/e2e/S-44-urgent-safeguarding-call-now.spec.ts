@@ -17,7 +17,7 @@ async function openSupport(page: Page, alert: 'sent' | 'failed') {
   }, alert);
   await login(page);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Support and safety', exact: true })).toBeVisible();
 }

@@ -87,7 +87,7 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => setConfirmAll(true)} style={[s.button, s.soft, signingOut && { opacity: 0.5 }]}><Text style={s.softLabel}>Sign out of all devices</Text></Pressable>
     </View>
     {children}
-    <Pressable accessibilityRole="button" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back to support</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to Settings and account" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back</Text></Pressable>
     <ConfirmDialog visible={confirmAll} title="Sign out of all devices?"
       message={AUTH_COPY.M19.replace('Sign out of all devices? ', '')}
       confirmLabel="Sign out everywhere" cancelLabel="Cancel" onConfirm={() => { void everywhere(); }} onCancel={() => setConfirmAll(false)} />

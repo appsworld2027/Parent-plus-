@@ -42,18 +42,20 @@ export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timez
 // S-16 B5 (v4 `myweek` "Add your own slot"): the coach adds a private lesson; on success the week reloads, on refusal the reason is shown.
 export type AddSlot = (input: OwnSlotInput) => Promise<AddOwnSlotResult>;
 function AddSlotForm({ start, add, onAdded }: { start: string; add: AddSlot; onAdded: () => void }) {
-  const [v, setV] = useState<OwnSlotInput>({ date: start, start: '', end: '', place: '' }), [note, setNote] = useState<{ text: string; ok: boolean } | null>(null), [busy, setBusy] = useState(false), lock = useRef(false);
+  const [v, setV] = useState<OwnSlotInput>({ date: start, start: '', end: '', place: '' }), [note, setNote] = useState<{ text: string; ok: boolean; field?: 'date' } | null>(null), [busy, setBusy] = useState(false), lock = useRef(false);
+  // QA-DEF-1910: a refusal about one field (an impossible date) is shown next to that field.
   const field = (label: string, key: keyof OwnSlotInput, placeholder: string) => <View style={s.field}><Text style={s.label}>{label}</Text>
-    <TextInput accessibilityLabel={label} value={v[key]} placeholder={placeholder} onChangeText={t => setV(cur => ({ ...cur, [key]: t }))} style={s.input} /></View>;
+    <TextInput accessibilityLabel={label} value={v[key]} placeholder={placeholder} onChangeText={t => setV(cur => ({ ...cur, [key]: t }))} style={s.input} />
+    {key === 'date' && note?.field === 'date' && <Text testID="own-slot-date-error" accessibilityLiveRegion="polite" style={s.error}>{note.text}</Text>}</View>;
   const submit = async () => {
     if (lock.current) return; lock.current = true; setBusy(true); setNote(null);
-    try { const r = await add({ ...v, place: v.place.trim() }); if (r.ok) { setNote({ text: 'Added to My Week.', ok: true }); setV(cur => ({ ...cur, start: '', end: '', place: '' })); onAdded(); } else setNote({ text: r.reason, ok: false }); }
+    try { const r = await add({ ...v, place: v.place.trim() }); if (r.ok) { setNote({ text: 'Added to My Week.', ok: true }); setV(cur => ({ ...cur, start: '', end: '', place: '' })); onAdded(); } else setNote({ text: r.reason, ok: false, ...(r.field ? { field: r.field } : {}) }); }
     catch { setNote({ text: 'Could not add the slot. Nothing was saved.', ok: false }); } finally { lock.current = false; setBusy(false); }
   };
   return <View testID="add-own-slot" style={s.add}><Text style={s.strong}>Add your own slot</Text>
     {field('Date', 'date', 'YYYY-MM-DD')}{field('Start', 'start', 'HH:MM')}{field('End', 'end', 'HH:MM')}{field('Where or what', 'place', 'Home tuition, studio…')}
     <Pressable accessibilityRole="button" accessibilityLabel="Add to My Week" disabled={busy} onPress={() => void submit()} style={[s.button, busy && s.disabled]}><Text style={s.buttonLabel}>Add to My Week</Text></Pressable>
-    {note && <Text accessibilityLiveRegion="polite" style={note.ok ? s.hint : s.error}>{note.text}</Text>}
+    {note && !note.field && <Text accessibilityLiveRegion="polite" style={note.ok ? s.hint : s.error}>{note.text}</Text>}
   </View>;
 }
 export function MyWeekCard({ source, start, reloadKey = 0, onWeek, notes, ownSlots, addSlot }: { source: WeekSource; start: string; reloadKey?: number; onWeek?: (week: Week | null) => void; notes?: WeekNotes; ownSlots?: OwnSlotSource; addSlot?: AddSlot }) {
@@ -74,7 +76,7 @@ export function WeekView({ week, onRetry, notes, children }: { week: Week | null
       {week.failed.length > 0 && <View testID="week-failed"><Text style={s.error}>Could not load: {week.failed.join(', ')}. The rest of your week is shown.</Text><Text accessibilityRole="button" onPress={onRetry} style={s.link}>Retry</Text></View>}
       {week.empty && <Text style={s.hint}>{week.message}</Text>}
       {week.days.filter(d => d.items.length).map(d => <View key={d.date} style={s.day}><Text style={s.strong}>{weekDayLabel(d.date)}</Text>
-        {d.items.map(i => <View key={`${d.date}-${i.id}`} style={s.item}><Text testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.clash ? ' · clashes with another academy' : ''}</Text>
+        {d.items.map(i => <View key={`${d.date}-${i.id}`} style={s.item}><Text testID="week-item" style={[s.body, i.cancelled && s.cancelled]}>{i.time} · {i.batch} · {i.academy}{i.cancelled ? ' · cancelled' : ''}{i.crossAcademy ? ' · clashes with another academy' : ''}</Text>
           {!!i.warning && <Text testID="week-warning" style={s.warn}>{i.warning}</Text>}</View>)}</View>)}
     </>}{children}</View>;
 }

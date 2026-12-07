@@ -25,3 +25,8 @@ export function parseAuthLink(raw: string, webOrigin?: string): { code: string; 
   return { code: url.searchParams.get('code') ?? '', recovery: path === '/recovery', error: invalidFlow||url.searchParams.has('error')||url.searchParams.has('error_code'),
     ...(flowId&&!invalidFlow?{flowId}:{}), };
 }
+// QA-DEF-3305: which message a failed email link shows. Someone already signed in is never told "we could not sign you in"
+// (M16); they get M13 and stay in (SS-10). Signed out, a confirmation link keeps M16 (SI-12) and a recovery link M13.
+export function linkFailureMessage(kind: 'recovery' | 'confirm', signedIn: boolean): 'M13' | 'M16' {
+  return signedIn || kind === 'recovery' ? 'M13' : 'M16';
+}

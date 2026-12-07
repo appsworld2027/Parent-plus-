@@ -31,7 +31,7 @@ test('capture current app',async({page})=>{
     await page.getByRole('tab',{name:t,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }
   for(const [t,row] of [['Profile','Profile and verification'],['Listing','Listing']]){
-    await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await shot('owner-menu');
+    await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('owner-menu');
     await page.getByRole('button',{name:row,exact:true}).click();await shot('owner-'+t.toLowerCase());
   }
 });

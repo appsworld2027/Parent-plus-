@@ -43,8 +43,9 @@ export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { 
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}</Text>
-    <Text style={s.hint}>Off until you share it. Parents who get your link see only what is below. Never add children's names or a street address.</Text>
-    {!page.eligible ? <><Text style={s.strong}>Get verified first</Text><Button label="Go to Profile" onPress={onOpenProfile} /></> : null}
+    {/* QA-DEF-2406: "Off until…" only while not shared; the verification reason only while not verified (no requirement ids in coach copy). */}
+    <Text style={s.hint}>{shared ? '' : 'Off until you share it. '}Parents who get your link see only what is below. Never add children's names or a street address.</Text>
+    {!page.eligible ? <><Text style={s.strong}>Get verified first</Text><Text testID="class-page-reason" style={s.hint}>Sharing needs a checked profile. You can preview now.</Text><Button label="Go to Profile" onPress={onOpenProfile} /></> : null}
     {PAGE_FIELDS.map(f => <View key={f.key} style={s.field}><Text style={s.label}>{f.label}</Text>
       <TextInput accessibilityLabel={f.label} multiline={f.multiline} value={values[f.key]} maxLength={f.key === 'about' ? 600 : 120} onChangeText={t => setValues(cur => ({ ...cur, [f.key]: t }))} style={s.input} />
       <Text style={s.hint}>{f.hint}</Text>{!!errors[f.key] && <Text style={s.error}>{errors[f.key]}</Text>}</View>)}

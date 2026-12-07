@@ -14,7 +14,7 @@ test('V1 app Today', async ({ page }) => {
   await page.waitForTimeout(2500);
   const toast = page.getByText('Dismiss', { exact: true }).first(); if (await toast.isVisible()) { await toast.click(); await expect(page.getByText('Your account is connected. Opening your workspace…')).toHaveCount(0); } // no "Signed in" toast in evidence
   await page.screenshot({ path: path.join(shots, 'app-today.png') });
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: path.join(shots, 'app-more.png') });
 });

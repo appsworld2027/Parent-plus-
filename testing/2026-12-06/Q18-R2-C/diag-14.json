@@ -1,0 +1,81 @@
+{
+  "signupBounds": {
+    "pw14": {
+      "alerts": "! Action needs attention\nChoose a password with at least 15 characters. A few unrelated words work well.",
+      "requestSent": false
+    },
+    "mismatch": {
+      "alerts": "! Action needs attention\nThe passwords do not match.",
+      "requestSent": false
+    },
+    "malformed": {
+      "alerts": "! Action needs attention\nEnter a valid email address.",
+      "requestSent": false
+    },
+    "probe_script": {
+      "alerts": "! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-I3IJRT-1",
+      "requestSent": true
+    },
+    "probe_sqli": {
+      "alerts": "! Action needs attention\nEnter a valid email address.",
+      "requestSent": false
+    },
+    "probe_img": {
+      "alerts": "! Action needs attention\nEnter a valid email address.",
+      "requestSent": false
+    },
+    "probe_long": {
+      "alerts": "! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-I3IJRT-2",
+      "requestSent": true
+    },
+    "dialogs": 0,
+    "layoutOverflow": false
+  },
+  "emailSpaces_err": "SyntaxError: Unterminated string in JSON at position 600 (line 1 column 601)",
+  "childNames_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Add a child', exact: true }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button tabind",
+  "minutes_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Choose child Tara Test', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab",
+  "planDates_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Parent Explore', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab\" tabind",
+  "uiStates_err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Parent Home', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab\" tabindex=",
+  "attDate": {
+    "2026-02-30": {
+      "alerts": "Enter a valid class date as YYYY-MM-DD.",
+      "request": false
+    },
+    "abc": {
+      "alerts": "Enter a valid class date as YYYY-MM-DD.",
+      "request": false
+    },
+    "empty": {
+      "alerts": "Enter a valid class date as YYYY-MM-DD.",
+      "request": false
+    },
+    "2026-12-05": {
+      "alerts": "",
+      "request": true
+    },
+    "usableAfter": "Coach recorded: present"
+  },
+  "observability": {
+    "alerts": "Attendance could not be loaded. Retry to check the latest records. Reference: PP-KSC7G5-1",
+    "consoleLeaks": 0,
+    "consoleCount": 1
+  },
+  "compliance": {
+    "Home": "",
+    "Week": "",
+    "Together": "",
+    "Explore": ""
+  },
+  "resume": {
+    "fams": [
+      "[{\"id\":\"eae62250-ac35-41fb-b621-07b81e12f62d\",\"name\":\"Q43 parentA family\"}]",
+      "[{\"id\":\"eae62250-ac35-41fb-b621-07b81e12f62d\",\"name\":\"Q43 parentA family\"}]"
+    ],
+    "same": true
+  },
+  "recovery": {
+    "screen": "Sign up as a Coach | Sign up as a Parent | Parent Plus | YOUR FAMILY WORKSPACE | Let’s get you back in. | We will email you a link to choose a new password. | Email address | Send recovery email | Back to sign in | Development preview only. No signed-in records are loaded. | Explore interface preview | A little more connected.",
+    "after": "Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This request could not finish. Check your connection and try again. Reference: PP-2BENXL-1 | Dismiss | Parent Plus | YOUR FAMILY WORKSPACE | Let’s get you back in. | We will email you a link to choose a new password. | Email address | This request could not finish. Check your connection and try again. Reference: PP-2BENXL-1 | Send recovery email | Back to sign in | Development preview only. No signed-in records are loaded. | Explore interface preview | A l",
+    "alerts": "! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-2BENXL-1"
+  }
+}

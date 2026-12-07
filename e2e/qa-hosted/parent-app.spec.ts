@@ -158,7 +158,6 @@ test('QA-PAR-006 add first child, refusing an empty name', async ({ page }) => {
 
 // parent-prd-trace-X-042 (P2.2 boundary). Validation error must not offer "Retry family connection".
 test('QA-PAR-007 empty child name error offers no misleading connection retry', async ({ page }) => {
-  test.fail(true, 'QA-DEF-601: child-name validation alert shows "Retry family connection"');
   await start(page); await signIn(page); await createFamily(page);
   await page.getByRole('button', { name: 'Add my first child', exact: true }).click();
   await page.getByRole('button', { name: 'Save child', exact: true }).click();

@@ -1,0 +1,254 @@
+{
+ "out": [
+  {
+   "screen": "signin-screen",
+   "mode": "normal",
+   "settle_ms": 1043,
+   "requests": 3,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-signin-screen--normal.png"
+  },
+  {
+   "screen": "today",
+   "mode": "normal",
+   "settle_ms": 5379,
+   "requests": 72,
+   "counts": [
+    "500 families connected",
+    "500 children need feedback",
+    "3 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "0 classes have an attendance save.",
+    "500 students",
+    "20 batches"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-today--normal.png"
+  },
+  {
+   "screen": "schedule",
+   "mode": "normal",
+   "settle_ms": 1182,
+   "requests": 8,
+   "counts": [
+    "25 children",
+    "25 children",
+    "25 children",
+    "25 children"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-schedule--normal.png"
+  },
+  {
+   "screen": "post",
+   "mode": "normal",
+   "settle_ms": 310,
+   "requests": 6,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-post--normal.png"
+  },
+  {
+   "screen": "students",
+   "mode": "normal",
+   "settle_ms": 315,
+   "requests": 1,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-students--normal.png"
+  },
+  {
+   "screen": "students-scrolled",
+   "lastNames": []
+  },
+  {
+   "screen": "fees",
+   "mode": "normal",
+   "settle_ms": 313,
+   "requests": 6,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-fees--normal.png"
+  },
+  {
+   "screen": "today",
+   "mode": "normal",
+   "settle_ms": 2840,
+   "requests": 69,
+   "counts": [
+    "500 families connected",
+    "500 children need feedback",
+    "3 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "0 classes have an attendance save.",
+    "500 students",
+    "20 batches"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-today--normal.png"
+  },
+  {
+   "screen": "attendance",
+   "mode": "normal",
+   "settle_ms": 1344,
+   "requests": 17,
+   "counts": [
+    "25 children",
+    "25 children",
+    "25 children",
+    "25 children"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-attendance--normal.png"
+  },
+  {
+   "screen": "attendance-save",
+   "action_ms": 1213
+  },
+  {
+   "screen": "path",
+   "mode": "normal",
+   "settle_ms": 308,
+   "requests": 5,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-path--normal.png"
+  },
+  {
+   "screen": "cards",
+   "mode": "normal",
+   "settle_ms": 292,
+   "requests": 1,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-cards--normal.png"
+  },
+  {
+   "screen": "class-page",
+   "mode": "normal",
+   "settle_ms": 1723,
+   "requests": 7,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-class-page--normal.png"
+  },
+  {
+   "screen": "my-week",
+   "mode": "normal",
+   "settle_ms": 1437,
+   "requests": 11,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-my-week--normal.png"
+  },
+  {
+   "screen": "quick-start",
+   "mode": "normal",
+   "settle_ms": 15406,
+   "requests": 117,
+   "counts": [
+    "500 families connected",
+    "2 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "1 classes have an attendance save."
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-quick-start--normal.png"
+  },
+  {
+   "screen": "reports",
+   "mode": "normal",
+   "settle_ms": 1104,
+   "requests": 6,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-reports--normal.png"
+  },
+  {
+   "screen": "messages",
+   "mode": "normal",
+   "settle_ms": 1311,
+   "requests": 10,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-messages--normal.png"
+  },
+  {
+   "screen": "updates",
+   "mode": "normal",
+   "settle_ms": 351,
+   "requests": 11,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-updates--normal.png"
+  },
+  {
+   "screen": "batches",
+   "mode": "normal",
+   "settle_ms": 306,
+   "requests": 13,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-batches--normal.png"
+  },
+  {
+   "screen": "profile",
+   "mode": "normal",
+   "settle_ms": 475,
+   "requests": 4,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-profile--normal.png"
+  },
+  {
+   "screen": "listing",
+   "mode": "normal",
+   "settle_ms": 604,
+   "requests": 7,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-listing--normal.png"
+  },
+  {
+   "screen": "staff",
+   "mode": "normal",
+   "settle_ms": 3912,
+   "requests": 38,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-staff--normal.png"
+  },
+  {
+   "screen": "support",
+   "mode": "normal",
+   "settle_ms": 511,
+   "requests": 3,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-support--normal.png"
+  },
+  {
+   "screen": "settings",
+   "mode": "normal",
+   "settle_ms": 708,
+   "requests": 5,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-settings--normal.png"
+  },
+  {
+   "screen": "activity",
+   "mode": "normal",
+   "settle_ms": 300,
+   "requests": 2,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-activity--normal.png"
+  }
+ ],
+ "console": []
+}

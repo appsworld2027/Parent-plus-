@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "result": {
+    "itemCount": 0,
+    "itemName": "2 fees overdue",
+    "chips": [
+      [
+        "Nov",
+        "false",
+        null,
+        null
+      ],
+      [
+        "Dec",
+        "true",
+        null,
+        null
+      ],
+      [
+        "Jan",
+        "false",
+        null,
+        null
+      ],
+      [
+        "All",
+        "true",
+        null,
+        null
+      ],
+      [
+        "Overdue · all months",
+        "false",
+        null,
+        null
+      ],
+      [
+        "Due",
+        "false",
+        null,
+        null
+      ],
+      [
+        "Paid",
+        "false",
+        null,
+        null
+      ],
+      [
+        "Voided",
+        "false",
+        null,
+        null
+      ]
+    ],
+    "after": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | < | <script>alert(1)</script> | Q40 Clay · 2026-12 · ₹1,500 | Due | A | a | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "overdue": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Q40 Clay · 2026-11 · ₹1,500 | Overdue | R | Ria Test | Q40 Clay · 2026-11 · ₹1,500 | Overdue | Not invoiced yet | Record a fee received for these students without creating an invoice first. | < | <script>alert(1)</script> | Q40 Clay · 2026-12 · ₹1,500 | Due | A | a | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Q40 Clay · 2026-12 · ₹1,500 | Due | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | Q40 Clay · 2026-12 · ₹1,500 | Due | A"
+  }
+}

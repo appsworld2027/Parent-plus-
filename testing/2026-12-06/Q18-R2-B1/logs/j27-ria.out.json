@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "result": {
+    "detail": "est | Age not provided · Not assessed · record c9a282ec | Safety facts: not provided. This does not mean there are none. | Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: none | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | No guardian details yet | Skills: Ria Test | Making friends with clay | ☐ Rolls a coil | ☐ Pinches a pot | Shaping with a plan | ☐ Joins two pieces | ☐ Glazes a piece | Ideas for home | Tick a skill to see ideas for home. | Portfolio: Ria Test | Nothing approved for Ria Test yet. | Safety and health note | Private to you. Parents never see this. | 0/500 | Save safety note | Safety card | Private to you. Use only what the parent shares. | Save safety card | Student photo | Optional · JPEG, PNG or WebP · up to 5 MB | Add photo | Messages | Ria Test's family is not connected yet. Messages start after a parent connects and you approve. | Ria Test · December | This card compares no child with another. | Attendance | No saved attendance | What the class worked on while Ria Test was there | Not recorded | What the coach saw | Nothing noted yet. | One idea for home (optional) | Use a suggested idea | Approve card | Child card: monthly progress report | A short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are",
+    "c": {
+      "inputs": [
+        "Invitation guardian email",
+        "Safety and health note",
+        "Emergency contact",
+        "Who may pick up",
+        "One idea for home (optional)",
+        "What the class works on next (optional)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Open batch Q40 Clay",
+        "Pause",
+        "Leave this batch",
+        "Transfer",
+        "Edit student details",
+        "Add batch to this student",
+        "Create Parent invitation",
+        "Check Parent connection",
+        "Refresh Parent requests",
+        "Save safety note",
+        "Save safety card",
+        "Add photo",
+        "Use a suggested idea",
+        "Approve card",
+        "December 2026",
+        "November 2026",
+        "Archive Ria Test",
+        "Back to students"
+      ]
+    }
+  }
+}

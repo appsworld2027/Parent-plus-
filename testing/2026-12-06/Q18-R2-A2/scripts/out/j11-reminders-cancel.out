@@ -1,0 +1,17 @@
+REMIND btn 1
+REM OFFLINE ["The reminder could not be sent. Use \"Send notice to families\" to retry.","You are offline. Saved data may be out of date. Changes are refused or kept as drafts.","Families have not been told yet","The schedule change is saved, but 1 notice could not be sent.","Send notice to families","Not marked","Not marked","Not marked"]
+REM DBL writes ["POST /rest/v1/rpc/post_batch_announcement"] ["✓ Reminder sent","Families notified.","Families notified."]
+REM LOADFAIL ["Classes could not be loaded. Check the connection and refresh. Reference: PP-ZCXI9C-1","Retry"]
+C LOST ms 1417 ["The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-WQVJ94-1"]
+C LOST RETRY ["POST /rest/v1/rpc/cancel_class"] ["The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-WQVJ94-2"]
+C TRUTH ["Next: Sun, 13 Dec 17:00","17:00–18:00 · Studio Q39 · 3 children","Cancelled","Cancelled: Zoë O'Neil-D’Souza","Attendance for Clay Q39 at 17:00","Edit class Clay Q39 at 17:00","Restore class Clay Q39 at 17:00"]
+NAT 2026-12-24 []
+NAT 2027-01-26 ["Republic Day is a national holiday. Tap \"Mark this day as a holiday\" if your classes are off."]
+JUMPVAL "1999-12-31" filled value "1999-12-31" ["Enter a valid date between 2000 and 2100.","Class date (YYYY-MM-DD)"]
+JUMPVAL "2101-01-01" filled value "2101-01-01" ["Enter a valid date between 2000 and 2100.","Class date (YYYY-MM-DD)"]
+JUMPVAL "2027-02-29" filled value "" ["Enter dates as YYYY-MM-DD and times as HH:MM.","Class date (YYYY-MM-DD)"]
+JUMPVAL "29-11-2026" filled value "" ["Enter dates as YYYY-MM-DD and times as HH:MM.","Class date (YYYY-MM-DD)"]
+JUMPVAL "2026-13-01" REFUSED by the date input value "2026-12-24" ["Class date (YYYY-MM-DD)"]
+JUMPVAL "" filled value "" ["Enter dates as YYYY-MM-DD and times as HH:MM.","Class date (YYYY-MM-DD)"]
+LOG {"f":["POST /rest/v1/rpc/post_batch_announcement net::ERR_INTERNET_DISCONNECTED","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&academy_id=eq.6300ef61-aa20-48ff-9","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revi","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revi","503 /rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus%2Cattendance_revision&academy_id=eq.6300ef61-","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&academy_id=eq.6300ef61-aa20-48ff-9","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revi","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revi","503 /rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus&academy_id=eq.6300ef61-aa20-48ff-9543-8020c9d","503 /rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&academy_id=eq.6300ef61-aa20-48ff-9"],"c":["Failed to load resource: net::ERR_INTERNET_DISCONNECTED","Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)","Failed to load resource: the server responded with a status of 503 (Service Unavailable)"]}
+JOB DONE ms 122128

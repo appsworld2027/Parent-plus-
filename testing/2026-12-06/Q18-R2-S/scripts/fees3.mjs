@@ -1,0 +1,10 @@
+import {start,menu,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const ins=async()=>p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder)+'='+e.value.slice(0,20)));
+const btns=async()=>p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(Boolean).slice(3,60));
+await tab(p,'Fees'); await p.getByText('Create monthly invoices',{exact:true}).click(); await p.waitForTimeout(2500);
+await p.getByText('Create these invoices').click(); await p.waitForTimeout(2000); await p.getByText('Confirm fee save').click().catch(()=>console.log('no confirm')); await p.waitForTimeout(4000); await p.getByText('Back to fees').click().catch(()=>{}); await p.waitForTimeout(2500);
+let t=await body(p); console.log(t.split('· Owner')[1]?.split('Thoughtful')[0].slice(0,1200)); console.log(await btns());
+await p.getByText('Ria Test',{exact:true}).first().click(); await p.waitForTimeout(2500);
+t=await body(p); console.log('INVOICE',t.split('· Owner')[1]?.split('Thoughtful')[0].slice(0,1500)); console.log(await ins(), await btns()); await shot(p,'core-fees-X-016--invoice',true);
+await b.close();

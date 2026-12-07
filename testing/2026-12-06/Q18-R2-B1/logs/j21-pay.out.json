@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "result": {
+    "form": "1 | Q40 Clay · amount fixed at ₹1,500 · due Tue 10 Nov | Overdue | Balance ₹1,500 | Remind parent on WhatsApp | Add to follow-ups | No parent phone number on file. Add one in Students to send a reminder. | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 52b781c4-6ca4-41e9-ba89-161817320f0e | Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Amount received (₹)",
+        "Received date (YYYY-MM-DD)",
+        "Receipt reference (optional)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Remind parent on WhatsApp",
+        "Add to follow-ups",
+        "CASH · selected",
+        "BANK",
+        "UPI",
+        "OTHER",
+        "Save receipt",
+        "Review manual payment",
+        "Cancel fee entry"
+      ]
+    },
+    "attrs": [
+      [
+        "Amount received (₹)",
+        13,
+        "decimal",
+        ""
+      ],
+      [
+        "Received date (YYYY-MM-DD)",
+        10,
+        "",
+        "2026-12-06"
+      ],
+      [
+        "Receipt reference (optional)",
+        120,
+        "",
+        ""
+      ]
+    ]
+  }
+}

@@ -32,7 +32,7 @@ if(process.env.UI_PARITY){
     await shot('today');
     for(const t of ['Schedule','Post','Students']){await page.getByRole('tab',{name:t,exact:true}).click();await shot(t.toLowerCase());}
     await page.getByRole('button',{name:/View profile for/}).first().click();await shot('student-s0');
-    await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await shot('more');
+    await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('more');
   });
   test('px: current app fees and invoice',async({page})=>{
     await openFees(page);await page.waitForTimeout(4500);

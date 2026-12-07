@@ -6,6 +6,8 @@ import { planAmount, type FeePlan } from './plans';
 
 const kinds: { kind: FeePlan['kind']; label: string }[] = [{ kind: 'monthly', label: 'Monthly' }, { kind: 'perClass', label: 'Per class' }, { kind: 'term', label: 'Term' }];
 const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-IN', { minimumFractionDigits: paise % 100 ? 2 : 0 })}`;
+// QA-DEF-3302 (TEST_DATA D-46), PROVISIONAL decision by P28 6 Dec 2026: a blank sibling discount is refused, never read as 0.
+export const SIBLING_BLANK = 'Enter a sibling discount from 0 to 50. Use 0 for no discount.';
 // Helper only (FP-06): shows a proposed amount. Nothing is saved; the coach enters it as the batch fee in Students.
 export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defaultOpen?: boolean; defaultAmount?: string }) {
   const [kind, setKind] = useState<FeePlan['kind']>('monthly'), [amount, setAmount] = useState(defaultAmount), [classes, setClasses] = useState('8'), [months, setMonths] = useState('3'), [month, setMonth] = useState('1'), [sibling, setSibling] = useState('0'), [open, setOpen] = useState(defaultOpen);
@@ -19,7 +21,7 @@ export function FeePlanCard({ defaultOpen = false, defaultAmount = '' }: { defau
     {kind === 'perClass' && field('Classes this month', classes, setClasses)}
     {kind === 'term' && <>{field('Months in the term', months, setMonths)}{field('Which month of the term (1 = first)', month, setMonth)}</>}
     {field('Sibling discount percent (second child onward, 0 to 50)', sibling, setSibling)}
-    {first.ok ? <View testID="fee-plan-result" style={s.result}><Text style={s.strong}>First child: {rupees(first.paise)}</Text>{second.ok && second.paise !== first.paise && <Text style={s.strong}>Second child onward: {rupees(second.paise)}</Text>}
+    {!sibling.trim() ? <Text testID="fee-plan-error" style={s.hint}>{SIBLING_BLANK}</Text> : first.ok ? <View testID="fee-plan-result" style={s.result}><Text style={s.strong}>First child: {rupees(first.paise)}</Text>{second.ok && second.paise !== first.paise && <Text style={s.strong}>Second child onward: {rupees(second.paise)}</Text>}
       <Text style={s.hint}>This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students.</Text></View>
       : <Text testID="fee-plan-error" style={s.hint}>{amount ? first.message : 'Enter an amount to see the proposal.'}</Text>}
   </View>;
