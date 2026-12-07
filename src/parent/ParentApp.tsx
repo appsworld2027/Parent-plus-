@@ -25,6 +25,7 @@ import { classValues, localParts } from '../classes/model';
 import { appVersion } from '../version';
 import { ParentInbox } from './ParentInbox';
 import { WorkshopNotices } from './WorkshopNotices';
+import { ParentFees } from './ParentFees';
 import { activities, feedbackForChild, parentVersion, parentColors, parentToday, parentWeek, weekStart, type Child, type CoachLink, type Family, type ParentData, type ParentFeedback } from './model';
 import { disablePush, enablePush, pushCopy, pushState, type PushState } from './push';
 import { readSeen, unseenCount, unseenLine, writeSeen } from './unseen';
@@ -274,6 +275,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
             <View role="group" aria-label={`${child.name} at a glance`} style={s.card}><Text accessibilityRole="header" style={s.cardTitle}>{child.name}</Text>
               {appConfig.environment!=='production'&&process.env.EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE==='true'&&!!owner&&!!child&&data.identityReady&&links.length>0&&<ParentAttendance key={`${owner}:${child.id}:${links.map(l=>l.id).sort().join(',')}`} owner={owner} child={child.id} initialDay={today} timezone={family?.timezone??'Asia/Kolkata'}/>}
               {!!child&&data.identityReady&&links.length>0&&<WorkshopNotices client={pathClient as never} links={links} childName={child.name} timezone={family?.timezone} />}
+              {!!child&&data.identityReady&&links.length>0&&<ParentFees key={`fees:${child.id}`} client={pathClient as never} links={links} childName={child.name} />}
               {!!owner&&!!child&&data.identityReady&&links.map(l=><MessageThread key={`msg-${l.id}`} link={l.id} role="parent" otherName={l.academy_name} timezone={family.timezone} />)}
               {!data.identityReady?<Text style={s.muted}>Attendance and coach messages are paused while Parent connections are unavailable.</Text>:links.length===0&&<Text style={s.muted}>Attendance and coach messages appear here once a coach connects.</Text>}
             </View>

@@ -26,7 +26,8 @@ AI-drafted under the founder's 5 Dec 2026 directive; **not separately approved**
 | MN-10 | A fee plan change creates a new version from today or later; issued invoices never change (database trigger refuses edits and deletes); the next invoice uses the new fee |
 | MN-11 | One reminder per invoice per day to one family; none for paid, voided or not-yet-due invoices; text carries no child progress |
 | MN-12 | Reconciliation shows expected, credit notes, received and still to collect (they add up) and lists awaiting-confirmation, reversed and disputed items separately |
+| MN-03b | (QA-DEF-2001, P117, not separately approved.) Parent app Home shows a "Fees" section for the selected child: only that child's open invoices (active coach link; voided and paid left out), month, amount, studio and due date; "Pay ₹X by UPI" opens the coach's plain UPI link (server amount) and "I have paid"; a claim never marks the invoice paid ("Waiting for the coach to confirm"); a retry is the same claim; a load failure shows "Retry fees"; nothing due says so. Database read `list_parent_fee_invoices()` (candidate 202612070400, NOT applied) |
 | MN-13 | No card, account, IFSC or CVV column exists; only the public UPI id and display name are stored |
 
 ## Not in this contract (NOT RUN or later)
-Real phone UPI app test; Vercel preview screenshots against v4; parent-side screen (the parent app lane L3 mounts `UpiPayCard role="parent"` with `claimPaid`); payment settings form; plan-version screen; reminder and reconciliation screens (functions and pure rules exist, screens follow).
+Real phone UPI app test; Vercel preview screenshots against v4; parent-side screen on the hosted build (built in MN-03b; needs candidate 202612070400 applied on dev); payment settings form; plan-version screen; reminder and reconciliation screens (functions and pure rules exist, screens follow).
