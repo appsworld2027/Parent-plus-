@@ -1,0 +1,21 @@
+REST probes with page session tokens (no service key), 2026-12-07T13:29:18.743Z
+owner coach1 GET students: HTTP 200 rows=3 [{"id":"c3b6ca59-4956-478f-864d-fc559ce7a269"}, {"id":"2afa656a-5f00-42c0-9425-d6a85471a175"}, {"id":"ac19
+SIGNED-OUT GET students: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+OTHER ACADEMY coach2 GET students: HTTP 200 rows=0 []
+PARENT GET students: HTTP 200 rows=0 []
+owner coach1 GET observations: HTTP 200 rows=4 [{"id":"18abdde9-2c0d-4389-8439-2579a948a8c7"}, {"id":"3df778e6-1f50-408c-978d-a4ec316b2f22"}, {"id":"f23c
+SIGNED-OUT GET observations: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+OTHER ACADEMY coach2 GET observations: HTTP 200 rows=0 []
+PARENT GET observations: HTTP 200 rows=0 []
+owner coach1 GET enrolments: HTTP 200 rows=3 [{"id":"b2f4b3af-96ab-464c-a3ab-a058fe82d5af"}, {"id":"f24b1f11-6050-4ba3-bc31-6d6c460d31e8"}, {"id":"1ffe
+SIGNED-OUT GET enrolments: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+OTHER ACADEMY coach2 GET enrolments: HTTP 200 rows=0 []
+PARENT GET enrolments: HTTP 200 rows=0 []
+owner coach1 GET fee_invoices: HTTP 200 rows=0 []
+SIGNED-OUT GET fee_invoices: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+OTHER ACADEMY coach2 GET fee_invoices: HTTP 200 rows=0 []
+PARENT GET fee_invoices: HTTP 200 rows=0 []
+OTHER ACADEMY coach2 POST students into coach1 academy: HTTP 403 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON
+SIGNED-OUT POST students: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, I
+PARENT POST students: HTTP 403 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON
+OTHER ACADEMY coach2 rpc add_followup(?): HTTP 404 rows=obj {"code":"PGRST202","details":"Searched for the function public.save_observation with parameters p_academy_id, 

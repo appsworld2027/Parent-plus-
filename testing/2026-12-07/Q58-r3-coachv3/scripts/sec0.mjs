@@ -1,0 +1,1 @@
+export default async function({coach:A,log}){ log(JSON.stringify(await A.evaluate(()=>[...Object.keys(sessionStorage).map(k=>'S:'+k+':'+sessionStorage.getItem(k).slice(0,60).replace(/eyJ[\w-]+/g,'JWT')),...Object.keys(localStorage).map(k=>'L:'+k+':'+localStorage.getItem(k).slice(0,60).replace(/eyJ[\w-]+/g,'JWT'))]))); }
