@@ -1,0 +1,15 @@
+D01 -> 
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Send announcement' })[22m [2m    - locator resolved to <button disabled role="button" tabindex="-1" type="button" aria-disabled="true" aria-label="Send announcement" class="css-g5y9jx r-12vffkv r-1awozwy r-14lw9ot r-1q9bdsx r-knv0ih r-xyw6el">…</button>[22m
+D01 -> Sent to 1 family in the app.
+D02 -> Sent to 1 family in the app.
+D03 -> Sent to 1 family in the app.
+D08 -> Sent to 1 family in the app.
+D06 -> Write a message first.
+D05 -> Write a message first.
+D09 -> 
+D10 send button disabled for value len 32
+D11 send button disabled for value len 28
+12:02:38.647 DONE 200 /rest/v1/rpc/send_batch_announcement [{"announcement_id":"4cec5729-c8ce-47ac-b126-51761ec72246","d
+12:02:43.269 DONE 200 /rest/v1/rpc/send_batch_announcement [{"announcement_id":"d971d00a-5bdb-43db-84b3-2c54cdbb3fa6","d
+12:02:46.149 DONE 200 /rest/v1/rpc/send_batch_announcement [{"announcement_id":"0ecc25c8-a766-4cd9-884d-6abfc48fe1b8","d
+12:02:49.985 DONE 200 /rest/v1/rpc/send_batch_announcement [{"announcement_id":"e5980f87-233e-4574-a611-3d87914c329c","d

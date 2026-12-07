@@ -1,0 +1,10 @@
+add 10 Dec: ✓ Class saved | Class saved. 2026-12-10 16:00 – 2026-12-10 17:00 (Asia/Kolkata). | Class saved. 2026-12-10 16:00 – 2026-12-10 17:00 (Asia/Kolkata).
+add today past: ✓ Class saved | Class saved. 2026-12-07 15:00 – 2026-12-07 16:00 (Asia/Kolkata). | Class saved. 2026-12-07 15:00 – 2026-12-07 16:00 (Asia/Kolkata).
+cancelled Sat: Cancelled | Cancelled: Venue closed (fictional Q53) | Families have not been told about this change.
+after override: Instructor: Override Instructor Test
+["Dismiss notification","Go back","4 items need you","Menu","Sat, 5 Dec","Sun, 6 Dec","Mon, 7 Dec","Tue, 8 Dec","Wed, 9 Dec","Thu, 10 Dec","Fri, 11 Dec","Sat, 12 Dec","Sun, 13 Dec","Mon, 14 Dec","Tue, 15 Dec","Wed, 16 Dec","Thu, 17 Dec","Fri, 18 Dec","Saturday U12: No upcoming class","Sunrise Under-10: Next: Tue, 8 Dec 16:00","Attendance for Sunrise Under-10 at 16:00","Edit class Sunrise Under-10 at 16:00","Remind families about Sunrise Under-10 at 16:","Cancel class Sunrise Under-10 at 16:00","Send notice to 1 family","Attendance for Saturday U12 at 18:00","Edit class Saturday U12 at 18:00","
+12:05:40.220 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"1b1f2668-05c3-4d97-9aa0-643d342902a5","target_session":"ac2cd6af-9053-41b1-980b-41a240cd8eb7","target_batch":"59f0cac5-7510-487
+12:05:46.101 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"1b1f2668-05c3-4d97-9aa0-643d342902a5","target_session":"d6a7f5b5-7c36-49c8-867e-29ec92caabae","target_batch":"59f0cac5-7510-487
+12:05:54.597 REQ POST /rest/v1/rpc/cancel_class {"target_session":"be854061-b790-49a0-acb1-d6d570dbe8e1","reason":"Venue closed (fictional Q53)"}
+12:05:59.226 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"1b1f2668-05c3-4d97-9aa0-643d342902a5","target_session":"0ab449d0-97cc-490f-bcc0-b7b1c6737169","target_batch":"59f0cac5-7510-487
+12:06:03.453 REQ POST /rest/v1/rpc/set_class_instructor {"target_session":"0ab449d0-97cc-490f-bcc0-b7b1c6737169","instructor_name":"Override Instructor Test"}

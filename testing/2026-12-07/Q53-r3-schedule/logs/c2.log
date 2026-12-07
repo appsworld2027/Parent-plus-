@@ -1,0 +1,4 @@
+radio:Aarav Test: present ; radio:Aarav Test: late ; radio:Aarav Test: absent ; radio:Aarav Test: excused
+after save: ✓ Attendance saved to class | Attendance saved to your class. Present: 2 · Late: 0 · Absent: 1. | Class attendance | Attendance saved to your class. Present: 2 · Late: 0 · Absent: 1. | Showing saved class attendance · 3/3 marked | Mark all present
+12:13:13.764 REQ POST /rest/v1/rpc/save_class_attendance_checked {"target_session":"d6a7f5b5-7c36-49c8-867e-29ec92caabae","expected_revision":0,"expected_context":"59f0cac5-7510-4872-8c26-bf9ab51d1440|2026-12-07T09:30:00.000Z|2026-12-07T10:30:00.000Z|scheduled
+12:13:14.254 DONE 200 /rest/v1/rpc/save_class_attendance_checked 1
