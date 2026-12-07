@@ -4,15 +4,19 @@
 -- (same signature and grants) that refuses such a summary with 22023 "Remove phone numbers from the summary...".
 -- open_support_case_v2 calls it, so the urgent path is covered too. A phone has the shape of an Indian mobile number:
 -- optional +91 / 91 (then an optional space or hyphen) or 0, then 10 digits starting 6-9, with at most one space or
--- hyphen between digits, not preceded by a digit or + and not followed by a digit; full-width and Indian-script digits
--- count. Same rule as the client check in src/support (P104, #360). Dates, times, amounts and lists of amounts do not
--- match (P28 review of #353).
+-- hyphen between digits, not preceded by a digit or + and not followed by a digit. Before matching: full-width,
+-- Devanagari, Bengali, Tamil, Gujarati, Gurmukhi, Kannada, Telugu, Malayalam and Odia digits become 0-9; NBSP and other
+-- Unicode spaces become a plain space; brackets, dots and zero-width characters are removed (so "98765.43210" and
+-- "(+91) 98765 43210" count). Same rule as the client check in src/support (P104, #360). Dates, times, amounts and lists
+-- of amounts do not match (P28 reviews of #353).
 -- Existing cases are not changed. Rollback: re-apply open_support_case from 202611300076; drop the helper.
 create or replace function coach_private.text_has_phone(t text) returns boolean language sql immutable set search_path = '' as $$
   select n ~ '(^|[^0-9+])((\+91|91)[ -]?|0)?[6-9]([ -]?[0-9]){9}([^0-9]|$)'
-  from (select pg_catalog.translate(coalesce(t, ''),
-    '０１２３４５６７８９०१२३४५६७८९০১২৩৪৫৬৭৮৯௦௧௨௩௪௫௬௭௮௯',
-    '0123456789012345678901234567890123456789') as n) x
+  from (select pg_catalog.translate(pg_catalog.translate(coalesce(t, ''),
+    '０１２３４５６７８９०१२३४५६७८९০১২৩৪৫৬৭৮৯௦௧௨௩௪௫௬௭௮௯૦૧૨૩૪૫૬૭૮૯੦੧੨੩੪੫੬੭੮੯೦೧೨೩೪೫೬೭೮೯౦౧౨౩౪౫౬౭౮౯൦൧൨൩൪൫൬൭൮൯୦୧୨୩୪୫୬୭୮୯',
+    '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789'),
+    U&'\00A0\2000\2001\2002\2003\2004\2005\2006\2007\2008\2009\200A\202F\205F\3000().\200B\FEFF',
+    '               ') as n) x
 $$;
 revoke all on function coach_private.text_has_phone(text) from public, anon, authenticated;
 
