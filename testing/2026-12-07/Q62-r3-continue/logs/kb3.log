@@ -1,0 +1,29 @@
+reason via Tab: false n=undefined
+focus: "Dismiss notification"
+after confirm: 
+focus: null
+
+first Tab after open -> Thu, 17 Dec
+next -> Today
+after confirm: 1 of 4 families connected | No new messages from families. | Cancelled | 1 class · 0 cancelled
+focus: {"tag":"DIV","label":"Today","outline":"solid 2px rgb(255, 210, 63)","shadow":"none","role":"tab"}
+14:20:48.942 REQ POST /rest/v1/rpc/get_coach_feedback_reactions {"since":"2026-11-30T14:20:48.868Z"}
+14:20:48.943 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"227e1005-8ea4-4bbc-864e-b2cd4b8b84fd"}
+14:20:48.948 REQ POST /rest/v1/rpc/list_message_inbox {}
+14:20:48.952 REQ POST /rest/v1/rpc/get_coach_parent_requests {"target_academy":"227e1005-8ea4-4bbc-864e-b2cd4b8b84fd"}
+14:20:49.177 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:20:49.190 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"2c58d069-35ac-4c51-9147-cc94ae8049b8","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:20:49.481 DONE 200 /rest/v1/rpc/list_message_inbox [{"link_id":"15e88d6e-157d-4336-982e-41bcd7c592f3","student_id":"bce2f13c-976b-4811-8e7b-1907646bae5a","student_name":"Ria Test","side":"coach","last_sender":null,"last_body":null,"last_at":null,"unre
+14:20:49.518 REQ POST /rest/v1/rpc/announcement_audience {"target_batch":"215772cd-5d7d-4c6b-8198-31b3c28e3c8f"}
+14:20:49.715 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:20:49.829 DONE 200 /rest/v1/rpc/announcement_audience [{"student_id":"bfa8e189-c11d-4a14-85c7-ae1b0fb7abe4","student_name":"Dev Test","connected":false}]
+day view: Next: Mon, 7 Dec 23:00 | Wed, 9 Dec | S | Sunrise Under-10 | 16:00–17:00 · Studio A · 3 children | Scheduled | Instructor: Anil Instructor Test | Attendance for Sunrise Under-10 at 16:00 | Edit class Sunrise Under-10 at 16:00 | Remind families about Sunrise Under-10 at 16:00 | Cancel class Sunrise Under-10 at 16:00 | Add a class | Repeating schedule | Holidays | Jump to a date | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post
+cancel btn true
+focus after open: undefined
+Tab x<=4 reaches reason: true Reason for cancelling (families will see it)
+confirm focus true
+after confirm: Saturday U12 | Next: Sat, 12 Dec 10:00 | S | Sunrise Under-10 | Next: Mon, 7 Dec 23:00 | Wed, 9 Dec | S | Sunrise Under-10 | 16:00–17:00 · Studio A · 3 children | Cancelled | Instructor: Anil Instructor Test | Cancelled: Teacher unwell (fictional Q62) | Families have not been told about this change. | Send notice to 3 families | Attendance for Sunrise Under-10 at 16:00 | Edit class Sunrise Under-10 at 16:00 | Restore class Sunrise Under-10 at 16:00 | Add a class | Repeating schedule | Holidays | Jump to a date | Thoughtful teaching starts with the little things.
+focus: undefined
+14:21:39.536 REQ POST /rest/v1/rpc/cancel_class {"target_session":"0a043753-e6b5-4c24-93ec-166ac47150a4","reason":"Teacher unwell (fictional Q62)"}
+14:21:39.855 DONE 200 /rest/v1/rpc/cancel_class true

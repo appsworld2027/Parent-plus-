@@ -1,0 +1,9 @@
+tab to Cancel ok=true n=24
+after open focus: null
+tab cycle in dialog: Reason for cancelling (families will see it) > Confirm cancel class > Keep class > Add a class > Repeating schedule > Holidays > Jump to a date > Today
+after Escape: dialogVisible=true focus={"tag":"DIV","label":"Today","outline":"solid 2px rgb(255, 210, 63)","shadow":"none","role":"tab"}
+reason field via Tab: false Schedule > Post > Students > Fees > - > Go back > Nothing needs you > Menu > Sat, 5 Dec > Sun, 6 Dec
+confirm via Tab: true Reason for cancelling (families will see it) > Confirm cancel class
+after confirm: Give a reason of at least 3 characters. Families will see it.
+focus: null
+

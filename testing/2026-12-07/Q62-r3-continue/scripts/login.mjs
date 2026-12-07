@@ -1,0 +1,1 @@
+export default async function({S,L,log,mk,signIn,q}){ for(const r of (q.get('roles')||'coach,parent').split(',')){ const o=await mk(r); S[r].page=o.page; await signIn(o.page,r.startsWith('parent')?'parent':'coach',L.emailFor(r)); log(r+' signed in'); } }

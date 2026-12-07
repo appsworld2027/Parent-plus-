@@ -1,0 +1,3 @@
+Holidays | Holidays | Marking Fri, 11 Dec as a holiday cancels its scheduled classes and tells families. | Mark this day as a holiday | Your holidays | Add holiday
+17:12:35.544 REQ GET /rest/v1/academy_holidays 
+17:12:36.246 DONE 200 /rest/v1/academy_holidays [{"id":"d72de710-bc61-4a86-814f-6e015269ab71","on_date":"2026-12-25","name":"Christmas (fictional Q62)"}]
