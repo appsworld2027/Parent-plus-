@@ -7,7 +7,7 @@ const svc = vi.hoisted(() => ({ loadPaymentTarget: vi.fn(), loadOpenClaim: vi.fn
 vi.mock('../../src/fees/moneyService', () => svc);
 vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
-vi.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000001' }));
+let uuid = 0; vi.mock('expo-crypto', () => ({ randomUUID: () => `00000000-0000-4000-8000-${String(++uuid).padStart(12, '0')}` }));
 import { MoneyPanel } from '../../src/fees/MoneyPanel';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -61,6 +61,27 @@ describe('MoneyPanel', () => {
     await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
     expect(host.textContent).toMatch(/Not saved\..*Reference: \S+/);
     expect((host.querySelector('[aria-label="Credit reason"]') as HTMLInputElement).value).toBe('Goodwill');
+  });
+  it('P28 review of #407: after a successful credit a second credit can be issued (lock and saving reset)', async () => {
+    await show(); await type('Credit amount in rupees', '100'); await type('Credit reason', 'Goodwill');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(host.textContent).toContain('Credit note recorded.');
+    expect((host.querySelector('[aria-label="Credit reason"]') as HTMLInputElement).disabled).toBe(false);
+    await type('Credit amount in rupees', '50'); await type('Credit reason', 'Missed class');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(svc.issueCredit).toHaveBeenCalledTimes(2);
+    expect(svc.issueCredit).toHaveBeenLastCalledWith('a1', 'i1', 5000, 'Missed class', expect.any(String));
+    expect(svc.issueCredit.mock.calls[1][4]).not.toBe(svc.issueCredit.mock.calls[0][4]); // a new credit gets a new request id
+  });
+  it('P28 review of #407: after a failed credit the retry is sent with the same request id', async () => {
+    svc.issueCredit.mockRejectedValueOnce({ message: 'TypeError: Failed to fetch', code: '' }).mockResolvedValueOnce(undefined);
+    await show(); await type('Credit amount in rupees', '100'); await type('Credit reason', 'Goodwill');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(host.textContent).toContain('Reference:');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(svc.issueCredit).toHaveBeenCalledTimes(2);
+    expect(svc.issueCredit.mock.calls[1][4]).toBe(svc.issueCredit.mock.calls[0][4]);
+    expect(host.textContent).toContain('Credit note recorded.');
   });
   it('R6 B: a failed load shows a support reference too', async () => {
     svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toMatch(/Payment details could not be loaded\..*Reference: \S+/);

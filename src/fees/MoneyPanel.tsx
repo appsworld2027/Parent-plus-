@@ -22,7 +22,8 @@ export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { ac
     const r = creditInput(amount, reason, balancePaise); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
     try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage('Credit note recorded.'); onChanged(); await load(); }
-    catch (failure) { setMessage(feeFailure(failure, 'Not saved. The balance may have changed. Refresh and try again.')); } // R6 B: same request id on retry; a reference for support finally { lock.current = false; setSaving(false); }
+    catch (failure) { setMessage(feeFailure(failure, 'Not saved. The balance may have changed. Refresh and try again.')); }
+    finally { lock.current = false; setSaving(false); } // R6 B: a failure keeps request.current, so a retry reuses the same request id
   }
   if (failed) return <View style={s.card}><Text style={s.body}>{failed}</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
   if (!target) return null;
