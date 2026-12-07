@@ -28,12 +28,14 @@ export function CoachWrapUp({ academyId, timezone, onSchedule, onFeedback }: { a
   if (!queue || (!queue.classesNeedingAttendance && !queue.feedbackDrafts)) return null;
   return <View style={s.card} accessibilityLiveRegion="polite">
     <Text style={s.title}>Wrap up today</Text>
-    {queue.classesNeedingAttendance > 0 && <Pressable accessibilityRole="button" accessibilityLabel={classesLine(queue.classesNeedingAttendance)} onPress={onSchedule}><Text style={s.line}>{classesLine(queue.classesNeedingAttendance)}</Text></Pressable>}
-    {queue.feedbackDrafts > 0 && <Pressable accessibilityRole="button" accessibilityLabel={draftsLine(queue.feedbackDrafts)} onPress={onFeedback}><Text style={s.line}>{draftsLine(queue.feedbackDrafts)}</Text></Pressable>}
+    {queue.classesNeedingAttendance > 0 && <Pressable accessibilityRole="button" accessibilityLabel={classesLine(queue.classesNeedingAttendance)} onPress={onSchedule} style={s.tap}><Text style={s.line}>{classesLine(queue.classesNeedingAttendance)}</Text></Pressable>}
+    {queue.feedbackDrafts > 0 && <Pressable accessibilityRole="button" accessibilityLabel={draftsLine(queue.feedbackDrafts)} onPress={onFeedback} style={s.tap}><Text style={s.line}>{draftsLine(queue.feedbackDrafts)}</Text></Pressable>}
   </View>;
 }
 const s = StyleSheet.create({
   card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginBottom: 12 },
   title: { color: c.text, fontWeight: '700', marginBottom: 6 },
-  line: { color: c.text, marginTop: 6, textDecorationLine: 'underline' },
+  // QA-DEF-509: each wrap-up link is at least 24 px tall (WCAG 2.5.8).
+  tap: { minHeight: 24, justifyContent: 'center', marginTop: 6 },
+  line: { color: c.text, textDecorationLine: 'underline' },
 });

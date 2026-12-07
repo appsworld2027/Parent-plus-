@@ -83,3 +83,19 @@ describe('S-03 class name already used', () => {
     expect(validateQuickStart({ ...base, existingClassNames: ['Sunday Clay'] })).toBeNull();
   });
 });
+
+// QA-DEF-2401: a server duplicate-name refusal on the batch step is reported as such, and nothing after it runs.
+import { quickStartFailure } from '../src/quickstart/plan';
+describe('QA-DEF-2401 duplicate class name', () => {
+  it('QS-DUP-1 runQuickStart keeps the batch error; quickStartFailure maps 23505 to the duplicate copy', async () => {
+    const calls: string[] = [];
+    const d: Deps = { saveBatch: async () => { throw Object.assign(new Error('dup'), { code: '23505' }); }, saveChild: async id => { calls.push(id); }, saveClass: async id => { calls.push(id); } };
+    const r = await runQuickStart(plan, d);
+    expect(r.failed).toBe('batch'); expect(calls).toEqual([]);
+    expect(quickStartFailure(r)).toBe('A class with this name already exists.');
+  });
+  it('QS-DUP-2 any other failure keeps the retry copy', async () => {
+    const r = await runQuickStart(plan, deps(['class']).d);
+    expect(quickStartFailure(r)).toBe(`${failureMessage('class')} Nothing is lost; tap again to continue.`);
+  });
+});

@@ -89,7 +89,7 @@ test('validation and navigation guards preserve entries; busy save blocks leavin
 });
 test('missing fees update is actionable and never looks like an empty successful list', async ({ page }) => {
   await feesBackend(page,{ missing: true }); await login(page); await page.getByRole('tab',{ name: 'Fees',exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('fees database update is needed');
+  await expect(page.getByTestId('action-feedback')).toContainText('This needs an update on our side.');
   await expect(page.getByRole('button',{ name: 'Create monthly invoices',exact: true })).toBeDisabled();
   await expect(page.getByText('No invoices here.',{ exact: true })).toHaveCount(0);
 });

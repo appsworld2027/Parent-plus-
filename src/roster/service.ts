@@ -6,7 +6,9 @@ import type { Pause } from './pauses';
 
 export function rosterFailure(error: unknown, fallback: string) {
   const code = typeof error === 'object' && error && 'code' in error ? error.code : '';
-  const message = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(String(code))
+  // QA-DEF-2401: saveBatch marks the server's one-active-name refusal; other 23505s keep the fallback.
+  const duplicate = typeof error === 'object' && error && 'duplicateBatchName' in error;
+  const message = duplicate ? 'A class with this name already exists.' : ['42703', '42883', 'PGRST202', 'PGRST204'].includes(String(code))
     ? 'This part of Students is not ready on the server yet. Your entries are not lost; try again later.' : fallback;
   let reference = 'unavailable';
   try { reference = diagnostics.record('ROSTER_FAILURE').reference; } catch { /* Preserve the original recovery path. */ }
@@ -77,6 +79,8 @@ export async function saveBatch(academy: string, draft: BatchDraft) {
   const instructor = (draft.instructor ?? '').trim();
   // The instructor column is sent only when it matters, so a database without the P5 update keeps working for everything else.
   const result = await supabase.from('batches').upsert({ id: draft.id, academy_id: academy, name: draft.name.trim(), room: draft.room.trim(), monthly_fee_paise: amount, ...(instructor || draft.instructorWas ? { instructor } : {}) }, { onConflict: 'id' });
+  // An active batch with the same name exists (server guard 202612061400, also across two tabs): keep code 23505 for callers.
+  if (result.error?.code === '23505') throw Object.assign(new Error('A class with this name already exists.'), { code: '23505', duplicateBatchName: true });
   if (result.error) throw result.error;
 }
 // Archive retains attendance/financial history; it is not account/privacy deletion.

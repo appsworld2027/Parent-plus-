@@ -5,6 +5,7 @@ import { ActivityIndicator, Image, Keyboard, Pressable, StyleSheet, View } from 
 import { Text, TextInput } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import type { Batch, BatchDraft, Roster, Student, StudentDraft, Proficiency } from './model';
+import { PrototypeIcon } from '../ui/PrototypeIcon';
 import { enrolmentDates, formatFee, validateBatch, validateStudent, batchStudents, proficiencyLabels } from './model';
 import { summariseStudents, attendanceLine, type StudentSummary } from './studentSummary';
 import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, endEnrolment, loadRoster, pauseEnrolment, restoreBatch, resumeEnrolment, restoreStudent, rosterFailure, saveBatch, saveStudent } from './service';
@@ -432,7 +433,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
               <Text style={s.body}>{data.enrolments.filter(e => e.student_id === student.id && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => data.batches.find(b => b.id === e.batch_id)?.name).filter(Boolean).join(' · ') || 'No batches yet'}</Text>
             </View>
             {!student.archived_at && signals[student.id]?.overdue && <Text accessibilityLabel="Fee overdue" style={s.overdueChip}>Fee overdue</Text>}
-            <Text style={s.chevron}>›</Text>
+            <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
         </>}
         <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
@@ -454,7 +455,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <VenueNoteCard key={`venue-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} />
         <RescheduleHistoryCard key={`moves-${selectedBatch.id}`} academy={academy} batch={selectedBatch.id} timezone={timezone} />
         <TeachingPathCard key={selectedBatch.id} academy={academy} batch={selectedBatch.id} />
-        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} />
+        <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
           <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />

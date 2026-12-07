@@ -117,7 +117,9 @@ describe('Students list (V3 3.2-F1, 3.2-F2)', () => {
   });
   it('J15a rows are chevron rows that open the profile; no Edit or Archive buttons on the list', async () => {
     await show();
-    expect(q('View profile for Fictional Ria')!.textContent).toContain('›');
+    // QA-DEF-2901: the chevron is the prototype icon (Bricolage draws ‹ › like round brackets), not a text glyph.
+    expect(q('View profile for Fictional Ria')!.querySelector('svg, [aria-hidden="true"]')).not.toBeNull();
+    expect(q('View profile for Fictional Ria')!.textContent).not.toContain('›');
     expect(buttons().filter(b => /^(Edit|Archive) /.test(b))).toEqual([]);
     await press('View profile for Fictional Ria');
     expect(text()).toContain('Enrolments');
