@@ -29,11 +29,13 @@ export function describeSignInFailure(codeOrError: unknown): { message: string; 
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
-// QA-DEF-3804: a refused recovery email says why when known (rate limit) and always offers the support path. It never
-// says whether the account exists (user_not_found and similar fall back to M11).
+// QA-DEF-3804 (P28 review C9): a refused recovery email never reveals whether the account exists. Supabase throttles recovery
+// only for existing accounts, so even a 429 shows the neutral M12; every service answer does, with the support path. Only a
+// request that got no answer (offline: no status and no code) shows M11, which says nothing about the account.
 export function recoverFailureText(error: unknown): string {
-  const known = describeSignInFailure(error).message;
-  return `${known === AUTH_COPY.RATE ? AUTH_COPY.RATE : AUTH_COPY.M11} ${AUTH_COPY.SUPPORT}`;
+  const status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : 0;
+  const answered = typeof error === 'string' ? !!error : status > 0 || !!codeOf(error);
+  return `${answered ? AUTH_COPY.M12 : AUTH_COPY.M11} ${AUTH_COPY.SUPPORT}`;
 }
 
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
