@@ -1,0 +1,6 @@
+CANCEL A: The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-PGVDKP-1 | 09:00–09:45 · Studio A · 3 children | Attendance for Sunrise Under-10 at 09:00 | Edit class Sunrise Under-10 at 09:00 | Remind families about Sunrise Under-10 at 09:00 || alerts: ! Action needs attention
+The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-PGVDKP-1
+CANCEL B: 09:00–09:45 · Studio A · 3 children | Cancelled | Cancelled: Device B reason (fictional Q62) | Attendance for Sunrise Under-10 at 09:00 | Edit class Sunrise Under-10 at 09:00 | Restore class Sunrise Under-10 at 09:00 || alerts: 
+A after reload: Cancelled: Device B reason (fictional Q62) || alerts: 
+REMIND A: ✓ Reminder sent | Send notice to 3 families || alerts: 
+REMIND B: ✓ Reminder sent | Send notice to 3 families || alerts: 

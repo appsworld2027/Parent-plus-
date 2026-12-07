@@ -1,0 +1,7 @@
+LOST: The reminder could not be sent. Use "Send notice to families" to retry. | The schedule change is saved, but 1 notice could not be sent.
+RETRY: The reminder could not be sent. Use "Send notice to families" to retry. | The schedule change is saved, but 1 notice could not be sent.
+17:24:35.978 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class Fri 11 Dec at 10:30 (Studio A). See you there!"}
+REAL ANSWER 200 "0b6ade2d-3b20-4ee6-b084-36cef4e935f2"
+17:24:36.464 FAIL /rest/v1/rpc/post_batch_announcement net::ERR_CONNECTION_RESET
+17:24:41.064 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class Fri 11 Dec at 10:30 (Studio A). See you there!"}
+17:24:41.399 DONE 409 /rest/v1/rpc/post_batch_announcement {"code":"23505","details":null,"hint":null,"message":"This message was already sent to this class today"}

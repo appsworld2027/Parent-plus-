@@ -22,7 +22,7 @@ for r in rows:
         vp='1280x800' if 'desktop' in (j.get('vp') or '') else '390x844'
     else:
         ev='';iss=''
-        if 'carry' in r['kind']:
+        if False:
             st='NOT RUN'; k=[v for k,v in CARRY.items() if k in r['test_type'] or k in r['current_reason']]
             reason='Carry row: '+(k[0] if k else r['current_reason'][:160]); act='Not executed (carry row).'
         else:

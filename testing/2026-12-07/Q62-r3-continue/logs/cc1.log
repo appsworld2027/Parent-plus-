@@ -1,0 +1,4 @@
+HOLIDAY A: Holiday added. | 2027-03-03 · Same day Dev A (fictional Q62) | Remove Same day Dev A (fictional Q62) 2027-03-03 || alerts: Holiday added.
+HOLIDAY B: Could not save. That date may already be a holiday, or you have 100 saved. || alerts: Could not save. That date may already be a holiday, or you have 100 saved.
+DOUBLE TAP A: Holiday added. | 2027-03-04 · Double tap (fictional Q62) | Remove Double tap (fictional Q62) 2027-03-04 || alerts: Holiday added. / Enter the date as YYYY-MM-DD, for example 2026-12-24.
+LIST after reload A: 2026-12-25 · Christmas (fictional Q62) | 2027-03-03 · Same day Dev A (fictional Q62) | 2027-03-04 · Double tap (fictional Q62) || alerts: 

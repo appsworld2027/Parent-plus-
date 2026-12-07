@@ -1,0 +1,19 @@
+Wed 9 Dec: 16:00–17:00 · Studio A · 3 children | Scheduled
+HOLIDAY fail: Cancel class Sunrise Under-10 at 16:00 | Marking Wed, 9 Dec as a holiday cancels its scheduled classes and tells families. | Dates your classes are off. Repeating classes skip them. Nothing is cancelled for you. | Could not save. That date may already be a holiday, or you have 100 saved. | Cancel 1 class for a holiday? Families of the affected batches are notified automatically. | Cancel classes
+after fail class list: Scheduled
+CONSOLE: 
+LOST RESPONSE cancel, screen: The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-QE9O28-1 | Scheduled | Cancel this class? | Could not save. That date may already be a holiday, or you have 100 saved.
+after reload truth: Cancelled | Cancelled: Lost response test (fictional Q62) | Restore class Sunrise Under-10 at 16:00
+no cancel button on retry (already cancelled)
+17:18:37.880 DONE 200 /rest/v1/class_sessions []
+17:18:37.945 DONE 200 /rest/v1/class_sessions []
+17:18:38.034 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","starts_at":"2026-12-07T17:30:00+00:00","status":"scheduled","attendance_revision":0}]
+17:18:38.126 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"
+17:18:39.515 REQ GET /rest/v1/class_sessions 
+17:18:39.771 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"
+17:18:40.073 REQ GET /rest/v1/class_sessions 
+17:18:40.363 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"
+17:18:41.554 REQ GET /rest/v1/class_sessions 
+17:18:41.862 DONE 200 /rest/v1/class_sessions [{"id":"0a043753-e6b5-4c24-93ec-166ac47150a4","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-09T10:30:00+00:00","ends_at":"2026-12-09T11:30:00+00:00","room":"Studio A","status"
+17:18:42.131 REQ GET /rest/v1/class_sessions 
+17:18:42.428 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"

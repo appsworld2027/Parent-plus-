@@ -1,0 +1,13 @@
+REMIND 500: The reminder could not be sent. Use "Send notice to families" to retry. | The schedule change is saved, but 1 notice could not be sent. | Remind families about Sunrise Under-10 at 16:00 || alerts: ! Action needs attention
+The reminder could not be sent. Use "Send notice to families" to retry.
+CONSOLE: warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-80be3df7-bab6-44c0-a248-c148cd297cfe:0 (2.119.0) 2026-12-07T17:31:27.893Z The "lock" option is deprecate || error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+REMIND lost response: The reminder could not be sent. Use "Send notice to families" to retry. | The schedule change is saved, but 1 notice could not be sent. || alerts: ! Action needs attention
+The reminder could not be sent. Use "Send notice to families" to retry.
+REMIND retry: The reminder could not be sent. Use "Send notice to families" to retry. | The schedule change is saved, but 1 notice could not be sent. || alerts: ! Action needs attention
+The reminder could not be sent. Use "Send notice to families" to retry.
+17:22:34.332 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class tomorrow at 16:00 (Studio A). See you there!"}
+17:22:34.343 DONE 500 /rest/v1/rpc/post_batch_announcement {"message":"boom","code":"XX000"}
+17:22:37.930 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class tomorrow at 16:00 (Studio A). See you there!"}
+17:22:38.524 FAIL /rest/v1/rpc/post_batch_announcement net::ERR_CONNECTION_RESET
+17:22:42.510 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class tomorrow at 16:00 (Studio A). See you there!"}
+17:22:42.956 DONE 409 /rest/v1/rpc/post_batch_announcement {"code":"23505","details":null,"hint":null,"message":"This message was already sent to this class today"}
