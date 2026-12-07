@@ -1,0 +1,5 @@
+export-result: no file after 150002 ms
+requests-during: 31 attendance,enrolments,students,enrolments,enrolment_pauses,enrolments,students,student_contacts,enrolments,attendance,batches,enrolments,enrolment_pauses,enrolments,attendance,attendance,class_sessions,attendance,class_sessions,attendance,attendance,attendance,attendance,attendance,attendance,batches,students,enrolments,students,enrolments,attendance
+msg: The export could not be built. Nothing was changed. Try again. 
+failed-requests: 500 attendance
+FIN

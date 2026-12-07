@@ -4,9 +4,9 @@ Start: 2026-12-07 11:50 UTC. Target: https://parent-plus-varcel-gnpvagsf3-appswo
 Target check: HTTP 200, page title "Coach Plus", sign-in screen at 390x844; load average at start 0.77.
 
 ## Result counts (220 rows, exactly one line each in results.csv)
-PASS 116 | FAIL 20 | BLOCKED 47 | NOT APPLICABLE 1 | NOT RUN 36
+PASS 118 | FAIL 24 | BLOCKED 46 | NOT APPLICABLE 1 | NOT RUN 31
 NOT RUN rows: carry rows (first-time participant, physical phone, real push delivery) and rows left at budget end ("round 3 budget: not reached by Q52").
-Defects: DEFECTS.csv QA-DEF-5201 to 5210 (10 new, all Open). Existing defects hit (issue_id in results.csv): QA-DEF-2906, QA-DEF-2513. Other known ids met in passing and not re-filed: QA-DEF-2110 and 2801 (sign-up with an existing e-mail) look fixed here (neutral Check your email screen); QA-DEF-2402 (101-character academy name) fixed.
+Defects: DEFECTS.csv QA-DEF-5201 to 5213 (13 new, all Open). Existing defects hit (issue_id in results.csv): QA-DEF-2906, QA-DEF-2513. Other known ids met in passing and not re-filed: QA-DEF-2110 and 2801 (sign-up with an existing e-mail) look fixed here (neutral Check your email screen); QA-DEF-2402 (101-character academy name) fixed.
 REMARKS.csv holds 15 remarks.
 
 ## Accounts created through app sign-up (e-mails only, all @example.test, prefix qa-r3-q52-)
@@ -14,7 +14,7 @@ coach (owner, Fictional R3 Q52 Studio), coach2 (owner, Fictional R3 Q52 Rival St
 Read only: the big academy (Q44 Big Batch 01) was opened for counts and timing; nothing written there.
 
 ## What each script does (scripts/, all driven through one long-lived local browser driver because the auth session is per-tab storage)
-lib.mjs and driver.mjs (browser, auth header capture, RPC helper); run.sh (call a module); mk.mjs (sign-up through the app); auth1 (sign-in, sign-up, recovery inputs, probes, console and URL secret scan); gen1 to gen12 (widths 320/390/768/1440 and 200 percent zoom, axe, tab order, 429/500/offline forcing, password boundaries, lost responses, two tabs, unicode passwords, onboarding widths); rc1 and rc3 (recovery failure modes); cp1, cp2, gen10 (change password); so1, ss1 (sign-out, renewals, session end, offline open); acad, acad4, gen6, gen7 (academy setup, 101 characters, two tabs, 429, database refusals); iso1, fn1, gen3 (isolation, notify-batch, metadata); st1, st2, as1 to as9, inv1 to inv3, win, win2 (staff, assistant, invite, window, removal); hd1 to hd5 (holidays); sc1 to sc5, dg1 (support cases, report a problem); ex1, ex2, cl1 (export, closure); wp1 to wp5 (alerts card with an injected push stand-in); gen11 (empty states); proof.mjs (renders log text to PNG where the evidence is an API answer, files screenshots/*proof-*.png).
+lib.mjs and driver.mjs (browser, auth header capture, RPC helper); run.sh (call a module); mk.mjs (sign-up through the app); auth1 (sign-in, sign-up, recovery inputs, probes, console and URL secret scan); gen1 to gen16 (widths 320/390/768/1440 and 200 percent zoom, axe, tab order, 429/500/offline forcing, password boundaries, lost responses, two tabs, unicode passwords, onboarding widths); rc1 and rc3 (recovery failure modes); cp1, cp2, gen10 (change password); so1, ss1 (sign-out, renewals, session end, offline open); acad, acad4, gen6, gen7 (academy setup, 101 characters, two tabs, 429, database refusals); iso1, fn1, gen3 (isolation, notify-batch, metadata); st1, st2, as1 to as9, inv1 to inv3, win, win2 (staff, assistant, invite, window, removal); hd1 to hd5 (holidays); sc1 to sc6, dg1 (support cases, report a problem); ex1, ex2, cl1 (export, closure); wp1 to wp6 (alerts card with an injected push stand-in); gen11 (empty states); proof.mjs (renders log text to PNG where the evidence is an API answer, files screenshots/*proof-*.png).
 vitest/: full unit run (139 tests, 0 failed) and component run (104 tests, 0 failed) of the repository at the lane checkout, JSON and text.
 
 ## Method notes
