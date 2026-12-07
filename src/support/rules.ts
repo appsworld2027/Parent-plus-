@@ -1,3 +1,4 @@
+import { hasPhone } from './phoneRule';
 // G8 support cases (coach-private) and the no-database "Report a problem" text. A case closes only with a recorded outcome.
 export const CATEGORIES = ['fee', 'attendance', 'safety', 'conduct', 'other'] as const;
 export const OUTCOMES = ['Resolved', 'Family informed', 'Referred on', 'No action needed'] as const;
@@ -5,17 +6,9 @@ export type Category = (typeof CATEGORIES)[number];
 export type Outcome = (typeof OUTCOMES)[number];
 export type SupportCase = { id: string; category: Category; urgency: 'normal' | 'urgent'; summary: string; status: 'open' | 'closed'; outcome: Outcome | null; created_at: string };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
-// QA-DEF-2507: exactly the server rule (P102 #353, candidate 202612061520, errcode 22023). A phone is the Indian mobile shape only:
-// optional +91 / 91 / 0 (then an optional space or hyphen), then 10 digits starting 6-9 written as 10 together, 5+5, 3+3+4 or 4+3+3
-// (one space or hyphen between groups), or as single digits with single spaces; no digit right before or after.
-// Full-width, Devanagari, Bengali and Tamil digits count as 0-9. Dates, times, amounts and number lists pass.
+// QA-DEF-2507: the shared phone rule (src/support/phoneRule.ts, identical to the server's coach_private.text_has_phone, P102 #353).
 export const PHONE_IN_SUMMARY = "Remove phone numbers from the summary. Contact details stay in the child's profile.";
-export const PHONE_SHAPE = /(^|[^0-9])(\+?91[ -]?|0[ -]?)?([6-9][0-9]{9}|[6-9][0-9]{4}[ -][0-9]{5}|[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}|[6-9][0-9]{3}[ -][0-9]{3}[ -][0-9]{3}|[6-9]( [0-9]){9})([^0-9]|$)/;
-const DIGIT_ZEROS = [0xFF10, 0x0966, 0x09E6, 0x0BE6]; // full-width, Devanagari, Bengali, Tamil
-export function asciiDigits(t: string): string {
-  return [...t].map(ch => { const cp = ch.codePointAt(0)!; for (const z of DIGIT_ZEROS) if (cp >= z && cp <= z + 9) return String(cp - z); return ch; }).join('');
-}
-const phoneInSummary = (t: string) => PHONE_SHAPE.test(asciiDigits(t));
+const phoneInSummary = hasPhone;
 export const checkSummary = (t: string): string | null => { const n = t.trim(); if (!n) return 'Describe the case in a few words.'; if ([...n].length > 300) return 'Keep the summary to 300 characters or fewer.'; if (phoneInSummary(n)) return PHONE_IN_SUMMARY; return null; };
 export function sortOpen(rows: SupportCase[]): SupportCase[] {
   return rows.filter(r => r.status === 'open').sort((a, b) => (a.urgency === 'urgent' ? 0 : 1) - (b.urgency === 'urgent' ? 0 : 1) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
