@@ -24,7 +24,9 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
     const base = () => client.from('trial_requests').select('id,batch_id,child_name,guardian_phone,note,status,decision_note,created_at,proposed_time,seat_offered_at,family_reply,enrolled_student_id,hold_expires_at').eq('academy_id', academy).eq('batch_id', batch);
     try {
       void (async () => { try { const st = await client.from('students').select('name,archived_at').eq('academy_id', academy).limit(5000); if (!st.error) setRosterNames(new Set(((st.data ?? []) as { name: string; archived_at: string | null }[]).filter(x => !x.archived_at).map(x => nameKey(x.name)))); } catch { /* the database still refuses a same-name enrol; the warning then comes from that refusal */ } })();
-      void sweepTrials(client, academy); // makes Expired stick in the database; the screen below already treats lapsed rows as closed
+      // QA-DEF-2411: let the sweep mark lapsed proposals Expired before the list is read; bounded (3 s) and failure-tolerant, so a slow or failed sweep never blocks the list.
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([sweepTrials(client, academy).catch(() => false), new Promise(resolve => { timer = setTimeout(resolve, 3000); })]); clearTimeout(timer);
       // Open requests oldest-first (waitlist positions need the whole line); finished ones newest-first, only a few are shown.
       // DEF-A5: accepted requests still need action (family reply, enrol), so they are never cut off; only closed ones are limited.
       const [o, a, d] = await Promise.all([base().in('status', ['requested', 'proposed', 'waitlisted']).order('created_at', { ascending: true }).limit(1000), base().in('status', ['accepted']).order('created_at', { ascending: true }).limit(1000), base().in('status', CLOSED).order('created_at', { ascending: false }).limit(20)]);

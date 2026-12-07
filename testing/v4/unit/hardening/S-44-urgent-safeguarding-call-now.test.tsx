@@ -28,7 +28,7 @@ function client(rows: any[], rpc: (n: string, a: any) => any) {
   return { from: () => mk(), rpc: async (n: string, a: any) => rpc(n, a) } as any;
 }
 const mount = async (c: any) => { await act(async () => { root.render(<SupportCasesCard academy="a" client={c} deliver={async () => true} build="9.9.9+test" />); }); await tick(); };
-const openUrgent = async () => { await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Child was hurt at pick-up'); await click('Add case'); };
+const openUrgent = async () => { await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Child was hurt at pick-up'); await click('Open a case'); };
 beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
@@ -42,14 +42,14 @@ describe('S-44 support and safeguarding cases', () => {
     const calls: any[] = []; const rows: any[] = [];
     await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c1', 'Child was hurt at pick-up', 'urgent')); return { data: { id: 'c1', reference: 'CASE-105', alert: 'sent' }, error: null }; })); // v2 shape for an urgent case
     await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Child was hurt at pick-up');
-    const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick();
+    const b = el('Open a case')!; await act(async () => { b.click(); b.click(); }); await tick();
     expect(calls).toEqual([['open_support_case_v2', { target_academy: 'a', category_in: 'safety', urgency_in: 'urgent', summary_in: 'Child was hurt at pick-up' }]]);
   });
   it('S-44 T2b a normal case still goes through open_support_case (uuid), once, with urgency "normal", and never through the v2 urgent call', async () => {
     const calls: any[] = []; const rows: any[] = [];
     await mount(client(rows, (n, a) => { calls.push([n, a]); rows.push(row('c2', 'Fictional routine question', 'normal')); return { data: 'c2', error: null }; }));
     await type('Case summary', 'Fictional routine question');
-    const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick();
+    const b = el('Open a case')!; await act(async () => { b.click(); b.click(); }); await tick();
     expect(calls).toHaveLength(1);
     expect(calls[0][0]).toBe('open_support_case');
     expect(calls[0][1]).toMatchObject({ target_academy: 'a', urgency_in: 'normal', summary_in: 'Fictional routine question' });

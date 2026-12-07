@@ -123,7 +123,7 @@ test('missing database update is explained and does not display a fake empty ros
   await backend(page, { academy: true, missingRosterMigration: true });
   await login(page);
   await page.getByRole('tab', { name: 'Students', exact: true }).click();
-  await expect(page.getByRole('alert').filter({ hasText: 'database update is needed' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'not ready on the server yet' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add a student', exact: true })).toBeDisabled();
   await expect(page.getByText('No students yet. Add your first student.')).toHaveCount(0);
 });

@@ -7,6 +7,7 @@ import { deviceStorage } from '../deviceStorage';
 import { addDismissed, checkinMessage, dismissKey, parseDismissed, visibleCheckins } from './streakRules';
 import { loadCheckins, type CheckinRow } from './service';
 import { sendCheckIn } from './rules';
+import { serverDismissals, type DismissRemote } from './serverDismissals';
 
 // Kind check-in (G6, CK-01..05). A fact, never a prediction. Nothing is sent until the coach taps; only the coach sees this.
 type Store = { get: (k: string) => Promise<string | null>; set: (k: string, v: string) => Promise<void> };
@@ -24,22 +25,28 @@ async function sendInApp(academy: string, r: CheckinRow, text: string): Promise<
     return await sendCheckIn(supabase as never, q.data.id as string, text);
   } catch { return { ok: false, reason: 'Could not send the check-in. Nothing was sent.' }; }
 }
-export function CheckinsCard({ academy, academyName, timezone, load, store, send }: {
-  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store; send?: (r: CheckinRow, text: string) => Promise<SendResult>;
+export function CheckinsCard({ academy, academyName, timezone, load, store, send, remote }: {
+  academy: string; academyName: string; timezone: string; load?: () => Promise<CheckinRow[]>; store?: Store; send?: (r: CheckinRow, text: string) => Promise<SendResult>; remote?: DismissRemote;
 }) {
-  const st = store ?? defaultStore(), key = `checkins-dismissed:${academy}`;
+  const st = store ?? defaultStore(), srv = remote ?? serverDismissals, key = `checkins-dismissed:${academy}`;
   const [rows, setRows] = useState<CheckinRow[] | null>(null), [dismissed, setDismissed] = useState<string[]>([]), [failed, setFailed] = useState(false), [note, setNote] = useState(''), [sending, setSending] = useState<string | null>(null);
   const fetchAll = useCallback(async () => {
     try {
       const run = load ?? (() => supabase ? loadCheckins(supabase as never, academy, timezone) : Promise.reject(new Error('offline')));
-      const [r, raw] = await Promise.all([run(), st.get(key).catch(() => null)]); setDismissed(parseDismissed(raw)); setRows(r); setFailed(false);
+      // QA-DEF-2502: server dismissals (every device) merged with this device's list; a failed server read only loses the merge.
+      const [r, raw, kept] = await Promise.all([run(), st.get(key).catch(() => null), srv.list(academy).catch(() => [] as string[])]);
+      setDismissed(kept.reduce(addDismissed, parseDismissed(raw))); setRows(r); setFailed(false);
     } catch { setFailed(true); }
   }, [academy, timezone, load, key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setRows(null); void fetchAll(); }, [fetchAll]);
   if (failed) return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Worth a kind check-in</Text><Text accessibilityRole="alert" style={s.small}>Check-ins could not be loaded. Nothing was changed.</Text><Btn label="Try again" soft onPress={() => { void fetchAll(); }} /></View>;
   if (!rows) return null;
   const shown = visibleCheckins(rows, dismissed); if (!shown.length && !note) return null;
-  const dismiss = async (r: CheckinRow) => { const next = addDismissed(dismissed, dismissKey(r)); setDismissed(next); try { await st.set(key, JSON.stringify(next)); } catch { setNote('Hidden for now. It may return after you reopen the app.'); } };
+  const dismiss = async (r: CheckinRow) => {
+    const next = addDismissed(dismissed, dismissKey(r)); setDismissed(next);
+    const [onServer, onDevice] = await Promise.all([srv.dismiss(academy, r).then(() => true, () => false), st.set(key, JSON.stringify(next)).then(() => true, () => false)]);
+    if (!onServer && !onDevice) setNote('Hidden for now. It may return after you reopen the app.');
+  };
   const sendOne = async (r: CheckinRow, msg: string) => {
     if (sending) return; setSending(dismissKey(r)); setNote('');
     const res = await (send ?? ((x, t) => sendInApp(academy, x, t)))(r, msg); setSending(null);

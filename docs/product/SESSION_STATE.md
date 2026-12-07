@@ -39,7 +39,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 6 Dec ~19:45 UTC, before hosted changes):** after #361, P102 applies candidate 202612061530_visitor_v4 (QA-DEF-2407) to parentplus-dev only, and for the QA retest of 2408/2407 shares the coach page of ONE fictional QA account (qa-q24-1206a-coach@example.test, already staff-verified) the way publish_coach_page does (status shared, new token). Read-back in the P102 apply PR.
 
-**Checkpoint (P102, 7 Dec ~05:20 UTC, founder GO "Apply Dev" relayed by P28):** before hosted changes on parentplus-dev only, P102 applies in order 202612061400_batch_name_guard, 202612061530_visitor_v4, 202612062300_attendance_class_day_guard, then shares ONE fictional QA coach page (qa-q24-1206a-coach@example.test) the way publish_coach_page does. 202612061510/1520 wait for #353. APPLIED and read back ~05:26 UTC (hosted versions 20261207051933, 20261207052341, 20261207052449; QA page shared, academy 212e2d71-d07c-44aa-acda-22cc1a9ff0e2); the 2300 row is flipped in #353.
+**Checkpoint (P102, 7 Dec ~05:20 UTC, founder GO "Apply Dev" relayed by P28):** before hosted changes on parentplus-dev only, P102 applies in order 202612061400_batch_name_guard, 202612061530_visitor_v4, 202612062300_attendance_class_day_guard, then shares ONE fictional QA coach page (qa-q24-1206a-coach@example.test) the way publish_coach_page does. 202612061510/1520 wait for #353. APPLIED and read back ~05:26 UTC (hosted versions 20261207051933, 20261207052341, 20261207052449; QA page shared, academy 212e2d71-d07c-44aa-acda-22cc1a9ff0e2); the 2300 row is flipped in this PR (#353 merged before that commit).
 
 ## 3. Next actions
 | Who | Action |
