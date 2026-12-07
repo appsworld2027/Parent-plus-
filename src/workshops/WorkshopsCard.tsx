@@ -3,11 +3,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
+import { useShowsOwnerSetup } from '../today/ownerSetup';
 import { cancelWorkshopRpc, createWorkshopRpc, enrolRpc, formatRupees, type EnrolResult } from './service';
 export type WorkshopRow = { id: string; title: string; starts_on: string; ends_on: string; capacity: number; fee_paise: number; kit_fee_paise: number; status: 'open' | 'cancelled'; enrolled: number };
 type Db = { rpc: (name: string, args: Record<string, unknown>) => any };
 // V7 S-42: workshops and camps. Fee and kit are separate lines; cancelling tells enrolled families in the app only and never refunds by itself.
 export function WorkshopsCard({ academy, students, workshops, db, onChanged, disabled }: { academy: string; students: { id: string; name: string }[]; workshops: WorkshopRow[]; db: Db; onChanged: () => void; disabled: boolean }) {
+  const ownerTools = useShowsOwnerSetup(); // P119: Coach-role staff (or an unknown role) never see workshop fees or owner actions
   const [f, setF] = useState({ title: '', startsOn: '', endsOn: '', capacity: '', fee: '', kit: '' }), [kit, setKit] = useState<Record<string, boolean>>({});
   const [msg, setMsg] = useState(''), [err, setErr] = useState(''), [bill, setBill] = useState<Record<string, EnrolResult>>({}), [cancelling, setCancelling] = useState<string | null>(null), [reason, setReason] = useState(''), [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<void>) => { if (busy || disabled) return; setBusy(true); setErr(''); try { await fn(); } catch (e) { setErr(e instanceof Error ? e.message : 'That did not work. Nothing was lost.'); } finally { setBusy(false); } };
@@ -15,6 +17,7 @@ export function WorkshopsCard({ academy, students, workshops, db, onChanged, dis
   const enrol = (w: WorkshopRow, s: { id: string; name: string }) => run(async () => { const r = await enrolRpc(db, academy, w.id, s.id, !!kit[`${w.id}:${s.id}`], randomUUID()); setBill(b => ({ ...b, [`${w.id}:${s.id}`]: r })); setMsg(`${s.name} is enrolled.`); onChanged(); });
   const cancel = (w: WorkshopRow) => run(async () => { const r = await cancelWorkshopRpc(db, academy, w.id, reason); setCancelling(null); setReason(''); setMsg(`${r.notified} ${r.notified === 1 ? 'family' : 'families'} told in the app. No refund is sent automatically; review each payment yourself.`); onChanged(); });
   const field = (label: string, key: keyof typeof f) => <TextInput accessibilityLabel={label} placeholder={label} value={f[key]} onChangeText={v => setF(x => ({ ...x, [key]: v }))} style={s.input} />;
+  if (!ownerTools) return null;
   return <View style={s.card}><Text style={s.title}>Workshops and camps</Text>
     <Text style={s.body}>Fee and kit are separate lines. Cancelling tells enrolled families inside the app only; refunds are never automatic.</Text>
     {workshops.map(w => <View key={w.id} style={s.item}>
