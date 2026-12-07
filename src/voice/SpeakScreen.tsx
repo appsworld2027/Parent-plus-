@@ -10,8 +10,10 @@ import type { PendingDraft, RecordedAudio, ReviewClient } from './service';
 // V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
 // The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
 type Step = 'start' | 'type' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
-export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft }: {
+export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch }: {
   batchName: string; students: { id: string; name: string }[];
+  /** QA-PC-001 (v4 V.speak bsel): with more than one class, chips on the start step switch the class without leaving the recorder. */
+  batches?: { id: string; name: string }[]; batchId?: string; onBatch?: (id: string) => void;
   upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   /** Turns a saved recording into the draft to review. Rejects with a message when the draft could not be made (the recording is kept). */
   makeDraft: (noteId: string) => Promise<PendingDraft>;
@@ -81,7 +83,11 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       <Pressable accessibilityRole="button" accessibilityLabel="Record instead" disabled={typing} onPress={() => setStep('start')} style={s.link}><Text style={s.linkText}>Record instead</Text></Pressable>
     </View>
   </View>;
-  return <View style={s.box}>{header}
+  const chips = step === 'start' && onBatch && batches && batches.length > 1 ? <View style={s.chips}>
+    {batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} accessibilityState={{ selected: b.id === batchId }} aria-pressed={b.id === batchId}
+      onPress={() => { if (b.id !== batchId) onBatch(b.id); }} style={[s.chip, b.id === batchId && s.chipOn]}><Text style={[s.chipText, b.id === batchId && s.chipTextOn]}>{b.name}</Text></Pressable>)}
+  </View> : null;
+  return <View style={s.box}>{header}{chips}
     {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
     {!online && <Text style={[s.note, s.warn]}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
     <View style={s.card}>
@@ -96,6 +102,8 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
 const s = StyleSheet.create({
   box: { gap: 12 }, head: { gap: 4 }, h1: { color: c.white, fontSize: 22, fontWeight: '800' }, body: { color: c.muted, fontSize: 13, lineHeight: 20 },
   card: { gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.muted }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.muted, justifyContent: 'center' },
+  chipOn: { backgroundColor: c.white, borderColor: c.white }, chipText: { color: c.white, fontSize: 13, fontWeight: '700' }, chipTextOn: { color: c.black },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 }, grow: { flex: 1, gap: 2 },
   note: { padding: 12, borderRadius: 12, fontSize: 13, lineHeight: 20, overflow: 'hidden', color: c.black }, ok: { backgroundColor: '#9fe6b8' }, warn: { backgroundColor: '#f2d27a' },
   pill: { fontSize: 11.5, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, overflow: 'hidden', color: c.black }, pillOk: { backgroundColor: '#9fe6b8' }, pillHeld: { backgroundColor: '#f2d27a' },
