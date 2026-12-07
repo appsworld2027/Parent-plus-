@@ -905,7 +905,6 @@ test('coach-v6-feetypes-X-001 QA-DEF-902 Packs, terms and camps opens its record
 });
 
 test('coach-v7-paths-X-001 QA-DEF-902 My Teaching Path opens the per-batch path list, not a general tab (prototype V.paths)', async ({ page }) => {
-  test.fail(true, 'QA-DEF-902 (open for this row): menuRows TARGETS still routes paths to the Students tab; Child cards, Packs and My Class Page are fixed');
   await signIn(page, 'coach');
   await openMenu(page);
   await page.getByRole('button', { name: 'My Teaching Path', exact: true }).click();
