@@ -16,6 +16,10 @@
 -- staff_batch_list, get_coach_families and student_safety_flags that add an Admin branch (owner, assistant and Coach paths unchanged).
 -- Tables that a hosted project lacks (a candidate not applied there) are skipped by the to_regclass guard; a table without
 -- academy_id raises, so a gap can never be silent.
+-- P120 (review MEDIUM on this candidate): fee_invoice_balances is security_invoker, so it reads fee_payments,
+-- fee_payment_reversals and fee_credit_notes as the caller. Without Admin read on payments and reversals, an Admin saw a paid
+-- invoice as fully due. The list now covers every table the balance view reads, plus academy_payment_settings (the UPI id the
+-- Fees screen shows; fees_view). Test: tests/staff-admin-fee-reads-candidate.test.ts.
 -- ROLLBACK: drop policy staff_admin_read on each table below; drop coach_private.staff_is_admin; re-run staff_batch_list,
 -- get_coach_families and student_safety_flags from candidate 202612070320.
 
@@ -32,7 +36,8 @@ do $$
 declare t text;
 begin
   foreach t in array array['batches','class_sessions','attendance','attendance_history','enrolments','enrolment_pauses','students',
-    'student_contacts','fee_invoices','fee_payment_claims','fee_credit_notes','fee_reminders','fee_plan_versions','trial_requests',
+    'student_contacts','fee_invoices','fee_payments','fee_payment_reversals','fee_payment_claims','fee_credit_notes','fee_reminders',
+    'fee_plan_versions','academy_payment_settings','trial_requests',
     'batch_announcements','academy_holidays'] loop
     if to_regclass('public.' || t) is null then continue; end if;
     if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = t and column_name = 'academy_id') then
