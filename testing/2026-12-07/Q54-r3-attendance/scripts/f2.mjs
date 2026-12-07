@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const c=p.getByLabel('Emergency contact',{exact:true}); await c.fill(''); await p.getByRole('button',{name:'Save safety card'}).click(); await p.waitForTimeout(2500);
+ log((await p.getByRole('alert').allInnerTexts()).join(' // ')); const t=await L.text(p,9000); const i=t.indexOf('Safety card'); log(t.slice(i,i+500).replace(/\n+/g,' | ')); await p.getByText('Safety card').first().scrollIntoViewIfNeeded(); await L.shot(p,'safety-indicator-SC-02','02-blank-contact-message'); }

@@ -1,0 +1,5 @@
+import {goStudents} from './h.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.getByRole('button',{name:'View profile for Archive Test',exact:true}).click(); await p.waitForTimeout(2500);
+ log(JSON.stringify((await L.btns(p)).filter(x=>/Restore|Archive/i.test(x)))); const r=p.getByRole('button',{name:/^Restore/}).first(); await r.scrollIntoViewIfNeeded(); await L.shot(p,'restore-archived-X-027','03-profile-restore-button'); await r.click(); await p.waitForTimeout(3500);
+ log('after restore: '+(await L.text(p,2500)).split('\n').filter(l=>/restor|Active|Archived/i.test(l)).slice(0,5).join(' / ')); await L.shot(p,'restore-archived-X-027','04-restored');
+ await goStudents(p); await p.waitForTimeout(1500); log('active list has Archive Test: '+await p.getByRole('button',{name:'View profile for Archive Test',exact:true}).count()+' ; '+(await L.text(p,700)).split('\n').filter(l=>/children/.test(l)).join('')); await L.shot(p,'restore-archived-X-027','05-back-in-active-list'); }

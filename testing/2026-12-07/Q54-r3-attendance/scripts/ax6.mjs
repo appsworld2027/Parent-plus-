@@ -1,0 +1,3 @@
+import fs from 'node:fs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const axe=fs.readFileSync('/home/user/Parent-plus-/node_modules/axe-core/axe.min.js','utf8'); await p.evaluate(axe);
+ const r=await p.evaluate(async()=>{ const x=await window.axe.run(document,{runOnly:['color-contrast']}); const out=[]; for(const v of x.violations) for(const n of v.nodes){ const el=document.querySelector(n.target[0]); out.push({text:(el?.innerText||'').slice(0,60),parent:(el?.parentElement?.innerText||'').slice(0,80)}); if(el){ el.scrollIntoView({block:'center'}); } } return out; }); log(JSON.stringify(r)); await L.shot(p,'QA-DEF-5405','02-contrast-node'); }

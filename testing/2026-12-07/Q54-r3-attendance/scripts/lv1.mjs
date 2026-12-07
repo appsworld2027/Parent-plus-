@@ -1,0 +1,3 @@
+import {goStudents} from './h.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await goStudents(p); await p.getByRole('button',{name:'All batches',exact:true}).click().catch(()=>{}); await p.waitForTimeout(800); await p.getByRole('button',{name:'View profile for Phone D06 Test',exact:true}).click(); await p.waitForTimeout(2500);
+ await p.getByRole('button',{name:'Leave Weekday U14'}).click(); await p.waitForTimeout(1000); const t=await L.text(p,3500); const i=t.search(/Last class|Leave/); log(t.slice(i,i+600).replace(/\n+/g,' | ')); log(JSON.stringify((await L.btns(p)).filter(x=>/last|leave|end|confirm|keep|transfer/i.test(x)))); await L.shot(p,'leave-one-batch-X-017','01-leave-form'); }

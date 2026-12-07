@@ -1,0 +1,2 @@
+import {goStudents} from './h.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await goStudents(p); await p.waitForTimeout(2000); log((await L.text(p,1500)).replace(/\n+/g,' | ').slice(60,900)); const a=p.getByRole('button',{name:'All batches',exact:true}); if(await a.count()){ await a.click(); await p.waitForTimeout(1500);} log('after All batches: '+(await L.text(p,1500)).replace(/\n+/g,' | ').slice(60,800)); await L.shot(p,'restore-archived-X-027','06-list-state'); }

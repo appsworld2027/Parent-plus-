@@ -1,0 +1,23 @@
+tokens captured: coach:true coach2:true parent:true
+anon   attendance read ac77   401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+anon   safety notes read      401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+anon   attendance_history read 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+anon   flags rpc              404 {"code":"PGRST202","details":"Searched for the function public.student_safety_flags with parameter p_academy o
+anon   students read          401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+anon   save note rpc          404 {"code":"PGRST202","details":"Searched for the function public.save_student_safety_note with parameters p_acad
+anon   pause rpc              404 {"code":"PGRST202","details":"Searched for the function public.pause_enrolment with parameters p_academy, p_ba
+coach2 attendance read ac77   200 []
+coach2 safety notes read      200 []
+coach2 attendance_history read 200 []
+coach2 flags rpc              404 {"code":"PGRST202","details":"Searched for the function public.student_safety_flags with parameter p_academy o
+coach2 students read          200 []
+coach2 save note rpc          404 {"code":"PGRST202","details":"Searched for the function public.save_student_safety_note with parameters p_acad
+coach2 pause rpc              404 {"code":"PGRST202","details":"Searched for the function public.pause_enrolment with parameters p_academy, p_ba
+parent attendance read ac77   200 []
+parent safety notes read      200 []
+parent attendance_history read 200 []
+parent flags rpc              404 {"code":"PGRST202","details":"Searched for the function public.student_safety_flags with parameter p_academy o
+parent students read          200 []
+parent save note rpc          404 {"code":"PGRST202","details":"Searched for the function public.save_student_safety_note with parameters p_acad
+parent pause rpc              404 {"code":"PGRST202","details":"Searched for the function public.pause_enrolment with parameters p_academy, p_ba
+control coach: attendance read 200 [{"status":"present"}]

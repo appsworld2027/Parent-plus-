@@ -1,0 +1,2 @@
+import {goStudents} from './h.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await goStudents(p); await p.getByRole('button',{name:/Scan student list/}).first().click(); await p.waitForTimeout(2000); log((await L.text(p,3500)).replace(/\n+/g,' | ').slice(0,1800)); log(JSON.stringify(await L.btns(p))); log('file inputs: '+await p.locator('input[type=file]').count()); await L.shot(p,'core-roster-scan-X-032','01-scan-screen'); }

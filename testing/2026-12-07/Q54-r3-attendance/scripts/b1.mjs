@@ -1,0 +1,3 @@
+import {bigPage} from './big.mjs'; import {goStudents} from './h.mjs';
+export default async function(c){ const {L,log}=c; const p=await bigPage(c,L); const t0=Date.now(); await goStudents(p); await p.waitForTimeout(4000); log('students list load ms ~'+(Date.now()-t0)); log((await L.text(p,700)).replace(/\n+/g,' | ')); log('badges before: '+await p.locator('[aria-label="Has a safety note"]').count());
+ await p.getByRole('button',{name:'Q44 Big Batch 03',exact:true}).first().click().catch(()=>p.getByText('Q44 Big Batch 03').first().click()); await p.waitForTimeout(2000); const rows=await p.getByRole('button',{name:/^View profile for /}).evaluateAll(es=>es.slice(0,3).map(e=>e.getAttribute('aria-label'))); log('batch03 first rows: '+JSON.stringify(rows)); }

@@ -29,4 +29,4 @@ http.createServer(async (req,res)=>{
       const m=await import(file+'?v='+(++n)); await m.default({L,log,q:u.searchParams,size,getPage:(r='coach',s=size)=>getPage(r,s),fresh,browser,pw,cache,E:L.emailFor}); }
   }catch(e){ log('ERR '+String(e.stack||e).split('\n').slice(0,4).join(' ')); }
   res.end(out.join('\n')+'\n');
-}).listen(7954,'127.0.0.1',()=>console.log('driver listening'));
+}).listen(Number(process.env.PORT||7954),'127.0.0.1',()=>console.log('driver listening'));
