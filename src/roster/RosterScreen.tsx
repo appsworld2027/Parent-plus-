@@ -195,46 +195,48 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     try {await saveStudent(academy,studentDraft);await reload();setDirty(false);setNotice('Student details saved.');}
     finally {writeLock.current=false;}
   }
-  async function confirmArchive() {
-    if (!archiveTarget || busy) return;
-    setBusy(true); setError(''); setNotice('');
-    try { await archiveStudent(archiveTarget.id); setArchiveTarget(null); setNotice('Student archived. Their history has been retained.'); await reload(); }
-    catch (failure) { setArchiveTarget(null); setError(rosterFailure(failure, 'Archiving could not be confirmed. Retry safely.')); }
+  // QA-DEF-4101 follow-up (#400 pattern): hold busy/writeLock only for the write itself. Once the write is confirmed the lock is
+  // released in finally, the confirmation is shown, and only then is the list refreshed (it has its own loading state).
+  // The write is sent once; a failure is shown and never retried automatically.
+  async function lockedWrite(write: () => Promise<() => void>, fail: (failure: unknown) => void) {
+    if (busy || writeLock.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    let confirmed: (() => void) | null = null;
+    try { confirmed = await write(); }
+    catch (failure) { fail(failure); }
     finally { writeLock.current = false; setBusy(false); }
+    if (!confirmed) return;
+    const refreshing = reload();
+    confirmed();
+    await refreshing;
+  }
+  async function confirmArchive() {
+    const target = archiveTarget; if (!target) return;
+    await lockedWrite(async () => { await archiveStudent(target.id); setArchiveTarget(null); return () => setNotice('Student archived. Their history has been retained.'); },
+      failure => { setArchiveTarget(null); setError(rosterFailure(failure, 'Archiving could not be confirmed. Retry safely.')); });
   }
 
   // P5-3: restoring only lifts the archive. History, enrolments and active parent connections were never removed.
   async function confirmRestoreStudent(student: Student) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const linked = await restoreStudent(student.id); await reload(); setNotice(restoreStudentNotice(student.name, linked)); }
-    catch (failure) { setError(rosterFailure(failure, 'Restoring could not be confirmed. Reload the list, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { const linked = await restoreStudent(student.id); return () => setNotice(restoreStudentNotice(student.name, linked)); },
+      failure => setError(rosterFailure(failure, 'Restoring could not be confirmed. Reload the list, then retry.')));
   }
   async function confirmArchiveBatch() {
-    const target = archiveBatchTarget; if (!target || busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await archiveBatch(target.id); setArchiveBatchTarget(null); await reload(); setNotice(`${target.name} archived. Its students, classes and history are kept; restore it any time.`); }
-    catch (failure) { setArchiveBatchTarget(null); setError(archiveBatchFailure(failure) ?? rosterFailure(failure, 'Archiving the batch could not be confirmed. Retry safely.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    const target = archiveBatchTarget; if (!target) return;
+    await lockedWrite(async () => { await archiveBatch(target.id); setArchiveBatchTarget(null); return () => setNotice(`${target.name} archived. Its students, classes and history are kept; restore it any time.`); },
+      failure => { setArchiveBatchTarget(null); setError(archiveBatchFailure(failure) ?? rosterFailure(failure, 'Archiving the batch could not be confirmed. Retry safely.')); });
   }
   async function confirmRestoreBatch(batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await restoreBatch(batch.id); await reload(); setNotice(`${batch.name} is active again.`); }
-    catch (failure) { setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await restoreBatch(batch.id); return () => setNotice(`${batch.name} is active again.`); },
+      failure => setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')));
   }
   // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
   async function undoLeave(student: Student, batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await endEnrolment(student.id, batch.id, null); await reload(); setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); }
-    catch (failure) {
-      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-      setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
-    }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); },
+      failure => {
+        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+        setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
+      });
   }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
   async function confirmLeave(student: Student) {
@@ -242,13 +244,12 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === leaving.batch.id);
     const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await endEnrolment(student.id, leaving.batch.id, date); const batch = leaving.batch; setLeaving(null); await reload(); setNotice(leaveMessage(batch.name, student.name, date, today)); }
-    catch (failure) {
-      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-      setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
-    }
-    finally { writeLock.current = false; setBusy(false); }
+    const batch = leaving.batch;
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today)); },
+      failure => {
+        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+        setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
+      });
   }
 
   // V3 3.2-F5: pause or resume ONE enrolment. The child stays enrolled; attendance and fees skip the paused days. Nothing is deleted.
@@ -258,17 +259,12 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); await reload(); setNotice(pauseMessage(student.name, batch.name, from, until, today)); }
-    catch (failure) { setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
+      failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
   }
   async function confirmResume(student: Student, batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await resumeEnrolment(student.id, batch.id); await reload(); setNotice(resumeMessage(student.name, batch.name)); }
-    catch (failure) { setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); return () => setNotice(resumeMessage(student.name, batch.name)); },
+      failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
   }
 
   // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
