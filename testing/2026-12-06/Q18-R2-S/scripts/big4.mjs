@@ -1,0 +1,13 @@
+import {start,menu,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const bodies=[]; p.on('response',async r=>{ if(/rpc\/(post_batch|.*notice|.*unwell|.*cancel)/.test(r.url())) bodies.push(r.status()+' '+r.url().split('/rpc/')[1]+' '+(await r.text().catch(()=>'')).slice(0,300)); });
+const step=async(n,f)=>{ try{ await f(); }catch(e){ console.log('STEP FAIL',n,e.message.slice(0,150)); await shot(p,'q45-fail--'+n,true);} };
+const diff=async(f)=>{ const a=(await body(p)).split('\n'); await f(); await p.waitForTimeout(3000); const c=(await body(p)).split('\n'); return c.filter(l=>!a.includes(l)).slice(0,25); };
+await step('remind-retry',async()=>{ await tab(p,'Schedule'); await p.waitForTimeout(2000); const d=await diff(()=>p.getByRole('button',{name:/^Remind families about QS.*23:15/}).first().click()); await rec(p,'remind-retry',{d:d.slice(0,4),bodies:[...bodies]}); });
+await step('announce',async()=>{ await menu(p,'Messages and announcements'); await p.waitForTimeout(2000); await p.getByText(/^QS </).last().click(); await p.getByLabel('Announcement message').fill(`Bring water bottles ${ALL}`);
+ const d=await diff(()=>p.getByText('Post',{exact:true}).first().click()); await rec(p,'announce',{d,bodies:[...bodies]}); await shot(p,'class-announcements-X-006--coach',true); });
+await step('unwell',async()=>{ await tab(p,'Today'); await p.waitForTimeout(6000); await p.getByText('I cannot teach today').click(); await p.waitForTimeout(2000);
+ const d=await diff(()=>p.getByText('Cancel today’s classes').click()); await rec(p,'unwell-cancel',{d}); await shot(p,'coach-plus-week-fees-unwell-X-022--cancelled');
+ console.log('INS',await p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder))));
+ console.log('BTNS',await p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(x=>/ancel|otice|nwell|end|ote/i.test(x)))); });
+dump('big4'); console.log(bodies); await b.close();

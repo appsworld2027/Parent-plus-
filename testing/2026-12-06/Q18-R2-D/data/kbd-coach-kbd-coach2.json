@@ -1,0 +1,850 @@
+{
+ "correction": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Schedule$",
+    "presses": 30,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Schedule"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Schedule",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "^Attendance for Q44 Maths Evening",
+    "presses": 22,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Attendance for Q44 Maths Evening at 19:30"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Reopen saved attendance",
+    "presses": 45,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Reopen saved attendance"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-correction--reopened.png"
+   },
+   {
+    "tab": "Ria Test: absent",
+    "presses": 27,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Ria Test: absent"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Ria Test: absent",
+    "focusTag": "DIV"
+   },
+   {
+    "shot": "Q44-KBD-correction--changed.png"
+   },
+   {
+    "tab": "reason|Save",
+    "presses": 2,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Reason for the correction"
+   },
+   {
+    "shot": "Q44-KBD-correction--reason-or-save.png"
+   },
+   {
+    "type": "Q44 marked wrong"
+   },
+   {
+    "tab": "^Save",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save correction with reason"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-correction--saved.png"
+   },
+   {
+    "expect": "saved|history|reason|changed",
+    "found": true,
+    "live": [
+     "status/polite:✓ Correction savedCorrection saved: 1 mark changed"
+    ]
+   }
+  ]
+ },
+ "_console": [],
+ "needs-card": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "class(es)? needs? attendance|children need feedback",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "3 children need feedback"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-needs-card--opened.png"
+   },
+   {
+    "expect": "Attendance|Class attendance|Post update|feedback",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "holiday": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Settings and account",
+    "presses": 20,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Settings and account"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "holiday",
+    "presses": 4,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Holiday date"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-holiday--holidays.png"
+   },
+   {
+    "expect": "holiday",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "listing": {
+  "ok": false,
+  "fail": "step 6: \"title|name|headline|about\" not reachable by Tab (40 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Listing",
+    "presses": 17,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Listing"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-listing--open.png"
+   },
+   {
+    "tab": "title|name|headline|about",
+    "reached": false,
+    "seen": [
+     "Fees",
+     "(body)",
+     "Go back",
+     "3 items need you",
+     "Open support and diagnost",
+     "Go to Profile",
+     "Open coach page for paren",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees"
+    ]
+   }
+  ]
+ },
+ "profile": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Profile and verification",
+    "presses": 16,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Profile and verification"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-profile--open.png"
+   },
+   {
+    "tab": "name",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Full name"
+   },
+   {
+    "tab": "^Save",
+    "presses": 5,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save profile"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Save profile",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-profile--saved.png"
+   },
+   {
+    "expect": "saved|required|enter|check",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "trial": {
+  "ok": false,
+  "fail": "step 6: \"child|name\" not reachable by Tab (40 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Trials",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Trials"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-trial--open.png"
+   },
+   {
+    "tab": "child|name",
+    "reached": false,
+    "seen": [
+     "3 items need you",
+     "Open support and diagnost",
+     "Open batches in Students",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees",
+     "Go back",
+     "3 items need you",
+     "Open support and diagnost",
+     "Open batches in Students"
+    ]
+   }
+  ]
+ },
+ "class-page": {
+  "ok": false,
+  "fail": "step 15: \"stop\" not reachable by Tab (60 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^My Class Page",
+    "presses": 6,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "My Class Page"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-class-page--open.png"
+   },
+   {
+    "tab": "save|draft",
+    "presses": 8,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save draft"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-class-page--saved.png"
+   },
+   {
+    "tab": "share|link",
+    "presses": 2,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Share page by link"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-class-page--shared.png"
+   },
+   {
+    "tab": "preview",
+    "presses": 11,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Preview as a parent"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Preview as a parent",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-class-page--preview.png"
+   },
+   {
+    "tab": "stop",
+    "reached": false,
+    "seen": [
+     "Share page by link",
+     "Back to listing",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees",
+     "Go back",
+     "3 items need you",
+     "Open support and diagnost",
+     "Preview as a parent",
+     "Go to Profile"
+    ]
+   }
+  ]
+ },
+ "instructor": {
+  "ok": false,
+  "fail": "step 8: \"instructor\" not reachable by Tab (60 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Batches",
+    "presses": 15,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Batches"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-instructor--open.png"
+   },
+   {
+    "tab": "Q44 Maths Evening",
+    "presses": 4,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Q44 Maths Evening"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Q44 Maths Evening",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "instructor",
+    "reached": false,
+    "seen": [
+     "View profile for Ria Test",
+     "Add a student",
+     "Scan student list",
+     "Refresh roster",
+     "Batches",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees",
+     "(body)",
+     "Go back"
+    ]
+   }
+  ]
+ },
+ "leave": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Students$",
+    "presses": 35,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Students"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Students",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "View profile for Anaya Test",
+    "presses": 13,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "View profile for Anaya Test"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Leave Q44 Maths Evening",
+    "presses": 3,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Leave Q44 Maths Evening"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-leave--form.png"
+   },
+   {
+    "tab": "date|last",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Last class date in Q44 Maths Evening (YYYY-MM-DD)"
+   },
+   {
+    "type": "2026-12-31"
+   },
+   {
+    "tab": "^Confirm|^Leave|^Save",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Confirm leaving Q44 Maths Evening"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-leave--done.png"
+   },
+   {
+    "expect": "2026-12-31|31 Dec|leav",
+    "found": true,
+    "live": [
+     "status/polite:✓ Saved to your workspaceAnaya Test will leave Q44"
+    ]
+   }
+  ]
+ },
+ "restore": {
+  "ok": false,
+  "fail": "step 12: \"^Archived$\" not reachable by Tab (120 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Students$",
+    "presses": 35,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Students"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Students",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "View profile for Kabir Test",
+    "presses": 11,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "View profile for Kabir Test"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Archive Kabir Test",
+    "presses": 22,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Archive Kabir Test"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Confirm archive",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^(Confirm|Archive|Yes)",
+    "presses": 2,
+    "focusVisible": true,
+    "inDialog": true,
+    "name": "Confirm archive"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-restore--archived.png"
+   },
+   {
+    "tab": "^Students$",
+    "presses": 2,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Students"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Students",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "^Archived$",
+    "reached": false,
+    "seen": [
+     "3 items need you",
+     "Open support and diagnost",
+     "Open batch Q44 Maths Even",
+     "Emergency contact",
+     "Who may pick up",
+     "Restore Kabir Test",
+     "Back to students",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees"
+    ]
+   }
+  ]
+ },
+ "shell": {
+  "ok": false,
+  "fail": "step 13: \"Open Parent space|Parent space\" not reachable by Tab (80 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Schedule$",
+    "presses": 32,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Schedule"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Schedule",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "^Fees$",
+    "presses": 3,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Fees"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Fees",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 4,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Support and safety",
+    "presses": 19,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Support and safety"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-shell--support.png"
+   },
+   {
+    "tab": "diagnostic|report",
+    "presses": 11,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Prepare report"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Prepare report",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-shell--diag.png"
+   },
+   {
+    "tab": "Open Parent space|Parent space",
+    "reached": false,
+    "seen": [
+     "Category fee",
+     "Category attendance",
+     "Category safety",
+     "Category conduct",
+     "Category other",
+     "Urgency: normal (tap for ",
+     "Case summary",
+     "Add case",
+     "Problem description",
+     "Prepare report",
+     "Share problem report",
+     "Prepare diagnostic report"
+    ]
+   }
+  ]
+ },
+ "schedule-restore": {
+  "ok": false,
+  "fail": "step 13: \"^Cancel class Q44\" not reachable by Tab (80 presses)",
+  "noRing": [
+   "Start date (YYYY-MM-DD)"
+  ],
+  "log": [
+   {
+    "tab": "^Schedule$",
+    "presses": 32,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Schedule"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Schedule",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "^Add a class",
+    "presses": 25,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Add a class"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-schedule-restore--add.png"
+   },
+   {
+    "tab": "date",
+    "presses": 3,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Start date (YYYY-MM-DD)"
+   },
+   {
+    "type": "2026-12-20"
+   },
+   {
+    "tab": "start",
+    "presses": 1,
+    "focusVisible": false,
+    "inDialog": false,
+    "name": "Start date (YYYY-MM-DD)",
+    "noRing": true
+   },
+   {
+    "type": "18:00"
+   },
+   {
+    "tab": "^(Save|Add)",
+    "presses": 12,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save class"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Save class",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-schedule-restore--added.png"
+   },
+   {
+    "tab": "^Cancel class Q44",
+    "reached": false,
+    "seen": [
+     "Open support and diagnost",
+     "Class batch",
+     "Create a batch here",
+     "Start date (YYYY-MM-DD)",
+     "Start date (YYYY-MM-DD)",
+     "Start date (YYYY-MM-DD)",
+     "Start date (YYYY-MM-DD)",
+     "Start time (HH:MM, 24 hou",
+     "Start time (HH:MM, 24 hou",
+     "Start time (HH:MM, 24 hou",
+     "Start time (HH:MM, 24 hou",
+     "End time (HH:MM, 24 hour)"
+    ]
+   }
+  ]
+ }
+}

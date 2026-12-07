@@ -1,0 +1,13 @@
+import {start,menu,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+await tab(p,'Schedule'); await p.getByRole('button',{name:/^Attendance for QS/}).first().click(); await p.waitForTimeout(3500);
+await p.getByText('absent',{exact:true}).nth(3).click(); await p.waitForTimeout(1500);
+let t=await body(p); const i=t.indexOf('Correct saved attendance'); console.log(t.slice(i,i+700));
+console.log('BTNS',await p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(Boolean).filter(x=>!/^(present|late|absent|excused)$/.test(x)).slice(3,20)));
+await p.getByLabel('Reason for the correction').fill(`Marked wrongly ${ALL}`); await shot(p,'attendance-correction-X-006--typed',true);
+const save=p.getByText(/Save correction|Correct attendance|Save attendance to class/).first(); console.log('save btn',await save.innerText());
+await save.click(); await p.waitForTimeout(3500); t=await body(p); await shot(p,'attendance-correction-X-006--after-save',true);
+await rec(p,'corr-save',{msg:t.slice(t.indexOf('Class attendance'),t.indexOf('Class attendance')+400)});
+await p.getByText('View attendance history').click(); await p.waitForTimeout(2500); t=await body(p); await shot(p,'attendance-correction-X-006--history',true);
+const j=t.indexOf('history'); await rec(p,'corr-history',{hist:t.slice(t.indexOf('View attendance history'),t.indexOf('View attendance history')+900)});
+dump('corr'); await b.close();

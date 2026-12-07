@@ -1,0 +1,87 @@
+{
+ "today": {
+  "ovX": 0,
+  "tabOverlap": 0,
+  "tabTextOverflow": [
+   "⌂Today",
+   "▦Schedule",
+   "☺Students"
+  ],
+  "ctrClipped": 1,
+  "textOv": [
+   "Coach Plus",
+   "Q44 Test Academy",
+   "Today",
+   "Schedule",
+   "Students"
+  ]
+ },
+ "class-media": {
+  "ovX": 0,
+  "tabOverlap": 0,
+  "tabTextOverflow": [
+   "⌂Today",
+   "▦Schedule",
+   "☺Students"
+  ],
+  "ctrClipped": 0,
+  "textOv": [
+   "Coach Plus",
+   "Q44 Test Academy",
+   "Today",
+   "Schedule",
+   "Students"
+  ]
+ },
+ "student-profile": {
+  "ovX": 0,
+  "tabOverlap": 0,
+  "tabTextOverflow": [
+   "⌂Today",
+   "▦Schedule",
+   "☺Students"
+  ],
+  "ctrClipped": 2,
+  "textOv": [
+   "Coach Plus",
+   "Q44 Test Academy",
+   "Today",
+   "Schedule",
+   "Students"
+  ]
+ },
+ "fees": {
+  "ovX": 0,
+  "tabOverlap": 0,
+  "tabTextOverflow": [
+   "⌂Today",
+   "▦Schedule",
+   "☺Students"
+  ],
+  "ctrClipped": 1,
+  "textOv": [
+   "Coach Plus",
+   "Q44 Test Academy",
+   "Today",
+   "Schedule",
+   "Students"
+  ]
+ },
+ "trials": {
+  "ovX": 0,
+  "tabOverlap": 0,
+  "tabTextOverflow": [
+   "⌂Today",
+   "▦Schedule",
+   "☺Students"
+  ],
+  "ctrClipped": 0,
+  "textOv": [
+   "Coach Plus",
+   "Q44 Test Academy",
+   "Today",
+   "Schedule",
+   "Students"
+  ]
+ }
+}

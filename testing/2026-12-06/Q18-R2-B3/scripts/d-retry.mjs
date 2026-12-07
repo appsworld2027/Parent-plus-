@@ -1,0 +1,1 @@
+export default async function(S,log){ const L=S.L,page=S.pages.owner.page; const t0=Date.now(); await page.getByRole('button',{name:'Retry'}).click(); await page.getByText('☰',{exact:true}).first().waitFor({timeout:60000}).catch(()=>{}); log('ms',Date.now()-t0,(await L.texts(page,300))); }

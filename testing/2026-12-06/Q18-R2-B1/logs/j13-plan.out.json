@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "id": "upi",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹2,500 a month | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teach"
+    },
+    {
+      "id": "-1 @ 2026-12-01",
+      "typed": "-1",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "12.345 @ 2026-12-01",
+      "typed": "12.345",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "1,500 @ 2026-12-01",
+      "typed": "1,500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "₹500 @ 2026-12-01",
+      "typed": "₹500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "abc @ 2026-12-01",
+      "typed": "abc",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": " @ 2026-12-01",
+      "typed": "",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "1000000000.00 @ 2026-12-01",
+      "typed": "1000000000.0",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter a fee above zero with up to 2 decimals. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the"
+    },
+    {
+      "id": "1500 @ 2026-13-01",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter the start date as YYYY-MM-DD. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal."
+    },
+    {
+      "id": "1500 @ 2027-02-29",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Not saved. Refresh and try again. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. |"
+    },
+    {
+      "id": "1500 @ 29-11-2026",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter the start date as YYYY-MM-DD. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal."
+    },
+    {
+      "id": "1500 @ ",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Enter the start date as YYYY-MM-DD. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal."
+    },
+    {
+      "id": "1500 @ 1999-12-31",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | A new fee starts today or later. Past invoices are not changed. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an"
+    },
+    {
+      "id": "1500 @ 2101-01-01",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | Not saved. Refresh and try again. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. |"
+    },
+    {
+      "id": "1500 @ 2026-11-01",
+      "typed": "1500",
+      "alerts": [],
+      "t": "Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Saved. Families see this name and UPI id when they pay. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹0 a month | A new fee starts today or later. Past invoices are not changed. | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an"
+    }
+  ]
+}

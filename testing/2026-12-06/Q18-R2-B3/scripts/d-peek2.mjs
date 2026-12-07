@@ -1,0 +1,1 @@
+export default async function(S,log,[who]){ const page=S.pages[who||'owner'].page; const t=await S.L.texts(page,12000); const i=t.indexOf('Parent connection'); log(t.slice(i,i+1500)); await S.L.shot(page,'Q42-peek',who||'owner'); log(JSON.stringify(page.__log.failed.slice(-5))); }

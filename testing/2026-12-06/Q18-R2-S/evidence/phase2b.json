@@ -1,0 +1,86 @@
+{
+ "p2-draft": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "draft": "QA45 Academy X2 · Chess Basics (2026-12-06). 2 children joined today. Today we did warm-up. See you next class!"
+ },
+ "p2-card": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "card": "Ria Test · December\nThis card compares no child with another.\nAttendance\nCame to 1 of 1 recorded classes\nWhat the class worked on while Ria Test was there\nNot recorded\nWhat the coach saw\n6 Dec: Focused well.\nOne idea for home\nPlay one chess puzzle together at home\nOne idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included."
+ },
+ "p2-card-send": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "d": [
+   "Sent in the app. Ria Test's family will see it once their account is linked.",
+   "A sent card is a dated snapshot. If the records change later, you approve and send a new card; the one already sent is never edited."
+  ]
+ },
+ "p2-announce": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "d": [
+   "Posted to Chess Basics."
+  ]
+ },
+ "p2-remind": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "d": [
+   "✓ Reminder sent",
+   "Families notified.",
+   "Families notified.",
+   "Next: Mon, 7 Dec 17:00",
+   "17:00–18:00 · Location not set · 2 children",
+   "Scheduled",
+   "Attendance for Chess Basics at 17:00",
+   "Edit class Chess Basics at 17:00",
+   "Remind families about Chess Basics at 17:00",
+   "Cancel class Chess Basics at 17:00"
+  ]
+ },
+ "p2-cancel-notice": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "d": [
+   "✓ Notice sent",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown.",
+   "In-app notice queued once for connected guardians. Families who are not connected still need to be told by you. Read status is not shown."
+  ]
+ },
+ "p2-receipt": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "r": "Receipts\n₹1,500\n2026-12-06 · Cash\nRecorded Sun 6 Dec, 23:17 · by you\nView receipt\nReverse\nPay by UPI · ₹0 due\nPlain UPI link. The app never moves money and never marks anything paid on its own.\nNothing is due.\nCorrections\nReason (required)\nVoid invoice\nOpen dispute\nPreview receipt to this family\nA correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ }
+}

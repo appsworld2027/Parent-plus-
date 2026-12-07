@@ -1,0 +1,29 @@
+{
+ "profile-save-bio": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "✓ Profile saved",
+   "Profile saved."
+  ]
+ },
+ "profile-reload2": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "vals": [
+   "Owner X Test <img src=x onerror=\"window.__q45=2\">",
+   "9000045450",
+   "I teach chess. <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE students;-- =1+1",
+   "Chess",
+   "5"
+  ]
+ }
+}

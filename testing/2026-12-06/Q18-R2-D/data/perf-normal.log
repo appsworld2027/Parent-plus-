@@ -1,0 +1,39 @@
+(node:18718) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+signin-screen 1043 ms  rows 0
+today 5379 ms 500 families connected ; 500 children need feedback ; 3 classes need attendance ; 25 children have no connected parent and  ; 4 classes · 0 cancelled ; 0 classes have an attendance save. ; 500 students ; 20 batches rows 0
+schedule 1182 ms 25 children ; 25 children ; 25 children ; 25 children rows 0
+post 310 ms  rows 0
+students 315 ms  rows 0
+last []
+search fail locator.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByLabel
+profile fail locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole
+fees 313 ms  rows 0
+today 2840 ms 500 families connected ; 500 children need feedback ; 3 classes need attendance ; 25 children have no connected parent and  ; 4 classes · 0 cancelled ; 0 classes have an attendance save. ; 500 students ; 20 batches rows 0
+attendance 1344 ms 25 children ; 25 children ; 25 children ; 25 children rows 0
+save 1213
+menu fail families locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for getByRole(
+path 308 ms  rows 0
+cards 292 ms  rows 0
+class-page 1723 ms  rows 0
+my-week 1437 ms  rows 0
+quick-start 15406 ms 500 families connected ; 2 classes need attendance ; 25 children have no connected parent and  ; 4 classes · 0 cancelled ; 1 classes have an attendance save. rows 0
+reports 1104 ms  rows 0
+messages 1311 ms  rows 0
+updates 351 ms  rows 0
+menu fail trials locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for getByRole(
+batches 306 ms  rows 0
+profile 475 ms  rows 0
+listing 604 ms  rows 0
+staff 3912 ms  rows 0
+support 511 ms  rows 0
+settings 708 ms  rows 0
+activity 300 ms  rows 0
