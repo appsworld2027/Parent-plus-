@@ -1,0 +1,26 @@
+picker: ["Move q64 Legacy Aarav Test to q59 Trials Batch"]
+picker count 1
+notice: q64 Legacy Aarav Test is now in Trial requests. Propose a time there.
+row after: q64 Legacy Aarav Test · 9000064003 | q64 page request without a batch | Moved to Trial requests | Call q64 Legacy Aarav Test | Reply on WhatsApp to q64 Legacy Aarav Test | q64 Legacy Aarav Test is now in Trial requests. Propose a time there. | Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students. | Open batches in Students | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+add action still offered: 0
+legacy buttons: ["Call q64 Legacy Aarav Test","Reply on WhatsApp to q64 Legacy Aarav Test"]
+call opens: [] popups []
+after whatsapp opens: []
+Kiara row:  seen | New · q64 Seen Kiara Test · 9000064002 | Trial · q59 Trials Batch · age 6 · parent Meera Test | Move q64 Seen Kiara Test to Trial requests | Call q64 Seen Kiara Test | Reply on WhatsApp to q64 Seen Kiara Test | Mark q64 Seen Kiara Test as seen | q59 PN1 · 9000059040 | Trial · q59 Trials Batch · age 6 · parent a | Moved t
+mark-seen button still: 1
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Batches', exact: true })[22m
+
+    at /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q64/testing/2026-12-07/Q64-r3-pc010/scripts/d.mjs:29:60 {
+  log: [
+    "  - waiting for getByRole('button', { name: 'Batches', exact: true })"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.5
