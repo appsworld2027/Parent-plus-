@@ -45,6 +45,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [speakBatch, setSpeakBatch] = useState('');   // QA-PC-001: the class being spoken about, switchable on the Speak screen
   const [linkedIds, setLinkedIds] = useState<ReadonlySet<string> | undefined>(undefined);   // family-link status for the Speak delivery pill; unknown stays unknown
   // S-24 N5: offline, say so before any upload is attempted; the recording stays on the phone until Try again.
   const [, setNetTick] = useState(0); const online = (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
@@ -263,10 +264,16 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
   }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
-  if (speaking && draft?.batch) {
-    const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
-    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}`} batchName={context.batches.find(b => b.id === draft.batch)?.name ?? 'This class'} students={kids} online={online} linkedIds={linkedIds}
-      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} typeDraft={typeDraft(draft.batch)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
+  // QA-PC-001 (PROVISIONAL, v4 V.speak bsel): no batch has to be chosen on the form first. Speak opens on the form's batch, else the first
+  // active class, and chips on the Speak screen switch it. The typed form keeps its own batch.
+  const activeBatches = context.batches.filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
+  const spoken = speaking && draft ? (activeBatches.find(b => b.id === speakBatch) ?? activeBatches[0]) : undefined;
+  if (spoken && draft) {
+    const session = spoken.id === draft.batch ? draft.session : '';
+    const kids = eligibleRecipients(context, spoken.id, session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds}
+      batches={activeBatches} batchId={spoken.id} onBatch={setSpeakBatch}
+      upload={audio => createAndUploadVoiceNote(spoken.id, audio)} makeDraft={makeDraft} typeDraft={typeDraft(spoken.id)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
   }
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
@@ -317,8 +324,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
       {draft.status === 'draft' && <>
-        <Button title="Speak feedback" soft disabled={disabled || !draft.batch} action={() => setSpeaking(true)} />
-        {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
+        <Button title="Speak feedback" soft disabled={disabled || !activeBatches.length} action={() => { setSpeakBatch(draft.batch); setSpeaking(true); }} />
       </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>

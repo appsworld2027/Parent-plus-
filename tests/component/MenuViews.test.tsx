@@ -79,11 +79,16 @@ const ctx = (bs: typeof batches) => ({ batches: bs.map(b => ({ ...b, room: '', m
   enrolments: [{ student_id: 'k1', batch_id: 'b1', starts_on: '2020-01-01', ends_on: null }], sessions: [] }) as any;
 const speakDeps = (over: Partial<SpeakDeps> = {}): SpeakDeps => ({ loadContext: async () => ctx(batches), loadLinked: async () => new Set(['k1']), upload: async () => ({ voiceNoteId: 'n' }), makeDraft: async () => { throw new Error('x'); }, ...over });
 describe('SpeakLauncher (Today Speak feedback opens V.speak)', () => {
-  it('asks which class when there are several, then opens the Speak screen for it', async () => {
-    await render(<SpeakLauncher academy="ac" timezone="Asia/Kolkata" online onClose={() => {}} deps={speakDeps()} />);
-    expect(text()).toContain('Which class are you talking about?'); expect(text()).not.toContain('Old Fiction Batch');
-    await click('Speak about Fiction Clay Club');
-    expect(text()).toContain('Speak feedback'); expect(text()).toContain('Fiction Clay Club · 1 child');
+  // QA-PC-001 PROVISIONAL (v4 V.speak bsel): no "which class" step; the recorder opens at once and the class is switched by chips on the same screen.
+  it('opens the recorder at once on the first active class when there are several; chips switch the class', async () => {
+    const uploads: string[] = [];
+    await render(<SpeakLauncher academy="ac" timezone="Asia/Kolkata" online onClose={() => {}} deps={speakDeps({ upload: async b => { uploads.push(b); return { voiceNoteId: 'n' }; } })} />);
+    expect(text()).not.toContain('Which class are you talking about?');
+    expect(text()).toContain('Just talk. We split it by child.'); expect(text()).toContain('Fiction Clay Club · 1 child');
+    expect(el('Speak about Fiction Dance')).not.toBeNull(); expect(el('Speak about Old Fiction Batch')).toBeNull();
+    expect(el('Speak about Fiction Clay Club')!.getAttribute('aria-selected') ?? el('Speak about Fiction Clay Club')!.getAttribute('aria-pressed')).toBe('true');
+    await click('Speak about Fiction Dance');
+    expect(text()).toContain('Fiction Dance · 0 children'); expect(text()).toContain('Just talk. We split it by child.');
     expect(text()).not.toContain('Post update');
   });
   it('opens straight on the Speak screen when there is one class', async () => {

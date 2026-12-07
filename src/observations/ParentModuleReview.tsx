@@ -1,7 +1,7 @@
 import { coachColors as c } from '../ui/coachTheme';
 import { OpenParentFeedback } from './OpenParentFeedback';
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { randomUUID } from 'expo-crypto';
 import { loadRoster } from '../roster/service';
@@ -76,6 +76,7 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
     <Text style={s.title}>Share to Parent</Text>
     <Text style={s.body}>Keep a reviewed copy for each selected child, with optional consented class media. After approval, connected parents can read it in their separate workspace. Unconnected copies are held for a verified invitation. No WhatsApp or device notification is sent automatically.</Text>
     <Button title="Review and share to Parent" disabled={disabled||busy||opening||uncertain} action={()=>{void prepare();}} />
+    {busy&&!review&&<View style={s.loading} accessibilityLiveRegion="polite"><ActivityIndicator color={c.text} accessibilityLabel="Loading the review" /><Text style={s.body}>Loading the review…</Text></View>}
     {!!error&&<Text accessibilityRole="alert" style={s.error}>{error}</Text>}
     {review&&!disabled&&<>
       <Text style={s.label}>Saved feedback · revision {review.revision}</Text><Text selectable style={s.body}>{review.note}</Text>
@@ -104,4 +105,4 @@ function consentBlock(review: Review, item: ClassMedia): string | null {
   const kind = lacking.every(id => review.consents.find(v => v.student_id === id)?.[item.kind === 'photo' ? 'allow_photos' : 'allow_videos'] ?? false) ? 'batch-sharing' : item.kind;
   return `Media blocked. No recorded ${kind} consent for ${lacking.map(id => review.names?.[id] ?? review.recipients.find(r => r.id === id)?.name ?? 'a child').join(', ')}.`;
 }
-const s = StyleSheet.create({card:{padding:12,gap:14,borderRadius:18,backgroundColor:c.surface,borderWidth:1,borderColor:c.border},title:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text},body:{fontSize:13,lineHeight:20,color:c.muted},label:{fontSize:13,fontWeight:'700',color:c.text},button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.raised,alignItems:'center'},check:{minHeight:44,justifyContent:'center'},disabled:{opacity:0.45},error:{color:c.rose,fontSize:13,lineHeight:20},item:{gap:8,paddingTop:12,borderTopWidth:1,borderColor:c.border}});
+const s = StyleSheet.create({card:{padding:12,gap:14,borderRadius:18,backgroundColor:c.surface,borderWidth:1,borderColor:c.border},title:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text},body:{fontSize:13,lineHeight:20,color:c.muted},label:{fontSize:13,fontWeight:'700',color:c.text},button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.raised,alignItems:'center'},check:{minHeight:44,justifyContent:'center'},disabled:{opacity:0.45},error:{color:c.rose,fontSize:13,lineHeight:20},loading:{flexDirection:'row',alignItems:'center',gap:10},item:{gap:8,paddingTop:12,borderTopWidth:1,borderColor:c.border}});

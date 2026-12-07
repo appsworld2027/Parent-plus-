@@ -9,7 +9,8 @@ import { createAndUploadVoiceNote, draftForNote, loadPendingDrafts, requestVoice
 import { SpeakScreen } from '../voice/SpeakScreen';
 
 // Today "Speak feedback" opens the v4 Speak screen (prototype V.speak) straight away (QA-DEF-2208 / QA-DEF-902, P104),
-// not the typed Post form. The coach picks the batch first when there is more than one; nothing is sent until they approve.
+// not the typed Post form. QA-PC-001 (PROVISIONAL, v4 V.speak bsel): the recorder opens at once on the first active class;
+// with several classes the coach switches by chips on the same screen. Nothing is sent until they approve.
 export type SpeakDeps = {
   loadContext: (academy: string) => Promise<ObservationContext>;
   loadLinked: (academy: string) => Promise<ReadonlySet<string>>;
@@ -48,7 +49,7 @@ export function SpeakLauncher({ academy, timezone, online, onClose, deps = defau
       if (gen.current !== mine) return;
       setContext(ctx);
       const active = ctx.batches.filter(b => !b.archived_at);
-      if (active.length === 1) setBatch(active[0].id);
+      if (active.length) setBatch(active[0].id);
     }).catch(() => { if (gen.current === mine) setFailed(true); });
     deps.loadLinked(academy).then(ids => { if (gen.current === mine) setLinked(ids); }).catch(() => { if (gen.current === mine) setLinked(undefined); });
   }
@@ -61,17 +62,15 @@ export function SpeakLauncher({ academy, timezone, online, onClose, deps = defau
   </View>;
   if (!context) return <View style={s.card}><Text accessibilityRole="header" style={s.h1}>Speak feedback</Text><Text style={s.body}>Loading…</Text></View>;
   const active = context.batches.filter(b => !b.archived_at);
-  const chosen = active.find(b => b.id === batch);
+  const chosen = active.find(b => b.id === batch) ?? active[0];
   if (!chosen) return <View style={s.card}>
     <Text accessibilityRole="header" style={s.h1}>Speak feedback</Text>
-    {active.length ? <>
-      <Text style={s.body}>Which class are you talking about?</Text>
-      {active.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} onPress={() => setBatch(b.id)} style={s.row}><Text style={s.title}>{b.name}</Text></Pressable>)}
-    </> : <Text style={s.body}>Create a batch and add children first. Then you can speak about the class.</Text>}
+    <Text style={s.body}>Create a batch and add children first. Then you can speak about the class.</Text>
     <Btn label="Back" onPress={onClose} />
   </View>;
   const students = eligibleRecipients(context, chosen.id, '', timezone).map(st => ({ id: st.id, name: st.name }));
   return <SpeakScreen key={`speak:${chosen.id}`} batchName={chosen.name} students={students} online={online} linkedIds={linked}
+    batches={active.map(b => ({ id: b.id, name: b.name }))} batchId={chosen.id} onBatch={setBatch}
     upload={audio => deps.upload(chosen.id, audio)} makeDraft={deps.makeDraft} onClose={onClose} />;
 }
 const Btn = ({ label, onPress }: { label: string; onPress: () => void }) =>
