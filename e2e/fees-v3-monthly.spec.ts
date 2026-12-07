@@ -7,8 +7,9 @@ test('FV3-11 monthly invoices: month chips, "N invoice(s) · total", one Create 
   await page.getByRole('button', { name: 'Create monthly invoices', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Monthly invoices', exact: true })).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Due date (YYYY-MM-DD)' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: NEXT.label, exact: true })).toHaveAttribute('aria-pressed', 'true'); // V3 default: next month
-  await page.getByRole('button', { name: CUR.label, exact: true }).click();
+  // QA-PC-007 (PROVISIONAL, 7 Dec; v4 10.2-F1 shows the current month selected): opens on the month Fees was showing.
+  await expect(page.getByRole('button', { name: CUR.label, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: NEXT.label, exact: true })).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByTestId('monthly-summary')).toHaveText('1 invoice · ₹2,500');
   await expect(page.getByText('Fictional Ria (Fictional Clay Class) ₹2,500', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Create these invoices', exact: true }).click();

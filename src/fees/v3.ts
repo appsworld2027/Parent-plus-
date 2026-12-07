@@ -15,6 +15,7 @@ function shift(month: string, by: number) {
   return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
 }
 export const monthName = (month: string) => SHORT[Number(month.slice(5, 7)) - 1] ?? month;
+export { monthLong } from './model';
 // V3 10.2-F1: previous, current and next month around today.
 export function monthChips(today: string) {
   const current = today.slice(0, 7);
