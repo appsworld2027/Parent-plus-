@@ -48,6 +48,8 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 7 Dec ~12:15 UTC, P28 GO within "Apply Dev"):** before one fictional data change on parentplus-dev: provider profile of qa-r3-shared-coach@example.test (user 73178ed0-763d-4bad-b074-1beb3e12437c, submitted by QA in the app) set from pending to verified; no page content, no other row. Done and read back 12:12 UTC (verified, 0 page rows).
 
+**Checkpoint (P102, 7 Dec ~13:02 UTC, P28 GO + standing GO for QA round 3 fixture verifications):** before verifying the provider profile of qa-r3-shared2-coach@example.test (user 9bd684c0-edb4-4ec3-a86b-2e4014873157) on parentplus-dev; one guarded row, no other table.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
