@@ -17,7 +17,7 @@ export function CoachTopBar({ academy, role, count, showBack = false, onBack, on
       <Text style={s.glyph}>🔔</Text>
       {typeof count === 'number' && count > 0 && <View testID="bell-count" style={s.badge}><Text style={s.badgeText}>{count > 99 ? '99+' : count}</Text></View>}
     </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Open support and diagnostics" onPress={onMenu} style={s.ib}><Text style={s.glyph}>☰</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Menu" onPress={onMenu} style={s.ib}><Text style={s.glyph}>☰</Text></Pressable>
   </View>;
 }
 

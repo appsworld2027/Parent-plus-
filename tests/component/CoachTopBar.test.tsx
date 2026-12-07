@@ -11,7 +11,7 @@ describe('Coach Plus V3 top bar', () => {
     expect(h).toContain('>The Creative Room<');
     expect(h).toContain('> · Owner<');
     expect(h).toContain('aria-label="2 items need you"');
-    expect(h).toContain('aria-label="Open support and diagnostics"');
+    expect(h).toContain('aria-label="Menu"');
   });
   it('shows the back arrow only when there is somewhere to go back to', () => {
     expect(html({ showBack: true })).toContain('aria-label="Go back"');

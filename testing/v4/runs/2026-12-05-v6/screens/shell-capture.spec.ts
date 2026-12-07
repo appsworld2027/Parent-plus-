@@ -21,7 +21,7 @@ async function as(page: Page, role: 'owner' | 'admin' | 'coach') {
   await login(page);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 30000 });
   const toast = page.getByText('Dismiss', { exact: true }).first(); if (await toast.isVisible()) await toast.click();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
 }
 test('V6 staff owner (real shell)', async ({ page }) => {
   await as(page, 'owner');

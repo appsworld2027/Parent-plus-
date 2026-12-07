@@ -5,7 +5,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 async function menu(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -27,13 +27,13 @@ test('MENU-02 rows open their existing screens', async ({ page }) => {
   await menu(page);
   await row(page, 'Profile and verification').click();
   await expect(page.getByRole('heading', { name: 'Provider profile', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Listing').click();
   await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Batches').click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Updates').click();
   await expect(page.getByRole('tab', { name: 'Post', exact: true })).toHaveAttribute('aria-current', 'page');
 });
