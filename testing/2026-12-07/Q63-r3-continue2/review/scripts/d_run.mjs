@@ -1,0 +1,13 @@
+import * as L from './lib.mjs'; import fs from 'node:fs'; const CR='/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q63-review/'; const F='d_run.log'; const lg=s=>L.log(F,s); const pw=fs.readFileSync(CR+'coach.pw','utf8'); const em='qa-r3-q63-review-coach@example.test';
+const b=await L.launch(); const {page}=await L.newPage(b); await L.signIn(page,em,pw);
+const step=async(n,fn)=>{ try{ await fn(); }catch(e){ lg('ERR '+n+' '+String(e).slice(0,250)); } };
+await step('makeup-load',async()=>{ await page.route('**/rest/v1/makeup_offers**',r=>r.fulfill({status:500,contentType:'application/json',body:'{"message":"boom"}'})); await L.openBatch(page,'Review Sunrise'); await page.waitForTimeout(2500); lg('SC-007: '+(await L.lines(page,/Make-up classes could not|Try again|Nothing was changed/)).join('|')); await L.scrollTo(page,'Make-up classes'); await L.shot(page,'makeup-classes-SC-007','01-load-failed'); await page.unroute('**/rest/v1/makeup_offers**'); const t=page.getByRole('button',{name:'Try again'}); if(await t.count()){ await t.first().click(); await page.waitForTimeout(2500); lg('after try again: '+(await L.lines(page,/Make-up classes could not|No missed|Try again/)).join('|')); } });
+await step('hist-load',async()=>{ await page.route('**/rest/v1/class_reschedules**',r=>r.fulfill({status:500,contentType:'application/json',body:'{"message":"boom"}'})); await L.openBatch(page,'Review Sunrise'); await page.waitForTimeout(2500); lg('SC-008 hist fail: '+(await L.lines(page,/Rescheduled classes could not|Try again/)).join('|')); await page.unroute('**/rest/v1/class_reschedules**'); });
+// X-013 two devices
+await step('X-013',async()=>{ const {page:p2}=await L.newPage(b); await L.signIn(p2,em,pw);
+ const openEdit=async(p)=>{ await L.jump(p,'2026-12-14'); await p.getByRole('button',{name:/^Edit class Review Sunrise at 11:00/}).first().click(); await p.waitForTimeout(1500); };
+ await openEdit(page); await openEdit(p2); const inst=l=>l.getByLabel(/Instructor for this class/);
+ lg('both forms: '+await inst(page).inputValue()+'|'+await inst(p2).inputValue());
+ await inst(page).fill('Concurrent A Review Test'); await page.getByRole('button',{name:'Save class'}).click(); await page.waitForTimeout(3000); lg('dev1: '+(await L.lines(page,/saved|could/i)).slice(0,2).join('|'));
+ await inst(p2).fill('Concurrent B Review Test'); await p2.getByRole('button',{name:'Save class'}).click(); await p2.waitForTimeout(3000); lg('dev2 stale: '+(await L.lines(p2,/saved|could|changed|newer|already/i)).slice(0,3).join('|')); lg('dev2 instructor line: '+(await L.lines(p2,/Instructor:/)).join('|')); await L.shot(p2,'class-instructor-X-013','01-second-device'); });
+await b.close();

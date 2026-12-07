@@ -1,0 +1,92 @@
+{
+  "academy": "Fictional R3 Q55 Studio",
+  "exported_on": "2026-12-07",
+  "students": [
+    {
+      "id": "031ab8a8-3263-4c41-80bd-1a3e34467495",
+      "name": "Ria Test",
+      "age_years": null,
+      "archived_at": null
+    },
+    {
+      "id": "17503bbe-794d-4558-8c19-7380ae5a510f",
+      "name": "Kiara Test",
+      "age_years": null,
+      "archived_at": null
+    },
+    {
+      "id": "1f53b19c-8302-4931-a4e2-6804c8e88587",
+      "name": "Riya Kapoor Test",
+      "age_years": null,
+      "archived_at": null
+    },
+    {
+      "id": "2c2fad2b-51a9-4496-8381-3d85a55261c3",
+      "name": "Dev Test",
+      "age_years": null,
+      "archived_at": null
+    },
+    {
+      "id": "67f5f390-b2cf-4003-bdb6-6f8052133fe3",
+      "name": "Meera Test",
+      "age_years": null,
+      "archived_at": null
+    },
+    {
+      "id": "87e28c15-7a34-4ac5-aa2a-e811e000901e",
+      "name": "Aarav Test",
+      "age_years": null,
+      "archived_at": null
+    }
+  ],
+  "enrolments": [
+    {
+      "id": "233f3c23-f416-4907-92d7-ada87af4f44f",
+      "student_id": "17503bbe-794d-4558-8c19-7380ae5a510f",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    },
+    {
+      "id": "53f8870d-f9a3-4dcc-bc70-d1bdbc460274",
+      "student_id": "2c2fad2b-51a9-4496-8381-3d85a55261c3",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    },
+    {
+      "id": "6c9a3d08-a735-4e8f-a1d4-20ff41240b78",
+      "student_id": "67f5f390-b2cf-4003-bdb6-6f8052133fe3",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    },
+    {
+      "id": "9cb1dc69-618d-4cd5-ab06-f32950ea967b",
+      "student_id": "1f53b19c-8302-4931-a4e2-6804c8e88587",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    },
+    {
+      "id": "d35f30d5-b0ad-4e80-a2ed-520101e53a67",
+      "student_id": "87e28c15-7a34-4ac5-aa2a-e811e000901e",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    },
+    {
+      "id": "e43c4c0c-8e07-43fb-b6eb-4176bc4d330d",
+      "student_id": "031ab8a8-3263-4c41-80bd-1a3e34467495",
+      "batch_id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "starts_on": "2026-12-07",
+      "ends_on": null
+    }
+  ],
+  "batches": [
+    {
+      "id": "723c23fd-2da4-4354-bafd-87448af91b42",
+      "name": "Clay Juniors"
+    }
+  ]
+}

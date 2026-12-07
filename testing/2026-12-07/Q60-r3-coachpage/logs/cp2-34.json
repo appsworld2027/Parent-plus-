@@ -1,0 +1,146 @@
+[
+ {
+  "id": "35",
+  "cat": "Unicode",
+  "field": "Price note",
+  "len": 9,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "36",
+  "cat": "Unicode",
+  "field": "Activity",
+  "len": 18,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "37",
+  "cat": "Security probe",
+  "field": "About your classes",
+  "len": 25,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "38",
+  "cat": "Unicode",
+  "field": "Age group",
+  "len": 18,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "39",
+  "cat": "Unicode",
+  "field": "Area or city",
+  "len": 18,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "40",
+  "cat": "Unicode",
+  "field": "Price note",
+  "len": 18,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "41",
+  "cat": "Security probe",
+  "field": "Activity",
+  "len": 25,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "42",
+  "cat": "Security probe",
+  "field": "About your classes",
+  "len": 32,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "43",
+  "cat": "Security probe",
+  "field": "Age group",
+  "len": 25,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "44",
+  "cat": "Security probe",
+  "field": "Area or city",
+  "len": 25,
+  "exp": "SAFE: ",
+  "saved": 0,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "id": "45",
+  "cat": "Security probe",
+  "field": "Price note",
+  "len": 25,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "46",
+  "cat": "Security probe",
+  "field": "Activity",
+  "len": 32,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "47",
+  "cat": "Security probe",
+  "field": "About your classes",
+  "len": 28,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "48",
+  "cat": "Security probe",
+  "field": "Age group",
+  "len": 32,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "49",
+  "cat": "Security probe",
+  "field": "Area or city",
+  "len": 32,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "50",
+  "cat": "Security probe",
+  "field": "Price note",
+  "len": 32,
+  "exp": "SAFE: ",
+  "saved": true,
+  "err": ""
+ }
+]

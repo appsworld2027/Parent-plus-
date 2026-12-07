@@ -1,0 +1,5 @@
+200 [{"id":"d8487f7c-f0da-489d-a986-336895c1a944","status":"completed","student_id":"6cb01ef3-f05b-4bb9-a99c-77b6685df725"}, 
+ {"id":"8f2fa9a3-4ee9-45b5-a508-056bfa41d77d","status":"offered","student_id":"bf757674-fb70-4fe6-97a3-69db899eef2b"}]
+complete before yes: 400 {"code":"22023","details":null,"hint":null,"message":"The family has not said yes"}
+reply bogus: 400 {"code":"22023","details":null,"hint":null,"message":"Unknown reply"}
+direct table write by coach: 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT INSERT ON public.makeup_offers TO authenticated;"

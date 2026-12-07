@@ -1,0 +1,4 @@
+SC-010 msg=true
+SC-010 draft works: Fictional R3 Q60 Studio · q60 Test Clay Batch (202
+SC-020 fail msg:  kept=true
+ERR locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByText(/could not be saved/)[22m 

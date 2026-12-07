@@ -1,0 +1,3 @@
+import * as H from './h5.mjs';
+export default async function({parent:page,L,log,q}){ await page.reload({waitUntil:'networkidle'}); await page.getByRole('tab',{name:/Home|Explore/}).first().waitFor({timeout:40000}); await page.waitForTimeout(3000); await page.getByRole('tab',{name:'Choose child Ria Q58 Test',exact:true}).click().catch(()=>{}); await page.waitForTimeout(3500);
+  const t=await H.text(page,12000); log('Ria pinch pot visible='+/pinch pot/.test(t)+' ; Kabir visible='+/Kabir/.test(t)+' ; from coach1 bowl visible='+/clay bowl/.test(t)+' ; '+(q.get('s')||'')); await H.shotAt(page,q.get('id'),q.get('st'),q.get('find')||'pinch pot').catch(()=>{}); if(q.get('id2')) await H.shot(page,q.get('id2'),q.get('st2')||'01'); }

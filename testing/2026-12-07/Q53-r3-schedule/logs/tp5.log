@@ -1,0 +1,7 @@
+EMPTY NAME: Teaching path | Template draft (built from your words). Edit anything; nothing is official until you approve. | Draft. Parents cannot see it. Edit anything that does not sound like you. | Remove stage 1 | Remove stage 2 | Add stage
+stage name 120 -> field length 120
+stage name 121 -> field length 121
+APPROVE 121: Teaching path | Template draft (built from your words). Edit anything; nothing is official until you approve. | Draft. Parents cannot see it. Edit anything that does not sound like you. | Remove stage 1 | Remove stage 2 | Add stage
+APPROVE probes: Teaching path | Path approved and shared with parents of this batch. | Parents of children in this batch can see version 1. Drafts are never shown. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Approved version 1 | 1. <script>alert(1)</script> | First 1–3 months of regular classes | • In the first month I let children play with clay and learn to feel it. | Signs I look for: | ○ Then we shape simple bowls and pinch pots. | 2. Robert'); DROP TABLE students;-- | Often months 3–6 | • I look for steady hands and patience, not speed. | Signs I look for: | dialogs=0
+12:21:33.100 REQ POST /rest/v1/rpc/publish_teaching_path {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","new_stages":[{"name":"<script>alert(1)</script>","when":"First 1–3 months of regular classes","acts":["In the first month I let children play wi
+12:21:34.208 DONE 200 /rest/v1/rpc/publish_teaching_path 1

@@ -1,0 +1,12 @@
+no day chosen => Generate up to | Pick at least one day.
+bad date 2026-13-45 => Generate up to | Enter the start date as YYYY-MM-DD.
+bad time 25:00 => Generate up to | Enter times as HH:MM, for example 16:00.
+end before start => Generate up to | Class end must be after its start.
+end == start => Generate up to | Class end must be after its start.
+until before from (0 weeks) => Generate up to
+until 84 days after (13 weeks) => Generate up to
+until 83 days after (12 weeks, boundary) => Generate up to
+1 week window (2 Mondays? 14 Dec and none) => Generate up to
+same day single => Generate up to | 1 class will be created
+malformed until => Generate up to | Enter the Generate up to date as YYYY-MM-DD.
+5 write requests during validation

@@ -1,0 +1,79 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-01 an empty page is Off with no link 2ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-13 the field is called Activity, not Sport 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 valid values pass 4ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects activity="" 1ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects activity="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects about="too short" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects about="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects area="" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 rejects age_group=" " 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-03 boundaries: activity 60 and about 20/600 are accepted 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "Flat 4B, MG Road" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "560001" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "House 12, Park Lane" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "12 Main Street" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "Plot 9 Sector 21" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 rejects an address-like area "Near my home at 4th cross" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 accepts "Indiranagar" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 accepts "Koramangala, Fictional City" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 accepts "Online and nearby areas" 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-05 a roster child name in any field is rejected 3ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-05 a name that only appears inside a longer word is not a match 1ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Sunrise Apartments" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Green Park Society" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "MG Roads" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Sunrise Avenue" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Rose Villa" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Tower B Colony" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: area "Lotus Residency" is address-like 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: about "Classes at 12 MG Road, call 9876543210 for details." carries an address, phone or email 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: about "Mail me at coach@example.test for more details please." carries an address, phone or email 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: activity "Clay at flat 4B" carries an address, phone or email 2ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: price_note "Call 98765 43210" carries an address, phone or email 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: about "Come to House No 12 Sunrise Layout for classes today." carries an address, phone or email 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: about "Visit 45 Lake Street to join the weekend clay classes." carries an address, phone or email 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: ordinary text "Weekend clay classes with floor exercises and cross-training games for kids." is not blocked 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 review: ordinary text "Ages 4 to 7, 8 classes a month, groups of 6 to 10 children." is not blocked 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "call 98765/43210 for details now" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "reach me (98765) 43210 after school" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "phone 98765.43210 for the classes" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "९८७६५४३२१० now call me please" is refused in About 1ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "whatsapp +91 98765 43210 anytime" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "text 9876543210 for more details" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: phone number "call 98 76 54 32 10 for details" is refused in About 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: price text "Rs 1500 - 2000 per month" is not mistaken for a phone number 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: price text "Fictional 1500-2000 per month" is not mistaken for a phone number 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: price text "2024-2025 term price 1500" is not mistaken for a phone number 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: price text "Fictional 1,500 per month" is not mistaken for a phone number 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: price text "Batch 1 2 3 4 5 6" is not mistaken for a phone number 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-04 re-review: age group is checked like the other free fields 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-05 review: a two-letter first name is caught 3ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-02 publish is blocked unless the profile is Verified 1ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-06 publish needs a saved, complete page 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-07 the public view carries only whitelisted fields 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-08 an off page has no public view 0ms
+ ✓ tests/coach-page.test.ts > coach-shared page rules (CP-01..14) > CP-06 the share message holds the link and no child detail 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "visit www.mysite.com" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "wa.me/9198" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "https://x.in" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "９８７６５４３２１０" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "call 9​8​7​6​5​4​3​2​1​0" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "9_8_7_6_5_4_3_2_1_0" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "98 · 76 · 54 · 32 · 10" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "98,76,54,32,10" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "①②③④⑤⑥⑦⑧⑨⑩" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "name at gmail dot com" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 blocks "name[at]gmail.com" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 allows "Ages 4 to 7, 2 classes a week" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 allows "Fee from 1,500 a month" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 allows "Founded in 2019, 12 years teaching" 0ms
+ ✓ tests/coach-page.test.ts > independent review fixes (contact screening) > RV-3 allows "Clay art and play" 0ms
+
+ Test Files  1 passed (1)
+      Tests  70 passed (70)
+   Start at  16:33:00
+   Duration  293ms (transform 58%, tests 21%, import 18%, worker 4%)
+

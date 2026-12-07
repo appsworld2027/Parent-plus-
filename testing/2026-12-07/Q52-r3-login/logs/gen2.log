@@ -1,0 +1,17 @@
+axe-today: label-content-name-mismatch(serious,4) landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,50)
+axe-staff: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,47)
+axe-support: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,17)
+axe-settings: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,110)
+axe-accountsettings: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,15)
+tab-order-changepw: New password[ring] > Confirm password[ring] > Save password[ring] > Sign out of all device[ring] > Download my data[ring] > Request account closur[ring] > Export my data[ring] > Back to Settings and a[ring]
+dialog-focus: Sign out everywhere | dialog=true
+dialog-esc-closes: true
+w320-today: {"sw":320,"cw":320}
+w320-settings: {"sw":320,"cw":320}
+w768-today: {"sw":768,"cw":768}
+w768-settings: {"sw":768,"cw":768}
+w1440-today: {"sw":1440,"cw":1440}
+w1440-settings: {"sw":1440,"cw":1440}
+load-avg-before-big: 3.20
+big-today-ready-ms: 3023
+big-students-count-text: 500 children · 20 batches ms=4309

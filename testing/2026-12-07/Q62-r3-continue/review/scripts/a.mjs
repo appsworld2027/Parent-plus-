@@ -1,0 +1,18 @@
+import {PW,open,BASE,D,txt,shot,waitToday} from './lib.mjs';
+const {browser,ctx,page}=await open();
+await page.goto(BASE+'/',{waitUntil:'networkidle'});
+await page.getByLabel('Email address',{exact:true}).fill('qa-r3-q62-review-coach@example.test'); await page.getByLabel('Password',{exact:true}).fill(PW); await page.getByRole('button',{name:'Sign in',exact:true}).click(); await waitToday(page);
+await page.clock.install({time:new Date('2026-12-07T18:29:30Z')}); await page.reload({waitUntil:'networkidle'}); await waitToday(page);
+console.log('TODAY before:',(await txt(page,600)).slice(0,300)); await shot(page,'login-session-stability-X-020','a-today-2359');
+await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(3000);
+console.log('SCHED before:',(await txt(page,500)).slice(0,300)); await shot(page,'schedule-changes-X-018','a-schedule-2359');
+await page.clock.fastForward(95000); await page.waitForTimeout(2500);
+console.log('SCHED after midnight no reload:',(await txt(page,500)).slice(0,300)); await shot(page,'schedule-changes-X-018','b-schedule-after-midnight-no-reload');
+await page.getByRole('button',{name:'Add a class'}).click(); await page.waitForTimeout(800);
+console.log('ADDCLASS date:',await page.getByLabel('Start date (YYYY-MM-DD)').inputValue()); await shot(page,'schedule-changes-X-018','c-addclass-default');
+await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(2000);
+console.log('TODAY after tab switch:',(await txt(page,600)).slice(0,300)); await shot(page,'login-session-stability-X-020','b-today-after-tabswitch');
+await page.reload({waitUntil:'networkidle'}); await waitToday(page);
+await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(3000);
+console.log('SCHED after reload:',(await txt(page,500)).slice(0,300)); await shot(page,'login-session-stability-X-020','c-schedule-after-reload');
+await browser.close();

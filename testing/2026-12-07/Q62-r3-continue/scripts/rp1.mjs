@@ -1,0 +1,1 @@
+export default async function({S,L,log}){ const H=await import('./h.mjs?'+Date.now()); const page=S.coach.page; await page.getByLabel('Batch for the repeating schedule').selectOption({label:'Saturday U12'}); await page.waitForTimeout(2500); log(JSON.stringify((await H.controls(page)).slice(17)).slice(0,1800)); }

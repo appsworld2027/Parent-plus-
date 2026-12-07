@@ -1,0 +1,23 @@
+invite-created: false ; tokenInUrlBar=false
+invite-btns: Create invite link / Invite link / Copy link / Hide link
+after-hide-token-visible: false
+invite-list: Or invite by link | Uses the batches and days chosen above. The link works once, for 7 days. Send it only to the person you mean; anyone who opens it while signed in with a verified account joins. | Create invite link | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+link-url-after-open: <token>https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/?assistant_invite=
+redeemed-ui: Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Academy name: 0 of 100 characters. | Starting with INR and Asia/Kolkata. | Create my workspace | Sign out | A little more connected.
+redeem-used-token-by-parent: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-bad:abc: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-bad:: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-bad:zzz..64: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-bad:: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-bad:000..64: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}
+redeem-anon: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function redeem_assistant_invite"}
+create-invite-as-parent: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+staff2-access: 200 {"batches": [{"id": "97df532d-43eb-427b-865f-6e8b0eaaac53", "name": "Q52 Clay Juniors"}], "academy_id": "31ee1308-eb86-444f-a961-92ea3ccad760", "expires_at"
+pending-invite-cap: created=19 firstRefusal=20:400 {"code":"22023","details":null,"hint":null,"message":"Too many open invites; revoke some first"}
+valid-days-bounds: 
+invite-days-0: 400 {"code":"22023","details":null,"hint":null,"message":"Choose 1 to 365 days"}
+invite-days-366: 400 {"code":"22023","details":null,"hint":null,"message":"Choose 1 to 365 days"}
+invite-dup-batch: 400 {"code":"22023","details":null,"hint":null,"message":"Choose 1 to 50 different batches"}
+invite-foreign-batch: 400 {"code":"22023","details":null,"hint":null,"message":"Choose batches of this academy that are not archived"}
+invite-empty-batches: 400 {"code":"22023","details":null,"hint":null,"message":"Choose 1 to 50 different batches"}
+list-invites-has-token: false sample=200 [{"id": "4324cecc-718c-4067-aafb-04974a8d4f10", "status": "pending", "batches": [{"id": "97df532d-43eb-427b-865f-6e8b0eaaac53", "name": "Q52 Clay Juniors"}]

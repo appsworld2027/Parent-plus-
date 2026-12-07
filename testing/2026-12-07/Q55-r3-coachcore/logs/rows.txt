@@ -1,0 +1,1050 @@
+#1 coach-w1-voice-feedback-V4-S-20 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec] V4 scenario S-20 (Voice feedback happy path, four updates); spec testing/v4/scenarios/S-20-voice-happy-path-four-updates.md; prototype docs/product/coach-plus-pm-pack/prototype/coac
+  STEPS: the coach reviews the drafts (the splitter output) and taps send.
+  INPUT: Fixtures in testing/v4/scenarios/S-20-voice-happy-path-four-updates.md
+  EXP: the review shows four editable child notes (one sentence each) plus one group note "Everyone worked hard on pinch pots today."; approve saves 4 single-child notes (recipients = that child only) and 1 group note (recipients = the four children), queues each for exactly its recipients, closes the draft once, sends nothing by WhatsApp; the push text i
+  OLD: Partial. Hosted: the DEV transcriber is fake (fixed sentence), so the spoken P-1 split cannot be checked hosted. P-1 split was produced by the deployed splitByChild.ts at this commit and stored by ser
+#2 coach-w1-voice-feedback-V4-S-21 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec] V4 scenario S-21 (Shared first name, needs assigning, approve blocked); spec testing/v4/scenarios/S-21-shared-first-name-needs-assigning.md; prototype docs/product/coach-plus-pm-pac
+  STEPS: the coach opens the drafts and taps send before assigning.
+  INPUT: Fixtures in testing/v4/scenarios/S-21-shared-first-name-needs-assigning.md
+  EXP: "Ria made a lovely flower." is not given to either Ria: it waits as one unassigned item, Send is disabled and nothing is saved; assigning it to Ria Sen or Ria Das (saved before anything is sent) or discarding it unblocks Send; the database also refuses to approve an item with no child.
+  OLD: Shared first name not reproducible hosted (fake transcriber text names nobody). Hosted generic part matched: unassigned item, Approve disabled before assign ("Assign or discard 2 unassigned items firs
+#3 coach-w1-voice-feedback-V4-S-22 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec] V4 scenario S-22 (Nickname/unknown name unassigned); spec testing/v4/scenarios/S-22-nickname-unknown-unassigned.md; prototype docs/product/coach-plus-pm-pack/prototype/coach-plus-pr
+  STEPS: the coach opens the drafts.
+  INPUT: Fixtures in testing/v4/scenarios/S-22-nickname-unknown-unassigned.md
+  EXP: only Ria has a note ("Ria rolled a long coil."); the Chhotu sentence and "She also helped tidy up." are not attached to anyone (not to Ria either) and wait unassigned; Send is disabled; the coach assigns them to a chosen child (assignment saved first) or skips them.
+  OLD: Nickname case not reproducible hosted (fake transcriber). Browserless strict S-22 T1-T6 PASS; eval E-13..E-17 within 83/83 PASS.
+#4 core-academy-onboarding-X-010 [P0 Security shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy.
+  STEPS: Academy onboarding and workspace: put the security probe strings in "Coach name" and view the result on every screen and share that shows it
+  INPUT: Security probe rows
+  EXP: No script runs, no layout break, no query error, no extra data; text is inert or rejected
+  OLD: NOT RUN (partial): <script> and =1+1 typed in "Your name" and saved without effect, but no visited screen displays the owner name, so the display was not checked.
+#5 core-academy-onboarding-X-021 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Make the data load for Academy onboarding and workspace fail or time out
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: NOT RUN: the load-failure probe ran in a signed-out tab (sessions are per tab), so it did not test the signed-in load; not repeated (round 2 budget).
+#6 core-academy-onboarding-X-031 [P0 Regression shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: After changes to Academy onboarding and workspace, rerun neighbours: login-academy-isolation, foundation.spec.ts, workspace-entry.spec.ts
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: No previously passing behaviour breaks; run the matching automated specs and record results
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#7 core-class-media-V4-S-26 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec] V4 scenario S-26 (Photo without consent blocks publish); spec testing/v4/scenarios/S-26-photo-without-consent-blocked.md; prototype docs/product/coach-plus-pm-pack/prototype/coach-p
+  STEPS: the coach tries to share feedback with a photo of Kiara (alone, or in a group photo with Ria).
+  INPUT: Fixtures in testing/v4/scenarios/S-26-photo-without-consent-blocked.md
+  EXP: the photo cannot be shared for Kiara and the coach is told why ("Media blocked. No recorded <kind> consent for Kiara."); Ria's own photo to Ria is unaffected; the text-only note for Kiara still goes; if consent is later withdrawn the held handoff is cancelled and the photo removed, history kept.
+  OLD: Not run (round 2 budget): needs a recorded consent for Ria only and a photo upload; panel reached (core-class-media-X-001).
+#8 core-class-media-X-002 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): test
+  STEPS: Open class media on feedback; attach a photo or video and choose who is shown
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Media is stored privately and shared only with consent for every child shown
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#9 core-class-media-X-003 [P0 Validation shot=yes notrun]
+  PRE: [P0] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: enter each invalid "Photo" value from TEST_DATA, then try to attach a photo or video and choose who is shown
+  INPUT: 4 invalid values (kind photo)
+  EXP: Each is handled exactly as its TEST_DATA expected_handling says. A rejection shows a plain message, keeps typed values, and saves or sends nothing
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#10 core-class-media-X-006 [P0 Validation shot=yes notrun]
+  PRE: [P0] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: enter each invalid "Video" value from TEST_DATA, then try to attach a photo or video and choose who is shown
+  INPUT: 4 invalid values (kind video)
+  EXP: Each is handled exactly as its TEST_DATA expected_handling says. A rejection shows a plain message, keeps typed values, and saves or sends nothing
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#11 core-class-media-X-012 [P0 Database/Integration shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: attach a photo or video and choose who is shown; reload, sign out and in, and open on a second device
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Saved state is identical everywhere
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#12 core-class-media-X-014 [P0 Concurrency shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Double tap or press Enter repeatedly while trying to attach a photo or video and choose who is shown
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Exactly one result; the button shows progress
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#13 core-class-media-X-016 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Go offline or force a server error while trying to attach a photo or video and choose who is shown; then reconnect and retry
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Plain retry message, input kept, success never claimed early, retry creates no duplicate
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#14 core-class-media-X-019 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Make the data load for Class photos and video with consent fail or time out
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#15 core-class-media-X-021 [P0 Privacy shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Inspect every message, notice, link and export produced by Class photos and video with consent
+  INPUT: —
+  EXP: Only the intended family receives it; no other child's details, private notes, safety notes, internal IDs or tokens
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: feature-content privacy rule that needs the feature screen flow (draft text, template, card or notice wording); not exercised in the s
+#16 core-class-media-X-022 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Preview, cancel, then repeat and confirm sharing in Class photos and video with consent
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Nothing is sent on cancel; the app never claims delivery it cannot know
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#17 core-class-media-X-031 [P0 Regression shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: After changes to Class photos and video with consent, rerun neighbours: media consent screens, parent feedback
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: No previously passing behaviour breaks; run the matching automated specs and record results
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#18 core-class-media-X-033 [P0 Authorization/Security shot=no notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): test
+  STEPS: Share media showing two children when only one family has consent
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Not shared
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: class media with consent not uploaded in this run; storage isolation for coach photos PASSED.
+#19 core-class-media-X-034 [P0 Authorization/Security shot=no notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): test
+  STEPS: Copy a media URL; open it signed out and after it expires
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Access refused
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: no class media URL produced in this run; coach-photo objects of X cannot be downloaded or signed by other actors or anon (PASS evidenc
+#20 core-class-media-X-035 [P0 Privacy shot=no notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Withdraw consent after sharing
+  INPUT: —
+  EXP: Parent loses access on next load
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: consent withdrawal after sharing not exercised.
+#21 core-feedback-observations-X-002 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.spe
+  STEPS: Open Post update; save a draft, then record and share reviewed feedback
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Draft stays private; only reviewed, shared text reaches the linked parent
+  OLD: Partial: draft saved (Keys Juniors · draft · revision 1) and recorded ("Observation recorded in your workspace. No parent message was sent."); the share step was not completed: "Review and share to Pa
+#22 core-feedback-observations-X-003 [P0 Validation shot=yes notrun]
+  PRE: [P0] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Observations and parent feedback review: enter each invalid "Observation note" value from TEST_DATA, then try to save a draft, then record and share reviewed feedback
+  INPUT: 3 invalid values (kind obs_note)
+  EXP: Each is handled exactly as its TEST_DATA expected_handling says. A rejection shows a plain message, keeps typed values, and saves or sends nothing
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#23 core-feedback-observations-X-006 [P0 Security shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Observations and parent feedback review: put the security probe strings in "Observation note" and view the result on every screen and share that shows it
+  INPUT: Security probe rows
+  EXP: No script runs, no layout break, no query error, no extra data; text is inert or rejected
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: probe strings were not typed into this feature's own fields. Related evidence: student and guardian names with <img onerror>, <script>
+#24 core-feedback-observations-X-010 [P0 Database/Integration shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: save a draft, then record and share reviewed feedback; reload, sign out and in, and open on a second device
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Saved state is identical everywhere
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#25 core-feedback-observations-X-017 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Make the data load for Observations and parent feedback review fail or time out
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#26 core-feedback-observations-X-019 [P0 Privacy shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Inspect every message, notice, link and export produced by Observations and parent feedback review
+  INPUT: —
+  EXP: Only the intended family receives it; no other child's details, private notes, safety notes, internal IDs or tokens
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: feature-content privacy rule that needs the feature screen flow (draft text, template, card or notice wording); not exercised in the s
+#27 core-feedback-observations-X-020 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Preview, cancel, then repeat and confirm sharing in Observations and parent feedback review
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Nothing is sent on cancel; the app never claims delivery it cannot know
+  OLD: Not completed: the review panel did not appear within 3 s of "Review and share to Parent"; cancel and confirm legs not reached (round 2 budget).
+#28 core-feedback-observations-X-029 [P0 Regression shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: After changes to Observations and parent feedback review, rerun neighbours: feedback.spec.ts, observations.spec.ts, parent-feedback.spec.ts, Needs you, Spotlight
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: No previously passing behaviour breaks; run the matching automated specs and record results
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#29 core-feedback-observations-X-033 [P0 Privacy shot=no notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Write a class-wide note naming several children and review what each parent can see
+  INPUT: —
+  EXP: No other child's private detail reaches a parent
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: not reached in the lane time box (feature-specific privacy content check).
+#30 core-profile-photos-X-016 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Make the data load for Student and observation photos fail or time out
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#31 core-whatsapp-share-X-006 [P0 Security shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: WhatsApp share by link: put the security probe strings in "Guardian phone" and view the result on every screen and share that shows it
+  INPUT: Security probe rows
+  EXP: No script runs, no layout break, no query error, no extra data; text is inert or rejected
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: probe strings were not typed into this feature's own fields. Related evidence: student and guardian names with <img onerror>, <script>
+#32 core-whatsapp-share-X-007 [P0 Validation shot=yes notrun]
+  PRE: [P0] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: WhatsApp share by link: enter each invalid "Message" value from TEST_DATA, then try to tap the WhatsApp action
+  INPUT: 3 invalid values (kind obs_note)
+  EXP: Each is handled exactly as its TEST_DATA expected_handling says. A rejection shows a plain message, keeps typed values, and saves or sends nothing
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#33 core-whatsapp-share-X-010 [P0 Security shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: WhatsApp share by link: put the security probe strings in "Message" and view the result on every screen and share that shows it
+  INPUT: Security probe rows
+  EXP: No script runs, no layout break, no query error, no extra data; text is inert or rejected
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: probe strings were not typed into this feature's own fields. Related evidence: student and guardian names with <img onerror>, <script>
+#34 core-whatsapp-share-X-014 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Make the data load for WhatsApp share by link fail or time out
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#35 core-whatsapp-share-X-016 [P0 Privacy shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: Inspect every message, notice, link and export produced by WhatsApp share by link
+  INPUT: —
+  EXP: Only the intended family receives it; no other child's details, private notes, safety notes, internal IDs or tokens
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: feature-content privacy rule that needs the feature screen flow (draft text, template, card or notice wording); not exercised in the s
+#36 core-whatsapp-share-X-026 [P0 Regression shot=yes blocked]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: After changes to WhatsApp share by link, rerun neighbours: fee reminders, receipts, alerts, monthly report
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: No previously passing behaviour breaks; run the matching automated specs and record results
+  OLD: Recorded PASS is unverified because this result has no linked screenshot.
+#37 end-of-day-queue-X-002 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Open Today after classes; open unfinished items
+  INPUT: —
+  EXP: Unsaved attendance and feedback drafts are listed
+  OLD: Partial: "Wrap up today · 1 class needs attendance" listed the unmarked class [evidence]; the feedback-drafts line was not set up hosted (covered by local e2e EQ-02/03, see SC-004).
+#38 end-of-day-queue-X-006 [P0 Database/Integration shot=no notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: open unfinished items; reload, sign out and in, and open on a second device
+  INPUT: —
+  EXP: Values shown match the stored source records everywhere
+  OLD: needs row inspection after create/edit/remove with a disposable database or the QA service key (not in sandbox).
+#39 end-of-day-queue-X-008 [P0 Failure/Recovery shot=yes notrun]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Make the data load for End-of-day queue fail or time out
+  INPUT: —
+  EXP: A clear error or retry; never an empty or "all done" state that looks like real data
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#40 end-of-day-queue-X-010 [P0 Localization/Time shot=yes notrun]
+  PRE: [P0] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Test End-of-day queue at 23:59 and 00:01 Asia/Kolkata, across month end and year end, with the device set to another time zone
+  INPUT: —
+  EXP: Dates and "today" follow the academy time zone
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#41 end-of-day-queue-X-020 [P0 Regression shot=yes blocked]
+  PRE: [P0] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: After changes to End-of-day queue, rerun neighbours: attendance, feedback
+  INPUT: —
+  EXP: No previously passing behaviour breaks; run the matching automated specs and record results
+  OLD: Recorded PASS is unverified because this result has no linked screenshot.
+#42 kind-checkins-V4-S-37 [P0 Functional shot=yes notrun]
+  PRE: [P0] [Basis: Spec] V4 scenario S-37 (Missed 2 classes check-in, dismiss hides); spec testing/v4/scenarios/S-37-missed-two-classes-checkin.md; prototype docs/product/coach-plus-pm-pack/prototype/coach-
+  STEPS: the coach opens Today.
+  INPUT: Fixtures in testing/v4/scenarios/S-37-missed-two-classes-checkin.md
+  EXP: one card "Worth a kind check-in" lists Aarav only, with the fixed fact message ("we missed Fictional Aarav in the last two ... classes. Hope all is well. No reply needed if you are busy."); it is sent inside the app (not WhatsApp); Dismiss hides it and it stays hidden for the same pair of classes; a later, different pair of absences can bring it ba
+  OLD: Not run: two earlier recorded classes with absences could not be built through the app; classes added for 4 and 5 Dec show "No active students are enrolled for this class date" because the fictional e
+#43 checkins-reports-settings-SC-001 [P1 Happy shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Two latest absences qualify; message names child and batch
+  INPUT: Fictional Ria absent 2 classes in a row
+  EXP: CK-01
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/checkins.test.ts, tests/component/CheckinsCard.interact.test.tsx all p
+#44 checkins-reports-settings-SC-002 [P1 Negative shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: One absence, or present/late/excused latest, or an unmarked class in the run: no card
+  INPUT: boundary
+  EXP: CK-01
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/checkins.test.ts all passed (unit 474/474, component 142/142).
+#45 checkins-reports-settings-SC-003 [P1 Negative shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Message has no reason, guess, fee or comparison; fixed wording
+  INPUT: message text
+  EXP: CK-02
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/checkins.test.ts, tests/component/CheckinsCard.interact.test.tsx all p
+#46 checkins-reports-settings-SC-005 [P1 Negative shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: No phone: says so and offers Share message; share failure readable
+  INPUT: no phone
+  EXP: CK-03
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/component/CheckinsCard.interact.test.tsx all passed (unit 474/474, com
+#47 checkins-reports-settings-SC-008 [P1 Failure/recovery shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Load failure shows calm message; Try again recovers
+  INPUT: load fails once
+  EXP: CK-05
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/component/CheckinsCard.interact.test.tsx, tests/report-service.test.ts
+#48 checkins-reports-settings-SC-009 [P1 Happy shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Three reports each with a definition; counts equal rows; switching report
+  INPUT: Attendance, Enrolment, Collection
+  EXP: RP-01/02
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/reports-export.test.ts, tests/component/ReportsCard.interact.test.tsx,
+#49 checkins-reports-settings-SC-011 [P1 Boundary shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Collection in rupees; balance never below zero; empty means No data
+  INPUT: paid more than invoiced
+  EXP: RP-03
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/reports-export.test.ts, tests/report-service.test.ts, tests/report-dat
+#50 checkins-reports-settings-SC-014 [P1 Failure/recovery shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Refused share says nothing changed; slow earlier report cannot overwrite later one
+  INPUT: share refused
+  EXP: RP-05
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/component/ReportsCard.interact.test.tsx all passed (unit 474/474, comp
+#51 checkins-reports-settings-SC-015 [P1 Happy shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Download my data gives JSON with students, enrolments, batches
+  INPUT: Fictional Ria
+  EXP: ST-01
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/data-requests.test.ts, tests/component/DataRequestsCard.interact.test.
+#52 checkins-reports-settings-SC-019 [P1 Failure/recovery shot=yes blocked]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Failed request or load keeps screen usable and says nothing changed
+  INPUT: rpc error
+  EXP: ST-04
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/data-requests.test.ts, tests/component/DataRequestsCard.interact.test.
+#53 coach-w1-voice-feedback-SC-029 [P1 E2E shot=yes blocked]
+  PRE: See docs/product/coach-w1-voice-feedback/ACCEPTANCE.md (VF-16)
+  STEPS: Upload a recording, review, skip unassigned, send: one note, one child, no WhatsApp
+  INPUT: e2e/fixtures/voice-sample.wav
+  EXP: Sent in app; one observation; finish called
+  OLD: Recorded PASS is unverified because this result has no linked screenshot.
+#54 coach-w1-voice-feedback-SC-031 [P1 Integration shot=no blocked]
+  PRE: See docs/product/coach-w1-voice-feedback/ACCEPTANCE.md (VF-LIVE)
+  STEPS: Live transcription with a real provider: quality and latency
+  INPUT: Groq key (DEBT-17)
+  EXP: n/a
+  OLD: BLOCKED for live quality: parentplus-dev voice-draft runs VOICE_FAKE_TRANSCRIBER=true (founder decision 5 Dec; every hosted draft returned the fixed text "Fictional sample feedback from the test trans
+#55 end-of-day-queue-SC-004 [P1 Browser E2E (Playwright) shot=yes blocked]
+  PRE: See docs/product/end-of-day-queue/ACCEPTANCE.md
+  STEPS: EQ-02/03 Drafts line listed and opens Feedback
+  INPUT: —
+  EXP: Feedback tab selected
+  OLD: Recorded PASS is unverified because this result has no linked screenshot.
+#56 end-of-day-queue-SC-007 [P1 Browser E2E (Playwright) shot=yes blocked]
+  PRE: See docs/product/end-of-day-queue/ACCEPTANCE.md
+  STEPS: EQ-06 Injected load failure hides the card; Today works
+  INPUT: —
+  EXP: Fail closed
+  OLD: Recorded PASS is unverified because this result has no linked screenshot.
+#57 followups-SC-002 [P1 Empty state shot=yes blocked]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Empty state: No follow-ups.
+  INPUT: none
+  EXP: FU-01
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/component/FollowupsCard.interact.test.tsx all passed (unit 474/474, co
+#58 followups-SC-003 [P1 Boundary + negative shot=yes blocked]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Blank, over-long (121), other-academy student refused; 120 accepted
+  INPUT: boundary
+  EXP: FU-02
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/followups-candidate.test.ts, tests/followups.test.ts all passed (unit 
+#59 followups-SC-004 [P1 Large data shot=yes blocked]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: A 201st open follow-up refused; closing frees room
+  INPUT: 200 open
+  EXP: FU-02
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/followups-candidate.test.ts all passed (unit 474/474, component 142/14
+#60 followups-SC-006 [P1 Rules + component shot=yes blocked]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Overdue first, then by due date, then undated; Overdue label
+  INPUT: due 2026-11-20 vs today 2026-11-30
+  EXP: FU-04
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/followups.test.ts, tests/component/FollowupsCard.interact.test.tsx all
+#61 followups-SC-009 [P1 Failure/recovery + concurrency shot=yes blocked]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Failed add keeps the typed title; double tap adds once; load failure shows Try again
+  INPUT: forced failure
+  EXP: FU-07
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Browserless evidence executed now: tests/component/FollowupsCard.interact.test.tsx all passed (unit 474/474, co
+#62 kind-checkins-SC-004 [P1 Negative shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Prediction, deadline, comparison, blank, 1001 chars refused
+  INPUT: She will drop out soon
+  EXP: KC-03
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. tests/g6-rules.test.ts 10/10 and tests/checkins.test.ts 9/9 passed now (expected = ACCEPTANCE KC ids).
+#63 kind-checkins-SC-006 [P1 Failure/recovery shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Failed send keeps text; load failure shows Try again
+  INPUT: server error
+  EXP: KC-05
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. tests/component/G6.interact.test.tsx 15/15 and CheckinsCard.interact.test.tsx 7/7 passed now.
+#64 kind-checkins-SC-009 [P1 Boundary shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Unmarked class ends the run; long academy name with a flagged word does not block the draft
+  INPUT: Best Chess Academy
+  EXP: KC-06
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. tests/g6-rules.test.ts 10/10 and tests/checkins.test.ts 9/9 passed now (expected = ACCEPTANCE KC ids).
+#65 kind-checkins-SC-009-V2 [P1 Boundary shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Unmarked class ends the run; long academy name with a flagged word does not block the draft
+  INPUT: Best Chess Academy
+  EXP: A child appears when the last 2 classes with a saved mark for them are both Absent (unmarked classes are not counted); 1 absence does not qualify
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. testing/v4/unit/classday/S-37-checkins.test.ts 16/16 passed in V4_STRICT (2 latest recorded classes absent, unm
+#66 kind-checkins-SC-010 [P1 Boundary shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Dates use the academy timezone (class before 05:30 IST)
+  INPUT: 21:30Z class
+  EXP: KC-07
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. tests/g6-rules.test.ts 10/10 and tests/checkins.test.ts 9/9 passed now (expected = ACCEPTANCE KC ids).
+#67 kind-checkins-SC-011 [P1 Negative shot=yes blocked]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: More prediction wording refused: dropped out, will stop, might quit, at-risk, falling behind, gonna, zero-width tricks
+  INPUT: wording list
+  EXP: KC-03
+  OLD: Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. tests/g6-rules.test.ts 10/10 and tests/checkins.test.ts 9/9 passed now (expected = ACCEPTANCE KC ids).
+#68 checkins-reports-settings-Q7-001 [P1 Security shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (checkins-reports-settings-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md 
+  STEPS: In Check-ins, reports, settings, enter <script>alert(1)</script>, a 5,000-character string and a SQL quote ' OR 1=1 -- in each text field; replay the request with another academy id
+  INPUT: See TEST_DATA checkins-reports-settings-D-Q7
+  EXP: Text is stored and shown as plain text, nothing runs; oversized input refused; cross-academy request refused by the server
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: plain-text and oversize checks not typed into this feature's fields; the cross-academy part PASSED (all RPCs refused for owner Y, pare
+#69 checkins-reports-settings-Q7-003 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (checkins-reports-settings-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md 
+  STEPS: Open Check-ins, reports, settings on two devices as the same coach (or coach and assistant) and change the same record at the same time; double tap the save button
+  INPUT: See TEST_DATA checkins-reports-settings-D-Q7
+  EXP: One consistent result is kept and the other device is told or refreshed; a double tap saves once
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#70 checkins-reports-settings-Q7-004 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (checkins-reports-settings-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md 
+  STEPS: After the latest change, repeat the main Check-ins, reports, settings journey and its previously fixed defects
+  INPUT: See TEST_DATA checkins-reports-settings-D-Q7
+  EXP: Behaviour is unchanged from the last accepted run; earlier fixed defects stay fixed
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#71 coach-w1-voice-feedback-Q7-001 [P1 Negative shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: In Wave 1 voice feedback, submit with a required value missing, then with an invalid value (letters in a number field, a past date where a future one is needed)
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Each attempt is refused with a plain message next to the field; nothing is saved
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#72 coach-w1-voice-feedback-Q7-002 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: In Wave 1 voice feedback, enter values at and just past each limit (empty, 1 character, maximum length, maximum+1; 0 and the largest allowed count)
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Values at the limit are accepted; values past it are refused with a message; no crash or silent truncation
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#73 coach-w1-voice-feedback-Q7-003 [P1 Permissions shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: Open Wave 1 voice feedback as a role without rights (assistant coach, parent, signed-out visitor) and try the main action directly by URL
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Access is refused and nothing is shown or changed; the allowed role still succeeds
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#74 coach-w1-voice-feedback-Q7-005 [P1 Security shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: In Wave 1 voice feedback, enter <script>alert(1)</script>, a 5,000-character string and a SQL quote ' OR 1=1 -- in each text field; replay the request with another academy id
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Text is stored and shown as plain text, nothing runs; oversized input refused; cross-academy request refused by the server
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: plain-text and oversize checks not typed into this feature's fields; the cross-academy part PASSED (all RPCs refused for owner Y, pare
+#75 coach-w1-voice-feedback-Q7-007 [P1 Empty/loading/large shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: Open Wave 1 voice feedback with no records, on a slow connection, and with a large fictional set (200 children or 500 records)
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Empty state explains what to do next; loading indicator shows and controls are disabled while busy; the large list scrolls and stays usable
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#76 coach-w1-voice-feedback-Q7-011 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: Open Wave 1 voice feedback on two devices as the same coach (or coach and assistant) and change the same record at the same time; double tap the save button
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: One consistent result is kept and the other device is told or refreshed; a double tap saves once
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#77 coach-w1-voice-feedback-Q7-012 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (coach-w1-voice-feedback-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md be
+  STEPS: After the latest change, repeat the main Wave 1 voice feedback journey and its previously fixed defects
+  INPUT: See TEST_DATA coach-w1-voice-feedback-D-Q7
+  EXP: Behaviour is unchanged from the last accepted run; earlier fixed defects stay fixed
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#78 coach-w1-voice-feedback-SC-035 [P1 E2E shot=yes notrun]
+  PRE: See docs/product/coach-w1-voice-feedback/ACCEPTANCE.md (VF-05)
+  STEPS: Choose a child for unassigned text, send: both notes sent and draft closes (stub enforces the database rule)
+  INPUT: e2e fixture
+  EXP: Two observations; finish ok
+  OLD: Hosted variant only: one unassigned item assigned to Ria Sen then approved -> assign_voice_draft_item 204 before save_observation, 1 observation, finish 204. Expected "two observations" needs two note
+#79 core-academy-onboarding-X-005 [P1 Functional shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy.
+  STEPS: Academy onboarding and workspace: use each valid "Academy name" value, including surrounding spaces and non-English text where listed
+  INPUT: 5 valid values
+  EXP: Accepted; reload shows the same value (only surrounding spaces may be trimmed)
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#80 core-academy-onboarding-X-008 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy.
+  STEPS: Academy onboarding and workspace: test every boundary value for "Coach name"
+  INPUT: 3 boundary values
+  EXP: Each value is accepted or rejected exactly as its TEST_DATA expected_handling says
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#81 core-academy-onboarding-X-017 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Do conflicting changes from two tabs or devices in Academy onboarding and workspace
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: No silent loss or duplicate; the user is told what happened
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#82 core-academy-onboarding-X-019 [P1 Failure/Recovery shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Lose the response after the server saved, then retry Academy onboarding and workspace
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: One record only; screen shows the stored truth
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Needs network fault injection or a held response on a signed-in write; not executed in budget.
+#83 core-academy-onboarding-X-020 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: End the session while Academy onboarding and workspace is open, then try to create the academy
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: Refused safely with a sign-in message; no partial record
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: No browserless test referenced for this row and no row-specific DB probe executed.
+#84 core-academy-onboarding-X-022 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Check Academy onboarding and workspace while loading, with no data, with one item and with many items
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#85 core-academy-onboarding-X-030 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Trigger a failure in Academy onboarding and workspace and inspect logs, console and diagnostics
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Needs a forced server failure and log access; not executed in budget.
+#86 core-academy-onboarding-X-032 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: Old records still load and behave correctly
+  OLD: NOT RUN: round 2 budget (P0 then P1 order; not reached). Round 1 reason: Generic probe not executed hands-on within the lane time budget (rows prioritised: V4 S-xx, then P0).
+#87 core-class-media-X-004 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: test every boundary value for "Photo"
+  INPUT: 3 boundary values
+  EXP: Each value is accepted or rejected exactly as its TEST_DATA expected_handling says
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#88 core-class-media-X-005 [P1 Functional shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: use each valid "Photo" value, including surrounding spaces and non-English text where listed
+  INPUT: 3 valid values
+  EXP: Accepted; reload shows the same value (only surrounding spaces may be trimmed)
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#89 core-class-media-X-007 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: test every boundary value for "Video"
+  INPUT: 3 boundary values
+  EXP: Each value is accepted or rejected exactly as its TEST_DATA expected_handling says
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#90 core-class-media-X-008 [P1 Functional shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback.
+  STEPS: Class photos and video with consent: use each valid "Video" value, including surrounding spaces and non-English text where listed
+  INPUT: 3 valid values
+  EXP: Accepted; reload shows the same value (only surrounding spaces may be trimmed)
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#91 core-class-media-X-013 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: With a test database, inspect rows behind Class photos and video with consent (private storage and consent records) after create, edit and remove
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Rows belong to the right academy or family; no orphan or duplicate rows; history that must be kept is kept
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#92 core-class-media-X-015 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Do conflicting changes from two tabs or devices in Class photos and video with consent
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: No silent loss or duplicate; the user is told what happened
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#93 core-class-media-X-017 [P1 Failure/Recovery shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Lose the response after the server saved, then retry Class photos and video with consent
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: One record only; screen shows the stored truth
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#94 core-class-media-X-018 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: End the session while Class photos and video with consent is open, then try to attach a photo or video and choose who is shown
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Refused safely with a sign-in message; no partial record
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#95 core-class-media-X-020 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Check Class photos and video with consent while loading, with no data, with one item and with many items
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#96 core-class-media-X-024 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Complete "attach a photo or video and choose who is shown" with keyboard only
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Logical focus order, visible focus, dialogs trap and return focus
+  OLD: Round 2: media attach needs a file chooser.
+#97 core-class-media-X-027 [P1 Compatibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Use Class photos and video with consent at 320, 390, 768 and 1440 px wide, portrait and landscape
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: No horizontal scroll or hidden action
+  OLD: Round 2: media attach needs a file chooser.
+#98 core-class-media-X-030 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Trigger a failure in Class photos and video with consent and inspect logs, console and diagnostics
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#99 core-class-media-X-032 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Old records still load and behave correctly
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#100 core-feedback-observations-CP8.3-B [P1 Boundary shot=yes notrun]
+  PRE: Prototype 8.updates.js. Test environment, fictional data only.
+  STEPS: Change anything after review
+  INPUT: Fictional sample data
+  EXP: Must review again
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#101 core-feedback-observations-CP8.3-F [P1 Failure/Recovery shot=yes notrun]
+  PRE: Prototype 8.updates.js. Test environment, fictional data only.
+  STEPS: Publish offline; scheduled publish after consent or enrolment changed
+  INPUT: Fictional sample data
+  EXP: State Failed, parents cannot see it; retry rechecks consent and enrolment
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#102 core-feedback-observations-CP8.3-H [P1 Functional shot=yes notrun]
+  PRE: Prototype 8.updates.js. Test environment, fictional data only.
+  STEPS: Write, review exact recipients, publish or schedule
+  INPUT: Fictional sample data
+  EXP: Exact children listed with those lacking a connected parent; publish only after review
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#103 core-feedback-observations-CP8.3-N [P1 Negative shot=yes notrun]
+  PRE: Prototype 8.updates.js. Test environment, fictional data only.
+  STEPS: Text naming another child; individual note for two children
+  INPUT: Fictional sample data
+  EXP: Refused
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#104 core-feedback-observations-X-004 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Observations and parent feedback review: test every boundary value for "Observation note"
+  INPUT: 3 boundary values
+  EXP: Each value is accepted or rejected exactly as its TEST_DATA expected_handling says
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#105 core-feedback-observations-X-011 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: With a test database, inspect rows behind Observations and parent feedback review (observations, recipients, versions, reviewed parent handoff) after create, edit and remove
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Rows belong to the right academy or family; no orphan or duplicate rows; history that must be kept is kept
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#106 core-feedback-observations-X-013 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Do conflicting changes from two tabs or devices in Observations and parent feedback review
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: No silent loss or duplicate; the user is told what happened
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#107 core-feedback-observations-X-015 [P1 Failure/Recovery shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Lose the response after the server saved, then retry Observations and parent feedback review
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: One record only; screen shows the stored truth
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#108 core-feedback-observations-X-016 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: End the session while Observations and parent feedback review is open, then try to save a draft, then record and share reviewed feedback
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Refused safely with a sign-in message; no partial record
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#109 core-feedback-observations-X-018 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Check Observations and parent feedback review while loading, with no data, with one item and with many items
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#110 core-feedback-observations-X-022 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Complete "save a draft, then record and share reviewed feedback" with keyboard only
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Logical focus order, visible focus, dialogs trap and return focus
+  OLD: Round 2: flow not scripted this round.
+#111 core-feedback-observations-X-028 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Trigger a failure in Observations and parent feedback review and inspect logs, console and diagnostics
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#112 core-feedback-observations-X-030 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Old records still load and behave correctly
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#113 core-feedback-observations-X-031 [P1 Validation shot=yes notrun]
+  PRE: [P1] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update.
+  STEPS: Record with a blank note, with no student, and an individual note with two students
+  INPUT: —
+  EXP: Each refused with its own message
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#114 core-feedback-observations-X-034 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: Spec or code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.spe
+  STEPS: Edit a recorded note several times
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Each revision is kept; parent sees only the reviewed version
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#115 core-profile-photos-X-010 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: With a test database, inspect rows behind Student and observation photos (private photo storage) after create, edit and remove
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Rows belong to the right academy or family; no orphan or duplicate rows; history that must be kept is kept
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#116 core-profile-photos-X-012 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Do conflicting changes from two tabs or devices in Student and observation photos
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: No silent loss or duplicate; the user is told what happened
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#117 core-profile-photos-X-014 [P1 Failure/Recovery shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Lose the response after the server saved, then retry Student and observation photos
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: One record only; screen shows the stored truth
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#118 core-profile-photos-X-015 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: End the session while Student and observation photos is open, then try to add, replace or remove a photo
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Refused safely with a sign-in message; no partial record
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#119 core-profile-photos-X-017 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Check Student and observation photos while loading, with no data, with one item and with many items
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#120 core-profile-photos-X-019 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Complete "add, replace or remove a photo" with keyboard only
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Logical focus order, visible focus, dialogs trap and return focus
+  OLD: Round 2: photo add/replace needs a file chooser (not driven in this round).
+#121 core-profile-photos-X-020 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Use Student and observation photos with a screen reader and an automated axe scan
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Controls and errors have names and are announced; no serious or critical violation
+  OLD: Round 2: photo add/replace needs a file chooser (not driven in this round).
+#122 core-profile-photos-X-022 [P1 Compatibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Use Student and observation photos at 320, 390, 768 and 1440 px wide, portrait and landscape
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: No horizontal scroll or hidden action
+  OLD: Round 2: photo add/replace needs a file chooser (not driven in this round).
+#123 core-profile-photos-X-025 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Trigger a failure in Student and observation photos and inspect logs, console and diagnostics
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#124 core-profile-photos-X-027 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Old records still load and behave correctly
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#125 core-whatsapp-share-X-008 [P1 Boundary shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: WhatsApp share by link: test every boundary value for "Message"
+  INPUT: 3 boundary values
+  EXP: Each value is accepted or rejected exactly as its TEST_DATA expected_handling says
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#126 core-whatsapp-share-X-009 [P1 Functional shot=yes notrun]
+  PRE: [P1] [Basis: Code rule] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp.
+  STEPS: WhatsApp share by link: use each valid "Message" value, including surrounding spaces and non-English text where listed
+  INPUT: 5 valid values
+  EXP: Accepted; reload shows the same value (only surrounding spaces may be trimmed)
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#127 core-whatsapp-share-X-015 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Check WhatsApp share by link while loading, with no data, with one item and with many items
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#128 core-whatsapp-share-X-019 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Complete "tap the WhatsApp action" with keyboard only
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Logical focus order, visible focus, dialogs trap and return focus
+  OLD: Round 2: WhatsApp action opens an external app; not reachable in headless Chrome.
+#129 core-whatsapp-share-X-020 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Use WhatsApp share by link with a screen reader and an automated axe scan
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Controls and errors have names and are announced; no serious or critical violation
+  OLD: Round 2: WhatsApp action opens an external app; not reachable in headless Chrome.
+#130 core-whatsapp-share-X-022 [P1 Compatibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Use WhatsApp share by link at 320, 390, 768 and 1440 px wide, portrait and landscape
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: No horizontal scroll or hidden action
+  OLD: Round 2: WhatsApp action opens an external app; not reachable in headless Chrome.
+#131 core-whatsapp-share-X-025 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Trigger a failure in WhatsApp share by link and inspect logs, console and diagnostics
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#132 core-whatsapp-share-X-027 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Old records still load and behave correctly
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#133 end-of-day-queue-X-007 [P1 Database/Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: With a test database, inspect rows behind End-of-day queue (sessions, drafts) after create, edit and remove
+  INPUT: —
+  EXP: Rows belong to the right academy or family; no orphan or duplicate rows; history that must be kept is kept
+  OLD: needs row inspection after create/edit/remove with a disposable database or the QA service key (not in sandbox).
+#134 end-of-day-queue-X-009 [P1 UI state shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Check End-of-day queue while loading, with no data, with one item and with many items
+  INPUT: —
+  EXP: Each state is clear, with correct singular and plural wording and a next step
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#135 end-of-day-queue-X-013 [P1 Accessibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Complete "open unfinished items" with keyboard only
+  INPUT: —
+  EXP: Logical focus order, visible focus, dialogs trap and return focus
+  OLD: Round 2: no unfinished end-of-day items created.
+#136 end-of-day-queue-X-016 [P1 Compatibility shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Use End-of-day queue at 320, 390, 768 and 1440 px wide, portrait and landscape
+  INPUT: —
+  EXP: No horizontal scroll or hidden action
+  OLD: Round 2: feature dialog/state not opened at the 7 sizes (no unfinished end-of-day items created); host screen today itself has 0 overflow and 0 clipped controls at all sizes.
+#137 end-of-day-queue-X-019 [P1 Observability shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Trigger a failure in End-of-day queue and inspect logs, console and diagnostics
+  INPUT: —
+  EXP: A reference helps trace it; no passwords, tokens, names, notes or contacts are logged
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#138 end-of-day-queue-X-021 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Repeat the main flow with data created before the latest release or migration
+  INPUT: —
+  EXP: Old records still load and behave correctly
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#139 followups-CP12.4-N [P1 Negative shot=yes notrun]
+  PRE: Prototype 9.business.js:29-30. Test environment, fictional data only.
+  STEPS: "Paid, recorded" while invoice has a balance
+  INPUT: Fictional sample data
+  EXP: "Record the receipt first."
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#140 followups-Q7-001 [P1 Security shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (followups-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filing a 
+  STEPS: In Follow-up queue, enter <script>alert(1)</script>, a 5,000-character string and a SQL quote ' OR 1=1 -- in each text field; replay the request with another academy id
+  INPUT: See TEST_DATA followups-D-Q7
+  EXP: Text is stored and shown as plain text, nothing runs; oversized input refused; cross-academy request refused by the server
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: plain-text and oversize checks not typed into this feature's fields; the cross-academy part PASSED (all RPCs refused for owner Y, pare
+#141 followups-Q7-003 [P1 Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (followups-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filing a 
+  STEPS: Complete the main action in Follow-up queue, then open the connected screens (Today, the parent app and any message or notification it feeds)
+  INPUT: See TEST_DATA followups-D-Q7
+  EXP: The change appears in every connected screen once and families affected by it are told, per the prototype
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#142 followups-Q7-004 [P1 Wording shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (followups-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filing a 
+  STEPS: Read every label, message, empty state and error in Follow-up queue
+  INPUT: See TEST_DATA followups-D-Q7
+  EXP: Plain, kind wording matching prototype v4 copy; no jargon, no internal ids, no blame or promise language
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#143 followups-Q7-005 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (followups-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filing a 
+  STEPS: After the latest change, repeat the main Follow-up queue journey and its previously fixed defects
+  INPUT: See TEST_DATA followups-D-Q7
+  EXP: Behaviour is unchanged from the last accepted run; earlier fixed defects stay fixed
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#144 followups-SC-005-V2 [P1 Data integrity shot=no notrun]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Closes only with a listed outcome; blank/unknown refused; closing twice refused
+  INPUT: Parent replied
+  EXP: Close only with Paid, recorded / Parent replied / No longer needed; "Paid, recorded" is refused while the linked invoice has a balance; each item has Open record
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#145 followups-SC-010 [P1 Preview shot=yes notrun]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Whole journey on the Vercel preview with the hosted database
+  INPUT: FOUNDER_TEST_SCRIPT row 89
+  EXP: FU-01..07 end to end
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#146 kind-checkins-Q7-002 [P1 Security shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: In Kind check-in, enter <script>alert(1)</script>, a 5,000-character string and a SQL quote ' OR 1=1 -- in each text field; replay the request with another academy id
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: Text is stored and shown as plain text, nothing runs; oversized input refused; cross-academy request refused by the server
+  OLD: NOT RUN: round 2 budget (R2 lane RS, Q45). Round 1 note: NOT RUN: plain-text and oversize checks not typed into this feature's fields; the cross-academy part PASSED (all RPCs refused for owner Y, pare
+#147 kind-checkins-Q7-003 [P1 Data integrity shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: In Kind check-in, save a record, edit it, reload on a second device
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: Exactly one record exists with the latest values; counts and totals match the list; no orphan or duplicate rows
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#148 kind-checkins-Q7-004 [P1 Empty/loading/large shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: Open Kind check-in with no records, on a slow connection, and with a large fictional set (200 children or 500 records)
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: Empty state explains what to do next; loading indicator shows and controls are disabled while busy; the large list scrolls and stays usable
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#149 kind-checkins-Q7-007 [P1 Concurrency shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: Open Kind check-in on two devices as the same coach (or coach and assistant) and change the same record at the same time; double tap the save button
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: One consistent result is kept and the other device is told or refreshed; a double tap saves once
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#150 kind-checkins-Q7-008 [P1 Integration shot=no notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: Complete the main action in Kind check-in, then open the connected screens (Today, the parent app and any message or notification it feeds)
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: The change appears in every connected screen once and families affected by it are told, per the prototype
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#151 kind-checkins-Q7-009 [P1 Regression shot=yes notrun]
+  PRE: [P1] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA (kind-checkins-D-Q7). Added by Q7 coverage gap fill 5 Dec 2026; check prototype v4 and ACCEPTANCE.md before filin
+  STEPS: After the latest change, repeat the main Kind check-in journey and its previously fixed defects
+  INPUT: See TEST_DATA kind-checkins-D-Q7
+  EXP: Behaviour is unchanged from the last accepted run; earlier fixed defects stay fixed
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#152 kind-checkins-SC-005-V2 [P1 Component shot=no notrun]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Approve sends once on double tap through send_family_message
+  INPUT: double tap
+  EXP: The coach opens that family's chat (WhatsApp, simulated) or dismisses; the card is shown from Today as "A kind check-in may help"; it does not require an in-app parent connection
+  OLD: ORACLE-CONFLICT: expected says the coach opens the family chat (WhatsApp, simulated); V4 S-37 overrides to "Send in Parent Plus" with no WhatsApp link (founder rule A8). S-37 T12-T15 (in-app send, no 
+#153 kind-checkins-SC-007-V2 [P1 Permissions shot=no notrun]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: No connected family: no send button
+  INPUT: inactive link
+  EXP: The coach opens that family's chat (WhatsApp, simulated) or dismisses; the card is shown from Today as "A kind check-in may help"; it does not require an in-app parent connection
+  OLD: ORACLE-CONFLICT: expected says the coach opens the family chat (WhatsApp, simulated); V4 S-37 overrides to "Send in Parent Plus" with no WhatsApp link (founder rule A8). S-37 T12-T15 (in-app send, no 
+#154 core-academy-onboarding-X-023 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: Use Academy onboarding and workspace with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen today: 4603 ms on Fast 3G (1.6 Mbps/150 ms), 2840 ms
+#155 core-class-media-X-023 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: Use Class photos and video with consent with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen attendance: 2082 ms on Fast 3G (1.6 Mbps/150 ms), 13
+#156 core-feedback-observations-X-021 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: Use Observations and parent feedback review with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen post: 377 ms on Fast 3G (1.6 Mbps/150 ms), 310 ms no
+#157 core-profile-photos-X-018 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Use Student and observation photos with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen students: 288 ms on Fast 3G (1.6 Mbps/150 ms), 3033 
+#158 core-profile-photos-X-021 [P2 Accessibility shot=yes notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: Check Student and observation photos at 200% text size and in contrast checks
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: No clipped or overlapping content; text meets 4.5:1
+  OLD: Round 2: photo add/replace needs a file chooser (not driven in this round).
+#159 core-whatsapp-share-X-018 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Use WhatsApp share by link with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen post: 377 ms on Fast 3G (1.6 Mbps/150 ms), 310 ms no
+#160 core-whatsapp-share-X-021 [P2 Accessibility shot=yes notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: Check WhatsApp share by link at 200% text size and in contrast checks
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: No clipped or overlapping content; text meets 4.5:1
+  OLD: Round 2: WhatsApp action opens an external app; not reachable in headless Chrome.
+#161 core-whatsapp-share-X-031 [P2 Data integrity shot=no notrun]
+  PRE: [P2] Test environment only; fictional data. Signed in as Coach (or Parent where stated).
+  STEPS: Share a message containing special characters and non-Latin text
+  INPUT: Text 'Fee Rs 1,500 & fun!' plus Hindi text
+  EXP: Text is URL-encoded and arrives unchanged
+  OLD: NOT RUN: round 2 budget (P0 rows and the hosted journeys were done first; this row needs its own journey or setup).
+#162 end-of-day-queue-X-011 [P2 Localization/Time shot=yes notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Open End-of-day queue before midnight and leave it open past midnight
+  INPUT: —
+  EXP: No stale "today" action is applied to the wrong date
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#163 end-of-day-queue-X-012 [P2 Performance shot=no notrun]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: Use End-of-day queue with 500 students, 20 batches and 12 months of fictional history on a throttled connection
+  INPUT: —
+  EXP: Counts stay correct (nothing silently cut at 500 or 1000 rows); screen stays usable; record load time
+  OLD: Big fictional academy (SQL fixture on parentplus-dev: 500 students, 20 batches, 1,044 classes, 26,000 attendance marks over 12 months). Host screen today: 4603 ms on Fast 3G (1.6 Mbps/150 ms), 2840 ms
+#164 end-of-day-queue-X-023 [P2 Boundary shot=yes notrun]
+  PRE: [P2] Test environment only; fictional data. Signed in as Coach (or Parent where stated).
+  STEPS: Open the queue with 0, 1 and 100 items
+  INPUT: Counts 0, 1, 100
+  EXP: Each size renders correctly, no overflow (EQ)
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#165 end-of-day-queue-X-024 [P2 Concurrency shot=no notrun]
+  PRE: [P2] Test environment only; fictional data. Signed in as Coach (or Parent where stated).
+  STEPS: Two coaches clear the same queue item at once
+  INPUT: Same item, two devices
+  EXP: Item cleared once, other device refreshes without error (EQ)
+  OLD: Round 2 budget: not reached in the Q38 lane run (P0 and named hosted journeys done first).
+#166 checkins-reports-settings-SC-013 [P1 Performance shot=no notrun-carry]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Preview 40 rows; file has all rows; cap 5000 with note; paging past 1000 rows
+  INPUT: 60 and 5010 rows
+  EXP: RP-04
+  OLD: ORACLE-MISSING: expected result is only "RP-04"; needs 60 and 5,010 rows seeded. Reports screen loads in ~0.6 s with small data.
+#167 checkins-reports-settings-SC-020 [P1 Device shot=yes notrun-carry]
+  PRE: See docs/product/checkins-reports-settings/ACCEPTANCE.md
+  STEPS: Live preview run, real WhatsApp, device share sheet and web download
+  INPUT: n/a
+  EXP: all
+  OLD: Round 2: needs a real Android/iPhone, a physical screen reader or real WhatsApp delivery; none exists in the cloud sandbox (headless Chrome only). Founder device walk needed.
+#168 core-academy-onboarding-X-029 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Sign in with a verified coach account that has no academy. | Related automated checks
+  STEPS: A first-time user tries to create the academy without help
+  INPUT: Tailored: open Sign up, then create the academy. Sample data: Coach Fictional Meera, academy "Fictional Clay Studio", timezone Asia/Kolkata, INR.
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#169 core-class-media-X-029 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open class media on feedback. | Related automated checks (run, record separately): te
+  STEPS: A first-time user tries to attach a photo or video and choose who is shown without help
+  INPUT: Tailored: open Class media upload on a class. Sample data: class "Fictional Clay Class", photo test.jpg (200 KB) with parent consent ON, then OFF.
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#170 core-feedback-observations-X-027 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Post update. | Related automated checks (run, record separately): e2e/feedback.s
+  STEPS: A first-time user tries to save a draft, then record and share reviewed feedback without help
+  INPUT: Tailored: open Feedback and observations for a child. Sample data: child Fictional Aarav, note "Rolled a smooth ball today", then edit and send to the
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#171 core-profile-photos-X-024 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a student profile. | Related automated checks (run, record separately): tests/ph
+  STEPS: A first-time user tries to add, replace or remove a photo without help
+  INPUT: Tailored: open Student profile photo. Sample data: Fictional Aarav, JPEG 300 KB, then a 12 MB file and a .txt renamed to .jpg.
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#172 core-whatsapp-share-X-024 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open a message that offers WhatsApp. | Related automated checks (run, record separate
+  STEPS: A first-time user tries to tap the WhatsApp action without help
+  INPUT: Tailored: open Any Share on WhatsApp button (receipt, reminder, class notice). Sample data: parent phone +910000000001 (fictional), and a child with n
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#173 end-of-day-queue-X-018 [P2 Usability shot=yes notrun-carry]
+  PRE: [P2] [Basis: General quality bar] Test environment only; fictional data from TEST_DATA. Signed in as Coach. Start: Open Today after classes.
+  STEPS: A first-time user tries to open unfinished items without help
+  INPUT: —
+  EXP: Can finish; record hesitations, taps and time
+  OLD: ORACLE-MISSING: needs a first-time participant to observe (hesitations, taps, time); an AI walkthrough is not a first-time user. Expert walkthrough remarks are in REMARKS.csv.
+#174 followups-SC-011 [P1 Device / accessibility shot=yes notrun-carry]
+  PRE: See docs/product/followups/ACCEPTANCE.md
+  STEPS: Device layout, screen reader and keyboard
+  INPUT: device
+  EXP: labels
+  OLD: Round 2: needs a real Android/iPhone, a physical screen reader or real WhatsApp delivery; none exists in the cloud sandbox (headless Chrome only). Founder device walk needed.
+#175 kind-checkins-SC-008 [P1 Device shot=yes notrun-carry]
+  PRE: See docs/product/kind-checkins/ACCEPTANCE.md
+  STEPS: Seen on the Vercel preview with real taps
+  INPUT: -
+  EXP: all
+  OLD: Round 2: needs a real Android/iPhone, a physical screen reader or real WhatsApp delivery; none exists in the cloud sandbox (headless Chrome only). Founder device walk needed.

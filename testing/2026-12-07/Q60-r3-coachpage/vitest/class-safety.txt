@@ -1,0 +1,11 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/class-safety.test.ts > class safety card rules (slice A) > SC-01 lists only children in this class who have a note, in roster order 2ms
+ ✓ tests/class-safety.test.ts > class safety card rules (slice A) > SC-02 blank notes and no notes show nothing 0ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  16:33:02
+   Duration  202ms (transform 59%, import 25%, tests 9%, worker 7%)
+

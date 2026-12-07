@@ -1,0 +1,6 @@
+no batch chosen: Choose a batch. | Choose a batch
+empty date: Enter dates as YYYY-MM-DD and times as HH:MM. | Choose a batch
+end before start: Class end must be after its start. | Choose a batch
+empty end time: Enter dates as YYYY-MM-DD and times as HH:MM. | Choose a batch
+room 300 chars: ✓ Class saved | Class saved. 2026-12-19 16:00 – 2026-12-19 17:00 (Asia/Kolkata). | Class saved. 2026-12-19 16:00 – 2026-12-19 17:00 (Asia/Kolkata).
+17:28:22.672 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"227e1005-8ea4-4bbc-864e-b2cd4b8b84fd","target_session":"72c242a3-cf6f-404c-a832-986c4110615a","target_batch":"215772cd-5d7d-4c6b-8198-31b3c28e3c8f","begins_at":"2026-12-19T10:30:00.

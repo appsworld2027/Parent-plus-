@@ -1,0 +1,8 @@
+si-email-254: len=254 -> Sign up as a Coach | Sign up as a Parent | ! Action needs attention | Check your email and password, then try again. Reference: PP-201COD-1 | Dismiss | Coach Plus | YOUR 
+si-email-300: len=321 -> Sign up as a Coach | Sign up as a Parent | ! Action needs attention | Check your email and password, then try again. Reference: PP-201COD-2 | Dismiss | Coach Plus | YOUR 
+si-lost-response: Coach space | Parent space | ✓ Signed in | Your account is connected. Opening your workspace… | Dismiss | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can 
+si-retry-after-lost: tokenCalls=2 Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Aca
+su-lost-response: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This request could not finish. Check your connection and try again. Reference: PP-RJ1N5S-1 | Dismiss | Coach Plus | YOUR COACH WOR | pwfield=29
+su-retry-after-lost: signupCalls=2 Sign up as a Coach | Sign up as a Parent | Coach Plus | ALMOST THERE | Check your email | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or r
+su-two-tabs: Sign up as a Coach | Sign up as a Parent | Coach Plus | ALMOST THERE | Check your email | If this email can be registered, a confirmation message will || Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in
+FIN

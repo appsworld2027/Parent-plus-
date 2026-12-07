@@ -1,0 +1,13 @@
+a-1559ist-LA browser-tz=America/Los_Angeles header="undefined" today-classes-line="undefined" overdue=""
+a-1559ist-LA fees: Due ₹0 · Overdue (this month) ₹3,000
+a-1559ist-LA invoice:  | 
+b-0001ist-LA browser-tz=America/Los_Angeles header="Wednesday, 16 Dec" today-classes-line="Loading today’s classes…" overdue=""
+b-0001ist-LA fees: Due ₹0 · Overdue (this month) ₹3,000
+b-0001ist-LA invoice: Recorded Mon 7 Dec, 17:36 · by you | Created 2026-12-07 · by you · Ledger reference 3ea254bd-626b-4609-9cf4-1d2eb9965970
+c-yearend-Auckland browser-tz=America/Los_Angeles header="Thursday, 31 Dec" today-classes-line="2026-12-31 · Asia/Kolkata" overdue="2 fees overdue"
+c-yearend-Auckland fees: Due ₹0 · Overdue (this month) ₹3,000
+c-yearend-Auckland invoice: Recorded Mon 7 Dec, 17:36 · by you | Created 2026-12-07 · by you · Ledger reference 3ea254bd-626b-4609-9cf4-1d2eb9965970
+d-newyear-LA browser-tz=America/Los_Angeles header="Friday, 1 Jan" today-classes-line="Loading today’s classes…" overdue=""
+d-newyear-LA fees: Due ₹0 · Overdue (this month) ₹0
+d-newyear-LA invoice open failed
+[end]

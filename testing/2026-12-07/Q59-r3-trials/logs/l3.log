@@ -1,0 +1,12 @@
+MODULE TIMEOUT
+valid[0] "Test value one" errs=0 reloadSame=YYYYYY
+valid[1] "  Test spaced  " errs=0 reloadSame=YYYYYY
+valid[2] "आरव शर्मा" errs=0 reloadSame=YYYYYY
+valid[3] "Zoë O'Neil-D’Souza" errs=0 reloadSame=YYYYYY
+valid[4] "q59 Clay & \"quotes\" 100%" errs=0 reloadSame=YYYYYY
+probe Listing title: sav,sav,sav,sav after reload value="=1+1" imgOnerror=0 dialogs=0
+probe Description: sav,sav,sav,sav after reload value="=1+1 padded out to be long enough" imgOnerror=0 dialogs=0
+probe Sport: sav,sav,sav,sav after reload value="=1+1" imgOnerror=0 dialogs=0
+probe Age group: sav,sav,sav,sav after reload value="=1+1" imgOnerror=0 dialogs=0
+probe Location: sav,sav,sav,sav after reload value="=1+1" imgOnerror=0 dialogs=0
+probe Price note: sav,sav,sav,sav after reload value="=1+1" imgOnerror=0 dialogs=0

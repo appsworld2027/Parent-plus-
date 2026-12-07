@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.waitForTimeout(6000); log((await L.text(p,1800)).split('\n').filter(l=>/saved|Present|Late|error|wait|could|Reference|draft|Try/i.test(l)).join(' / ')); await L.shot(p,'signal-attendance-X-008','03-after-wait'); }

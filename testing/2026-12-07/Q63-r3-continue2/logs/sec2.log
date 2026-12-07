@@ -1,0 +1,32 @@
+tokens true true true
+ids {"acad":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","sunr":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","sat":"3c39abdd-171a-4235-baf4-c964f4f90d08"}
+GET save_class_session signature probe (owner, valid) ...
+owner ok: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+owner script room: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+owner sql room: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+owner 5000 room: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+owner 101 room: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+coach2 (other academy) into my batch/academy: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+parent: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+anon: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+coach2 reads my sessions: 200 []
+parent reads sessions (own child batch): 200 []
+parent direct insert: 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+same batch+start twice (different ids), parallel: 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a || 404 {"code":"PGRST202","details":"Searched for the function public.save_class_session with parameters begins_at, ends_at, room_name, target_academy, target_batch, target_session or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":"Perhaps you meant to call the function public.save_class_session(begins_at, class_room, class_status, finishes_at, target_a
+count at that start: 200 []
+tokens true true true
+ids {"acad":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","sunr":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","sat":"3c39abdd-171a-4235-baf4-c964f4f90d08"}
+GET save_class_session signature probe (owner, valid) ...
+owner ok: 200 "9cdb68bd-45de-423f-b7d2-9f358d27c949"
+owner script room: 200 "25f32712-cccd-4f5f-866f-9eede9c92209"
+owner sql room: 200 "da000f4c-97d7-423d-96c8-f65441fcf70f"
+owner 5000 room: 400 {"code":"22023","details":null,"hint":null,"message":"Check class details"}
+owner 101 room: 400 {"code":"22023","details":null,"hint":null,"message":"Check class details"}
+coach2 (other academy) into my batch/academy: 403 {"code":"42501","details":null,"hint":null,"message":"Workspace unavailable"}
+parent: 403 {"code":"42501","details":null,"hint":null,"message":"Workspace unavailable"}
+anon: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function save_class_session"}
+coach2 reads my sessions: 200 []
+parent reads sessions (own child batch): 200 []
+parent direct insert: 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT
+same batch+start twice (different ids), parallel: 200 "110622c7-ff24-4cf5-a909-b6fb63372b00" || 409 {"code":"23505","details":"Key (academy_id, batch_id, starts_at)=(4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7, 3c39abdd-171a-4235-baf4-c964f4f90d08, 2027-02-11 11:30:00+00) already exists.","hint":null,"message":"duplicate key value violates unique constraint \"class_sessions_academy_id_batch_id_starts_at_key\""}
+count at that start: 200 [{"id":"110622c7-ff24-4cf5-a909-b6fb63372b00"}]

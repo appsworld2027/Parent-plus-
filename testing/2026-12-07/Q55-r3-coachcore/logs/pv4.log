@@ -1,0 +1,5 @@
+signed link, no auth header, +0s: 200 image/jpeg 34319b
+same path without token: 400 application/json; charset=utf-8 120b
+public path: 400 application/json; charset=utf-8 98b
+authenticated path no session: 400 application/json; charset=utf-8 124b
+signed link after 84s: 400 application/json; charset=utf-8 110b

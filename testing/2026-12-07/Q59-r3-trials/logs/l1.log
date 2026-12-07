@@ -1,0 +1,15 @@
+MODULE TIMEOUT
+initial: le | Description | Sport | Age group | Location | Price note | Save draft | Publish | Open coach page for parents | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+empty save: {"ok":false,"errs":["Enter a title of ","Write a description of at least 20 characters.","Enter a sport.","Enter an age group.","Enter a location.","Enter a price note."],"status":"Draft"}
+spaces in Listing title: ok=false errs=Enter a title of 
+spaces in Description: ok=false errs=Write a description of at least 20 characters.
+spaces in Sport: ok=false errs=Enter a sport.
+spaces in Age group: ok=false errs=Enter an age group.
+spaces in Location: ok=false errs=Enter a location.
+spaces in Price note: ok=false errs=Enter a price note.
+empty Listing title: ok=false errs=1
+empty Description: ok=false errs=1
+empty Sport: ok=false errs=1
+empty Age group: ok=false errs=1
+empty Location: ok=false errs=1
+empty Price note: ok=false errs=1

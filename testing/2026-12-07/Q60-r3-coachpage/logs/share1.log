@@ -1,0 +1,9 @@
+plain preview buttons: 
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByTestId('update-preview').getByRole('button').first()[22m 
+plain preview buttons=0 preview==text true note: Preview | Bring an apron next class. | Class updates stay inside the app. They are not sent to WhatsApp.
+plain window.open calls=0
+hindi preview buttons=0 preview==text true note: Preview | कक्षा में मिट्टी का काम 🎨 | Class updates stay inside the app. They are not sent to WhatsApp.
+hindi window.open calls=0
+spot row: Farid q60 Clay Juniors · No note yet
+spot row box {"x":33,"y":515.703125,"width":324,"height":46}
+after tap: Coach Plus | Fictional R3 Shared Studio Two |  · Owner | 🔔 | 2 | ☰ | Post update | Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp. | Observation draft | Choose a batch and review exact

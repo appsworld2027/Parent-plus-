@@ -1,0 +1,13 @@
+settings: Coach Plus | Fictional R3 Q52 Pw Studio |  · Owner | 🔔 | ☰ | Settings | Change password | Current password | New password | Confirm password | Use at least 15 characters. A few unrelated words work well. | Save password | Sign out of all devices | Use this if a phone is lost or someone else may know your password. | Sign out of all devices | Your data | Download your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap. | Download my data | Request account closure | Full backup | Download your students, contacts, classes, attendance and notes as one file you keep. | Export my data | Back | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+cp-wrong-current: Your current password was not accepted. Nothing was changed.
+cp-empty-current: Enter your password.
+cp-14: Choose a password with at least 15 characters. A few unrelated words work well.
+cp-mismatch: The passwords do not match.
+cp-over72: Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.
+cp-probe: <script>alert(1) len=32 -> Your new password was saved. Other devices will need to sign in again.
+cp-probe: ' OR 1=1 -- ' OR len=23 -> Your current password was not accepted. Nothing was changed.
+cp-probe: zzzzzzzzzzzzzzzz len=5000 -> Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each.
+cp-429: This request could not finish. Check your connection and try again. Reference: PP-CFUF64-1
+cp-offline: This request could not finish. Check your connection and try again. Reference: PP-CFUF64-2
+cp-offline-fields-kept: 27
+ERR locator.waitFor: Timeout 60000ms exceeded. Call log: [2m  - waiting for getByRole('tab', { name: 'Today', exact: true }) to be visible[22m 

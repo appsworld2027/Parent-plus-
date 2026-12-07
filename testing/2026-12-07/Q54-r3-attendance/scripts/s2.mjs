@@ -1,0 +1,2 @@
+import {openClass,checked} from './h4.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await openClass(p,L,'19:00'); const t=await L.text(p,2500); log(t.split('\n').filter(l=>/signal|Apply|Fill|marked|usual/i.test(l)).join(' / ')); log(JSON.stringify((await L.btns(p)).filter(x=>/Apply|Fill|signal/i.test(x)))); await L.shot(p,'signal-attendance-SC-011','02-coach-sees-suggestion'); }

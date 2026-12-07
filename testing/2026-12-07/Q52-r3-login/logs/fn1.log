@@ -1,0 +1,7 @@
+fn-signedout-send: 401 {"error":"Sign in first"}
+fn-preflight: 200 ok
+fn-parent-stranger-send: 403 {"error":"Not available"}
+fn-parent-key: 200 {"publicKey":"<k>"}
+fn-parent-malformed: 400 {"error":"Invalid request"}
+fn-other-coach-send: 403 {"error":"Not available"}
+holiday-61-direct: 400 {"code":"22023","details":null,"hint":null,"message":"Name must be 1 to 60 characters"}

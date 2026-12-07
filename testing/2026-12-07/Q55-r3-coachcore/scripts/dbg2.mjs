@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coachb'); await L.shot(p,'dbg','state'); log((await L.text(p,1800)).replace(/\n+/g,' | ')); log(JSON.stringify(await L.btns(p)));}

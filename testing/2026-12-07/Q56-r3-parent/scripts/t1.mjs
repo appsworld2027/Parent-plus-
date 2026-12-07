@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ const t=await L.text(page,12000); const i=t.indexOf('Parent connection'); log(t.slice(i,i+900)); await L.shot(page,'setup','approve-state'); log(JSON.stringify((await L.buttons(page)).filter(b=>/verified|Approve|Message|Send/.test(b)))); }

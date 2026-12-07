@@ -1,0 +1,10 @@
+test_id,check,lane_status,review_verdict,note
+trial-requests-X-001,1 completeness and format,PASS,CONFIRMED,"1 line for 1 list row; status PASS; 6 screenshots with test_id prefix exist; 0 format problems"
+trial-requests-X-001,2 evidence audit,PASS,CONFIRMED,"Opened 9 lane screenshots (the lane has only 14 files, no defects): inbox, picker, moved notice, batch card, mark-seen, visitor sent all show what actual_result claims. Side note: visitor-sent-A.png shows 'Your request could not be sent' from an earlier attempt; not explained in RUN_LOG (minor)."
+trial-requests-X-001,3 re-execution: no-batch request gets Add action,PASS,CONFIRMED,"R02/R03: 'Add q64rev Nobatch Zed Test to a batch as a trial request' offered; picker 'Move ... to q59 Trials Batch'"
+trial-requests-X-001,3 re-execution: moved notice and add action gone,PASS,CONFIRMED,"R04: notice 'is now in Trial requests. Propose a time there.', row 'Moved to Trial requests', add button count 0"
+trial-requests-X-001,3 re-execution: batch-form request keeps Move button,PASS,CONFIRMED,"Batch-form request has Move (1) and no Add (0); Move works and button disappears"
+trial-requests-X-001,3 re-execution: batch card lists both as New request,PASS,CONFIRMED,"R05: Students > Batches > Open batch lists both as 'New request'"
+trial-requests-X-001,tel/WhatsApp hand-off (not covered by lane),PASS,COULD NOT CHECK,"Headless Chrome cannot observe hand-off; lane disclosed the caveat; buttons present in screenshots"
+trial-requests-X-001,4 defect quality,PASS,CONFIRMED,"DEFECTS.csv has no rows; nothing to review"
+trial-requests-X-001,5 scope and secrets,PASS,CONFIRMED,"Lane commit 4060591b touches only testing/2026-12-07/Q64-r3-pc010/; secret grep empty"

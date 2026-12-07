@@ -1,0 +1,5 @@
+import {mkClass} from './h3.mjs'; import {openSched as openAtt} from './h6.mjs'; import {checked} from './h4.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const dd=p.getByRole('button',{name:'Discard old draft and continue'}); if(await dd.count()) await dd.click();
+ log(await mkClass(p,'2026-12-07','22:10','23:00')); await openAtt(p,'22:10'); const ev=[]; p.on('request',r=>{ if(r.method()==='POST'&&/save_class/.test(r.url())) ev.push('SAVE'); });
+ log((await L.text(p,1500)).split('\n').filter(l=>/marked|signal|usual|Fill/i.test(l)).join(' / ')); log(JSON.stringify((await L.btns(p)).filter(x=>/Apply|Fill/i.test(x)))); await L.shot(p,'smart-attendance-defaults-X-006','02-fill-button');
+ const f=p.getByRole('button',{name:/Fill usual attendance/}); if(await f.count()){ await f.dblclick({delay:5}); await p.waitForTimeout(800); log('after double-tap Fill: '+await checked(p)); log((await L.text(p,1500)).split('\n').filter(l=>/draft|marked|saved/i.test(l)).slice(0,4).join(' / ')); await L.shot(p,'smart-attendance-defaults-X-024','01-after-double-tap-fill'); log('save calls from fill: '+ev.length); } }

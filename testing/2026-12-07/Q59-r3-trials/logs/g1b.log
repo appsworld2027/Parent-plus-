@@ -1,0 +1,20 @@
+MODULE TIMEOUT
+add q59 Flow A true
+add q59 Flow B true
+add q59 Flow C true
+add q59 Flow D true
+A before: q59 Flow A · New request
+Accept btn for A present before proposal: 0
+A after propose: q59 Flow A · Proposed | Time proposed for q59 Flow A. No place is held.
+A text: Proposed: Saturday 4 pm / Not booked. The parent must confirm. / Send proposed time to q59 Flow A on WhatsApp
+WA popup url: https://api.whatsapp.com/send/?phone=919000059010&text=Hello+from+Fictional+R3+Shared+Studio.+We+can+offer+q59+Flow+A+a+trial+class+in+q59+Trials+Batch+at:+Saturday+4+pm.
+Please+reply+to+confirm.+We+do+not+hold+a+place+until+we+have+heard+from+you.&type=phone_number&app_absent=0
+A after accept: q59 Flow A · Accepted | q59 Flow A: accepted. A seat is held for 48 hours and nobody is enrolled automatically.
+A done-row text: Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone. / q59 Flow A: accepted. A seat is held for 48 hours and nobody is enrolled automatically. / Send proposed time to q59 Flow A on WhatsApp / Reply to q59 Flow A on WhatsApp
+B: q59 Flow B · Waitlisted (number 1) | q59 Flow B: waitlisted. No seat is held and nobody is enrolled automatically.
+C: q59 Flow C · Waitlisted (number 2) | q59 Flow C: waitlisted. No seat is held and nobody is enrolled automatically.
+waitlist helper lines: A free seat is offered to one waiting family at a time, oldest first. / Offer seat to q59 Flow B / Tell q59 Flow B's family their waitlist place
+D: q59 Flow D · Declined | q59 Flow D: declined. No seat is held and nobody is enrolled automatically.
+D done-row: Send proposed time to q59 Flow A on WhatsApp / Accepted. Waiting for the family's reply. / Reply to q59 Flow A on WhatsApp / WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp reply.
+btns for closed D: 
+FINAL q59 Flow B · Waitlisted (number 1) / q59 Flow C · Waitlisted (number 2) / q59 Flow A · Accepted / q59 Flow D · Declined

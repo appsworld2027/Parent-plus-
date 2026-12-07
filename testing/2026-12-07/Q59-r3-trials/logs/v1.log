@@ -1,0 +1,34 @@
+MODULE TIMEOUT
+pn-empty => sent=false parentLen=0 ["Enter your first name."]
+pn-spaces => sent=false parentLen=5 ["Enter your first name."]
+pn-1 => sent=true parentLen=1 
+pn-40 => sent=true parentLen=40 
+pn-100 => sent=true parentLen=40 
+pn-101 => sent=false parentLen=40 ["Your request could not be sent. Please try again later."]
+pn-valid0 => sent=false parentLen=10 ["Your request could not be sent. Please try again later."]
+pn-valid1 => sent=false parentLen=9 ["Your request could not be sent. Please try again later."]
+pn-valid2 => sent=false parentLen=18 ["Your request could not be sent. Please try again later."]
+pn-valid3 => sent=false parentLen=7 ["Your request could not be sent. Please try again later."]
+ph-invalid "0000000001" => sent=true parentLen=5 
+ph-invalid "+91abcde" => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-invalid "" => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-invalid "00000 00001" => sent=true parentLen=5 
+ph-invalid "abcdefghij" => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-invalid-last => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-boundary +10000000 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-boundary +100000000000000 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-boundary +1000000 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-boundary +1000000000000000 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-boundary-last => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+ph-valid +910000000001 => sent=true parentLen=5 
+ph-valid +91 90000 59041 => sent=true parentLen=5 
+ph-valid 9000059042 => sent=true parentLen=5 
+probe-parent 0 => sent=false parentLen=25 ["Your request could not be sent. Please try again later."]
+probe-phone 0 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+probe-parent 1 => sent=false parentLen=32 ["Your request could not be sent. Please try again later."]
+probe-phone 1 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+probe-parent 2 => sent=false parentLen=28 ["Your request could not be sent. Please try again later."]
+probe-phone 2 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+probe-parent 3 => sent=false parentLen=4 ["Your request could not be sent. Please try again later."]
+probe-phone 3 => sent=false parentLen=5 ["Enter a phone number the coach can call, 10 to 13 digits."]
+dialogs 0

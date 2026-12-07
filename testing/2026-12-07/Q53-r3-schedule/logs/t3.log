@@ -1,0 +1,45 @@
+Coach Plus
+Fictional R3 Q53 Studio
+ · Owner
+🔔
+☰
+Schedule
+Class sessions and repeating plans
+Sat, 5 Dec
+Sun, 6 Dec
+Mon, 7 Dec
+Tue, 8 Dec
+Wed, 9 Dec
+Thu, 10 Dec
+Fri, 11 Dec
+Sat, 12 Dec
+Sun, 13 Dec
+Mon, 14 Dec
+Tue, 15 Dec
+Wed, 16 Dec
+Thu, 17 Dec
+Fri, 18 Dec
+Weekly rhythm
+Loading…
+Tue, 8 Dec
+Add a class
+Repeating schedule
+Holidays
+Jump to a date
+Thoughtful teaching starts with the little things.
+⌂
+Today
+▦
+Schedule
++
+Post
+☺
+Students
+₹
+Fees
+["Go back","Checking what needs you","Menu","Sat, 5 Dec","Sun, 6 Dec","Mon, 7 Dec","Tue, 8 Dec","Wed, 9 Dec","Thu, 10 Dec","Fri, 11 Dec","Sat, 12 Dec","Sun, 13 Dec","Mon, 14 Dec","Tue, 15 Dec","Wed, 16 Dec","Thu, 17 Dec","Fri, 18 Dec","Add a class","Repeating schedule","Holidays","Jump to a date","Today","Schedule","Post","Students","Fees"]
+S | Saturday U12 | No upcoming class | S | Sunrise Under-10 | No upcoming class | Tue, 8 Dec | No classes scheduled for 2026-12-08. | Add a class | Repeating schedule | Holidays | Jump to a date | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+["Saturday U12: No upcoming class","Sunrise Under-10: No upcoming class","Add a class","Repeating schedule","Holidays","Jump to a date","Today","Schedule","Post","Students","Fees"]
+ERR locator.click: Error: strict mode violation: getByRole('button', { name: 'Tue, 8 Dec' }) resolved to 3 elements:     1) <button tabindex="0" role="button" type="button" aria-pressed="true" aria-label="Tue, 8 Dec" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1mxhqmb r-rs99b7 r-1777fci r-peo1c r-1s5swlz r-1m1l54l r-14lw9ot r-11mg6pl">…</button> aka getByRole('button', { name: 'Tue, 8 Dec', exact: true })     2) <button tabindex="0" role="button" type="button" aria-label="Saturday U12: Next: Tue, 8 Dec 18:00" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1s367qj r-peo1c">…</button> aka getByRole('button', { name: 'Saturday U12: Next: Tue, 8' })     3) <button tabindex="0" role="button" type="button" aria-label="Sunrise Under-10: Next: Tue, 8 Dec 16:00" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-18u37iz r-1s367qj r-peo1c">…</button> aka getByRole('button', { name: 'Sunrise Under-10: Next: Tue,' })
+Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Weekly rhythm | S | Saturday U12 | Next: Tue, 8 Dec 18:00 | S | Sunrise Under-10 | Next: Tue, 8 Dec 16:00 | Tue, 8 Dec | S | Sunrise Under-10 | 16:00–17:00 · Studio A · 3 children | Scheduled | Instructor: Anil Instructor Test | Attendance for Sunrise Under-10 at 16:00 | Edit class Sunrise Under-10 at 16:00 | Remind families about Sunrise Under-10 at 16:00 | Cancel class Sunrise Under-10 at 16:00 | S | Saturday U12 | 18:00–19:00 · Studio B · 1 child | Scheduled | Attendance for Saturday U12 at 18:00 | Edit class Saturday U12 at 18:00 | Remind families about Saturday U12 at 18:00 | Cancel class Saturday U12 at 18:00 | Add a class | Repeating schedule | Holidays | Jump to a date | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+["Fri, 18 Dec","Saturday U12: Next: Tue, 8 Dec 18:00","Sunrise Under-10: Next: Tue, 8 Dec 16:00","Attendance for Sunrise Under-10 at 16:00","Edit class Sunrise Under-10 at 16:00","Remind families about Sunrise Under-10 at 16:00","Cancel class Sunrise Under-10 at 16:00","Attendance for Saturday U12 at 18:00","Edit class Saturday U12 at 18:00","Remind families about Saturday U12 at 18:00","Cancel class Saturday U12 at 18:00","Add a class","Repeating schedule","Holidays","Jump to a date","Today","Schedule","Post","Students","Fees"]

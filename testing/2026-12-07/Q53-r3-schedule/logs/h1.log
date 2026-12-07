@@ -1,0 +1,26 @@
+JUMP '2026-11-29': Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2026-11-29.
+ERR locator.fill: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByLabel('Class date (YYYY-MM-DD)')[22m 
+JUMP '2026-11-29': Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2026-11-29.
+JUMP '2000-01-01': Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2000-01-01.
+JUMP '2100-12-31': Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2100-12-31. | Holidays
+JUMP '2028-02-29': Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29. | Holidays
+JUMP '1999-12-31': Enter a valid date between 2000 and 2100. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+JUMP '2101-01-01': Enter a valid date between 2000 and 2100. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+JUMP '2027-02-29': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+JUMP '29-11-2026': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+JUMP '2026-13-01': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+JUMP '': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | No classes scheduled for 2028-02-29.
+ADD '2026-11-29': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata).
+ADD '2000-01-01': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata).
+ADD '2100-12-31': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata).
+ADD '2028-02-29': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata).
+ADD '1999-12-31': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+ADD '2101-01-01': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+ADD '2027-02-29': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+ADD '29-11-2026': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+ADD '2026-13-01': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+ADD '': Enter dates as YYYY-MM-DD and times as HH:MM. | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Enter the date as YYYY-MM-DD, for example 2026-12-24.
+12:08:07.753 DONE 200 /rest/v1/rpc/add_academy_holiday "6242231e-811a-4259-975e-1d5777700762"
+12:08:10.049 DONE 200 /rest/v1/rpc/add_academy_holiday "cbd023f2-c8f1-459a-96a0-8d5efd702693"
+12:08:12.308 DONE 200 /rest/v1/rpc/add_academy_holiday "7ac9f519-232b-4103-884e-19d31fe02234"
+12:08:14.553 DONE 200 /rest/v1/rpc/add_academy_holiday "87f68817-fd60-4ea4-9c35-6b2959a72285"

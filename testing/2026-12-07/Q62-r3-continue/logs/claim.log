@@ -1,0 +1,2 @@
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Connect a coach', exact: true })[22m 
+claim sent

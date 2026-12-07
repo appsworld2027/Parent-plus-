@@ -1,0 +1,4 @@
+MODE stall: result=ERROR shown after 30 s; roster requests seen by route=2 (call 1 at +48 ms; call 2 at +15046 ms)
+screen: Your roster could not be loaded. Check the connection and retry. Reference: PP-LAC2C8-4 | 9 children · 9 batches | Your roster could not be loaded. Check the connection and retry. Reference: PP-LAC2C8-4 | Roster5 Test | Roster2 Test | Roster1 Test | Roster7 Test | Roster8 Test
+buttons enabled: AddStudent=true Refresh=true
+after unroute + Refresh roster: roster loads

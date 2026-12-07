@@ -1,0 +1,15 @@
+blank: typed 0 held 0 -> Write an observation before recording it. | 0/10,000 characters | Skills worked on (you choose; none are generated) | Clay Juniors · recorded
+ERR locator.selectOption: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByLabel('Feedback batch', { exact: true })[22m 
+ERR locator.selectOption: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByLabel('Feedback batch', { exact: true })[22m 
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: /^(Discard|Confirm|Yes)/ }).first()[22m [2m    - locator resolved to <button tabindex="0" role="button" type="button" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-t23y2h r-1777fci r-peo1c r-ywh0we r-3pj75a r-1wczczp">…</button>[22m
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('tab', { name: 'Post', exact: true })[22m [2m    - locator resolved to <div role="tab" tabindex="0" aria-label="Post" aria-current="page" aria-selected="true" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-t23y2h r-13awgt0 r-z5qs1h r-1777fci r-1pl7oy7 r-bcqeeo r-1wczczp">…</div>[22m
+spaces: typed 5 held 5 -> Write an observation before recording it. | 5/10,000 characters | Skills worked on (you choose; none are generated) | Clay Juniors · recorded
+one: typed 1 held 1 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 1/10,000 characters
+max10000: typed 10000 held 10000 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 10000/10,000 characters
+over10001: typed 10001 held 10000 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 10000/10,000 characters
+hindi: typed 9 held 9 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 9/10,000 characters
+accent: typed 18 held 18 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 18/10,000 characters
+script: typed 25 held 25 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 25/10,000 characters
+sql: typed 32 held 32 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 32/10,000 characters
+img: typed 28 held 28 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 28/10,000 characters
+formula: typed 4 held 4 -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | 4/10,000 characters

@@ -1,0 +1,7 @@
+999999 attempt: That is more than the balance. Overpayment rules are not decided (D-23). | Clay Juniors · amount fixed at ₹1,500 · due Thu 10 Dec | Balance ₹1,399.99
+pay 1399.99: Manual cash payment dated 2026-12-07. Amount: ₹1,399.99. => Balance ₹0
+receipts listed: 4
+receipt amounts: ["Amount received: ₹0.01"]
+RECEIPT TEXT: ou | Hide receipt | Fictional R3 Q57 Studio — Fee receipt | Receipt no: RCPT-E3559D22 | Student: Kiara Test | Batch: Clay Juniors | Fee month: 2026-12 | Amount received: ₹0.01 | Date: 2026-12-07 | Method: CASH | Share receipt RCPT-E3559D22 | No parent phone number on file. Use Share, or add a number in Students. | Reverse | ₹100 | 2026-12-07 · Cash | Recorded Mon 7 Dec, 18:43 · by you | View receipt
+wa btn 0
+[end]

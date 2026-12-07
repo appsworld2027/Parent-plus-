@@ -1,0 +1,4 @@
+parent request excused Ria: 200 "d78bbad6-7b14-440b-8fd5-5c609f408ffa"
+parent request again (dup): 400 {"code":"22023","details":null,"hint":null,"message":"A make-up was already requested for this class"}
+parent request for Kiara (absent? not own child): 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+Make-up requests | Private to you. A make-up does not change attendance or the class that was missed. Families see your proposal in the app only. | Ria Test · excused · waiting for a class | Add a make-up class below first. | Add a make-up class | Date | Time | Capacity | Already booked | Add make-up class | Announce to this class | 1 family will be told in the app. | 1 connected guardian | 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | 0 of 500 | Send announcement | Venue and rent | Priva

@@ -1,0 +1,14 @@
+hd-add-2: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-add-1: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-impossible: Enter the date as YYYY-MM-DD, for example 2026-12-24. | Add holiday || listed=73
+hd-blank-name: Enter a name for the holiday. | Add holiday || listed=73
+hd-61: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-60: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-duplicate: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-xss: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-long-5000: Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=73
+hd-dbl-requests: 1
+hd-cap-ok-count: 27 firstRefusal=27: 400 {"code":"22023","details":null,"hint":null,"message":"Too many holidays"}
+hd-remove-btns: 0
+hd-load-fail: Coach Plus | Fictional R3 Q52 Studio |  · Owner || listed=0
+hd-tryagain: 0

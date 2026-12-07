@@ -1,0 +1,1 @@
+cap-probe: {"ok":100,"first":"100: 400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Too many open cases; close some first\"}","ids":[{"id":"dec0fd36-789e-4c4e-b06a-3dd29f57c95e"}]}

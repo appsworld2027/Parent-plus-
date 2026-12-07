@@ -1,0 +1,4 @@
+MANY: Your holidays | Holiday added. | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25 | 2027-02-01 · H1 (fictional Q62) | Remove H1 (fictional Q62) 2027-02-01 | 2027-02-02 · H2 (fictional Q62) | Remove H2 (fictional Q62) 2027-02-02
+EMPTY: Your holidays | Removed Christmas (fictional Q62). | No holidays saved.
+FAIL add: Could not save. That date may already be a holiday, or you have 100 saved.
+CONSOLE: error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)

@@ -1,0 +1,289 @@
+[
+ {
+  "tag": "A-street",
+  "field": "area",
+  "value": "street",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-flat",
+  "field": "area",
+  "value": "flat",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-house",
+  "field": "area",
+  "value": "house",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-plot",
+  "field": "area",
+  "value": "plot",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-apartments",
+  "field": "area",
+  "value": "apartments",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-society",
+  "field": "area",
+  "value": "society",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-avenue",
+  "field": "area",
+  "value": "avenue",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-villa",
+  "field": "area",
+  "value": "villa",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-tower",
+  "field": "area",
+  "value": "tower",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-560001",
+  "field": "area",
+  "value": "560001",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-near_my_home",
+  "field": "area",
+  "value": "near my home",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-Flat_4B_MG_Road",
+  "field": "area",
+  "value": "Flat 4B, MG Road",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-House_Lane",
+  "field": "area",
+  "value": "House Lane",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-Sunrise_Apartments",
+  "field": "area",
+  "value": "Sunrise Apartments",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-Green_Park_Society",
+  "field": "area",
+  "value": "Green Park Society",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-12_MG_Road",
+  "field": "area",
+  "value": "12 MG Road",
+  "saved": false,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "tag": "A-ok-city",
+  "field": "area",
+  "value": "Koramangala, Bengaluru",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "C-about-phone",
+  "field": "about",
+  "value": "q60 weekend classes. Call 98765 43210 now",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-about-phone-plus",
+  "field": "about",
+  "value": "q60 weekend classes. +91 98765 43210",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-about-email",
+  "field": "about",
+  "value": "q60 weekend classes. me at tutor@example.test",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-about-flat",
+  "field": "about",
+  "value": "q60 weekend classes. Classes at flat 4B near the p",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-about-road",
+  "field": "about",
+  "value": "q60 weekend classes. 12 MG Road classes",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-about-link",
+  "field": "about",
+  "value": "q60 weekend classes. see https://example.test/page",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-phone",
+  "field": "activity",
+  "value": "Call 98765 43210 now",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-phone-plus",
+  "field": "activity",
+  "value": "+91 98765 43210",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-email",
+  "field": "activity",
+  "value": "me at tutor@example.test",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-flat",
+  "field": "activity",
+  "value": "Classes at flat 4B near the park",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-road",
+  "field": "activity",
+  "value": "12 MG Road classes",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-activity-link",
+  "field": "activity",
+  "value": "see https://example.test/page",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-phone",
+  "field": "price",
+  "value": "Call 98765 43210 now",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-phone-plus",
+  "field": "price",
+  "value": "+91 98765 43210",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-email",
+  "field": "price",
+  "value": "me at tutor@example.test",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-flat",
+  "field": "price",
+  "value": "Classes at flat 4B near the park",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-road",
+  "field": "price",
+  "value": "12 MG Road classes",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "C-price-link",
+  "field": "price",
+  "value": "see https://example.test/page",
+  "saved": false,
+  "err": "Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example \"ages 3 to 5\"."
+ },
+ {
+  "tag": "P-Rs_1500_20",
+  "field": "price",
+  "value": "Rs 1500 - 2000 per month",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "P-2024_2025_te",
+  "field": "price",
+  "value": "2024-2025 term price 1500",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "P-Fictional_1_",
+  "field": "price",
+  "value": "Fictional 1,500 per month",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "P-Fictional_15",
+  "field": "price",
+  "value": "Fictional 1500 per month (9 digits 123456789)",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "S-spelled",
+  "field": "about",
+  "value": "q60 classes: nine eight seven six five four three ",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "tag": "S-spelled",
+  "field": "about",
+  "value": "q60 classes: call nine eight seven six five four t",
+  "saved": true,
+  "err": ""
+ }
+]

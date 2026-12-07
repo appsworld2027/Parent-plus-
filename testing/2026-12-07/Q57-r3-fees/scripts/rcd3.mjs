@@ -1,0 +1,7 @@
+export default async function({page,L,log}){
+  const p=page; await p.addInitScript(()=>{ window.open=(u)=>{ (window.__opened=window.__opened||[]).push(String(u)); return null; }; });
+  let first=true; const at=async(iso)=>{ if(first){ await L.shiftClock(p,iso); first=false; } else await p.clock.setFixedTime(new Date(iso)); await p.reload({waitUntil:'domcontentloaded'}); await p.waitForTimeout(9000); };
+  for(const [iso,tag] of [['2027-01-18T00:01:00+05:30','jan18-0001'],['2027-01-18T10:00:00+05:30','jan18-1000']]){ await at(iso); await L.openFees(p); await p.waitForTimeout(3000); await p.getByRole('button',{name:'Overdue · all months',exact:true}).click().catch(()=>{}); await p.waitForTimeout(4000);
+    const b=p.getByRole('button',{name:/Open invoice for Ria Test/}); const n=await b.count(); log(`FRM ${tag}: Ria rows ${n}`); if(!n){ log((await L.text(p,1200)).replace(/\n/g,' | ').slice(0,300)); continue; }
+    await b.first().click(); await p.waitForTimeout(2500); await p.evaluate(()=>{window.__opened=[];}); const r=p.getByRole('button',{name:'Remind parent on WhatsApp',exact:true}); if(await r.count()){ await r.click(); await p.waitForTimeout(1500); const o=(await p.evaluate(()=>window.__opened||[]))[0]||'none'; if(o==='none') log('after click: '+(await L.text(p,1800)).replace(/\n/g,' | ').slice(0,700)); log(`FRM ${tag}: `+decodeURIComponent(o).replace(/\n/g,' / ').slice(0,300)); } else log('no remind btn '+JSON.stringify((await L.buttons(p)).slice(0,14))); await L.shot(p,'fee-reminders-X-016','edge3-'+tag); }
+}

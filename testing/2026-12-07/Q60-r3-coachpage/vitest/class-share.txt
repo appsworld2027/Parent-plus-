@@ -1,0 +1,32 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-01 chips are fixed and short; tapNote joins known ids in order, ignores unknown and duplicates 2ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-02 notice candidates: only present/late, spotlight order, max 3, absent never offered 26ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-03 nobody present means nobody offered; empty roster is fine 0ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-04 the template update has class, date and a count; no child name; fits the limit 1ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-05 validation: empty, 500 ok, 501 refused 12ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-06 name guard: whole names and name parts of 3+ letters, case-insensitive, shared first names too 9ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-07 only the exact academy/class names are exempt; a child sharing a word with them is still blocked 9ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-07b hyphen, accents and decomposed Unicode do not slip through 3ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-07c names from the whole academy count, not only this class (caller passes all names) 1ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-12 one observation id per child and note: reused for an identical retry, fresh when the taps changed 0ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-09 drafter result is used; a failing or empty drafter leaves a manual path, never throws 0ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-10 a drafter that names a child is not trusted: text is kept but validation refuses to share 0ms
+ ✓ tests/class-share.test.ts > class share rules (slice C) > CS-11 saveTapNotes: children without taps are skipped; one failure keeps only that child; retry does not repeat saved 1ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > SPOT-01 exactly 3 of 5; 1 present gives 1; late counts as here; ties broken by name 1ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > SPOT-02 everyone already noted today: nobody offered (no repeat pestering) 1ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > SPOT-03 performance: 500 present children are ranked in well under a second 3ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > PRIV-01 template for 0, 1 and many children never contains a name, status or observation 1ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > PRIV-02 tap sentences never reach the group text or link 0ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > TIME-01 midnight edge: the date comes only from the supplied class date, not the clock 0ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > UNI-01 Unicode text (Hindi, Tamil, emoji) passes and is encoded, round-tripping through the link 5ms
+ ✓ tests/class-share.test.ts > class share rules: sub-feature edges > CS-13 a drafter that returns more than 500 characters is cut to 500 0ms
+ ✓ tests/class-share.test.ts > independent review fixes (name guard) > RV-1 an allowed class name only exempts whole words, not part of a child name 2ms
+ ✓ tests/class-share.test.ts > independent review fixes (name guard) > RV-2 two-letter name parts are blocked 3ms
+
+ Test Files  1 passed (1)
+      Tests  23 passed (23)
+   Start at  16:32:59
+   Duration  406ms (transform 48%, tests 36%, import 12%, worker 4%)
+

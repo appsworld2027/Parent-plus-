@@ -1,0 +1,7 @@
+export default async function({page,L,log}){
+  const p=page; let first=true; const at=async(iso)=>{ if(first){ await L.shiftClock(p,iso); first=false; } else await p.clock.setFixedTime(new Date(iso)); await p.reload({waitUntil:'domcontentloaded'}); await p.waitForTimeout(9000); };
+  for(const [iso,tag] of [['2027-01-15T23:59:00+05:30','jan15-2359'],['2027-01-16T00:01:00+05:30','jan16-0001'],['2027-01-31T23:59:00+05:30','jan31-2359'],['2027-02-01T00:01:00+05:30','feb1-0001']]){ await at(iso); await L.openFees(p); await p.waitForTimeout(2500); await p.getByRole('button',{name:'Overdue · all months',exact:true}).click().catch(()=>{}); await p.waitForTimeout(3000);
+    const b=p.getByRole('button',{name:/Open invoice for Aarav Test/}); if(!(await b.count())){ log(tag+' no Aarav row'); continue; } await b.first().click(); await p.waitForTimeout(2500);
+    await p.getByRole('button',{name:'Record manual payment',exact:true}).click(); await p.waitForTimeout(1200); await p.getByLabel('Amount received (₹)').fill('100'); await p.getByRole('button',{name:/Review manual payment/}).click(); await p.waitForTimeout(1500);
+    const t=(await L.text(p,2500)).replace(/\n/g,' | '); const m=t.match(/dated [0-9-]+|Date[^|]{0,40}/g); log(`CF ${tag}: `+JSON.stringify(m)+' header '+(t.match(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? \d+ \w+/)||[''])[0]); await L.shot(p,'core-fees-X-029','edge-pay-date-'+tag); }
+}

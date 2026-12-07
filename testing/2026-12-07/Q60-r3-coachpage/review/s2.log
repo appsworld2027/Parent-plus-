@@ -1,0 +1,69 @@
+QS blank alert= Enter a class name, up to 100 characters. created= false
+QS spaces alert= Enter a class name, up to 100 characters. created= false
+QS name101 alert= Enter a class name, up to 100 characters. created= false
+QS t2500 alert= Enter the start time as hours and minutes, for example 16:30. created= false
+QS t1630 alert= Enter the start time as hours and minutes, for example 16:30. created= false
+QS tempty alert= Enter the start time as hours and minutes, for example 16:30. created= false
+QS nokids alert= Add at least one child so you can mark attendance. created= false
+QS 13kids alert= Add up to 12 children now; you can add more later. created= false
+QS kid101 alert= Each child name must be 100 characters or fewer. created= false
+QS create -> Coach Plus | Fictional R3 Q60-review Studio |  · Owner | 🔔 | ☰ | YOUR TEACHING SCHEDULE | Class attendance | Dates and times use Asia/Kolkata. | q60 review Clay | 2026-12-07 17:30 – 18:30 | Class photos, videos and consent | Showing saved class attendance · 0/3 marked | Mark all present | Aarav | present | late | absent | excused | Li Wei | present | late | absent | excused | Ria | present | late | absent | excused | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Thoughtful teaching starts with the lit
+base saved=true msg="Your page was not saved. Your entries ar" err=""
+act-empty saved=false msg="" err="Activity: enter 1 to 60 characters."
+act-spaces saved=false msg="" err="Activity: enter 1 to 60 characters."
+act-61 saved=false msg="" err="Activity: enter 1 to 60 characters."
+age-empty saved=false msg="" err="Age group: enter 1 to 60 characters."
+age-spaces saved=false msg="" err="Age group: enter 1 to 60 characters."
+age-61 saved=false msg="" err="Age group: enter 1 to 60 characters."
+X053-about-phone saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-about-p91 saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-about-email saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-about-flat saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-about-road saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-about-link saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-phone saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-p91 saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-email saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-flat saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-road saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-activity-link saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-phone saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-p91 saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-email saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-flat saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-road saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X053-price-link saved=false msg="" err="Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and ti"
+X052-street saved=false msg="" err="Use your area or city only, not a street address."
+X052-flat saved=false msg="" err="Use your area or city only, not a street address."
+X052-house saved=false msg="" err="Use your area or city only, not a street address."
+X052-plot saved=false msg="" err="Use your area or city only, not a street address."
+X052-apartments saved=false msg="" err="Use your area or city only, not a street address."
+X052-society saved=false msg="" err="Use your area or city only, not a street address."
+X052-avenue saved=false msg="" err="Use your area or city only, not a street address."
+X052-villa saved=false msg="" err="Use your area or city only, not a street address."
+X052-tower saved=false msg="" err="Use your area or city only, not a street address."
+X052-560001 saved=false msg="" err="Use your area or city only, not a street address."
+X052-near my house saved=false msg="" err="Use your area or city only, not a street address."
+X052-ok-city saved=true msg="Your page was not saved. Your entries ar" err=""
+X050-act-Ria saved=false msg="" err="Do not name children on this page."
+X050-about-Aarav saved=false msg="" err="Do not name children on this page."
+X050-area-Li saved=false msg="" err="Do not name children on this page."
+X050-price-KIARA saved=false msg="" err="Do not name children on this page."
+X050-age-Wei saved=false msg="" err="Do not name children on this page."
+X050-lily-ok saved=true msg="Your page was not saved. Your entries ar" err=""
+X016-area-a saved=false msg="" err="Area or city: enter 2 to 80 characters."
+X016-area-80 saved=true msg="Your page was not saved. Your entries ar" err=""
+X016-area-120 saved=false msg="" err="Area or city: enter 2 to 80 characters."
+X019-price-121 saved=true msg="Your page was not saved. Your entries ar" err=""
+price len after 120
+X020-about-601 saved=true msg="Your page was not saved. Your entries ar" err=""
+about len after 600
+CP04d-spelled saved=true msg="Your page was not saved. Your entries ar" err=""
+uni-age saved=true msg="Your page was not saved. Your entries ar" err=""
+uni-age saved true reload {"age":"","area":"","price":""}
+uni-area saved=true msg="Your page was not saved. Your entries ar" err=""
+uni-area saved true reload {"age":"","area":"","price":""}
+uni-price saved=true msg="Your page was not saved. Your entries ar" err=""
+uni-price saved true reload {"age":"","area":"","price":""}
+uni-all saved=true msg="Your page was not saved. Your entries ar" err=""
+uni-all saved true reload {"age":"","area":"","price":""}

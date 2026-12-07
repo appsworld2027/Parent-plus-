@@ -1,0 +1,15 @@
+focused: Edit class Sunrise Under-10 at 11:00 [BUTTON] outline=none 3px shadow=no
+after Enter on Edit class: Instructor for this class (optional, leave blank to use the batch's)|Save class
+TAB ORDER: Class batch [SELECT] outline=solid 2px shadow=no -> Create a batch here [BUTTON] outline=solid 2px shadow=no -> Start date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> Start date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> Start date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> Start date (YYYY-MM-DD) [INPUT] outline=none 3px shadow=no -> Start time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> Start time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> Start time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> Start time (HH:MM, 24 hour) [INPUT] outline=none 3px shadow=no -> End time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> End time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> End time (HH:MM, 24 hour) [INPUT] outline=solid 2px shadow=no -> End time (HH:MM, 24 hour) [INPUT] outline=none 3px shadow=no
+TAB TO SAVE: Class room or location [INPUT] outline=solid 2px shadow=no -> Instructor for this class (optional, leave bl [INPUT] outline=solid 2px shadow=no -> Hide extra class settings [BUTTON] outline=solid 2px shadow=no -> End date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> End date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> End date (YYYY-MM-DD) [INPUT] outline=solid 2px shadow=no -> End date (YYYY-MM-DD) [INPUT] outline=none 3px shadow=no -> Class status scheduled [DIV] outline=solid 2px shadow=no
+RESULT: 
+focus after save: Class status scheduled [DIV] outline=solid 2px shadow=no
+shows: Instructor: Lost Response Instructor Test
+focused: Edit class Sunrise Under-10 at 11:00 [BUTTON] outline=none 3px shadow=no
+after Enter on Edit class: Instructor for this class (optional, leave blank to use the batch's)|Save class
+TAB STOPS to instructor: 16 ; distinct: Class batch [SELECT] > Create a batch here [BUTTON] > Start date (YYYY-MM-DD) [INPUT] > Start time (HH:MM, 24 hour) [INPUT] > End time (HH:MM, 24 hour) [INPUT] > Class room or location [INPUT] > Instructor for this class (optional, leave bl [INPUT]
+TAB STOPS to Save: 8 ; last: Save class [BUTTON] outline=solid 2px shadow=no
+RESULT: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+focus after save: ✓ Class saved
+Class saved. 2026-12-14 11:00 – [BODY] outline=none 3px shadow=no
+shows: Instructor: Keyboard Only Instructor Test

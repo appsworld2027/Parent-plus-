@@ -1,0 +1,7 @@
+val=a
+Already booked | Announce to this class | 1 family will be told in the app. | 1 of 500 | Sent to 1 family in the app. | Send announcement | Retry failed only: families already told are never sent it twice. | Retry failed deliveries
+dis now true
+dis b false
+dis 500 false
+dis zoe false
+Already booked | Announce to this class | 1 family will be told in the app. | 1 connected guardian | 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | 8 of 500 | Send announcement

@@ -1,0 +1,16 @@
+export default async function({page,L,log}){
+  const p=page; await p.addInitScript(()=>{ window.open=(u)=>{ (window.__opened=window.__opened||[]).push(String(u)); return null; }; });
+  let first=true; const at=async(iso)=>{ if(first){ await L.shiftClock(p,iso); first=false; } else await p.clock.setFixedTime(new Date(iso)); await p.reload({waitUntil:'domcontentloaded'}); await p.waitForTimeout(8500); };
+  const needs=async()=>{ const t=await L.text(p,4000); const i=t.indexOf('Needs you'); return t.slice(i,i+150).replace(/\n/g,' | '); };
+  // (c) needs-you due-today rule: invoice due 2026-12-10
+  for(const [iso,tag] of [['2026-12-10T23:59:00+05:30','due-today-2359'],['2026-12-11T00:01:00+05:30','overdue-0001']]){ await at(iso); log(`NYF ${tag}: `+await needs()); await L.shot(p,'needs-you-fees-overdue-X-010','edge-'+tag); if(tag==='due-today-2359') await L.shot(p,'M2-41-SC-023','01-nothing-overdue-due-today'); }
+  // (a) payment form default date
+  for(const [iso,tag] of [['2026-12-15T23:59:00+05:30','a-1559'],['2026-12-16T00:01:00+05:30','b-0001']]){ await at(iso); await L.openFees(p); await p.getByRole('button',{name:'Overdue · all months',exact:true}).click().catch(()=>{}); await p.waitForTimeout(1500); await p.getByRole('button',{name:/Open invoice for Kiara Test|Open invoice for Aarav Test/}).first().click().catch(()=>{}); await p.waitForTimeout(1500);
+    const bt=await p.getByRole('button',{name:'Record manual payment',exact:true}).count(); log(`CF ${tag}: record btn ${bt}`);
+    // use Record fee path for a student without invoice? use Dec Kiara paid -> use list 'Record fee for'
+  }
+  // (b) reminder ladder boundary 7 -> 8 days (due Dec 10): Dec 17 23:59 vs Dec 18 00:01
+  for(const [iso,tag] of [['2026-12-17T23:59:00+05:30','day7-2359'],['2026-12-18T00:01:00+05:30','day8-0001']]){ await at(iso); await L.openFees(p); await p.getByRole('button',{name:'Overdue · all months',exact:true}).click().catch(()=>{}); await p.waitForTimeout(1500); const b=p.getByRole('button',{name:/Open invoice for/}); if(!(await b.count())){ log('no overdue invoice left'); continue; } await b.first().click(); await p.waitForTimeout(2000); await p.evaluate(()=>{window.__opened=[];}); const r=p.getByRole('button',{name:'Remind parent on WhatsApp',exact:true}); log(`FRM ${tag}: remind btn ${await r.count()}`); if(await r.count()){ await r.click(); await p.waitForTimeout(1500); const o=(await p.evaluate(()=>window.__opened||[]))[0]||'none'; log(`FRM ${tag}: `+decodeURIComponent(o).replace(/\n/g,' / ').slice(0,200)); } await L.shot(p,'fee-reminders-X-016','edge-'+tag); }
+  // (d) monthly report month end
+  for(const [iso,tag] of [['2026-12-31T23:59:00+05:30','dec31-2359'],['2027-01-01T00:01:00+05:30','jan1-0001']]){ await at(iso); await p.getByRole('tab',{name:'Students',exact:true}).click(); await p.waitForTimeout(2000); const sb=p.getByRole('button',{name:'Students',exact:true}); if(await sb.count()) await sb.click().catch(()=>{}); await p.waitForTimeout(800); await p.getByRole('button',{name:'View profile for Ria Test',exact:true}).click(); await p.waitForTimeout(3500); log(`MPR ${tag}: `+JSON.stringify((await L.buttons(p)).filter(x=>/^Prepare/.test(x)))); await L.shot(p,'monthly-progress-report-X-015','edge-'+tag); }
+}

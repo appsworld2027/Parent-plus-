@@ -1,0 +1,8 @@
+before-remove-classes: 200 []
+remove-btn: 1
+yes-btn: 1
+owner-list-after: qa-r3-q52-staff2@example.test · Active | Q52 Clay Juniors · access until 6 Jan 2027 | Remove qa-r3-q52-staff2@example.test | qa-r3-q52-staff@example.test · Removed | Q52 Clay Juniors · removed 7 Dec 2
+after-remove-my-access: 200 null
+after-remove-classes: 200 []
+after-remove-roster: 403 {"code":"42501","details":null,"hint":null,"message":"Class unavailable"}
+assistant-ui-after-reload: Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Academy name: 0 of 100 characters. | Starting with INR and Asia

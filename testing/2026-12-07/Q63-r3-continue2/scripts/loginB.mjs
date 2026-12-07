@@ -1,0 +1,1 @@
+export default async function({S,L,log,mk,signIn}){ const o=await mk('coachB',[1280,800]); S.coachB.page=o.page; await signIn(o.page,'coach',L.emailFor('coach')); log('coachB signed in (same coach, 2nd device)'); }

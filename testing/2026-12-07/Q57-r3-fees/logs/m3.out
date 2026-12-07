@@ -1,0 +1,4 @@
+prepare btn count 1
+REPORT UNDER FAULT: no report text;  ## ERRTEXT:  Safety facts could not load. Do not assume there are none.  //  Parent connection could not load. Reload the profile to check.  //  Consent could not load. Do not assume it is withdrawn or given.  //  The safety note could not load. Reference: safety-load. Try again later; do not assume there is no note.  //  Messages could not be loaded. Nothing was changed.  //  Try again  //  Check-in could no
+failed reads: ["student_safety_notes","parent_coach_links","coach_media_consents","parent_feedback_handoffs","coach_photos","enrolments","class_sessions"]
+[end]

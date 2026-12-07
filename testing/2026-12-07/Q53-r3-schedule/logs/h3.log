@@ -1,0 +1,15 @@
+before: Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Weekly rhythm | S | Saturday U12 | No upcoming class | S | Sunrise Under-10 | Next: Tue, 8 Dec 16:00 | Thu, 10 Dec
+MARK: Remind families about Sunrise Under-10 at 16:00 | Cancel class Sunrise Under-10 at 16:00 | Holidays | Holidays | Marking Thu, 10 Dec as a holiday cancels its scheduled classes and tells families. | Note to families (optional, up to 200 characters) | Mark this day as a holiday | Your holidays | Dates your classes are off. Repeating classes skip them. Nothing is cancelled for you. | Add holiday
+
+no remove btn
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('tab', { name: 'Schedule', exact: true })[22m [2m    - locator resolved to <div role="tab" tabindex="0" aria-current="page" aria-selected="true" aria-label="Schedule" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-t23y2h r-13awgt0 r-z5qs1h r-1777fci r-1pl7oy7 r-bcqeeo r-1wczczp">…</div>[22m
+MARK: Holiday set: 1 class cancelled. 1 family notice could not be sent. | Holiday set: 1 class cancelled. 1 family notice could not be sent. | Families have not been told yet | The schedule change is saved, but 1 notice could not be sent. | Send notice to families | Cancelled | Cancelled: Holiday | Families have not been told about this change. | Send notice to 3 families | Holidays | Holidays | Marking Thu, 10 Dec as a holiday cancels its scheduled classes and tells families.
+Remove Fictional Q53 boundary 2000-01-01 ; Remove Fictional Q53 boundary 2026-11-29 ; Remove Fictional Q53 Day 2026-12-10 ; Remove Fictional Q53 boundary 2028-02-29 ; Remove Fictional Q53 boundary 2100-12-31
+after remove: Holiday set: 1 class cancelled. 1 family notice could not be sent. | Holiday set: 1 class cancelled. 1 family notice could not be sent. | Cancelled: Holiday | Holidays | Holidays | Marking Thu, 10 Dec as a holiday cancels its scheduled classes and tells families. | Mark this day as a holiday | Your holidays
+10 Dec after: Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Weekly rhythm | S | Saturday U12 | No upcoming class | S | Sunrise Under-10 | Next: Tue, 8 Dec 16:00 | Families have not been told yet
+12:11:31.472 REQ POST /rest/v1/rpc/cancel_class {"target_session":"ac2cd6af-9053-41b1-980b-41a240cd8eb7","reason":"Holiday"}
+12:11:31.763 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","message":"Holiday: no Sunrise Under-10 class on Thu 10 Dec."}
+12:11:31.763 DONE 200 /rest/v1/rpc/cancel_class true
+12:11:32.131 DONE 500 /rest/v1/rpc/post_batch_announcement {"code":"54000","details":null,"hint":null,"message":"Too many messages to this batch. Try again later."}
+12:11:35.614 REQ POST /rest/v1/rpc/remove_academy_holiday {"target_holiday":"5a1ddf41-70ec-4c10-bec8-5964c27d5310"}
+12:11:35.942 DONE 200 /rest/v1/rpc/remove_academy_holiday true

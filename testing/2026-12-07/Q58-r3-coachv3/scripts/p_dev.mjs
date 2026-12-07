@@ -1,0 +1,8 @@
+import * as H from './h5.mjs'; import fs from 'node:fs';
+export default async function({parent:page,L,log,q}){ await page.reload({waitUntil:'networkidle'}); await page.getByRole('tab',{name:/Home|Explore/}).first().waitFor({timeout:40000}); await page.waitForTimeout(2500);
+  await page.getByRole('button',{name:'Add a child'}).first().click(); await page.getByLabel('Child name',{exact:true}).fill('Dev Q58 Test'); await page.getByRole('button',{name:'Save child',exact:true}).click(); await page.getByRole('tab',{name:'Choose child Dev Q58 Test',exact:true}).waitFor({timeout:40000}); log('Dev added');
+  const code=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q58/code2.txt','utf8').trim();
+  await page.getByRole('tab',{name:'Parent Explore',exact:true}).click(); await page.getByRole('button',{name:'Connect a coach',exact:true}).click();
+  await page.getByLabel('Child receiving this feedback',{exact:true}).selectOption({label:'Dev Q58 Test'}); await page.getByLabel('Coach invitation code',{exact:true}).fill(code);
+  await page.getByRole('button',{name:'Review coach invitation',exact:true}).click(); await page.waitForTimeout(5000); await page.getByRole('checkbox',{name:'This is the right coach and child',exact:true}).click();
+  await page.getByRole('button',{name:'Request coach approval',exact:true}).click(); await page.getByText(/Connection request sent\./).waitFor({timeout:30000}); log('claim for Dev sent'); await H.shot(page,'coach-w1-families-SC-016','01-parent-claims-wrong-child-Dev'); log((await H.text(page,3000)).split('\n').filter(l=>/Waiting|request|approval|Dev/i.test(l)).slice(0,5).join('|')); }

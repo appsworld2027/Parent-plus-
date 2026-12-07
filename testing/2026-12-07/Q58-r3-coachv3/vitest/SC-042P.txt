@@ -1,0 +1,9 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  13:17:16
+   Duration  2.85s (tests 96%, transform 2%, import 2%)
+

@@ -1,0 +1,8 @@
+focused: Edit class Sunrise Under-10 at 11:00 [BUTTON] outline=none 3px shadow=no
+after Enter on Edit class: Instructor for this class (optional, leave blank to use the batch's)|Save class
+TAB STOPS to instructor: 16 ; distinct: Class batch [SELECT] > Create a batch here [BUTTON] > Start date (YYYY-MM-DD) [INPUT] > Start time (HH:MM, 24 hour) [INPUT] > End time (HH:MM, 24 hour) [INPUT] > Class room or location [INPUT] > Instructor for this class (optional, leave bl [INPUT]
+TAB STOPS to Save: 8 ; last: Save class [BUTTON] outline=solid 2px shadow=no
+RESULT: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+focus after save: ✓ Class saved
+Class saved. 2026-12-14 11:00 – [BODY] outline=none 3px shadow=no
+shows: Instructor: Keyboard Only Instructor Test

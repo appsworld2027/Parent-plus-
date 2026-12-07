@@ -1,0 +1,2 @@
+import {bigPage} from './big.mjs'; 
+export default async function(c){ const {L,log}=c; const p=await bigPage(c,L); await p.getByRole('tab',{name:'Schedule',exact:true}).click(); await p.waitForTimeout(5000); const t=await L.text(p,2500); log(t.replace(/\n+/g,' | ').slice(0,1500)); log(JSON.stringify((await L.btns(p)).filter(x=>/Open attendance|Attendance for/.test(x)).slice(0,6))); await L.shot(p,'b3','big-schedule'); }

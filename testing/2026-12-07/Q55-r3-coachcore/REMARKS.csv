@@ -1,0 +1,14 @@
+test_id,screen,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+core-class-media-X-004,Class media,Content and wording,"A 0-byte photo is rejected with Choose a photo up to 5 MB, which is misleading",Say the file is empty,Low,Low,results.csv / screenshots,Claude Code Q55
+core-class-media-X-002,Class media,Content and wording,Saved media shows size 0.0 MB for small files,Show KB for small files,Low,Low,results.csv / screenshots,Claude Code Q55
+core-class-media-X-002,Class media consent,Usability and flow,Consent failure is generic when the linked parent must approve,Say the parent must allow it in Parent Plus,Medium,Low,results.csv / screenshots,Claude Code Q55
+core-feedback-observations-X-003,Post,Content and wording,The individual-note refusal does not say why,Explain the reason in the error,Low,Low,results.csv / screenshots,Claude Code Q55
+core-class-media-X-034,Parent Home,"Trust, privacy and safety",A copied signed link works signed-out for 60 seconds,Acceptable by design; keep the 60 s text visible,Low,Low,results.csv / screenshots,Claude Code Q55
+checkins-reports-settings-SC-001,Today,Usability and flow,Tile order No data Fees collected then 27% Attendance is confusing,Group tiles with their label,Low,Medium,results.csv / screenshots,Claude Code Q55
+followups-SC-011,Today,Accessibility,axe on Today flags 1 serious color-contrast and many moderate region issues,Fix contrast and add landmarks,Medium,Medium,results.csv / screenshots,Claude Code Q55
+kind-checkins-V4-S-37,Check-in message,Content and wording,Message begins with the academy name on its own line,Start with the greeting,Low,Low,results.csv / screenshots,Claude Code Q55
+core-class-media-X-003,Class media,Visual and prototype parity,Stale Class media saved privately notice stays next to an error,Clear the notice on a new error,Low,Low,results.csv / screenshots,Claude Code Q55
+core-feedback-observations-X-002,Post,Usability and flow,A device observation draft blocks the Post form with a modal,Offer resume or discard inline,Medium,Medium,results.csv / screenshots,Claude Code Q55
+followups-SC-004,Follow-ups,Usability and flow,Follow-up title silently cuts at 120 characters (QA-DEF-3401),Show a counter,Low,Low,results.csv / screenshots,Claude Code Q55
+core-class-media-X-035,Parent Home,Usability and flow,Parent withdrawal cancels a text-plus-media update entirely; the text disappears,Keep the text and drop only media,High,Medium,results.csv / screenshots,Claude Code Q55
+core-class-media-X-034,Parent Home,Performance and reliability,Parent attendance times show in UTC and past classes show scheduled,Show local time and held status,Medium,Medium,results.csv / screenshots,Claude Code Q55

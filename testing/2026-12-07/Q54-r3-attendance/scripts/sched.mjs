@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const page=await getPage('coach'); await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(2000);
+ log((await L.text(page,1500)).replace(/\n+/g,' | ')); await page.getByRole('button',{name:'Add a class'}).click(); await page.waitForTimeout(1200); log((await L.text(page,2500)).replace(/\n+/g,' | ')); log(JSON.stringify(await L.btns(page))); await L.shot(page,'setup','addclass'); }

@@ -1,0 +1,6 @@
+invite-created: true urlShape=https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/?assistant_invite=<token>
+list-pending-text: Pending invite · Q52 Clay Juniors | link works until 14 Dec 2026 · access 30 days after joining Pending invite · Q52 Clay Juniors | link works until 14 Dec 2026 · access 90 days after joining
+url-after-open: https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/
+redeemed-ui: Fictional R3 Q52 Studio | You can mark attendance for: Q52 Clay Juniors. Access ends 6 Jan 2027. | Open Q52 Clay Juniors Mon, 7 Dec, 5:30 pm | Sign out
+staff2-access: 200 {"batches": [{"id": "97df532d-43eb-427b-865f-6e8b0eaaac53", "name": "Q52 Clay Juniors"}], "academy_id": "31ee1308-eb86-444f-a961-92ea3ccad760", "expires_at": "2027-01-06T12:12:26.317987+00:00", "a
+reuse-by-parent: 403 {"code":"42501","details":null,"hint":null,"message":"Invite unavailable"}

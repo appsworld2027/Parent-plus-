@@ -1,0 +1,9 @@
+500: Could not send. Your text is kept. Try again. | field kept=Failure test A (fictional Q53)
+lostresp: Could not send. Your text is kept. Try again. | field=Failure test A (fictional Q53)
+retry: Could not send. Your text is kept. Try again.
+12:03:38.520 REQ POST /rest/v1/rpc/send_batch_announcement {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","message":"Failure test A (fictional Q53)","key_in":"526d5358-3801-4fdc-b096-ffc964a84
+12:03:38.529 DONE 500 /rest/v1/rpc/send_batch_announcement {"message":"boom"}
+12:03:45.602 REQ POST /rest/v1/rpc/send_batch_announcement {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","message":"Failure test A (fictional Q53)","key_in":"526d5358-3801-4fdc-b096-ffc964a84
+12:03:46.854 FAIL /rest/v1/rpc/send_batch_announcement net::ERR_FAILED
+12:03:53.222 REQ POST /rest/v1/rpc/send_batch_announcement {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","message":"Failure test A (fictional Q53)","key_in":"526d5358-3801-4fdc-b096-ffc964a84
+12:03:53.991 DONE 500 /rest/v1/rpc/send_batch_announcement {"code":"54000","details":null,"hint":null,"message":"Too many messages to this batch. Try again later."}

@@ -1,0 +1,28 @@
+test_id,check,lane_status,review_verdict,note
+schedule-changes-CP11.3-B,re-execution,FAIL,CONFIRMED,"Re-run: same-room 16:00-17:00 and 16:30-17:30 on 8 Dec both saved, no warning (screenshot ..CP11.3-B--R01-overlap-save.png). QA-DEF-5306 reproduces."
+schedule-changes-CP11.3-N,re-execution,FAIL,CONFIRMED,Re-run: class dated 2026-12-01 (today 7 Dec) saved with no refusal.
+cancel-reason-X-016,re-execution,FAIL,CONFIRMED,"Re-run with every rpc answered 401: 'The class was not cancelled. Your reason is kept on this screen; retry.' with PP- reference, no sign-in message (QA-DEF-5302)."
+cancel-reason-X-010,re-execution,PASS,CONFIRMED,"Re-run: cancel with reason kept, notice sent, restore; reason shown on cancelled card. Parent notice text 'Class update: Sunrise Under-10 on Tue 8 Dec at 16:00 is cancelled.' has no reason, so QA-DEF-5301 reproduces. Note: the lane screenshot ..02-parent-notice.png shows only '1 new update' and does not show the notice text."
+cancel-reason-X-025,re-execution,FAIL,CONFIRMED,Re-run at 320x568: action buttons end at x=338 and 360 in a 320 viewport (clipped); no horizontal scroll. QA-DEF-5305.
+class-reminders-X-023,re-execution,FAIL,CONFIRMED,Same 320 measurement as X-025.
+teaching-path-SC-014,re-execution,FAIL,CONFIRMED,"Re-run: stage 2 name cleared, Approve path: no message, no publish call (0 rpc). QA-DEF-5303."
+teaching-path-X-004,re-execution,FAIL,CONFIRMED,"Re-run: 121-char stage name, Approve: no message, no publish call."
+teaching-path-X-006,re-execution,PASS,CONFIRMED,"Re-run: <script> and DROP TABLE stage names approved (publish 200), shown as plain text in coach card and parent app, no dialog fired."
+teaching-path-X-019,re-execution,PASS,CONFIRMED,Re-run: parent Home 'How your coach teaches' shows the approved stages.
+teaching-path-X-029,re-execution,PASS,CONFIRMED,Re-run: parent view shows approved text only; coach batch screen neighbours intact.
+teaching-path-SC-012,re-execution,n/a,CONFIRMED,Card note 'kept in this browser only' still shown after approval while the parent sees it (QA-DEF-5304). That is a duplicate of QA-DEF-3706 already Open in QA_SESSION_STATE.md.
+schedule-changes-X-006,re-execution,PASS,CONFIRMED,Re-run: cancel then restore ('Restored. No duplicate class was created.'); holiday on 10 Dec cancelled the class with reason Holiday and 'Families of 1 batch notified'.
+core-classes-attendance-X-016,re-execution,PASS,CONFIRMED,"Re-run: marked Aarav present, Kiara absent, Ria present, saved: 'Attendance saved to your class. Present: 2 . Late: 0 . Absent: 1.'"
+class-instructor-X-010,re-execution,PASS,CONFIRMED,Re-run (partly): class override 'Override Instructor Test' shown on the class card. Batch-level default was not re-checked.
+venue-reschedule-history-SC-002,re-execution,PASS,CONFIRMED,Re-run: 201-char venue refused with 'Keep the venue to 200 characters or fewer.'; 200 chars plus 300-char rent note saved.
+holiday-calendar-X-004,re-execution,PASS,CONFIRMED,"Re-run: 2026-11-29, 2000-01-01, 2100-12-31, 2028-02-29 all 'Holiday added.' and listed."
+class-announcements-X-005,re-execution,PASS,CONFIRMED,"Re-run: 500-char text sent (send_batch_announcement 200, 'Sent to 1 family in the app'); the field truncates at 500."
+teaching-path-SC-013,re-execution,PASS,CONFIRMED,Re-run: blank 'Draft my path' does not draft; stays on question 1. Exact message text not captured in my run (the lane run is in its own screenshot).
+schedule-changes-X-012,re-execution,BLOCKED,NOT CONFIRMED,"Reason does not hold. On a clean screen, restore under 401 sends save_class_session, answered 401, class stays Cancelled and NO message appears at 0.3, 1.2 or 3 s (screenshot schedule-changes-X-012--R02-restore-401-top.png). Executable: recommend FAIL (silent refusal, same family as QA-DEF-5302; expected a sign-in message)."
+cancel-reason-X-030,re-execution,BLOCKED,COULD NOT CHECK,"Needs pre-release records; reason is plausible for a fresh academy, not contradicted."
+class-reminders-X-006,re-execution,FAIL,COULD NOT CHECK,Known QA-DEF-4002; not re-run (needs second device after fresh sign-in).
+(lane),format,,CONFIRMED,"results.csv 165 lines = 165 planned rows, no duplicates, statuses valid; 27 PASS need no missing screenshot; all evidence paths exist"
+(lane),format,,NOT CONFIRMED,11 FAIL rows have empty status_reason (reason only in actual_result): minor format problem
+(lane),defect-quality,,NOT CONFIRMED,"QA-DEF-5304 duplicates QA-DEF-3706 (Open, S4); severity S3 in lane is too high"
+(lane),defect-quality,,NOT CONFIRMED,QA-DEF-5303 is the same missing-message family as QA-DEF-3705 (Open); link rather than new
+(lane),scope,,CONFIRMED,lane commits touch only testing/2026-12-07/Q53-r3-schedule/; secret grep clean

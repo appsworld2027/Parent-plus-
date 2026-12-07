@@ -1,0 +1,29 @@
+device tz Asia/Kolkata clock start 2026-12-06T18:29:30Z TODAY: Sunday, 6 Dec
+SCHED selected before: Sun, 6 Dec
+national prompt before: (no national-holiday prompt)
+BEFORE midnight reminder text: Reminder: Sunrise Under-10 class tomorrow at 23:00 (Studio A). See you there!
+SCHED selected after midnight (no reload): Mon, 7 Dec ; national prompt: (no national-holiday prompt)
+AFTER midnight reminder text: Reminder: Sunrise Under-10 class today at 23:00 (Studio A). See you there!
+TODAY after midnight, tab switched: Monday, 7 Dec
+after reload SCHED selected: Mon, 7 Dec ; national prompt: (no national-holiday prompt)
+device tz America/New_York clock start 2026-12-24T18:29:30Z TODAY: Thursday, 24 Dec
+SCHED selected before: Thu, 24 Dec
+national prompt before: (no national-holiday prompt)
+SCHED selected after midnight (no reload): Thu, 24 Dec ; national prompt: (no national-holiday prompt)
+Add-a-class default start date after midnight (no reload): 2026-12-24
+TODAY after midnight, tab switched: Friday, 25 Dec
+after reload SCHED selected: Fri, 25 Dec ; national prompt: Christmas Day is a national holiday. Tap "Mark this day as a holiday" if your classes are off.
+device tz America/Los_Angeles clock start 2026-12-31T18:29:30Z TODAY: Thursday, 31 Dec
+SCHED selected before: Thu, 31 Dec
+national prompt before: (no national-holiday prompt)
+SCHED selected after midnight (no reload): Thu, 31 Dec ; national prompt: (no national-holiday prompt)
+Add-a-class default start date after midnight (no reload): 2026-12-31
+TODAY after midnight, tab switched: Friday, 1 Jan
+after reload SCHED selected: Fri, 1 Jan ; national prompt: (no national-holiday prompt)
+device tz Europe/London clock start 2026-11-30T18:29:30Z TODAY: Monday, 30 Nov
+SCHED selected before: Mon, 30 Nov
+national prompt before: (no national-holiday prompt)
+SCHED selected after midnight (no reload): Mon, 30 Nov ; national prompt: (no national-holiday prompt)
+Add-a-class default start date after midnight (no reload): 2026-11-30
+TODAY after midnight, tab switched: Tuesday, 1 Dec
+after reload SCHED selected: Tue, 1 Dec ; national prompt: (no national-holiday prompt)

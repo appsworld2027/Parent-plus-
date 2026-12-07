@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/QuickStart.defects.test.tsx > QuickStart defects > QA-DEF-2512 each input accessible name equals its visible label 44ms
+ ✓ tests/component/QuickStart.defects.test.tsx > QuickStart defects > QA-DEF-2415 the same-first-name warning shows while typing, before Create 16ms
+ ✓ tests/component/QuickStart.defects.test.tsx > QuickStart defects > QA-DEF-2401 a duplicate class name refused by the server stops quick start with the duplicate copy 20ms
+ ✓ tests/component/QuickStart.defects.test.tsx > QuickStart defects > other batch failures keep the retry copy 23ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:33:18
+   Duration  1.10s (import 47%, environment 31%, transform 11%, tests 11%)
+

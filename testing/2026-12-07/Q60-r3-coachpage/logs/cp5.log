@@ -1,0 +1,27 @@
+status Off msg Draft saved. Nothing is shared yet.
+CP-14 preview calls=[] shown=1
+shared msg=Your page is shared. Anyone with the link can read it. status=Shared by link tokenlen=64
+PUBLIC 02-public-390: Fictional Coach R3 Shared Two | q60 Pottery | q60 weekend clay classes for young kids in a small group | Age group: 3 to 7 years | Area: Koramangala, Bengaluru | Fictional 1500 per month | Classes | q60 Clay Juniors | Seats open | Ask for a trial
+  rpc: 200 {"area": "Koramangala, Bengaluru", "about": "q60 weekend clay classes for young kids in a small group", "activity": "q60 Pottery", "age_group": "3 to 7 years", "coach_name": "Fictional Coach R3 Shared Two", "price_note": "Fictional 1500 per month"}
+  html has token=false email=false
+PUBLIC 03-public-1280: Fictional Coach R3 Shared Two | q60 Pottery | q60 weekend clay classes for young kids in a small group | Age group: 3 to 7 years | Area: Koramangala, Bengaluru | Fictional 1500 per month | Classes | q60 Clay Juniors | Seats open | Ask for a trial
+  rpc: 200 {"area": "Koramangala, Bengaluru", "about": "q60 weekend clay classes for young kids in a small group", "activity": "q60 Pottery", "age_group": "3 to 7 years", "coach_name": "Fictional Coach R3 Shared Two", "price_note": "Fictional 1500 per month"}
+  html has token=false email=false
+PUBLIC 04-public-320: Fictional Coach R3 Shared Two | q60 Pottery | q60 weekend clay classes for young kids in a small group | Age group: 3 to 7 years | Area: Koramangala, Bengaluru | Fictional 1500 per month | Classes | q60 Clay Juniors | Seats open | Ask for a trial
+  rpc: 200 {"area": "Koramangala, Bengaluru", "about": "q60 weekend clay classes for young kids in a small group", "activity": "q60 Pottery", "age_group": "3 to 7 years", "coach_name": "Fictional Coach R3 Shared Two", "price_note": "Fictional 1500 per month"}
+  html has token=false email=false
+stop msg=Your page is off. The old link no longer works. status=Off values kept=q60 Pottery
+PUBLIC 05-old-link-dead: This page is not available. Ask the coach for a new link.
+  rpc: 200 null
+  html has token=false email=false
+PUBLIC 06-unknown-token: This page is not available. Ask the coach for a new link.
+  rpc: 200 null
+  html has token=false email=false
+relink different=true msg=Your page is shared. Anyone with the link can read it.
+PUBLIC 07-old-link-after-reshare: This page is not available. Ask the coach for a new link.
+  rpc: 200 null
+  html has token=false email=false
+PUBLIC 08-new-link: Fictional Coach R3 Shared Two | q60 Pottery | q60 weekend clay classes for young kids in a small group | Age group: 3 to 7 years | Area: Koramangala, Bengaluru | Fictional 1500 per month | Classes | q60 Clay Juniors | Seats open | Ask for a trial
+  rpc: 200 {"area": "Koramangala, Bengaluru", "about": "q60 weekend clay classes for young kids in a small group", "activity": "q60 Pottery", "age_group": "3 to 7 years", "coach_name": "Fictional Coach R3 Shared Two", "price_note": "Fictional 1500 per month"}
+  html has token=false email=false
+calls ["publish_coach_page","unpublish_coach_page","publish_coach_page"]

@@ -1,0 +1,155 @@
+[
+ {
+  "id": "01",
+  "cat": "Valid",
+  "field": "Activity",
+  "len": 12,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "02",
+  "cat": "Valid",
+  "field": "About your classes",
+  "len": 51,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "03",
+  "cat": "Valid",
+  "field": "Age group",
+  "len": 17,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "04",
+  "cat": "Valid",
+  "field": "Area or city",
+  "len": 24,
+  "exp": "ACCEPT",
+  "saved": 0,
+  "err": "Use your area or city only, not a street address."
+ },
+ {
+  "id": "05",
+  "cat": "Valid",
+  "field": "Price note",
+  "len": 27,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "06",
+  "cat": "Boundary",
+  "field": "Activity",
+  "len": 1,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "07",
+  "cat": "Boundary",
+  "field": "About your classes",
+  "len": 20,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "08",
+  "cat": "Boundary",
+  "field": "Age group",
+  "len": 1,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "09",
+  "cat": "Boundary",
+  "field": "Area or city",
+  "len": 1,
+  "exp": "ACCEPT",
+  "saved": 0,
+  "err": "Area or city: enter 2 to 80 characters."
+ },
+ {
+  "id": "10",
+  "cat": "Boundary",
+  "field": "Price note",
+  "len": 1,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "11",
+  "cat": "Boundary",
+  "field": "Activity",
+  "len": 60,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "12",
+  "cat": "Boundary",
+  "field": "About your classes",
+  "len": 600,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "13",
+  "cat": "Boundary",
+  "field": "Age group",
+  "len": 60,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "14",
+  "cat": "Boundary",
+  "field": "Area or city",
+  "len": 120,
+  "exp": "ACCEPT",
+  "saved": 0,
+  "err": "Area or city: enter 2 to 80 characters."
+ },
+ {
+  "id": "15",
+  "cat": "Boundary",
+  "field": "Price note",
+  "len": 120,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "16",
+  "cat": "Boundary",
+  "field": "Activity",
+  "len": 61,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Activity: enter 1 to 60 characters."
+ },
+ {
+  "id": "17",
+  "cat": "Boundary",
+  "field": "About your classes",
+  "len": 601,
+  "exp": "REJECT",
+  "saved": true,
+  "err": ""
+ }
+]

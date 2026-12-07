@@ -1,0 +1,1 @@
+export default async function({coach:page,log}){ const t=await page.evaluate(()=>document.body.innerText); log(t.split('\n').filter(l=>/script|OR 1=1|yyyy/.test(l)).map(l=>l.slice(0,120)).join(' || ')); log('imgs w/ src=x: '+await page.locator('img[src="x"]').count()); }

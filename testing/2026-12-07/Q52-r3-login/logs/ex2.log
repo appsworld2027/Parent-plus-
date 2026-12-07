@@ -1,0 +1,4 @@
+export-Download my data: file=coach-plus-data-2026-12-07.json bytes=1376 keys=academy,exported_on,students,enrolments,batches counts="" tokenLike=false msg=Export my data
+export-Export my data: file=fictional-r3-q52-studio-export-2026-12-07.json bytes=7291 keys=academy,exported_on,counts,tables counts={"students":3,"student_contacts":0,"batches":1,"enrolments":3,"class_sessions":6,"attendance":3,"observations":0} tokenLike=false msg=Export my data ; Saved fictional-r3-q52-studio-export-2026-12-07.json.
+export-fail: no file; The export could not be built. Nothing was changed. Try again. raw=false
+closure-btns-main: Request account closure

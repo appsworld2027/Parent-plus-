@@ -1,0 +1,7 @@
+POST /rest/v1/rpc/mark_visitor_request_seen {"target_request":"20a69dea-f380-4c9e-9156-16d547f078b2"}
+RESP 200
+GET /rest/v1/visitor_requests?select=id%2Cchild_name%2Cguardian_phone%2Cnote%2Cstatus%2Ccreate 
+GET /rest/v1/visitor_requests?select=id%2Cchild_name%2Cguardian_phone%2Cnote%2Cstatus%2Ccreate 
+Kiara row: ll q59 PNV2 | q64 Seen Kiara Test · 9000064002 | Trial · q59 Trials Batch · age 6 · parent Meera Test | Move q64 Seen Kiara Test to Trial requests | Call q64 Seen Kiara Test | Reply on WhatsApp to q64 Seen Kiara Test | q64 Legacy Aarav Test · 9000064003 | q64 page request without a bat
+alerts []
+call ev:  [] https://parent-plus-varcel-9wmeoqmrs-appsworld2027.vercel.ap

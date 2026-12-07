@@ -1,0 +1,7 @@
+empty.pdf as Attach photo ID: Photo ID: not attached Attach photo ID / Qualification: not attached Attach qualification msg=This file is empty.
+cert5mb1.png as Attach photo ID: Photo ID: not attached Attach photo ID / Qualification: not attached Attach qualification msg=This file is larger than 5 MB.
+doc.docx as Attach photo ID: Photo ID: not attached Attach photo ID / Qualification: not attached Attach qualification msg=Use a JPG, PNG or PDF file.
+fake.png as Attach photo ID: Photo ID: not attached Attach photo ID / Qualification: not attached Attach qualification msg=Use a JPG, PNG or PDF file.
+cert5mb.png as Attach photo ID: Photo ID:  cert5mb.png / Qualification: not attached Attach qualification msg=
+id.pdf as Attach qualification: Photo ID:  cert5mb.png / Qualification:  id.pdf msg=
+id.jpg as Attach photo ID: Photo ID:  id.jpg / Qualification:  id.pdf msg=

@@ -1,0 +1,5 @@
+MODULE TIMEOUT
+B sees q59 Race2 · Proposed
+A: q59 Race2 · Declined
+B accept after A declined: alerts=["That change is not allowed now."] | row on B: q59 Race2 · Proposed
+B after reload: q59 Race2 · Declined accepted-count=0

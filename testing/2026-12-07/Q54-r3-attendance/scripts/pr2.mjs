@@ -1,0 +1,5 @@
+import {goStudents} from './h.mjs'; import {openSched as openAtt} from './h6.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.getByRole('button',{name:'Confirm pause in Weekday U14'}).click(); await p.waitForTimeout(3500);
+ const t=await L.text(p,3000); log('after pause: '+t.split('\n').filter(l=>/pause|Paused|Resume|Active/i.test(l)).slice(0,6).join(' / ')); await p.getByText(/Paused/).first().scrollIntoViewIfNeeded().catch(()=>{}); await L.shot(p,'pause-resume-SC-030','01-aarav-paused-chip');
+ await goStudents(p,'Batches'); await p.waitForTimeout(1500); log('batches: '+(await L.text(p,2500)).split('\n').filter(l=>/active students|Weekday/i.test(l)).slice(0,4).join(' / '));
+ await openAtt(p,'22:10'); const names=await p.getByRole('radio',{name:/: present/}).evaluateAll(es=>es.map(e=>e.getAttribute('aria-label').split(':')[0])); log('roster on 22:10 while paused: '+names.join(', ')+' ; marked line: '+(await L.text(p,1500)).split('\n').filter(l=>/marked/.test(l)).join('')); await L.shot(p,'pause-resume-SC-030','02-roster-excludes-paused'); }

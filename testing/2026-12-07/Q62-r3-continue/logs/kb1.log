@@ -1,0 +1,5 @@
+tab to Remind: ok=true presses=23 focus={"tag":"BUTTON","label":"Remind families about Sunrise Under-10 at 16:00","outline":"solid 2px rgb(255, 210, 63)","shadow":"none","role":"button"}
+order: Dismiss notification > Go back > Nothing needs you > Menu > Sat, 5 Dec > Sun, 6 Dec > Mon, 7 Dec > Tue, 8 Dec > Wed, 9 Dec > Thu, 10 Dec > Fri, 11 Dec > Sat, 12 Dec > Sun, 13 Dec > Mon, 14 Dec > Tue, 15 Dec > Wed, 16 Dec > Thu, 17 Dec > Fri, 18 Dec > Saturday U12: Next: Sat, 12 Dec 10:00 > Sunrise Under-10: Next: Mon, 7 Dec 23:00 > Attendance for Sunrise Under-10 at 16:00 > Edit class Sunrise Under-10 at 16:00 > Remind families about Sunrise Under-10 at 16:00
+after Enter: Remind families about Sunrise Under-10 at 16:00
+focus after: null
+14:18:13.269 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","message":"Reminder: Sunrise Under-10 class tomorrow at 16:00 (Studio A). See you there!"}

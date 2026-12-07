@@ -1,0 +1,9 @@
+supported-card: s | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 
+btn-on-count: 1
+click-once-result: ON after 2071ms
+reqs: save_push_subscription {"push_endpoint":"https://fcm.googleapis.com/fcm/send/fictio ## RESP notify-batch 200 {"publicKey":"BIij62I2uGLl04cF9HHMNo5YSX-FurPm0dp0AM7XzR-5PIT20RpgfQ9cD-WkVdlKhAh1C0e6OCtg ## RESP save_push_subscription 204 
+btn-off: 1
+after-reload: Alerts are on for this device
+after-off: Get alerts from your coach
+reqs2: save_push_subscription {"push_endpoint":"https://fcm.googleapis.com/fcm/send/fictio ## RESP notify-batch 200 {"publicKey":"BIij62I2uGLl04cF9HHMNo5YSX-FurPm0dp0AM7XzR-5PIT20RpgfQ9cD-WkVdlKhAh1C0e6OCtg ## RESP save_push_subscription 204  ## remove_push_subscription {"push_endpoint":"https://fcm.googleapis.com/fcm/send/fictio ## RESP remove_push_subscription 204 
+FIN

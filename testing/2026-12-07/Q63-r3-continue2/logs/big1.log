@@ -1,0 +1,20 @@
+load avg before: 2.59
+sign-in to Today (Fast 3G): 2811 ms
+Schedule usable: 10157 ms
+schedule text: Schedule | Class sessions and repeating plans | Sat, 5 Dec | Sun, 6 Dec | Mon, 7 Dec | Tue, 8 Dec | Wed, 9 Dec | Thu, 10 Dec | Fri, 11 Dec | Sat, 12 Dec | Sun, 13 Dec | Mon, 14 Dec | Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Weekly rhythm | Q | Q44 Big Batch 01 | No upcoming class | Q | Q44 Big Batch 02 | No upcoming class | Q | Q44 Big Batch 03 | No upcoming class | Q | Q44 Big Batch 04 | No upcoming class | Q | Q44 Big Batch 05 | No upcoming class | Q | Q44 Big Batch 06 | No upco
+Holidays open: 55 ms
+batches visible: 20 ; text has "Q44 Big Batch": 80
+load avg after: 2.25
+16:45:13.411 DONE 200 /rest/v1/class_sessions [{"id":"32976891-86e5-4840-9294-ccd23ac377a9","batch_i
+16:45:13.434 DONE 200 /rest/v1/class_sessions []
+16:45:13.481 DONE 200 /rest/v1/rpc/list_message_inbox []
+16:45:13.618 DONE 200 /rest/v1/class_sessions [{"id":"070e432b-3f30-4509-939c-d09670575726","batch_i
+16:45:13.745 DONE 200 /rest/v1/class_sessions []
+16:45:13.760 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+16:45:13.804 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"cad72742-38f5-4de7-b39d-075fdb
+16:45:13.870 DONE 200 /rest/v1/class_sessions [{"id":"bceecdac-0120-4ed4-ad6f-2503f0e8f353","starts_
+16:45:14.551 DONE 200 /rest/v1/rpc/student_safety_flags []
+16:45:14.871 DONE 200 /rest/v1/class_sessions [{"id":"bceecdac-0120-4ed4-ad6f-2503f0e8f353","batch_i
+16:45:15.699 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+16:45:17.684 DONE 200 /rest/v1/class_sessions []
+DONE
