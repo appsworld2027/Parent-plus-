@@ -22,6 +22,10 @@ export function storageObjectGone(status:number,body:string):boolean{
   if(status!==400)return false;
   try{const e=JSON.parse(body) as {statusCode?:unknown;error?:unknown};return String(e.statusCode)==='404'||e.error==='not_found';}catch{return false;}
 }
+// The Storage wiring the sweep uses (index.ts). Kept here, Deno-free, so a test drives the real status handling (P118, 2702).
+export function storageDeleteBlob(base:string,key:string,fetchFn:typeof fetch,timeoutMs=15000):(path:string)=>Promise<boolean>{
+  return async(path)=>{const [to,init]=storageDeleteRequest(base,key,path);const r=await fetchFn(to,{...init,signal:AbortSignal.timeout(timeoutMs)});return storageObjectGone(r.status,r.ok?'':await r.text().catch(()=>''));};
+}
 export function createRetentionHandler(deps:RetentionDeps){
   return async(request:Request):Promise<Response>=>{
     const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'}});

@@ -79,3 +79,28 @@ describe('storageObjectGone',()=>{
     expect(storageObjectGone(500,'')).toBe(false);
   });
 });
+// P118 (QA-DEF-2702 retest): the real Storage wiring, not a stubbed deleteBlob. A queue row whose object no longer exists
+// (Storage answers 400 {"statusCode":"404","error":"not_found"} or 404) is cleared and counted as deleted, never as failed.
+import {storageDeleteBlob} from '../supabase/functions/voice-retention/handler';
+describe('sweep with the Storage wiring (QA-DEF-2702)',()=>{
+  const storage=(status:number,body:string)=>vi.fn(async()=>new Response(body,{status}));
+  it('a missing object (400 not_found) is cleared and counted deleted, failed stays 0',async()=>{
+    const fetchFn=storage(400,'{"statusCode":"404","error":"not_found","message":"Object not found"}');
+    const d=make({pending:vi.fn(async()=>['a/gone.audio']),deleteBlob:storageDeleteBlob('https://r','k',fetchFn as unknown as typeof fetch)});
+    expect(await (await call(d)).json()).toEqual({purged:3,deleted:1,failed:0});
+    expect(d.clear).toHaveBeenCalledWith('a/gone.audio');
+    const [to,init]=fetchFn.mock.calls[0] as unknown as [string,RequestInit];
+    expect(to).toBe('https://r/storage/v1/object/voice-notes/a/gone.audio');expect(init.method).toBe('DELETE');
+  });
+  it('a plain 404 is cleared too; a 500 stays queued and counts as failed',async()=>{
+    const d404=make({pending:vi.fn(async()=>['a/x.audio']),deleteBlob:storageDeleteBlob('https://r','k',storage(404,'') as unknown as typeof fetch)});
+    expect(await (await call(d404)).json()).toEqual({purged:3,deleted:1,failed:0});
+    const d500=make({pending:vi.fn(async()=>['a/x.audio']),deleteBlob:storageDeleteBlob('https://r','k',storage(500,'oops') as unknown as typeof fetch)});
+    expect(await (await call(d500)).json()).toEqual({purged:3,deleted:0,failed:1});
+    expect(d500.clear).not.toHaveBeenCalled();
+  });
+  it('index.ts uses this wiring',()=>{
+    const src=(require('node:fs') as typeof import('node:fs')).readFileSync('supabase/functions/voice-retention/index.ts','utf8');
+    expect(src).toMatch(/deleteBlob:storageDeleteBlob\(url,svc/);
+  });
+});
