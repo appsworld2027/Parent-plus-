@@ -1,0 +1,22 @@
+{
+ "reclaim": "ok",
+ "reapprove": "ok",
+ "send": "[{\"announcement_id\":\"c30858d8-5ffd-42a1-ab49-60c86b0a9f3d\",\"duplicate\":false,\"recipients\":1}]",
+ "parentD_announcements": "[{\"id\":\"c30858d8-5ffd-42a1-ab49-60c86b0a9f3d\",\"child_id\":\"1956ea04-43a6-49e4-a8e7-17eb16172d72\",\"batch_name\":\"Q28 X Evening Chess\",\"body\":\"Q28 notice: bring your chess board on Saturday\",\"created_at\":\"2026-12-06T09:39:53.399115+00:00\"}]",
+ "parentE_announcements": "[]",
+ "ownerY_announcements": "[]",
+ "cancel": "true",
+ "parentD_signals": "[]",
+ "parentD_announcements_after_cancel": "[{\"id\":\"c30858d8-5ffd-42a1-ab49-60c86b0a9f3d\",\"child_id\":\"1956ea04-43a6-49e4-a8e7-17eb16172d72\",\"batch_name\":\"Q28 X Evening Chess\",\"body\":\"Q28 notice: bring your chess board on Saturday\",\"created_at\":\"2026-12-06T09:39:53.399115+00:00\"}]",
+ "parentD_sessions": "[{\"session_id\":\"d1b45c57-8f12-4f09-b596-04fbb4148e93\",\"academy_id\":\"8aa1141a-fe07-4ac4-9e7a-48c6f71e427b\",\"academy_name\":\"QA Q28 Academy X\",\"batch_name\":\"Q28 X Evening Chess\",\"starts_at\":\"2026-12-07T12:00:00+00:00\",\"ends_at\":\"2026-12-07T13:00:00+00:00\",\"session_status\":\"cancelled\",\"attendance_status\":null}]",
+ "parentE_sessions_for_D_child": "{\"success\":true,\"error\":null,\"data\":[],\"count\":null,\"status\":200,\"statusText\":\"OK\"}",
+ "invite_list_fields": [
+  "id",
+  "status",
+  "batches",
+  "created_at",
+  "expires_at",
+  "valid_days"
+ ],
+ "invite_list_has_token": "no"
+}

@@ -1,0 +1,95 @@
+{
+ "profile-save": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "Phone number",
+   "Enter a phone number with 10 digits.",
+   "Enter years of experience as a whole number."
+  ]
+ },
+ "profile-save-years5": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "Phone number",
+   "Enter a phone number with 10 digits."
+  ]
+ },
+ "profile-save-phone-ok": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "Phone number",
+   "Enter a phone number with 10 digits."
+  ]
+ },
+ "profile-reload": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "vals": [
+   "",
+   "",
+   "",
+   "",
+   ""
+  ]
+ },
+ "coachpage-save": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "Your own page for WhatsApp. It is not a public directory.",
+   "Activity: enter 1 to 60 characters.",
+   "Who the classes are for and how you teach, 20 to 600 characters",
+   "Do not name children on this page.",
+   "Do not name children on this page.",
+   "Area or city only, not a street address",
+   "Use your area or city only, not a street address.",
+   "Price note"
+  ]
+ },
+ "coachpage-preview": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "text": "\n🔔\n5\n☰\nMy Class Page\nYour own page for WhatsApp. It is not a public directory.\nSharing needs a checked profile (requirement 1.3-F2). You can preview now.\nPreview as a parent\nCoach page for parents\nOff\nOff until you share it. Parents who get your link see only what is below. Never add children's names or a street address.\nGet verified first\nGo to Profile\nActivity\nWhat you teach, in general words, for example Clay modelling\nActivity: enter 1 to 60 characters.\nAbout your classes\nWho the classes are for and how you teach, 20 to 600 characters\nDo not name children on this page.\nAge group\nFor example 4 to 7\nDo not name children on this page.\nArea or city\nArea or city only, not a street address\nUse your area or city only, not a street address.\nPrice note\nOptional, for example Fictional 1500 per month\nDo not name children on this page.\nSave draft\nHide preview\nChess <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE students;-- =1+1\nSmall friendly chess classes for beginners. <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE students;-- =1+1\n6 to 10 <img src=x onerror=\"window.__q45=2\"> · Pune <script>window.__q4"
+ },
+ "coachpage-share-unverified": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "msg": [
+   "Get verified first",
+   "Go to Profile",
+   "Get verified first, then you can share a page. You can preview now."
+  ],
+  "shareDisabled": null
+ }
+}

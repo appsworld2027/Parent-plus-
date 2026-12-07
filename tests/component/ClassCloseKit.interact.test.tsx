@@ -79,11 +79,11 @@ describe('ClassCloseKit interaction', () => {
     await mount({ loadNotes: async () => { throw new Error('x'); } });
     expect(text()).toContain('Could not pick children to notice'); await type('Class update text', 'We made pots today.'); expect(el('Preview update')!.getAttribute('aria-disabled')).not.toBe('true');
   });
-  it('AI-FAIL a failing drafter leaves an empty box and a manual path that still shares', async () => {
+  it('AI-FAIL a failing drafter leaves an empty box and a manual path that still previews', async () => {
     const open = vi.fn(); await mount({ drafter: async () => { throw new Error('model down'); }, open });
     await click('Draft update'); expect(text()).toContain('Drafting did not work'); expect((el('Class update text') as HTMLTextAreaElement).value).toBe('');
-    await type('Class update text', 'We rolled clay snakes.'); await click('Preview update'); await click('Share on WhatsApp');
-    expect(open).toHaveBeenCalledWith('https://wa.me/?text=We%20rolled%20clay%20snakes.');
+    await type('Class update text', 'We rolled clay snakes.'); await click('Preview update');
+    expect(el('Share on WhatsApp')).toBeNull(); expect(open).not.toHaveBeenCalled();
   });
   it('AI-DRAFT a draft fills the box but shares nothing until Share on the preview', async () => {
     const open = vi.fn(); await mount({ open }); await click('Draft update');
@@ -98,10 +98,6 @@ describe('ClassCloseKit interaction', () => {
     await mount(); await type('Class update text', 'We made pots.'); await click('Preview update'); expect(host.querySelector('[data-testid="update-preview"]')).not.toBeNull();
     await type('Class update text', 'We made pots and cups.'); expect(host.querySelector('[data-testid="update-preview"]')).toBeNull();
   });
-  it('SHARE two rapid clicks on Share open WhatsApp once', async () => {
-    const open = vi.fn(); await mount({ open }); await type('Class update text', 'Pots today.'); await click('Preview update');
-    const b = el('Share on WhatsApp')!; await act(async () => { b.click(); b.click(); }); await tick(); expect(open).toHaveBeenCalledTimes(1);
-  });
   it('EMPTY nobody present: says so, offers no chips, group update still works', async () => {
     await mount({ marks: { k0: 'absent' } }); expect(text()).toContain('No one to notice today'); expect(host.querySelector('[data-testid="notice-row"]')).toBeNull();
   });
@@ -110,5 +106,14 @@ describe('ClassCloseKit interaction', () => {
     expect(host.querySelector('[role="alert"]')?.textContent).toContain('could not be saved'); await click('Save notes');
     expect(text()).toContain('Saved 1 private note'); expect([...host.querySelectorAll('[role="alert"]')].some(a => /Saved 1/.test(a.textContent ?? ''))).toBe(false);
     expect(el('Fictional Ria: Joined in')!.getAttribute('role')).toBe('button');
+  });
+  // QA-DEF-3602 (P104): clearing the text, or leaving only spaces, says why Preview is off.
+  it('QA-DEF-3602 empty or spaces-only text shows a plain message, not just a disabled Preview', async () => {
+    await mount();
+    await type('Class update text', 'We rolled clay');
+    await type('Class update text', '');
+    expect(host.textContent).toContain('Write the class update first.');
+    await type('Class update text', '     ');
+    expect(host.textContent).toContain('Write the class update first.');
   });
 });

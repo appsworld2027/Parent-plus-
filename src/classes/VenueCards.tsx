@@ -3,19 +3,21 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
-import { checkVenue, moveText, saveVenueNote, type Move, type RpcLike } from './venue';
+import { checkVenue, moveText, saveVenueNote, venueEndWarning, type Move, type RpcLike } from './venue';
+import { RentalEndField } from '../provider/RentalEndField';
 
 // G4. Venue and rent notes and reschedule history for one batch. Private to the coach; the Parent app never reads these.
 type Client = RpcLike & { from: (t: string) => any };
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress} style={[s.btn, soft && s.soft, disabled && { opacity: 0.6 }]}><Text style={soft ? s.softText : s.btnText}>{label}</Text></Pressable>;
 
-export function VenueNoteCard({ academy, batch, client = supabase as unknown as Client | null }: { academy: string; batch: string; client?: Client | null }) {
-  const [venue, setVenue] = useState(''), [rent, setRent] = useState(''), [loaded, setLoaded] = useState(false), [loadFailed, setLoadFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
+// `owner` (default true): the rental end field is shown to the academy owner only; the database also refuses anyone else (save_venue_rental_end).
+export function VenueNoteCard({ academy, batch, owner = true, client = supabase as unknown as Client | null }: { academy: string; batch: string; owner?: boolean; client?: Client | null }) {
+  const [venue, setVenue] = useState(''), [rent, setRent] = useState(''), [loaded, setLoaded] = useState(false), [loadFailed, setLoadFailed] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [endsOn, setEndsOn] = useState<string | null>(null);
   const lock = useRef(false);
   const load = useCallback(async () => {
     if (!client) { setLoadFailed(true); return; }
-    try { const r = await client.from('batch_venue_notes').select('venue,rent_note').eq('academy_id', academy).eq('batch_id', batch).maybeSingle(); if (r.error) throw r.error; setVenue(r.data?.venue ?? ''); setRent(r.data?.rent_note ?? ''); setLoaded(true); setLoadFailed(false); }
+    try { const r = await client.from('batch_venue_notes').select('venue,rent_note,rent_ends_on').eq('academy_id', academy).eq('batch_id', batch).maybeSingle(); if (r.error) throw r.error; setVenue(r.data?.venue ?? ''); setRent(r.data?.rent_note ?? ''); setEndsOn((r.data as { rent_ends_on?: string | null } | null)?.rent_ends_on ?? null); setLoaded(true); setLoadFailed(false); }
     catch { setLoadFailed(true); }
   }, [academy, batch, client]);
   useEffect(() => { setLoaded(false); setError(''); setNotice(''); void load(); }, [load]);
@@ -30,10 +32,12 @@ export function VenueNoteCard({ academy, batch, client = supabase as unknown as 
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Venue and rent</Text>
     <Text style={s.small}>Private to you. Families never see this note.</Text>
+    {!!venueEndWarning(endsOn, new Date().toISOString().slice(0, 10)) && <Text accessibilityRole="alert" style={s.err}>Ends within 45 days</Text>}
     <TextInput accessibilityLabel="Venue" value={venue} onChangeText={v => { setVenue(v); setNotice(''); setError(''); }} placeholder="Venue, e.g. community hall" style={s.input} />
     <TextInput accessibilityLabel="Rent or booking note" value={rent} onChangeText={v => { setRent(v); setNotice(''); setError(''); }} placeholder="Rent or booking note (optional)" style={s.input} />
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}{!!notice && <Text accessibilityRole="alert" style={s.small}>{notice}</Text>}
     <Btn label="Save venue note" disabled={busy} onPress={() => { void save(); }} />
+    {owner && <RentalEndField key={`rent-end-${batch}-${endsOn ?? ''}`} batch={batch} initial={endsOn ?? null} today={new Date().toISOString().slice(0, 10)} client={client} />}
   </View>;
 }
 

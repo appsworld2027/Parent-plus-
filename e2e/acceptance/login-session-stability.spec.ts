@@ -129,7 +129,7 @@ async function makeDrafts(page: Page) {
 }
 const draftKeys = (page: Page) => page.evaluate(([o, a]) => Object.keys(sessionStorage).filter(k => k.startsWith(o) || k.startsWith(a)), [OBS_DRAFT, ATT_DRAFT]);
 async function openSignOutDialog(page: Page) {
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByText('Remove unsent device drafts and sign out?', { exact: true })).toBeVisible();
@@ -198,7 +198,7 @@ test('SS-05 after the session ended, the same coach signing in again gets the un
   await expect(page.getByRole('textbox', { name: 'Observation text', exact: true })).toHaveValue(NOTE);
 });
 
-test('SS-06 after the session ended, a different coach signing in sees none of the drafts and they are deleted', async ({ page }) => {
+test('SS-06 after the session ended, a different coach signing in sees none of the drafts, they stay locked to the first coach for 7 days and are handed back when that coach signs in again', async ({ page }) => {
   await signedInCoach(page);
   await makeDrafts(page);
   await endSessionByService(page);
@@ -211,7 +211,16 @@ test('SS-06 after the session ended, a different coach signing in sees none of t
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Resume observation draft', exact: true })).toHaveCount(0);
   await expect(page.getByText(NOTE)).toHaveCount(0);
-  await expect.poll(() => draftKeys(page)).toEqual([]);
+  // Not deleted: the first coach's drafts are parked under keys that carry that coach's id, never readable through the normal slot.
+  const parked = await draftKeys(page);
+  expect(parked.length).toBeGreaterThan(0);
+  expect(parked.every(k => k.includes('.parked.'))).toBe(true);
+  // Handed back: the first coach signs in again within 7 days and gets them.
+  await endSessionByService(page);
+  await page.evaluate(() => { window.__ss.account = 'first'; });
+  await signInOnScreen(page, 'coach@example.test');
+  await page.getByRole('tab', { name: 'Schedule', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Resume attendance draft', exact: true })).toBeVisible();
 });
 
 test('SS-07 choosing Sign out then "Remove drafts and sign out" deletes the drafts and ends the session', async ({ page }) => {

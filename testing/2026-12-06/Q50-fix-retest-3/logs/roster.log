@@ -1,0 +1,5 @@
+2005 first save warning: ["Another child is already called Ria Sen. Press Save student again to add a separate child.","Another child is already called Ria Sen. Press Save student again to add a separate child."] | saved msg: false
+2005 second save: ["Student saved as a separate child.","Student saved as a separate child."] ; Ria Sen rows: 2
+pause buttons: 1
+2006 Aarav form open: true
+2006 Kiara detail shows "Pause Kiara Test in" form: false ; profile heading present: true

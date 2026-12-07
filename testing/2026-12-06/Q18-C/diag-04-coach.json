@@ -1,0 +1,480 @@
+{
+  "notes": [
+    {
+      "ended": {
+        "date": "2026-12-06",
+        "start": "08:24",
+        "end": "09:09",
+        "dayLabel": "Sun, 6 Dec"
+      },
+      "later": {
+        "date": "2026-12-06",
+        "start": "11:24",
+        "end": "12:09",
+        "dayLabel": "Sun, 6 Dec"
+      }
+    },
+    "attendance saved"
+  ],
+  "diag": {
+    "console": [],
+    "failed": [],
+    "requests": [
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies?select=id%2Cname%2Ctimezone%2Ccurrency&owner_id=eq.2957b1da-4343-4ead-a5f3-d1727c8190cb",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons?select=id%2Clesson_date%2Cstart_time%2Cend_time%2Cplace&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&lesson_date=gte.2026-12-06&lesson_date=lte.2026-12-12&order=lesson_date.asc&limit=201",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&archived_at=is.null&order=name.asc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_signals?select=id%2Cstudent_id%2Ckind%2Cchanged_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&changed_at=gte.2026-12-05T03%3A54%3A44.704Z&order=changed_at.desc&limit=100",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&limit=200",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cstarts_at%2Cstatus&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-11-05T18%3A30%3A00.000Z&starts_at=lte.2026-12-06T03%3A54%3A44.707Z&order=starts_at.desc&limit=1000",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_feedback_reactions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-10-22T03%3A54%3A44.696Z&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/owner_notices?select=id%2Cacademy_id%2Ccase_id%2Ckind%2Creference%2Ccreated_at%2Cread_at&read_at=is.null&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=created_at.desc&limit=20",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=eq.draft&limit=100",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at%2Cproficiency_level&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T00%3A00%3A00.000Z&starts_at=lt.2026-12-14T00%3A00%3A00.000Z&order=starts_at.asc&limit=501",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/voice_drafts?select=id%2Ccreated_at%2Cacademy_id%2Cvoice_note_id%2Cvoice_notes%28batch_id%29%2Cvoice_draft_items%28id%2Cstudent_id%2Cname_unclear%2Ctext%2Cstatus%2Cscope%2Cflag_category%29&status=eq.draft&order=created_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cstatus&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-10-22T03%3A54%3A44.704Z&starts_at=lte.2026-12-06T03%3A54%3A44.704Z&order=starts_at.desc&limit=1000",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups?select=id%2Ctitle%2Ckind%2Cstudent_id%2Cdue_on%2Cstatus%2Coutcome%2Ccreated_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=in.%28open%29&order=created_at.asc&limit=200",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/student_safety_flags",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts?select=student_id%2Cname%2Cemail%2Cphone&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500&is_primary=eq.true",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Cstatus%2Crecorded_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=eq.recorded&recorded_at=gte.2026-11-29T03%3A54%3A44.709Z&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=eq.scheduled&starts_at=gte.2026-12-06T03%3A54%3A44.707Z&order=starts_at.asc&limit=1",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_parent_requests",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at%2Cproficiency_level&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_followups?select=id%2Ctitle%2Ckind%2Cstudent_id%2Cdue_on%2Cstatus%2Coutcome%2Ccreated_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=in.%28closed%29&order=closed_at.desc&limit=5",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances?select=*&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&billing_month=eq.2026-12-01&order=created_at.desc%2Cid.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/fee_invoice_balances?select=*&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&due_on=lt.2026-12-06&balance_paise=gt.0&voided_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_contacts?select=student_id%2Cname%2Cemail%2Cphone&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500&is_primary=eq.true",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/list_message_inbox",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_coach_families",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-11-06T03%3A54%3A49.137Z&starts_at=lt.2027-01-05T03%3A54%3A49.137Z&order=starts_at.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/save_class_session",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-11-06T03%3A54%3A50.247Z&starts_at=lt.2027-01-05T03%3A54%3A50.247Z&order=starts_at.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/save_class_session",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-11-06T03%3A54%3A51.663Z&starts_at=lt.2027-01-05T03%3A54%3A51.663Z&order=starts_at.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&id=eq.985d1758-839b-4e65-b267-a62ef9a0cc98",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/attendance?select=student_id%2Cstatus&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&session_id=eq.985d1758-839b-4e65-b267-a62ef9a0cc98",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&batch_id=eq.253960d1-0308-4dfb-b0b2-b2ce18a07fb5&starts_at=lt.2026-12-06T02%3A54%3A00%2B00%3A00&status=neq.cancelled&attendance_revision=gt.0&order=starts_at.desc&limit=5",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_signals?select=student_id%2Ckind%2Cchanged_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&session_id=eq.985d1758-839b-4e65-b267-a62ef9a0cc98&order=changed_at.desc&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/student_safety_notes?select=student_id%2Cnote&student_id=in.%287b457f29-b7c2-450c-8388-b5b2481c8d9e%2Cacd92d19-f5a4-4b25-a179-619e6945d87a%29&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at%2Cinstructor&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=name.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision%2Cinstructor%2Ccancel_reason%2Cnotice_state&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&starts_at=gte.2026-12-05T18%3A30%3A00.000Z&starts_at=lt.2026-12-06T18%3A30%3A00.000Z&order=starts_at.asc",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolment_pauses?select=id%2Cenrolment_id%2Cpaused_from%2Cpaused_until%2Ccancelled_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&cancelled_at=is.null&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/save_class_attendance_checked",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Crecorded_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&status=eq.recorded&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/students?select=id%2Cname%2Cage_years%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/enrolments?select=student_id%2Cbatch_id%2Cstarts_on%2Cends_on&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/batches?select=id%2Cname%2Croom%2Cmonthly_fee_paise%2Carchived_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/observations?select=id%2Cacademy_id%2Cbatch_id%2Csession_id%2Cnote%2Cstatus%2Caudience%2Crevision%2Cauthor_id%2Ccreated_at%2Cupdated_at%2Crecorded_at&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=created_at.desc%2Cid.desc&limit=30",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions?select=id%2Cbatch_id%2Cstarts_at%2Cends_at%2Croom%2Cstatus%2Cattendance_revision&academy_id=eq.97f638df-7637-442d-b689-6df3e25dd9a4&order=starts_at.desc%2Cid.asc&limit=100",
+        "s": 200
+      }
+    ]
+  }
+}

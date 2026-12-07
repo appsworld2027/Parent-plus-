@@ -1,0 +1,66 @@
+[
+ {
+  "vp": 390,
+  "screen": "Fee plan",
+  "ms": 63,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 4,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-fee-plan--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Reconciliation",
+  "ms": 44,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-reconciliation--390.png"
+ },
+ {
+  "vp": 390,
+  "diag": {
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http4xx5xx": [],
+   "requests": 140
+  }
+ },
+ {
+  "vp": 1280,
+  "screen": "Fee plan",
+  "ms": 65,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 4,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-fee-plan--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Reconciliation",
+  "ms": 57,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-reconciliation--1280.png"
+ },
+ {
+  "vp": 1280,
+  "diag": {
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http4xx5xx": [],
+   "requests": 140
+  }
+ }
+]

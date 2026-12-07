@@ -1,0 +1,26 @@
+import { open, BASE, shot, texts, controls, signIn, rpcLog, newCoach } from './lib.mjs';
+const RUN = process.env.RUN;
+const { browser, ctx, page, log } = await open(); rpcLog(page, log);
+if (process.env.NEW) await newCoach(page, RUN); else await signIn(page, 'qa-q24-'+RUN+'-coach@example.test');
+await page.getByText('Start with one class').waitFor({ timeout: 20000 });
+const card = s => { const i = s.indexOf('Start with one'); return s.slice(i + 150, i + 330); };
+const btn = page.getByRole('button', { name: 'Create my class' });
+await page.getByRole('textbox', { name: 'Class name' }).fill('Q'.repeat(100));
+await page.getByRole('textbox', { name: 'Start time today' }).fill('17:00');
+await page.getByLabel('Children names').fill('   \n  '); await btn.click(); await page.waitForTimeout(1000);
+console.log('SPACES:', card(await texts(page))); await shot(page, 'Q24-QS', '08-spaces-names-validtime');
+await page.getByLabel('Children names').fill(Array.from({ length: 13 }, (_, i) => 'Kid' + (i + 1)).join('\n')); await btn.click(); await page.waitForTimeout(1000);
+console.log('13:', card(await texts(page))); await shot(page, 'Q24-QS', '09-13-names');
+await page.getByRole('textbox', { name: 'Class name' }).fill('Clay Twins');
+await page.getByLabel('Children names').fill('Ria\nRia\nआरव\nरिया शाह\n' + Array.from({ length: 8 }, (_, i) => 'Kid' + (i + 1)).join('\n'));
+await shot(page, 'Q24-QS', '10-12-names-filled');
+// two tabs: open second tab on same account and submit both
+const p2 = await ctx.newPage(); rpcLog(p2, log); await p2.goto(BASE); await p2.waitForTimeout(8000); await shot(p2,'Q24-QS','10b-tab2-signin-required').catch(()=>{}); await signIn(p2, 'qa-q24-'+RUN+'-coach@example.test'); await p2.getByText('Start with one class').waitFor({ timeout: 30000 });
+await p2.getByRole('textbox', { name: 'Class name' }).fill('Clay Twins'); await p2.getByRole('textbox', { name: 'Start time today' }).fill('17:00');
+await p2.getByLabel('Children names').fill('Ria\nRia\nआरव\nरिया शाह\n' + Array.from({ length: 8 }, (_, i) => 'Kid' + (i + 1)).join('\n'));
+log.rpc.length = 0;
+await Promise.all([btn.click(), p2.getByRole('button', { name: 'Create my class' }).click()]);
+await page.waitForTimeout(12000);
+console.log('TAB1:', (await texts(page)).slice(0, 900)); await shot(page, 'Q24-QS', '11-two-tabs-tab1');
+console.log('TAB2:', (await texts(p2)).slice(0, 900)); await shot(p2, 'Q24-QS', '12-two-tabs-tab2');
+console.log(JSON.stringify(log)); await browser.close();

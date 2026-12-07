@@ -1,6 +1,6 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 export type Decision = 'accepted' | 'declined' | 'waitlisted';
-export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | Decision | 'enrolled'; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
+export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | 'proposed' | Decision | 'enrolled' | 'expired' | 'cancelled'; hold_expires_at?: string | null; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type TrialInput = { name: string; phone: string; note: string };
 export function checkTrialInput(i: TrialInput): string | null {
@@ -10,6 +10,32 @@ export function checkTrialInput(i: TrialInput): string | null {
   if (i.note.trim().length > 300) return 'Keep the note to 300 characters or fewer.';
   return null;
 }
+// QA-DEF-2409: WhatsApp needs an international number. A 10-digit Indian mobile (optionally with 0 or 91 in front) becomes +91…; anything else must already carry its country code.
+export function trialWhatsappPhone(raw: string | null | undefined): string | null {
+  const v = (raw ?? '').trim().replace(/[\s().-]/g, '');
+  if (/^\+[1-9]\d{7,14}$/.test(v)) return v;
+  const m = /^(?:0|91)?([6-9]\d{9})$/.exec(v);
+  return m ? `+91${m[1]}` : null;
+}
+/** Stored form (P28 follow-up to QA-DEF-2409): an Indian mobile is kept as its 10 digits, the same form the roster uses, so the enrol
+ *  same-child guard (digits compared exactly) still matches; WhatsApp links add +91 on display. Anything else is stored as typed. */
+export function trialStoredPhone(raw: string): string {
+  const v = raw.trim(), m = /^(?:\+?91|0)?([6-9]\d{9})$/.exec(v.replace(/[\s().-]/g, ''));
+  return m ? m[1] : v;
+}
+/** QA-DEF-3601: after a save whose answer was lost, find the request the server may already have stored (same batch, child and stored phone, since `sinceIso`). Errors mean "not found". */
+export async function findLoggedTrial(c: { from: (t: string) => any } | null | undefined, academy: string, batch: string, i: TrialInput, sinceIso: string): Promise<string | null> {
+  if (!c) return null;
+  try {
+    const phone = trialStoredPhone(i.phone); // the server stores a blank phone as null
+    const r = await c.from('trial_requests').select('id').eq('academy_id', academy).eq('batch_id', batch)[phone ? 'eq' : 'is']('guardian_phone', phone || null).eq('child_name', i.name.trim()).gte('created_at', sinceIso).limit(1);
+    const id = !r.error && Array.isArray(r.data) ? r.data[0]?.id : null; return typeof id === 'string' ? id : null;
+  } catch { return null; }
+}
+/** Why there is no WhatsApp button: nothing saved, or a saved number WhatsApp cannot use. */
+export const noWhatsappReason = (raw: string | null | undefined, kind: 'reply' | 'message'): string => (raw ?? '').trim()
+  ? `WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp ${kind}.`
+  : `No phone number saved, so no WhatsApp ${kind}.`;
 // Position among waitlisted requests of the same batch, oldest first (1 = first in line). Null when not waitlisted.
 export function waitlistPosition(rows: TrialRow[], id: string): number | null {
   const me = rows.find(r => r.id === id); if (!me || me.status !== 'waitlisted') return null;
@@ -25,12 +51,14 @@ export function replyText(o: { academy: string; batch: string; child: string; de
 const fail = (m: string) => ({ ok: false as const, reason: m });
 export async function logTrial(c: RpcLike | null | undefined, batch: string, i: TrialInput): Promise<{ ok: true; id: string | null } | { ok: false; reason: string }> {
   const bad = checkTrialInput(i); if (bad) return fail(bad); if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: i.phone.trim(), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
+  try { const r = await c.rpc('log_trial_request', { target_batch: batch, name_in: i.name.trim(), phone_in: trialStoredPhone(i.phone), note_in: i.note.trim() }); if (r.error) return fail('Could not save the request. Try again.'); return { ok: true, id: typeof r.data === 'string' ? r.data : null }; }
   catch { return fail('Could not save the request. Check the connection and try again.'); }
 }
-export async function decideTrial(c: RpcLike | null | undefined, id: string, decision: Decision, note: string): Promise<{ ok: true } | { ok: false; reason: string }> {
+// Plain-English refusals from the database that are safe to show as they are (S-09 T1 pack wording, S-09 T5 archived batch).
+const SAFE_DECIDE_REFUSALS: [string, string][] = [['The last place is taken. Propose another time.', 'The last place is taken. Propose another time.'], ['Batch unavailable', 'This batch is archived, so no seat was held.'], ['Request is closed', 'This request is already closed. Reload to see its latest state.'], ['Already decided', 'That change is not allowed now.']];
+export async function decideTrial(c: RpcLike | null | undefined, id: string, decision: Decision | 'cancelled', note: string): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
-  try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) return fail('Could not save the decision. It may already be decided.'); return { ok: true }; }
+  try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) { const m = r.error.message ?? ''; const known = SAFE_DECIDE_REFUSALS.find(([k]) => m.includes(k)); return fail(known ? known[1] : 'Could not save the decision. It may already be decided.'); } return { ok: true }; }
   catch { return fail('Could not save the decision. Check the connection and try again.'); }
 }
 
@@ -40,7 +68,8 @@ export function proposeText(o: { academy: string; batch: string; child: string; 
 export function seatOfferText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. Good news: a place has opened for ${o.child} in ${o.batch} and we are holding it for you.\nPlease reply yes or no to confirm it.`; }
 export function welcomeText(o: { academy: string; batch: string; child: string }): string { return `Hello from ${o.academy}. ${o.child} is now enrolled in ${o.batch}. We look forward to seeing you in class.`; }
 // DEF-A4: a request is accepted only once a time is proposed, and enrolled only once the family has said yes (waitlisted ones also need the seat offer). Mirrors supabase/candidates/202612010003_trial_guards.sql.
-export function canAccept(r: TrialRow): boolean { return !!r.proposed_time?.trim(); }
+const CLOSED_STATUSES: TrialRow['status'][] = ['declined', 'enrolled', 'expired', 'cancelled'];
+export function canAccept(r: TrialRow): boolean { return !CLOSED_STATUSES.includes(r.status) && !!r.proposed_time?.trim(); }
 export function canEnrol(r: TrialRow): boolean { return canAccept(r) && r.family_reply === 'accepted' && (r.status === 'accepted' || (r.status === 'waitlisted' && !!r.seat_offered_at)); }
 type Done = { ok: true } | { ok: false; reason: string };
 async function call(c: RpcLike | null | undefined, fn: string, args: Record<string, unknown>, failMsg: string): Promise<{ ok: true; data: unknown } | { ok: false; reason: string }> {
@@ -50,12 +79,16 @@ async function call(c: RpcLike | null | undefined, fn: string, args: Record<stri
 export async function proposeTrialTime(c: RpcLike | null | undefined, id: string, time: string): Promise<Done> { const bad = checkProposal(time); if (bad) return fail(bad); const r = await call(c, 'propose_trial_time', { target_request: id, proposal_in: time.trim() }, 'Could not save the proposed time. Try again.'); return r.ok ? { ok: true } : r; }
 export async function offerTrialSeat(c: RpcLike | null | undefined, id: string): Promise<Done> { const r = await call(c, 'offer_trial_seat', { target_request: id }, 'Could not send the seat offer. Only waitlisted requests can have one.'); return r.ok ? { ok: true } : r; }
 export async function logSeatReply(c: RpcLike | null | undefined, id: string, reply: 'accepted' | 'declined'): Promise<Done> { const r = await call(c, 'log_seat_reply', { target_request: id, reply_in: reply }, 'Could not save the family reply. It may already be logged.'); return r.ok ? { ok: true } : r; }
-const SAFE_ENROL_REFUSALS = ['already exists without a matching phone', 'More than one child matches this name', 'Review the ended enrolment before rejoining'];
-export async function enrolTrialChild(c: RpcLike | null | undefined, id: string, guardian: string): Promise<{ ok: true; studentId: string | null } | { ok: false; reason: string }> {
+const SAME_NAME_REFUSALS = ['already exists without a matching phone', 'More than one child matches this name', 'is already in your academy'];
+const SAFE_ENROL_REFUSALS = [...SAME_NAME_REFUSALS, 'Review the ended enrolment before rejoining'];
+/** True when the database refused because a child with the same name already exists (S-11): the screen shows the never-merge warning. */
+export const isSameNameRefusal = (reason: string) => SAME_NAME_REFUSALS.some(x => reason.includes(x));
+/** confirmNew: the coach recorded the parent's confirmation that this is a different child; the database then always creates a NEW child (never a merge). */
+export async function enrolTrialChild(c: RpcLike | null | undefined, id: string, guardian: string, confirmNew = false): Promise<{ ok: true; studentId: string | null } | { ok: false; reason: string }> {
   if (guardian.trim().length > 100) return fail('Keep the guardian name to 100 characters or fewer.');
   if (!c) return fail('Not available right now.');
   try {
-    const r = await c.rpc('enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim() });
+    const r = await c.rpc('enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim(), ...(confirmNew ? { confirm_new_child: true } : {}) });
     if (r.error) { const m = r.error.message ?? ''; return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : 'Could not enrol. It may already be enrolled or the batch is archived.'); } // only our own plain-English refusals are shown
     return { ok: true, studentId: typeof r.data === 'string' ? r.data : null };
   } catch { return fail('Could not enrol. It may already be enrolled or the batch is archived. Check the connection.'); }

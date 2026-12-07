@@ -1,0 +1,24 @@
+{
+  "shots": {
+    "B_home_mentions_A": true,
+    "B_Week_mentions_A": false,
+    "B_Together_mentions_A": false,
+    "B_Explore_mentions_A": false,
+    "coach2_today_mentions_A": false,
+    "coach2_students_mentions_A": false,
+    "coach2_parent_url": "P\nParent Plus\n↻\nGood evening\nSunday, 6 December\nYour family, your space\nStart with your name and a family name. Your personal family records stay separate from the Coach workspace.\nYour parent name\nFamily name\nCreate my family workspace\nCoach space\nParent space\nParent v0.4.0 · build 0.14.0 · Asia/Ko",
+    "coach2_parent_url_mentions_A": false,
+    "parentB_coach_url": "Coach space\nParent space\nCoach Plus\nMAKE YOURSELF AT HOME\nYour academy, your way.\nSet up your workspace. You can add students and batches in the next module.\nYour name\nAcademy name\nStarting with INR and Asia/Kolkata.\nCreate my workspace\nSign out\nA little more connected.",
+    "parentB_coach_url_mentions_A": false
+  },
+  "diagB": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  },
+  "diagC2": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}

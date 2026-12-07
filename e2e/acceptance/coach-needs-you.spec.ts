@@ -1,3 +1,4 @@
+// Contract change 4 Dec 2026, founder-requested: feedback is shared in the Parent app only, never by WhatsApp (docs/product/coach-build/00-OPERATING-BRIEF.md section 2).
 // LOCKED acceptance tests for docs/product/coach-needs-you/ACCEPTANCE.md (AI Org AGENTS.md §7A).
 // Written by Quinn (QA) before the feature exists. Only an `ai:contract` PR may change this file;
 // a build PR must make these pass WITHOUT editing, skipping or deleting them (contract-lock enforces it).
@@ -38,7 +39,7 @@ async function writeFeedback(page: Page, student: string, kind: 'recorded' | 'dr
   await page.getByLabel('Observation text', { exact: true }).fill('Fictional note: shaped a clay bowl with care.');
   if (kind === 'recorded') {
     await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
-    await expect(page.getByRole('button', { name: 'Review WhatsApp message', exact: true })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Review and share to Parent', exact: true })).toBeEnabled();
   } else {
     await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
     await expect.poll(() => page.evaluate(() => window.__coachFixture.observations.map(o => o.status).join(','))).toBe('draft');
@@ -113,10 +114,15 @@ test('AC-08 archived students and ended enrolments are not counted', async ({ pa
   await expect(feedbackItem(page)).toContainText('1 child needs feedback');
 });
 
-test('AC-09 tapping the feedback item opens "Post update"', async ({ page }) => {
+// Contract change 6 Dec 2026, founder-requested (QA-DEF-1912): the item opens the list of those children; a child opens "Post update" for that child.
+test('AC-09 tapping the feedback item lists those children; tapping a child opens "Post update" for that child', async ({ page }) => {
   await openToday(page);
+  const ria = await page.evaluate(id => window.__coachFixture.roster.students.find(s => s.id === id)!.name, RIA);
   await feedbackItem(page).click();
+  await expect(page.getByRole('heading', { name: 'Children who need feedback', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: ria, exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
+  await expect(page.getByText(ria, { exact: true }).first()).toBeVisible();
 });
 
 test('AC-10 an academy with no students shows "All caught up"', async ({ page }) => {

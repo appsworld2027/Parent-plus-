@@ -1,0 +1,49 @@
+{
+  "res": {
+    "venue": [
+      "Venue note saved."
+    ],
+    "rent-bad": [
+      "Enter the date as YYYY-MM-DD, for example 2027-01-19."
+    ],
+    "rent-past": [
+      "The hall rental ended 3 days ago. Check the venue before the next class.",
+      "Rental end saved."
+    ],
+    "rent-d46": [],
+    "rent-d44": [
+      "The hall rental ends in 44 days. Confirm the venue or find a new one."
+    ],
+    "todayRental": [
+      "QA-q159a0a5-Batch: The hall rental ends in 44 days. Confirm the venue or find a new one.",
+      "1 connected guardians · 1 child has no connected parent and will not receive it: QA Second q159a0a5",
+      "Parent connections",
+      "Refresh Parent requests",
+      "Write feedback for parents"
+    ],
+    "trialForm": [
+      "Save trial request",
+      "Cancel"
+    ],
+    "trialInputs": [
+      "Make-up class date",
+      "Make-up class time",
+      "Make-up class capacity",
+      "Make-up class already booked",
+      "Announcement text",
+      "Venue",
+      "Rent or booking note",
+      "Rental end date",
+      "Trial child name",
+      "Trial guardian phone",
+      "Trial note"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 176
+  }
+}

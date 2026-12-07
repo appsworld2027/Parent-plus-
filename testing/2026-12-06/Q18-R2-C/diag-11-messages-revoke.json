@@ -1,0 +1,71 @@
+{
+  "notes": {
+    "messagesSection": "",
+    "coachBlocked": {
+      "composer": 0,
+      "unblockBtn": 1,
+      "line": "Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | You blocked this conversation. Unblock it to send messages. | Conversation blocked."
+    },
+    "whileBlocked": {
+      "coachSend": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"This conversation is blocked\"}",
+      "parentSend": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"This conversation is blocked\"}",
+      "parentUnblock": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"Only the side that blocked can unblock\"}",
+      "coach2Unblock": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}"
+    },
+    "storedWhileBlocked": 0,
+    "parentViewBlocked": {
+      "composer": 0,
+      "unblockBtn": 0,
+      "line": ""
+    },
+    "afterUnblock": {
+      "composer": 0
+    },
+    "report": {
+      "statuses": "",
+      "alerts": "Report received by independent Parent Plus support. Reference PP-A5C6DC10. The other person is not told. / Reported privately.",
+      "calls": 1,
+      "sameKey": true,
+      "replaySameKey": "200 [{\"reference\":\"PP-A5C6DC10\",\"created_at\":\"2026-12-06T15:47:32.982887+00:00\",\"duplicate\":true}]"
+    },
+    "reportReadable": {
+      "coach:family_thread_reports": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT",
+      "coach:message_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.message_re",
+      "coach:support_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.support_re",
+      "coach2:family_thread_reports": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT",
+      "coach2:message_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.message_re",
+      "coach2:support_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.support_re",
+      "parentA:family_thread_reports": "403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT",
+      "parentA:message_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.message_re",
+      "parentA:support_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.support_re",
+      "anon:family_thread_reports": "401 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT",
+      "anon:message_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.message_re",
+      "anon:support_reports": "404 {\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.support_re"
+    },
+    "sc003_blank": {
+      "alerts": "Write a message first.",
+      "sends": 0
+    },
+    "sc003_1001_len": 1000,
+    "sc003_1000": {
+      "sends": 1,
+      "alerts": "",
+      "stored": true
+    },
+    "sc004": {
+      "parentB:read": "[]",
+      "parentB:send": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "coach2:read": "[]",
+      "coach2:send": "403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "anon:read": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the curr",
+      "anon:send": "401 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for func",
+      "bThreadMentionsMira": false
+    },
+    "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'View profile for Kabir Test', exact: true })\u001b[22m\n"
+  },
+  "diag": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}

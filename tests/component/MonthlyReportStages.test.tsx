@@ -1,6 +1,8 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/deviceStorage', () => ({ deviceStorage: { getItem: async () => null, setItem: async () => {}, removeItem: async () => {} } }));
+vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
 import { MonthlyReportCard } from '../../src/reports/MonthlyReportCard';
 const html = (stages?: string[]) => renderToStaticMarkup(<MonthlyReportCard academy="a" academyName="Fictional Academy" timezone="Asia/Kolkata" student="s" name="Fictional Ria" stages={stages} disabled={false} />);

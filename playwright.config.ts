@@ -5,12 +5,18 @@ import { defineConfig } from '@playwright/test';
 const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
+  // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
+  testMatch: ['e2e/**/*.spec.ts', 'testing/v4/e2e/**/*.spec.ts'],
+  // Q5 cross-cutting audit is long (11 screens x 4 sizes); it runs in qa/hosted/playwright.config.ts, not in CI e2e.
+  testIgnore: ['e2e/qa-hosted/**'],
+  outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
   fullyParallel: false,
   use: {
     baseURL: hostedURL ?? 'http://127.0.0.1:18081',
     viewport: { width: 412, height: 915 },
     trace: 'retain-on-failure',
+    screenshot: process.env.QA_CAPTURE_E2E_SHOTS === 'true' ? 'on' : 'off',
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {},
   },

@@ -4,13 +4,19 @@ import { Text } from './Typography';
 import { prototypeColors as c } from './prototypeTheme';
 import { usePrototypeModalStyle } from './PrototypeFrame';
 
+export const confirmDialogAccessibilityProps = (visible: boolean) => ({
+  'aria-hidden': !visible,
+  accessibilityElementsHidden: !visible,
+  importantForAccessibility: visible ? 'auto' as const : 'no-hide-descendants' as const,
+});
+
 export function ConfirmDialog({ visible, title, message, confirmLabel, cancelLabel, onConfirm, onCancel, busy = false, variant='coach' }: {
   visible: boolean; title: string; message: string; confirmLabel: string; cancelLabel: string;
   onConfirm: () => void; onCancel: () => void; busy?: boolean;variant?:'coach'|'parent';
 }) {
   const frame=usePrototypeModalStyle();
   return <Modal visible={visible} transparent animationType="fade" onRequestClose={() => { if (!busy) onCancel(); }}>
-    <View style={[s.backdrop,frame]}><View accessibilityViewIsModal accessibilityRole="alert" style={[s.card,variant==='parent'&&s.parent]}>
+    <View {...confirmDialogAccessibilityProps(visible)} style={[s.backdrop,frame]}><View accessibilityViewIsModal accessibilityRole="alert" style={[s.card,variant==='parent'&&s.parent]}>
       <View style={s.grab}/>
       <Text accessibilityRole="header" style={s.title}>{title}</Text><Text style={s.message}>{message}</Text>
       <Pressable accessibilityRole="button" disabled={busy} onPress={onConfirm} style={[s.button, busy && { opacity: 0.5 }]}>

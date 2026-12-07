@@ -1,0 +1,62 @@
+{
+ "remind-retry": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 409 ()"
+  ],
+  "fail": [
+   "409 https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/post_batch_announcement"
+  ],
+  "d": [
+   "! Action needs attention",
+   "The reminder could not be sent. Use \"Send notice to families\" to retry.",
+   "Dismiss",
+   "Families have not been told yet"
+  ],
+  "bodies": [
+   "409 post_batch_announcement {\"code\":\"23505\",\"details\":null,\"hint\":null,\"message\":\"This message was already sent to this class today\"}"
+  ]
+ },
+ "announce": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 409 ()"
+  ],
+  "fail": [
+   "409 https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/post_batch_announcement"
+  ],
+  "d": [
+   "Posted to QS <img src=x onerror=\"window.__q45=2\"> =1+1."
+  ],
+  "bodies": [
+   "409 post_batch_announcement {\"code\":\"23505\",\"details\":null,\"hint\":null,\"message\":\"This message was already sent to this class today\"}",
+   "200 post_batch_announcement \"4d9e01cc-82a4-4654-971c-8d75b28ea55c\""
+  ]
+ },
+ "unwell-cancel": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 409 ()"
+  ],
+  "fail": [
+   "409 https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/post_batch_announcement"
+  ],
+  "d": [
+   "23:15 · QS <img src=x onerror=\"window.__q45=2\"> =1+1 · QA45 X <img src=x onerror=\"window.__q45=2\"> '); DROP TABLE students;-- · cancelled",
+   "Today is cancelled",
+   "Send each notice yourself.",
+   "1 class cancelled. No family has been told yet.",
+   "“Class update: your coach is unavailable, so QS <img src=x onerror=\"window.__q45=2\"> =1+1 on Sun 6 Dec at 23:15 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.”",
+   "Send notice to QS <img src=x onerror=\"window.__q45=2\"> =1+1 families"
+  ]
+ }
+}

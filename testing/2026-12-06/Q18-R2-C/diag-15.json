@@ -1,0 +1,22 @@
+{
+  "bSignals": "Turn on notifications\nNo class today\nFrom coaches",
+  "bButtons": 0,
+  "aClassCards": 2,
+  "mediaChecked": [
+    "Allow class photos of my child=true",
+    "Allow class videos of my child=false",
+    "Allow approved class media to be shared with linked parents=false",
+    "I am the guardian and confirm these choices=false"
+  ],
+  "storage": {
+    "anon:class-media": "200 []",
+    "anon:coach-photos": "200 []",
+    "anon:voice-notes": "200 []",
+    "parentB:class-media": "200 []",
+    "parentB:coach-photos": "200 []",
+    "parentB:voice-notes": "200 []",
+    "coach2:class-media": "200 []",
+    "coach2:coach-photos": "200 []",
+    "coach2:voice-notes": "200 []"
+  }
+}

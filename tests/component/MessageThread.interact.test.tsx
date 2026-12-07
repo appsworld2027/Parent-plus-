@@ -69,6 +69,8 @@ describe('MessageThread', () => {
     await click('Report conversation'); await type('Reason for report', 'Fictional concern'); await click('Send report');
     expect(text()).toContain('Could not send the report'); expect(text()).not.toContain('Report received'); expect((el('Reason for report') as HTMLInputElement).value).toBe('Fictional concern');
     fail = false; await click('Send report'); expect(keys).toHaveLength(2); expect(keys[0]).toBe(keys[1]); expect(text()).toContain('Reference PP-AAAA1111');
+    expect(el('Report conversation')).toBeNull(); // S-38 v4 G3: once reported, the Report action is replaced (no second report by tapping again)
+    await act(async () => { root.unmount(); }); root = createRoot(host); await mount(client({ messages: [], blockedBy: null }, (n, a) => { if (n === 'submit_family_thread_report') keys.push(a.request_key_in); return { data: [{ reference: 'PP-BBBB2222', created_at: 'x', duplicate: false }], error: null }; }), 'parent');
     await click('Report conversation'); await type('Reason for report', 'Second concern'); await click('Send report'); expect(keys[2]).not.toBe(keys[0]);
   });
   it('F3 the report key resets when the reason text changes after a failure, and when the dialog is cancelled', async () => {

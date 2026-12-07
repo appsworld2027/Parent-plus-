@@ -1,0 +1,32 @@
+{
+  "R": {
+    "open aarav": {
+      "ok": true,
+      "ms": 2238,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Aarav Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 186e4443-268c-46c1-ab86-253e907d617b | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fee-receipts-Q20--invoice-aarav.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1887
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "status": 200,
+      "u": "get_fee_invoice",
+      "body": "{\"invoice\": {\"id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"due_on\": \"2026-12-10\", \"currency\": \"INR\", \"voided_at\": null, \"voided_by\": null, \"academy_id\": \"e0e8a"
+    },
+    {
+      "status": 200,
+      "u": "get_fee_payment_target",
+      "body": "{\"vpa\": \"qa-q20b@okfictional\", \"note\": \"Pinch pots 2026-12\", \"payee\": \"QA Q20 Studio\", \"invoice_id\": \"186e4443-268c-46c1-ab86-253e907d617b\", \"open_claim\": false"
+    }
+  ]
+}

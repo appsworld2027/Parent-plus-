@@ -18,3 +18,13 @@ export async function loadPath(kv: KV, academy: string, batch: string): Promise<
   return { batchId: batch, draft: p.draft === null ? null : { stages: p.draft.stages, source: p.draft.source }, versions: vs.map(v => ({ version: v.version, stages: v.stages, approvedAt: v.approvedAt, ...(v.shared === true ? { shared: true } : {}) })) };
 }
 export async function savePathLocal(kv: KV, academy: string, p: TeachingPath): Promise<void> { await kv.setItem(pathKey(academy, p.batchId), JSON.stringify(p)); }
+
+// Skill tick history per child (S-28). Device-only; a read failure throws so the checklist never saves over data it could not read.
+import type { TickEvent } from './skills';
+export const ticksKey = (academy: string, student: string) => `skillticks:v1:${academy}:${student}`;
+export async function loadTicks(kv: KV, academy: string, student: string): Promise<TickEvent[]> {
+  let raw: string | null; try { raw = await kv.getItem(ticksKey(academy, student)); } catch { throw new Error('Skill ticks unreadable'); }
+  if (!raw) return [];
+  try { const v = JSON.parse(raw); return Array.isArray(v) ? v.filter((e: any) => typeof e?.skill === 'string' && typeof e.on === 'boolean' && typeof e.at === 'string') : []; } catch { return []; }
+}
+export const saveTicks = (kv: KV, academy: string, student: string, h: TickEvent[]) => kv.setItem(ticksKey(academy, student), JSON.stringify(h));

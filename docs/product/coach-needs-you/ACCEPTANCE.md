@@ -29,7 +29,7 @@ Parent side. "Needs you" puts that work in front of the coach with one tap to ac
 | AC-06 | Ria has only a draft (not recorded) feedback | opens Today | "1 child needs feedback" (drafts don't count) | — |
 | AC-07 | Ria's only recorded feedback is 8 days old | opens Today | "1 child needs feedback" | — |
 | AC-08 | besides Ria, an archived student and a student whose enrolment ended | opens Today | "1 child needs feedback" (only Ria is counted) | — |
-| AC-09 | the feedback item is showing | taps it | the "Post update" screen opens | chevron |
+| AC-09 | the feedback item is showing | taps it | a list headed "Children who need feedback" shows those children; tapping a child opens "Post update" for that child (contract change 6 Dec 2026, founder-requested, QA-DEF-1912) | chevron |
 | AC-10 | an academy with no students | opens Today | "All caught up" and "New requests will show here" | All caught up |
 
 ## Decisions agents may make alone (no founder needed)

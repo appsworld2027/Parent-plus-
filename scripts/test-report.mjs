@@ -1,43 +1,160 @@
-// Runs the browserless suites (types, unit/database-on-memory, component render) and writes a Markdown report.
-// Output: reports/test-report.md, and the GitHub job summary when GITHUB_STEP_SUMMARY is set. Exit code 1 if anything failed.
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
-mkdirSync('reports', { recursive: true });
-const run = (cmd, args) => spawnSync(cmd, args, { encoding: 'utf8', shell: false });
-const suites = [];
+const run = (cmd, args, timeout = 600000) =>
+  spawnSync(cmd, args, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024, timeout });
 
-const types = run('npx', ['tsc', '--noEmit']);
-suites.push({ name: 'Type check', files: [], total: 1, passed: types.status === 0 ? 1 : 0, failed: types.status === 0 ? 0 : 1, skipped: 0, failures: types.status === 0 ? [] : [{ name: 'tsc --noEmit', message: (types.stdout + types.stderr).slice(0, 1500) }] });
+const runnerFailure = (result) => {
+  if (result.error) return `process could not start: ${result.error.message}`;
+  if (result.signal) return `process terminated by signal ${result.signal}`;
+  if (result.status !== 0) return `process exited with code ${result.status}`;
+  return '';
+};
 
-for (const [name, args] of [['Unit and in-memory database', ['vitest', 'run']], ['Component render (no browser)', ['vitest', 'run', '-c', 'vitest.component.config.mts']]]) {
-  const out = `reports/${name.startsWith('Unit') ? 'unit' : 'component'}.json`;
-  run('npx', [...args, '--reporter=json', `--outputFile=${out}`]);
-  let json;
-  try { json = JSON.parse(readFileSync(out, 'utf8')); } catch { suites.push({ name, files: [], total: 0, passed: 0, failed: 1, skipped: 0, failures: [{ name: 'runner', message: 'No result file written' }] }); continue; }
-  const files = json.testResults.map(f => {
-    const tests = f.assertionResults;
-    return { file: f.name.replace(process.cwd() + '/', ''), total: tests.length, passed: tests.filter(t => t.status === 'passed').length,
-      failed: tests.filter(t => t.status === 'failed').length, skipped: tests.filter(t => ['skipped', 'pending', 'todo'].includes(t.status)).length };
-  });
-  const failures = json.testResults.flatMap(f => f.assertionResults.filter(t => t.status === 'failed').map(t => ({ name: `${f.name.replace(process.cwd() + '/', '')} › ${t.fullName}`, message: (t.failureMessages?.[0] ?? '').slice(0, 800) })));
-  suites.push({ name, files, total: json.numTotalTests, passed: json.numPassedTests, failed: json.numFailedTests, skipped: json.numPendingTests + (json.numTodoTests ?? 0), failures });
+const reportsDir = 'reports';
+mkdirSync(reportsDir, { recursive: true });
+
+const typeResult = run('npx', ['tsc', '--noEmit'], 180000);
+const typeFailure = runnerFailure(typeResult);
+const types = {
+  name: 'TypeScript',
+  files: [],
+  total: 1,
+  passed: typeFailure ? 0 : 1,
+  failed: typeFailure ? 1 : 0,
+  skipped: 0,
+  runner_status: typeFailure ? 'FAIL' : 'PASS',
+  exit_code: typeResult.status,
+  failures: typeFailure ? [{ name: 'TypeScript runner', message: typeFailure }] : [],
+};
+
+function runSuite(name, args, outputFile) {
+  // Remove prior output first: a failed process must never inherit a stale PASS report.
+  rmSync(outputFile, { force: true });
+  const result = run('npx', [...args, '--reporter=json', `--outputFile=${outputFile}`]);
+  const processFailure = runnerFailure(result);
+
+  let json = null;
+  let parseFailure = '';
+  if (existsSync(outputFile)) {
+    try {
+      json = JSON.parse(readFileSync(outputFile, 'utf8'));
+    } catch (error) {
+      parseFailure = `JSON report could not be parsed: ${error.message}`;
+    }
+  } else {
+    parseFailure = 'No fresh JSON report was produced; any prior report was removed before execution.';
+  }
+
+  const validJson =
+    json &&
+    Array.isArray(json.testResults) &&
+    Number.isFinite(json.numTotalTests) &&
+    Number.isFinite(json.numPassedTests) &&
+    Number.isFinite(json.numFailedTests);
+
+  if (!validJson) {
+    const messages = [processFailure, parseFailure].filter(Boolean);
+    return {
+      name,
+      files: [],
+      total: 0,
+      passed: 0,
+      failed: 1,
+      skipped: 0,
+      runner_status: 'FAIL',
+      exit_code: result.status,
+      failures: [{ name: 'Runner output', message: messages.join('; ') || 'Invalid or incomplete Vitest JSON report.' }],
+    };
+  }
+
+  const files = json.testResults.map((test) => test.name).filter(Boolean);
+  const failures = json.testResults.flatMap((test) =>
+    (test.assertionResults || [])
+      .filter((assertion) => assertion.status === 'failed' || (assertion.failureMessages || []).length > 0)
+      .map((assertion) => ({
+        name: assertion.fullName || test.name,
+        message: (assertion.failureMessages || []).join('\n') || 'Assertion reported as failed.',
+      })),
+  );
+
+  if (processFailure) {
+    failures.push({ name: 'Runner process', message: processFailure });
+  }
+
+  const total = Number(json.numTotalTests);
+  const passed = Number(json.numPassedTests);
+  const failed = Number(json.numFailedTests);
+  const skipped = Number(json.numPendingTests || 0) + Number(json.numTodoTests || 0);
+  const countFailure = total <= 0 ? 'Vitest completed without executing any tests.' : '';
+  if (countFailure) failures.push({ name: 'Test count', message: countFailure });
+
+  return {
+    name,
+    files,
+    total,
+    passed,
+    failed,
+    skipped,
+    runner_status: processFailure || countFailure ? 'FAIL' : 'PASS',
+    exit_code: result.status,
+    failures,
+  };
 }
 
-const sum = k => suites.reduce((n, s) => n + s[k], 0);
-const ok = sum('failed') === 0 && suites.every(s => s.total > 0);
-const lines = [`# Browserless test report ${ok ? '✅ PASSED' : '❌ FAILED'}`, '',
-  `Commit: \`${process.env.GITHUB_SHA?.slice(0, 7) ?? 'local'}\` · ${new Date().toISOString()}`, '',
-  '| Suite | Total | Passed | Failed | Skipped |', '|---|---:|---:|---:|---:|',
-  ...suites.map(s => `| ${s.name} | ${s.total} | ${s.passed} | ${s.failed} | ${s.skipped} |`),
-  `| **All** | **${sum('total')}** | **${sum('passed')}** | **${sum('failed')}** | **${sum('skipped')}** |`, ''];
-for (const s of suites.filter(s => s.files.length)) {
-  lines.push(`## ${s.name} — by file`, '', '| File | Passed | Failed | Skipped |', '|---|---:|---:|---:|', ...s.files.map(f => `| ${f.file} | ${f.passed}/${f.total} | ${f.failed} | ${f.skipped} |`), '');
+const suites = [
+  runSuite('Unit and in-memory database', ['vitest', 'run'], 'reports/unit.json'),
+  runSuite('Component and journey', ['vitest', 'run', '-c', 'vitest.component.config.mts'], 'reports/component.json'),
+];
+
+let auditNote = 'Not run (local execution).';
+if (process.env.CI === 'true') {
+  const audit = run('npm', ['audit', '--json'], 120000);
+  if (audit.stdout) {
+    writeFileSync('reports/dependency-audit.json', audit.stdout);
+    auditNote = `Captured (npm exit code ${audit.status ?? 'unavailable'}; vulnerability findings are tracked separately from test pass/fail).`;
+  } else {
+    auditNote = `Unavailable: ${audit.error?.message || audit.stderr || 'npm audit produced no JSON output'}`;
+  }
 }
-if (!ok) { lines.push('## Failures', '', ...suites.flatMap(s => s.failures).flatMap(f => [`- **${f.name}**`, '  ```', ...f.message.split('\n').slice(0, 8).map(l => `  ${l}`), '  ```'])); lines.push(''); }
-lines.push('## Not covered by this report', '', '- Browser journeys (Playwright), real devices, hosted database, real email: run separately; never counted here.', '- Skipped tests are listed above, not treated as passes.');
-const md = lines.join('\n');
-writeFileSync('reports/test-report.md', md);
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
-console.log(md.split('\n').slice(0, 12).join('\n'));
-process.exit(ok ? 0 : 1);
+
+const allSuites = [types, ...suites];
+const total = allSuites.reduce((sum, suite) => sum + suite.total, 0);
+const passed = allSuites.reduce((sum, suite) => sum + suite.passed, 0);
+const failed = allSuites.reduce((sum, suite) => sum + suite.failed, 0);
+const skipped = allSuites.reduce((sum, suite) => sum + suite.skipped, 0);
+const runnerOk = allSuites.every((suite) => suite.runner_status === 'PASS');
+const ok = runnerOk && failed === 0 && suites.every((suite) => suite.total > 0);
+
+const lines = [
+  '# Test report',
+  '',
+  `Generated: ${new Date().toISOString()}`,
+  `Overall: ${ok ? 'PASS' : 'FAIL'}`,
+  '',
+  '| Suite | Files | Total | Passed | Failed | Skipped | Runner | Exit code |',
+  '|---|---:|---:|---:|---:|---:|---|---:|',
+  ...allSuites.map((suite) =>
+    `| ${suite.name} | ${suite.files.length} | ${suite.total} | ${suite.passed} | ${suite.failed} | ${suite.skipped} | ${suite.runner_status} | ${suite.exit_code ?? 'n/a'} |`,
+  ),
+  `| **All** | | **${total}** | **${passed}** | **${failed}** | **${skipped}** | **${ok ? 'PASS' : 'FAIL'}** | |`,
+  '',
+  `Dependency audit: ${auditNote}`,
+  '',
+  '## Failures',
+  '',
+  ...allSuites.flatMap((suite) =>
+    suite.failures.map((failure) => `- **${suite.name} — ${failure.name}:** ${failure.message}`),
+  ),
+];
+
+if (lines[lines.length - 1] === '') lines.push('- None.');
+
+writeFileSync('reports/test-report.md', lines.join('\n'));
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const { appendFileSync } = await import('node:fs');
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+}
+
+console.log(`Test report: ${ok ? 'PASS' : 'FAIL'} — ${passed}/${total} passed, ${failed} failed, ${skipped} skipped; runner checks ${runnerOk ? 'PASS' : 'FAIL'}.`);
+process.exitCode = ok ? 0 : 1;

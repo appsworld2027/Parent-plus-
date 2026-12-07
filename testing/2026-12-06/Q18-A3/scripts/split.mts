@@ -1,0 +1,6 @@
+// Runs the deployed splitter source (supabase/functions/voice-draft/splitByChild.ts at this commit) on the V4 samples, for seeding hosted drafts.
+import {splitByChild} from '../../../../supabase/functions/voice-draft/splitByChild.ts';
+const all=[['23b7c5f4-8cde-4bf1-8727-9bd2a4d4a13d','Aarav Test'],['752b2530-76f8-494b-bf23-c0f4a28749fa','Kiara Test'],['1eb6fe7e-1305-43c0-a1a1-d6a12af0073e','Ria Das'],['cc20764c-bfa8-4265-9085-ce113b982e60','Ria Sen'],['0ad6f014-7366-4b3b-a32c-4585d6e76d23','Vihaan Test']].map(([id,name])=>({id,name}));
+const RA=all.filter(c=>c.name!=='Ria Das');
+const S={P1:'Everyone worked hard on pinch pots today. Ria rolled her coil all by herself. Aarav needed a little help but kept trying. Kiara finally touched the clay without hesitation. Vihaan shaped a tiny bowl.',P2:'Everyone enjoyed colour mixing today. Ria made a lovely flower. Aarav was very focused today.',P3:'Ria rolled a long coil. Chhotu was very patient with the glaze. She also helped tidy up.',P4:'Ria made a bowl, unlike Aarav who found it hard. Kiara smiled all class.'};
+for(const [k,roster] of [['P1',RA],['P2',all],['P3',RA],['P4',RA]] as const) console.log(k, JSON.stringify(splitByChild(S[k],roster)));

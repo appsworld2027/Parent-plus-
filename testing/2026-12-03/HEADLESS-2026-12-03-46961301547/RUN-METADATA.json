@@ -1,0 +1,34 @@
+{
+  "run_id": "HEADLESS-2026-12-03-46961301547",
+  "date_ist": "2026-12-03",
+  "completed_at_ist": "2026-12-03, 01:46:29",
+  "started_at": "2026-12-02T20:15:48Z",
+  "completed_at": "2026-12-02T20:16:29.921Z",
+  "repository": "appsworld2027/Parent-plus-",
+  "branch": "qa/headless-hosted-2026-12-03",
+  "harness_commit": "5822f3a776130f7af1417cd050885a69c2edf8cd",
+  "deployed_url": "https://parent-plus-varcel.vercel.app/",
+  "deployed_commit": "301c3989cb9c5ccfa060766de6f3ecf4caf57625",
+  "backend_target": "parentplus-dev (zcgcnycnanqkbdlwojln), verified from deployed main config/public-client.json",
+  "browser": "Playwright Chromium headless",
+  "canonical_scenario_count": 2358,
+  "feature_count": 55,
+  "test_data_rows_available": 2750,
+  "executed_playwright_tests": 16,
+  "supplemental_tests": 2,
+  "screenshot_count": 57,
+  "auth_mutation_requests": 0,
+  "scenario_status_counts": {
+    "BLOCKED": 1815,
+    "NOT RUN": 533,
+    "PASS": 10
+  },
+  "account_provisioning": "NOT DONE: no verified fictional inbox or Supabase Auth Admin secret available; no password was generated or committed.",
+  "data_mutation": "NONE in this run. Public-entry validation only; no account signup, sign-in, recovery email or database write submitted.",
+  "limitations": [
+    "BrowserPair Chrome task could not start because the account monthly task-credit limit was reached.",
+    "This run uses headless Chromium against the real hosted Vercel frontend, not the user’s interactive Chrome tab.",
+    "Only public Coach/Parent entry screens and client-side validation are in scope; authenticated Coach/Parent journeys remain blocked.",
+    "No real Auth mutations were sent and no Supabase rows were changed."
+  ]
+}

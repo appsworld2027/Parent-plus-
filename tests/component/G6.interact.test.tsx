@@ -74,13 +74,15 @@ describe('AccountDataCard', () => {
     await mount(<AccountDataCard academy="a" academyName="F" save={() => false} client={client({ account_closure_requests: [] })} />); await click('Export my data'); expect(text()).toContain('Download works in the web app');
     const saved: string[] = []; await mount(<AccountDataCard academy="a" academyName="F" save={n => { saved.push(n); return true; }} client={client({ students: 'fail', account_closure_requests: [] })} />); await click('Export my data'); expect(text()).toContain('could not be built'); expect(saved).toHaveLength(0);
   });
-  it('CL-01 closure needs a second confirm, says nothing is deleted, and records the request', async () => {
-    const calls: string[] = []; await mount(<AccountDataCard academy="a" academyName="Fictional Studio" client={client({ account_closure_requests: [] }, n => { calls.push(n); return { data: true, error: null }; })} />);
-    expect(text()).toContain('Nothing is deleted'); await click('Request account closure'); expect(calls).toHaveLength(0); await click('Keep my account'); expect(el('Request account closure')).toBeTruthy();
-    await click('Request account closure'); await click('Yes, request closure'); expect(calls).toEqual(['request_account_closure']); expect(text()).toContain('Closure requested. Nothing was deleted.');
+  it('CL-03 (S-45, G8 P96) the backup card has no closure path: no closure button, no closure call, no read of account_closure_requests', async () => {
+    const calls: string[] = [], read: string[] = []; const c = client({}, n => { calls.push(n); return { data: true, error: null }; }); const from = c.from; c.from = (t: string) => { read.push(t); return from(t); };
+    await mount(<AccountDataCard academy="a" academyName="F" save={() => true} client={c} />);
+    expect(el('Request account closure')).toBeNull(); expect(el('Cancel closure request')).toBeNull(); expect(text()).not.toContain('Close my account');
+    await click('Export my data'); expect(calls).toEqual([]); expect(read).not.toContain('account_closure_requests');
   });
-  it('CL-02 an open request offers Cancel; a failed request shows a message', async () => {
-    const calls: string[] = []; await mount(<AccountDataCard academy="a" academyName="F" client={client({ account_closure_requests: [{ id: 'r1' }] }, n => { calls.push(n); return { data: true, error: null }; })} />); expect(el('Request account closure')).toBeNull(); await click('Cancel closure request'); expect(calls).toEqual(['cancel_account_closure']);
-    await mount(<AccountDataCard academy="a" academyName="F" client={client({ account_closure_requests: [] }, () => ({ data: null, error: { message: 'x' } }))} />); await click('Request account closure'); await click('Yes, request closure'); expect(text()).toContain('Nothing was changed');
+  it('EX-04 (S-45) every table read for the backup is filtered to this academy', async () => {
+    const eqs: Record<string, [string, unknown][]> = {}; const c = client({}); const from = c.from; c.from = (t: string) => { const q = from(t); const eq = q.eq; q.eq = (k: string, v: unknown) => { (eqs[t] ??= []).push([k, v]); return eq(k, v); }; return q; };
+    await mount(<AccountDataCard academy="a" academyName="F" save={() => true} client={c} />); await click('Export my data');
+    for (const t of ['students', 'student_contacts', 'batches', 'enrolments', 'class_sessions', 'attendance', 'observations']) expect(eqs[t], t).toContainEqual(['academy_id', 'a']);
   });
 });

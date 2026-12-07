@@ -1,0 +1,338 @@
+[
+ {
+  "vp": 390,
+  "screen": "Menu",
+  "ms": 3,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-menu--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Families",
+  "ms": 61,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-families--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Workshops",
+  "ms": 34,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-workshops--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "My Class Page",
+  "ms": 41,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-my-class-page--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "My Week",
+  "ms": 59,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-my-week--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Waitlist and seats",
+  "ms": 43,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-waitlist-and-seats--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Staff and roles",
+  "ms": 46,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-staff-and-roles--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Reports",
+  "ms": 48,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-reports--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Trials",
+  "ms": 44,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-trials--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Listing",
+  "ms": 42,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-listing--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Profile and verification",
+  "ms": 38,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-profile-and-verification--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Fees",
+  "ms": 61,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-fees--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Invoice",
+  "ms": 814,
+  "overflow": false,
+  "sw": 390,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-invoice--390.png"
+ },
+ {
+  "vp": 390,
+  "screen": "Fee plan",
+  "error": "locator.waitFor: Timeout 30000ms exceeded."
+ },
+ {
+  "vp": 390,
+  "screen": "Reconciliation",
+  "error": "locator.waitFor: Timeout 30000ms exceeded."
+ },
+ {
+  "vp": 390,
+  "diag": {
+   "console": [],
+   "pageErrors": [],
+   "failed": [
+    "POST /rest/v1/rpc/get_coach_families net::ERR_ABORTED",
+    "GET /rest/v1/enrolments net::ERR_ABORTED"
+   ],
+   "http4xx5xx": [],
+   "requests": 101
+  }
+ },
+ {
+  "vp": 1280,
+  "screen": "Menu",
+  "ms": 4,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-menu--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Families",
+  "ms": 48,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-families--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Workshops",
+  "ms": 45,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 6,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-workshops--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "My Class Page",
+  "ms": 44,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-my-class-page--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "My Week",
+  "ms": 37,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-my-week--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Waitlist and seats",
+  "ms": 40,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-waitlist-and-seats--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Staff and roles",
+  "ms": 22,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 2,
+  "axe": [
+   {
+    "id": "aria-required-attr",
+    "impact": "critical",
+    "nodes": 2,
+    "sample": "div[aria-label=\"Role Admin\"]"
+   }
+  ],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-staff-and-roles--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Reports",
+  "ms": 41,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-reports--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Trials",
+  "ms": 34,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-trials--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Listing",
+  "ms": 60,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-listing--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Profile and verification",
+  "ms": 44,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-profile-and-verification--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Fees",
+  "ms": 62,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-fees--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Invoice",
+  "ms": 48,
+  "overflow": false,
+  "sw": 1280,
+  "smallTargets": [],
+  "placeholderOnlyInputs": 0,
+  "axe": [],
+  "shot": "testing/2026-12-06/Q15-coach-v5v8/screenshots/Q15-A11Y-invoice--1280.png"
+ },
+ {
+  "vp": 1280,
+  "screen": "Fee plan",
+  "error": "locator.waitFor: Timeout 30000ms exceeded."
+ },
+ {
+  "vp": 1280,
+  "screen": "Reconciliation",
+  "error": "locator.waitFor: Timeout 30000ms exceeded."
+ },
+ {
+  "vp": 1280,
+  "diag": {
+   "console": [],
+   "pageErrors": [],
+   "failed": [],
+   "http4xx5xx": [],
+   "requests": 104
+  }
+ }
+]

@@ -31,12 +31,18 @@ export function templateUpdate(f: ClassFacts): string {
 const norm = (v: string) => v.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-'\u2019._]/g, ' ').replace(/\s+/g, ' ').trim();
 const esc = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const whole = (text: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(word)}($|[^\\p{L}\\p{N}])`, 'u').test(text);
+// QA-DEF-3602: an unfilled template value ("{item}") or a phone number never goes out in a group update.
+export const TEMPLATE_GAP = 'Fill in the missing template value (the part in curly brackets) before you share.';
+export const UPDATE_PHONE = 'Remove phone numbers from the class update. Families reach you in the app.';
+const hasPhone = (t: string) => { const n = t.normalize('NFKC'); return /\d{7,}/.test(n) || [...n.matchAll(/\d(?:[\s().\/+-]{0,2}\d)+/g)].some(m => m[0].replace(/\D/g, '').length >= 10); };
 const BLOCKED = 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
 // `childNames` = every child in the academy. `allowed` = the exact academy and class names: those phrases are removed before
 // checking, so they never exempt a child who happens to share a word with them.
 export function validateUpdate(text: string, childNames: string[], allowed: string[] = []): string | null {
   if (!text.trim()) return 'Write the class update first.';
   if (text.length > MAX_UPDATE) return `Use up to ${MAX_UPDATE} characters.`;
+  if (/\{[^{}]*\}/.test(text)) return TEMPLATE_GAP;
+  if (hasPhone(text)) return UPDATE_PHONE;
   let checked = norm(text);
   for (const phrase of allowed.map(norm).filter(Boolean).sort((x, y) => y.length - x.length)) checked = checked.replace(new RegExp(`(^|[^\\p{L}\\p{N}])${esc(phrase)}(?=$|[^\\p{L}\\p{N}])`, 'gu'), '$1 ');
   for (const n of childNames) {
@@ -50,10 +56,6 @@ export function observationIdFor(ids: Map<string, { id: string; note: string }>,
   const known = ids.get(student);
   if (known && known.note === note) return known.id;
   const id = make(); ids.set(student, { id, note }); return id;
-}
-export function shareLink(text: string): string | null {
-  if (!text.trim() || text.length > MAX_UPDATE) return null;
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 export type UpdateDrafter = (facts: ClassFacts) => Promise<string>;
 export const templateDrafter: UpdateDrafter = async facts => templateUpdate(facts);

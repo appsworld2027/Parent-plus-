@@ -1,0 +1,45 @@
+{
+  "res": {
+    "profileView": "🔔\n☰\nProvider profile\nNot submitted\nFull name\nPhone number\nAbout you\nSports you coach\nYears of experience\nSave profile\nDocuments\nOne photo ID and one qualification. JPG, PNG or PDF, up to 5 MB each. Only you and a reviewer can see them.\nPhoto ID: not attached\nAttach photo ID\nQualification: not attached\nAttach qualification\nSubmit for review\n",
+    "emptyName": [
+      "Enter your full name."
+    ],
+    "badPhone": [
+      "Enter a phone number with 10 digits."
+    ],
+    "yearsNeg": [
+      "Enter years of experience as a whole number."
+    ],
+    "yearsHuge": [
+      "Enter years of experience as a whole number."
+    ],
+    "yearsLetters": [
+      "Enter years of experience as a whole number."
+    ],
+    "valid": [],
+    "submitDisabled": false,
+    "submit": [
+      "To submit: add your photo ID; add your qualification."
+    ],
+    "cp-aboutLong": [
+      "Draft saved. Nothing is shared yet."
+    ],
+    "cp-script": [
+      "Draft saved. Nothing is shared yet."
+    ],
+    "cp-promise": [
+      "Draft saved. Nothing is shared yet."
+    ],
+    "cp-valid": [
+      "Draft saved. Nothing is shared yet."
+    ],
+    "cpAfterReload": "Small friendly clay classes for young children, learning by doing with plenty of time to play."
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 139
+  }
+}

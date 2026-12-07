@@ -6,7 +6,7 @@ export const PASSWORD_WEAK = 'This password is too easy to guess or has appeared
 export function validateAuth(mode: AuthMode, email: string, password: string, confirm: string): string | null {
   if (mode !== 'updatePassword' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Enter a valid email address.';
   if (mode !== 'recover' && !password) return 'Enter your password.';
-  if ((mode === 'signup' || mode === 'updatePassword') && password.length < 15) return 'Choose a password with at least 15 characters. A few unrelated words work well.';
+  if ((mode === 'signup' || mode === 'updatePassword') && [...password].length < 15) return 'Choose a password with at least 15 characters. A few unrelated words work well.';
   // D1: the login service keeps only the first 72 bytes, so a longer password is refused, never cut (M21).
   if ((mode === 'signup' || mode === 'updatePassword') && typeof TextEncoder !== 'undefined' && new TextEncoder().encode(password).length > MAX_PASSWORD_BYTES) return PASSWORD_TOO_LONG;
   if ((mode === 'signup' || mode === 'updatePassword') && password !== confirm) return 'The passwords do not match.';
@@ -24,4 +24,9 @@ export function parseAuthLink(raw: string, webOrigin?: string): { code: string; 
   const invalidFlow=flowIds.length>1||(flowIds.length===1&&!/^[a-zA-Z0-9_-]{8,64}$/.test(flowId));
   return { code: url.searchParams.get('code') ?? '', recovery: path === '/recovery', error: invalidFlow||url.searchParams.has('error')||url.searchParams.has('error_code'),
     ...(flowId&&!invalidFlow?{flowId}:{}), };
+}
+// QA-DEF-3305: which message a failed email link shows. Someone already signed in is never told "we could not sign you in"
+// (M16); they get M13 and stay in (SS-10). Signed out, a confirmation link keeps M16 (SI-12) and a recovery link M13.
+export function linkFailureMessage(kind: 'recovery' | 'confirm', signedIn: boolean): 'M13' | 'M16' {
+  return signedIn || kind === 'recovery' ? 'M13' : 'M16';
 }

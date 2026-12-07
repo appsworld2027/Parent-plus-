@@ -1,0 +1,14 @@
+# Q27 defects (lane Q18-A3), commit 605aba0f8dd605a63aef99edbc566c8ca751b9f1, preview dpl_BwpBJBBmugDgqhLSKsjv2yV4MSQa, 6 Dec 2026
+
+| id | sev | title | steps | expected | actual | evidence | suspected file |
+|---|---|---|---|---|---|---|---|
+| QA-DEF-2701 | S2 | Voice draft request is cut by the 15 s client fetch budget while the server finishes; app says "recording kept" but the audio was used and deleted | Post > Clay Juniors > Speak feedback > record 18 s > Stop (04:13:52Z) | Wait for the server (transcription budget 40 s, contract S-24) or reopen the stored draft; "recording kept" only when true | Browser POST /functions/v1/voice-draft ERR_ABORTED; UI "The draft could not be made. Your recording is kept. Try again."; server saved draft c6c4b6bf and set audio_deleted_at 04:14:08; direct retry on the same note returned 502 {"code":"UNAVAILABLE"} (audio gone); draft then unreachable (QA-DEF-1903). Fake transcriber alone takes 7-11 s per call. | testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-V4-S-20--03-after-stop.png | src/auth/client.ts global fetch 15 000 ms (no voice-draft exception); src/voice/service.ts requestVoiceDraft |
+| QA-DEF-2702 | S2 | Voice audio files stay in storage hours after the app says "The audio was deleted" | Approve or draft any voice note; read storage.objects bucket voice-notes (SQL read, 10:40Z) | Blob removed on approve/draft, at latest by the hourly retention sweep | 8 blobs for the test academy still present; all but one are in coach_private.voice_object_deletions, the oldest queued 04:14:08Z (6.5 h earlier); approved note fbb236e8 shows "Approved. The audio was deleted." while its blob remains | testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-V4-S-21--04-after-approve.png | supabase/functions/voice-draft deleteAudio; voice-retention sweep schedule on parentplus-dev |
+
+## Re-checks of earlier defects (lane A1)
+| id | result | evidence |
+|---|---|---|
+| QA-DEF-1902 | Reproduces: Type instead opens the whole-batch Post form; no per-child split | testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-V4-S-20--00-type-instead-QA-DEF-1902.png |
+| QA-DEF-1903 | Reproduces: Today "3 voice note drafts to review / Review and send to parents" opens an empty Post form; Speak for the batch shows only Start recording; 6 drafts with status draft are unreachable | testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-SC-027--01-today-needs-you.png, testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-SC-027--02-after-tap-review.png |
+| QA-DEF-1904 | Reproduces: "Needs assigning (2)" and "Assign or discard 2 unassigned items first." with one card; DB has 1 voice_draft_item | testing/2026-12-06/Q18-A3/screenshots/coach-w1-voice-feedback-V4-S-21--01-review-unassigned.png |
+| QA-DEF-1905 | Reproduces: note fdfab13b (created 04:12:52Z, client draft call aborted) still state uploaded, audio present, no draft at 10:40Z | SQL read in RUN_LOG.md |

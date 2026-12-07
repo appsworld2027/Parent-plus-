@@ -1,0 +1,83 @@
+feature_slug,workbook_path,workbook_status,workbook_scenario_rows,source_scenario_rows,master_scenario_rows,workbook_only_ids,master_only_ids,builder_catalogue,v3_trace_referenced,v3_trace_steps,alias_candidate,proposed_action
+academy-reports,academy-reports.xlsx,MISMATCH,9,9,0,9,0,NO,YES,50:13. Grow / Reports (reports) [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+account-export-closure,account-export-closure.xlsx,MISMATCH,12,12,0,12,0,NO,YES,"54:14. Trust and account / Settings, export, closure (settings) [Partly built]",,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+attendance-correction,attendance-correction.xlsx,MATCH,42,42,42,0,0,YES,YES,26:7. Run the class / Attendance (attend) · new idea [Built],,NO_ACTION
+attendance-patterns,attendance-patterns.xlsx,MATCH,41,41,41,0,0,YES,NO,,,NO_ACTION
+attendance-tile-safety-badges,attendance-tile-safety-badges.xlsx,MISMATCH,16,16,0,16,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+cancel-reason,cancel-reason.xlsx,MATCH,39,39,39,0,0,YES,YES,41:11. When things change / Cancel one class (class) · new idea [Partly built],,NO_ACTION
+checkins-reports-settings,checkins-reports-settings.xlsx,MISMATCH,20,20,0,20,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+child-card,child-card.xlsx,MISMATCH,66,66,0,66,0,NO,YES,32:9. Show progress / Month at a glance (cards) · new idea [Not built] | 33:9. Show progress / Check and approve a card (card) · new idea [Partly built] | 34:9. Show progress / When there is little to show (card) · new idea [Partly built (wording differs; refu],coach-plus-child-card,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+child-progress-timeline,child-progress-timeline.xlsx,MATCH,34,34,34,0,0,YES,YES,31:8. Share on WhatsApp / Parent app view (optional) (parent) · new idea [Partly built],,NO_ACTION
+class-announcements,class-announcements.xlsx,MISMATCH,49,49,45,4,0,YES,YES,46:12. Keep families / Announcement (announce) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+class-instructor,class-instructor.xlsx,MATCH,34,34,34,0,0,YES,YES,51:13. Grow / All batches (batches) [Partly built],,NO_ACTION
+class-reminders,class-reminders.xlsx,MATCH,36,36,36,0,0,YES,YES,46:12. Keep families / Announcement (announce) · new idea [Partly built],,NO_ACTION
+coach-needs-you,coach-needs-you.xlsx,MISMATCH,41,41,38,3,0,YES,YES,24:7. Run the class / Today (today) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+coach-plus-class-share,coach-plus-class-share.xlsx,MISMATCH,113,113,93,20,0,YES,YES,27:7. Run the class / Topics and notice 2–3 children (wrap) · new idea [Partly built] | 28:8. Share on WhatsApp / Share kit (sharekit) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+coach-plus-coach-page,coach-plus-coach-page.xlsx,MISMATCH,92,92,82,10,0,YES,YES,12:4. Get found / Build my Class Page (classpage) · new idea [Partly built] | 13:4. Get found / See it as a parent (visitor) · new idea [Partly built] | 29:8. Share on WhatsApp / Class info sheet (infosheet) · new idea [Not built],,IMPORT_SOURCE_ROWS_TO_MASTER
+coach-plus-restyle,coach-plus-restyle.xlsx,MISMATCH,8,8,0,8,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-plus-week-fees-unwell,coach-plus-week-fees-unwell.xlsx,MISMATCH,112,112,95,17,0,YES,YES,"20:6. Plan my week / My Week (myweek) · new idea [Partly built] | 37:10. Get paid / Packs, terms, camps (feetypes) [Not built] | 39:10. Get paid / Fee plan versions (plan) [Not built] | 40:11. When things change / I cannot teach today (unwell) · new idea [Partly built (family message states]",,IMPORT_SOURCE_ROWS_TO_MASTER
+coach-spotlight,coach-spotlight.xlsx,MATCH,56,56,56,0,0,YES,YES,24:7. Run the class / Today (today) · new idea [Partly built],,NO_ACTION
+coach-v3-menu-toast,coach-v3-menu-toast.xlsx,MISMATCH,15,15,0,15,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-nav-today,coach-v3-nav-today.xlsx,MISMATCH,19,19,0,19,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-post-contract,coach-v3-post-contract.xlsx,MISMATCH,5,5,0,5,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-schedule-post,coach-v3-schedule-post.xlsx,MISMATCH,9,9,0,9,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-screens,coach-v3-screens.xlsx,MISMATCH,8,8,0,8,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-students-parity,coach-v3-students-parity.xlsx,MISMATCH,24,24,0,24,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+coach-v3-topbar-today-tiles,coach-v3-topbar-today-tiles.xlsx,MISMATCH,16,16,0,16,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+core-academy-onboarding,core-academy-onboarding.xlsx,MATCH,32,32,32,0,0,YES,NO,,,NO_ACTION
+core-class-media,core-class-media.xlsx,MATCH,35,35,35,0,0,YES,YES,"30:8. Share on WhatsApp / Longer update, with photo consent (post) · new idea [Partly built]",,NO_ACTION
+core-classes-attendance,core-classes-attendance.xlsx,MATCH,41,41,41,0,0,YES,YES,26:7. Run the class / Attendance (attend) · new idea [Built],,NO_ACTION
+core-feedback-observations,core-feedback-observations.xlsx,MISMATCH,38,38,34,4,0,YES,NO,,,IMPORT_SOURCE_ROWS_TO_MASTER
+core-fees,core-fees.xlsx,MATCH,45,45,45,0,0,YES,YES,35:10. Get paid / Monthly fees (fees) [Built] | 36:10. Get paid / Record a part payment (inv) [Partly built],,NO_ACTION
+core-parent-identity,core-parent-identity.xlsx,MISMATCH,36,36,35,1,0,YES,YES,"19:5. Trial, join, waitlist / Connect a parent (optional) (student) · new idea [Built] | 48:12. Keep families / Pause or leave (student) · new idea [Partly built]",,IMPORT_SOURCE_ROWS_TO_MASTER
+core-parent-workspace,core-parent-workspace.xlsx,MATCH,32,32,32,0,0,YES,NO,,,NO_ACTION
+core-profile-photos,core-profile-photos.xlsx,MATCH,27,27,27,0,0,YES,NO,,,NO_ACTION
+core-roster-scan,core-roster-scan.xlsx,MATCH,40,40,40,0,0,YES,YES,8:2. First 10 minutes / Add or import children (students) · new idea [Built],,NO_ACTION
+core-roster,core-roster.xlsx,MATCH,53,53,53,0,0,YES,YES,8:2. First 10 minutes / Add or import children (students) · new idea [Built],,NO_ACTION
+core-shell-diagnostics,core-shell-diagnostics.xlsx,MATCH,22,22,22,0,0,YES,NO,,,NO_ACTION
+core-whatsapp-share,core-whatsapp-share.xlsx,MATCH,32,32,32,0,0,YES,NO,,,NO_ACTION
+end-of-day-queue,end-of-day-queue.xlsx,MATCH,31,31,31,0,0,YES,YES,24:7. Run the class / Today (today) · new idea [Partly built],,NO_ACTION
+excused-attendance,excused-attendance.xlsx,MATCH,36,36,36,0,0,YES,YES,26:7. Run the class / Attendance (attend) · new idea [Built],,NO_ACTION
+fee-receipts,fee-receipts.xlsx,MATCH,38,38,38,0,0,YES,YES,36:10. Get paid / Record a part payment (inv) [Partly built],,NO_ACTION
+fee-reminders,fee-reminders.xlsx,MISMATCH,41,41,35,6,0,YES,YES,38:10. Get paid / Polite reminder (remind) [Partly built (no tone choice or pre],,IMPORT_SOURCE_ROWS_TO_MASTER
+fees-v3-parity,fees-v3-parity.xlsx,MISMATCH,18,18,0,18,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+followups,followups.xlsx,MISMATCH,13,13,0,13,0,NO,YES,47:12. Keep families / Follow-ups (followups) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+holiday-calendar,holiday-calendar.xlsx,MISMATCH,30,30,27,3,0,YES,YES,23:6. Plan my week / Holidays (holidays) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+kind-checkins,kind-checkins.xlsx,MISMATCH,17,17,0,17,0,NO,YES,44:12. Keep families / Kind check-in (checkins) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+leave-one-batch,leave-one-batch.xlsx,MISMATCH,40,40,35,5,0,YES,YES,"19:5. Trial, join, waitlist / Connect a parent (optional) (student) · new idea [Built] | 48:12. Keep families / Pause or leave (student) · new idea [Partly built]",,IMPORT_SOURCE_ROWS_TO_MASTER
+login-academy-isolation,login-academy-isolation.xlsx,MATCH,39,39,39,0,0,YES,YES,3:1. Join / Create workspace (academy) [Built],,NO_ACTION
+login-recovery,login-recovery.xlsx,MATCH,42,42,42,0,0,YES,YES,4:1. Join / Sign in later (welcome) [Built],,NO_ACTION
+login-session-stability,login-session-stability.xlsx,MATCH,36,36,36,0,0,YES,YES,4:1. Join / Sign in later (welcome) [Built],,NO_ACTION
+login-signin-verification,login-signin-verification.xlsx,MATCH,43,43,43,0,0,YES,YES,2:1. Join / Verify email (checkmail) [Partly built],,NO_ACTION
+login-signout-change-password,login-signout-change-password.xlsx,MATCH,38,38,38,0,0,YES,YES,"54:14. Trust and account / Settings, export, closure (settings) [Partly built]",,NO_ACTION
+login-signup-password-rules,login-signup-password-rules.xlsx,MATCH,44,44,44,0,0,YES,YES,1:1. Join / Create account (signup) [Built],,NO_ACTION
+makeup-classes,makeup-classes.xlsx,MISMATCH,16,16,0,16,0,NO,YES,43:11. When things change / Make-up classes (makeups) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+monthly-progress-report,monthly-progress-report.xlsx,MATCH,33,33,33,0,0,YES,YES,32:9. Show progress / Month at a glance (cards) · new idea [Not built] | 50:13. Grow / Reports (reports) [Partly built],,NO_ACTION
+needs-you-fees-overdue,needs-you-fees-overdue.xlsx,MATCH,72,72,72,0,0,YES,NO,,,NO_ACTION
+parent-attendance,parent-attendance.xlsx,MATCH,34,34,34,0,0,YES,YES,31:8. Share on WhatsApp / Parent app view (optional) (parent) · new idea [Partly built],,NO_ACTION
+parent-messages,parent-messages.xlsx,MISMATCH,27,27,0,27,0,NO,YES,45:12. Keep families / Parent messages (messages) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+parent-notification-badge,parent-notification-badge.xlsx,MATCH,31,31,31,0,0,YES,NO,,,NO_ACTION
+parent-quick-signals,parent-quick-signals.xlsx,MISMATCH,44,44,43,1,0,YES,NO,,,IMPORT_SOURCE_ROWS_TO_MASTER
+parent-reactions,parent-reactions.xlsx,MATCH,40,40,40,0,0,YES,NO,,,NO_ACTION
+pause-resume,pause-resume.xlsx,MISMATCH,31,31,0,31,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+pilot-polish,pilot-polish.xlsx,MISMATCH,19,19,0,19,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+provider-listing-publish,provider-listing-publish.xlsx,MISMATCH,61,61,60,1,0,YES,YES,14:4. Get found / Public listing rules (listing) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+provider-profile-verification,provider-profile-verification.xlsx,MISMATCH,54,54,51,3,0,YES,YES,7:2. First 10 minutes / Provider profile (profile) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+quick-start-safety-card,quick-start-safety-card.xlsx,MISMATCH,68,68,59,9,0,YES,YES,5:2. First 10 minutes / Quick start (quick) · new idea [Partly built] | 6:2. First 10 minutes / Safety cards (safety) · new idea [Partly built] | 25:7. Run the class / Safety at a glance (safety) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+repeating-classes,repeating-classes.xlsx,MISMATCH,14,14,0,14,0,NO,YES,22:6. Plan my week / Repeating classes (repeat) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+restore-archived,restore-archived.xlsx,MISMATCH,38,38,35,3,0,YES,YES,51:13. Grow / All batches (batches) [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+safety-indicator,safety-indicator.xlsx,MISMATCH,33,33,0,33,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+safety-notes,safety-notes.xlsx,MATCH,41,41,41,0,0,YES,YES,6:2. First 10 minutes / Safety cards (safety) · new idea [Partly built] | 25:7. Run the class / Safety at a glance (safety) · new idea [Partly built],,NO_ACTION
+schedule-changes,schedule-changes.xlsx,MISMATCH,52,52,50,2,0,YES,YES,41:11. When things change / Cancel one class (class) · new idea [Partly built] | 42:11. When things change / Reschedule (resched) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+signal-attendance,signal-attendance.xlsx,MATCH,39,39,39,0,0,YES,NO,,,NO_ACTION
+smart-attendance-defaults,smart-attendance-defaults.xlsx,MATCH,28,28,28,0,0,YES,NO,,,NO_ACTION
+staff-roles,staff-roles.xlsx,MISMATCH,32,32,0,32,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+support-cases,support-cases.xlsx,MISMATCH,15,15,0,15,0,NO,YES,52:14. Trust and account / Support and safety cases (support) [Partly built] | 53:14. Trust and account / Report a problem (problem) [Partly built (refuses private detai],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+teaching-path,teaching-path.xlsx,MISMATCH,93,93,80,13,0,YES,YES,9:3. Capture my way of teaching / Talk through four questions (talk) · new idea [Partly built] | 10:3. Capture my way of teaching / Edit and approve (path) · new idea [Partly built] | 11:3. Capture my way of teaching / What parents see (pathparent) · new idea [Partly built],,IMPORT_SOURCE_ROWS_TO_MASTER
+trial-enrolment,trial-enrolment.xlsx,MISMATCH,22,22,0,22,0,NO,YES,"16:5. Trial, join, waitlist / Answer a trial (trial) · new idea [Partly built] | 17:5. Trial, join, waitlist / Enrol after the trial (convert) · new idea [Partly built] | 18:5. Trial, join, waitlist / Waitlist (waitlist) · new idea [Partly built]",,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+trial-guards,trial-guards.xlsx,MISMATCH,27,27,0,27,0,NO,NO,,,SUPPLEMENTAL_SCOPE_REVIEW
+trial-requests,trial-requests.xlsx,MISMATCH,101,101,51,50,0,YES,YES,"13:4. Get found / See it as a parent (visitor) · new idea [Partly built] | 15:5. Trial, join, waitlist / Trial requests (trials) · new idea [Partly built] | 16:5. Trial, join, waitlist / Answer a trial (trial) · new idea [Partly built] | 18:5. Trial, join, waitlist / Waitlist (waitlist) · new idea [Partly built]",coach-plus-trial-waitlist,IMPORT_SOURCE_ROWS_TO_MASTER
+venue-reschedule-history,venue-reschedule-history.xlsx,MISMATCH,13,13,0,13,0,NO,YES,21:6. Plan my week / Venue notes (venues) · new idea [Partly built] | 42:11. When things change / Reschedule (resched) · new idea [Partly built],,ADD_TO_CATALOGUE_OR_MAP_TO_APPROVED_FEATURE
+web-push,web-push.xlsx,MATCH,39,39,39,0,0,YES,YES,46:12. Keep families / Announcement (announce) · new idea [Partly built],,NO_ACTION
+coach-plus-child-card,,MISSING_WORKBOOK,0,0,29,0,29,YES,NO,,child-card,CREATE_SOURCE_AND_WORKBOOK_OR_CONFIRM_ALIAS
+coach-plus-trial-waitlist,,MISSING_WORKBOOK,0,0,36,0,36,YES,NO,,trial-requests,CREATE_SOURCE_AND_WORKBOOK_OR_CONFIRM_ALIAS

@@ -15,7 +15,7 @@ vi.mock('../../src/checkins/CheckInCard', () => ({ CheckInCard: () => null }));
 vi.mock('../../src/classes/VenueCards', () => ({ RescheduleHistoryCard: () => null, VenueNoteCard: () => null }));
 vi.mock('../../src/reports/MonthlyReportCard', () => ({ MonthlyReportCard: () => null }));
 vi.mock('../../src/teachingpath/TeachingPathCard', () => ({ TeachingPathCard: () => null }));
-vi.mock('../../src/teachingpath/store', () => ({ loadPath: async () => null }));
+vi.mock('../../src/teachingpath/store', () => ({ loadPath: async () => null, loadTicks: async () => [], saveTicks: async () => {} }));
 vi.mock('../../src/onboarding/ScanRosterScreen', () => ({ ScanRosterScreen: () => <p>SCAN SCREEN</p> }));
 vi.mock('../../src/photos/PhotoControl', () => ({ PhotoControl: () => <p>PHOTO CONTROL</p> }));
 vi.mock('../../src/photos/service', () => ({ studentPhotoThumbnails: async () => ({}) }));
@@ -117,7 +117,9 @@ describe('Students list (V3 3.2-F1, 3.2-F2)', () => {
   });
   it('J15a rows are chevron rows that open the profile; no Edit or Archive buttons on the list', async () => {
     await show();
-    expect(q('View profile for Fictional Ria')!.textContent).toContain('›');
+    // QA-DEF-2901: the chevron is the prototype icon (Bricolage draws ‹ › like round brackets), not a text glyph.
+    expect(q('View profile for Fictional Ria')!.querySelector('svg, [aria-hidden="true"]')).not.toBeNull();
+    expect(q('View profile for Fictional Ria')!.textContent).not.toContain('›');
     expect(buttons().filter(b => /^(Edit|Archive) /.test(b))).toEqual([]);
     await press('View profile for Fictional Ria');
     expect(text()).toContain('Enrolments');
@@ -284,5 +286,22 @@ describe('Edit and Archive move inside the profile (BUILD_LIST 15, 21)', () => {
     await show(); await press('Archived'); await press('View profile for Fictional Meena');
     expect(find('Restore Fictional Meena')).not.toBeNull(); expect(find('Archive Fictional Meena')).toBeNull();
     expect((find('Edit student details') as any)?.getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
+// P101 Batch A (QA-DEF-2007): the profile's enrolment rows render enrolmentDates, so a planned leave date stays visible.
+describe('Enrolment dates on the profile (QA-DEF-2007)', () => {
+  it('shows "Leaves after <date>" for a future last class, "Last class today" for today, and only the start for an open enrolment', async () => {
+    const later = new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10);
+    const base = roster({ batches: [...roster().batches, wheel] });
+    await profile('Fictional Ria', { ...base, enrolments: [
+      { id: 'e1', student_id: 's1', batch_id: 'b1', starts_on: '2026-10-01', ends_on: later },
+      { id: 'e3', student_id: 's1', batch_id: 'b2', starts_on: '2026-10-05', ends_on: TODAY },
+      { id: 'e4', student_id: 's1', batch_id: 'b3', starts_on: '2026-10-07', ends_on: null },
+      { id: 'e2', student_id: 's2', batch_id: 'b2', starts_on: '2026-10-01', ends_on: null },
+    ] });
+    expect(text()).toContain(`From 2026-10-01 · Leaves after ${later}`);
+    expect(text()).toContain('From 2026-10-05 · Last class today');
+    expect(text()).toMatch(/From 2026-10-07(?! ·)/);
   });
 });

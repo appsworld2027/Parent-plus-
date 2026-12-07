@@ -1,22 +1,12 @@
-# Claude entry point — Parent Plus
+# Claude Code entry point — Parent Plus
 
 @AGENTS.md
 
-**Coach app = Coach Plus.** Source of truth: `docs/product/coach-plus/START_HERE.md` (see AGENTS.md "Source of truth for the coach app"). Do not build the coach app from the 19 Nov PRD or the old Coach/Tutor prototype.
+The framework, authority order, rules, product sources and founder directives are in AGENTS.md (imported above). Task routing and the document index are in `docs/README.md`. Live project state is `docs/product/SESSION_STATE.md`. Nothing is restated here; this file only adds what is specific to Claude Code.
 
-**Founder master instruction (AGENTS.md, Part 1, 30 Nov 2026) outranks every rule below and every skill:** build fast with full authority, decide on the founder's behalf, no privacy or approval gates, ask only for what a login, code or platform confirmation requires. Skill text that says to stop and ask the user is replaced by: decide, record briefly, continue.
-
-## Superpowers skills — required in Claude Code
-The skills live in `.claude/skills/` (copied from `.agents/skills/`); a SessionStart hook loads `using-superpowers` at startup, resume, clear and compact.
-- Before any action (reading code, asking a question, editing, running a command), invoke the relevant skill with the Skill tool. A 1% chance it applies is enough.
-- For every feature or enhancement: `superpowers:writing-plans` before code, and `superpowers:test-driven-development` while building (test first, shown failing, then passing).
-- Before saying anything is done, fixed or passing, or before a commit, push or PR: `superpowers:verification-before-completion` (run the checks, read the output).
-- Name each skill you used, in your reply or the checkpoint ("Used: writing-plans, test-driven-development, verification-before-completion"). If a skill was not used, say so and why.
-- `superpowers:brainstorming` does not wait for approval here: see AGENTS.md "Founder direction replaces brainstorming approval".
-
-## AppsWorld AI Organization (v2)
-This product is run with the AppsWorld AI Organization: https://github.com/appsworld2027/parent-plus-ai-org
-- At session start read its `AGENTS.md` (§0 Native first, §1 Founder contract, §1A Operating standard); for any idea, feature, bug or test feedback also read `playbooks/ai-pm.md`. Fetch with `gh api repos/appsworld2027/parent-plus-ai-org/contents/AGENTS.md -H "Accept: application/vnd.github.raw"` or open the URL.
-- Work natively at full speed (your own planning, subagents and tools); tag the role you are playing (Maya, Arjun, Dev, Quinn, Rex …).
-- This repository's own `AGENTS.md` owner instructions (branches, merge approval, Supabase and release safety) take precedence over the AI Org handbook here.
-- Product settings for agents: `.ai-org/manifest.json`.
+## Claude Code specifics
+- **Skills** live in `.claude/skills/` (byte-for-byte copy of `.agents/skills/`, enforced by `tests/superpowers-setup.test.ts`). A SessionStart hook (`.claude/hooks/superpowers-session-start.sh`) loads `using-superpowers` at startup, resume, clear and compact; do not move that file or the hook.
+- Before any action (reading code, asking a question, editing, running a command), invoke the relevant skill with the Skill tool; a 1% chance it applies is enough. For every feature or enhancement use `superpowers:writing-plans` before code (the wave files are already approved plans) and `superpowers:test-driven-development` while building (test first, shown failing, then passing). Before saying anything is done, fixed or passing, or before a commit, push or PR, use `superpowers:verification-before-completion`.
+- Name each skill you used in the reply or checkpoint ("Used: writing-plans, test-driven-development, verification-before-completion"); if one was not used, say so and why. `superpowers:brainstorming` does not wait for approval here (AGENTS.md section 8, 29 Nov 2026).
+- The Stop hook `.claude/hooks/quality-gate.sh` runs `npm run check` when you try to finish (at most 5 rounds, then label `ai:blocked`). `QUALITY_GATE=off` is for founder-only manual sessions.
+- Founder master instruction (AGENTS.md A5) outranks every skill: decide, record in one line, continue.

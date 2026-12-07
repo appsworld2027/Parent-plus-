@@ -1,0 +1,59 @@
+{
+  "res": {
+    "recon": "Owner\n🔔\n☰\nReconciliation\nReconciliation 2026-12\nExpected: ₹0\nCredit notes: ₹0\nReceived: ₹0\nStill to collect: ₹0\n1 receipt reversed\nOpen reversed receipt 1 of 1\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees",
+    "reconButtons": [
+      "Dismiss",
+      "‹",
+      "🔔",
+      "☰",
+      "Open reversed receipt 1 of 1",
+      "Back to fees"
+    ],
+    "parentHome": "Q\nParent Plus\n↻\nGood morning, QA\nSunday, 6 December\nQA\nQA Child q159a0a5\n＋ Add child\nClass attendance\nChoose a class date at the academy. Class times below are shown in UTC.\nRefresh attendance\nQA-q159a0a5-Academy · QA-q159a0a5-Batch\n2026-12-06 02:03 UTC · scheduled\nCoach recorded: present\nQA-q159a0a5-Academy · QA-q159a0a5-Batch\n2026-12-06 03:33 UTC · scheduled\nAttendance not recorded\nMessages with QA-q159a0a5-Academy\nSaved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app.\nNo messages yet.\nSend message\nBlock conversation\nReport conversation\nMake a little time together\nAdd your next family plan\nThis week\nSee week →\nTogether mins\n0\nThis week\nOpen to-dos\n1\nThis week\nMoments\n0\nThis week\nMon\n30\nTue\n1\nWed\n2\nThu\n3\nFri\n4\nSat\n5\nSun\n6\nComing up\nAdd\nNothing planned yet. Add a class, school event or family plan.\nFamily to-dos\nAdd\nQA reminder q159a0a5\nGet alerts from your coach\nHear about holidays, class changes and new updates even when the app is closed.\nTurn on notifications\nToday’s class\nQA-q159a0a5-Batch\nTell your coach in one tap.\nRunning late\nMissing today\nDropped off\nQA-q159a0a5-Batch\nTell your coach in one tap.\nRunning late\nMissing today\nDropped off\nFrom coaches\nRefresh\nYour coach is connected\nReviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos.\nManage coach media choices\nOne easy thing tonight\n15 MIN · TOGETHER\nPaper boat race\nPaper, water and a wide bowl →\nCoach space\nParent space\nParent v0.4.0 · build 0.14.0 · Asia/Kolkata default\nHome\nWeek\nTogether\nExplore",
+    "parentButtons": [
+      "Q\nParent Plus",
+      "↻",
+      "＋ Add child",
+      "Refresh attendance",
+      "Send message",
+      "Block conversation",
+      "Report conversation",
+      "Make a little time together\nAdd your next family plan",
+      "See week →",
+      "Add",
+      "Add",
+      "Turn on notifications",
+      "Running late",
+      "Missing today",
+      "Dropped off",
+      "Running late",
+      "Missing today",
+      "Dropped off",
+      "Refresh",
+      "Manage coach media choices",
+      "15 MIN · TOGETHER\nPaper boat race\nPaper, water and a wide bowl →",
+      ""
+    ],
+    "parentTabs": [
+      "QA\nQA Child q159a0a5",
+      "Home",
+      "Week",
+      "Together",
+      "Explore"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 71
+  },
+  "pdiag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 21
+  }
+}

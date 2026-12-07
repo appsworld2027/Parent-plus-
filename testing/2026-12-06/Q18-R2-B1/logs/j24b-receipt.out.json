@@ -1,0 +1,46 @@
+{
+  "ok": true,
+  "result": {
+    "receipt": "Receipts | ₹500 | 2026-12-06 · Cash | Recorded Sun 6 Dec, 21:12 · by you | Hide receipt | QA-q40r2-Academy — Fee receipt | Receipt no: RCPT-A5144130 | Student: Kiara Test | Batch: Q40 Clay | Fee month: 2026-11 | Amount received: ₹500 | Date: 2026-12-06 | Method: CASH | Share receipt RCPT-A5144130 | No parent phone number on file. Use Share, or add a number in Students. | Reverse | Pay by UPI · ₹1,000 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=q40test%40okfictional&pn=QA%20Q40%20Studio&am=1000.00&cu=INR&tn=Q40%20Clay%202026-11 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | Preview receipt to this family | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "rc": [
+      "‹",
+      "🔔 23",
+      "☰",
+      "Remind parent on WhatsApp",
+      "Add to follow-ups",
+      "Record manual payment",
+      "Refresh invoice",
+      "Back to fees",
+      "Hide receipt",
+      "Share receipt RCPT-A5144130",
+      "Reverse",
+      "Issue credit note",
+      "Void invoice",
+      "Open dispute",
+      "Preview receipt to this family"
+    ],
+    "links": [],
+    "share": "Receipts | ₹500 | 2026-12-06 · Cash | Recorded Sun 6 Dec, 21:12 · by you | Hide receipt | QA-q40r2-Academy — Fee receipt | Receipt no: RCPT-A5144130 | Student: Kiara Test | Batch: Q40 Clay | Fee month: 2026-11 | Amount received: ₹500 | Date: 2026-12-06 | Method: CASH | Share receipt RCPT-A5144130 | No parent phone number on file. Use Share, or add a number in Students. | Sharing is not available here. Copy the receipt text above or take a screenshot. | Reverse | Pay by UPI · ₹1,000 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=q40test%40okfictional&pn=QA%20Q40%20Studio&am=1000.00&cu=INR&tn=Q40%20Clay%202026-11 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | Preview receipt to this family | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "hidden": "Receipts | ₹500 | 2026-12-06 · Cash | Recorded Sun 6 Dec, 21:12 · by you | View receipt | Reverse | Pay by UPI · ₹1,000 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=q40test%40okfictional&pn=QA%20Q40%20Studio&am=1000.00&cu=INR&tn=Q40%20Clay%202026-11 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Is",
+    "voidLive": "Corrections | Reason (required) | Void invoice | Open dispute | Preview receipt to this family | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "voidAl": [
+      "! Fees need attention\nReverse every receipt before voiding."
+    ],
+    "voidConfirm": [],
+    "revForm": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Kiara Test · 2026-11 | Q40 Clay · amount fixed at ₹1,500 · due Tue 10 Nov | Overdue | Balance ₹1,000 | Remind parent on WhatsApp | Add to follow-ups | Recorded received: ₹500. Manual entries are not gateway verified. | Created 2026-12-06 ·",
+    "revc": {
+      "inputs": [
+        "Reason (required)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Remind parent on WhatsApp",
+        "Add to follow-ups",
+        "Review correction",
+        "Cancel fee entry"
+      ]
+    }
+  }
+}

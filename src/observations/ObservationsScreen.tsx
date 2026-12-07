@@ -7,7 +7,6 @@ import type { Academy } from '../auth/AuthProvider';
 import type { ClassSession } from '../classes/model';
 import { localParts } from '../classes/model';
 import { ParentModuleReview } from './ParentModuleReview';
-import { WhatsAppReview } from './WhatsAppReview';
 import { PhotoControl } from '../photos/PhotoControl';
 import { SelectField } from '../ui/SelectField';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -16,6 +15,9 @@ import { observationDrafts } from './localDrafts';
 import { CAP_MESSAGE, SKILLS, SNIPPETS, appendSnippet, finalizeNote, readLine, readSkills, setLine, toggleSkill } from './postForm';
 import { eligibleRecipients, fromObservation, sameObservation, validateObservation } from './model';
 import type { DeviceObservation, Observation, ObservationContext, ObservationDraft, ObservationVersion } from './model';
+import { awaitLateDraft, createAndUploadVoiceNote, createTypedVoiceNote, draftForNote, loadPendingDrafts, requestTypedDraft, requestVoiceDraft, type PendingDraft } from '../voice/service';
+import { SpeakScreen } from '../voice/SpeakScreen';
+import { loadFamilies } from '../roster/familiesService';
 import { getObservation, listObservations, loadObservationContext, observationFailure, saveObservation } from './service';
 
 const emptyContext: ObservationContext = { batches: [], students: [], enrolments: [], sessions: [] };
@@ -28,17 +30,55 @@ function Button({ title, action, disabled = false, soft = false }: { title: stri
 
 // A single device draft prevents accidental silent replacement. Each save carries
 // its own UUID and revision, so a lost response can be retried without duplication.
-export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: {
-  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void; onDirtyChange: (dirty: boolean) => void;
+export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange }: {
+  academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void;
+  /** QA-DEF-1903: a waiting voice draft chosen in Needs you opens straight on its review. */
+  voiceDraft?: PendingDraft | null; onVoiceDraftHandled?: () => void; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
 }) {
   const [context, setContext] = useState(emptyContext);
   const [history, setHistory] = useState<Observation[]>([]);
   const [more, setMore] = useState(false);
   const [ready, setReady] = useState(false);
+  const [reviewDraft, setReviewDraft] = useState<PendingDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const [linkedIds, setLinkedIds] = useState<ReadonlySet<string> | undefined>(undefined);   // family-link status for the Speak delivery pill; unknown stays unknown
+  // S-24 N5: offline, say so before any upload is attempted; the recording stays on the phone until Try again.
+  const [, setNetTick] = useState(0); const online = (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
+  useEffect(() => {
+    const g = globalThis as { addEventListener?: (t: string, f: () => void) => void; removeEventListener?: (t: string, f: () => void) => void; navigator?: { onLine?: boolean } };
+    const sync = () => setNetTick(v => v + 1);
+    g.addEventListener?.('online', sync); g.addEventListener?.('offline', sync);
+    return () => { g.removeEventListener?.('online', sync); g.removeEventListener?.('offline', sync); };
+  }, []);
+  // The recording is kept after a failed draft so the tutor can retry or delete it (G2 fix 3); the Speak screen owns that flow.
+  const makeDraft = async (id: string, typed?: string): Promise<PendingDraft> => {
+    let made: { draftId: string };
+    try { made = typed === undefined ? await requestVoiceDraft(id) : await requestTypedDraft(id, typed); }
+    catch (e) {
+      // QA-DEF-2701: the server may have finished the draft after this request gave up. Open it instead of asking to retry.
+      // P28 review of #332: when the app gave up on time, keep looking for about 30 s more; a server refusal is checked once.
+      const late = e && typeof e === 'object' && (e as { late?: boolean }).late ? await awaitLateDraft(id).catch(() => null) : await draftForNote(id).catch(() => null);
+      if (late) return late;
+      throw new Error(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.');
+    }
+    const found = (await loadPendingDrafts()).find(d => d.draftId === made.draftId);
+    if (!found) throw new Error('The draft was made but could not be opened. Open Needs you to review it. Nothing was sent to parents.');
+    return found;
+  };
+  // QA-DEF-1902: Type instead stays in Speak; the typed text is split per child by voice-draft, then the same review opens.
+  const typeDraft = (batch: string) => async (text: string): Promise<PendingDraft> => makeDraft((await createTypedVoiceNote(batch)).voiceNoteId, text);
+  // The Needs-you review path needs the family-link set too, so its done screen shows the inbox / held pills.
+  const reviewing = !!reviewDraft || !!voiceDraft;
+  useEffect(() => {
+    if (!speaking && !reviewing) return;
+    let live = true;
+    void loadFamilies(academy.id).then(rows => { if (live) setLinkedIds(new Set(rows.filter(r => r.status === 'connected').map(r => r.student_id))); }).catch(() => { if (live) setLinkedIds(undefined); });
+    return () => { live = false; };
+  }, [speaking, reviewing, academy.id]);
   const [, publish] = useFeedbackMessage('error', 'Observation needs attention');
   const [draft, setDraft] = useState<ObservationDraft | null>(null);
   const [versions, setVersions] = useState<ObservationVersion[]>([]);
@@ -48,6 +88,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [pending, setPending] = useState<'widen' | 'discard' | null>(null);
   const [conflict, setConflict] = useState<ObservationDraft | null>(null);
   const mounted = useRef(true);
+  const voiceHandled = useRef(onVoiceDraftHandled); voiceHandled.current = onVoiceDraftHandled;
   const writer = useRef(observationDrafts.token());
   const current = useRef<DeviceObservation | null>(null);
   const persisted = useRef('');
@@ -90,11 +131,11 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         if (!mounted.current) return;
         if (saved && (saved.owner !== owner || saved.academy !== academy.id)) {
           // A draft from a different identity is never displayed or resumed.
-          await observationDrafts.clear(); writer.current = observationDrafts.token();
+          setStored(null); // never displayed or resumed; sign-in parks it for its coach, so it is not deleted here
         } else setStored(saved);
       } catch { if (mounted.current) { setStorageBlocked(true); publish('Your saved device draft could not be read. Retry or explicitly discard it before starting another note.'); } }
       try { await refresh(); }
-      catch (error) { if (mounted.current) publish(observationFailure(error, 'Observations could not load. Check your connection and retry.')); }
+      catch (error) { if (mounted.current) { publish(observationFailure(error, 'Observations could not load. Check your connection and retry.')); voiceHandled.current?.(); } }
       finally { if (mounted.current) setBusy(false); }
     })();
     return () => { mounted.current = false; onDirtyChange(false); onBusyChange(false); };
@@ -213,9 +254,23 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const names = (ids: string[]) => ids.map(id => context.students.find(student => student.id === id)?.name ?? 'Student no longer available').join(', ');
   const disabled = busy || photoBusy || parentBusy || storageBlocked;
 
+  useEffect(() => { if (ready && voiceDraft) { setReviewDraft(voiceDraft); onVoiceDraftHandled?.(); } }, [ready, voiceDraft]);
+  // P28 review of #332: a voice launch never outlives this screen. Leaving (or a failed load, above) clears it, so Post never opens a stale draft later.
+  useEffect(() => () => { voiceHandled.current?.(); }, []);
+  if (reviewDraft) {
+    const kids = eligibleRecipients(context, reviewDraft.batchId, '', academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice-review:${reviewDraft.draftId}`} batchName={context.batches.find(b => b.id === reviewDraft.batchId)?.name ?? 'This class'} students={kids} online={online} initialDraft={reviewDraft}
+      linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
+  }
+  // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
+  if (speaking && draft?.batch) {
+    const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}`} batchName={context.batches.find(b => b.id === draft.batch)?.name ?? 'This class'} students={kids} online={online} linkedIds={linkedIds}
+      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} typeDraft={typeDraft(draft.batch)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
+  }
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
-    <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app or WhatsApp.</Text>
+    <Text style={s.body}>Write feedback, save it for your students, then review and share it to the Parent app. Feedback is never sent by WhatsApp.</Text>
     {!draft && <>
       <Button title="Refresh observations" disabled={busy} soft action={() => { void run(async () => { await refresh(); publish('Observations refreshed.', { kind: 'success', title: 'Refreshed' }); }); }} />
       {(stored || storageBlocked) && <View style={s.card}>
@@ -261,6 +316,10 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
           {!eligible.length && <Text style={s.body}>No eligible students. Check batch enrolments and the class date.</Text>}
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
+      {draft.status === 'draft' && <>
+        <Button title="Speak feedback" soft disabled={disabled || !draft.batch} action={() => setSpeaking(true)} />
+        {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
+      </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
         <Text style={s.title}>Reusable snippets</Text>
@@ -286,7 +345,6 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Button title={draft.status === 'recorded' ? 'Save feedback changes' : 'Save feedback'} disabled={disabled} action={() => {
         void run(() => save(true));
       }} />
-      {draft.status === 'recorded' && <WhatsAppReview key={`whatsapp:${draft.id}`} academy={academy.id} academyName={academy.name} observation={draft.id} revision={draft.revision} disabled={disabled || dirty || draft.note !== versions[0]?.note} />}
       {draft.status === 'recorded' && <ParentModuleReview key={`parent:${draft.id}`} academy={academy.id} observation={draft.id} revision={draft.revision} disabled={busy || photoBusy || storageBlocked || dirty || draft.note !== versions[0]?.note} onWorking={setParentBusy} />}
       <Button title="Start a new update" soft disabled={busy || parentBusy} action={() => { void run(async () => {
         if (current.current) await persist(current.current); setDraft(null); setVersions([]); onViewChange();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
+import { WORKSHOPS_ROW, FAMILIES_ROW, MENU_ROWS, NEW_IN_V3, menuRowsFor, newInV3For, menuTarget, NOT_BUILT_KEYS, nextMenuView } from '../src/ui/menuRows';
 
 // Coach Plus V3 Menu (prototype V.more, "Menu" and "New in v3").
 describe('Coach Plus V3 menu rows', () => {
@@ -15,6 +15,10 @@ describe('Coach Plus V3 menu rows', () => {
   it('hides Profile, Listing, Staff and Activity from non-Owners, and Messages and Trials from Coach (V3 filter)', () => {
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Activity history');
     expect(menuRowsFor('Admin').map(r => r.title)).not.toContain('Listing');
+    expect(menuRowsFor('Admin').map(r => r.title)).toContain('Staff and roles'); // P70: an Admin may open it read-only (D-04, only the owner manages staff)
+    // G6 P82 N3: the Admin row never promises actions the Admin cannot take; Owner keeps the pinned subtitle.
+    expect(menuRowsFor('Admin').find(r => r.key === 'staff')?.subtitle).toBe('Only the owner manages staff');
+    expect(menuRowsFor('Owner').find(r => r.key === 'staff')?.subtitle).toBe('Invite, assign, remove');
     expect(menuRowsFor('Coach').map(r => r.title)).toEqual(['Reports', 'Updates', 'Batches', 'Support and safety', 'Settings and account']);
   });
   it('lists New in v3 in V3 order, and the Coach sees only three', () => {
@@ -36,5 +40,47 @@ describe('Coach Plus V3 menu rows', () => {
   it('going back from a menu page returns to the menu root, from the root to Today', () => {
     expect(nextMenuView('support')).toBe('root');
     expect(nextMenuView('root')).toBe('today');
+  });
+});
+
+// P56 mount (L1): Families sits above the sections for every role and opens the Families screen; the pinned lists above are unchanged.
+describe('Families menu entry', () => {
+  it('has its own row that opens the Families screen and is not an unbuilt tag', () => {
+    expect(FAMILIES_ROW.title).toBe('Families');
+    expect(menuTarget('families')).toEqual({ type: 'screen', screen: 'Families' });
+    expect(NOT_BUILT_KEYS).not.toContain('families');
+    expect([...MENU_ROWS].map(r => r.key)).not.toContain('families');
+  });
+});
+
+// P54 mount (L1): Workshops has its own row above the pinned sections and opens the Workshops screen.
+describe('Workshops menu entry', () => {
+  it('has its own row, opens the Workshops screen, and is not in the pinned lists', () => {
+    expect(WORKSHOPS_ROW.title).toBe('Workshops');
+    expect(menuTarget('workshops')).toEqual({ type: 'screen', screen: 'Workshops' });
+    expect(NOT_BUILT_KEYS).not.toContain('workshops');
+    expect([...MENU_ROWS, ...NEW_IN_V3].map(r => r.key)).not.toContain('workshops');
+  });
+});
+
+// P95 (V7 S-42): "Packs, terms, camps" opens the v4 records page (camps), no longer the monthly Fees screen.
+describe('Packs, terms, camps menu entry', () => {
+  it('opens the Camps screen', () => { expect(menuTarget('feetypes')).toEqual({ type: 'screen', screen: 'Camps' }); });
+});
+
+describe('Child cards row opens the v4 month list (G7 screens, P98)', () => {
+  it('"Child cards" opens the menu page "cards", not the Students screen', async () => {
+    const { menuTarget } = await import('../src/ui/menuRows');
+    expect(menuTarget('cards')).toEqual({ type: 'view', view: 'cards' });
+  });
+});
+
+// QA-DEF-902 / QA-DEF-2208 / QA-DEF-2506 (P104): My Teaching Path, Updates and Quick start open their own v4 views (V.paths, V.updates, V.quick), never a general tab.
+describe('v4 menu views for paths, updates and quick start', () => {
+  it('My Teaching Path opens the menu page "paths", not Students', () => { expect(menuTarget('paths')).toEqual({ type: 'view', view: 'paths' }); });
+  it('Updates opens the menu page "updates", not the Post form', () => { expect(menuTarget('updates')).toEqual({ type: 'view', view: 'updates' }); });
+  it('Quick start opens the menu page "quick", not Today', () => { expect(menuTarget('quick')).toEqual({ type: 'view', view: 'quick' }); });
+  it('no New in v3 row lands on a bottom-nav tab', () => {
+    for (const r of NEW_IN_V3) { const t = menuTarget(r.key); if (t.type === 'screen') expect(['Today', 'Schedule', 'Post', 'Students', 'Fees'], r.key).not.toContain(t.screen); }
   });
 });

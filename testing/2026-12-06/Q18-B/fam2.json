@@ -1,0 +1,41 @@
+{
+  "R": {
+    "no email": {
+      "ok": false,
+      "ms": 30004,
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--no-email.png"
+    },
+    "bad email unchecked": {
+      "ok": false,
+      "ms": 30012,
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--bad-email.png"
+    },
+    "good email unchecked": {
+      "ok": false,
+      "ms": 30011,
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--unchecked.png"
+    },
+    "good email checked": {
+      "ok": true,
+      "ms": 6282,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | ‹ All families | Ria Test | Not invited | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☑ I checked this guardian email for Ria Test. | Create Parent invitation | Check Parent connection | Invitation created. Share it privately with the intended guardian. | Only the entered verified guardian email can claim this. Single use · expires in 48 hours · replaces older unused invitations. No parent message has been sent. | 8637ec944fa24faca786b26ee4e4c1813576630e32d44790b6ea1b01dd46dfc6 | Copy Parent invitation | Open separate Parent workspace | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests | No claims waiting for you. | This family is not connected, so they see nothing. 0 updates are held. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w1-families-SC-001--after.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1854
+      }
+    ]
+  }
+}

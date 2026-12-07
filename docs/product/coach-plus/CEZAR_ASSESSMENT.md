@@ -4,7 +4,7 @@
 
 ## Evidence
 - `npm view cezar` returns 404: no package of that name on the public npm registry reachable from this cloud session. Where Cezar 0.20.0 came from is not recorded in the repository. Source and licence: Unknown.
-- Earlier records (`ai-workspace/pilots/parentplus-ai-pilot/evidence/day-01.md`, `ai-workspace/organization/PROGRESS.md`): Cezar 0.20.0 reached a mock Codex step in a disposable worktree and its dashboard answered on loopback. The live run did not start because the sandbox could not create the Codex app-server socket directory or a separate network namespace. Zero live runs.
+- Earlier records (`ai-workspace/pilots/parentplus-ai-pilot/evidence/day-01.md`, `docs/archive/ai-workspace/organization/PROGRESS.md`): Cezar 0.20.0 reached a mock Codex step in a disposable worktree and its dashboard answered on loopback. The live run did not start because the sandbox could not create the Codex app-server socket directory or a separate network namespace. Zero live runs.
 - `which cezar`: not installed here.
 
 ## Assessment

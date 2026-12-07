@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useAuth, safeAuthFailure } from './AuthProvider';
 import { supabase } from './client';
 import { validateAuth, PASSWORD_WEAK } from './rules';
+import { AUTH_COPY } from './flows';
 
 // Contract C1.1e. M14 and M20 use the exact approved wording.
 const PASSWORD_SAVED = 'Your new password was saved. Other devices will need to sign in again.';
@@ -86,9 +87,9 @@ export function AccountSettings({ onBack, children }: { onBack: () => void; chil
       <Pressable accessibilityRole="button" disabled={signingOut} onPress={() => setConfirmAll(true)} style={[s.button, s.soft, signingOut && { opacity: 0.5 }]}><Text style={s.softLabel}>Sign out of all devices</Text></Pressable>
     </View>
     {children}
-    <Pressable accessibilityRole="button" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back to support</Text></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to Settings and account" onPress={onBack} style={[s.button, s.soft]}><Text style={s.softLabel}>Back</Text></Pressable>
     <ConfirmDialog visible={confirmAll} title="Sign out of all devices?"
-      message="You will need to sign in again everywhere. Unsent drafts on this device will be removed."
+      message={AUTH_COPY.M19.replace('Sign out of all devices? ', '')}
       confirmLabel="Sign out everywhere" cancelLabel="Cancel" onConfirm={() => { void everywhere(); }} onCancel={() => setConfirmAll(false)} />
   </View>;
 }

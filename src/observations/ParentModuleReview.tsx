@@ -10,7 +10,7 @@ import { canUseMedia, type ClassMedia, type MediaConsent } from '../class-media/
 import { loadClassMedia, mediaSetupError } from '../class-media/service';
 import { getObservation } from './service';
 
-type Review = { revision: number; note: string; recipients: {id:string;name:string}[]; media: ClassMedia[]; consents: MediaConsent[] };
+type Review = { revision: number; note: string; recipients: {id:string;name:string}[]; media: ClassMedia[]; consents: MediaConsent[]; names?: Record<string,string> };
 type Handoff = { id: string; student_id: string; state: 'awaiting_parent_link' | 'available_to_parent' | 'cancelled'; observation_revision: number };
 type Request = { id: string; revision: number; students: string[]; media: string[] };
 function Button({title,action,disabled=false}:{title:string;action:()=>void;disabled?:boolean}) {return <Pressable accessibilityRole="button" disabled={disabled} onPress={action} style={[s.button,disabled&&s.disabled]}><Text style={s.label}>{title}</Text></Pressable>;}
@@ -42,7 +42,7 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
       await readHandoffs();
       const roster=await loadRoster(academy);
       if(version!==generation.current)return;
-      setReview({revision:detail.observation.revision,note:detail.observation.note,recipients:detail.recipients.map(id=>({id,name:roster.students.find(row=>row.id===id)?.name??'Student'})),media:data.media,consents:data.consents});
+      setReview({revision:detail.observation.revision,note:detail.observation.note,recipients:detail.recipients.map(id=>({id,name:roster.students.find(row=>row.id===id)?.name??'Student'})),media:data.media,consents:data.consents,names:Object.fromEntries(roster.students.map(row=>[row.id,row.name]))});
       setStudents(detail.recipients);setMedia([]);setConfirmed(false);setSaved(false);setUncertain(false);request.current=null;
     }catch(failure){if(version===generation.current)setError(mediaSetupError(failure));}
     finally{lock.current=false;if(version===generation.current)setBusy(false);}
@@ -86,7 +86,7 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
       {!review.media.length&&<Text style={s.body}>No linked class media. A complete text-only handoff can still be saved.</Text>}
       {review.media.map((item,index)=>{
         const allowed=students.length>0&&students.every(id=>item.subject_ids.includes(id))&&canUseMedia(review.consents,item.subject_ids,item.kind,true);
-        return <View key={item.id}><Check title={`Include class ${item.kind} ${index+1}`} checked={media.includes(item.id)} disabled={frozen||!allowed} action={()=>{setMedia(values=>values.includes(item.id)?values.filter(id=>id!==item.id):[...values,item.id]);setConfirmed(false);}} />{!allowed&&<Text style={s.body}>Everyone pictured needs current sharing permission, and each recipient must appear.</Text>}</View>;
+        return <View key={item.id}><Check title={`Include class ${item.kind} ${index+1}`} checked={media.includes(item.id)} disabled={frozen||!allowed} action={()=>{setMedia(values=>values.includes(item.id)?values.filter(id=>id!==item.id):[...values,item.id]);setConfirmed(false);}} />{!allowed&&<Text style={s.body}>{`${consentBlock(review,item)?consentBlock(review,item)+' ':''}Everyone pictured needs current sharing permission, and each recipient must appear.`}</Text>}</View>;
       })}
       <Check title="I reviewed the feedback, recipients and media for parents" checked={confirmed} disabled={frozen} action={()=>setConfirmed(value=>!value)} />
       {!saved&&<Button title={uncertain?'Retry same Parent approval':'Share approved feedback to Parent'} disabled={busy||opening||disabled||(!uncertain&&(!confirmed||!students.length))} action={()=>{void approve();}} />}
@@ -96,5 +96,12 @@ export function ParentModuleReview({academy,observation,revision,disabled,onWork
       {handoffs.map(item=><View key={item.id} style={s.item}><Text style={s.body}>{review.recipients.find(child=>child.id===item.student_id)?.name??'Student'} · revision {item.observation_revision} · {item.state==='cancelled'?'Cancelled — retained in history':item.state==='available_to_parent'?'Available in the Parent workspace':'Awaiting verified parent connection'}</Text>{item.state!=='cancelled'&&<OpenParentFeedback academy={academy} student={item.student_id} name={review.recipients.find(child=>child.id===item.student_id)?.name??'Student'} handoff={item.id} acquire={()=>{if(shortcutLock.current||lock.current)return false;shortcutLock.current=true;return true;}} disabled={busy||opening||disabled||uncertain} onWorking={value=>{shortcutLock.current=value;setOpening(value);onWorking(value);}} />}{item.state!=='cancelled'&&<Button title={`Cancel Parent handoff for ${review.recipients.find(child=>child.id===item.student_id)?.name??'Student'}`} disabled={busy||opening||disabled||uncertain} action={()=>{void cancel(item.id);}} />}</View>)}
     </>}
   </View>;
+}
+// S-26: say whose consent is missing, by name ("Media blocked. No recorded batch-sharing consent for Kiara.").
+function consentBlock(review: Review, item: ClassMedia): string | null {
+  const lacking = item.subject_ids.filter(id => !canUseMedia(review.consents, [id], item.kind, true));
+  if (!lacking.length) return null;
+  const kind = lacking.every(id => review.consents.find(v => v.student_id === id)?.[item.kind === 'photo' ? 'allow_photos' : 'allow_videos'] ?? false) ? 'batch-sharing' : item.kind;
+  return `Media blocked. No recorded ${kind} consent for ${lacking.map(id => review.names?.[id] ?? review.recipients.find(r => r.id === id)?.name ?? 'a child').join(', ')}.`;
 }
 const s = StyleSheet.create({card:{padding:12,gap:14,borderRadius:18,backgroundColor:c.surface,borderWidth:1,borderColor:c.border},title:{fontSize:15.5,fontWeight:'700',letterSpacing:-0.2,color:c.text},body:{fontSize:13,lineHeight:20,color:c.muted},label:{fontSize:13,fontWeight:'700',color:c.text},button:{paddingVertical:13,paddingHorizontal:16,minHeight:44,borderRadius:14,backgroundColor:c.raised,alignItems:'center'},check:{minHeight:44,justifyContent:'center'},disabled:{opacity:0.45},error:{color:c.rose,fontSize:13,lineHeight:20},item:{gap:8,paddingTop:12,borderTopWidth:1,borderColor:c.border}});

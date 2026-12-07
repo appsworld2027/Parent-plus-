@@ -1,0 +1,23 @@
+import {open,BASE,shot,texts,signin} from './lib.mjs';
+import fs from 'node:fs';
+const {browser,ctx,page,log}=await open();
+await signin(page,process.argv[2]);
+const go=async()=>{await page.goto(BASE);await page.waitForTimeout(3000);await page.getByText('☰',{exact:true}).first().click(); await page.waitForTimeout(1000);
+await page.getByText('Settings and account',{exact:true}).click(); await page.waitForTimeout(2000);
+await page.getByText('Settings',{exact:true}).last().click(); await page.waitForTimeout(2500);};
+await go();
+const ID='account-export-closure-V4-S-45';
+await shot(page,ID,'01-before');
+const [dl]=await Promise.all([page.waitForEvent('download',{timeout:15000}).catch(e=>null), page.getByRole('button',{name:'Export my data'}).click()]);
+await page.waitForTimeout(2500);
+if(dl){const p='/tmp/claude-0/s/934626150196/scratchpad/export-'+Date.now(); await dl.saveAs(p); const c=fs.readFileSync(p,'utf8'); console.log('DOWNLOAD',dl.suggestedFilename(),c.length,c.slice(0,1500)); fs.copyFileSync(p,'/home/claude/qa-q25/testing/2026-12-06/Q18-B3/export-sample-'+dl.suggestedFilename());}
+else console.log('NO DOWNLOAD');
+console.log('AFTER EXPORT',(await texts(page)).slice(0,900));
+await shot(page,ID,'02-after-export');
+const net=[]; page.on('request',r=>{if(r.url().includes('/rest/')||r.url().includes('/rpc/'))net.push(r.method()+' '+r.url().slice(0,140))});
+await page.getByRole('button',{name:'Request account closure'}).click(); await page.waitForTimeout(2000);
+console.log('AFTER CLOSURE TAP 1',(await texts(page)).slice(0,1200));
+await shot(page,ID,'03-closure-confirm');
+const btns=await page.getByRole('button').allInnerTexts(); console.log('BUTTONS',JSON.stringify(btns.filter(b=>!/^[⌂▦+☺₹]/.test(b))));
+console.log('NET',JSON.stringify(net));
+console.log(JSON.stringify(log)); await browser.close();

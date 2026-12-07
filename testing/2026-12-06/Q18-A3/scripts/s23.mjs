@@ -1,0 +1,26 @@
+import * as L from './lib.mjs'; import * as V from './voice.mjs';
+const id='coach-w1-voice-feedback-V4-S-23';
+const {browser,page}=await L.open({extraArgs:['--use-file-for-fake-audio-capture='+V.Q+'p2.wav%noloop']});
+const ev=[]; const T=V.trace(page,ev);
+await L.signIn(page);
+await V.openSpeakFor(page,'Clay Seniors');
+await page.getByRole('button',{name:'Start recording'}).click(); await page.waitForTimeout(6000);
+await page.getByRole('button',{name:/Stop/}).click(); await V.waitIdle(page); await page.waitForTimeout(1500);
+await L.shot(page,id,'01-review-unassigned');
+const appr=page.getByText('Approve and send in app',{exact:true});
+console.log('REVIEW', (await L.text(page,2500)).match(/Review your voice note[\s\S]*Discard all/)?.[0]);
+console.log('BUTTONS', JSON.stringify(await page.getByRole('button').evaluateAll(b=>b.map(x=>[x.getAttribute('aria-label'),x.innerText.slice(0,40),x.getAttribute('aria-disabled')]))));
+ev.push(T()+' TAP APPROVE BEFORE ASSIGN'); await appr.click({timeout:5000}).catch(e=>ev.push('approve click failed: '+e.message.split('\n')[0])); await page.waitForTimeout(2000);
+await L.shot(page,id,'02-approve-before-assign');
+await page.getByRole('combobox').first().selectOption({label:'Ria Sen'}).catch(e=>ev.push('select fail '+e.message.split('\n')[0]));
+await page.getByText('Assign',{exact:true}).first().click().catch(e=>ev.push('assign fail '+e.message.split('\n')[0]));
+await page.waitForTimeout(3000); await L.shot(page,id,'03-assigned-ria-sen');
+await page.getByRole('textbox',{name:/Note for Ria Sen/}).fill('Ria made a bowl, unlike Aarav who found it hard.'); await L.shot(page,id,'03b-edited-names-aarav');
+console.log('AFTER ASSIGN', (await L.text(page,2500)).match(/Review your voice note[\s\S]*Discard all/)?.[0]);
+ev.push(T()+' APPROVE double tap'); await appr.click({timeout:8000}).catch(e=>ev.push('approve fail '+e.message.split('\n')[0])); await appr.click({timeout:1500}).catch(()=>ev.push(T()+' second tap not possible'));
+await V.waitIdle(page); await page.waitForTimeout(5000);
+await L.shot(page,id,'04-after-approve');
+console.log('DONE UI:', (await L.text(page,1800)));
+console.log(ev.filter(e=>!/rest\/v1\/(academies|owner_notices|coach_|student_contacts|parent_signals|fee_|enrolment_pauses)|get_coach_(families|feedback|parent)|list_message/.test(e)).join('\n'));
+const disc=page.getByText('Discard all',{exact:true}); if(await disc.count()){ await disc.click(); await page.waitForTimeout(3000); console.log('DISCARD', (await L.text(page,800)).match(/Speak feedback[\s\S]{0,300}/)?.[0]); await L.shot(page,id,'05-discarded'); }
+L.dump('s23'); await browser.close();

@@ -1,0 +1,2036 @@
+[
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "academies",
+  "error": "permission denied for table academies",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "batches",
+  "error": "permission denied for table batches",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "student_contacts",
+  "error": "permission denied for table student_contacts",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "enrolments",
+  "error": "permission denied for table enrolments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "attendance",
+  "error": "permission denied for table attendance",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "attendance_history",
+  "error": "permission denied for table attendance_history",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "observations",
+  "error": "permission denied for table observations",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "observation_recipients",
+  "error": "permission denied for table observation_recipients",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "observation_versions",
+  "error": "permission denied for table observation_versions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "coach_photos",
+  "error": "permission denied for table coach_photos",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "class_media",
+  "error": "permission denied for table class_media",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "coach_media_consents",
+  "error": "permission denied for view coach_media_consents",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "fee_invoice_balances",
+  "error": "permission denied for view fee_invoice_balances",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "fee_payment_claims",
+  "error": "permission denied for table fee_payment_claims",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "fee_invoice_disputes",
+  "error": "permission denied for table fee_invoice_disputes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "academy_payment_settings",
+  "error": "permission denied for table academy_payment_settings",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "trial_requests",
+  "error": "permission denied for table trial_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "visitor_requests",
+  "error": "permission denied for table visitor_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "parent_feedback_handoffs",
+  "error": "permission denied for table parent_feedback_handoffs",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "parent_feedback_feed",
+  "error": "permission denied for view parent_feedback_feed",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "parent_signals",
+  "error": "permission denied for table parent_signals",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "family_children",
+  "error": "permission denied for table family_children",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "family_moments",
+  "error": "permission denied for table family_moments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "family_messages",
+  "error": "permission denied for table family_messages",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "family_thread_states",
+  "error": "permission denied for table family_thread_states",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "feedback_reactions",
+  "error": "permission denied for table feedback_reactions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "owner_notices",
+  "error": "permission denied for table owner_notices",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "support_cases",
+  "error": "permission denied for table support_cases",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "coach_followups",
+  "error": "permission denied for table coach_followups",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "batch_venue_notes",
+  "error": "permission denied for table batch_venue_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "class_reschedules",
+  "error": "permission denied for table class_reschedules",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "makeup_slots",
+  "error": "permission denied for table makeup_slots",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "makeup_requests",
+  "error": "permission denied for table makeup_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "makeup_offers",
+  "error": "permission denied for table makeup_offers",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "enrolment_pauses",
+  "error": "permission denied for table enrolment_pauses",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "workshops",
+  "error": "permission denied for table workshops",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "workshop_enrolments",
+  "error": "permission denied for table workshop_enrolments",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "voice_drafts",
+  "error": "permission denied for table voice_drafts",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "coach_private_lessons",
+  "error": "permission denied for table coach_private_lessons",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "select",
+  "target": "account_closure_requests",
+  "error": "permission denied for table account_closure_requests",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "update",
+  "target": "batches",
+  "error": "permission denied for table batches",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "update",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "update",
+  "target": "academies",
+  "error": "permission denied for table academies",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "delete",
+  "target": "class_sessions",
+  "error": "permission denied for table class_sessions",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "delete",
+  "target": "student_safety_notes",
+  "error": "permission denied for table student_safety_notes",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "insert",
+  "target": "batches",
+  "error": "permission denied for table batches",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "insert",
+  "target": "students",
+  "error": "permission denied for table students",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "update",
+  "target": "parent_coach_links",
+  "error": "permission denied for table parent_coach_links",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "update",
+  "target": "family_children",
+  "error": "permission denied for table family_children",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "delete",
+  "target": "parent_families",
+  "error": "permission denied for table parent_families",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "accept_makeup",
+  "error": "permission denied for function accept_makeup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "add_academy_holiday",
+  "error": "permission denied for function add_academy_holiday",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "add_batch_students",
+  "error": "permission denied for function add_batch_students",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "add_fee_followup",
+  "error": "permission denied for function add_fee_followup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "add_followup",
+  "error": "permission denied for function add_followup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "advance_parent_support_report",
+  "error": "permission denied for function advance_parent_support_report",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "alert_case_owner",
+  "error": "permission denied for function alert_case_owner",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "announcement_audience",
+  "error": "permission denied for function announcement_audience",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "apply_due_fee_plans",
+  "error": "permission denied for function apply_due_fee_plans",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "approve_child_card",
+  "error": "permission denied for function approve_child_card",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "archive_batch",
+  "error": "permission denied for function archive_batch",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "archive_student",
+  "error": "permission denied for function archive_student",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "assign_voice_draft_item",
+  "error": "permission denied for function assign_voice_draft_item",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "assistant_class_roster",
+  "error": "permission denied for function assistant_class_roster",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "assistant_classes",
+  "error": "permission denied for function assistant_classes",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "assistant_my_access",
+  "error": "permission denied for function assistant_my_access",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "assistant_save_attendance",
+  "error": "permission denied for function assistant_save_attendance",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "attach_coach_photo",
+  "error": "permission denied for function attach_coach_photo",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "block_family_thread",
+  "error": "permission denied for function block_family_thread",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_account_closure",
+  "error": "permission denied for function cancel_account_closure",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_class",
+  "error": "permission denied for function cancel_class",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_classes_for_day",
+  "error": "permission denied for function cancel_classes_for_day",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_parent_connection_request",
+  "error": "permission denied for function cancel_parent_connection_request",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_parent_feedback",
+  "error": "permission denied for function cancel_parent_feedback",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "cancel_workshop",
+  "error": "permission denied for function cancel_workshop",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "claim_fee_paid",
+  "error": "permission denied for function claim_fee_paid",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "claim_parent_link",
+  "error": "TimeoutError: The operation was aborted due to timeout",
+  "code": "",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "claim_push_broadcast",
+  "error": "permission denied for function claim_push_broadcast",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "close_followup",
+  "error": "permission denied for function close_followup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "close_support_case",
+  "error": "permission denied for function close_support_case",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "collect_student_fee",
+  "error": "permission denied for function collect_student_fee",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "complete_makeup",
+  "error": "permission denied for function complete_makeup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "confirm_upi_claim",
+  "error": "permission denied for function confirm_upi_claim",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "correct_class_attendance",
+  "error": "permission denied for function correct_class_attendance",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "create_assistant_invite",
+  "error": "permission denied for function create_assistant_invite",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "create_fee_invoice",
+  "error": "permission denied for function create_fee_invoice",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "create_makeup_slot",
+  "error": "permission denied for function create_makeup_slot",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "create_voice_note",
+  "error": "permission denied for function create_voice_note",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "create_workshop",
+  "error": "permission denied for function create_workshop",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "decide_provider_profile",
+  "error": "permission denied for function decide_provider_profile",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "decide_trial_request",
+  "error": "permission denied for function decide_trial_request",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "discard_voice_note",
+  "error": "permission denied for function discard_voice_note",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "disconnect_parent_link",
+  "error": "permission denied for function disconnect_parent_link",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "dismiss_fee_claim",
+  "error": "permission denied for function dismiss_fee_claim",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "end_enrolment",
+  "error": "permission denied for function end_enrolment",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "enrol_in_workshop",
+  "error": "permission denied for function enrol_in_workshop",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "enrol_trial_child",
+  "error": "permission denied for function enrol_trial_child",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "expire_held_updates",
+  "error": "permission denied for function expire_held_updates",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "fee_reconciliation",
+  "error": "permission denied for function fee_reconciliation",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "finish_class_media",
+  "error": "permission denied for function finish_class_media",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "finish_voice_draft",
+  "error": "permission denied for function finish_voice_draft",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_coach_families",
+  "error": "permission denied for function get_coach_families",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_coach_feedback_reactions",
+  "error": "permission denied for function get_coach_feedback_reactions",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_coach_parent_requests",
+  "error": "permission denied for function get_coach_parent_requests",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_coach_teaching_path",
+  "error": "permission denied for function get_coach_teaching_path",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_fee_invoice",
+  "error": "permission denied for function get_fee_invoice",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_fee_payment_target",
+  "error": "permission denied for function get_fee_payment_target",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_my_coach_page",
+  "error": "permission denied for function get_my_coach_page",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_my_provider_listing",
+  "error": "permission denied for function get_my_provider_listing",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_my_provider_profile",
+  "error": "permission denied for function get_my_provider_profile",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_announcements",
+  "error": "permission denied for function get_parent_announcements",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_attendance_sessions",
+  "error": "permission denied for function get_parent_attendance_sessions",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_coach_connections",
+  "error": "permission denied for function get_parent_coach_connections",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_connection_requests",
+  "error": "permission denied for function get_parent_connection_requests",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_media_permissions",
+  "error": "permission denied for function get_parent_media_permissions",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_teaching_paths",
+  "error": "permission denied for function get_parent_teaching_paths",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_parent_today_signals",
+  "error": "permission denied for function get_parent_today_signals",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_shared_coach_page",
+  "error": null,
+  "code": null,
+  "empty": true,
+  "data": "null",
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "get_student_safety_card",
+  "error": "permission denied for function get_student_safety_card",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "grant_assistant",
+  "error": "permission denied for function grant_assistant",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "grant_staff_role",
+  "error": "permission denied for function grant_staff_role",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "import_roster_scan",
+  "error": "permission denied for function import_roster_scan",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "issue_fee_credit_note",
+  "error": "permission denied for function issue_fee_credit_note",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "issue_parent_link_invite",
+  "error": "permission denied for function issue_parent_link_invite",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_assistant_invites",
+  "error": "permission denied for function list_assistant_invites",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_assistants",
+  "error": "permission denied for function list_assistants",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_message_inbox",
+  "error": "permission denied for function list_message_inbox",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_parent_support_reports",
+  "error": "permission denied for function list_parent_support_reports",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_provider_listings",
+  "error": "permission denied for function list_provider_listings",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_provider_review_queue",
+  "error": "permission denied for function list_provider_review_queue",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_staff",
+  "error": "permission denied for function list_staff",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "list_verified_providers",
+  "error": "permission denied for function list_verified_providers",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "log_makeup_reply",
+  "error": "permission denied for function log_makeup_reply",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "log_seat_reply",
+  "error": "permission denied for function log_seat_reply",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "log_trial_request",
+  "error": "permission denied for function log_trial_request",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "mark_class_notice_sent",
+  "error": "permission denied for function mark_class_notice_sent",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "mark_family_thread_read",
+  "error": "permission denied for function mark_family_thread_read",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "mark_owner_notice_read",
+  "error": "permission denied for function mark_owner_notice_read",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "mark_visitor_request_seen",
+  "error": "permission denied for function mark_visitor_request_seen",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "my_staff_academy",
+  "error": "permission denied for function my_staff_academy",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "offer_makeup",
+  "error": "permission denied for function offer_makeup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "offer_trial_seat",
+  "error": "permission denied for function offer_trial_seat",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "open_support_case",
+  "error": "permission denied for function open_support_case",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "open_support_case_v2",
+  "error": "permission denied for function open_support_case_v2",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "parent_media_permission",
+  "error": "permission denied for function parent_media_permission",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "pause_enrolment",
+  "error": "permission denied for function pause_enrolment",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "post_batch_announcement",
+  "error": "permission denied for function post_batch_announcement",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "prepare_class_media",
+  "error": "permission denied for function prepare_class_media",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "preview_batch_announcement",
+  "error": "permission denied for function preview_batch_announcement",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "preview_parent_link",
+  "error": "permission denied for function preview_parent_link",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "propose_makeup",
+  "error": "permission denied for function propose_makeup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "propose_makeup_slot",
+  "error": "permission denied for function propose_makeup_slot",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "propose_trial_time",
+  "error": "permission denied for function propose_trial_time",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "publish_teaching_path",
+  "error": "permission denied for function publish_teaching_path",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "queue_parent_feedback",
+  "error": "permission denied for function queue_parent_feedback",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "react_to_feedback",
+  "error": "permission denied for function react_to_feedback",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "record_announcement_delivery",
+  "error": "permission denied for function record_announcement_delivery",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "record_coach_media_consent",
+  "error": "permission denied for function record_coach_media_consent",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "record_fee_reminder",
+  "error": "permission denied for function record_fee_reminder",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "record_manual_fee_payment",
+  "error": "permission denied for function record_manual_fee_payment",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "redeem_assistant_invite",
+  "error": "permission denied for function redeem_assistant_invite",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "register_provider_document",
+  "error": "permission denied for function register_provider_document",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "remove_academy_holiday",
+  "error": "permission denied for function remove_academy_holiday",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "remove_feedback_reaction",
+  "error": "permission denied for function remove_feedback_reaction",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "report_family_thread",
+  "error": "permission denied for function report_family_thread",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "request_account_action",
+  "error": "permission denied for function request_account_action",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "request_account_closure",
+  "error": "permission denied for function request_account_closure",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "request_makeup",
+  "error": "permission denied for function request_makeup",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "restore_batch",
+  "error": "permission denied for function restore_batch",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "restore_student",
+  "error": "permission denied for function restore_student",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "resume_enrolment",
+  "error": "permission denied for function resume_enrolment",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "retry_failed_announcement",
+  "error": "permission denied for function retry_failed_announcement",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "reverse_manual_fee_payment",
+  "error": "permission denied for function reverse_manual_fee_payment",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "review_parent_connection_request",
+  "error": "permission denied for function review_parent_connection_request",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "revoke_assistant",
+  "error": "permission denied for function revoke_assistant",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "revoke_assistant_invite",
+  "error": "permission denied for function revoke_assistant_invite",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "revoke_staff_role",
+  "error": "permission denied for function revoke_staff_role",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_class_attendance_checked",
+  "error": "permission denied for function save_class_attendance_checked",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_class_session",
+  "error": "permission denied for function save_class_session",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_observation",
+  "error": "permission denied for function save_observation",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_student",
+  "error": "permission denied for function save_student",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_student_profile",
+  "error": "permission denied for function save_student_profile",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_student_safety_card",
+  "error": "permission denied for function save_student_safety_card",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_student_safety_note",
+  "error": "permission denied for function save_student_safety_note",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_venue_note",
+  "error": "permission denied for function save_venue_note",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "save_venue_rental_end",
+  "error": "permission denied for function save_venue_rental_end",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "send_batch_announcement",
+  "error": "permission denied for function send_batch_announcement",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "send_family_message",
+  "error": "permission denied for function send_family_message",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "send_parent_signal",
+  "error": "permission denied for function send_parent_signal",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "set_academy_payment_settings",
+  "error": "permission denied for function set_academy_payment_settings",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "set_class_instructor",
+  "error": "permission denied for function set_class_instructor",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "set_fee_invoice_dispute",
+  "error": "permission denied for function set_fee_invoice_dispute",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "set_fee_plan",
+  "error": "permission denied for function set_fee_plan",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "staff_can",
+  "error": "permission denied for function staff_can",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "staff_role",
+  "error": "permission denied for function staff_role",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "student_safety_flags",
+  "error": "permission denied for function student_safety_flags",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "submit_family_thread_report",
+  "error": "permission denied for function submit_family_thread_report",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "sweep_left_parent_access",
+  "error": "permission denied for function sweep_left_parent_access",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "sweep_trial_requests",
+  "error": "permission denied for function sweep_trial_requests",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "unblock_family_thread",
+  "error": "permission denied for function unblock_family_thread",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "void_fee_invoice",
+  "error": "permission denied for function void_fee_invoice",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "withdraw_child_card",
+  "error": "permission denied for function withdraw_child_card",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "rpc",
+  "target": "withdraw_parent_signal",
+  "error": "permission denied for function withdraw_parent_signal",
+  "code": "42501",
+  "empty": true,
+  "data": null,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-download",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-signurl",
+  "target": "coach-photos X",
+  "error": "Object not found",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-list",
+  "target": "coach-photos X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-upload",
+  "target": "coach-photos X/",
+  "error": "new row violates row-level security policy",
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-remove",
+  "target": "coach-photos X photo",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-list",
+  "target": "parentplus-class-media X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-list",
+  "target": "provider-documents X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ },
+ {
+  "actor": "anon",
+  "kind": "storage-list",
+  "target": "voice-notes X/",
+  "error": null,
+  "rows": 0,
+  "leak": []
+ }
+]

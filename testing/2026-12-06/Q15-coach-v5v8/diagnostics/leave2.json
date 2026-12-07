@@ -1,0 +1,49 @@
+{
+  "res": {
+    "before": [
+      "Leave this batch"
+    ],
+    "after": [
+      "QA Student q159a0a5 will leave QA-q159a0a5-Batch after 2026-12-06. Other batches are not affected.",
+      "Leave this batch",
+      "Parent connection",
+      "Guardian contact: QA Parent q159a0a5",
+      "A contact is not a Parent account.",
+      "Connect this parent to Parent Plus",
+      "Create an invitation for QA Student q159a0a5. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released.",
+      "Intended guardian email",
+      "Create Parent invitation",
+      "Check Parent connection"
+    ],
+    "parent": [
+      "Class attendance",
+      "Refresh attendance",
+      "QA-q159a0a5-Academy · QA-q159a0a5-Batch",
+      "Coach recorded: present",
+      "QA-q159a0a5-Academy · QA-q159a0a5-Batch",
+      "Attendance not recorded",
+      "Messages with QA-q159a0a5-Academy",
+      "Get alerts from your coach",
+      "QA-q159a0a5-Batch",
+      "Tell your coach in one tap.",
+      "QA-q159a0a5-Batch",
+      "Tell your coach in one tap.",
+      "From coaches",
+      "Your coach is connected"
+    ]
+  },
+  "diag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 106
+  },
+  "qdiag": {
+    "console": [],
+    "pageErrors": [],
+    "failed": [],
+    "http4xx5xx": [],
+    "requests": 21
+  }
+}

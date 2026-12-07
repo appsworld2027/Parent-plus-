@@ -1,0 +1,39 @@
+ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.
+✓ Saved to your workspace
+Batch saved.
+Dismiss
+‹
+Coach Plus
+QA-q34-r2d-Academy
+ · Owner
+🔔
+☰
+THE PEOPLE BEHIND YOUR TEACHING
+Your batches
+Batch saved.
+Students
+Batches
+Refresh roster
+Create a batch
+Load all saved batches
+Showing active batches for this academy: 1 active, 0 archived.
+Clay Q39
+Studio Q39 · ₹2,500/month
+0 active students
+Open batch Clay Q39
+Edit Clay Q39
+Archive batch Clay Q39
+Thoughtful teaching starts with the little things.
+⌂
+Today
+▦
+Schedule
++
+Post
+☺
+Students
+₹
+Fees
+["Dismiss notification","Go back","Checking what needs you","Open support and diagnostics","Students","Batches","Refresh roster","Create a batch","Load all saved batches","Open batch Clay Q39","Edit Clay Q39","Archive batch Clay Q39"]
+LOG {"console":[],"failed":[],"writes":["POST /rest/v1/rpc/create_academy","POST /rest/v1/batches?on_conflict=id"]}
+JOB DONE ms 44810

@@ -25,9 +25,9 @@ describe('SupportCasesCard', () => {
   it('SC-01 blank summary refused without a call; valid add calls once even on double tap, with category and urgency', async () => {
     const calls: any[] = []; let release!: () => void; const gate = new Promise<void>(r => { release = r; }); const rows: any[] = [];
     await mount(client(rows, async (n, a) => { calls.push([n, a]); await gate; rows.push(sc('c1', 'Fictional fee dispute')); return { data: 'c1', error: null }; }));
-    await click('Add case'); expect(text()).toContain('Describe the case'); expect(calls).toHaveLength(0);
-    await click('Category fee'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fee dispute'); const b = el('Add case')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
-    expect(calls).toEqual([['open_support_case', { target_academy: 'a', category_in: 'fee', urgency_in: 'urgent', summary_in: 'Fictional fee dispute' }]]); expect(text()).toContain('Fictional fee dispute');
+    await click('Open a case'); expect(text()).toContain('Describe the case'); expect(calls).toHaveLength(0);
+    await click('Category fee'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fee dispute'); const b = el('Open a case')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick();
+    expect(calls).toEqual([['open_support_case_v2', { target_academy: 'a', category_in: 'fee', urgency_in: 'urgent', summary_in: 'Fictional fee dispute' }]]); expect(text()).toContain('Fictional fee dispute');
   });
   it('SC-03 urgent cases come first', async () => { await mount(client([sc('a', 'Routine one'), sc('b', 'Child hurt', 'urgent', 'open', null, '2026-11-05T00:00:00Z')], () => ({ data: null, error: null }))); expect(text().indexOf('Child hurt')).toBeLessThan(text().indexOf('Routine one')); expect(text()).toContain('Urgent'); });
   it('SC-04 each outcome closes through the database function; no plain tick', async () => {
@@ -55,5 +55,45 @@ describe('SupportCasesCard', () => {
   it('SC-06 a double tap on Share opens one share; a dismissed or failed share keeps the typed text', async () => {
     let release!: () => void; const gate = new Promise<void>(r => { release = r; }); const d = vi.fn(async () => { await gate; return true; }); await mount(client([], () => ({ data: null, error: null })), d);
     await type('Problem description', 'Save froze'); const b = el('Share problem report')!; await act(async () => { b.click(); b.click(); }); await tick(); release(); await tick(); expect(d).toHaveBeenCalledTimes(1);
+  });
+  it('SC-08 (S-43) Prepare report scrubs names the app knows (students and contacts) and shares exactly the preview', async () => {
+    const byTable = (t: string, fail: boolean) => { const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve(fail ? { data: null, error: { message: 'x' } } : { data: t === 'students' ? [{ name: 'Ria Sen' }] : t === 'student_contacts' ? [{ name: 'Meera Sen' }] : [], error: null }).then(f) }; return c; };
+    const d = vi.fn(async () => true);
+    await mount({ from: (t: string) => byTable(t, false), rpc: async () => ({ data: null, error: null }) }, d);
+    await type('Problem description', 'Ria could not save; Meera Sen called 9876543210'); await click('Prepare report');
+    const v = (el('Report preview') as HTMLTextAreaElement).value; expect(v).toBe('Coach Plus problem report\nBuild: 9.9.9+test\n\n[name] could not save; [name] called [number]');
+    expect(text()).not.toContain('could not be checked'); expect(d).not.toHaveBeenCalled();
+    await click('Share problem report'); expect(d.mock.calls).toEqual([['coach-plus-problem.txt', v]]);
+  });
+  it('SC-09 (S-43) names that cannot be read refuse the preview (fail closed, G8 P96); editing the text keeps it empty', async () => {
+    const c: any = { select: () => c, eq: () => c, in: () => c, order: () => c, limit: () => c, then: (f: any) => Promise.resolve({ data: null, error: { message: 'x' } }).then(f) };
+    const d = vi.fn(async () => true);
+    await mount({ from: () => c, rpc: async () => ({ data: null, error: null }) }, d);
+    await type('Problem description', 'Login failed for aarav@x.com'); await click('Prepare report');
+    expect(text()).toContain('Student names could not be checked. Tap Prepare report and check it first.'); expect(el('Report preview')).toBeNull();
+    await type('Problem description', 'Login failed for aarav@x.com again'); expect(el('Report preview')).toBeNull();
+    await click('Share problem report'); expect(text()).toContain('Remove emails and phone numbers before sharing.'); expect(d).not.toHaveBeenCalled();
+  });
+  it('SC-10 (S-44) an urgent case whose alert is not confirmed (plain id answer) fails closed: call now, and a failed retry keeps it', async () => {
+    const rows: any[] = []; const calls: string[] = [];
+    await mount(client(rows, (n: string) => { calls.push(n); if (n === 'open_support_case_v2') { rows.push(sc('c1', 'Fictional fall at gate', 'urgent')); return { data: 'c1', error: null }; } return { data: null, error: { message: 'x' } }; }));
+    await click('Category safety'); await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fall at gate'); await click('Open a case');
+    expect(text()).toContain('No alert was confirmed. Call them now. In immediate danger, call 112.'); expect(text()).toContain('Urgent · other: Fictional fall at gate');
+    await click('Send alert again'); expect(calls).toEqual(['open_support_case_v2', 'alert_case_owner']);
+    expect(text()).toContain('The alert failed again. Call them now.'); expect(text()).toContain('Call them now. In immediate danger, call 112.');
+  });
+  it('SC-14 (S-44, D-K5-ALERT) an urgent case goes through open_support_case_v2; a confirmed alert shows the reference and no call-now; a normal case keeps open_support_case', async () => {
+    const rows: any[] = []; const calls: string[] = [];
+    await mount(client(rows, (n: string) => { calls.push(n); rows.push(sc(`c${calls.length}`, `Fictional case ${calls.length}`, n === 'open_support_case_v2' ? 'urgent' : 'normal')); return n === 'open_support_case_v2' ? { data: { id: 'c1', reference: 'SC-ABC123', alert: 'sent' }, error: null } : { data: 'c2', error: null }; }));
+    await click('Urgency: normal (tap for urgent)'); await type('Case summary', 'Fictional fall at gate'); await click('Open a case');
+    expect(text()).toContain('Case SC-ABC123 opened.'); expect(text()).not.toMatch(/call them now/i);
+    await type('Case summary', 'Fictional fee query'); await click('Open a case');
+    expect(calls).toEqual(['open_support_case_v2', 'open_support_case']); expect(text()).toContain('Case added.');
+  });
+  it('SC-11 (S-44) a normal case never shows call now, and the emergency notice is shown even when cases cannot load', async () => {
+    await mount(client([], () => ({ data: 'c2', error: null })));
+    await type('Case summary', 'Fictional fee query'); await click('Open a case'); expect(text()).toContain('Case added.'); expect(text()).not.toMatch(/call them now/i);
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount(client([], () => ({}), true)); expect(text()).toContain('Not an emergency service. In immediate danger, call 112.'); expect(el('Open a case')).not.toBeNull();
   });
 });

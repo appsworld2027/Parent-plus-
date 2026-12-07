@@ -1,0 +1,3 @@
+id,result,command,detail,date,commit
+S-18,pass,V4_STRICT=1 npx playwright test testing/v4/e2e/S-18-one-minute-class.spec.ts; V4_STRICT=1 npx vitest run testing/v4/unit/classday/S-18-notice-rules.test.ts,browser 8 pass (B1-B8 incl. timed run under 60 s and topics step); unit 8 pass,2026-12-05,3944edb+
+S-19,pass,V4_STRICT=1 npx playwright test testing/v4/e2e/S-19-offline-save-keeps-draft.spec.ts,browser 9 pass (B0-B8 incl. exact offline message),2026-12-05,3944edb+

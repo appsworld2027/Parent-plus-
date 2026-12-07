@@ -1,0 +1,53 @@
+{
+  "R": {
+    "create invoices open": {
+      "ok": true,
+      "ms": 2237,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 3 invoices · ₹4,500 | Ria Test (Pinch pots) ₹1,500, Aarav Test (Pinch pots) ₹1,500, Kiara Test (Pinch pots) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--create-invoices-preview.png"
+    },
+    "create invoices": {
+      "ok": true,
+      "ms": 7254,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | 3 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 3 invoices · ₹4,500 | Ria Test (Pinch pots) ₹1,500, Aarav Test (Pinch pots) ₹1,500, Kiara Test (Pinch pots) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Create these invoices? | 3 invoices for 2027-01, ₹4,500 in total. Amounts are fixed once created. No payment request is sent. | Confirm fee save | Keep editing",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--invoices-created.png"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 2370
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "status": 200,
+      "u": "get_coach_feedback_reactions",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "u": "get_coach_families",
+      "body": "[{\"student_id\":\"750e0818-f7cf-4902-81f4-55ffe59d8335\",\"student_name\":\"Aarav Test\",\"status\":\"not_invited\",\"link_id\":null,\"request_id\":null,\"held_count\":0,\"oldest_held_expires_at\":null}, \n {\"student_id\""
+    },
+    {
+      "status": 200,
+      "u": "get_coach_parent_requests",
+      "body": "[]"
+    },
+    {
+      "status": 200,
+      "u": "list_message_inbox",
+      "body": "[{\"link_id\":\"58569cee-e5c2-452d-88dc-fe5fcb118f8d\",\"student_id\":\"061752e4-6738-44b0-bffd-d421c168d092\",\"student_name\":\"Ria Test\",\"side\":\"coach\",\"last_sender\":null,\"last_body\":null,\"last_at\":null,\"unre"
+    },
+    {
+      "status": 200,
+      "u": "announcement_audience",
+      "body": "[{\"student_id\":\"750e0818-f7cf-4902-81f4-55ffe59d8335\",\"student_name\":\"Aarav Test\",\"connected\":false}, \n {\"student_id\":\"574425c9-f7a4-4215-bf8e-602963e0f752\",\"student_name\":\"Kiara Test\",\"connected\":fal"
+    }
+  ]
+}

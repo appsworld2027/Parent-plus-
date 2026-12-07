@@ -1,0 +1,15 @@
+import {start,menu,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+const step=async(n,f)=>{ try{ await f(); }catch(e){ console.log('STEP FAIL',n,e.message.slice(0,150)); await shot(p,'q45-fail--'+n,true);} };
+const diff=async(f)=>{ const a=(await body(p)).split('\n'); await f(); await p.waitForTimeout(2500); const c=(await body(p)).split('\n'); return c.filter(l=>!a.includes(l)).slice(0,25); };
+await step('notice',async()=>{ await tab(p,'Schedule'); await p.getByText('Tue, 8 Dec').click().catch(()=>{}); await p.waitForTimeout(1500);
+ const d=await diff(()=>p.getByText(/^Send notice to \d+ families/).first().click()); await rec(p,'cancel-notice',{d}); await shot(p,'cancel-reason-X-032--coach-sent'); });
+await step('remind',async()=>{ await tab(p,'Schedule'); await p.getByText('Sun, 6 Dec').click().catch(()=>{}); await p.waitForTimeout(1500);
+ const d=await diff(()=>p.getByRole('button',{name:/^Remind families about QS.*23:15/}).first().click()); await rec(p,'remind',{d}); await shot(p,'class-reminders-X-015--after-click');
+ const d2=await diff(async()=>{ const c=p.getByText(/^(Send|Confirm|Send reminder|Send in Parent Plus)/).first(); if(await c.count()) await c.click(); }); await rec(p,'remind2',{d2}); await shot(p,'class-reminders-X-015--after-send'); });
+await step('announce',async()=>{ await menu(p,'Messages and announcements'); const t=await body(p); console.log('MSGS',t.split('· Owner')[1]?.split('Thoughtful')[0].slice(0,1200));
+ console.log('INS',await p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder))));
+ console.log('BTNS',await p.locator('[role=button],button').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().replace(/\n/g,' ').slice(0,60)).filter(Boolean).slice(3,40))); });
+await step('unwell',async()=>{ await tab(p,'Today'); await p.getByText('I cannot teach today').click(); await p.waitForTimeout(2500); const t=await body(p); const i=t.indexOf('cannot teach'); console.log('UNWELL',t.slice(i,i+1200));
+ console.log('INS',await p.locator('input,textarea').evaluateAll(es=>es.map(e=>(e.getAttribute('aria-label')||e.placeholder)))); await shot(p,'coach-plus-week-fees-unwell-X-022--open'); });
+dump('big2'); await b.close();

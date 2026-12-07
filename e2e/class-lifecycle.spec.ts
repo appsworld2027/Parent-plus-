@@ -16,20 +16,25 @@ async function openFutureSchedule(page: Page, mutate?: () => void) {
 const cancelButton = (page: Page) => page.getByRole('button', { name: /^Cancel class Fictional Clay Class at/ });
 const reasonField = (page: Page) => page.getByLabel('Reason for cancelling (families will see it)');
 
-test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason, cancels and tells families', async ({ page }) => {
+test('CAN-E2E-01 cancelling shows how many families are affected, needs a reason, cancels, sends nothing, then the coach sends the notice once', async ({ page }) => {
   await openFutureSchedule(page);
   await cancelButton(page).click();
   await expect(page.getByText('1 enrolled student')).toBeVisible();
   await page.getByRole('button', { name: 'Confirm cancel class', exact: true }).click();
   await expect(page.getByRole('alert').first()).toContainText('at least 3 characters');
   expect(await page.evaluate(() => window.__coachFixture.classes[0].status)).toBe('scheduled');
-  await reasonField(page).fill('Coach unwell');
+  await reasonField(page).fill('Venue closed');
   await page.getByRole('button', { name: 'Confirm cancel class', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Class cancelled');
   const saved = await page.evaluate(() => ({ status: window.__coachFixture.classes[0].status, reason: (window.__coachFixture.classes[0] as unknown as { cancel_reason: string }).cancel_reason, posts: (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? [] }));
-  expect(saved.status).toBe('cancelled'); expect(saved.reason).toBe('Coach unwell');
-  expect(saved.posts.join(' ')).toContain('Reason: Coach unwell');
-  await expect(page.getByText('Cancelled: Coach unwell')).toBeVisible();
+  expect(saved.status).toBe('cancelled'); expect(saved.reason).toBe('Venue closed');
+  expect(saved.posts).toHaveLength(0);   // S-34 (v4): nothing is sent at cancel time
+  await expect(page.getByText('Families have not been told about this change.')).toBeVisible();
+  await page.getByRole('button', { name: 'Send notice to 1 family', exact: true }).click();
+  await expect(page.getByText('In-app notice queued once for connected guardians.', { exact: false }).first()).toBeVisible();
+  const posts = await page.evaluate(() => (window as unknown as { __announceFixture?: { posts: string[] } }).__announceFixture?.posts ?? []);
+  expect(posts).toHaveLength(1); expect(posts.join(' ')).toContain('Reason: Venue closed');
+  await expect(page.getByText('Cancelled: Venue closed')).toBeVisible();
 });
 
 test('CAN-E2E-02 "Keep class" changes nothing; a failed cancel keeps the reason and the class', async ({ page }) => {

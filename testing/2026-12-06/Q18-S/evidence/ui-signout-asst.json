@@ -1,0 +1,16 @@
+{
+ "buttons": [
+  "Sign out"
+ ],
+ "found": 1,
+ "bodyStart": "QA Q28 Academy X\nYou can mark attendance for: Q28 X Evening Chess. Access ends 13 Dec 2026.\nNo classes in your batches in the last 3 days or the next day.\nSign out",
+ "before": 3,
+ "dialogText": "Sign up as a Coach\nSign up as a Parent\n✓ Signed out\nYour session and device-only drafts have been cleared.\nDismiss\nCoach Plus\nYOUR COACH WORKSPACE\nWelcome back.\nSign in to keep your classes and parent feedback together.\nEmail address\nPassword\nShow password\nSign in\nCreate an account\nForgot password?\n",
+ "after": {
+  "session": [],
+  "local": [],
+  "text": "Sign up as a Coach\nSign up as a Parent\n✓ Signed out\nYour session and device-only drafts have been cl"
+ },
+ "back": "",
+ "reload": ""
+}

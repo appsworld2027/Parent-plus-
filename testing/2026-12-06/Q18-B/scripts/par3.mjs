@@ -1,0 +1,16 @@
+import { BASE, launch, shot, text, log, save, btn, PW, stepper } from './lib.mjs';
+const code = process.argv[2];
+const { browser, page } = await launch();
+const R = {}; const step = stepper(page, R);
+await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.getByText('Sign up as a Parent').click(); await page.waitForTimeout(800);
+await page.getByText('Back to sign in').click(); await page.waitForTimeout(800);
+await page.getByLabel('Email address').fill('qa-q20-r1-parent@example.test');
+await page.getByLabel('Password', { exact: true }).fill(PW);
+await page.getByRole('button', { name: 'Sign in', exact: true }).click(); await page.waitForTimeout(8000);
+await step('add child open', () => btn(page, 'Add my first child').click());
+await step('save child', async () => { await page.getByLabel('Child name').fill('Ria Test'); await btn(page, 'Save child').click(); await page.waitForTimeout(3000); }, 'coach-w1-families-SC-002--child-saved');
+console.log(await page.getByRole('button').allInnerTexts());
+save('par3.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + (v.text || '').slice(0, 1200));
+await browser.close();

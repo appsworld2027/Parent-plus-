@@ -1,0 +1,21 @@
+check_or_entity,count,status,notes
+academies,7,OBSERVED,Includes fictional and non-test records
+students,11,OBSERVED,Includes fictional and non-test records
+student_contacts,8,OBSERVED,Existing records preserved
+batches,8,OBSERVED,Existing records preserved
+enrolments,9,OBSERVED,Existing records preserved
+class_sessions,5,OBSERVED,Existing records preserved
+attendance,3,OBSERVED,Existing records preserved
+observations,6,OBSERVED,Existing records preserved
+fee_invoices,3,OBSERVED,Existing records preserved
+parent_families,3,OBSERVED,Existing records preserved
+family_children,3,OBSERVED,Existing records preserved
+parent_coach_links,3,OBSERVED,Existing records preserved
+verified fictional auth users,3,OBSERVED,Two coach personas and one parent persona; credentials unavailable
+orphan students,0,PASS,Read-only referential integrity check
+orphan enrolments,0,PASS,Read-only referential integrity check
+orphan class_sessions,0,PASS,Read-only referential integrity check
+orphan attendance,0,PASS,Read-only referential integrity check
+orphan fee_invoices,0,PASS,Read-only referential integrity check
+orphan observation recipients,0,PASS,Read-only referential integrity check
+orphan parent-coach links,0,PASS,Read-only referential integrity check

@@ -1,0 +1,14 @@
+import { BASE, launch, shot, text, log, signin, save, btn } from './lib.mjs';
+const { browser, page } = await launch();
+const tg = [];
+page.on('response', async r => { if (r.url().includes('get_fee_payment_target')) tg.push((await r.text().catch(() => '')).slice(0, 300)); });
+await signin(page, 'qa-q20-r1-coach@example.test');
+await page.getByRole('tab', { name: /Fees/ }).click(); await page.waitForTimeout(3500);
+const t1 = (await text(page)).match(/₹[\d,]+ \| of ₹[\d,]+ \| [^|]+/)?.[0];
+await page.getByRole('button', { name: /Ria Test/ }).first().click(); await page.waitForTimeout(4000);
+const t = await text(page);
+console.log(t1); console.log(t.match(/Balance[^|]+\|/)?.[0], t.match(/Pay by UPI[^|]+/)?.[0], t.match(/am=[\d.]+/)?.[0]);
+await shot(page, 'coach-w3-money-Q20--upi-after-credit-reload');
+await page.screenshot({ path: '../screenshots/coach-w3-money-Q20--upi-after-credit-reload-full.png', fullPage: true });
+console.log(tg);
+await browser.close();

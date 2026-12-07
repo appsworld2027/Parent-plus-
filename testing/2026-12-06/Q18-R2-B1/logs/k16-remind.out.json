@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "result": {
+    "today": "Needs you | 4 | 4 children need feedback | No update for over a week | 1 fee overdue | ₹1,500 pending | Messages | No new messages from families. | Follow-ups | Private to you. An item closes only when you rec",
+    "after": "Ria Test · 2026-11 | Q40 Pots · amount fixed at ₹1,500 · due Tue 10 Nov | Overdue | Balance ₹1,500 | Remind parent on WhatsApp | Add to follow-ups | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference d817d5ca-1e51-4f43-935b-76ad8eca373e | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | Add your UPI id in payment details to show a link here. | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things",
+    "c": [
+      "‹",
+      "🔔 5",
+      "☰",
+      "Remind parent on WhatsApp",
+      "Add to follow-ups",
+      "Record manual payment",
+      "Refresh invoice",
+      "Back to fees",
+      "Issue credit note",
+      "Void invoice",
+      "Open dispute"
+    ],
+    "links": [],
+    "pops": [
+      "https://api.whatsapp.com/send/?phone=910000000001&text=QA-q40r2c-Academy%0AHello%2C+Ria+Test%27s+2026-11+fee+of+%E2%82%B91%2C500+has+been+pending+since+2026-11-10.+Could+you+please+clear+it%2C+or+message+us+if+you+would+like+to+talk+about+it%3F+We+value+having+Ria+Test+in+class.%0A%0A%E2%80%94+Your+coach&type=phone_number&app_absent=0"
+    ]
+  }
+}

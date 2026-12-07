@@ -1,0 +1,186 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "id": "name-empty",
+      "name": "",
+      "fee": "2500",
+      "feeTyped": "2500",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a batch name, up to 100 characters."
+      ],
+      "t": "Create a batch | Enter a batch name, up to 100 characters. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students ",
+      "before": "1",
+      "after": "1",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-003--batch-name-empty.png"
+    },
+    {
+      "id": "name-spaces",
+      "name": "     ",
+      "fee": "2500",
+      "feeTyped": "2500",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a batch name, up to 100 characters."
+      ],
+      "t": "Create a batch | Enter a batch name, up to 100 characters. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students ",
+      "before": "1",
+      "after": "1"
+    },
+    {
+      "id": "dup-exact",
+      "name": "Q40 Clay",
+      "fee": "",
+      "feeTyped": "",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nA batch with this name already exists. Open the existing batch or choose a different name."
+      ],
+      "t": "Create a batch | A batch with this name already exists. Open the existing batch or choose a different name. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ ",
+      "before": "1",
+      "after": "1",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-049--dup-exact.png"
+    },
+    {
+      "id": "dup-case-space",
+      "name": "  q40 CLAY  ",
+      "fee": "",
+      "feeTyped": "",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nA batch with this name already exists. Open the existing batch or choose a different name."
+      ],
+      "t": "Create a batch | A batch with this name already exists. Open the existing batch or choose a different name. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ ",
+      "before": "1",
+      "after": "1"
+    },
+    {
+      "id": "fee-neg",
+      "name": "Q40 Fee neg",
+      "fee": "-1",
+      "feeTyped": "-1",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a monthly fee in rupees, with up to two decimal places."
+      ],
+      "t": "Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | ",
+      "before": "1",
+      "after": "1",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-007--fee-neg.png"
+    },
+    {
+      "id": "fee-3dp",
+      "name": "Q40 Fee 3dp",
+      "fee": "12.345",
+      "feeTyped": "12.345",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a monthly fee in rupees, with up to two decimal places."
+      ],
+      "t": "Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | ",
+      "before": "1",
+      "after": "1"
+    },
+    {
+      "id": "fee-comma",
+      "name": "Q40 Fee comma",
+      "fee": "1,500",
+      "feeTyped": "1,500",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a monthly fee in rupees, with up to two decimal places."
+      ],
+      "t": "Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | ",
+      "before": "1",
+      "after": "1"
+    },
+    {
+      "id": "fee-rupee",
+      "name": "Q40 Fee rupee",
+      "fee": "₹500",
+      "feeTyped": "₹500",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a monthly fee in rupees, with up to two decimal places."
+      ],
+      "t": "Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | ",
+      "before": "1",
+      "after": "1"
+    },
+    {
+      "id": "fee-over",
+      "name": "Q40 Fee over",
+      "fee": "1000000000.00",
+      "feeTyped": "1000000000.0",
+      "onForm": true,
+      "alerts": [
+        "! Action needs attention\nEnter a monthly fee in rupees, with up to two decimal places."
+      ],
+      "t": "Create a batch | Enter a monthly fee in rupees, with up to two decimal places. | Batch name | Room or location | Instructor (optional) | Only a batch name is required. Fees can be set later. | Monthly fee (₹) | This sets a default fee. It does not issue an invoice or collect money. | Save batch | Back to batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | ",
+      "before": "1",
+      "after": "1",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-008--fee-over.png"
+    },
+    {
+      "id": "fee-0",
+      "name": "Q40 Fee zero",
+      "fee": "0",
+      "feeTyped": "0",
+      "onForm": false,
+      "alerts": [],
+      "t": "Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 2 active, 0 archived. | Q40 Fee zero | Location not set · ₹0/month | 0 active students | Open batch Q40 Fee zero | Edit Q40 Fee zero | Archive batch Q40 Fee zero | Q40 Clay | Location not set · ₹0/month | 21 active students | Open batch Q40 Clay | E",
+      "before": "1",
+      "after": "2"
+    },
+    {
+      "id": "fee-1999.50",
+      "name": "Q40 Fee decimal",
+      "fee": "1999.50",
+      "feeTyped": "1999.50",
+      "onForm": false,
+      "alerts": [],
+      "t": "Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 3 active, 0 archived. | Q40 Fee zero | Location not set · ₹0/month | 0 active students | Open batch Q40 Fee zero | Edit Q40 Fee zero | Archive batch Q40 Fee zero | Q40 Clay | Location not set · ₹0/month | 21 active students | Open batch Q40 Clay | E",
+      "before": "2",
+      "after": "3",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-009--fee-decimal.png"
+    },
+    {
+      "id": "fee-max",
+      "name": "  आरव शर्मा  ",
+      "fee": "999999999",
+      "feeTyped": "999999999",
+      "onForm": false,
+      "alerts": [],
+      "t": "Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 4 active, 0 archived. | Q40 Fee zero | Location not set · ₹0/month | 0 active students | Open batch Q40 Fee zero | Edit Q40 Fee zero | Archive batch Q40 Fee zero | Q40 Clay | Location not set · ₹0/month | 21 active students | Open batch Q40 Clay | E",
+      "before": "3",
+      "after": "4",
+      "s": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-005--hindi-max.png"
+    },
+    {
+      "id": "name-script",
+      "name": "<script>alert(1)</script>",
+      "fee": "2500",
+      "feeTyped": "2500",
+      "onForm": false,
+      "alerts": [],
+      "t": "Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 5 active, 0 archived. | <script>alert(1)</script> | Location not set · ₹2,500/month | 0 active students | Open batch <script>alert(1)</script> | Edit <script>alert(1)</script> | Archive batch <script>alert(1)</script> | Q40 Fee zero | Location not s",
+      "before": "4",
+      "after": "5"
+    },
+    {
+      "id": "name-101",
+      "name": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "fee": "100",
+      "feeTyped": "100",
+      "onForm": false,
+      "alerts": [],
+      "t": "Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 6 active, 0 archived. | <script>alert(1)</script> | Location not set · ₹2,500/month | 0 active students | Open batch <script>alert(1)</script> | Edit <script>alert(1)</script> | Archive batch <script>alert(1)</script> | Q40 Fee zero | Location not s",
+      "before": "5",
+      "after": "6"
+    },
+    {
+      "list": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Your batches | Batch saved. | Students | Batches | Refresh roster | Create a batch | Load all saved batches | Showing active batches for this academy: 6 active, 0 archived. | <script>alert(1)</script> | Location not set · ₹2,500/month | 0 active students | Open batch <script>alert(1)</script> | Edit <script>alert(1)</script> | Archive batch <script>alert(1)</script> | Q40 Fee zero | Location not set · ₹0/month | 0 active students | Open batch Q40 Fee zero | Edit Q40 Fee zero | Archive batch Q40 Fee zero | Q40 Clay | Location not set · ₹0/month | 21 active students | Open batch Q40 Clay | Edit Q40 Clay | Archive batch Q40 Clay | Q40 Fee decimal | Location not set · ₹1,999.5/month | 0 active students | Open batch Q40 Fee decimal | Edit Q40 Fee decimal | Archive batch Q40 Fee decimal | आरव शर्मा | Location not set · ₹99,99,99,999/month | 0 active students | Open batch आरव शर्मा | Edit आरव शर्मा | Archive batch आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Location not set · ₹100/month | 0 active students | Open batch bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Edit bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Archive batch bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# V6 screens vs prototype v4 (P41, 5 Dec 2026). Author-side evidence; G6 needs a fresh independent reviewer.
+Capture: `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome node testing/v4/runs/2026-12-05-v6/screens/capture.mjs` (412x915, scale 2). The REAL components (`StaffRolesCard`, `RentalEndField`, `WeekView` plus `rentalWarningLines`) are bundled with react-native-web and a fake in-memory client; fictional data only. Nothing hosted. The three staff shots were re-captured in the REAL app shell after D-04 by P70 (`npx playwright test -c testing/v4/runs/2026-12-05-v6/screens/shell-capture.config.ts`, fixture backend, clock 10:00 IST); the other app shots are still component renders.
+Prototype shots use a throwaway copy of `coach-plus-prototype-v4.html` that exposes its state; the original file is untouched.
+
+| App screen | Prototype screen | Same | Different (reason) |
+|---|---|---|---|
+| `app-staff-owner.png` (real shell, P70) | `prototype-staff-owner.png` | Dark Aurora skin, white primary button, chip controls, "email · Role" rows, owner adds and removes Admins and Coaches; Assistants card below | App adds people directly by verified email (no Pending/Expired invite state); the owner's own row is not listed |
+| `app-staff-admin.png` (real shell, P70) | `prototype-staff-admin.png` | D-04 (founder, 5 Dec): only the owner manages staff. Admin opens "Staff and roles" (menu subtitle "Only the owner manages staff") and sees "Only the owner manages staff." with no list, add or remove, as in v4 | None |
+| `app-staff-coach-hidden.png` (real shell, P70: the Coach's menu, no "Staff and roles" row) | `prototype-staff-coach.png` | Coach cannot manage staff | Prototype shows a note on the staff screen; the app hides the row for Coach |
+| `app-rental-end.png` | no rental field in v4 | n/a | New field for S-36; follows the venue card styling in `src/classes/VenueCards.tsx` |
+| `app-my-week-warnings.png` | `prototype-my-week.png` | Clash and travel notes sit inside the week list as plain notes; no child or fee text | Prototype puts warnings between items; the provider returns lines, and where they render is the shell registry's choice (pending P31) |

@@ -1,0 +1,56 @@
+feature_slug,scenario_count,prototype_cp_ids,scope_status,required_action
+attendance-correction,42,CP-7.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+attendance-patterns,41,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+cancel-reason,39,CP-11.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+child-progress-timeline,34,CP-8.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+class-announcements,45,CP-12.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+class-instructor,34,CP-13.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+class-reminders,36,CP-12.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+coach-needs-you,38,CP-7.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+coach-plus-child-card,29,,LEGACY_SLUG_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+coach-plus-class-share,93,CP-7.4;CP-8.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+coach-plus-coach-page,82,CP-4.1;CP-4.2;CP-8.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+coach-plus-trial-waitlist,36,,LEGACY_SLUG_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+coach-plus-week-fees-unwell,95,CP-6.1;CP-10.3;CP-10.5;CP-11.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+coach-spotlight,56,CP-7.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-academy-onboarding,32,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+core-class-media,35,CP-8.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-classes-attendance,41,CP-7.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-feedback-observations,34,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+core-fees,45,CP-10.1;CP-10.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-parent-identity,35,CP-5.5;CP-12.5,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-parent-workspace,32,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+core-profile-photos,27,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+core-roster,53,CP-2.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-roster-scan,40,CP-2.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+core-shell-diagnostics,22,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+core-whatsapp-share,32,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+end-of-day-queue,31,CP-7.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+excused-attendance,36,CP-7.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+fee-receipts,38,CP-10.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+fee-reminders,35,CP-10.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+holiday-calendar,27,CP-6.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+leave-one-batch,35,CP-5.5;CP-12.5,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-academy-isolation,39,CP-1.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-recovery,42,CP-1.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-session-stability,36,CP-1.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-signin-verification,43,CP-1.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-signout-change-password,38,CP-14.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+login-signup-password-rules,44,CP-1.1,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+monthly-progress-report,33,CP-9.1;CP-13.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+needs-you-fees-overdue,72,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+parent-attendance,34,CP-8.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+parent-notification-badge,31,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+parent-quick-signals,43,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+parent-reactions,40,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+provider-listing-publish,60,CP-4.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+provider-profile-verification,51,CP-2.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+quick-start-safety-card,59,CP-2.1;CP-2.2;CP-7.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+restore-archived,35,CP-13.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+safety-notes,41,CP-2.2;CP-7.2,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+schedule-changes,50,CP-11.2;CP-11.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+signal-attendance,39,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+smart-attendance-defaults,28,,NO_DIRECT_CP_MAPPING_REVIEW,"Determine whether this is Coach Plus, Parent Plus or shared/infrastructure scope; map to an explicit requirement or retain as cross-cutting. Do not delete based on absent CP mapping."
+teaching-path,80,CP-3.1;CP-3.2;CP-3.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+trial-requests,51,CP-4.2;CP-5.1;CP-5.2;CP-5.4,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion
+web-push,39,CP-12.3,DIRECT_CP_MAPPING,Verify scenario assertions cover each mapped CP acceptance criterion

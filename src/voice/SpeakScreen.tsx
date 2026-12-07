@@ -1,0 +1,105 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../ui/Typography';
+import { coachColors as c } from '../ui/coachTheme';
+import { Recorder } from './Recorder';
+import { DraftFailed } from './DraftFailed';
+import { ReviewDraft } from './ReviewDraft';
+import type { PendingDraft, RecordedAudio, ReviewClient } from './service';
+
+// V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
+// The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
+type Step = 'start' | 'type' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
+export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft }: {
+  batchName: string; students: { id: string; name: string }[];
+  upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
+  /** Turns a saved recording into the draft to review. Rejects with a message when the draft could not be made (the recording is kept). */
+  makeDraft: (noteId: string) => Promise<PendingDraft>;
+  /** QA-DEF-1902 (prototype v4 A.vstype): typed text is split per child by the same server step. Without it, Type instead returns to the form. */
+  typeDraft?: (text: string) => Promise<PendingDraft>;
+  online: boolean; onClose: () => void; client?: ReviewClient;
+  /** Children whose family is linked (delivery pill). Undefined when the family list could not be read: no pill, nothing guessed. */
+  linkedIds?: ReadonlySet<string>; initialCapped?: boolean;
+  /** QA-DEF-1903: open straight on the review of a draft that is already waiting (from Needs you). */
+  initialDraft?: PendingDraft | null;
+}) {
+  const [step, setStep] = useState<Step>(initialDraft ? 'review' : 'start');
+  const [capped, setCapped] = useState(initialCapped);
+  const [draft, setDraft] = useState<PendingDraft | null>(initialDraft ?? null);
+  const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
+  const [sent, setSent] = useState<{ studentId: string; name: string }[]>([]);
+  const [outcome, setOutcome] = useState('');
+  const [typed, setTyped] = useState(''), [typeError, setTypeError] = useState(''), [typing, setTyping] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const make = (id: string) => {
+    setFailed(null); setStep('making');
+    void makeDraft(id).then(d => { if (mounted.current) { setDraft(d); setStep('review'); } })
+      .catch(e => { if (mounted.current) { setFailed({ id, message: e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.' }); setStep('fail'); } });
+  };
+  const typeInstead = () => { if (typeDraft) { setTypeError(''); setStep('type'); } else onClose(); };
+  const makeTyped = () => {
+    const text = typed.trim(); if (!typeDraft || !text || typing) return;
+    setTyping(true); setTypeError('');
+    void typeDraft(text).then(d => { if (mounted.current) { setDraft(d); setStep('review'); } })
+      .catch(e => { if (mounted.current) setTypeError(e instanceof Error && e.message ? e.message : 'The draft could not be made. Your text is kept. Try again.'); })
+      .finally(() => { if (mounted.current) setTyping(false); });
+  };
+  const header = <View style={s.head}>
+    <Text accessibilityRole="header" style={s.h1}>Speak feedback</Text>
+    <Text style={s.body}>{batchName} · {students.length} {students.length === 1 ? 'child' : 'children'}</Text>
+  </View>;
+  const heldSome = !!linkedIds && sent.some(r => !linkedIds.has(r.studentId));
+
+  if (step === 'discarded') return <View style={s.box}>{header}
+    <Text accessibilityRole="alert" style={[s.note, s.ok]}>Discarded. The audio was deleted.</Text>
+    <Text style={s.body}>{outcome}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to Post" onPress={onClose} style={s.link}><Text style={s.linkText}>Back</Text></Pressable></View>;
+  if (step === 'done') return <View style={s.box}>{header}
+    <Text accessibilityRole="alert" style={[s.note, s.ok]}>Approved. The audio was deleted. Nothing went to WhatsApp.</Text>
+    <Text style={s.body}>Sent to each child's parent in the app.</Text>
+    {sent.map(r => <View key={r.studentId} style={s.card}><View style={s.row}><View style={s.grow}><Text style={s.cardTitle}>{r.name}</Text><Text style={s.body}>One update, in the app</Text></View>
+      {!!linkedIds && (linkedIds.has(r.studentId) ? <Text style={[s.pill, s.pillOk]}>In their Parent Plus inbox</Text> : <Text style={[s.pill, s.pillHeld]}>Held until they connect</Text>)}</View></View>)}
+    {heldSome && <Text style={[s.note, s.warn]}>Held updates are delivered when the family connects, for up to 30 days.</Text>}
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to Post" onPress={onClose} style={s.button}><Text style={s.buttonText}>Back</Text></Pressable></View>;
+  if (step === 'review' && draft) return <View style={s.box}>{header}
+    {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
+    <ReviewDraft key={draft.draftId} draft={draft} students={students} client={client} linkedIds={linkedIds} onSent={setSent}
+      onFinished={r => { setOutcome(r === 'sent' ? '' : 'Recording and draft discarded.'); setStep(r === 'sent' ? 'done' : 'discarded'); }} />
+  </View>;
+  if (step === 'fail' && failed) return <View style={s.box}>{header}
+    <DraftFailed noteId={failed.id} message={failed.message} onRetry={make} onDiscarded={() => { setOutcome('Recording deleted.'); setStep('discarded'); }} />
+    <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable></View>;
+  if (step === 'type') return <View style={s.box}>{header}
+    <View style={s.card}>
+      <Text style={s.cardTitle}>Type instead</Text>
+      <Text style={s.body}>Type what you want to say. Nothing is recorded. We split it by child, and nothing reaches a parent until you approve.</Text>
+      <TextInput accessibilityLabel="What you want to say" multiline value={typed} editable={!typing} maxLength={5000} onChangeText={v => { setTyped(v); setTypeError(''); }} style={s.input} />
+      {!!typeError && <Text accessibilityRole="alert" style={[s.note, s.warn]}>{typeError}</Text>}
+      {typing && <Text style={s.body}>Making drafts…</Text>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Make drafts" disabled={!typed.trim() || typing} onPress={makeTyped} style={[s.button, (!typed.trim() || typing) && s.off]}><Text style={s.buttonText}>Make drafts</Text></Pressable>
+      <Pressable accessibilityRole="button" accessibilityLabel="Record instead" disabled={typing} onPress={() => setStep('start')} style={s.link}><Text style={s.linkText}>Record instead</Text></Pressable>
+    </View>
+  </View>;
+  return <View style={s.box}>{header}
+    {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
+    {!online && <Text style={[s.note, s.warn]}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
+    <View style={s.card}>
+      <Text style={s.cardTitle}>Just talk. We split it by child.</Text>
+      <Text style={s.body}>Up to 180 seconds. Audio is deleted when you approve or discard, and within 24 hours. Nothing reaches a parent until you approve.</Text>
+      {step === 'making' ? <Text style={s.body}>Recording saved. Making a draft…</Text>
+        : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} />}
+      <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable>
+    </View>
+  </View>;
+}
+const s = StyleSheet.create({
+  box: { gap: 12 }, head: { gap: 4 }, h1: { color: c.white, fontSize: 22, fontWeight: '800' }, body: { color: c.muted, fontSize: 13, lineHeight: 20 },
+  card: { gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.muted }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8 }, grow: { flex: 1, gap: 2 },
+  note: { padding: 12, borderRadius: 12, fontSize: 13, lineHeight: 20, overflow: 'hidden', color: c.black }, ok: { backgroundColor: '#9fe6b8' }, warn: { backgroundColor: '#f2d27a' },
+  pill: { fontSize: 11.5, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, overflow: 'hidden', color: c.black }, pillOk: { backgroundColor: '#9fe6b8' }, pillHeld: { backgroundColor: '#f2d27a' },
+  input: { minHeight: 120, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: c.muted, color: c.white, fontSize: 14, lineHeight: 20, textAlignVertical: 'top' }, off: { opacity: 0.5 },
+  button: { minHeight: 48, borderRadius: 14, backgroundColor: c.white, alignItems: 'center', justifyContent: 'center' }, buttonText: { fontSize: 14, color: c.black, fontWeight: '800' },
+  link: { minHeight: 44, justifyContent: 'center' }, linkText: { color: c.white, fontSize: 13, textDecorationLine: 'underline' },
+});

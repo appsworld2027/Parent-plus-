@@ -1,0 +1,15 @@
+import {open,BASE,shot,texts} from './lib.mjs';
+const [,, email, role='Coach', statefile]=process.argv;
+import {PW} from './lib.mjs';
+const {browser,ctx,page,log}=await open();
+await page.goto(BASE); await page.getByText('Sign up as a '+role).click(); await page.waitForTimeout(1000);
+await page.getByLabel('Email address').fill(email);
+await page.getByLabel('Password',{exact:true}).fill(PW);
+await page.getByLabel('Confirm password').fill(PW);
+await page.getByRole('button',{name:'Create account'}).click();
+await page.waitForTimeout(8000);
+console.log('AFTER:',await texts(page));
+await shot(page,'Q25-signup','02-after-'+role);
+if(statefile) await ctx.storageState({path:statefile});
+console.log(JSON.stringify(log));
+await browser.close();

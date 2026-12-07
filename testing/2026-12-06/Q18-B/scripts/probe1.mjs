@@ -1,0 +1,10 @@
+import { launch, BASE, shot, text } from './lib.mjs';
+const { browser, page } = await launch();
+const t0 = Date.now();
+await page.goto(BASE, { waitUntil: 'networkidle' });
+console.log('load ms', Date.now() - t0);
+await page.waitForTimeout(2000);
+console.log(await text(page));
+await shot(page, 'Q20-EXP-landing--before');
+const btns = await page.getByRole('button').allInnerTexts(); console.log('BUTTONS', btns);
+await browser.close();

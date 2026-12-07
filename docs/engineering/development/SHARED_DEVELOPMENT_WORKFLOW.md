@@ -4,7 +4,7 @@ This repository is the shared destination for AM and MM. The source repository r
 
 ## Branches and reviews
 
-**Current MM rule (26 November 2026):** `MM/development` has full AI development authority. The authoritative text is the MM branch rule in [AGENTS.md](../../../AGENTS.md).
+**Current MM rule (26 November 2026):** `MM/development` has full AI development authority (AGENTS.md section 8). Branch creation, merge, retirement and the register are in [BRANCH_MANAGEMENT.md](../../../BRANCH_MANAGEMENT.md); this file adds only PR and verification practice.
 
 1. For MM, fetch, verify the working tree and synchronize without force-pushing. AM continues under its own agreed branch rules.
 2. Keep each pull request focused. State the user-facing change, affected Coach/Parent journey, data/security impact, validation performed, and any follow-up.
@@ -14,9 +14,9 @@ This repository is the shared destination for AM and MM. The source repository r
 
 Branch prefixes are a team convention; available GitHub metadata did not establish that they are enforced by repository rules. The baseline checks have passed, but maintainers must confirm required-check and review settings in GitHub.
 
-## MM consolidation and branch deletion
+## Branch retirement
 
-The18November cleanup covers only inventoried MM refs. All10old local names/8remote names were already ancestors of main`f858aad`; the canonical branch preserves that full history without artificial merges or content changes. [Inventory, backup and verification gates](../../records/MM_BRANCH_CONSOLIDATION.md) record the concrete evidence. Preserve main, AM, codex and build-status refs. Verify the current remote tip before deletion and use a lease so concurrent work cannot be removed. Keep the workspace and application files. The 18 November feature pause ended on 26 November 2026.
+The 18 November MM cleanup is history ([evidence](../../archive/records/MM_BRANCH_CONSOLIDATION.md)). Today a merged branch is retired by renaming it to `Delete/<name>`; deleting needs explicit founder authorization (BRANCH_MANAGEMENT.md section 5).
 
 Pushes to `MM/development` do not run the app checks (`checks.yml` runs on pull requests, pushes to `main` and manual runs): open a pull request or run the checks yourself. This adds no new test gate and changes no deployment/provider setting. Branch previews may be built automatically by the existing Git integration; they are not a production promotion.
 

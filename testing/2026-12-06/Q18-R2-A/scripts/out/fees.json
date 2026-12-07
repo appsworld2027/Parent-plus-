@@ -1,0 +1,522 @@
+{
+ "net": [
+  {
+   "status": 500,
+   "method": "POST",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/send_batch_announcement"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/coach_private_lessons"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  },
+  {
+   "failed": "net::ERR_FAILED",
+   "url": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/class_sessions"
+  }
+ ],
+ "cons": [
+  {
+   "t": "2026-12-06T15:25:23.539Z",
+   "text": "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  },
+  {
+   "t": "2026-12-06T15:25:45.941Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.941Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.941Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.942Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.942Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.944Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.945Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.946Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:45.951Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.961Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.961Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.961Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.961Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.964Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.964Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.965Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.965Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:46.965Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.974Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.975Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.975Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.976Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.977Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.981Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.983Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.983Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:48.985Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:52.980Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:52.986Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:52.988Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:52.988Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:53.007Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:53.007Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:53.009Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:53.010Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  },
+  {
+   "t": "2026-12-06T15:25:53.010Z",
+   "text": "Failed to load resource: net::ERR_FAILED"
+  }
+ ],
+ "R": {
+  "amount": {
+   "0": {
+    "kept": "0",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. | Back to fees"
+   },
+   "1500": {
+    "kept": "1500",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "1000000": {
+    "kept": "1000000",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹10,00,000 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "1999.50": {
+    "kept": "1999.50",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,999.50 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "0.01": {
+    "kept": "0.01",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹0.01 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "1000000.01": {
+    "kept": "1000000.01",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. | Back to fees"
+   },
+   "-5": {
+    "kept": "-5",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. | Back to fees"
+   },
+   "abc": {
+    "kept": "abc",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. | Back to fees"
+   },
+   "1e3": {
+    "kept": "1e3",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. | Back to fees"
+   },
+   " 1500 ": {
+    "kept": " 1500 ",
+    "h": "Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   }
+  },
+  "discount": {
+   "0": {
+    "kept": "0",
+    "h": "e plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "10": {
+    "kept": "10",
+    "h": "class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | Second child onward: ₹1,350 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "50": {
+    "kept": "50",
+    "h": "r class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | Second child onward: ₹750 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "51": {
+    "kept": "51",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Sibling discount must be a whole number from 0 to 50 percent. | Back to fees"
+   },
+   "-1": {
+    "kept": "-1",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Sibling discount must be a whole number from 0 to 50 percent. | Back to fees"
+   },
+   "10.5": {
+    "kept": "10.5",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Sibling discount must be a whole number from 0 to 50 percent. | Back to fees"
+   },
+   "ten": {
+    "kept": "ten",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Sibling discount must be a whole number from 0 to 50 percent. | Back to fees"
+   },
+   "": {
+    "kept": "",
+    "h": "e plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   }
+  },
+  "classes": {
+   "0": {
+    "kept": "0",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   },
+   "1": {
+    "kept": "1",
+    "h": "thly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹200 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "8": {
+    "kept": "8",
+    "h": "ly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,600 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "62": {
+    "kept": "62",
+    "h": "y | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹12,400 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "63": {
+    "kept": "63",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   },
+   "-1": {
+    "kept": "-1",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   },
+   "2.5": {
+    "kept": "2.5",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   },
+   "eight": {
+    "kept": "eight",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   },
+   "": {
+    "kept": "",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | Back to fees"
+   }
+  },
+  "months": {
+   "0": {
+    "kept": "0",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | A term runs for 1 to 24 months. | Back to fees"
+   },
+   "1": {
+    "kept": "1",
+    "h": "r class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | First child: ₹4,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "3": {
+    "kept": "3",
+    "h": "r class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,500 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "24": {
+    "kept": "24",
+    "h": "Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | First child: ₹199 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | Back to fees"
+   },
+   "25": {
+    "kept": "25",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | A term runs for 1 to 24 months. | Back to fees"
+   },
+   "1.5": {
+    "kept": "1.5",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | A term runs for 1 to 24 months. | Back to fees"
+   },
+   "three": {
+    "kept": "three",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | A term runs for 1 to 24 months. | Back to fees"
+   },
+   "": {
+    "kept": "",
+    "h": "Fee plan helper | Monthly | Per class | Term | Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | A term runs for 1 to 24 months. | Back to fees"
+   }
+  },
+  "helperWrites": [],
+  "addClasses": {
+   "a": "✓ Class saved | Class saved. 2026-12-06 16:00 – 2026-12-06 17:00 (Asia/Kolkata). | Dismiss | ‹ | Coach Plus | Fictional Music Room Q38 r2c |  · Owner | 🔔 | 3 | ☰ | Schedule | Class sessions and repeating plans | Class saved. 2026-12-06 16:00 – 2026-12-06 17:00 (Asia/Kolkata). | Fri, 4 Dec | Sat, 5 ",
+   "b": "✓ Class saved | Class saved. 2026-12-06 23:30 – 2026-12-06 23:55 (Asia/Kolkata). | Dismiss | ‹ | Coach Plus | Fictional Music Room Q38 r2c |  · Owner | 🔔 | 3 | ☰ | Schedule | Class sessions and repeating plans | Class saved. 2026-12-06 23:30 – 2026-12-06 23:55 (Asia/Kolkata). | Fri, 4 Dec | Sat, 5 ",
+   "c": "✓ Class saved | Class saved. 2026-12-07 10:00 – 2026-12-07 11:00 (Asia/Kolkata). | Dismiss | ‹ | Coach Plus | Fictional Music Room Q38 r2c |  · Owner | 🔔 | 3 | ☰ | Schedule | Class sessions and repeating plans | Class saved. 2026-12-07 10:00 – 2026-12-07 11:00 (Asia/Kolkata). | Fri, 4 Dec | Sat, 5 "
+  },
+  "eod": {
+   "m": "Wrap up today\n1 class needs attendance\nFollow-ups\nPrivate to you. An item closes only when you record an outcome.\nNo follow-ups.\nAdd follow-up\nAnnounce to a batch\nKeys Juniors\n0 connected guardians · 3 children have no connected parent and will not receive it: Aarav Test, Kiara Test, Ria Test\nPost\nI can",
+   "tiles": "Coach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nGood evening\nSunday, 6 Dec\nNo data\nFees collected\nNo data\nAttendance\n0%\nChildren updated\nNext class · Sun 6 Dec 23:30\nKeys Juniors\nOpen\nKeys Juniors · Sun 6 Dec 23:30\nAttendance, today's topics and a few children, in one flow. Attendance comes first, so notes only go to children who were there.\nRun one-minute class\n🎙 Speak your feedback\nTalk"
+  },
+  "eodTap": {
+   "t0": "1 class needs attendance",
+   "after": "‹ | Coach Plus | Fictional Music Room Q38 r2c |  · Owner | 🔔 | 3 | ☰ | Schedule | Class sessions and repeating plans | Fri, 4 Dec | Sat, 5 Dec | Sun, 6 Dec | Mon, 7 Dec | Tue, 8 Dec | Wed, 9 Dec | Thu, 10 Dec | Fri, 11 Dec | Sat, 12 Dec | Sun, 13 Dec | Mon, 14 Dec | Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Weekly rhythm | K | Keys Juniors | Next: S"
+  },
+  "unwellOpen": "I cannot teach today\nOne action for every class left today. No reason about your health is shared.\n23:30 Keys Juniors\n1 class will be cancelled. No message goes out until you send it.\nCancel today’s classes\n2\nClasses today\n0\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n2 classes · 0 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 · Attendance to record\nStart class\n23:30\nKeys Juni",
+  "unwellConfirm": {
+   "fails": 1,
+   "t1": "Today is cancelled\nSend each notice yourself.\n1 class cancelled. No family has been told yet.\nKeys Juniors\n“Class update: your coach is unavailable, so Keys Juniors on Sun 6 Dec at 23:30 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.”\nSend notice to Keys Juniors families\n2\nClasses today\n0\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n2 classes · 0 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 · Attendance to record\nSta",
+   "t2": "Today is cancelled\nSend each notice yourself.\n1 class cancelled. No family has been told yet.\nKeys Juniors\n“Class update: your coach is unavailable, so Keys Juniors on Sun 6 Dec at 23:30 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.”\nCould not send. Nothing was marked as sent.\nTry sending again\n2\nClasses today\n0\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n2 classes · 0 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 ·",
+   "t3": "Today is cancelled\nSend each notice yourself.\n1 class cancelled. No family has been told yet.\nKeys Juniors\n“Class update: your coach is unavailable, so Keys Juniors on Sun 6 Dec at 23:30 is cancelled. We will share a make-up date soon. Reply to this message if you need anything.”\nSent in Parent Plus.\n2\nClasses today\n0\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n2 classes · 0 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 · Attendance to record\nStart class\n23:30\nK",
+   "cancelRpc": 1,
+   "announce": 2
+  },
+  "myweekNoReload": "My week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nSun 6 Dec\n16:00 · Keys Juniors · Fictional Music Room Q38 r2c\n23:30 · Keys Juniors · Fictional Music Room Q38 r2c · cancelled\nMon 7 Dec\n10:00 · Keys Juniors · Fictional Music Room Q38 r2c\nAdd your own slot\nDate\nStart\nEnd\nWhere or what\nAdd to My Week\nNeeds you\n3\n3 children need feedback\nNo update for over a week\nMessages\nNo new messages from families.\nWrap up today\n1 class needs attendance\nFollow-ups\nPriva",
+  "myweekReload": {
+   "wk": "My week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nSun 6 Dec\n16:00 · Keys Juniors · Fictional Music Room Q38 r2c\n23:30 · Keys Juniors · Fictional Music Room Q38 r2c · cancelled\nMon 7 Dec\n10:00 · Keys Juniors · Fictional Music Room Q38 r2c\nAdd your own slot\nDate\nStart\nEnd\nWhere or what\nAdd to My Week\nNeeds you\n3\n3 children need feedback\nNo update for over a week\nMessages\nNo new messages from families.\nWrap up today\n1 class needs attendance\nFollow-ups\nPriva",
+   "unwell": "I cannot teach today\n1\nClasses today\n1\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n1 classes · 1 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 · Attendance to record\nSt"
+  },
+  "unwellAgain": "I cannot teach today\nOne action for every class left today. No reason about your health is shared.\nNo classes left to cancel today.\n1\nClasses today\n1\nCancelled\n0\nAttendance saves\nToday’s classes\n2026-12-06 · Asia/Kolkata\n1 classes · 1 cancelled\n0 classes have an attendance save.\n16:00\nKeys Juniors\nRoom 1 · Attendance to record\nSt",
+  "myweekFail": {
+   "wk": "My week\nOnly you see this. From other academies it shows time and place only: no children or fees.\nCould not load: Fictional Music Room Q38 r2c, your private lessons. The rest of your week is shown.\nRetry\nAdd your own slot\nDate\nStart\nEnd\nWhere or what\nAdd to My Week\nNeeds you\n3\n3 children need feedback\nNo ",
+   "classes": "Today’s classes need attention\nToday’s classes could not be loaded. Open Schedule to retry. Reference: PP-6TSQLK-2\nDismiss\nCoach Plus\nFictional Music Room Q38 r2c\n · Owner\n🔔\n3\n☰\nGood evening\nSunday, 6 Dec\nNo data\nF"
+  }
+ },
+ "writes": [
+  "POST rpc/get_coach_feedback_reactions",
+  "POST rpc/get_coach_families",
+  "POST rpc/list_message_inbox",
+  "POST rpc/get_coach_parent_requests",
+  "POST rpc/announcement_audience",
+  "POST rpc/student_safety_flags",
+  "POST rpc/save_class_session",
+  "POST rpc/save_class_session",
+  "POST rpc/save_class_session",
+  "POST rpc/get_coach_feedback_reactions",
+  "POST rpc/get_coach_families",
+  "POST rpc/list_message_inbox",
+  "POST rpc/get_coach_parent_requests",
+  "POST rpc/announcement_audience",
+  "POST rpc/student_safety_flags",
+  "POST rpc/get_coach_feedback_reactions",
+  "POST rpc/get_coach_families",
+  "POST rpc/list_message_inbox",
+  "POST rpc/get_coach_parent_requests",
+  "POST rpc/announcement_audience",
+  "POST rpc/cancel_classes_for_day",
+  "POST rpc/send_batch_announcement",
+  "POST rpc/send_batch_announcement",
+  "POST rpc/mark_class_notice_sent",
+  "POST rpc/get_coach_feedback_reactions",
+  "POST rpc/get_coach_families",
+  "POST rpc/list_message_inbox",
+  "POST rpc/get_coach_parent_requests",
+  "POST rpc/announcement_audience",
+  "POST rpc/get_coach_feedback_reactions",
+  "POST rpc/get_coach_families",
+  "POST rpc/list_message_inbox",
+  "POST rpc/get_coach_parent_requests",
+  "POST rpc/announcement_audience"
+ ]
+}

@@ -1,0 +1,8 @@
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 e2e/qa-hosted/q28-security.spec.ts:13:1 › Q28-SEC-01 signed-out client cannot read academy, student or family tables (3.3s)
+  ✓  2 e2e/qa-hosted/q28-security.spec.ts:21:1 › Q28-SEC-02 signed-out client cannot call coach functions (1.1s)
+  ✓  3 e2e/qa-hosted/q28-security.spec.ts:29:1 › Q28-SEC-03 public coach page read answers the same null for unknown and injected tokens (591ms)
+  ✓  4 e2e/qa-hosted/q28-security.spec.ts:36:1 › Q28-SEC-04 shipped JS bundle carries no secret keys (304ms)
+  ✘  5 e2e/qa-hosted/q28-security.spec.ts:44:6 › Q28-SEC-05 QA-DEF-2803 preview sends anti-framing and referrer headers (263ms)
+
+  5 passed (6.1s)

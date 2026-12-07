@@ -19,15 +19,10 @@ beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('CheckinsCard', () => {
   it('CK-01 nothing to show renders nothing', async () => { await mount({ load: async () => [], store: memory().store }); expect(host.textContent).toBe(''); });
-  it('CK-02/03 shows the fixed fact-only message; nothing opens until the coach taps', async () => {
-    const open = vi.fn(); await mount({ load: async () => [row('a', 'Fictional Ria', '+919800000001')], store: memory().store, openLink: open });
-    expect(text()).toContain('Worth a kind check-in'); expect(text()).toContain('No reply needed if you are busy.'); expect(text()).toContain('does not guess why'); expect(open).not.toHaveBeenCalled();
-    await click('Open in WhatsApp for Fictional Ria'); expect(open).toHaveBeenCalledTimes(1); expect(String(open.mock.calls[0][0])).toContain('https://wa.me/919800000001?text=');
-  });
-  it('CK-03 no phone: says so and offers Share; a share failure is readable', async () => {
-    const share = vi.fn(async () => { throw new Error('no'); }); await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, shareText: share });
-    expect(text()).toContain('no WhatsApp number saved'); expect(el('Open in WhatsApp for Fictional Ria')).toBeNull();
-    await click('Share message for Fictional Ria'); expect(share).toHaveBeenCalledTimes(1); expect(text()).toContain('Sharing is not available here.');
+  it('CK-02/03 shows the fixed fact-only message and no outside-app control (W0-T3: stays in the app)', async () => {
+    await mount({ load: async () => [row('a', 'Fictional Ria', '+919800000001')], store: memory().store });
+    expect(text()).toContain('Worth a kind check-in'); expect(text()).toContain('No reply needed if you are busy.'); expect(text()).toContain('does not guess why');
+    expect(el('Open in WhatsApp for Fictional Ria')).toBeNull(); expect(el('Share message for Fictional Ria')).toBeNull(); expect(text()).toContain('inside the app');
   });
   it('CK-04 dismiss hides on this device and persists; a newer absence returns; corrupt storage is ignored', async () => {
     const { m, store } = memory(); await mount({ load: async () => [row('a', 'Fictional Ria', null), row('b', 'Fictional Tara', null)], store });
@@ -45,5 +40,19 @@ describe('CheckinsCard', () => {
   it('CK-05 load failure shows a calm message and Try again recovers', async () => {
     let n = 0; await mount({ load: async () => { if (!n++) throw new Error('x'); return [row('a', 'Fictional Ria', null)]; }, store: memory().store });
     expect(text()).toContain('could not be loaded'); await click('Try again'); expect(text()).toContain('Fictional Ria');
+  });
+});
+describe('CheckinsCard in-app send (S-37 T15)', () => {
+  it('each "Send in Parent Plus" button names its child in the accessibility hint (G4 review P85)', async () => {
+    await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: async () => ({ ok: true as const }) });
+    const b = host.querySelector('[aria-label="Send in Parent Plus"]')!; const id = b.getAttribute('aria-describedby'); expect(id).toBeTruthy(); expect(document.getElementById(id!)?.textContent).toContain('Fictional Ria');
+  });
+  it('sends the shown message in the app, then hides the row; a failed send keeps the row and says nothing was sent', async () => {
+    const sent: string[] = []; const ok = async (_r: unknown, t: string) => { sent.push(t); return { ok: true as const }; };
+    await mount({ load: async () => [row('a', 'Fictional Ria', null)], store: memory().store, send: ok });
+    await click('Send in Parent Plus'); expect(sent.length).toBe(1); expect(sent[0]).toContain('Fictional Ria'); expect(text()).toContain('Check-in sent to Fictional Ria');
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount({ load: async () => [row('b', 'Fictional Tara', null)], store: memory().store, send: async () => ({ ok: false as const, reason: 'Could not send the check-in. Nothing was sent.' }) });
+    await click('Send in Parent Plus'); expect(text()).toContain('Nothing was sent.'); expect(text()).toContain('Fictional Tara · Clay');
   });
 });

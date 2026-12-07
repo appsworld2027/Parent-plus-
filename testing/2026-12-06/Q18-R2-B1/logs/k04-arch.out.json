@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "result": {
+    "list": "Students | 3 children · 2 batches | Student saved. | Search students | Search | All batches | Q40 Arch | Q40 Pots | Archived | A | Aarav Test | No attendance yet | Q40 Pots | › | R | Ria Test | No attendance yet | Q40 Pots | › | T | Tara Test | No attendance yet | Q40 Pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "arch1": "Tara Test | Student saved. | Age not provided · Not assessed · record def7ee48 | Safety facts: not provided. This does not mean there are none. | Enrolments | Q40 Pots | Active | From 2026-12-06 | Open batch Q40 Pots | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: none | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Tara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the gu",
+    "archC": [
+      "Archive Tara Test",
+      "Confirm archive",
+      "Cancel archive"
+    ],
+    "arch2": "Students | ₹ | Fees",
+    "archivedList": "Students | 2 children · 2 batches | Student archived. Their history has been retained. | Search students | Search | All batches | Q40 Arch | Q40 Pots | Archived | T | Tara Test | Archived | Q40 Pots | › | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "archDetail": "Tara Test | Student archived. Their history has been retained. | Age not provided · Not assessed · record def7ee48 | Archived. Parent access is off and history is kept. | Safety facts: not provided. This does not mean there are none. | Enrolments | Q40 Pots | Active | From 2026-12-06 | Open batch Q40 Pots | Edit student details | Photo and video consent | Photos | Not recorded | Videos | Not recorded | Sharing with this child’s parent | Not recorded | Consent is recorded from a class’s photos and videos. | Withdrawal cancels unsent shares and blocks new use. Saved copies outside the app cannot be recalled. | Guardian | No guardian details yet | Safety and health note | Private to you. Parent",
+    "adc": [
+      "Restore Tara Test"
+    ],
+    "restored": "Tara Test is back in your active list. Attendance, feedback and fee history were kept. Invites revoked when Tara Test was archived stay revoked: create a new invite if a parent needs one. | Dismiss | ‹ | Coach Plus | QA-q40r2c-Academy |  · Owner | 🔔 | ☰ | THE PEOPLE BEHIND YOUR TEACHING | Tara Test | Tara Test is back in your active list. Attendance, feedback and fee history were kept. Invites revoked when Tara Test was archived stay revoked: create a new invite if a parent needs one. | Age not provided · Not assessed · record def7ee48 | Safety facts: not provided. This does not mean there are none. | Enrolments | Q40 Pots | Active | From 2026-12-06 | Open batch Q40 Pots | Pause | Leave thi",
+    "listAfter": "Students | 3 children · 2 batches | Tara Test is back in your active list. Attendance, feedback and fee history were kept. Invites revoked when Tara Test was archived stay revoked: create a new invite if a parent needs one. | Search students | Search | All batches | Q40 Arch | Q40 Pots | Archived | No archived students. | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fee"
+  }
+}

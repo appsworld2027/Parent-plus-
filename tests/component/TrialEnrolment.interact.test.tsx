@@ -24,16 +24,16 @@ afterEach(async () => { await act(async () => { root.unmount(); }); });
 describe('trial enrolment card', () => {
   it('TE-01/02 propose a time: blank refused without a call; valid one calls once and offers a WhatsApp message', async () => {
     const calls: string[] = []; const rows = [row('r1', 'Fictional Tara', 'requested')];
-    await mount(client(rows, (n) => { calls.push(n); if (n === 'propose_trial_time') rows[0] = { ...rows[0], proposed_time: 'Saturday 4 pm' } as any; return { data: 'ok', error: null }; }));
+    await mount(client(rows, (n) => { if (n !== 'sweep_trial_requests') calls.push(n); if (n === 'propose_trial_time') rows[0] = { ...rows[0], proposed_time: 'Saturday 4 pm' } as any; return { data: 'ok', error: null }; }));
     await click('Propose a time for Fictional Tara'); expect(text()).toContain('Enter a day and time'); expect(calls).toEqual([]);
     await type('Proposed day and time for Fictional Tara', 'Saturday 4 pm'); await click('Propose a time for Fictional Tara');
     expect(calls).toEqual(['propose_trial_time']); expect(el('Send proposed time to Fictional Tara on WhatsApp')).toBeTruthy();
   });
   it('TE-03 a waitlisted request can get a seat offer; reply buttons appear after; plain requests get no seat offer', async () => {
     const calls: string[] = []; const rows = [row('r1', 'Fictional Ben', 'waitlisted'), row('r2', 'Fictional Tara', 'requested')];
-    await mount(client(rows, (n) => { calls.push(n); if (n === 'offer_trial_seat') rows[0] = { ...rows[0], seat_offered_at: 'x' } as any; return { data: true, error: null }; }));
-    expect(el('Send seat offer to Fictional Tara')).toBeNull(); expect(el('Family said yes for Fictional Ben')).toBeNull();
-    await click('Send seat offer to Fictional Ben'); expect(calls).toEqual(['offer_trial_seat']);
+    await mount(client(rows, (n) => { if (n !== 'sweep_trial_requests') calls.push(n); if (n === 'offer_trial_seat') rows[0] = { ...rows[0], seat_offered_at: 'x' } as any; return { data: true, error: null }; }));
+    expect(el('Offer seat to Fictional Tara')).toBeNull(); expect(el('Family said yes for Fictional Ben')).toBeNull();
+    await click('Offer seat to Fictional Ben'); expect(calls).toEqual(['offer_trial_seat']);
     expect(el('Family said yes for Fictional Ben')).toBeTruthy(); expect(el('Family said no for Fictional Ben')).toBeTruthy(); expect(el('Enrol Fictional Ben')).toBeNull();
   });
   it('TE-04/05 after an accepted seat offer, Enrol is available and calls enrol once even on a double tap', async () => {
@@ -55,12 +55,12 @@ describe('trial enrolment card', () => {
     fail = false; await click('Enrol Fictional Tara'); expect(text()).toContain('Fictional Tara is enrolled');
   });
   it('TE-03 a family "no" is logged through the database function', async () => {
-    const calls: [string, any][] = []; await mount(client([row('r1', 'Fictional Ben', 'waitlisted', { seat_offered_at: 'x' })], (n, a) => { calls.push([n, a]); return { data: 'declined', error: null }; }));
+    const calls: [string, any][] = []; await mount(client([row('r1', 'Fictional Ben', 'waitlisted', { seat_offered_at: 'x' })], (n, a) => { if (n !== 'sweep_trial_requests') calls.push([n, a]); return { data: 'declined', error: null }; }));
     await click('Family said no for Fictional Ben'); expect(calls[0]).toEqual(['log_seat_reply', { target_request: 'r1', reply_in: 'declined' }]);
   });
   it('TE-07 review fix: guardian and time typed for one child never apply to another', async () => {
     const calls: [string, any][] = []; const rows = [row('r1', 'Fictional Tara', 'accepted', READY), row('r2', 'Fictional Ben', 'accepted', READY)];
-    await mount(client(rows, (n, a) => { calls.push([n, a]); return { data: 'x', error: null }; }));
+    await mount(client(rows, (n, a) => { if (n !== 'sweep_trial_requests') calls.push([n, a]); return { data: 'x', error: null }; }));
     await type('Guardian name for Fictional Tara (optional)', 'Mrs Fictional Rao'); await type('Proposed day and time for Fictional Tara', 'Saturday 4 pm');
     await click('Enrol Fictional Ben'); await click('Propose a time for Fictional Ben');
     expect(calls[0]).toEqual(['enrol_trial_child', { target_request: 'r2', guardian_name_in: '' }]);

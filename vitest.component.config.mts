@@ -6,5 +6,5 @@ export default defineConfig({
     'react-native-svg': new URL('./tests/support/svgStub.tsx', import.meta.url).pathname,
     'expo-font': new URL('./tests/support/expoFontStub.ts', import.meta.url).pathname,
   } },
-  test: { include: ['tests/component/**/*.test.tsx'], environment: 'node', maxWorkers: 1, fileParallelism: false },
+  test: { include: ['tests/component/**/*.test.tsx', 'testing/v4/**/*.test.tsx'], environment: 'node', maxWorkers: 1, fileParallelism: false },
 });

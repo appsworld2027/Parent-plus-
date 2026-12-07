@@ -1,0 +1,38 @@
+{
+ "announce": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": ""
+ },
+ "cancel": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Tue, 8 Dec\nQ\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\n17:00–18:00 · Location not set · 6 children\nCancelled\nCancelled: Hall closed <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABL\nFamilies have not been told about this change.\nSend notice to 6 families\nAttendance for QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 17:00\nEdit class QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 17:00\nRestore class QS <img src=x onerror=\"window.__q45=2\"> =1+1 at 17:00\nAdd a class\nRepeating schedule\nHolidays\nJump to a date\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "newclass": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Class saved\nClass saved. 2026-12-06 23:15 – 2026-12-06 23:45 (Asia/Kolkata).\nDismiss\n‹\nCoach Plus\nQA45 X <img src=x oner"
+ },
+ "remind-open": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": ""
+ }
+}

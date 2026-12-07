@@ -1,8 +1,13 @@
+import { loadStaffAcademy } from './membership';
+import { retryOnceIfTransient } from './retry';
+import { rotateDraftSlot } from './draftLock';
+import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
+import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
-import { parseAuthLink } from './rules';
+import { linkFailureMessage, parseAuthLink } from './rules';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -18,7 +23,7 @@ export const LINK_UNUSABLE = 'This link could not be used. Request a new one fro
 // Which account is in the middle of a password reset. Kept on this device (this tab on web) so a
 // reload or app restart cannot open the workspace before a new password is saved (RC-03).
 const RECOVERY_KEY = 'parentplus.recovery.pending.v1';
-export type Academy = { id: string; name: string; timezone: string; currency: string };
+export type Academy = { id: string; name: string; timezone: string; currency: string; role?: 'owner' | 'admin' | 'coach' };
 type AuthState = {
   module: 'coach' | 'parent';
   session: Session | null; loading: boolean; academy: Academy | null;
@@ -74,7 +79,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
         draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear()]).then(() => null).catch(() => {
-          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a device draft could not be cleared. Your coding partner can help.');
+          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
           if (active) setError(message);
           return message;
         });
@@ -98,7 +103,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // stored session is known, then tell a signed-in coach with a message and keep them in.
   useEffect(() => {
     if (!linkFailed || loading) return;
-    const text = linkFailed === 'recovery' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
+    const text = linkFailureMessage(linkFailed, !!session) === 'M13' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
     setLinkFailed('');
     if (session) show({ kind: 'error', title: 'Link not used', message: text, source: 'auth-link' });
     else setError(safeAuthFailure('AUTH_CALLBACK_FAILURE', text));
@@ -118,22 +123,16 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     if (recovery && userId) void deviceStorage.setItem(RECOVERY_KEY, userId).catch(() => undefined);
   }, [recovery, userId]);
 
-  // Unsent drafts belong to one coach. A different coach signing in deletes them (SS-06).
+  // Unsent drafts belong to one coach and stay locked to them for 7 days (S-46): another coach signing in parks them, never deletes them.
   useEffect(() => {
     if (!userId) return;
     setError(current => (current === SESSION_ENDED ? '' : current));
     void (async () => {
       try {
         sessionEndedByService.current = false;
-        // Remove only the exact draft that was read, so a draft the new coach saves
-        // in the meantime is never deleted. Drafts also expire after 7 days (SS-05).
-        const expired = (savedAt: string) => Date.now() - Date.parse(savedAt) > 7 * 24 * 60 * 60 * 1000;
-        const attendance = await attendanceDrafts.read();
-        if (attendance && (attendance.owner !== userId || expired(attendance.savedAt))) {
-          await attendanceDrafts.clear({ owner: attendance.owner, academy: attendance.academy, session: attendance.session });
-        }
-        const observation = await observationDrafts.read();
-        if (observation && (observation.owner !== userId || expired(observation.savedAt))) await observationDrafts.clear(observation);
+        const now = Date.now();
+        await rotateDraftSlot(deviceStorage, { key: ATTENDANCE_DRAFT_KEY, userId, now, parse: parseAttendanceDraft });
+        await rotateDraftSlot(deviceStorage, { key: OBSERVATION_DRAFT_KEY, userId, now, parse: parseDeviceObservation });
       } catch { /* Ownership is still checked before any draft is shown. */ }
     })();
   }, [userId]);
@@ -151,9 +150,12 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
           return;
         }
         if (module === 'parent') return;
-        const result = await supabase.from('academies').select('id,name,timezone,currency').eq('owner_id', user.data.user.id).maybeSingle();
+        const ownerId = user.data.user.id;
+        const result = await retryOnceIfTransient(() => supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId).maybeSingle());
         if (result.error) throw result.error;
-        if (active) setAcademy(result.data);
+        // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
+        const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
+        if (active) setAcademy(result.data ? { ...result.data, role: 'owner' } : staff);
       } catch {
         if (active && !sessionEndedByService.current) setError(safeAuthFailure('ACADEMY_FAILURE', 'Your workspace could not be loaded. Check your connection and retry.'));
       } finally { if (active) { setCheckedSession(session.user.id); setAcademyLoading(false); } }

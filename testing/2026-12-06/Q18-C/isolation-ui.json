@@ -1,0 +1,803 @@
+{
+  "notes": [
+    "direct /parent?child=6488d3c4-78e6-4b87-8463-68a7d0350500: B data visible=false",
+    "direct /parent/6488d3c4-78e6-4b87-8463-68a7d0350500: B data visible=false",
+    "direct /parent?handoff=d55fbc10-a3de-44f7-8559-8ea0be4bb663&student=7b457f29-b7c2-450c-8388-b5b2481c8d9e: B data visible=false",
+    "direct /parent?link=d6015ab2-5a3d-4910-8846-4b1f8ec5e0eb: B data visible=false",
+    "direct /coach/students/7b457f29-b7c2-450c-8388-b5b2481c8d9e: B data visible=false",
+    "tampered journey: B data visible=false",
+    "tampered requests: B data visible=false",
+    "attendance text after tamper: Class attendance | Choose a class date at the academy. Class times below are shown in UTC. | Refresh attendance | No shared classes for this date. | Messages with Q21 Fictional Academy q21r1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No ",
+    "messages text after tamper: Messages with Q21 Fictional Academy q21r1 | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | No messages yet. | Send message | Block conversation | Report conversation | Make a little time togeth",
+    "parent on coach address: Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Starting with INR and Asia/Kolkata. | Create my workspace | Sign out | A little more connected.",
+    "coach address as parent: B data visible=false",
+    "back after sign-out shows sign-in: true",
+    "back after sign-out: B data visible=false",
+    "reload after sign-out shows sign-in: true",
+    "own data visible after sign-out: false",
+    "sessionStorage keys after sign-out: ",
+    "localStorage keys after sign-out: "
+  ],
+  "diag": {
+    "console": [],
+    "failed": [
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children net::ERR_ABORTED",
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments net::ERR_ABORTED",
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos net::ERR_ABORTED",
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events net::ERR_ABORTED",
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed net::ERR_ABORTED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections net::ERR_ABORTED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions net::ERR_ABORTED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests net::ERR_ABORTED",
+      "GET https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user net::ERR_ABORTED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read net::ERR_ABORTED"
+    ],
+    "requests": [
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies?select=id%2Cname%2Ctimezone%2Ccurrency&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/my_staff_academy",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/assistant_my_access",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.d6015ab2-5a3d-4910-8846-4b1f8ec5e0eb&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/academies?select=id%2Cname%2Ctimezone%2Ccurrency&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/my_staff_academy",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/assistant_my_access",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families?select=id%2Cowner_id%2Cparent_name%2Cname%2Ctimezone&owner_id=eq.c10a42e9-9256-4f80-b3f9-566c84bb13ea",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children?select=id%2Cfamily_id%2Cname%2Cborn_on%2Ccolor%2Carchived_at&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cstarts_at%2Cends_at%2Clocation&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments?select=id%2Cfamily_id%2Cchild_id%2Cnote%2Cminutes%2Ckind%2Coccurred_on&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos?select=id%2Cfamily_id%2Cchild_id%2Ctitle%2Cdone&order=id.asc&offset=0&limit=500&family_id=eq.6fb0887d-408f-4999-9b45-2ec37a25a24b",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_media_permissions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_connection_requests",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_coach_connections",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_feedback_feed?select=id%2Cchild_id%2Csnapshot%2Creviewed_at&order=id.asc&offset=0&limit=500",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/user",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/feedback_reactions?select=reaction&handoff_id=eq.e6ac81a9-4018-442f-9933-a6f1391a3ac4&limit=1",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_announcements",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_messages?select=id%2Csender%2Cbody%2Ccreated_at&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d&order=created_at.desc&limit=50",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals",
+        "s": 200
+      },
+      {
+        "m": "GET",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_thread_states?select=blocked_by&link_id=eq.35474e84-c06d-4641-b5dc-f4a89afd963d",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_teaching_paths",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/mark_family_thread_read",
+        "s": 200
+      },
+      {
+        "m": "POST",
+        "u": "https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/logout?scope=local",
+        "s": 204
+      }
+    ]
+  }
+}

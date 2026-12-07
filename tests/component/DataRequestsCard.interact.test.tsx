@@ -39,4 +39,9 @@ describe('DataRequestsCard', () => {
     await mount({ client: { rpc: async () => ({ data: null, error: { message: 'x' } }) } }); await click('Request account closure'); await click('Confirm closure request');
     expect(text()).toContain('Could not record the request. Nothing was changed.'); expect(el('Request account closure')).not.toBeNull();
   });
+  it('ST-05 (S-45, G8 P96) a verified closure request read from account_requests shows "Verified", a received one "Received · awaiting verification"', async () => {
+    const rows = (status: string) => ({ rpc: async () => ({ data: null, error: null }), from: (t: string) => { const c: any = {}; for (const k of ['select', 'eq', 'order']) c[k] = () => c; c.range = () => Promise.resolve({ data: t === 'account_requests' ? [{ id: 'r1', kind: 'closure', status }] : [], error: null }); return c; } });
+    await mount({ client: rows('verified'), loadOpen: undefined }); expect(text()).toContain('Account closure request: Verified'); expect(el('Request account closure')).toBeNull();
+    await act(async () => { root.unmount(); }); root = createRoot(host); await mount({ client: rows('received'), loadOpen: undefined }); expect(text()).toContain('Account closure request: Received · awaiting verification');
+  });
 });

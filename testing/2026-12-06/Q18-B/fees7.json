@@ -1,0 +1,113 @@
+{
+  "R": {
+    "filter Overdue · all months": {
+      "ok": true,
+      "ms": 2242,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | र | रिया शाह Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Overdueallmonths.png"
+    },
+    "filter Due": {
+      "ok": true,
+      "ms": 2278,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Pinch pots · 2026-12 · ₹1,500 | Due | A | Aarav Test | Pinch pots · 2026-12 · ₹1,500 | Due | R | Ria Test | Pinch pots · 2026-12 · ₹1,500 | Due | Not invoiced yet | Record a fee received for these students without creating an invoice first. | र | रिया शाह Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Due.png"
+    },
+    "filter Paid": {
+      "ok": true,
+      "ms": 2233,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | र | रिया शाह Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Paid.png"
+    },
+    "filter Voided": {
+      "ok": true,
+      "ms": 2241,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | र | रिया शाह Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Voided.png"
+    },
+    "filter Nov": {
+      "ok": true,
+      "ms": 2240,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Nov.png"
+    },
+    "filter Jan": {
+      "ok": true,
+      "ms": 2242,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | A | Aarav Test | Pinch pots · 2027-01 · ₹1,500 | Due | R | Ria Test | Pinch pots · 2027-01 · ₹1,500 | Due | र | रिया शाह Test | Pinch pots · 2027-01 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/fees-v3-parity-Q20--filter-Jan.png"
+    },
+    "overdue followups": {
+      "ok": true,
+      "ms": 3825,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹4,500 | Due ₹4,500 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Not invoiced yet | Record a fee received for these students without creating an invoice first. | र | रिया शाह Test | Pinch pots · 2026-12 · ₹1,500 | Due | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/needs-you-fees-overdue-Q20--review-all.png"
+    },
+    "recreate dec": {
+      "ok": true,
+      "ms": 6330,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 1 invoice · ₹1,500 | रिया शाह Test (Pinch pots) ₹1,500 | Create these invoices | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/core-fees-Q20--recreate-dec-preview.png"
+    },
+    "credit 0/x": {
+      "ok": true,
+      "ms": 2263,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Enter an amount above zero with up to 2 decimals. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-013--credit-invalid-0.png"
+    },
+    "credit -100/Fictional discount": {
+      "ok": true,
+      "ms": 2274,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Enter an amount above zero with up to 2 decimals. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-013--credit-invalid-1.png"
+    },
+    "credit 2000/Fictional discount": {
+      "ok": true,
+      "ms": 2261,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Credit cannot exceed the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-013--credit-invalid-2.png"
+    },
+    "credit 200/": {
+      "ok": true,
+      "ms": 2258,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,500 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | A reason is required. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-013--credit-invalid-3.png"
+    },
+    "credit valid x2": {
+      "ok": true,
+      "ms": 7278,
+      "text": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,300 | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Credit note recorded. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-013--credit-saved.png"
+    },
+    "dispute": {
+      "ok": true,
+      "ms": 7804,
+      "text": "✓ Saved to your workspace | Dispute opened. Nothing was sent to the family. | Dismiss | ‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | Ria Test · 2026-12 | Pinch pots · amount fixed at ₹1,500 · due Thu 10 Dec | Due | Balance ₹1,300 | Dispute Open | Recorded received: ₹0. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference dd4f2f60-5878-41aa-a709-2acd9fb342f6 | Record manual payment | Refresh invoice | Back to fees | Receipts | None recorded. | Pay by UPI · ₹1,500 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=qa-q20b%40okfictional&pn=QA%20Q20%20Studio&am=1500.00&cu=INR&tn=Pinch%20pots%202026-12 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Credit note recorded. | Issue credit note | Corrections | Reason (required) | Void invoice | Resolve dispute | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+      "shot": "testing/2026-12-06/Q18-B/screenshots/coach-w3-money-SC-014--dispute-open.png"
+    },
+    "ctl": {
+      "text": "{\"inputs\":[\"Credit amount in rupees\",\"Credit reason\",\"Reason (required)\"],\"buttons\":[\"Dismiss\",\"‹\",\"🔔\",\"☰\",\"Record manual payment\",\"Refresh invoice\",\"Back to fees\",\"Issue credit note\",\"Void invoice\",\"Resolve dispute\"]}"
+    }
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 1420
+      }
+    ]
+  },
+  "rpc": [
+    {
+      "s": 200,
+      "u": "issue_fee_credit_note",
+      "b": "\"d54bc123-f24f-4c64-8579-688afaf1f478\""
+    },
+    {
+      "s": 204,
+      "u": "set_fee_invoice_dispute",
+      "b": ""
+    }
+  ]
+}

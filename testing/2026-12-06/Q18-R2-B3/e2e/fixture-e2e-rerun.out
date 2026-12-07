@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 e2e/attendance-patterns.spec.ts:17:1 › AP-01 three absences in a row shows an alert (8.9s)
+  ✓  2 e2e/attendance-patterns.spec.ts:22:1 › AP-02 two absences show nothing; AP-08 no card (2.6s)
+  ✓  3 e2e/attendance-patterns.spec.ts:27:1 › AP-10 a failed load hides the card and Today still works (2.7s)
+  ✓  4 e2e/attendance-patterns.spec.ts:33:1 › AP-12 attendance alert stays in the app: no WhatsApp control (1.0s)
+  ✓  5 e2e/attendance-patterns.spec.ts:39:1 › AP-13 with no phone on file the alert still shows the in-app note and no button (1.1s)
+  ✓  6 e2e/child-progress-timeline.spec.ts:27:1 › CT-01/02/03 two months, newest first, with a count (2.2s)
+  ✓  7 e2e/child-progress-timeline.spec.ts:34:1 › CT-04 no feedback shows no timeline headings or count (3.8s)
+
+  7 passed (25.1s)

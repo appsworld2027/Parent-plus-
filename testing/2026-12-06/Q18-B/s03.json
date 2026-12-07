@@ -1,0 +1,20 @@
+{
+  "R": {
+    "blank": "Start with one class | Three answers, about a minute. You can change everything later. | Class name | Start time today (24-hour) | First names, one per line | Enter a class name, up to 100 characters. | Create my class | No one is marked present until you mark and save. | Follow-ups | Private to you. An item closes only when you record an outcome. | No follow-ups. | Add follow-up | I cannot teach today | 0 | Classes ",
+    "after": "‹ | Coach Plus | QA-q20r1-Academy |  · Owner | 🔔 | ☰ | YOUR TEACHING SCHEDULE | Class attendance | Dates and times use Asia/Kolkata. | Pinch pots | 2026-12-06 17:00 – 18:00 | Class photos, videos and consent | Showing saved class attendance · 0/3 marked | Mark all present | Aarav Test | present | late | absent | excused | Kiara Test | present | late | absent | excused | Ria Test | present | late | absent | excused | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+  },
+  "log": {
+    "console": [],
+    "network": [],
+    "timings": [
+      {
+        "step": "signin",
+        "ms": 5068
+      },
+      {
+        "step": "quickstart create",
+        "ms": 8059
+      }
+    ]
+  }
+}

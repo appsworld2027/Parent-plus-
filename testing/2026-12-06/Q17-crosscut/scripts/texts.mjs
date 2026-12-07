@@ -1,0 +1,12 @@
+import {launch,signIn} from './lib.mjs'; import fs from 'node:fs';
+const b=await launch(); const p=await (await b.newContext({viewport:{width:390,height:844}})).newPage(); await signIn(p,'qa-q17-coach-mxb99a2o@example.test'); await p.waitForTimeout(8000);
+const o={}; const t=await p.locator('body').innerText();
+o.today={myWeekCount:(t.match(/^My week$/gm)||[]).length,myWeekLoadingAfter13s:/Loading your week/.test(t),h1:await p.evaluate(()=>[...document.querySelectorAll('[role=heading],h1,h2')].map(e=>e.textContent.trim()).slice(0,12)),greeting:(t.match(/Good (morning|afternoon|evening)[^\n]*/)||[''])[0]};
+await p.getByRole('tab',{name:'Post',exact:true}).click(); await p.waitForTimeout(2500); const pt=await p.locator('body').innerText();
+o.post={v4Copy:/Nothing reaches a parent until you review the audience and publish/.test(pt),subtitle:(pt.match(/Post update\n+([^\n]*)/)||[])[1],whatsappMention:/WhatsApp/.test(pt)};
+await p.getByRole('tab',{name:'Fees',exact:true}).click(); await p.waitForTimeout(2500); const ft=await p.locator('body').innerText();
+o.fees={months:(ft.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g)||[]).slice(0,6)};
+await p.getByRole('tab',{name:'Schedule',exact:true}).click(); await p.waitForTimeout(2500);
+o.backGlyph=await p.evaluate(()=>{const e=document.querySelector('[aria-label="Go back"]');return e?{text:e.textContent,font:getComputedStyle(e.querySelector('*')||e).fontFamily}:null});
+const st=await p.locator('body').innerText(); o.schedule={myWeekCount:(st.match(/^My week$/gm)||[]).length,loading:/Loading your week/.test(st)};
+console.log(JSON.stringify(o,null,1)); fs.writeFileSync('/tmp/q17/texts.json',JSON.stringify(o,null,1)); await b.close();

@@ -8,6 +8,14 @@ async function setup(page: Page) {
   await expect(page.getByRole('button',{ name: 'Refresh fees',exact: true })).toBeEnabled();
 }
 async function issue(page: Page) { await createViaMonthly(page); }
+async function confirmFeeSave(page: Page) {
+  // The previous native-web Modal can remain in the accessibility tree during
+  // its exit transition. The last matching button belongs to the active dialog.
+  const confirm = page.getByRole('button', { name: 'Confirm fee save', exact: true }).last();
+  await expect(confirm).toBeVisible();
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+}
 async function enterPayment(page: Page, amount = '1000') {
   await page.getByRole('button',{ name: 'Record manual payment',exact: true }).click();
   await page.getByRole('textbox',{ name: 'Amount received (₹)',exact: true }).fill(amount);
@@ -15,14 +23,14 @@ async function enterPayment(page: Page, amount = '1000') {
 }
 test('invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history', async ({ page },info) => {
   await setup(page); await issue(page); await enterPayment(page);
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByTestId('action-feedback')).toContainText('Manual payment recorded.');
   await expect(page.getByText('Balance ₹1,500',{ exact: true })).toBeVisible();
   await expect(page.getByTestId('fee-receipt').filter({ hasText: '₹1,000' })).toBeVisible();
   await page.evaluate(() => { window.__coachFixture.roster.batches[0].monthly_fee_paise=300000; });
   await page.getByRole('button',{ name: 'Refresh invoice',exact: true }).click();
   await expect(page.getByText(/amount fixed at ₹2,500/)).toBeVisible();
-  await enterPayment(page,'1500'); await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await enterPayment(page,'1500'); await confirmFeeSave(page);
   await expect(page.getByText('Balance ₹0',{ exact: true })).toBeVisible();
   await expect(page.getByRole('button',{ name: 'Record manual payment',exact: true })).toHaveCount(0);
   await expect(page.getByRole('button',{ name: 'Confirm fee save',exact: true })).toHaveCount(0);
@@ -34,7 +42,7 @@ test('invoice and manual payments persist, show partial/paid balances, retain fe
 test('lost payment response survives restart and exact retry creates only one payment', async ({ page }) => {
   await setup(page); await issue(page); await enterPayment(page);
   await page.evaluate(() => { window.__feeFixture.loseResponse=true; });
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByTestId('action-feedback')).toContainText('save could not be confirmed');
   await expect(page.getByRole('button',{ name: 'Retry pending fee save',exact: true })).toBeEnabled();
   expect(await page.evaluate(() => window.__feeFixture.payments.length)).toBe(1);
@@ -46,16 +54,16 @@ test('lost payment response survives restart and exact retry creates only one pa
 });
 test('manual correction retains original history, then unpaid invoice can be voided and replaced', async ({ page }) => {
   await setup(page); await issue(page); await enterPayment(page);
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await page.getByRole('button',{ name: 'Reverse',exact: true }).click();
   await page.getByRole('textbox',{ name: 'Reason (required)',exact: true }).fill('Fictional wrong receipt');
   await page.getByRole('button',{ name: 'Review correction',exact: true }).click();
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByText('Balance ₹2,500',{ exact: true })).toBeVisible();
   await expect(page.getByText(/Reason: Fictional wrong receipt/)).toBeVisible();
   await page.getByRole('textbox',{ name: 'Reason (required)',exact: true }).fill('Fictional replacement needed');
   await page.getByRole('button',{ name: 'Void invoice',exact: true }).click();
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByText('Voided invoice',{ exact: true })).toBeVisible();
   await page.getByRole('button',{ name: 'Back to fees',exact: true }).click();
   await createViaMonthly(page,false); expect(await page.evaluate(() => window.__feeFixture.invoices.length)).toBe(2);
@@ -65,14 +73,14 @@ test('validation and navigation guards preserve entries; busy save blocks leavin
   await page.getByRole('button',{ name: 'Record manual payment',exact: true }).click();
   await page.getByRole('textbox',{ name: 'Amount received (₹)',exact: true }).fill('2500.01');
   await page.getByRole('button',{ name: 'Review manual payment',exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('within the outstanding balance');
+  await expect(page.getByTestId('action-feedback')).toContainText('That is more than the balance.');
   await page.getByRole('tab',{ name: 'Students',exact: true }).click();
   await expect(page.getByText('Leave your unsaved changes?',{ exact: true })).toBeVisible();
   await page.getByRole('button',{ name: 'Keep editing',exact: true }).click();
   await page.getByRole('textbox',{ name: 'Amount received (₹)',exact: true }).fill('1000');
   await page.getByRole('button',{ name: 'Review manual payment',exact: true }).click();
   await page.evaluate(() => { window.__feeFixture.hold=true; });
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await page.getByRole('tab',{ name: 'Students',exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('wait for the save');
   await page.evaluate(() => { window.__feeFixture.hold=false; });
@@ -81,7 +89,7 @@ test('validation and navigation guards preserve entries; busy save blocks leavin
 });
 test('missing fees update is actionable and never looks like an empty successful list', async ({ page }) => {
   await feesBackend(page,{ missing: true }); await login(page); await page.getByRole('tab',{ name: 'Fees',exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('fees database update is needed');
+  await expect(page.getByTestId('action-feedback')).toContainText('This needs an update on our side.');
   await expect(page.getByRole('button',{ name: 'Create monthly invoices',exact: true })).toBeDisabled();
   await expect(page.getByText('No invoices here.',{ exact: true })).toHaveCount(0);
 });
@@ -91,7 +99,7 @@ test('device storage failure sends no payment; retry and changed-balance rejecti
     const original=Storage.prototype.setItem;
     Storage.prototype.setItem=function(key,value) { if(key.startsWith('parentplus.coach.fee-pending.')) throw new Error('Fictional full storage'); return original.call(this,key,value); };
   });
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByTestId('action-feedback')).toContainText('No request was sent');
   await expect(page.getByRole('button',{ name: 'Confirm fee save',exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => window.__feeFixture.payments.length)).toBe(0);
@@ -107,7 +115,7 @@ test('device storage failure sends no payment; retry and changed-balance rejecti
     window.__feeFixture.payments.push({ id: 'fictional-concurrent-payment',invoice_id: window.__feeFixture.invoices[0].id,request_id: 'fictional-concurrent-request',amount_paise: 100000,
       source: 'manual',mode: 'live',paid_on: '2026-11-01',method: 'cash',reference: '',recorded_at: new Date().toISOString(),recorded_by: null,reversal: null });
   });
-  await page.getByRole('button',{ name: 'Confirm fee save',exact: true }).click();
+  await confirmFeeSave(page);
   await expect(page.getByTestId('action-feedback')).toContainText('fee or balance changed');
   await expect(page.getByRole('textbox',{ name: 'Amount received (₹)',exact: true })).toHaveValue('2500');
   await expect(page.getByRole('button',{ name: 'Retry pending fee save',exact: true })).toHaveCount(0);

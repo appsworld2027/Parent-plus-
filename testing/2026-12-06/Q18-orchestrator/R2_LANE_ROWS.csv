@@ -1,0 +1,1970 @@
+test_id,r2_lane,priority,feature,test_type
+coach-needs-you-X-001,RA,P0,coach-needs-you,Smoke
+coach-needs-you-X-002,RA,P0,coach-needs-you,Functional
+coach-needs-you-X-008,RA,P0,coach-needs-you,Failure/Recovery
+coach-needs-you-X-010,RA,P0,coach-needs-you,Localization/Time
+coach-needs-you-X-020,RA,P0,coach-needs-you,Regression
+coach-plus-week-fees-unwell-X-001,RA,P0,coach-plus-week-fees-unwell,Smoke
+coach-plus-week-fees-unwell-X-002,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-003,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-007,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-011,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-015,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-019,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-023,RA,P0,coach-plus-week-fees-unwell,Validation
+coach-plus-week-fees-unwell-X-031,RA,P0,coach-plus-week-fees-unwell,Concurrency
+coach-plus-week-fees-unwell-X-033,RA,P0,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-036,RA,P0,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-039,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-040,RA,P0,coach-plus-week-fees-unwell,Localization/Time
+coach-plus-week-fees-unwell-X-050,RA,P0,coach-plus-week-fees-unwell,Regression
+coach-plus-week-fees-unwell-X-053,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-055,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-056,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-057,RA,P0,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-058,RA,P0,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-061,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-062,RA,P0,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-064,RA,P0,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-065,RA,P0,coach-plus-week-fees-unwell,Localization/Time
+coach-w1-voice-feedback-V4-S-19,RA,P0,coach-w1-voice-feedback,Functional
+core-class-media-X-001,RA,P0,core-class-media,Smoke
+core-class-media-X-002,RA,P0,core-class-media,Functional
+core-class-media-X-003,RA,P0,core-class-media,Validation
+core-class-media-X-006,RA,P0,core-class-media,Validation
+core-class-media-X-012,RA,P0,core-class-media,Database/Integration
+core-class-media-X-014,RA,P0,core-class-media,Concurrency
+core-class-media-X-016,RA,P0,core-class-media,Failure/Recovery
+core-class-media-X-019,RA,P0,core-class-media,Failure/Recovery
+core-class-media-X-022,RA,P0,core-class-media,Functional
+core-class-media-X-031,RA,P0,core-class-media,Regression
+core-class-media-V4-S-26,RA,P0,core-class-media,Functional
+core-feedback-observations-X-002,RA,P0,core-feedback-observations,Functional
+core-feedback-observations-X-003,RA,P0,core-feedback-observations,Validation
+core-feedback-observations-X-010,RA,P0,core-feedback-observations,Database/Integration
+core-feedback-observations-X-012,RA,P0,core-feedback-observations,Concurrency
+core-feedback-observations-X-014,RA,P0,core-feedback-observations,Failure/Recovery
+core-feedback-observations-X-017,RA,P0,core-feedback-observations,Failure/Recovery
+core-feedback-observations-X-020,RA,P0,core-feedback-observations,Functional
+core-feedback-observations-X-029,RA,P0,core-feedback-observations,Regression
+core-shell-diagnostics-X-001,RA,P0,core-shell-diagnostics,Smoke
+core-shell-diagnostics-X-002,RA,P0,core-shell-diagnostics,Functional
+core-shell-diagnostics-X-003,RA,P0,core-shell-diagnostics,Failure/Recovery
+core-shell-diagnostics-X-013,RA,P0,core-shell-diagnostics,Regression
+core-shell-diagnostics-X-015,RA,P0,core-shell-diagnostics,Functional
+end-of-day-queue-X-001,RA,P0,end-of-day-queue,Smoke
+end-of-day-queue-X-002,RA,P0,end-of-day-queue,Functional
+end-of-day-queue-X-008,RA,P0,end-of-day-queue,Failure/Recovery
+end-of-day-queue-X-010,RA,P0,end-of-day-queue,Localization/Time
+end-of-day-queue-X-020,RA,P0,end-of-day-queue,Regression
+kind-checkins-V4-S-37,RA,P0,kind-checkins,Functional
+login-academy-isolation-X-003,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-005,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-006,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-008,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-009,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-010,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-011,RA,P0,login-academy-isolation,Acceptance
+login-academy-isolation-X-014,RA,P0,login-academy-isolation,Validation
+login-academy-isolation-X-023,RA,P0,login-academy-isolation,Concurrency
+login-academy-isolation-X-025,RA,P0,login-academy-isolation,Failure/Recovery
+login-academy-isolation-X-038,RA,P0,login-academy-isolation,Regression
+login-recovery-X-031,RA,P0,login-recovery,Failure/Recovery
+login-recovery-X-041,RA,P0,login-recovery,Regression
+login-session-stability-X-001,RA,P0,login-session-stability,Acceptance
+login-session-stability-X-002,RA,P0,login-session-stability,Acceptance
+login-session-stability-X-004,RA,P0,login-session-stability,Acceptance
+login-session-stability-X-009,RA,P0,login-session-stability,Acceptance
+login-session-stability-X-010,RA,P0,login-session-stability,Acceptance
+login-session-stability-X-014,RA,P0,login-session-stability,Functional
+login-session-stability-X-018,RA,P0,login-session-stability,Failure/Recovery
+login-session-stability-X-020,RA,P0,login-session-stability,Localization/Time
+login-session-stability-X-030,RA,P0,login-session-stability,Regression
+login-signin-verification-X-004,RA,P0,login-signin-verification,Acceptance
+login-signin-verification-X-007,RA,P0,login-signin-verification,Acceptance
+login-signin-verification-X-032,RA,P0,login-signin-verification,Failure/Recovery
+login-signin-verification-X-042,RA,P0,login-signin-verification,Regression
+login-signout-change-password-X-001,RA,P0,login-signout-change-password,Acceptance
+login-signout-change-password-X-005,RA,P0,login-signout-change-password,Acceptance
+login-signout-change-password-X-006,RA,P0,login-signout-change-password,Acceptance
+login-signout-change-password-X-011,RA,P0,login-signout-change-password,Acceptance
+login-signout-change-password-X-024,RA,P0,login-signout-change-password,Failure/Recovery
+login-signout-change-password-X-027,RA,P0,login-signout-change-password,Failure/Recovery
+login-signout-change-password-X-037,RA,P0,login-signout-change-password,Regression
+login-signup-password-rules-X-007,RA,P0,login-signup-password-rules,Acceptance
+login-signup-password-rules-X-010,RA,P0,login-signup-password-rules,Acceptance
+login-signup-password-rules-X-012,RA,P0,login-signup-password-rules,Acceptance
+login-signup-password-rules-X-033,RA,P0,login-signup-password-rules,Failure/Recovery
+login-signup-password-rules-X-043,RA,P0,login-signup-password-rules,Regression
+coach-needs-you-SC-002,RA,P1,coach-needs-you,"Browser (Playwright, fictional backend)"
+coach-needs-you-SC-005,RA,P1,coach-needs-you,"Browser (Playwright, fictional backend)"
+coach-needs-you-SC-006,RA,P1,coach-needs-you,"Browser (Playwright, fictional backend)"
+coach-needs-you-SC-007,RA,P1,coach-needs-you,"Browser (Playwright, fictional backend)"
+coach-needs-you-SC-008,RA,P1,coach-needs-you,"Browser (Playwright, fictional backend)"
+coach-needs-you-SC-012,RA,P1,coach-needs-you,Component (browserless)
+coach-needs-you-SC-014,RA,P1,coach-needs-you,Manual (preview)
+coach-needs-you-X-009,RA,P1,coach-needs-you,UI state
+coach-needs-you-X-019,RA,P1,coach-needs-you,Observability
+coach-needs-you-X-021,RA,P1,coach-needs-you,Regression
+coach-needs-you-CP7.1-H,RA,P1,coach-needs-you,Functional
+coach-plus-restyle-SC-001,RA,P1,coach-plus-restyle,Unit (browserless)
+coach-plus-restyle-SC-002,RA,P1,coach-plus-restyle,Unit (browserless)
+coach-plus-restyle-SC-003,RA,P1,coach-plus-restyle,Unit (browserless)
+coach-plus-restyle-SC-004,RA,P1,coach-plus-restyle,Regression (browserless)
+coach-plus-restyle-SC-005,RA,P1,coach-plus-restyle,Browser E2E (Playwright)
+coach-plus-restyle-SC-006,RA,P1,coach-plus-restyle,Browser E2E (Playwright)
+coach-plus-restyle-Q7-001,RA,P1,coach-plus-restyle,Negative
+coach-plus-restyle-Q7-002,RA,P1,coach-plus-restyle,Boundary
+coach-plus-restyle-Q7-003,RA,P1,coach-plus-restyle,Permissions
+coach-plus-restyle-Q7-005,RA,P1,coach-plus-restyle,Resilience
+coach-plus-restyle-Q7-006,RA,P1,coach-plus-restyle,Empty/loading/large
+coach-plus-restyle-Q7-008,RA,P1,coach-plus-restyle,Wording
+coach-plus-restyle-Q7-009,RA,P1,coach-plus-restyle,Recovery
+coach-plus-week-fees-unwell-FP-H1,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-UN-03,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-UN-H1,RA,P1,coach-plus-week-fees-unwell,Integration
+coach-plus-week-fees-unwell-MW-H1,RA,P1,coach-plus-week-fees-unwell,Integration
+coach-plus-week-fees-unwell-UN-07,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-UN-09,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-MW-07,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-UN-11,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-004,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-005,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-008,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-009,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-012,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-013,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-016,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-017,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-020,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-021,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-024,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-X-025,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-X-032,RA,P1,coach-plus-week-fees-unwell,Concurrency
+coach-plus-week-fees-unwell-X-034,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-X-037,RA,P1,coach-plus-week-fees-unwell,UI state
+coach-plus-week-fees-unwell-X-049,RA,P1,coach-plus-week-fees-unwell,Observability
+coach-plus-week-fees-unwell-X-051,RA,P1,coach-plus-week-fees-unwell,Regression
+coach-plus-week-fees-unwell-X-063,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-MW-02-V2,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-CP10.3-H,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-CP10.3-N,RA,P1,coach-plus-week-fees-unwell,Negative
+coach-plus-week-fees-unwell-CP10.3-B,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-CP10.3-F,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-CP10.5-H,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-plus-week-fees-unwell-CP10.5-N,RA,P1,coach-plus-week-fees-unwell,Negative
+coach-plus-week-fees-unwell-CP10.5-B,RA,P1,coach-plus-week-fees-unwell,Boundary
+coach-plus-week-fees-unwell-CP10.5-F,RA,P1,coach-plus-week-fees-unwell,Failure/Recovery
+coach-plus-week-fees-unwell-CP11.1-H,RA,P1,coach-plus-week-fees-unwell,Functional
+coach-v3-nav-today-SC-005,RA,P1,coach-v3-nav-today,Browser e2e
+coach-v3-nav-today-SC-008,RA,P1,coach-v3-nav-today,Browser e2e
+coach-v3-nav-today-SC-013,RA,P1,coach-v3-nav-today,Role
+coach-v3-nav-today-SC-015,RA,P1,coach-v3-nav-today,Regression
+coach-v3-nav-today-SC-016,RA,P1,coach-v3-nav-today,Browser e2e
+coach-v3-nav-today-SC-017,RA,P1,coach-v3-nav-today,Browser e2e
+coach-v3-nav-today-SC-019,RA,P1,coach-v3-nav-today,Browser e2e
+coach-v3-nav-today-Q7-001,RA,P1,coach-v3-nav-today,Negative
+coach-v3-nav-today-Q7-002,RA,P1,coach-v3-nav-today,Boundary
+coach-v3-nav-today-Q7-004,RA,P1,coach-v3-nav-today,Resilience
+coach-v3-nav-today-Q7-007,RA,P1,coach-v3-nav-today,Recovery
+coach-v3-screens-SC-002,RA,P1,coach-v3-screens,Browser e2e
+coach-v3-screens-SC-006,RA,P1,coach-v3-screens,Browserless unit
+coach-v3-screens-SC-007,RA,P1,coach-v3-screens,Browserless service
+coach-v3-screens-SC-008,RA,P1,coach-v3-screens,Browser e2e
+coach-v3-screens-Q7-001,RA,P1,coach-v3-screens,Negative
+coach-v3-screens-Q7-002,RA,P1,coach-v3-screens,Boundary
+coach-v3-screens-Q7-003,RA,P1,coach-v3-screens,Permissions
+coach-v3-screens-Q7-005,RA,P1,coach-v3-screens,Resilience
+coach-v3-screens-Q7-006,RA,P1,coach-v3-screens,Empty/loading/large
+coach-v3-screens-Q7-010,RA,P1,coach-v3-screens,Regression
+coach-v3-screens-Q7-011,RA,P1,coach-v3-screens,Recovery
+coach-v3-topbar-today-tiles-SC-001,RA,P1,coach-v3-topbar-today-tiles,Unit
+coach-v3-topbar-today-tiles-SC-010,RA,P1,coach-v3-topbar-today-tiles,E2E 390x844
+coach-v3-topbar-today-tiles-SC-015,RA,P1,coach-v3-topbar-today-tiles,E2E 390x844
+coach-v3-topbar-today-tiles-SC-012,RA,P1,coach-v3-topbar-today-tiles,E2E
+coach-v3-topbar-today-tiles-Q7-001,RA,P1,coach-v3-topbar-today-tiles,Negative
+coach-v3-topbar-today-tiles-Q7-002,RA,P1,coach-v3-topbar-today-tiles,Boundary
+coach-v3-topbar-today-tiles-Q7-003,RA,P1,coach-v3-topbar-today-tiles,Permissions
+coach-v3-topbar-today-tiles-Q7-005,RA,P1,coach-v3-topbar-today-tiles,Resilience
+coach-v3-topbar-today-tiles-Q7-008,RA,P1,coach-v3-topbar-today-tiles,Regression
+coach-v3-topbar-today-tiles-Q7-009,RA,P1,coach-v3-topbar-today-tiles,Recovery
+coach-w1-voice-feedback-SC-029,RA,P1,coach-w1-voice-feedback,E2E
+coach-w1-voice-feedback-SC-030,RA,P1,coach-w1-voice-feedback,E2E
+coach-w1-voice-feedback-Q7-001,RA,P1,coach-w1-voice-feedback,Negative
+coach-w1-voice-feedback-Q7-002,RA,P1,coach-w1-voice-feedback,Boundary
+coach-w1-voice-feedback-Q7-003,RA,P1,coach-w1-voice-feedback,Permissions
+coach-w1-voice-feedback-Q7-007,RA,P1,coach-w1-voice-feedback,Empty/loading/large
+coach-w1-voice-feedback-Q7-011,RA,P1,coach-w1-voice-feedback,Concurrency
+coach-w1-voice-feedback-Q7-012,RA,P1,coach-w1-voice-feedback,Regression
+core-class-media-X-004,RA,P1,core-class-media,Boundary
+core-class-media-X-005,RA,P1,core-class-media,Functional
+core-class-media-X-007,RA,P1,core-class-media,Boundary
+core-class-media-X-008,RA,P1,core-class-media,Functional
+core-class-media-X-013,RA,P1,core-class-media,Database/Integration
+core-class-media-X-015,RA,P1,core-class-media,Concurrency
+core-class-media-X-017,RA,P1,core-class-media,Failure/Recovery
+core-class-media-X-018,RA,P1,core-class-media,Database/Integration
+core-class-media-X-020,RA,P1,core-class-media,UI state
+core-class-media-X-030,RA,P1,core-class-media,Observability
+core-class-media-X-032,RA,P1,core-class-media,Regression
+core-feedback-observations-X-004,RA,P1,core-feedback-observations,Boundary
+core-feedback-observations-X-005,RA,P1,core-feedback-observations,Functional
+core-feedback-observations-X-011,RA,P1,core-feedback-observations,Database/Integration
+core-feedback-observations-X-013,RA,P1,core-feedback-observations,Concurrency
+core-feedback-observations-X-015,RA,P1,core-feedback-observations,Failure/Recovery
+core-feedback-observations-X-016,RA,P1,core-feedback-observations,Database/Integration
+core-feedback-observations-X-018,RA,P1,core-feedback-observations,UI state
+core-feedback-observations-X-028,RA,P1,core-feedback-observations,Observability
+core-feedback-observations-X-030,RA,P1,core-feedback-observations,Regression
+core-feedback-observations-X-031,RA,P1,core-feedback-observations,Validation
+core-feedback-observations-X-034,RA,P1,core-feedback-observations,Database/Integration
+core-feedback-observations-CP8.3-H,RA,P1,core-feedback-observations,Functional
+core-feedback-observations-CP8.3-N,RA,P1,core-feedback-observations,Negative
+core-feedback-observations-CP8.3-B,RA,P1,core-feedback-observations,Boundary
+core-feedback-observations-CP8.3-F,RA,P1,core-feedback-observations,Failure/Recovery
+core-shell-diagnostics-X-004,RA,P1,core-shell-diagnostics,UI state
+core-shell-diagnostics-X-012,RA,P1,core-shell-diagnostics,Observability
+core-shell-diagnostics-X-014,RA,P1,core-shell-diagnostics,Regression
+core-shell-diagnostics-X-017,RA,P1,core-shell-diagnostics,Failure/Recovery
+core-shell-diagnostics-Q7-001,RA,P1,core-shell-diagnostics,Permissions
+end-of-day-queue-SC-001,RA,P1,end-of-day-queue,"Unit (Vitest, browserless)"
+end-of-day-queue-SC-002,RA,P1,end-of-day-queue,Browser E2E (Playwright)
+end-of-day-queue-SC-003,RA,P1,end-of-day-queue,"Unit (Vitest, browserless)"
+end-of-day-queue-SC-004,RA,P1,end-of-day-queue,Browser E2E (Playwright)
+end-of-day-queue-SC-005,RA,P1,end-of-day-queue,"Unit (Vitest, browserless)"
+end-of-day-queue-SC-006,RA,P1,end-of-day-queue,Browser E2E (Playwright)
+end-of-day-queue-SC-007,RA,P1,end-of-day-queue,Browser E2E (Playwright)
+end-of-day-queue-X-009,RA,P1,end-of-day-queue,UI state
+end-of-day-queue-X-019,RA,P1,end-of-day-queue,Observability
+end-of-day-queue-X-021,RA,P1,end-of-day-queue,Regression
+kind-checkins-Q7-003,RA,P1,kind-checkins,Data integrity
+kind-checkins-Q7-004,RA,P1,kind-checkins,Empty/loading/large
+kind-checkins-Q7-007,RA,P1,kind-checkins,Concurrency
+kind-checkins-Q7-008,RA,P1,kind-checkins,Integration
+kind-checkins-Q7-009,RA,P1,kind-checkins,Regression
+login-academy-isolation-X-015,RA,P1,login-academy-isolation,Boundary
+login-academy-isolation-X-016,RA,P1,login-academy-isolation,Functional
+login-academy-isolation-X-024,RA,P1,login-academy-isolation,Concurrency
+login-academy-isolation-X-026,RA,P1,login-academy-isolation,Failure/Recovery
+login-academy-isolation-X-029,RA,P1,login-academy-isolation,UI state
+login-academy-isolation-X-037,RA,P1,login-academy-isolation,Observability
+login-academy-isolation-X-039,RA,P1,login-academy-isolation,Regression
+login-recovery-X-027,RA,P1,login-recovery,Concurrency
+login-recovery-X-029,RA,P1,login-recovery,Failure/Recovery
+login-recovery-X-040,RA,P1,login-recovery,Observability
+login-recovery-X-042,RA,P1,login-recovery,Regression
+login-session-stability-X-019,RA,P1,login-session-stability,UI state
+login-session-stability-X-029,RA,P1,login-session-stability,Observability
+login-session-stability-X-031,RA,P1,login-session-stability,Regression
+login-session-stability-X-032,RA,P1,login-session-stability,Negative
+login-session-stability-X-033,RA,P1,login-session-stability,Boundary
+login-session-stability-X-034,RA,P1,login-session-stability,Integration
+login-session-stability-X-036,RA,P1,login-session-stability,Concurrency
+login-signin-verification-X-016,RA,P1,login-signin-verification,Boundary
+login-signin-verification-X-020,RA,P1,login-signin-verification,Functional
+login-signin-verification-X-028,RA,P1,login-signin-verification,Concurrency
+login-signin-verification-X-030,RA,P1,login-signin-verification,Failure/Recovery
+login-signin-verification-X-033,RA,P1,login-signin-verification,UI state
+login-signin-verification-X-043,RA,P1,login-signin-verification,Regression
+login-signout-change-password-X-016,RA,P1,login-signout-change-password,Boundary
+login-signout-change-password-X-017,RA,P1,login-signout-change-password,Functional
+login-signout-change-password-X-023,RA,P1,login-signout-change-password,Concurrency
+login-signout-change-password-X-025,RA,P1,login-signout-change-password,Failure/Recovery
+login-signout-change-password-X-028,RA,P1,login-signout-change-password,UI state
+login-signout-change-password-X-036,RA,P1,login-signout-change-password,Observability
+login-signout-change-password-X-038,RA,P1,login-signout-change-password,Regression
+login-signup-password-rules-X-016,RA,P1,login-signup-password-rules,Boundary
+login-signup-password-rules-X-020,RA,P1,login-signup-password-rules,Boundary
+login-signup-password-rules-X-021,RA,P1,login-signup-password-rules,Functional
+login-signup-password-rules-X-029,RA,P1,login-signup-password-rules,Concurrency
+login-signup-password-rules-X-031,RA,P1,login-signup-password-rules,Failure/Recovery
+login-signup-password-rules-X-034,RA,P1,login-signup-password-rules,UI state
+login-signup-password-rules-X-042,RA,P1,login-signup-password-rules,Observability
+login-signup-password-rules-X-044,RA,P1,login-signup-password-rules,Regression
+coach-needs-you-X-011,RA,P2,coach-needs-you,Localization/Time
+coach-needs-you-X-022,RA,P2,coach-needs-you,Negative / validation
+coach-needs-you-X-023,RA,P2,coach-needs-you,Boundary
+coach-needs-you-X-024,RA,P2,coach-needs-you,Concurrency
+coach-plus-week-fees-unwell-X-041,RA,P2,coach-plus-week-fees-unwell,Localization/Time
+core-shell-diagnostics-X-018,RA,P2,core-shell-diagnostics,Negative / validation
+core-shell-diagnostics-X-019,RA,P2,core-shell-diagnostics,Boundary
+core-shell-diagnostics-X-020,RA,P2,core-shell-diagnostics,Integration
+core-shell-diagnostics-X-022,RA,P2,core-shell-diagnostics,Concurrency
+end-of-day-queue-X-011,RA,P2,end-of-day-queue,Localization/Time
+end-of-day-queue-X-022,RA,P2,end-of-day-queue,Negative / validation
+end-of-day-queue-X-023,RA,P2,end-of-day-queue,Boundary
+end-of-day-queue-X-024,RA,P2,end-of-day-queue,Concurrency
+login-session-stability-X-021,RA,P2,login-session-stability,Localization/Time
+attendance-correction-X-003,RA2,P0,attendance-correction,Validation
+attendance-correction-X-014,RA2,P0,attendance-correction,Failure/Recovery
+attendance-correction-X-017,RA2,P0,attendance-correction,Failure/Recovery
+attendance-correction-X-027,RA2,P0,attendance-correction,Regression
+attendance-correction-X-029,RA2,P0,attendance-correction,Concurrency
+cancel-reason-X-003,RA2,P0,cancel-reason,Validation
+cancel-reason-X-014,RA2,P0,cancel-reason,Failure/Recovery
+cancel-reason-X-017,RA2,P0,cancel-reason,Failure/Recovery
+cancel-reason-X-020,RA2,P0,cancel-reason,Functional
+cancel-reason-X-029,RA2,P0,cancel-reason,Regression
+class-announcements-X-017,RA2,P0,class-announcements,Failure/Recovery
+class-announcements-X-020,RA2,P0,class-announcements,Functional
+class-announcements-X-021,RA2,P0,class-announcements,Localization/Time
+class-announcements-X-031,RA2,P0,class-announcements,Regression
+class-instructor-X-003,RA2,P0,class-instructor,Validation
+class-instructor-X-012,RA2,P0,class-instructor,Concurrency
+class-instructor-X-014,RA2,P0,class-instructor,Failure/Recovery
+class-instructor-X-017,RA2,P0,class-instructor,Failure/Recovery
+class-instructor-X-027,RA2,P0,class-instructor,Regression
+class-reminders-X-008,RA2,P0,class-reminders,Concurrency
+class-reminders-X-010,RA2,P0,class-reminders,Failure/Recovery
+class-reminders-X-013,RA2,P0,class-reminders,Failure/Recovery
+class-reminders-X-016,RA2,P0,class-reminders,Functional
+class-reminders-X-017,RA2,P0,class-reminders,Localization/Time
+class-reminders-X-027,RA2,P0,class-reminders,Regression
+core-classes-attendance-X-009,RA2,P0,core-classes-attendance,Validation
+core-classes-attendance-X-035,RA2,P0,core-classes-attendance,Regression
+excused-attendance-X-008,RA2,P0,excused-attendance,Concurrency
+excused-attendance-X-010,RA2,P0,excused-attendance,Failure/Recovery
+excused-attendance-X-013,RA2,P0,excused-attendance,Failure/Recovery
+excused-attendance-X-016,RA2,P0,excused-attendance,Functional
+excused-attendance-X-025,RA2,P0,excused-attendance,Regression
+holiday-calendar-X-002,RA2,P0,holiday-calendar,Functional
+holiday-calendar-X-003,RA2,P0,holiday-calendar,Validation
+holiday-calendar-X-009,RA2,P0,holiday-calendar,Failure/Recovery
+holiday-calendar-X-011,RA2,P0,holiday-calendar,Localization/Time
+holiday-calendar-X-021,RA2,P0,holiday-calendar,Regression
+makeup-classes-V4-S-35,RA2,P0,makeup-classes,Functional
+schedule-changes-X-010,RA2,P0,schedule-changes,Failure/Recovery
+schedule-changes-X-013,RA2,P0,schedule-changes,Failure/Recovery
+schedule-changes-X-016,RA2,P0,schedule-changes,Functional
+schedule-changes-X-017,RA2,P0,schedule-changes,Localization/Time
+schedule-changes-X-027,RA2,P0,schedule-changes,Regression
+signal-attendance-X-001,RA2,P0,signal-attendance,Smoke
+signal-attendance-X-002,RA2,P0,signal-attendance,Functional
+signal-attendance-X-008,RA2,P0,signal-attendance,Concurrency
+signal-attendance-X-010,RA2,P0,signal-attendance,Failure/Recovery
+signal-attendance-X-013,RA2,P0,signal-attendance,Failure/Recovery
+signal-attendance-X-015,RA2,P0,signal-attendance,Localization/Time
+signal-attendance-X-025,RA2,P0,signal-attendance,Regression
+smart-attendance-defaults-X-001,RA2,P0,smart-attendance-defaults,Smoke
+smart-attendance-defaults-X-002,RA2,P0,smart-attendance-defaults,Functional
+smart-attendance-defaults-X-008,RA2,P0,smart-attendance-defaults,Failure/Recovery
+smart-attendance-defaults-X-010,RA2,P0,smart-attendance-defaults,Localization/Time
+smart-attendance-defaults-X-020,RA2,P0,smart-attendance-defaults,Regression
+attendance-correction-SC-009,RA2,P1,attendance-correction,Failure/recovery
+attendance-correction-SC-010,RA2,P1,attendance-correction,Empty
+attendance-correction-SC-011,RA2,P1,attendance-correction,Concurrency
+attendance-correction-SC-012,RA2,P1,attendance-correction,Regression
+attendance-correction-X-005,RA2,P1,attendance-correction,Functional
+attendance-correction-X-013,RA2,P1,attendance-correction,Concurrency
+attendance-correction-X-015,RA2,P1,attendance-correction,Failure/Recovery
+attendance-correction-X-018,RA2,P1,attendance-correction,UI state
+attendance-correction-X-026,RA2,P1,attendance-correction,Observability
+attendance-correction-X-028,RA2,P1,attendance-correction,Regression
+attendance-tile-safety-badges-SC-016,RA2,P1,attendance-tile-safety-badges,Integration
+attendance-tile-safety-badges-Q7-001,RA2,P1,attendance-tile-safety-badges,Negative
+attendance-tile-safety-badges-Q7-004,RA2,P1,attendance-tile-safety-badges,Empty/loading/large
+attendance-tile-safety-badges-Q7-007,RA2,P1,attendance-tile-safety-badges,Concurrency
+attendance-tile-safety-badges-Q7-008,RA2,P1,attendance-tile-safety-badges,Wording
+attendance-tile-safety-badges-Q7-009,RA2,P1,attendance-tile-safety-badges,Regression
+attendance-tile-safety-badges-Q7-010,RA2,P1,attendance-tile-safety-badges,Recovery
+cancel-reason-SC-005,RA2,P1,cancel-reason,Regression
+cancel-reason-SC-006,RA2,P1,cancel-reason,Regression
+cancel-reason-SC-007,RA2,P1,cancel-reason,Integration
+cancel-reason-X-004,RA2,P1,cancel-reason,Boundary
+cancel-reason-X-005,RA2,P1,cancel-reason,Functional
+cancel-reason-X-013,RA2,P1,cancel-reason,Concurrency
+cancel-reason-X-015,RA2,P1,cancel-reason,Failure/Recovery
+cancel-reason-X-018,RA2,P1,cancel-reason,UI state
+cancel-reason-X-028,RA2,P1,cancel-reason,Observability
+cancel-reason-X-030,RA2,P1,cancel-reason,Regression
+cancel-reason-X-031,RA2,P1,cancel-reason,Functional
+class-announcements-SC-001,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-002,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-003,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-005,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-006,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-008,RA2,P1,class-announcements,"Browser (Playwright, fictional backend)"
+class-announcements-SC-013,RA2,P1,class-announcements,Manual (preview)
+class-announcements-X-005,RA2,P1,class-announcements,Functional
+class-announcements-X-013,RA2,P1,class-announcements,Concurrency
+class-announcements-X-015,RA2,P1,class-announcements,Failure/Recovery
+class-announcements-X-018,RA2,P1,class-announcements,UI state
+class-announcements-X-030,RA2,P1,class-announcements,Observability
+class-announcements-X-032,RA2,P1,class-announcements,Regression
+class-announcements-CP12.3-H,RA2,P1,class-announcements,Functional
+class-announcements-CP12.3-F,RA2,P1,class-announcements,Failure/Recovery
+class-instructor-SC-003,RA2,P1,class-instructor,Happy
+class-instructor-SC-004,RA2,P1,class-instructor,Failure/recovery
+class-instructor-SC-005,RA2,P1,class-instructor,Happy
+class-instructor-SC-006,RA2,P1,class-instructor,Integration
+class-instructor-X-004,RA2,P1,class-instructor,Boundary
+class-instructor-X-005,RA2,P1,class-instructor,Functional
+class-instructor-X-013,RA2,P1,class-instructor,Concurrency
+class-instructor-X-015,RA2,P1,class-instructor,Failure/Recovery
+class-instructor-X-018,RA2,P1,class-instructor,UI state
+class-instructor-X-026,RA2,P1,class-instructor,Observability
+class-instructor-X-028,RA2,P1,class-instructor,Regression
+class-reminders-SC-003,RA2,P1,class-reminders,Browser E2E (Playwright)
+class-reminders-SC-004,RA2,P1,class-reminders,Browser E2E (Playwright)
+class-reminders-SC-005,RA2,P1,class-reminders,Browser E2E (Playwright)
+class-reminders-X-009,RA2,P1,class-reminders,Concurrency
+class-reminders-X-011,RA2,P1,class-reminders,Failure/Recovery
+class-reminders-X-014,RA2,P1,class-reminders,UI state
+class-reminders-X-026,RA2,P1,class-reminders,Observability
+class-reminders-X-028,RA2,P1,class-reminders,Regression
+coach-v3-post-contract-E2E-01,RA2,P1,coach-v3-post-contract,Browser (Playwright)
+coach-v3-post-contract-Q7-001,RA2,P1,coach-v3-post-contract,Negative
+coach-v3-post-contract-Q7-002,RA2,P1,coach-v3-post-contract,Boundary
+coach-v3-post-contract-Q7-003,RA2,P1,coach-v3-post-contract,Permissions
+coach-v3-post-contract-Q7-007,RA2,P1,coach-v3-post-contract,Resilience
+coach-v3-post-contract-Q7-008,RA2,P1,coach-v3-post-contract,Empty/loading/large
+coach-v3-post-contract-Q7-012,RA2,P1,coach-v3-post-contract,Concurrency
+coach-v3-post-contract-Q7-013,RA2,P1,coach-v3-post-contract,Integration
+coach-v3-post-contract-Q7-014,RA2,P1,coach-v3-post-contract,Wording
+coach-v3-post-contract-Q7-015,RA2,P1,coach-v3-post-contract,Regression
+coach-v3-post-contract-Q7-016,RA2,P1,coach-v3-post-contract,Recovery
+coach-v3-schedule-post-Q7-001,RA2,P1,coach-v3-schedule-post,Negative
+coach-v3-schedule-post-Q7-002,RA2,P1,coach-v3-schedule-post,Boundary
+coach-v3-schedule-post-Q7-003,RA2,P1,coach-v3-schedule-post,Permissions
+coach-v3-schedule-post-Q7-007,RA2,P1,coach-v3-schedule-post,Resilience
+coach-v3-schedule-post-Q7-008,RA2,P1,coach-v3-schedule-post,Empty/loading/large
+coach-v3-schedule-post-Q7-012,RA2,P1,coach-v3-schedule-post,Concurrency
+coach-v3-schedule-post-Q7-013,RA2,P1,coach-v3-schedule-post,Integration
+coach-v3-schedule-post-Q7-014,RA2,P1,coach-v3-schedule-post,Wording
+coach-v3-schedule-post-Q7-015,RA2,P1,coach-v3-schedule-post,Regression
+core-classes-attendance-X-005,RA2,P1,core-classes-attendance,Functional
+core-classes-attendance-X-008,RA2,P1,core-classes-attendance,Functional
+core-classes-attendance-X-010,RA2,P1,core-classes-attendance,Boundary
+core-classes-attendance-X-011,RA2,P1,core-classes-attendance,Functional
+core-classes-attendance-X-021,RA2,P1,core-classes-attendance,Failure/Recovery
+core-classes-attendance-X-024,RA2,P1,core-classes-attendance,UI state
+core-classes-attendance-X-036,RA2,P1,core-classes-attendance,Regression
+excused-attendance-X-009,RA2,P1,excused-attendance,Concurrency
+excused-attendance-X-011,RA2,P1,excused-attendance,Failure/Recovery
+excused-attendance-X-014,RA2,P1,excused-attendance,UI state
+excused-attendance-X-024,RA2,P1,excused-attendance,Observability
+excused-attendance-X-026,RA2,P1,excused-attendance,Regression
+holiday-calendar-SC-002,RA2,P1,holiday-calendar,Browser E2E (Playwright)
+holiday-calendar-X-004,RA2,P1,holiday-calendar,Boundary
+holiday-calendar-X-005,RA2,P1,holiday-calendar,Functional
+holiday-calendar-X-010,RA2,P1,holiday-calendar,UI state
+holiday-calendar-X-020,RA2,P1,holiday-calendar,Observability
+holiday-calendar-X-022,RA2,P1,holiday-calendar,Regression
+holiday-calendar-CP6.4-H,RA2,P1,holiday-calendar,Functional
+holiday-calendar-CP6.4-B,RA2,P1,holiday-calendar,Boundary
+makeup-classes-SC-011,RA2,P1,makeup-classes,Preview
+makeup-classes-SC-012,RA2,P1,makeup-classes,Integration
+makeup-classes-SC-001-V2,RA2,P1,makeup-classes,Disposable DB + component
+makeup-classes-CP11.4-B,RA2,P1,makeup-classes,Boundary
+makeup-classes-Q7-003,RA2,P1,makeup-classes,Wording
+makeup-classes-Q7-004,RA2,P1,makeup-classes,Regression
+repeating-classes-SC-011,RA2,P1,repeating-classes,Preview
+repeating-classes-SC-012,RA2,P1,repeating-classes,Concurrency (hosted)
+repeating-classes-SC-001-V2,RA2,P1,repeating-classes,Unit + component
+repeating-classes-Q7-001,RA2,P1,repeating-classes,Permissions
+repeating-classes-Q7-005,RA2,P1,repeating-classes,Integration
+repeating-classes-Q7-006,RA2,P1,repeating-classes,Wording
+repeating-classes-Q7-007,RA2,P1,repeating-classes,Regression
+schedule-changes-SC-002,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-004,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-007,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-008,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-009,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-014,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-015,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-017,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-SC-020,RA2,P1,schedule-changes,Browser E2E (Playwright)
+schedule-changes-X-009,RA2,P1,schedule-changes,Concurrency
+schedule-changes-X-011,RA2,P1,schedule-changes,Failure/Recovery
+schedule-changes-X-014,RA2,P1,schedule-changes,UI state
+schedule-changes-X-026,RA2,P1,schedule-changes,Observability
+schedule-changes-X-028,RA2,P1,schedule-changes,Regression
+schedule-changes-X-029,RA2,P1,schedule-changes,Negative
+schedule-changes-X-030,RA2,P1,schedule-changes,Boundary
+schedule-changes-CP11.3-B,RA2,P1,schedule-changes,Boundary
+schedule-changes-CP11.3-N,RA2,P1,schedule-changes,Negative
+signal-attendance-SC-007,RA2,P1,signal-attendance,"Browser (Playwright, fictional backend)"
+signal-attendance-SC-008,RA2,P1,signal-attendance,"Browser (Playwright, fictional backend)"
+signal-attendance-SC-009,RA2,P1,signal-attendance,"Browser (Playwright, fictional backend)"
+signal-attendance-SC-010,RA2,P1,signal-attendance,"Browser (Playwright, fictional backend)"
+signal-attendance-SC-011,RA2,P1,signal-attendance,Manual (preview)
+signal-attendance-X-009,RA2,P1,signal-attendance,Concurrency
+signal-attendance-X-011,RA2,P1,signal-attendance,Failure/Recovery
+signal-attendance-X-014,RA2,P1,signal-attendance,UI state
+signal-attendance-X-024,RA2,P1,signal-attendance,Observability
+signal-attendance-X-026,RA2,P1,signal-attendance,Regression
+signal-attendance-X-027,RA2,P1,signal-attendance,Negative
+signal-attendance-X-028,RA2,P1,signal-attendance,Boundary
+smart-attendance-defaults-SC-002,RA2,P1,smart-attendance-defaults,Browser E2E (Playwright)
+smart-attendance-defaults-SC-003,RA2,P1,smart-attendance-defaults,Browser E2E (Playwright)
+smart-attendance-defaults-SC-004,RA2,P1,smart-attendance-defaults,Browser E2E (Playwright)
+smart-attendance-defaults-X-009,RA2,P1,smart-attendance-defaults,UI state
+smart-attendance-defaults-X-019,RA2,P1,smart-attendance-defaults,Observability
+smart-attendance-defaults-X-021,RA2,P1,smart-attendance-defaults,Regression
+smart-attendance-defaults-X-022,RA2,P1,smart-attendance-defaults,Negative
+smart-attendance-defaults-X-023,RA2,P1,smart-attendance-defaults,Boundary
+smart-attendance-defaults-X-024,RA2,P1,smart-attendance-defaults,Concurrency
+venue-reschedule-history-SC-009,RA2,P1,venue-reschedule-history,Preview
+venue-reschedule-history-SC-010,RA2,P1,venue-reschedule-history,Browser (fixture backend has no trigger)
+venue-reschedule-history-CP6.2-H,RA2,P1,venue-reschedule-history,Functional
+venue-reschedule-history-CP6.2-B,RA2,P1,venue-reschedule-history,Boundary
+venue-reschedule-history-Q7-003,RA2,P1,venue-reschedule-history,Integration
+venue-reschedule-history-Q7-004,RA2,P1,venue-reschedule-history,Wording
+venue-reschedule-history-Q7-005,RA2,P1,venue-reschedule-history,Regression
+class-announcements-X-022,RA2,P2,class-announcements,Localization/Time
+class-reminders-X-018,RA2,P2,class-reminders,Localization/Time
+class-reminders-X-029,RA2,P2,class-reminders,Negative / validation
+class-reminders-X-030,RA2,P2,class-reminders,Boundary
+core-classes-attendance-X-026,RA2,P2,core-classes-attendance,Localization/Time
+excused-attendance-X-027,RA2,P2,excused-attendance,Negative / validation
+excused-attendance-X-028,RA2,P2,excused-attendance,Boundary
+holiday-calendar-X-012,RA2,P2,holiday-calendar,Localization/Time
+holiday-calendar-X-023,RA2,P2,holiday-calendar,Integration
+holiday-calendar-X-025,RA2,P2,holiday-calendar,Concurrency
+schedule-changes-X-018,RA2,P2,schedule-changes,Localization/Time
+signal-attendance-X-016,RA2,P2,signal-attendance,Localization/Time
+smart-attendance-defaults-X-011,RA2,P2,smart-attendance-defaults,Localization/Time
+core-fees-X-003,RB1,P0,core-fees,Validation
+core-fees-X-006,RB1,P0,core-fees,Validation
+core-fees-X-009,RB1,P0,core-fees,Validation
+core-fees-X-020,RB1,P0,core-fees,Database/Integration
+core-fees-X-024,RB1,P0,core-fees,Failure/Recovery
+core-fees-X-027,RB1,P0,core-fees,Failure/Recovery
+core-fees-X-029,RB1,P0,core-fees,Localization/Time
+core-fees-X-039,RB1,P0,core-fees,Regression
+core-fees-X-041,RB1,P0,core-fees,Functional
+core-fees-X-042,RB1,P0,core-fees,Concurrency
+core-fees-X-043,RB1,P0,core-fees,Database/Integration
+core-roster-X-003,RB1,P0,core-roster,Validation
+core-roster-X-007,RB1,P0,core-roster,Validation
+core-roster-X-019,RB1,P0,core-roster,Validation
+core-roster-X-023,RB1,P0,core-roster,Validation
+core-roster-X-030,RB1,P0,core-roster,Database/Integration
+core-roster-X-034,RB1,P0,core-roster,Failure/Recovery
+core-roster-X-037,RB1,P0,core-roster,Failure/Recovery
+core-roster-X-047,RB1,P0,core-roster,Regression
+core-roster-X-053,RB1,P0,core-roster,Regression
+core-roster-scan-X-001,RB1,P0,core-roster-scan,Smoke
+core-roster-scan-X-002,RB1,P0,core-roster-scan,Functional
+core-roster-scan-X-003,RB1,P0,core-roster-scan,Validation
+core-roster-scan-X-006,RB1,P0,core-roster-scan,Validation
+core-roster-scan-X-010,RB1,P0,core-roster-scan,Validation
+core-roster-scan-X-017,RB1,P0,core-roster-scan,Database/Integration
+core-roster-scan-X-019,RB1,P0,core-roster-scan,Concurrency
+core-roster-scan-X-021,RB1,P0,core-roster-scan,Failure/Recovery
+core-roster-scan-X-024,RB1,P0,core-roster-scan,Failure/Recovery
+core-roster-scan-X-034,RB1,P0,core-roster-scan,Regression
+core-roster-scan-X-038,RB1,P0,core-roster-scan,Failure/Recovery
+fee-receipts-X-002,RB1,P0,fee-receipts,Functional
+fee-receipts-X-006,RB1,P0,fee-receipts,Database/Integration
+fee-receipts-X-008,RB1,P0,fee-receipts,Failure/Recovery
+fee-receipts-X-011,RB1,P0,fee-receipts,Functional
+fee-receipts-X-012,RB1,P0,fee-receipts,Localization/Time
+fee-receipts-X-022,RB1,P0,fee-receipts,Regression
+fee-reminders-X-001,RB1,P0,fee-reminders,Smoke
+fee-reminders-X-002,RB1,P0,fee-reminders,Functional
+fee-reminders-X-003,RB1,P0,fee-reminders,Validation
+fee-reminders-X-010,RB1,P0,fee-reminders,Database/Integration
+fee-reminders-X-012,RB1,P0,fee-reminders,Failure/Recovery
+fee-reminders-X-015,RB1,P0,fee-reminders,Functional
+fee-reminders-X-016,RB1,P0,fee-reminders,Localization/Time
+fee-reminders-X-026,RB1,P0,fee-reminders,Regression
+fee-reminders-X-002-V2,RB1,P0,fee-reminders,Functional
+leave-one-batch-X-001,RB1,P0,leave-one-batch,Smoke
+leave-one-batch-X-002,RB1,P0,leave-one-batch,Functional
+leave-one-batch-X-009,RB1,P0,leave-one-batch,Database/Integration
+leave-one-batch-X-013,RB1,P0,leave-one-batch,Failure/Recovery
+leave-one-batch-X-016,RB1,P0,leave-one-batch,Failure/Recovery
+leave-one-batch-X-026,RB1,P0,leave-one-batch,Regression
+leave-one-batch-X-028,RB1,P0,leave-one-batch,Validation
+needs-you-fees-overdue-X-002,RB1,P0,needs-you-fees-overdue,Functional
+needs-you-fees-overdue-X-006,RB1,P0,needs-you-fees-overdue,Database/Integration
+needs-you-fees-overdue-X-008,RB1,P0,needs-you-fees-overdue,Failure/Recovery
+needs-you-fees-overdue-X-010,RB1,P0,needs-you-fees-overdue,Localization/Time
+needs-you-fees-overdue-X-020,RB1,P0,needs-you-fees-overdue,Regression
+restore-archived-X-006,RB1,P0,restore-archived,Database/Integration
+restore-archived-X-010,RB1,P0,restore-archived,Failure/Recovery
+restore-archived-X-013,RB1,P0,restore-archived,Failure/Recovery
+restore-archived-X-023,RB1,P0,restore-archived,Regression
+restore-archived-X-025,RB1,P0,restore-archived,Validation
+restore-archived-X-026,RB1,P0,restore-archived,Validation
+restore-archived-X-026-V2,RB1,P0,restore-archived,Validation
+coach-v3-students-parity-SC-019,RB1,P1,coach-v3-students-parity,E2E
+coach-v3-students-parity-SC-020,RB1,P1,coach-v3-students-parity,E2E
+coach-v3-students-parity-SC-021,RB1,P1,coach-v3-students-parity,Pause
+coach-v3-students-parity-Q7-001,RB1,P1,coach-v3-students-parity,Negative
+coach-v3-students-parity-Q7-002,RB1,P1,coach-v3-students-parity,Boundary
+coach-v3-students-parity-Q7-003,RB1,P1,coach-v3-students-parity,Permissions
+coach-v3-students-parity-Q7-006,RB1,P1,coach-v3-students-parity,Data integrity
+coach-v3-students-parity-Q7-007,RB1,P1,coach-v3-students-parity,Resilience
+coach-v3-students-parity-Q7-008,RB1,P1,coach-v3-students-parity,Empty/loading/large
+coach-v3-students-parity-Q7-009,RB1,P1,coach-v3-students-parity,Concurrency
+coach-v3-students-parity-Q7-010,RB1,P1,coach-v3-students-parity,Integration
+coach-v3-students-parity-Q7-011,RB1,P1,coach-v3-students-parity,Wording
+coach-v3-students-parity-Q7-012,RB1,P1,coach-v3-students-parity,Regression
+coach-v3-students-parity-Q7-013,RB1,P1,coach-v3-students-parity,Recovery
+coach-w1-families-SC-013,RB1,P1,coach-w1-families,Browser
+coach-w1-families-SC-014,RB1,P1,coach-w1-families,Browser
+coach-w1-families-Q7-001,RB1,P1,coach-w1-families,Negative
+coach-w1-families-Q7-002,RB1,P1,coach-w1-families,Boundary
+coach-w1-families-Q7-003,RB1,P1,coach-w1-families,Permissions
+coach-w1-families-Q7-006,RB1,P1,coach-w1-families,Resilience
+coach-w1-families-Q7-007,RB1,P1,coach-w1-families,Empty/loading/large
+coach-w1-families-Q7-011,RB1,P1,coach-w1-families,Concurrency
+coach-w1-families-Q7-012,RB1,P1,coach-w1-families,Integration
+coach-w1-families-Q7-013,RB1,P1,coach-w1-families,Wording
+coach-w1-families-Q7-014,RB1,P1,coach-w1-families,Regression
+coach-w1-families-SC-015,RB1,P1,coach-w1-families,E2E
+coach-w1-families-SC-016,RB1,P1,coach-w1-families,E2E
+coach-w1-families-SC-017,RB1,P1,coach-w1-families,E2E
+coach-w1-families-SC-018,RB1,P1,coach-w1-families,E2E
+coach-w1-families-SC-020,RB1,P1,coach-w1-families,Manual
+coach-w3-money-SC-027,RB1,P1,coach-w3-money,Browser
+coach-w3-money-Q7-001,RB1,P1,coach-w3-money,Negative
+coach-w3-money-Q7-002,RB1,P1,coach-w3-money,Permissions
+coach-w3-money-Q7-004,RB1,P1,coach-w3-money,Resilience
+coach-w3-money-Q7-005,RB1,P1,coach-w3-money,Empty/loading/large
+coach-w3-money-Q7-009,RB1,P1,coach-w3-money,Concurrency
+coach-w3-money-Q7-010,RB1,P1,coach-w3-money,Regression
+core-fees-X-004,RB1,P1,core-fees,Boundary
+core-fees-X-005,RB1,P1,core-fees,Functional
+core-fees-X-007,RB1,P1,core-fees,Boundary
+core-fees-X-008,RB1,P1,core-fees,Functional
+core-fees-X-010,RB1,P1,core-fees,Boundary
+core-fees-X-011,RB1,P1,core-fees,Functional
+core-fees-X-014,RB1,P1,core-fees,Boundary
+core-fees-X-021,RB1,P1,core-fees,Database/Integration
+core-fees-X-023,RB1,P1,core-fees,Concurrency
+core-fees-X-025,RB1,P1,core-fees,Failure/Recovery
+core-fees-X-026,RB1,P1,core-fees,Database/Integration
+core-fees-X-028,RB1,P1,core-fees,UI state
+core-fees-X-038,RB1,P1,core-fees,Observability
+core-fees-X-040,RB1,P1,core-fees,Regression
+core-fees-X-045,RB1,P1,core-fees,Functional
+core-roster-X-004,RB1,P1,core-roster,Boundary
+core-roster-X-005,RB1,P1,core-roster,Functional
+core-roster-X-008,RB1,P1,core-roster,Boundary
+core-roster-X-009,RB1,P1,core-roster,Functional
+core-roster-X-012,RB1,P1,core-roster,Boundary
+core-roster-X-016,RB1,P1,core-roster,Boundary
+core-roster-X-017,RB1,P1,core-roster,Functional
+core-roster-X-020,RB1,P1,core-roster,Boundary
+core-roster-X-021,RB1,P1,core-roster,Functional
+core-roster-X-024,RB1,P1,core-roster,Boundary
+core-roster-X-025,RB1,P1,core-roster,Functional
+core-roster-X-031,RB1,P1,core-roster,Database/Integration
+core-roster-X-033,RB1,P1,core-roster,Concurrency
+core-roster-X-035,RB1,P1,core-roster,Failure/Recovery
+core-roster-X-036,RB1,P1,core-roster,Database/Integration
+core-roster-X-038,RB1,P1,core-roster,UI state
+core-roster-X-046,RB1,P1,core-roster,Observability
+core-roster-X-048,RB1,P1,core-roster,Regression
+core-roster-X-049,RB1,P1,core-roster,Validation
+core-roster-X-051,RB1,P1,core-roster,Functional
+core-roster-X-052,RB1,P1,core-roster,Boundary
+core-roster-scan-X-004,RB1,P1,core-roster-scan,Boundary
+core-roster-scan-X-005,RB1,P1,core-roster-scan,Functional
+core-roster-scan-X-007,RB1,P1,core-roster-scan,Boundary
+core-roster-scan-X-008,RB1,P1,core-roster-scan,Functional
+core-roster-scan-X-011,RB1,P1,core-roster-scan,Boundary
+core-roster-scan-X-012,RB1,P1,core-roster-scan,Functional
+core-roster-scan-X-018,RB1,P1,core-roster-scan,Database/Integration
+core-roster-scan-X-020,RB1,P1,core-roster-scan,Concurrency
+core-roster-scan-X-022,RB1,P1,core-roster-scan,Failure/Recovery
+core-roster-scan-X-023,RB1,P1,core-roster-scan,Database/Integration
+core-roster-scan-X-025,RB1,P1,core-roster-scan,UI state
+core-roster-scan-X-033,RB1,P1,core-roster-scan,Observability
+core-roster-scan-X-035,RB1,P1,core-roster-scan,Regression
+core-roster-scan-X-036,RB1,P1,core-roster-scan,Boundary
+core-roster-scan-X-037,RB1,P1,core-roster-scan,Validation
+core-roster-scan-X-040,RB1,P1,core-roster-scan,Validation
+fee-receipts-SC-001,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-SC-003,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-SC-009,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-SC-010,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-SC-011,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-SC-012,RB1,P1,fee-receipts,Browser E2E (Playwright)
+fee-receipts-X-007,RB1,P1,fee-receipts,Database/Integration
+fee-receipts-X-009,RB1,P1,fee-receipts,UI state
+fee-receipts-X-021,RB1,P1,fee-receipts,Observability
+fee-receipts-X-023,RB1,P1,fee-receipts,Regression
+fee-reminders-SC-005,RB1,P1,fee-reminders,Browser E2E (Playwright)
+fee-reminders-SC-006,RB1,P1,fee-reminders,Browser E2E (Playwright)
+fee-reminders-SC-007,RB1,P1,fee-reminders,Browser E2E (Playwright)
+fee-reminders-X-004,RB1,P1,fee-reminders,Boundary
+fee-reminders-X-005,RB1,P1,fee-reminders,Functional
+fee-reminders-X-011,RB1,P1,fee-reminders,Database/Integration
+fee-reminders-X-013,RB1,P1,fee-reminders,UI state
+fee-reminders-X-025,RB1,P1,fee-reminders,Observability
+fee-reminders-X-027,RB1,P1,fee-reminders,Regression
+fee-reminders-SC-001-V2,RB1,P1,fee-reminders,"Unit (Vitest, browserless)"
+fee-reminders-SC-002-V2,RB1,P1,fee-reminders,"Unit (Vitest, browserless)"
+fee-reminders-SC-003-V2,RB1,P1,fee-reminders,"Unit (Vitest, browserless)"
+fee-reminders-SC-004-V2,RB1,P1,fee-reminders,"Unit (Vitest, browserless)"
+fee-reminders-SC-005-V2,RB1,P1,fee-reminders,Browser E2E (Playwright)
+fees-v3-SC-001,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-002,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-003,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-004,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-005,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-006,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-007,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-008,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-009,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-010,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-011,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-012,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-013,RB1,P1,fees-v3-parity,Browser E2E (Playwright)
+fees-v3-SC-016,RB1,P1,fees-v3-parity,Hosted
+fees-v3-parity-Q7-001,RB1,P1,fees-v3-parity,Negative
+fees-v3-parity-Q7-002,RB1,P1,fees-v3-parity,Boundary
+fees-v3-parity-Q7-003,RB1,P1,fees-v3-parity,Permissions
+fees-v3-parity-Q7-006,RB1,P1,fees-v3-parity,Resilience
+fees-v3-parity-Q7-007,RB1,P1,fees-v3-parity,Empty/loading/large
+fees-v3-parity-Q7-010,RB1,P1,fees-v3-parity,Concurrency
+fees-v3-parity-Q7-011,RB1,P1,fees-v3-parity,Integration
+fees-v3-parity-Q7-012,RB1,P1,fees-v3-parity,Regression
+leave-one-batch-SC-003,RB1,P1,leave-one-batch,Happy
+leave-one-batch-SC-004,RB1,P1,leave-one-batch,Negative
+leave-one-batch-SC-005,RB1,P1,leave-one-batch,Failure/recovery
+leave-one-batch-SC-006,RB1,P1,leave-one-batch,Integration
+leave-one-batch-X-004,RB1,P1,leave-one-batch,Boundary
+leave-one-batch-X-010,RB1,P1,leave-one-batch,Database/Integration
+leave-one-batch-X-012,RB1,P1,leave-one-batch,Concurrency
+leave-one-batch-X-014,RB1,P1,leave-one-batch,Failure/Recovery
+leave-one-batch-X-015,RB1,P1,leave-one-batch,Database/Integration
+leave-one-batch-X-017,RB1,P1,leave-one-batch,UI state
+leave-one-batch-X-025,RB1,P1,leave-one-batch,Observability
+leave-one-batch-X-027,RB1,P1,leave-one-batch,Regression
+leave-one-batch-CP12.5-H,RB1,P1,leave-one-batch,Functional
+leave-one-batch-CP12.5-N,RB1,P1,leave-one-batch,Negative
+leave-one-batch-CP12.5-B,RB1,P1,leave-one-batch,Boundary
+leave-one-batch-CP12.5-F,RB1,P1,leave-one-batch,Failure/Recovery
+M2-41-SC-001,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-002,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-003,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-004,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-005,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-006,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-007,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-008,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-009,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-010,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-011,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-012,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-013,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-014,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-015,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-016,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-017,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-018,RB1,P1,needs-you-fees-overdue,Acceptance (locked)
+M2-41-SC-041,RB1,P1,needs-you-fees-overdue,Regression
+M2-41-SC-042,RB1,P1,needs-you-fees-overdue,Regression
+M2-41-SC-043,RB1,P1,needs-you-fees-overdue,Regression
+M2-41-SC-047,RB1,P1,needs-you-fees-overdue,Integration
+M2-41-SC-048,RB1,P1,needs-you-fees-overdue,Data integrity
+M2-41-SC-049,RB1,P1,needs-you-fees-overdue,Concurrency
+M2-41-SC-051,RB1,P1,needs-you-fees-overdue,Review
+needs-you-fees-overdue-X-007,RB1,P1,needs-you-fees-overdue,Database/Integration
+needs-you-fees-overdue-X-009,RB1,P1,needs-you-fees-overdue,UI state
+needs-you-fees-overdue-X-019,RB1,P1,needs-you-fees-overdue,Observability
+needs-you-fees-overdue-X-021,RB1,P1,needs-you-fees-overdue,Regression
+pause-resume-SC-002,RB1,P1,pause-resume,Database
+pause-resume-SC-003,RB1,P1,pause-resume,Database
+pause-resume-SC-004,RB1,P1,pause-resume,Database
+pause-resume-SC-005,RB1,P1,pause-resume,Database
+pause-resume-SC-006,RB1,P1,pause-resume,Database
+pause-resume-SC-007,RB1,P1,pause-resume,Database
+pause-resume-SC-008,RB1,P1,pause-resume,Database
+pause-resume-SC-009,RB1,P1,pause-resume,Database
+pause-resume-SC-010,RB1,P1,pause-resume,Database
+pause-resume-SC-011,RB1,P1,pause-resume,Database
+pause-resume-SC-012,RB1,P1,pause-resume,Database
+pause-resume-SC-013,RB1,P1,pause-resume,Database
+pause-resume-SC-014,RB1,P1,pause-resume,Database
+pause-resume-SC-015,RB1,P1,pause-resume,Database
+pause-resume-SC-016,RB1,P1,pause-resume,Database
+pause-resume-SC-017,RB1,P1,pause-resume,Database
+pause-resume-SC-018,RB1,P1,pause-resume,Database
+pause-resume-SC-019,RB1,P1,pause-resume,Database
+pause-resume-SC-020,RB1,P1,pause-resume,Database
+pause-resume-SC-021,RB1,P1,pause-resume,Database
+pause-resume-SC-022,RB1,P1,pause-resume,Database
+pause-resume-SC-023,RB1,P1,pause-resume,Database
+pause-resume-SC-025,RB1,P1,pause-resume,Unit
+pause-resume-SC-027,RB1,P1,pause-resume,Component
+pause-resume-SC-028,RB1,P1,pause-resume,Component
+pause-resume-SC-030,RB1,P1,pause-resume,Hosted
+pause-resume-SC-031,RB1,P1,pause-resume,Hosted
+pause-resume-Q7-001,RB1,P1,pause-resume,Negative
+pause-resume-Q7-002,RB1,P1,pause-resume,Boundary
+pause-resume-Q7-003,RB1,P1,pause-resume,Permissions
+pause-resume-Q7-006,RB1,P1,pause-resume,Resilience
+pause-resume-Q7-007,RB1,P1,pause-resume,Empty/loading/large
+pause-resume-Q7-010,RB1,P1,pause-resume,Concurrency
+pause-resume-Q7-011,RB1,P1,pause-resume,Integration
+pause-resume-Q7-012,RB1,P1,pause-resume,Wording
+pause-resume-Q7-013,RB1,P1,pause-resume,Regression
+pause-resume-Q7-014,RB1,P1,pause-resume,Recovery
+restore-archived-SC-005,RB1,P1,restore-archived,Failure/recovery
+restore-archived-SC-006,RB1,P1,restore-archived,Happy
+restore-archived-SC-007,RB1,P1,restore-archived,Negative
+restore-archived-SC-008,RB1,P1,restore-archived,Integration
+restore-archived-X-007,RB1,P1,restore-archived,Database/Integration
+restore-archived-X-009,RB1,P1,restore-archived,Concurrency
+restore-archived-X-011,RB1,P1,restore-archived,Failure/Recovery
+restore-archived-X-012,RB1,P1,restore-archived,Database/Integration
+restore-archived-X-014,RB1,P1,restore-archived,UI state
+restore-archived-X-022,RB1,P1,restore-archived,Observability
+restore-archived-X-024,RB1,P1,restore-archived,Regression
+restore-archived-X-027,RB1,P1,restore-archived,Boundary
+restore-archived-SC-003-V2,RB1,P1,restore-archived,Data integrity
+restore-archived-SC-007-V2,RB1,P1,restore-archived,Negative
+core-fees-X-030,RB1,P2,core-fees,Localization/Time
+fee-receipts-X-013,RB1,P2,fee-receipts,Localization/Time
+fee-receipts-X-025,RB1,P2,fee-receipts,Boundary
+fee-reminders-X-017,RB1,P2,fee-reminders,Localization/Time
+fee-reminders-X-028,RB1,P2,fee-reminders,Concurrency
+needs-you-fees-overdue-X-011,RB1,P2,needs-you-fees-overdue,Localization/Time
+coach-plus-class-share-X-001,RB2,P0,coach-plus-class-share,Smoke
+coach-plus-class-share-X-002,RB2,P0,coach-plus-class-share,Functional
+coach-plus-class-share-X-003,RB2,P0,coach-plus-class-share,Validation
+coach-plus-class-share-X-010,RB2,P0,coach-plus-class-share,Concurrency
+coach-plus-class-share-X-012,RB2,P0,coach-plus-class-share,Failure/Recovery
+coach-plus-class-share-X-015,RB2,P0,coach-plus-class-share,Failure/Recovery
+coach-plus-class-share-X-018,RB2,P0,coach-plus-class-share,Functional
+coach-plus-class-share-X-019,RB2,P0,coach-plus-class-share,Localization/Time
+coach-plus-class-share-X-029,RB2,P0,coach-plus-class-share,Regression
+coach-plus-coach-page-X-003,RB2,P0,coach-plus-coach-page,Validation
+coach-plus-coach-page-X-011,RB2,P0,coach-plus-coach-page,Validation
+coach-plus-coach-page-X-019,RB2,P0,coach-plus-coach-page,Validation
+coach-plus-coach-page-X-030,RB2,P0,coach-plus-coach-page,Failure/Recovery
+coach-plus-coach-page-X-033,RB2,P0,coach-plus-coach-page,Failure/Recovery
+coach-plus-coach-page-X-036,RB2,P0,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-045,RB2,P0,coach-plus-coach-page,Regression
+coach-plus-coach-page-X-055,RB2,P0,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-057,RB2,P0,coach-plus-coach-page,Failure/Recovery
+coach-spotlight-X-002,RB2,P0,coach-spotlight,Functional
+coach-spotlight-X-006,RB2,P0,coach-spotlight,Database/Integration
+coach-spotlight-X-008,RB2,P0,coach-spotlight,Failure/Recovery
+coach-spotlight-X-010,RB2,P0,coach-spotlight,Localization/Time
+coach-spotlight-X-020,RB2,P0,coach-spotlight,Regression
+coach-spotlight-V4-S-18,RB2,P0,coach-spotlight,Functional
+core-academy-onboarding-X-014,RB2,P0,core-academy-onboarding,Database/Integration
+core-academy-onboarding-X-016,RB2,P0,core-academy-onboarding,Concurrency
+core-academy-onboarding-X-018,RB2,P0,core-academy-onboarding,Failure/Recovery
+core-academy-onboarding-X-021,RB2,P0,core-academy-onboarding,Failure/Recovery
+core-academy-onboarding-X-031,RB2,P0,core-academy-onboarding,Regression
+provider-listing-publish-X-002,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-003,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-004,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-005,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-006,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-007,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-008,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-009,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-010,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-011,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-012,RB2,P0,provider-listing-publish,Acceptance
+provider-listing-publish-X-014,RB2,P0,provider-listing-publish,Functional
+provider-listing-publish-X-015,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-019,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-023,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-027,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-031,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-035,RB2,P0,provider-listing-publish,Validation
+provider-listing-publish-X-042,RB2,P0,provider-listing-publish,Database/Integration
+provider-listing-publish-X-044,RB2,P0,provider-listing-publish,Concurrency
+provider-listing-publish-X-046,RB2,P0,provider-listing-publish,Failure/Recovery
+provider-listing-publish-X-049,RB2,P0,provider-listing-publish,Failure/Recovery
+provider-listing-publish-X-059,RB2,P0,provider-listing-publish,Regression
+provider-profile-verification-X-003,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-008,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-009,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-010,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-011,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-012,RB2,P0,provider-profile-verification,Acceptance
+provider-profile-verification-X-019,RB2,P0,provider-profile-verification,Validation
+provider-profile-verification-X-033,RB2,P0,provider-profile-verification,Database/Integration
+provider-profile-verification-X-037,RB2,P0,provider-profile-verification,Failure/Recovery
+provider-profile-verification-X-040,RB2,P0,provider-profile-verification,Failure/Recovery
+provider-profile-verification-X-050,RB2,P0,provider-profile-verification,Regression
+quick-start-safety-card-X-017,RB2,P0,quick-start-safety-card,Database/Integration
+quick-start-safety-card-X-021,RB2,P0,quick-start-safety-card,Failure/Recovery
+quick-start-safety-card-X-024,RB2,P0,quick-start-safety-card,Failure/Recovery
+quick-start-safety-card-X-026,RB2,P0,quick-start-safety-card,Localization/Time
+quick-start-safety-card-X-036,RB2,P0,quick-start-safety-card,Regression
+trial-requests-X-011,RB2,P0,trial-requests,Validation
+trial-requests-X-018,RB2,P0,trial-requests,Concurrency
+trial-requests-X-020,RB2,P0,trial-requests,Failure/Recovery
+trial-requests-X-023,RB2,P0,trial-requests,Failure/Recovery
+trial-requests-X-026,RB2,P0,trial-requests,Functional
+trial-requests-X-027,RB2,P0,trial-requests,Localization/Time
+trial-requests-X-037,RB2,P0,trial-requests,Regression
+trial-requests-X-040,RB2,P0,trial-requests,Functional
+coach-plus-trial-waitlist-X-003,RB2,P0,trial-requests,Validation
+coach-plus-trial-waitlist-X-007,RB2,P0,trial-requests,Validation
+coach-plus-trial-waitlist-X-014,RB2,P0,trial-requests,Concurrency
+coach-plus-trial-waitlist-X-016,RB2,P0,trial-requests,Failure/Recovery
+coach-plus-trial-waitlist-X-019,RB2,P0,trial-requests,Failure/Recovery
+coach-plus-trial-waitlist-X-022,RB2,P0,trial-requests,Functional
+coach-plus-trial-waitlist-X-023,RB2,P0,trial-requests,Localization/Time
+coach-plus-trial-waitlist-X-033,RB2,P0,trial-requests,Regression
+trial-requests-X-040-V2,RB2,P0,trial-requests,Functional
+trial-requests-X-002-V2,RB2,P0,trial-requests,Functional
+coach-plus-class-share-SC-001,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-002,RB2,P1,coach-plus-class-share,Data integrity
+coach-plus-class-share-SC-003,RB2,P1,coach-plus-class-share,Regression
+coach-plus-class-share-SC-004,RB2,P1,coach-plus-class-share,Negative
+coach-plus-class-share-SC-019,RB2,P1,coach-plus-class-share,Data integrity
+coach-plus-class-share-SC-022,RB2,P1,coach-plus-class-share,Reliability
+coach-plus-class-share-SC-024,RB2,P1,coach-plus-class-share,Concurrency
+coach-plus-class-share-SC-025,RB2,P1,coach-plus-class-share,Failure/recovery
+coach-plus-class-share-SC-026,RB2,P1,coach-plus-class-share,Failure/recovery
+coach-plus-class-share-SC-041,RB2,P1,coach-plus-class-share,Integration
+coach-plus-class-share-SC-043,RB2,P1,coach-plus-class-share,Reliability
+coach-plus-class-share-SC-052,RB2,P1,coach-plus-class-share,Integration
+coach-plus-class-share-SC-060,RB2,P1,coach-plus-class-share,Regression
+coach-plus-class-share-SC-061,RB2,P1,coach-plus-class-share,Observability
+coach-plus-class-share-X-004,RB2,P1,coach-plus-class-share,Boundary
+coach-plus-class-share-X-005,RB2,P1,coach-plus-class-share,Functional
+coach-plus-class-share-X-011,RB2,P1,coach-plus-class-share,Concurrency
+coach-plus-class-share-X-013,RB2,P1,coach-plus-class-share,Failure/Recovery
+coach-plus-class-share-X-014,RB2,P1,coach-plus-class-share,Database/Integration
+coach-plus-class-share-X-016,RB2,P1,coach-plus-class-share,UI state
+coach-plus-class-share-X-028,RB2,P1,coach-plus-class-share,Observability
+coach-plus-class-share-X-030,RB2,P1,coach-plus-class-share,Regression
+coach-plus-class-share-SC-005-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-006-V2,RB2,P1,coach-plus-class-share,Boundary
+coach-plus-class-share-SC-007-V2,RB2,P1,coach-plus-class-share,Negative
+coach-plus-class-share-SC-012-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-013-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-014-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-015-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-016-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-SC-017-V2,RB2,P1,coach-plus-class-share,Boundary
+coach-plus-class-share-SC-050-V2,RB2,P1,coach-plus-class-share,Happy
+coach-plus-class-share-CP7.4-H,RB2,P1,coach-plus-class-share,Functional
+coach-plus-class-share-CP7.4-N,RB2,P1,coach-plus-class-share,Negative
+coach-plus-class-share-CP7.4-B,RB2,P1,coach-plus-class-share,Boundary
+coach-plus-class-share-CP7.4-F,RB2,P1,coach-plus-class-share,Failure/Recovery
+coach-plus-class-share-CP8.1-N,RB2,P1,coach-plus-class-share,Negative
+coach-plus-class-share-CP8.1-H,RB2,P1,coach-plus-class-share,Functional
+coach-plus-coach-page-CP-12,RB2,P1,coach-plus-coach-page,Failure/Recovery
+coach-plus-coach-page-CP-13,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-CP-14,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-CP-H1,RB2,P1,coach-plus-coach-page,Database/Integration
+coach-plus-coach-page-X-004,RB2,P1,coach-plus-coach-page,Boundary
+coach-plus-coach-page-X-005,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-012,RB2,P1,coach-plus-coach-page,Boundary
+coach-plus-coach-page-X-013,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-016,RB2,P1,coach-plus-coach-page,Boundary
+coach-plus-coach-page-X-017,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-020,RB2,P1,coach-plus-coach-page,Boundary
+coach-plus-coach-page-X-021,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-X-027,RB2,P1,coach-plus-coach-page,Database/Integration
+coach-plus-coach-page-X-029,RB2,P1,coach-plus-coach-page,Concurrency
+coach-plus-coach-page-X-031,RB2,P1,coach-plus-coach-page,Failure/Recovery
+coach-plus-coach-page-X-032,RB2,P1,coach-plus-coach-page,Database/Integration
+coach-plus-coach-page-X-034,RB2,P1,coach-plus-coach-page,UI state
+coach-plus-coach-page-X-044,RB2,P1,coach-plus-coach-page,Observability
+coach-plus-coach-page-X-046,RB2,P1,coach-plus-coach-page,Regression
+coach-plus-coach-page-X-058,RB2,P1,coach-plus-coach-page,Regression
+coach-plus-coach-page-CP4.1-H,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-CP8.2-H,RB2,P1,coach-plus-coach-page,Functional
+coach-plus-coach-page-CP8.2-B,RB2,P1,coach-plus-coach-page,Boundary
+coach-plus-coach-page-CP8.2-N,RB2,P1,coach-plus-coach-page,Negative
+coach-plus-coach-page-CP8.2-F,RB2,P1,coach-plus-coach-page,Failure/Recovery
+M2-18-SC-001,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-002,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-003,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-004,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-005,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-006,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-007,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-008,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-009,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-010,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-011,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-012,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-013,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-014,RB2,P1,coach-spotlight,Acceptance (locked)
+M2-18-SC-029,RB2,P1,coach-spotlight,Regression
+M2-18-SC-033,RB2,P1,coach-spotlight,Integration
+M2-18-SC-034,RB2,P1,coach-spotlight,Concurrency
+M2-18-SC-035,RB2,P1,coach-spotlight,Review
+coach-spotlight-X-007,RB2,P1,coach-spotlight,Database/Integration
+coach-spotlight-X-009,RB2,P1,coach-spotlight,UI state
+coach-spotlight-X-019,RB2,P1,coach-spotlight,Observability
+coach-spotlight-X-021,RB2,P1,coach-spotlight,Regression
+coach-w4-business-Q7-001,RB2,P1,coach-w4-business,Negative
+coach-w4-business-Q7-002,RB2,P1,coach-w4-business,Boundary
+coach-w4-business-Q7-006,RB2,P1,coach-w4-business,Resilience
+coach-w4-business-Q7-007,RB2,P1,coach-w4-business,Empty/loading/large
+coach-w4-business-Q7-012,RB2,P1,coach-w4-business,Integration
+coach-w4-business-Q7-013,RB2,P1,coach-w4-business,Wording
+coach-w4-business-Q7-014,RB2,P1,coach-w4-business,Regression
+coach-w4-business-Q7-015,RB2,P1,coach-w4-business,Recovery
+core-academy-onboarding-X-005,RB2,P1,core-academy-onboarding,Functional
+core-academy-onboarding-X-008,RB2,P1,core-academy-onboarding,Boundary
+core-academy-onboarding-X-017,RB2,P1,core-academy-onboarding,Concurrency
+core-academy-onboarding-X-019,RB2,P1,core-academy-onboarding,Failure/Recovery
+core-academy-onboarding-X-020,RB2,P1,core-academy-onboarding,Database/Integration
+core-academy-onboarding-X-022,RB2,P1,core-academy-onboarding,UI state
+core-academy-onboarding-X-030,RB2,P1,core-academy-onboarding,Observability
+core-academy-onboarding-X-032,RB2,P1,core-academy-onboarding,Regression
+provider-listing-publish-X-016,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-017,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-020,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-021,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-024,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-025,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-028,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-029,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-032,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-033,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-036,RB2,P1,provider-listing-publish,Boundary
+provider-listing-publish-X-037,RB2,P1,provider-listing-publish,Functional
+provider-listing-publish-X-043,RB2,P1,provider-listing-publish,Database/Integration
+provider-listing-publish-X-045,RB2,P1,provider-listing-publish,Concurrency
+provider-listing-publish-X-047,RB2,P1,provider-listing-publish,Failure/Recovery
+provider-listing-publish-X-048,RB2,P1,provider-listing-publish,Database/Integration
+provider-listing-publish-X-050,RB2,P1,provider-listing-publish,UI state
+provider-listing-publish-X-058,RB2,P1,provider-listing-publish,Observability
+provider-listing-publish-X-060,RB2,P1,provider-listing-publish,Regression
+provider-listing-publish-CP4.3-B,RB2,P1,provider-listing-publish,Boundary
+provider-profile-verification-X-016,RB2,P1,provider-profile-verification,Boundary
+provider-profile-verification-X-020,RB2,P1,provider-profile-verification,Boundary
+provider-profile-verification-X-021,RB2,P1,provider-profile-verification,Functional
+provider-profile-verification-X-024,RB2,P1,provider-profile-verification,Boundary
+provider-profile-verification-X-025,RB2,P1,provider-profile-verification,Functional
+provider-profile-verification-X-028,RB2,P1,provider-profile-verification,Boundary
+provider-profile-verification-X-029,RB2,P1,provider-profile-verification,Functional
+provider-profile-verification-X-034,RB2,P1,provider-profile-verification,Database/Integration
+provider-profile-verification-X-036,RB2,P1,provider-profile-verification,Concurrency
+provider-profile-verification-X-038,RB2,P1,provider-profile-verification,Failure/Recovery
+provider-profile-verification-X-039,RB2,P1,provider-profile-verification,Database/Integration
+provider-profile-verification-X-041,RB2,P1,provider-profile-verification,UI state
+provider-profile-verification-X-049,RB2,P1,provider-profile-verification,Observability
+provider-profile-verification-X-051,RB2,P1,provider-profile-verification,Regression
+provider-profile-verification-CP2.3-H,RB2,P1,provider-profile-verification,Functional
+provider-profile-verification-CP2.3-F,RB2,P1,provider-profile-verification,Failure/Recovery
+quick-start-safety-card-SC-006,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-007,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-008,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-009,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-011,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-012,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-013,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-SC-019,RB2,P1,quick-start-safety-card,Unit + Browser (fixture backend)
+quick-start-safety-card-SC-022,RB2,P1,quick-start-safety-card,Independent review
+quick-start-safety-card-X-004,RB2,P1,quick-start-safety-card,Boundary
+quick-start-safety-card-X-005,RB2,P1,quick-start-safety-card,Functional
+quick-start-safety-card-X-008,RB2,P1,quick-start-safety-card,Boundary
+quick-start-safety-card-X-009,RB2,P1,quick-start-safety-card,Functional
+quick-start-safety-card-X-022,RB2,P1,quick-start-safety-card,Failure/Recovery
+quick-start-safety-card-X-023,RB2,P1,quick-start-safety-card,Database/Integration
+quick-start-safety-card-X-025,RB2,P1,quick-start-safety-card,UI state
+quick-start-safety-card-X-035,RB2,P1,quick-start-safety-card,Observability
+quick-start-safety-card-X-037,RB2,P1,quick-start-safety-card,Regression
+quick-start-safety-card-SC-001-V2,RB2,P1,quick-start-safety-card,Unit
+quick-start-safety-card-SC-002-V2,RB2,P1,quick-start-safety-card,Unit
+quick-start-safety-card-SC-012-V2,RB2,P1,quick-start-safety-card,Browser (fixture backend)
+quick-start-safety-card-CP2.2-H,RB2,P1,quick-start-safety-card,Functional
+quick-start-safety-card-CP2.2-N,RB2,P1,quick-start-safety-card,Negative
+quick-start-safety-card-CP2.2-F,RB2,P1,quick-start-safety-card,Failure/Recovery
+quick-start-safety-card-CP7.2-H,RB2,P1,quick-start-safety-card,Functional
+trial-enrolment-SC-011,RB2,P1,trial-enrolment,Browser (fixture backend)
+trial-enrolment-SC-001-V2,RB2,P1,trial-enrolment,Unit + component + disposable DB
+trial-enrolment-SC-002-V2,RB2,P1,trial-enrolment,Disposable DB
+trial-enrolment-SC-003-V2,RB2,P1,trial-enrolment,Disposable DB + component
+trial-enrolment-SC-005-V2,RB2,P1,trial-enrolment,Disposable DB
+trial-enrolment-SC-006-V2,RB2,P1,trial-enrolment,Disposable DB
+trial-enrolment-Q7-001,RB2,P1,trial-enrolment,Boundary
+trial-enrolment-Q7-002,RB2,P1,trial-enrolment,Permissions
+trial-enrolment-Q7-005,RB2,P1,trial-enrolment,Resilience
+trial-enrolment-Q7-006,RB2,P1,trial-enrolment,Concurrency
+trial-enrolment-Q7-007,RB2,P1,trial-enrolment,Integration
+trial-enrolment-Q7-008,RB2,P1,trial-enrolment,Wording
+trial-enrolment-Q7-009,RB2,P1,trial-enrolment,Regression
+trial-guards-SC-027,RB2,P1,trial-guards,Playwright fixture
+trial-guards-Q7-005,RB2,P1,trial-guards,Concurrency
+trial-guards-Q7-006,RB2,P1,trial-guards,Integration
+trial-guards-Q7-007,RB2,P1,trial-guards,Wording
+trial-requests-SC-001,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-002,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-003,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-004,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-005,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-006,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-010,RB2,P1,trial-requests,Real WhatsApp send
+trial-requests-X-004,RB2,P1,trial-requests,Boundary
+trial-requests-X-005,RB2,P1,trial-requests,Functional
+trial-requests-X-008,RB2,P1,trial-requests,Boundary
+trial-requests-X-009,RB2,P1,trial-requests,Functional
+trial-requests-X-012,RB2,P1,trial-requests,Boundary
+trial-requests-X-013,RB2,P1,trial-requests,Functional
+trial-requests-X-021,RB2,P1,trial-requests,Failure/Recovery
+trial-requests-X-022,RB2,P1,trial-requests,Database/Integration
+trial-requests-X-024,RB2,P1,trial-requests,UI state
+trial-requests-X-036,RB2,P1,trial-requests,Observability
+trial-requests-X-038,RB2,P1,trial-requests,Regression
+trial-requests-X-041,RB2,P1,trial-requests,Concurrency
+coach-plus-trial-waitlist-X-004,RB2,P1,trial-requests,Boundary
+coach-plus-trial-waitlist-X-005,RB2,P1,trial-requests,Functional
+coach-plus-trial-waitlist-X-008,RB2,P1,trial-requests,Boundary
+coach-plus-trial-waitlist-X-009,RB2,P1,trial-requests,Functional
+coach-plus-trial-waitlist-X-015,RB2,P1,trial-requests,Concurrency
+coach-plus-trial-waitlist-X-017,RB2,P1,trial-requests,Failure/Recovery
+coach-plus-trial-waitlist-X-018,RB2,P1,trial-requests,Database/Integration
+coach-plus-trial-waitlist-X-020,RB2,P1,trial-requests,UI state
+coach-plus-trial-waitlist-X-032,RB2,P1,trial-requests,Observability
+coach-plus-trial-waitlist-X-034,RB2,P1,trial-requests,Regression
+coach-plus-trial-waitlist-X-036,RB2,P1,trial-requests,Concurrency
+trial-requests-SC-001-V2,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-003-V2,RB2,P1,trial-requests,Browser (fixture backend)
+trial-requests-SC-004-V2,RB2,P1,trial-requests,Browser (fixture backend)
+coach-plus-trial-waitlist-X-036-V2,RB2,P1,trial-requests,Concurrency
+trial-requests-CP4.2-B,RB2,P1,trial-requests,Boundary
+trial-requests-CP4.2-N,RB2,P1,trial-requests,Negative
+trial-requests-CP4.2-F,RB2,P1,trial-requests,Failure/Recovery
+trial-requests-CP5.4-H,RB2,P1,trial-requests,Functional
+trial-requests-CP5.4-N,RB2,P1,trial-requests,Negative
+trial-requests-CP5.4-B,RB2,P1,trial-requests,Boundary
+coach-plus-class-share-X-020,RB2,P2,coach-plus-class-share,Localization/Time
+coach-spotlight-X-011,RB2,P2,coach-spotlight,Localization/Time
+quick-start-safety-card-X-027,RB2,P2,quick-start-safety-card,Localization/Time
+trial-requests-X-028,RB2,P2,trial-requests,Localization/Time
+coach-plus-trial-waitlist-X-024,RB2,P2,trial-requests,Localization/Time
+attendance-patterns-X-001,RB3,P0,attendance-patterns,Smoke
+attendance-patterns-X-002,RB3,P0,attendance-patterns,Functional
+attendance-patterns-X-006,RB3,P0,attendance-patterns,Database/Integration
+attendance-patterns-X-008,RB3,P0,attendance-patterns,Failure/Recovery
+attendance-patterns-X-011,RB3,P0,attendance-patterns,Functional
+attendance-patterns-X-012,RB3,P0,attendance-patterns,Localization/Time
+attendance-patterns-X-022,RB3,P0,attendance-patterns,Regression
+coach-plus-child-card-X-001,RB3,P0,child-card,Smoke
+coach-plus-child-card-X-002,RB3,P0,child-card,Functional
+coach-plus-child-card-X-003,RB3,P0,child-card,Validation
+coach-plus-child-card-X-009,RB3,P0,child-card,Failure/Recovery
+coach-plus-child-card-X-012,RB3,P0,child-card,Functional
+coach-plus-child-card-X-013,RB3,P0,child-card,Localization/Time
+coach-plus-child-card-X-023,RB3,P0,child-card,Regression
+coach-plus-child-card-X-025,RB3,P0,child-card,Functional
+coach-plus-child-card-X-002-V2,RB3,P0,child-card,Functional
+child-progress-timeline-X-001,RB3,P0,child-progress-timeline,Smoke
+child-progress-timeline-X-002,RB3,P0,child-progress-timeline,Functional
+child-progress-timeline-X-006,RB3,P0,child-progress-timeline,Failure/Recovery
+child-progress-timeline-X-008,RB3,P0,child-progress-timeline,Localization/Time
+child-progress-timeline-X-018,RB3,P0,child-progress-timeline,Regression
+core-profile-photos-X-001,RB3,P0,core-profile-photos,Smoke
+core-profile-photos-X-002,RB3,P0,core-profile-photos,Functional
+core-profile-photos-X-003,RB3,P0,core-profile-photos,Validation
+core-profile-photos-X-009,RB3,P0,core-profile-photos,Database/Integration
+core-profile-photos-X-011,RB3,P0,core-profile-photos,Concurrency
+core-profile-photos-X-013,RB3,P0,core-profile-photos,Failure/Recovery
+core-profile-photos-X-016,RB3,P0,core-profile-photos,Failure/Recovery
+core-profile-photos-X-026,RB3,P0,core-profile-photos,Regression
+core-whatsapp-share-X-001,RB3,P0,core-whatsapp-share,Smoke
+core-whatsapp-share-X-002,RB3,P0,core-whatsapp-share,Functional
+core-whatsapp-share-X-003,RB3,P0,core-whatsapp-share,Validation
+core-whatsapp-share-X-007,RB3,P0,core-whatsapp-share,Validation
+core-whatsapp-share-X-014,RB3,P0,core-whatsapp-share,Failure/Recovery
+core-whatsapp-share-X-017,RB3,P0,core-whatsapp-share,Functional
+core-whatsapp-share-X-026,RB3,P0,core-whatsapp-share,Regression
+core-whatsapp-share-X-028,RB3,P0,core-whatsapp-share,Functional
+monthly-progress-report-X-001,RB3,P0,monthly-progress-report,Smoke
+monthly-progress-report-X-002,RB3,P0,monthly-progress-report,Functional
+monthly-progress-report-X-003,RB3,P0,monthly-progress-report,Validation
+monthly-progress-report-X-009,RB3,P0,monthly-progress-report,Database/Integration
+monthly-progress-report-X-011,RB3,P0,monthly-progress-report,Failure/Recovery
+monthly-progress-report-X-014,RB3,P0,monthly-progress-report,Functional
+monthly-progress-report-X-015,RB3,P0,monthly-progress-report,Localization/Time
+monthly-progress-report-X-025,RB3,P0,monthly-progress-report,Regression
+safety-notes-X-001,RB3,P0,safety-notes,Smoke
+safety-notes-X-002,RB3,P0,safety-notes,Functional
+safety-notes-X-003,RB3,P0,safety-notes,Validation
+safety-notes-X-010,RB3,P0,safety-notes,Database/Integration
+safety-notes-X-012,RB3,P0,safety-notes,Concurrency
+safety-notes-X-014,RB3,P0,safety-notes,Failure/Recovery
+safety-notes-X-017,RB3,P0,safety-notes,Failure/Recovery
+safety-notes-X-027,RB3,P0,safety-notes,Regression
+teaching-path-X-001,RB3,P0,teaching-path,Smoke
+teaching-path-X-002,RB3,P0,teaching-path,Functional
+teaching-path-X-003,RB3,P0,teaching-path,Validation
+teaching-path-X-010,RB3,P0,teaching-path,Database/Integration
+teaching-path-X-012,RB3,P0,teaching-path,Concurrency
+teaching-path-X-014,RB3,P0,teaching-path,Failure/Recovery
+teaching-path-X-017,RB3,P0,teaching-path,Failure/Recovery
+teaching-path-X-020,RB3,P0,teaching-path,Functional
+teaching-path-X-029,RB3,P0,teaching-path,Regression
+web-push-X-001,RB3,P0,web-push,Smoke
+web-push-X-002,RB3,P0,web-push,Functional
+web-push-X-006,RB3,P0,web-push,Database/Integration
+web-push-X-008,RB3,P0,web-push,Concurrency
+web-push-X-010,RB3,P0,web-push,Failure/Recovery
+web-push-X-013,RB3,P0,web-push,Failure/Recovery
+web-push-X-016,RB3,P0,web-push,Functional
+web-push-X-025,RB3,P0,web-push,Regression
+academy-reports-CP13.2-H,RB3,P1,academy-reports,Functional
+academy-reports-Q7-001,RB3,P1,academy-reports,Negative
+academy-reports-Q7-003,RB3,P1,academy-reports,Data integrity
+academy-reports-Q7-006,RB3,P1,academy-reports,Concurrency
+academy-reports-Q7-007,RB3,P1,academy-reports,Integration
+academy-reports-Q7-008,RB3,P1,academy-reports,Wording
+academy-reports-Q7-009,RB3,P1,academy-reports,Regression
+account-export-closure-SC-008,RB3,P1,account-export-closure,Hosted
+account-export-closure-CP14.3-H,RB3,P1,account-export-closure,Functional
+account-export-closure-CP14.3-N,RB3,P1,account-export-closure,Negative
+account-export-closure-Q7-001,RB3,P1,account-export-closure,Boundary
+account-export-closure-Q7-004,RB3,P1,account-export-closure,Empty/loading/large
+account-export-closure-Q7-007,RB3,P1,account-export-closure,Concurrency
+account-export-closure-Q7-008,RB3,P1,account-export-closure,Integration
+account-export-closure-Q7-009,RB3,P1,account-export-closure,Wording
+account-export-closure-Q7-010,RB3,P1,account-export-closure,Regression
+attendance-patterns-SC-002,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-SC-004,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-SC-010,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-SC-012,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-SC-013,RB3,P1,attendance-patterns,"Unit (Vitest, browserless)"
+attendance-patterns-SC-014,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-SC-015,RB3,P1,attendance-patterns,Browser E2E (Playwright)
+attendance-patterns-X-007,RB3,P1,attendance-patterns,Database/Integration
+attendance-patterns-X-009,RB3,P1,attendance-patterns,UI state
+attendance-patterns-X-021,RB3,P1,attendance-patterns,Observability
+attendance-patterns-X-023,RB3,P1,attendance-patterns,Regression
+checkins-reports-settings-Q7-003,RB3,P1,checkins-reports-settings,Concurrency
+checkins-reports-settings-Q7-004,RB3,P1,checkins-reports-settings,Regression
+child-card-SC-008,RB3,P1,child-card,Browser (fixture backend)
+child-card-SC-009,RB3,P1,child-card,Browser (fixture backend)
+child-card-SC-010,RB3,P1,child-card,Real WhatsApp send to the one guardian
+child-card-SC-013,RB3,P1,child-card,Boundary
+coach-plus-child-card-X-004,RB3,P1,child-card,Boundary
+coach-plus-child-card-X-005,RB3,P1,child-card,Functional
+coach-plus-child-card-X-010,RB3,P1,child-card,UI state
+coach-plus-child-card-X-022,RB3,P1,child-card,Observability
+coach-plus-child-card-X-024,RB3,P1,child-card,Regression
+child-card-SC-002-V2,RB3,P1,child-card,Unit
+child-card-SC-003-V2,RB3,P1,child-card,Unit
+child-card-SC-008-V2,RB3,P1,child-card,Browser (fixture backend)
+child-card-SC-016-V2,RB3,P1,child-card,Negative
+child-card-SC-004-V2,RB3,P1,child-card,Unit
+child-card-SC-006-V2,RB3,P1,child-card,Unit
+child-card-SC-007-V2,RB3,P1,child-card,Unit
+child-card-CP9.1-B,RB3,P1,child-card,Boundary
+child-card-CP9.1-F,RB3,P1,child-card,Failure/Recovery
+child-card-CP9.2-H,RB3,P1,child-card,Functional
+child-card-CP9.2-D,RB3,P1,child-card,Data integrity
+child-card-SC-B5-5,RB3,P1,child-card,Boundary
+child-progress-timeline-SC-002,RB3,P1,child-progress-timeline,Browser E2E (Playwright)
+child-progress-timeline-SC-005,RB3,P1,child-progress-timeline,Browser E2E (Playwright)
+child-progress-timeline-SC-006,RB3,P1,child-progress-timeline,Browser E2E (Playwright)
+child-progress-timeline-X-007,RB3,P1,child-progress-timeline,UI state
+child-progress-timeline-X-017,RB3,P1,child-progress-timeline,Observability
+child-progress-timeline-X-019,RB3,P1,child-progress-timeline,Regression
+coach-v3-menu-toast-SC-009,RB3,P1,coach-v3-menu-toast,E2E
+coach-v3-menu-toast-SC-014,RB3,P1,coach-v3-menu-toast,E2E
+coach-v3-menu-toast-Q7-001,RB3,P1,coach-v3-menu-toast,Negative
+coach-v3-menu-toast-Q7-002,RB3,P1,coach-v3-menu-toast,Boundary
+coach-v3-menu-toast-Q7-005,RB3,P1,coach-v3-menu-toast,Resilience
+coach-v3-menu-toast-Q7-006,RB3,P1,coach-v3-menu-toast,Empty/loading/large
+coach-v3-menu-toast-Q7-011,RB3,P1,coach-v3-menu-toast,Recovery
+coach-w5-tutor-extras-Q7-001,RB3,P1,coach-w5-tutor-extras,Negative
+coach-w5-tutor-extras-Q7-002,RB3,P1,coach-w5-tutor-extras,Boundary
+coach-w5-tutor-extras-Q7-003,RB3,P1,coach-w5-tutor-extras,Permissions
+coach-w5-tutor-extras-Q7-006,RB3,P1,coach-w5-tutor-extras,Data integrity
+coach-w5-tutor-extras-Q7-007,RB3,P1,coach-w5-tutor-extras,Resilience
+coach-w5-tutor-extras-Q7-008,RB3,P1,coach-w5-tutor-extras,Empty/loading/large
+coach-w5-tutor-extras-Q7-012,RB3,P1,coach-w5-tutor-extras,Concurrency
+coach-w5-tutor-extras-Q7-013,RB3,P1,coach-w5-tutor-extras,Integration
+coach-w5-tutor-extras-Q7-014,RB3,P1,coach-w5-tutor-extras,Regression
+coach-w5-tutor-extras-Q7-015,RB3,P1,coach-w5-tutor-extras,Recovery
+core-profile-photos-X-004,RB3,P1,core-profile-photos,Boundary
+core-profile-photos-X-005,RB3,P1,core-profile-photos,Functional
+core-profile-photos-X-010,RB3,P1,core-profile-photos,Database/Integration
+core-profile-photos-X-012,RB3,P1,core-profile-photos,Concurrency
+core-profile-photos-X-014,RB3,P1,core-profile-photos,Failure/Recovery
+core-profile-photos-X-015,RB3,P1,core-profile-photos,Database/Integration
+core-profile-photos-X-017,RB3,P1,core-profile-photos,UI state
+core-profile-photos-X-025,RB3,P1,core-profile-photos,Observability
+core-profile-photos-X-027,RB3,P1,core-profile-photos,Regression
+core-whatsapp-share-X-004,RB3,P1,core-whatsapp-share,Boundary
+core-whatsapp-share-X-005,RB3,P1,core-whatsapp-share,Functional
+core-whatsapp-share-X-008,RB3,P1,core-whatsapp-share,Boundary
+core-whatsapp-share-X-009,RB3,P1,core-whatsapp-share,Functional
+core-whatsapp-share-X-015,RB3,P1,core-whatsapp-share,UI state
+core-whatsapp-share-X-025,RB3,P1,core-whatsapp-share,Observability
+core-whatsapp-share-X-027,RB3,P1,core-whatsapp-share,Regression
+core-whatsapp-share-X-029,RB3,P1,core-whatsapp-share,Validation
+followups-SC-010,RB3,P1,followups,Preview
+followups-SC-005-V2,RB3,P1,followups,Data integrity
+followups-CP12.4-N,RB3,P1,followups,Negative
+followups-Q7-003,RB3,P1,followups,Integration
+followups-Q7-004,RB3,P1,followups,Wording
+followups-Q7-005,RB3,P1,followups,Regression
+monthly-progress-report-SC-002,RB3,P1,monthly-progress-report,Browser E2E (Playwright)
+monthly-progress-report-SC-003,RB3,P1,monthly-progress-report,Browser E2E (Playwright)
+monthly-progress-report-SC-005,RB3,P1,monthly-progress-report,Browser E2E (Playwright)
+monthly-progress-report-SC-006,RB3,P1,monthly-progress-report,Browser E2E (Playwright)
+monthly-progress-report-X-004,RB3,P1,monthly-progress-report,Boundary
+monthly-progress-report-X-005,RB3,P1,monthly-progress-report,Functional
+monthly-progress-report-X-010,RB3,P1,monthly-progress-report,Database/Integration
+monthly-progress-report-X-012,RB3,P1,monthly-progress-report,UI state
+monthly-progress-report-X-024,RB3,P1,monthly-progress-report,Observability
+monthly-progress-report-X-026,RB3,P1,monthly-progress-report,Regression
+monthly-progress-report-X-027,RB3,P1,monthly-progress-report,Concurrency
+pilot-polish-VT-009-V2,RB3,P1,pilot-polish,Happy
+pilot-polish-VT-010-V2,RB3,P1,pilot-polish,Negative
+pilot-polish-VT-011-V2,RB3,P1,pilot-polish,Happy
+pilot-polish-Q7-001,RB3,P1,pilot-polish,Boundary
+pilot-polish-Q7-003,RB3,P1,pilot-polish,Data integrity
+pilot-polish-Q7-004,RB3,P1,pilot-polish,Empty/loading/large
+pilot-polish-Q7-007,RB3,P1,pilot-polish,Concurrency
+pilot-polish-Q7-008,RB3,P1,pilot-polish,Wording
+pilot-polish-Q7-009,RB3,P1,pilot-polish,Regression
+safety-indicator-SC-K5-hosted,RB3,P1,safety-indicator,Integration
+safety-indicator-Q7-004,RB3,P1,safety-indicator,Concurrency
+safety-indicator-Q7-005,RB3,P1,safety-indicator,Wording
+safety-notes-SC-006,RB3,P1,safety-notes,Unit (disposable Postgres)
+safety-notes-SC-007,RB3,P1,safety-notes,Unit (disposable Postgres)
+safety-notes-SC-008,RB3,P1,safety-notes,"Browser (Playwright, fictional backend)"
+safety-notes-SC-009,RB3,P1,safety-notes,"Browser (Playwright, fictional backend)"
+safety-notes-SC-011,RB3,P1,safety-notes,Manual (preview)
+safety-notes-SC-012,RB3,P1,safety-notes,Manual (preview)
+safety-notes-SC-013,RB3,P1,safety-notes,Manual (preview)
+safety-notes-X-004,RB3,P1,safety-notes,Boundary
+safety-notes-X-005,RB3,P1,safety-notes,Functional
+safety-notes-X-011,RB3,P1,safety-notes,Database/Integration
+safety-notes-X-013,RB3,P1,safety-notes,Concurrency
+safety-notes-X-015,RB3,P1,safety-notes,Failure/Recovery
+safety-notes-X-016,RB3,P1,safety-notes,Database/Integration
+safety-notes-X-018,RB3,P1,safety-notes,UI state
+safety-notes-X-026,RB3,P1,safety-notes,Observability
+safety-notes-X-028,RB3,P1,safety-notes,Regression
+staff-roles-Q7-002,RB3,P1,staff-roles,Empty/loading/large
+support-cases-SC-002-V2,RB3,P1,support-cases,Negative
+support-cases-SC-004-V2,RB3,P1,support-cases,Data integrity
+support-cases-CP14.1-N,RB3,P1,support-cases,Negative
+support-cases-Q7-001,RB3,P1,support-cases,Boundary
+support-cases-Q7-003,RB3,P1,support-cases,Empty/loading/large
+support-cases-Q7-006,RB3,P1,support-cases,Concurrency
+support-cases-Q7-008,RB3,P1,support-cases,Wording
+support-cases-Q7-009,RB3,P1,support-cases,Regression
+teaching-path-SC-012,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-013,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-014,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-015,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-016,RB3,P1,teaching-path,Database / RLS (B3)
+teaching-path-SC-017,RB3,P1,teaching-path,Integration
+teaching-path-SC-020,RB3,P1,teaching-path,Independent review
+teaching-path-SC-024,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-026,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-037,RB3,P1,teaching-path,Unit+Browser (fixture backend)
+teaching-path-SC-039,RB3,P1,teaching-path,Unit+Browser (fixture backend)
+teaching-path-SC-044,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-045,RB3,P1,teaching-path,Database (hosted)
+teaching-path-X-004,RB3,P1,teaching-path,Boundary
+teaching-path-X-005,RB3,P1,teaching-path,Functional
+teaching-path-X-011,RB3,P1,teaching-path,Database/Integration
+teaching-path-X-013,RB3,P1,teaching-path,Concurrency
+teaching-path-X-015,RB3,P1,teaching-path,Failure/Recovery
+teaching-path-X-016,RB3,P1,teaching-path,Database/Integration
+teaching-path-X-018,RB3,P1,teaching-path,UI state
+teaching-path-X-028,RB3,P1,teaching-path,Observability
+teaching-path-X-030,RB3,P1,teaching-path,Regression
+teaching-path-SC-001-V2,RB3,P1,teaching-path,Unit
+teaching-path-SC-012-V2,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-SC-002-V2,RB3,P1,teaching-path,Unit
+teaching-path-SC-013-V2,RB3,P1,teaching-path,Browser (fixture backend)
+teaching-path-CP3.1-H,RB3,P1,teaching-path,Functional
+teaching-path-CP3.1-B,RB3,P1,teaching-path,Boundary
+teaching-path-CP3.1-F,RB3,P1,teaching-path,Failure/Recovery
+teaching-path-CP3.2-N,RB3,P1,teaching-path,Negative
+teaching-path-CP3.2-B,RB3,P1,teaching-path,Boundary
+web-push-SC-001,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-002,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-004,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-005,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-007,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-008,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-SC-009,RB3,P1,web-push,Browser E2E (Playwright)
+web-push-X-007,RB3,P1,web-push,Database/Integration
+web-push-X-009,RB3,P1,web-push,Concurrency
+web-push-X-011,RB3,P1,web-push,Failure/Recovery
+web-push-X-012,RB3,P1,web-push,Database/Integration
+web-push-X-014,RB3,P1,web-push,UI state
+web-push-X-024,RB3,P1,web-push,Observability
+web-push-X-026,RB3,P1,web-push,Regression
+web-push-X-028,RB3,P1,web-push,Negative
+web-push-X-029,RB3,P1,web-push,Boundary
+attendance-patterns-X-013,RB3,P2,attendance-patterns,Localization/Time
+attendance-patterns-X-024,RB3,P2,attendance-patterns,Negative / validation
+attendance-patterns-X-025,RB3,P2,attendance-patterns,Boundary
+attendance-patterns-X-026,RB3,P2,attendance-patterns,Concurrency
+coach-plus-child-card-X-014,RB3,P2,child-card,Localization/Time
+coach-plus-child-card-X-027,RB3,P2,child-card,Integration
+coach-plus-child-card-X-028,RB3,P2,child-card,Data integrity
+coach-plus-child-card-X-029,RB3,P2,child-card,Concurrency
+child-progress-timeline-X-009,RB3,P2,child-progress-timeline,Localization/Time
+child-progress-timeline-X-020,RB3,P2,child-progress-timeline,Negative / validation
+child-progress-timeline-X-021,RB3,P2,child-progress-timeline,Boundary
+child-progress-timeline-X-022,RB3,P2,child-progress-timeline,Integration
+child-progress-timeline-X-023,RB3,P2,child-progress-timeline,Data integrity
+child-progress-timeline-X-024,RB3,P2,child-progress-timeline,Concurrency
+core-whatsapp-share-X-030,RB3,P2,core-whatsapp-share,Integration
+core-whatsapp-share-X-031,RB3,P2,core-whatsapp-share,Data integrity
+core-whatsapp-share-X-032,RB3,P2,core-whatsapp-share,Concurrency
+monthly-progress-report-X-016,RB3,P2,monthly-progress-report,Localization/Time
+core-parent-identity-X-006,RC,P0,core-parent-identity,Security
+core-parent-identity-X-014,RC,P0,core-parent-identity,Database/Integration
+core-parent-identity-X-016,RC,P0,core-parent-identity,Concurrency
+core-parent-identity-X-018,RC,P0,core-parent-identity,Failure/Recovery
+core-parent-identity-X-031,RC,P0,core-parent-identity,Regression
+core-parent-identity-X-034,RC,P0,core-parent-identity,Authorization/Security
+core-parent-workspace-X-008,RC,P0,core-parent-workspace,Authorization/Security
+core-parent-workspace-X-014,RC,P0,core-parent-workspace,Failure/Recovery
+core-parent-workspace-X-019,RC,P0,core-parent-workspace,Localization/Time
+core-parent-workspace-X-029,RC,P0,core-parent-workspace,Regression
+parent-attendance-X-002,RC,P0,parent-attendance,Functional
+parent-attendance-X-003,RC,P0,parent-attendance,Authorization/Security
+parent-attendance-X-004,RC,P0,parent-attendance,Authorization/Security
+parent-attendance-X-006,RC,P0,parent-attendance,Database/Integration
+parent-messages-V4-S-38,RC,P0,parent-messages,Functional
+parent-notification-badge-X-003,RC,P0,parent-notification-badge,Authorization/Security
+parent-notification-badge-X-004,RC,P0,parent-notification-badge,Authorization/Security
+parent-notification-badge-X-005,RC,P0,parent-notification-badge,Authorization/Security
+parent-notification-badge-X-008,RC,P0,parent-notification-badge,Localization/Time
+parent-prd-trace-X-133,RC,P0,parent-prd-trace,Functional
+parent-prd-trace-X-152,RC,P0,parent-prd-trace,Functional
+parent-prd-trace-X-161,RC,P0,parent-prd-trace,Functional
+parent-prd-trace-X-208,RC,P0,parent-prd-trace,Functional
+parent-quick-signals-X-003,RC,P0,parent-quick-signals,Authorization/Security
+parent-quick-signals-X-004,RC,P0,parent-quick-signals,Authorization/Security
+parent-quick-signals-X-005,RC,P0,parent-quick-signals,Authorization/Security
+parent-quick-signals-X-015,RC,P0,parent-quick-signals,Localization/Time
+parent-reactions-X-003,RC,P0,parent-reactions,Authorization/Security
+parent-reactions-X-004,RC,P0,parent-reactions,Authorization/Security
+core-parent-identity-X-005,RC,P1,core-parent-identity,Functional
+core-parent-identity-X-009,RC,P1,core-parent-identity,Functional
+core-parent-identity-X-017,RC,P1,core-parent-identity,Concurrency
+core-parent-identity-X-019,RC,P1,core-parent-identity,Failure/Recovery
+core-parent-identity-X-020,RC,P1,core-parent-identity,Database/Integration
+core-parent-identity-X-032,RC,P1,core-parent-identity,Regression
+core-parent-identity-Q7-001,RC,P1,core-parent-identity,Privacy
+core-parent-workspace-X-011,RC,P1,core-parent-workspace,Database/Integration
+core-parent-workspace-X-013,RC,P1,core-parent-workspace,Concurrency
+core-parent-workspace-X-015,RC,P1,core-parent-workspace,Failure/Recovery
+core-parent-workspace-X-016,RC,P1,core-parent-workspace,Database/Integration
+core-parent-workspace-X-018,RC,P1,core-parent-workspace,UI state
+core-parent-workspace-X-030,RC,P1,core-parent-workspace,Regression
+core-parent-workspace-X-032,RC,P1,core-parent-workspace,Localization/Time
+core-parent-workspace-Q7-001,RC,P1,core-parent-workspace,Privacy
+parent-attendance-SC-002,RC,P1,parent-attendance,Unit (disposable Postgres)
+parent-attendance-SC-004,RC,P1,parent-attendance,Browser E2E (Playwright)
+parent-attendance-SC-006,RC,P1,parent-attendance,Browser E2E (Playwright)
+parent-attendance-SC-010,RC,P1,parent-attendance,Manual
+parent-attendance-X-019,RC,P1,parent-attendance,Observability
+parent-attendance-X-021,RC,P1,parent-attendance,Regression
+parent-attendance-X-022,RC,P1,parent-attendance,Negative
+parent-attendance-X-024,RC,P1,parent-attendance,Concurrency
+parent-attendance-Q7-001,RC,P1,parent-attendance,Privacy
+parent-messages-SC-003,RC,P1,parent-messages,Boundary + negative
+parent-messages-SC-004,RC,P1,parent-messages,Permissions/privacy
+parent-messages-SC-011,RC,P1,parent-messages,Component
+parent-notification-badge-SC-005,RC,P1,parent-notification-badge,Browser E2E (Playwright)
+parent-notification-badge-SC-006,RC,P1,parent-notification-badge,Browser E2E (Playwright)
+parent-notification-badge-X-019,RC,P1,parent-notification-badge,Regression
+parent-notification-badge-X-024,RC,P1,parent-notification-badge,Concurrency
+parent-notification-badge-Q7-001,RC,P1,parent-notification-badge,Privacy
+parent-prd-trace-X-004,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-005,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-007,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-010,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-012,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-013,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-020,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-021,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-023,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-024,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-026,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-031,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-032,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-034,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-039,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-040,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-042,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-050,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-051,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-058,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-059,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-061,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-128,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-129,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-131,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-136,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-137,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-139,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-144,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-155,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-156,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-158,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-160,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-162,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-163,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-164,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-166,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-190,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-191,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-193,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-195,RC,P1,parent-prd-trace,Validation
+parent-prd-trace-X-199,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-201,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-209,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-210,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-212,RC,P1,parent-prd-trace,Boundary
+parent-prd-trace-X-228,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-229,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-X-233,RC,P1,parent-prd-trace,Authorization/Security
+parent-prd-trace-X-234,RC,P1,parent-prd-trace,Failure/Recovery
+parent-prd-trace-Q7-001,RC,P1,parent-prd-trace,Data integrity
+parent-prd-trace-Q7-003,RC,P1,parent-prd-trace,Concurrency
+parent-prd-trace-Q7-005,RC,P1,parent-prd-trace,Regression
+parent-quick-signals-SC-002,RC,P1,parent-quick-signals,"Browser (Playwright, fictional backend)"
+parent-quick-signals-SC-013,RC,P1,parent-quick-signals,Manual (preview)
+parent-quick-signals-X-007,RC,P1,parent-quick-signals,Database/Integration
+parent-quick-signals-X-009,RC,P1,parent-quick-signals,Concurrency
+parent-quick-signals-X-011,RC,P1,parent-quick-signals,Failure/Recovery
+parent-quick-signals-X-012,RC,P1,parent-quick-signals,Database/Integration
+parent-quick-signals-X-014,RC,P1,parent-quick-signals,UI state
+parent-quick-signals-X-026,RC,P1,parent-quick-signals,Regression
+parent-quick-signals-Q7-001,RC,P1,parent-quick-signals,Privacy
+parent-reactions-SC-014,RC,P1,parent-reactions,Manual (preview)
+parent-reactions-X-007,RC,P1,parent-reactions,Database/Integration
+parent-reactions-X-009,RC,P1,parent-reactions,Concurrency
+parent-reactions-X-011,RC,P1,parent-reactions,Failure/Recovery
+parent-reactions-X-012,RC,P1,parent-reactions,Database/Integration
+parent-reactions-X-024,RC,P1,parent-reactions,Regression
+parent-reactions-Q7-001,RC,P1,parent-reactions,Privacy
+core-parent-workspace-X-020,RC,P2,core-parent-workspace,Localization/Time
+parent-attendance-X-011,RC,P2,parent-attendance,Localization/Time
+parent-notification-badge-X-009,RC,P2,parent-notification-badge,Localization/Time
+parent-quick-signals-X-016,RC,P2,parent-quick-signals,Localization/Time
+academy-reports-SC-006,RD,P1,academy-reports,Device
+academy-reports-Q7-005,RD,P1,academy-reports,Performance
+account-export-closure-SC-009,RD,P1,account-export-closure,Device
+account-export-closure-Q7-006,RD,P1,account-export-closure,Performance
+attendance-correction-X-020,RD,P1,attendance-correction,Accessibility
+attendance-correction-X-021,RD,P1,attendance-correction,Accessibility
+attendance-correction-X-023,RD,P1,attendance-correction,Compatibility
+attendance-patterns-X-015,RD,P1,attendance-patterns,Accessibility
+attendance-patterns-X-018,RD,P1,attendance-patterns,Compatibility
+attendance-tile-safety-badges-SC-012,RD,P1,attendance-tile-safety-badges,Device
+attendance-tile-safety-badges-Q7-006,RD,P1,attendance-tile-safety-badges,Performance
+cancel-reason-X-022,RD,P1,cancel-reason,Accessibility
+cancel-reason-X-025,RD,P1,cancel-reason,Compatibility
+checkins-reports-settings-SC-020,RD,P1,checkins-reports-settings,Device
+coach-plus-child-card-X-016,RD,P1,child-card,Accessibility
+coach-plus-child-card-X-017,RD,P1,child-card,Accessibility
+coach-plus-child-card-X-019,RD,P1,child-card,Compatibility
+child-progress-timeline-X-011,RD,P1,child-progress-timeline,Accessibility
+child-progress-timeline-X-014,RD,P1,child-progress-timeline,Compatibility
+class-announcements-X-024,RD,P1,class-announcements,Accessibility
+class-announcements-X-025,RD,P1,class-announcements,Accessibility
+class-instructor-X-020,RD,P1,class-instructor,Accessibility
+class-instructor-X-021,RD,P1,class-instructor,Accessibility
+class-instructor-X-023,RD,P1,class-instructor,Compatibility
+class-reminders-X-020,RD,P1,class-reminders,Accessibility
+class-reminders-X-023,RD,P1,class-reminders,Compatibility
+coach-needs-you-X-013,RD,P1,coach-needs-you,Accessibility
+coach-plus-class-share-SC-031,RD,P1,coach-plus-class-share,Accessibility
+coach-plus-class-share-SC-033,RD,P1,coach-plus-class-share,Accessibility
+coach-plus-class-share-SC-035,RD,P1,coach-plus-class-share,Device
+coach-plus-class-share-SC-036,RD,P1,coach-plus-class-share,Device
+coach-plus-class-share-SC-059,RD,P1,coach-plus-class-share,Performance
+coach-plus-class-share-X-022,RD,P1,coach-plus-class-share,Accessibility
+coach-plus-class-share-X-023,RD,P1,coach-plus-class-share,Accessibility
+coach-plus-class-share-X-025,RD,P1,coach-plus-class-share,Compatibility
+coach-plus-coach-page-CP-H3,RD,P1,coach-plus-coach-page,Compatibility
+coach-plus-coach-page-X-038,RD,P1,coach-plus-coach-page,Accessibility
+coach-plus-coach-page-X-039,RD,P1,coach-plus-coach-page,Accessibility
+coach-plus-coach-page-X-041,RD,P1,coach-plus-coach-page,Compatibility
+coach-plus-coach-page-X-060,RD,P1,coach-plus-coach-page,Compatibility
+coach-plus-restyle-SC-007,RD,P1,coach-plus-restyle,Device / preview
+coach-plus-restyle-Q7-007,RD,P1,coach-plus-restyle,Performance
+coach-plus-week-fees-unwell-X-043,RD,P1,coach-plus-week-fees-unwell,Accessibility
+M2-18-SC-030,RD,P1,coach-spotlight,Accessibility
+M2-18-SC-032,RD,P1,coach-spotlight,Device
+coach-spotlight-X-013,RD,P1,coach-spotlight,Accessibility
+coach-v3-menu-toast-SC-015,RD,P1,coach-v3-menu-toast,Device
+coach-v3-menu-toast-Q7-008,RD,P1,coach-v3-menu-toast,Performance
+coach-v3-nav-today-SC-014,RD,P1,coach-v3-nav-today,Device
+coach-v3-nav-today-Q7-006,RD,P1,coach-v3-nav-today,Performance
+coach-v3-post-contract-Q7-011,RD,P1,coach-v3-post-contract,Performance
+coach-v3-schedule-post-Q7-011,RD,P1,coach-v3-schedule-post,Performance
+coach-v3-screens-Q7-009,RD,P1,coach-v3-screens,Performance
+coach-v3-students-parity-SC-022,RD,P1,coach-v3-students-parity,Device
+coach-v3-topbar-today-tiles-SC-013,RD,P1,coach-v3-topbar-today-tiles,Device
+coach-v3-topbar-today-tiles-Q7-007,RD,P1,coach-v3-topbar-today-tiles,Performance
+coach-w1-families-Q7-010,RD,P1,coach-w1-families,Performance
+coach-w1-voice-feedback-Q7-010,RD,P1,coach-w1-voice-feedback,Performance
+coach-w3-money-Q7-008,RD,P1,coach-w3-money,Performance
+coach-w4-business-Q7-010,RD,P1,coach-w4-business,Performance
+coach-w5-tutor-extras-Q7-011,RD,P1,coach-w5-tutor-extras,Performance
+core-academy-onboarding-X-025,RD,P1,core-academy-onboarding,Accessibility
+core-academy-onboarding-X-027,RD,P1,core-academy-onboarding,Compatibility
+core-class-media-X-024,RD,P1,core-class-media,Accessibility
+core-class-media-X-025,RD,P1,core-class-media,Accessibility
+core-class-media-X-027,RD,P1,core-class-media,Compatibility
+core-classes-attendance-X-029,RD,P1,core-classes-attendance,Accessibility
+core-feedback-observations-X-022,RD,P1,core-feedback-observations,Accessibility
+core-feedback-observations-X-023,RD,P1,core-feedback-observations,Accessibility
+core-fees-X-033,RD,P1,core-fees,Accessibility
+core-parent-identity-X-024,RD,P1,core-parent-identity,Accessibility
+core-profile-photos-X-019,RD,P1,core-profile-photos,Accessibility
+core-profile-photos-X-020,RD,P1,core-profile-photos,Accessibility
+core-profile-photos-X-022,RD,P1,core-profile-photos,Compatibility
+core-roster-scan-X-027,RD,P1,core-roster-scan,Accessibility
+core-roster-scan-X-028,RD,P1,core-roster-scan,Accessibility
+core-roster-scan-X-030,RD,P1,core-roster-scan,Compatibility
+core-shell-diagnostics-X-006,RD,P1,core-shell-diagnostics,Accessibility
+core-whatsapp-share-X-019,RD,P1,core-whatsapp-share,Accessibility
+core-whatsapp-share-X-020,RD,P1,core-whatsapp-share,Accessibility
+core-whatsapp-share-X-022,RD,P1,core-whatsapp-share,Compatibility
+end-of-day-queue-X-013,RD,P1,end-of-day-queue,Accessibility
+end-of-day-queue-X-016,RD,P1,end-of-day-queue,Compatibility
+excused-attendance-SC-008,RD,P1,excused-attendance,Device
+excused-attendance-X-018,RD,P1,excused-attendance,Accessibility
+excused-attendance-X-019,RD,P1,excused-attendance,Accessibility
+fee-receipts-X-015,RD,P1,fee-receipts,Accessibility
+fee-receipts-X-016,RD,P1,fee-receipts,Accessibility
+fee-receipts-X-018,RD,P1,fee-receipts,Compatibility
+fee-reminders-X-019,RD,P1,fee-reminders,Accessibility
+fee-reminders-X-020,RD,P1,fee-reminders,Accessibility
+fee-reminders-X-022,RD,P1,fee-reminders,Compatibility
+fees-v3-SC-018,RD,P1,fees-v3-parity,Device
+fees-v3-parity-Q7-009,RD,P1,fees-v3-parity,Performance
+followups-SC-011,RD,P1,followups,Device / accessibility
+followups-Q7-002,RD,P1,followups,Performance
+holiday-calendar-X-014,RD,P1,holiday-calendar,Accessibility
+holiday-calendar-X-015,RD,P1,holiday-calendar,Accessibility
+kind-checkins-SC-008,RD,P1,kind-checkins,Device
+kind-checkins-Q7-006,RD,P1,kind-checkins,Performance
+leave-one-batch-X-019,RD,P1,leave-one-batch,Accessibility
+leave-one-batch-X-020,RD,P1,leave-one-batch,Accessibility
+leave-one-batch-X-022,RD,P1,leave-one-batch,Compatibility
+login-academy-isolation-X-031,RD,P1,login-academy-isolation,Accessibility
+login-academy-isolation-X-034,RD,P1,login-academy-isolation,Compatibility
+login-recovery-X-034,RD,P1,login-recovery,Accessibility
+login-recovery-X-035,RD,P1,login-recovery,Accessibility
+login-session-stability-X-023,RD,P1,login-session-stability,Accessibility
+login-session-stability-X-026,RD,P1,login-session-stability,Compatibility
+login-signin-verification-X-036,RD,P1,login-signin-verification,Accessibility
+login-signout-change-password-X-030,RD,P1,login-signout-change-password,Accessibility
+login-signout-change-password-X-031,RD,P1,login-signout-change-password,Accessibility
+login-signout-change-password-X-033,RD,P1,login-signout-change-password,Compatibility
+login-signup-password-rules-X-037,RD,P1,login-signup-password-rules,Accessibility
+makeup-classes-SC-013,RD,P1,makeup-classes,Device / accessibility
+makeup-classes-Q7-002,RD,P1,makeup-classes,Performance
+monthly-progress-report-X-018,RD,P1,monthly-progress-report,Accessibility
+monthly-progress-report-X-019,RD,P1,monthly-progress-report,Accessibility
+monthly-progress-report-X-021,RD,P1,monthly-progress-report,Compatibility
+M2-41-SC-046,RD,P1,needs-you-fees-overdue,Device
+needs-you-fees-overdue-X-013,RD,P1,needs-you-fees-overdue,Accessibility
+parent-attendance-X-013,RD,P1,parent-attendance,Accessibility
+parent-messages-SC-014,RD,P1,parent-messages,Device / performance
+parent-notification-badge-X-011,RD,P1,parent-notification-badge,Accessibility
+parent-prd-trace-X-068,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-084,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-095,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-103,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-111,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-122,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-157,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-165,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-173,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-184,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-203,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-211,RD,P1,parent-prd-trace,Accessibility
+parent-prd-trace-X-230,RD,P1,parent-prd-trace,Accessibility
+parent-quick-signals-X-018,RD,P1,parent-quick-signals,Accessibility
+parent-quick-signals-X-019,RD,P1,parent-quick-signals,Accessibility
+parent-reactions-X-016,RD,P1,parent-reactions,Accessibility
+parent-reactions-X-017,RD,P1,parent-reactions,Accessibility
+pause-resume-SC-029,RD,P1,pause-resume,Device
+pause-resume-Q7-009,RD,P1,pause-resume,Performance
+pilot-polish-HD-008,RD,P1,pilot-polish,Device
+pilot-polish-VT-016,RD,P1,pilot-polish,Device
+pilot-polish-Q7-006,RD,P1,pilot-polish,Performance
+provider-listing-publish-X-052,RD,P1,provider-listing-publish,Accessibility
+provider-listing-publish-X-053,RD,P1,provider-listing-publish,Accessibility
+provider-profile-verification-X-043,RD,P1,provider-profile-verification,Accessibility
+provider-profile-verification-X-044,RD,P1,provider-profile-verification,Accessibility
+quick-start-safety-card-SC-015,RD,P1,quick-start-safety-card,Device
+quick-start-safety-card-X-029,RD,P1,quick-start-safety-card,Accessibility
+quick-start-safety-card-X-030,RD,P1,quick-start-safety-card,Accessibility
+quick-start-safety-card-X-032,RD,P1,quick-start-safety-card,Compatibility
+repeating-classes-SC-013,RD,P1,repeating-classes,Accessibility / device
+repeating-classes-Q7-004,RD,P1,repeating-classes,Performance
+restore-archived-X-016,RD,P1,restore-archived,Accessibility
+restore-archived-X-019,RD,P1,restore-archived,Compatibility
+safety-indicator-hosted-1,RD,P1,safety-indicator,Device/hosted
+safety-indicator-hosted-2,RD,P1,safety-indicator,Device/hosted
+safety-indicator-hosted-3,RD,P1,safety-indicator,Device/hosted
+safety-indicator-Q7-003,RD,P1,safety-indicator,Performance
+safety-notes-X-020,RD,P1,safety-notes,Accessibility
+safety-notes-X-021,RD,P1,safety-notes,Accessibility
+safety-notes-X-023,RD,P1,safety-notes,Compatibility
+schedule-changes-X-020,RD,P1,schedule-changes,Accessibility
+schedule-changes-X-023,RD,P1,schedule-changes,Compatibility
+signal-attendance-X-018,RD,P1,signal-attendance,Accessibility
+signal-attendance-X-019,RD,P1,signal-attendance,Accessibility
+signal-attendance-X-021,RD,P1,signal-attendance,Compatibility
+smart-attendance-defaults-X-013,RD,P1,smart-attendance-defaults,Accessibility
+smart-attendance-defaults-X-014,RD,P1,smart-attendance-defaults,Accessibility
+staff-roles-ST-020,RD,P1,staff-roles,Device
+staff-roles-ST-031,RD,P1,staff-roles,Device
+support-cases-SC-009,RD,P1,support-cases,Device
+support-cases-Q7-005,RD,P1,support-cases,Performance
+teaching-path-SC-018,RD,P1,teaching-path,Device
+teaching-path-SC-019,RD,P1,teaching-path,Accessibility
+teaching-path-X-022,RD,P1,teaching-path,Accessibility
+teaching-path-X-023,RD,P1,teaching-path,Accessibility
+teaching-path-X-025,RD,P1,teaching-path,Compatibility
+teaching-path-SC-A2-4,RD,P1,teaching-path,Device
+trial-enrolment-SC-013,RD,P1,trial-enrolment,Device
+trial-enrolment-SC-014,RD,P1,trial-enrolment,Accessibility
+trial-enrolment-SC-015,RD,P1,trial-enrolment,Performance
+trial-guards-SC-020,RD,P1,trial-guards,Device/accessibility
+trial-guards-Q7-004,RD,P1,trial-guards,Performance
+trial-requests-X-030,RD,P1,trial-requests,Accessibility
+trial-requests-X-031,RD,P1,trial-requests,Accessibility
+coach-plus-trial-waitlist-X-026,RD,P1,trial-requests,Accessibility
+coach-plus-trial-waitlist-X-027,RD,P1,trial-requests,Accessibility
+venue-reschedule-history-SC-011,RD,P1,venue-reschedule-history,Device / accessibility
+venue-reschedule-history-Q7-002,RD,P1,venue-reschedule-history,Performance
+web-push-X-018,RD,P1,web-push,Accessibility
+web-push-X-021,RD,P1,web-push,Compatibility
+attendance-correction-X-019,RD,P2,attendance-correction,Performance
+attendance-patterns-X-014,RD,P2,attendance-patterns,Performance
+cancel-reason-X-021,RD,P2,cancel-reason,Performance
+coach-plus-child-card-X-015,RD,P2,child-card,Performance
+coach-plus-child-card-X-018,RD,P2,child-card,Accessibility
+child-progress-timeline-X-010,RD,P2,child-progress-timeline,Performance
+class-announcements-X-023,RD,P2,class-announcements,Performance
+class-instructor-X-019,RD,P2,class-instructor,Performance
+class-reminders-X-019,RD,P2,class-reminders,Performance
+coach-needs-you-X-012,RD,P2,coach-needs-you,Performance
+coach-plus-class-share-X-021,RD,P2,coach-plus-class-share,Performance
+coach-plus-class-share-X-024,RD,P2,coach-plus-class-share,Accessibility
+coach-plus-coach-page-X-037,RD,P2,coach-plus-coach-page,Performance
+coach-plus-week-fees-unwell-X-042,RD,P2,coach-plus-week-fees-unwell,Performance
+coach-spotlight-X-012,RD,P2,coach-spotlight,Performance
+core-academy-onboarding-X-023,RD,P2,core-academy-onboarding,Performance
+core-academy-onboarding-X-026,RD,P2,core-academy-onboarding,Accessibility
+core-class-media-X-023,RD,P2,core-class-media,Performance
+core-class-media-X-026,RD,P2,core-class-media,Accessibility
+core-classes-attendance-X-027,RD,P2,core-classes-attendance,Performance
+core-feedback-observations-X-021,RD,P2,core-feedback-observations,Performance
+core-fees-X-031,RD,P2,core-fees,Performance
+core-parent-identity-X-023,RD,P2,core-parent-identity,Performance
+core-parent-workspace-X-021,RD,P2,core-parent-workspace,Performance
+core-profile-photos-X-018,RD,P2,core-profile-photos,Performance
+core-profile-photos-X-021,RD,P2,core-profile-photos,Accessibility
+core-roster-X-039,RD,P2,core-roster,Performance
+core-roster-scan-X-026,RD,P2,core-roster-scan,Performance
+core-roster-scan-X-029,RD,P2,core-roster-scan,Accessibility
+core-shell-diagnostics-X-005,RD,P2,core-shell-diagnostics,Performance
+core-whatsapp-share-X-018,RD,P2,core-whatsapp-share,Performance
+core-whatsapp-share-X-021,RD,P2,core-whatsapp-share,Accessibility
+end-of-day-queue-X-012,RD,P2,end-of-day-queue,Performance
+excused-attendance-X-017,RD,P2,excused-attendance,Performance
+fee-receipts-X-014,RD,P2,fee-receipts,Performance
+fee-receipts-X-017,RD,P2,fee-receipts,Accessibility
+fee-reminders-X-018,RD,P2,fee-reminders,Performance
+holiday-calendar-X-013,RD,P2,holiday-calendar,Performance
+leave-one-batch-X-018,RD,P2,leave-one-batch,Performance
+leave-one-batch-X-021,RD,P2,leave-one-batch,Accessibility
+login-academy-isolation-X-030,RD,P2,login-academy-isolation,Performance
+login-recovery-X-033,RD,P2,login-recovery,Performance
+login-session-stability-X-022,RD,P2,login-session-stability,Performance
+login-signin-verification-X-034,RD,P2,login-signin-verification,Performance
+login-signout-change-password-X-029,RD,P2,login-signout-change-password,Performance
+login-signup-password-rules-X-035,RD,P2,login-signup-password-rules,Performance
+monthly-progress-report-X-017,RD,P2,monthly-progress-report,Performance
+needs-you-fees-overdue-X-012,RD,P2,needs-you-fees-overdue,Performance
+parent-attendance-X-012,RD,P2,parent-attendance,Performance
+parent-notification-badge-X-010,RD,P2,parent-notification-badge,Performance
+parent-quick-signals-X-017,RD,P2,parent-quick-signals,Performance
+parent-quick-signals-X-020,RD,P2,parent-quick-signals,Accessibility
+parent-reactions-X-015,RD,P2,parent-reactions,Performance
+parent-reactions-X-018,RD,P2,parent-reactions,Accessibility
+provider-listing-publish-X-051,RD,P2,provider-listing-publish,Performance
+provider-profile-verification-X-042,RD,P2,provider-profile-verification,Performance
+quick-start-safety-card-X-028,RD,P2,quick-start-safety-card,Performance
+restore-archived-X-015,RD,P2,restore-archived,Performance
+safety-notes-X-019,RD,P2,safety-notes,Performance
+safety-notes-X-022,RD,P2,safety-notes,Accessibility
+schedule-changes-X-019,RD,P2,schedule-changes,Performance
+signal-attendance-X-017,RD,P2,signal-attendance,Performance
+smart-attendance-defaults-X-012,RD,P2,smart-attendance-defaults,Performance
+teaching-path-X-021,RD,P2,teaching-path,Performance
+teaching-path-X-024,RD,P2,teaching-path,Accessibility
+trial-requests-X-029,RD,P2,trial-requests,Performance
+trial-requests-X-032,RD,P2,trial-requests,Accessibility
+coach-plus-trial-waitlist-X-025,RD,P2,trial-requests,Performance
+coach-plus-trial-waitlist-X-028,RD,P2,trial-requests,Accessibility
+web-push-X-017,RD,P2,web-push,Performance
+attendance-correction-X-006,RS,P0,attendance-correction,Security
+attendance-patterns-X-010,RS,P0,attendance-patterns,Privacy
+cancel-reason-X-006,RS,P0,cancel-reason,Security
+cancel-reason-X-032,RS,P0,cancel-reason,Privacy
+coach-plus-child-card-X-011,RS,P0,child-card,Privacy
+coach-plus-child-card-X-026,RS,P0,child-card,Privacy
+class-announcements-X-006,RS,P0,class-announcements,Security
+class-instructor-X-006,RS,P0,class-instructor,Security
+class-reminders-X-015,RS,P0,class-reminders,Privacy
+coach-plus-class-share-X-006,RS,P0,coach-plus-class-share,Security
+coach-plus-class-share-X-017,RS,P0,coach-plus-class-share,Privacy
+coach-plus-class-share-X-032,RS,P0,coach-plus-class-share,Privacy
+coach-plus-coach-page-X-006,RS,P0,coach-plus-coach-page,Security
+coach-plus-coach-page-X-010,RS,P0,coach-plus-coach-page,Security
+coach-plus-coach-page-X-014,RS,P0,coach-plus-coach-page,Security
+coach-plus-coach-page-X-018,RS,P0,coach-plus-coach-page,Security
+coach-plus-coach-page-X-022,RS,P0,coach-plus-coach-page,Security
+coach-plus-coach-page-X-035,RS,P0,coach-plus-coach-page,Privacy
+coach-plus-coach-page-X-049,RS,P0,coach-plus-coach-page,Authorization/Security
+coach-plus-week-fees-unwell-X-006,RS,P0,coach-plus-week-fees-unwell,Security
+coach-plus-week-fees-unwell-X-010,RS,P0,coach-plus-week-fees-unwell,Security
+coach-plus-week-fees-unwell-X-014,RS,P0,coach-plus-week-fees-unwell,Security
+coach-plus-week-fees-unwell-X-018,RS,P0,coach-plus-week-fees-unwell,Security
+coach-plus-week-fees-unwell-X-022,RS,P0,coach-plus-week-fees-unwell,Security
+coach-plus-week-fees-unwell-X-038,RS,P0,coach-plus-week-fees-unwell,Privacy
+coach-plus-week-fees-unwell-X-060,RS,P0,coach-plus-week-fees-unwell,Privacy
+core-academy-onboarding-X-006,RS,P0,core-academy-onboarding,Security
+core-academy-onboarding-X-010,RS,P0,core-academy-onboarding,Security
+core-class-media-X-021,RS,P0,core-class-media,Privacy
+core-class-media-X-033,RS,P0,core-class-media,Authorization/Security
+core-class-media-X-034,RS,P0,core-class-media,Authorization/Security
+core-class-media-X-035,RS,P0,core-class-media,Privacy
+core-classes-attendance-X-012,RS,P0,core-classes-attendance,Security
+core-feedback-observations-X-006,RS,P0,core-feedback-observations,Security
+core-feedback-observations-X-019,RS,P0,core-feedback-observations,Privacy
+core-feedback-observations-X-033,RS,P0,core-feedback-observations,Privacy
+core-fees-X-012,RS,P0,core-fees,Security
+core-fees-X-016,RS,P0,core-fees,Security
+core-roster-X-006,RS,P0,core-roster,Security
+core-roster-X-010,RS,P0,core-roster,Security
+core-roster-X-014,RS,P0,core-roster,Security
+core-roster-X-018,RS,P0,core-roster,Security
+core-roster-X-022,RS,P0,core-roster,Security
+core-roster-X-026,RS,P0,core-roster,Security
+core-roster-scan-X-009,RS,P0,core-roster-scan,Security
+core-roster-scan-X-013,RS,P0,core-roster-scan,Security
+core-shell-diagnostics-X-016,RS,P0,core-shell-diagnostics,Privacy
+core-whatsapp-share-X-006,RS,P0,core-whatsapp-share,Security
+core-whatsapp-share-X-010,RS,P0,core-whatsapp-share,Security
+core-whatsapp-share-X-016,RS,P0,core-whatsapp-share,Privacy
+excused-attendance-X-015,RS,P0,excused-attendance,Privacy
+fee-receipts-X-010,RS,P0,fee-receipts,Privacy
+fee-reminders-X-006,RS,P0,fee-reminders,Security
+fee-reminders-X-014,RS,P0,fee-reminders,Privacy
+login-academy-isolation-X-017,RS,P0,login-academy-isolation,Security
+login-academy-isolation-X-020,RS,P0,login-academy-isolation,Authorization/Security
+login-recovery-X-016,RS,P0,login-recovery,Security
+login-recovery-X-020,RS,P0,login-recovery,Security
+login-recovery-X-021,RS,P0,login-recovery,Authorization/Security
+login-signin-verification-X-018,RS,P0,login-signin-verification,Security
+login-signin-verification-X-021,RS,P0,login-signin-verification,Security
+login-signout-change-password-X-018,RS,P0,login-signout-change-password,Security
+login-signup-password-rules-X-018,RS,P0,login-signup-password-rules,Security
+login-signup-password-rules-X-022,RS,P0,login-signup-password-rules,Security
+monthly-progress-report-X-013,RS,P0,monthly-progress-report,Privacy
+provider-listing-publish-X-018,RS,P0,provider-listing-publish,Security
+provider-listing-publish-X-022,RS,P0,provider-listing-publish,Security
+provider-listing-publish-X-026,RS,P0,provider-listing-publish,Security
+provider-listing-publish-X-030,RS,P0,provider-listing-publish,Security
+provider-listing-publish-X-034,RS,P0,provider-listing-publish,Security
+provider-listing-publish-X-038,RS,P0,provider-listing-publish,Security
+provider-profile-verification-X-018,RS,P0,provider-profile-verification,Security
+provider-profile-verification-X-022,RS,P0,provider-profile-verification,Security
+provider-profile-verification-X-026,RS,P0,provider-profile-verification,Security
+quick-start-safety-card-X-006,RS,P0,quick-start-safety-card,Security
+quick-start-safety-card-X-013,RS,P0,quick-start-safety-card,Security
+safety-notes-X-006,RS,P0,safety-notes,Security
+schedule-changes-X-015,RS,P0,schedule-changes,Privacy
+teaching-path-X-006,RS,P0,teaching-path,Security
+teaching-path-X-019,RS,P0,teaching-path,Privacy
+teaching-path-X-031,RS,P0,teaching-path,Privacy
+trial-requests-X-006,RS,P0,trial-requests,Security
+trial-requests-X-010,RS,P0,trial-requests,Security
+trial-requests-X-014,RS,P0,trial-requests,Security
+trial-requests-X-025,RS,P0,trial-requests,Privacy
+coach-plus-trial-waitlist-X-006,RS,P0,trial-requests,Security
+coach-plus-trial-waitlist-X-010,RS,P0,trial-requests,Security
+coach-plus-trial-waitlist-X-021,RS,P0,trial-requests,Privacy
+coach-plus-trial-waitlist-X-035,RS,P0,trial-requests,Security
+web-push-X-015,RS,P0,web-push,Privacy
+academy-reports-CP13.2-P,RS,P1,academy-reports,Permissions/Privacy
+academy-reports-Q7-002,RS,P1,academy-reports,Security
+account-export-closure-Q7-003,RS,P1,account-export-closure,Security
+attendance-tile-safety-badges-Q7-003,RS,P1,attendance-tile-safety-badges,Security
+checkins-reports-settings-SC-004,RS,P1,checkins-reports-settings,Permissions/privacy
+checkins-reports-settings-SC-007,RS,P1,checkins-reports-settings,Permissions/privacy
+checkins-reports-settings-SC-012,RS,P1,checkins-reports-settings,Permissions/privacy
+checkins-reports-settings-Q7-001,RS,P1,checkins-reports-settings,Security
+child-card-SC-011,RS,P1,child-card,Privacy
+child-card-SC-012,RS,P1,child-card,Privacy
+child-card-SC-011-V2,RS,P1,child-card,Privacy
+child-card-CP9.1-P,RS,P1,child-card,Permissions/Privacy
+coach-needs-you-CP7.1-P,RS,P1,coach-needs-you,Permissions/Privacy
+coach-plus-class-share-SC-011,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-018,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-038,RS,P1,coach-plus-class-share,Security
+coach-plus-class-share-SC-044,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-045,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-046,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-048,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-049,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-018-V2,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-SC-044-V2,RS,P1,coach-plus-class-share,Permissions/privacy
+coach-plus-class-share-CP7.4-P,RS,P1,coach-plus-class-share,Permissions/Privacy
+coach-plus-class-share-CP8.1-P,RS,P1,coach-plus-class-share,Permissions/Privacy
+coach-plus-coach-page-CP8.2-P,RS,P1,coach-plus-coach-page,Permissions/Privacy
+coach-plus-week-fees-unwell-UN-05,RS,P1,coach-plus-week-fees-unwell,Privacy
+coach-plus-week-fees-unwell-UN-06,RS,P1,coach-plus-week-fees-unwell,Privacy
+coach-plus-week-fees-unwell-MW-05,RS,P1,coach-plus-week-fees-unwell,Authorization/Security
+coach-plus-week-fees-unwell-UN-05-V2,RS,P1,coach-plus-week-fees-unwell,Privacy
+coach-plus-week-fees-unwell-CP6.1-P,RS,P1,coach-plus-week-fees-unwell,Permissions/Privacy
+coach-plus-week-fees-unwell-CP10.3-P,RS,P1,coach-plus-week-fees-unwell,Permissions/Privacy
+coach-plus-week-fees-unwell-CP10.5-P,RS,P1,coach-plus-week-fees-unwell,Permissions/Privacy
+M2-18-SC-021,RS,P1,coach-spotlight,Permissions/privacy
+coach-v3-post-contract-Q7-005,RS,P1,coach-v3-post-contract,Security
+coach-v3-schedule-post-Q7-005,RS,P1,coach-v3-schedule-post,Security
+coach-v3-students-parity-Q7-005,RS,P1,coach-v3-students-parity,Security
+coach-w1-families-Q7-005,RS,P1,coach-w1-families,Security
+coach-w1-voice-feedback-Q7-005,RS,P1,coach-w1-voice-feedback,Security
+coach-w3-money-SC-004,RS,P1,coach-w3-money,Security
+coach-w3-money-SC-022,RS,P1,coach-w3-money,Security
+coach-w4-business-Q7-005,RS,P1,coach-w4-business,Security
+coach-w5-tutor-extras-Q7-005,RS,P1,coach-w5-tutor-extras,Security
+core-shell-diagnostics-Q7-002,RS,P1,core-shell-diagnostics,Security
+excused-attendance-SC-007,RS,P1,excused-attendance,Permissions/privacy
+fees-v3-parity-Q7-005,RS,P1,fees-v3-parity,Security
+followups-Q7-001,RS,P1,followups,Security
+kind-checkins-Q7-002,RS,P1,kind-checkins,Security
+leave-one-batch-CP12.5-P,RS,P1,leave-one-batch,Permissions/Privacy
+makeup-classes-Q7-001,RS,P1,makeup-classes,Security
+M2-41-SC-035,RS,P1,needs-you-fees-overdue,Permissions/privacy
+M2-41-SC-040,RS,P1,needs-you-fees-overdue,Permissions/privacy
+pause-resume-Q7-005,RS,P1,pause-resume,Security
+pilot-polish-Q7-002,RS,P1,pilot-polish,Security
+quick-start-safety-card-CP2.2-P,RS,P1,quick-start-safety-card,Permissions/Privacy
+repeating-classes-Q7-003,RS,P1,repeating-classes,Security
+staff-roles-ST-008,RS,P1,staff-roles,Permissions/privacy
+staff-roles-ST-032,RS,P1,staff-roles,Permissions/privacy
+staff-roles-Q7-001,RS,P1,staff-roles,Security
+support-cases-Q7-002,RS,P1,support-cases,Security
+trial-enrolment-Q7-004,RS,P1,trial-enrolment,Security
+trial-guards-Q7-003,RS,P1,trial-guards,Security
+venue-reschedule-history-SC-007,RS,P1,venue-reschedule-history,Permissions/privacy
+venue-reschedule-history-Q7-001,RS,P1,venue-reschedule-history,Security

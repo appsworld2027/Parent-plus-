@@ -1,0 +1,46 @@
+14:56:35.542 REQ POST /rest/v1/rpc/announcement_audience {"target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a"}
+14:56:35.794 DONE 200 /rest/v1/rpc/announcement_audience [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","connected":false}, 
+ {"student_id":"14c19dac-72c3-413b-b732-63a0c61612de","student_name":"Kiara Test","connected":fal
+14:56:39.352 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:56:39.611 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:56:45.958 STOP
+14:56:46.230 REQ POST /rest/v1/rpc/create_voice_note {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa","target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a","target_session":null,"seconds":5,"note_mime":"au
+14:56:46.478 REQ POST /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/e264165f-6b04-4464-bb8f-90be1b35a843.audio ------WebKitFormBoundary2ue2hZqfKa3pJb1h
+Content-Disposition: form-data; name="cacheControl"
+
+3600
+------WebKitFormBoundary2ue2hZqfKa3pJb1h
+Content-Disposi
+14:56:46.474 DONE 200 /rest/v1/rpc/create_voice_note "e264165f-6b04-4464-bb8f-90be1b35a843"
+14:56:47.562 DONE 200 /storage/v1/object/voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/e264165f-6b04-4464-bb8f-90be1b35a843.audio {"Key":"voice-notes/4cc9d32d-53a7-4010-8fcd-f05f72aa62fa/e264165f-6b04-4464-bb8f-90be1b35a843.audio","Id":"cc445a6c-174e-4675-9dcc-f7c65dd789a2","version":"7a564e31-7b56-4d5f-8f35-92c8644cc248"}
+14:56:47.564 REQ POST /functions/v1/voice-draft {"note":"e264165f-6b04-4464-bb8f-90be1b35a843"}
+14:56:47.564 ROUTE late:47 intercepted
+14:57:32.565 FAIL /functions/v1/voice-draft net::ERR_ABORTED
+14:57:34.564 ROUTE forwarding to server now
+14:57:40.692 ROUTE server answered 200 after 53128 ms: {"draftId":"7cb7c2b9-49a4-466d-b8c3-4a7987efc4ce","noteId":"e264165f-6b04-4464-bb8f-90be1b35a843","transcript":"Fictional sample feedback from the test transcri
+14:57:40.695 ROUTE delivered to app at 53131 ms
+14:57:59.282 TRY AGAIN
+14:57:59.309 REQ POST /functions/v1/voice-draft {"note":"e264165f-6b04-4464-bb8f-90be1b35a843"}
+14:57:59.309 ROUTE late:47 intercepted
+14:58:44.311 FAIL /functions/v1/voice-draft net::ERR_ABORTED
+14:58:46.311 ROUTE forwarding to server now
+14:58:46.882 REQ POST /rest/v1/rpc/get_coach_feedback_reactions {"since":"2026-11-29T14:58:46.844Z"}
+14:58:46.882 REQ POST /rest/v1/rpc/get_coach_families {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:58:46.882 REQ POST /rest/v1/rpc/list_message_inbox {}
+14:58:46.891 REQ POST /rest/v1/rpc/get_coach_parent_requests {"target_academy":"4cc9d32d-53a7-4010-8fcd-f05f72aa62fa"}
+14:58:47.392 DONE 200 /rest/v1/rpc/get_coach_feedback_reactions []
+14:58:47.395 DONE 200 /rest/v1/rpc/get_coach_parent_requests []
+14:58:47.497 REQ POST /rest/v1/rpc/announcement_audience {"target_batch":"8ddeebe1-918c-4d8f-a826-6db0a7d3c96a"}
+14:58:47.518 DONE 200 /rest/v1/rpc/get_coach_families [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","status":"not_invited","link_id":null,"request_id":null,"held_count":0,"oldest_held_expires_at":null}, 
+ {"student_id"
+14:58:47.626 DONE 200 /rest/v1/rpc/list_message_inbox []
+14:58:47.752 DONE 200 /rest/v1/rpc/announcement_audience [{"student_id":"e38861dd-6607-48ad-97a0-95596541b31f","student_name":"Aarav Test","connected":false}, 
+ {"student_id":"14c19dac-72c3-413b-b732-63a0c61612de","student_name":"Kiara Test","connected":fal
+14:58:49.695 ROUTE server answered 200 after 50386 ms: {"draftId":"7cb7c2b9-49a4-466d-b8c3-4a7987efc4ce","noteId":"e264165f-6b04-4464-bb8f-90be1b35a843","transcript":"Fictional sample feedback from the test transcri
+14:58:49.696 ROUTE delivered to app at 50387 ms
+
+SCREEN TIMELINE (from Stop)
++1s Saving your recording
++2s Making a draft…
++48s The draft could not be made. Your recording is kept. Try again.

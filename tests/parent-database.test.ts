@@ -67,6 +67,39 @@ it('exposes only coach-approved per-child snapshots after linking, with fresh re
   await as(coach);expect((await db.query('select * from public.parent_feedback_feed')).rows).toHaveLength(0);
   expect(await queue(92)).toBe(held);
 });
+it('W1-T1 a parent with two linked children gets each approved note on its own child only; another parent sees none',async()=>{
+  const sibling=id(73),siblingStudent=id(23),siblingNote=id(52);
+  await db.exec('reset role');
+  await db.query("insert into public.family_children(id,family_id,name) values($1,$2,'Our second child')",[sibling,family]);
+  await db.query("insert into public.students(id,academy_id,name) values($1,$2,'Coach sibling')",[siblingStudent,academy]);
+  await db.query("insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values($1,$2,$3,'2020-01-01')",[academy,siblingStudent,batch]);
+  await db.query("insert into public.observations(id,academy_id,batch_id,session_id,author_id,note,status,revision,recorded_at) values($1,$2,$3,$4,$5,'Sibling approved update','recorded',1,now())",[siblingNote,academy,batch,session,coach]);
+  await db.query('insert into public.observation_recipients(academy_id,observation_id,batch_id,student_id) values($1,$2,$3,$4)',[academy,siblingNote,batch,siblingStudent]);
+  await queue();await as(coach);await db.query('select public.queue_parent_feedback($1,$2,1,$3,$4::uuid[],$5::uuid[])',[academy,siblingNote,id(93),[siblingStudent],[]]);
+  await as(coach);const first=await db.query<{code:string}>('select public.issue_parent_link_invite($1,$2) as code',[academy,student]);
+  const second=await db.query<{code:string}>('select public.issue_parent_link_invite($1,$2) as code',[academy,siblingStudent]);
+  await as(parent);await claim(first.rows[0].code,child);await claim(second.rows[0].code,sibling);
+  const feed=(await db.query<{child_id:string;snapshot:{note:string;student_name:string}}>('select child_id,snapshot from public.parent_feedback_feed')).rows;
+  expect(feed).toHaveLength(2);
+  expect(feed.find(r=>r.child_id===child)?.snapshot).toMatchObject({note:'Approved learning update',student_name:'Coach student'});
+  expect(feed.find(r=>r.child_id===sibling)?.snapshot).toMatchObject({note:'Sibling approved update',student_name:'Coach sibling'});
+  expect(JSON.stringify(feed.filter(r=>r.child_id===child))).not.toContain('Sibling');
+  await as(other);expect((await db.query('select * from public.parent_feedback_feed')).rows).toHaveLength(0);
+});
+it('W1-T8 a monthly report saved and queued for one child is readable only by that child\'s linked parent',async()=>{
+  const reportNote=id(53),text='Fictional academy — November 2026 progress for Coach student\nClasses: attended 2 of 3';
+  await as(coach);
+  const saved=await db.query<{revision:number;status:string}>("select * from public.save_observation($1,$2,0,$3,null,'student',$4::uuid[],$5,'recorded')",[academy,reportNote,batch,[student],text]);
+  expect(saved.rows[0]).toMatchObject({status:'recorded'});
+  const code=(await db.query<{code:string}>('select public.issue_parent_link_invite($1,$2) as code',[academy,student])).rows[0].code;
+  const sent=await db.query<{id:string}>('select public.queue_parent_feedback($1,$2,$3,$4,$5::uuid[],$6::uuid[]) as id',[academy,reportNote,saved.rows[0].revision,id(94),[student],[]]);
+  expect(sent.rows).toHaveLength(1);
+  await as(other);expect((await db.query('select * from public.parent_feedback_feed')).rows).toHaveLength(0);
+  await as(parent);await claim(code);
+  const feed=(await db.query<{child_id:string;snapshot:{note:string}}>('select child_id,snapshot from public.parent_feedback_feed')).rows;
+  expect(feed.map(r=>r.snapshot.note)).toContain(text);expect(feed.every(r=>r.child_id===child)).toBe(true);
+  await as(other);expect((await db.query('select * from public.parent_feedback_feed')).rows).toHaveLength(0);
+});
 it('disconnecting revokes feed access and does not transfer old approvals to a replacement family',async()=>{
   await queue();const code=await issue();await as(parent);const link=await claim(code);
   await db.query('select public.disconnect_parent_link($1)',[link]);

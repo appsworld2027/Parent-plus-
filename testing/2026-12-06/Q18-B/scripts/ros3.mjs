@@ -1,0 +1,17 @@
+import { launch, shot, text, log, signin, save, btn, stepper, controls } from './lib.mjs';
+const { browser, page } = await launch();
+await signin(page, 'qa-q20-r1-coach@example.test');
+const R = {}; const step = stepper(page, R);
+const clip = t => (t || '').replace(/^.*?☰ \| /, '');
+await page.getByRole('tab', { name: /Students/ }).click(); await page.waitForTimeout(3500);
+await page.getByText('Aarav Test').first().click(); await page.waitForTimeout(3000);
+await step('pause open', () => page.getByText('Pause', { exact: true }).first().click(), 'pause-resume-Q20--pause-open');
+R.pauseC = { text: JSON.stringify(await controls(page)) };
+await btn(page, 'Back to students').click().catch(() => {}); await page.waitForTimeout(2000);
+await page.getByRole('tab', { name: /Students/ }).click(); await page.waitForTimeout(2500);
+await page.getByText('Kiara Test').first().click(); await page.waitForTimeout(3000);
+await step('leave open', () => page.getByText('Leave this batch', { exact: true }).first().click(), 'leave-one-batch-Q20--leave-open');
+R.leaveC = { text: JSON.stringify(await controls(page)) };
+save('ros3.json', { R, log });
+for (const [k, v] of Object.entries(R)) console.log('>> ' + k + ': ' + (v.err || '') + clip(v.text).slice(0, 1600));
+await browser.close();

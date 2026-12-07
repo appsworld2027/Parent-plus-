@@ -8,11 +8,13 @@ import { loadChildNames, loadMyPage, publishPage, savePage, sharedUrl, unpublish
 function Button({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[s.button, secondary && s.secondary, disabled && s.disabled]}><Text style={[s.buttonLabel, secondary && s.secondaryLabel]}>{label}</Text></Pressable>;
 }
-export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () => void; initial?: MyPage }) {
+// previewRequest: a counter from the parent screen (My Class Page "Preview as a parent"); any value above 0 opens the preview.
+export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { onOpenProfile: () => void; initial?: MyPage; previewRequest?: number }) {
   const [page, setPage] = useState<MyPage | null>(initial ?? null), [values, setValues] = useState<PageValues>(initial?.values ?? emptyValues()), [errors, setErrors] = useState<Partial<Record<keyof PageValues, string>>>({});
-  const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(false), lock = useRef(false);
+  const [loadError, setLoadError] = useState(''), [note, setNote] = useState<{ text: string; ok: boolean }>({ text: '', ok: true }), [busy, setBusy] = useState(false), [preview, setPreview] = useState(previewRequest > 0), lock = useRef(false);
   const setMessage = (text: string, ok = false) => setNote({ text, ok }), message = note.text;
   useEffect(() => { if (initial) return; let alive = true; loadMyPage().then(p => { if (alive) { setPage(p); setValues(p.values); } }).catch(() => { if (alive) setLoadError('Your coach page could not load. Check your connection and reopen this tab.'); }); return () => { alive = false; }; }, []);
+  useEffect(() => { if (previewRequest > 0) setPreview(true); }, [previewRequest]);
   const checked = useRef(false);
   useEffect(() => {
     if (initial || !page || page.status !== 'shared' || checked.current) return; checked.current = true; let alive = true;
@@ -33,7 +35,7 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
   }, 'Your page was not saved. Your entries are still here; try again.');
   const publishNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const blockers = publishBlockers(page.eligible ? 'verified' : 'pending', values, roster, saved);
-    if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page.' : `Before sharing: ${blockers.join(', ')}.`); return; }
+    if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page. You can preview now.' : `Before sharing: ${blockers.join(', ')}.`); return; }
     const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true);
   }, 'Your page was not shared. Try again.');
   const unpublishNow = () => void guarded(async () => { const next = await unpublishPage(); setPage(next); setMessage('Your page is off. The old link no longer works.', true); }, 'Your page was not changed. Try again.');
@@ -41,8 +43,9 @@ export function CoachPageCard({ onOpenProfile, initial }: { onOpenProfile: () =>
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Coach page for parents</Text>
     <Text testID="coach-page-status" style={s.status}>{shared ? 'Shared by link' : 'Off'}</Text>
-    <Text style={s.hint}>Off until you share it. Parents who get your link see only what is below. Never add children's names or a street address.</Text>
-    {!page.eligible ? <><Text style={s.strong}>Get verified first</Text><Button label="Go to Profile" onPress={onOpenProfile} /></> : null}
+    {/* QA-DEF-2406: "Off until…" only while not shared; the verification reason only while not verified (no requirement ids in coach copy). */}
+    <Text style={s.hint}>{shared ? '' : 'Off until you share it. '}Parents who get your link see only what is below. Never add children's names or a street address.</Text>
+    {!page.eligible ? <><Text style={s.strong}>Get verified first</Text><Text testID="class-page-reason" style={s.hint}>Sharing needs a checked profile. You can preview now.</Text><Button label="Go to Profile" onPress={onOpenProfile} /></> : null}
     {PAGE_FIELDS.map(f => <View key={f.key} style={s.field}><Text style={s.label}>{f.label}</Text>
       <TextInput accessibilityLabel={f.label} multiline={f.multiline} value={values[f.key]} maxLength={f.key === 'about' ? 600 : 120} onChangeText={t => setValues(cur => ({ ...cur, [f.key]: t }))} style={s.input} />
       <Text style={s.hint}>{f.hint}</Text>{!!errors[f.key] && <Text style={s.error}>{errors[f.key]}</Text>}</View>)}

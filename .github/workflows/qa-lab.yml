@@ -9,6 +9,7 @@ on:
     paths: ['src/**', 'App.tsx', 'supabase/**', 'qa/**', 'e2e/support/**', 'scripts/**', 'package.json', 'package-lock.json', 'playwright.config.ts']
 permissions:
   contents: read
+  statuses: read
   issues: write
 concurrency:
   group: qa-lab-${{ github.ref }}
@@ -24,11 +25,41 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Verify Vercel commit status for the exact base commit
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QA_TARGET_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          status="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${QA_TARGET_SHA}/status")"
+          vercel_state="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .state // empty' <<<"$status")"
+          vercel_target="$(jq -r '([.statuses[] | select(.context == "Vercel")] | sort_by(.created_at) | last // {}) | .target_url // empty' <<<"$status")"
+          if [ "$vercel_state" != "success" ]; then
+            echo "Vercel is not successful for exact base commit $QA_TARGET_SHA (state: ${vercel_state:-missing})." >&2
+            exit 1
+          fi
+          case "$vercel_target" in https://vercel.com/appsworld2027/parent-plus-varcel/*) ;; *) echo "Unexpected Vercel status target URL." >&2; exit 1 ;; esac
+          echo "Vercel commit status verified for $QA_TARGET_SHA: $vercel_target"
+          echo "Vercel status success for exact base commit $QA_TARGET_SHA." >> "$GITHUB_STEP_SUMMARY"
       - run: npx playwright install --with-deps chromium
+      - name: Validate authenticated write-journey harness (list only; no credentials or backend writes)
+        env:
+          QA_DEPLOYMENT_URL: https://parent-plus-varcel-git-mm-development-appsworld2027.vercel.app
+          QA_RUN_ID: PR-VALIDATION
+        run: |
+          node --check scripts/qa-hosted-write-journeys.mjs
+          node --check scripts/build-hosted-qa-report.mjs
+          node --check scripts/build-feature-coverage.mjs
+          python -m py_compile scripts/build-hosted-qa-xlsx.py
+          npx playwright test --list --config qa/hosted/write-journeys.config.ts
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/qa-hosted-write-journeys.yml"); puts "Write-journey workflow YAML parses successfully."'
       - name: Database lab — 1,000 personas through real RPCs + RLS
+        id: lab_db
         run: npx vitest run -c qa/lab/vitest.lab.config.mts --reporter=default --reporter=json --outputFile=qa-results/lab-db.json
         continue-on-error: true
       - name: Browser lab — persona journeys + probes (headless)
+        id: lab_ui
         run: npx playwright test -c qa/lab/playwright.lab.config.ts --workers=1
         continue-on-error: true
       - uses: actions/upload-artifact@v4
@@ -37,6 +68,20 @@ jobs:
           name: qa-lab-${{ github.run_id }}
           path: qa-results/
           retention-days: 30
+      - name: Truthful status (report-only checks must never look like a passed gate)
+        if: always()
+        env:
+          DB_OUTCOME: ${{ steps.lab_db.outcome }}
+          UI_OUTCOME: ${{ steps.lab_ui.outcome }}
+        run: |
+          {
+            echo "## QA lab status: REPORT-ONLY, NOT A QUALITY GATE"
+            echo "A green job here does not mean the checks passed. Database lab: **$DB_OUTCOME**. Browser lab: **$UI_OUTCOME**."
+          } >> "$GITHUB_STEP_SUMMARY"
+          for pair in "Database lab:$DB_OUTCOME" "Browser lab:$UI_OUTCOME"; do
+            name="${pair%%:*}"; out="${pair#*:}"
+            if [ "$out" != success ]; then echo "::error title=QA lab check did not pass::$name finished as '$out'. The job stays green because these checks are report-only; treat this as a failure."; fi
+          done
       - name: Summary + ai:fix issue on failure (scheduled runs only)
         if: always()
         env:

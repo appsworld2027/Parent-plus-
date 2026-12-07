@@ -1,9 +1,9 @@
 import { prototypeWeight } from '../ui/prototypeTheme';
 import { coachColors as c } from '../ui/coachTheme';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Linking, Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
-import { whatsappLink, whatsappNumber } from '../observations/whatsapp';
+import { whatsappLink, whatsappNumber } from '../outbound/familyWhatsapp';
 import { supabase } from '../auth/client';
 import { randomUUID } from 'expo-crypto';
 import { localParts } from '../classes/model';
@@ -12,14 +12,18 @@ import { formatFee } from '../roster/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
 import { reminder } from './reminder';
-import { canReceipt, receiptNumber, receiptText } from './receipt';
-import { nextMonth, operationSummary, paymentAmount, validDay } from './model';
+import { canReceipt, receiptDate, receiptNumber, receiptText } from './receipt';
+import { nextMonth, operationSummary, paymentAmount, receiptProblem, reverseReasonProblem, validDay } from './model';
 import type { FeeContext, FeeDetail, FeeOperation, Invoice, PendingFee } from './model';
 import { createPendingFees } from './pending';
 import { feeOverview, type StudentFee } from './summary';
 import { Chip, FeeRow, ProgressBar, StatusPill } from './FeeV3';
 import { FeePlanCard } from './FeePlanCard';
-import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, rowSubtitle, type FeeFilter } from './v3';
+import { MoneyPanel } from './MoneyPanel';
+import { FeePlanVersionCard, PaymentSettingsForm, ReconciliationCard } from './MoneyScreens';
+import { addFeeFollowup, applyDueFeePlans, recordReminder } from './moneyService';
+import { reminderChannel } from './money';
+import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, recordedAtLabel, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 
 const pendingFees = createPendingFees(deviceStorage);
@@ -32,6 +36,14 @@ function Field({ label, value, onChange, disabled, money = false, max = 10 }: { 
     editable={!disabled} maxLength={max} autoCorrect={false} autoCapitalize="none" keyboardType={money ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
+// QA-DEF-2211: the payment method is a radio group; the selection is announced by aria-checked, not only as text.
+type Method = 'cash' | 'bank' | 'upi' | 'other';
+function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (value: Method) => void; disabled: boolean }) {
+  return <View accessibilityRole="radiogroup" aria-labelledby="fee-method-label" style={s.methods}>
+    {(['cash', 'bank', 'upi', 'other'] as const).map(m => <Pressable key={m} accessibilityRole="radio" aria-checked={value === m} accessibilityState={{ checked: value === m, disabled }} disabled={disabled}
+      onPress={() => onChange(m)} style={[s.button, value !== m && s.soft, disabled && { opacity: 0.5 }]}><Text style={[s.buttonText, value !== m && s.softText]}>{m.toUpperCase()}</Text></Pressable>)}
+  </View>;
+}
 export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onViewChange }: {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
@@ -42,7 +54,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [overdueInvoices, setOverdueInvoices] = useState<Invoice[]>([]);
   const [list, setList] = useState<Awaited<ReturnType<typeof listInvoices>> | null>(null);
   const [detail, setDetail] = useState<FeeDetail | null>(null);
-  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan'>('list');
+  const [view, setView] = useState<'list' | 'create' | 'detail' | 'collect' | 'plan' | 'recon'>('list');
   const [loading, setLoading] = useState(true), [busy, setBusy] = useState(false);
   const [dirty, setDirty] = useState(false), [discard, setDiscard] = useState(false);
   const [invMonth, setInvMonth] = useState(nextMonth(today.slice(0, 7)).slice(0, 7));
@@ -68,6 +80,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     const draft = reminder(academy.name ?? 'Your academy', inv, today); if (!draft) return;
     const phone = await phoneFor(inv.enrolment_id); const link = phone ? whatsappLink(phone, draft.text) : null;
     if (link) { setReceiptNote(''); void Linking.openURL(link); } else setReceiptNote('No parent phone number on file. Add one in Students to send a reminder.');
+    if (link) try { await recordReminder(academy.id, inv.id, draft.level, reminderChannel(true), randomUUID()); } catch { /* the log is a record only; the reminder itself already went */ }
   }
   async function loadReceiptPhone(enrolmentId: string) {
     setReceiptPhone(null);
@@ -86,6 +99,14 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [, error] = useFeedbackMessage('error', 'Fees need attention');
   const [, notice] = useFeedbackMessage('success', 'Saved to your workspace');
   const alive = useRef(true), lock = useRef(false), version = useRef(0);
+  // QA-DEF-2210: after "Confirm fee save" the dialog and its opener are gone; focus the screen heading so the next Tab continues here.
+  const screen = useRef<React.ComponentRef<typeof View>>(null);
+  const [focusTurn, setFocusTurn] = useState(0);
+  useEffect(() => {
+    if (!focusTurn || Platform.OS !== 'web') return;
+    const node = (screen.current as unknown as HTMLElement | null)?.querySelector?.<HTMLElement>('[role="heading"]');
+    node?.setAttribute('tabindex', '-1'); node?.focus();
+  }, [focusTurn]);
   const disabled = busy || loading || storageBlocked || !!pending;
   const billable = context && invExisting ? billableForMonth(context, invExisting, invMonth) : null;
   const overview = context && list ? feeOverview(context,list.invoices,filterMonth,today) : null;
@@ -108,7 +129,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     try {
       const saved = await pendingFees.read(owner, academy.id);
       if (alive.current) { setPending(saved); setPendingDurable(!!saved); setStorageBlocked(false); }
-    } catch { error('The pending fee save on this device could not be read. New fee saves are paused to prevent duplicates. Retry reading it; ask your coding partner if it continues.'); }
+    } catch { error('The pending fee save on this device could not be read. New fee saves are paused to prevent duplicates. Retry reading it; if it continues, contact support.'); }
   }
   useEffect(() => {
     alive.current = true; void readPending(); void reload(filterMonth);
@@ -147,20 +168,30 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       setConfirmation({kind:'collection',id:randomUUID(),enrolment:collectTarget.enrolment,month:`${filterMonth}-01`,invoice:collectTarget.invoice?.id??null,
         fee:collectTarget.expected,amount:paise,date,method,reference:reference.trim()});
     } else if (detail && form === 'payment') {
-      const paise = paymentAmount(amount, detail.invoice.balance_paise);
-      if (paise === null || !validDay(date) || date > today || reference.length > 120) {
-        error('Enter a positive amount within the outstanding balance and a valid received date no later than today.'); return;
-      }
-      setConfirmation({ kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paise, date, method, reference: reference.trim() });
+      const operation = receiptOperation();
+      if (operation) setConfirmation(operation);
     } else if (detail && form === 'reverse') {
-      if (!reason.trim() || reason.length > 500) { error('Enter a correction reason, up to 500 characters.'); return; }
+      const problem = reverseReasonProblem(reason);
+      if (problem) { error(problem, { title: '' }); return; }
       setConfirmation({ kind: 'reverse', id: randomUUID(), invoice: detail.invoice.id, payment, reason: reason.trim() });
     }
+  }
+  // Prototype v4 receipt form: the same checked, idempotent payment request, used by Review (with confirm) and Save receipt (direct).
+  function receiptOperation(): FeeOperation | null {
+    if (!detail) return null;
+    const problem = receiptProblem(amount, date, detail.invoice.balance_paise, today) ?? (reference.length > 120 ? 'Keep the receipt reference to 120 characters or fewer.' : null);
+    if (problem) { error(problem, { title: '' }); return null; }
+    return { kind: 'payment', id: randomUUID(), invoice: detail.invoice.id, amount: paymentAmount(amount, detail.invoice.balance_paise) as number, date, method, reference: reference.trim() };
+  }
+  function saveReceipt() {
+    error(''); Keyboard.dismiss();
+    const operation = receiptOperation();
+    if (operation) void run({ version: 1, owner, academy: academy.id, operation }, 'Receipt saved.');
   }
   // Persist the complete immutable request before sending it. An uncertain
   // response freezes this request across navigation/restart until an exact retry
   // confirms it. New amounts never reuse its idempotency ID.
-  async function run(snapshot: PendingFee) {
+  async function run(snapshot: PendingFee, saved_message?: string) {
     if (lock.current) return;
     lock.current = true; setBusy(true); setConfirmation(null); error(''); notice(''); setPending(snapshot);
     setPendingDurable(pendingDurable && JSON.stringify(pending) === JSON.stringify(snapshot));
@@ -175,11 +206,11 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
       if (!alive.current) return;
       setPending(null); setPendingDurable(false); setDirty(false); setForm(null); setDetail(null);
       const o = snapshot.operation;
-      notice(o.kind === 'invoice' ? 'Invoice created. Its amount is fixed. No payment request was sent.'
+      notice(saved_message ?? (o.kind === 'invoice' ? 'Invoice created. Its amount is fixed. No payment request was sent.'
         : (o.kind === 'payment' || o.kind === 'collection') ? 'Manual payment recorded. This app did not move money or verify a gateway payment.'
         : o.kind === 'reverse' ? 'Manual record reversed. The original entry and correction remain in history. No refund was made.'
-        : 'Invoice voided. Its original details and reason remain in history.');
-      setView('detail');
+        : 'Invoice voided. Its original details and reason remain in history.'));
+      setView('detail'); setFocusTurn(n => n + 1);
       try { const result = await getInvoice(academy.id, id); if (alive.current) setDetail(result); }
       catch (failure) { error(feeFailure(failure, 'The save is confirmed, but the updated invoice could not be loaded. Go back and refresh.')); }
     } catch (failure) {
@@ -199,25 +230,28 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     lock.current = true; setBusy(true); setBulk(null); error(''); notice('');
     let made = 0;
     try {
-      for (const row of plan.rows) {
+      let rows = plan.rows;
+      // A fee change that has reached its start day takes effect first; the amounts are then read again so billing never uses a stale fee.
+      try { await applyDueFeePlans(academy.id); const fresh = await loadFeeContext(academy.id); setContext(fresh); if (invExisting) rows = billableForMonth(fresh, invExisting, plan.month).rows; } catch { /* billing continues; the server rejects a stale amount instead of billing it */ }
+      for (const row of rows) {
         const snapshot: PendingFee = { version: 1, owner, academy: academy.id, operation: { kind: 'invoice', id: randomUUID(), enrolment: row.id, month: `${plan.month}-01`, due: `${plan.month}-10`, amount: row.amount } };
-        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${plan.rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
+        try { await pendingFees.save(snapshot); } catch { error(`${made} of ${rows.length} invoices created. The next request could not be saved safely on this device, so nothing more was sent. Retry.`); return; }
         setPending(snapshot); setPendingDurable(true);
         try { await executeFee(academy.id, snapshot.operation); }
         catch (failure) {
           if (feeRejected(failure)) {
             try { await pendingFees.clear(snapshot); setPending(null); setPendingDurable(false); } catch { error('The request was rejected, but its device record could not be cleared. Retry the pending save to resolve it safely.'); return; }
             if ((failure as { code?: string } | null)?.code === '23505') continue; // already invoiced on another device
-            error(`${made} of ${plan.rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
+            error(`${made} of ${rows.length} invoices created. ${feeFailure(failure, 'The save was rejected. Refresh and review the saved records.')}`); return;
           }
-          error(`${made} of ${plan.rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
+          error(`${made} of ${rows.length} invoices created. The save could not be confirmed. Retry the pending fee save; it uses the same request to prevent duplicates.`); return;
         }
         try { await pendingFees.clear(snapshot); } catch { error('The save succeeded, but its device record could not be cleared. Retry this same pending save to finish safely.'); return; }
         setPending(null); setPendingDurable(false); made++;
       }
       if (!alive.current) return;
       notice(made === 1 ? 'Invoice created. Its amount is fixed. No payment request was sent.' : `${made} invoices created. Their amounts are fixed. No payment request was sent.`);
-      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false);
+      setFilterMonth(plan.month); setFeeFilter('All'); setView('list'); setDirty(false); setFocusTurn(n => n + 1);
       await reload(plan.month);
     } finally { lock.current = false; if (alive.current) setBusy(false); }
   }
@@ -262,9 +296,9 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
     finally { lock.current = false; if (alive.current) setBusy(false); }
   }
   const invoice = detail?.invoice;
-  return <View style={s.root}>
-    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : 'Fees'}</Text>
-    {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'A helper only. Nothing is saved or invoiced.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
+  return <View ref={screen} style={s.root}>
+    <Text accessibilityRole="header" style={s.heading}>{view === 'create' ? 'Monthly invoices' : view === 'detail' ? (invoice ? invoiceTitle(invoice) : 'Fee details') : view === 'collect' ? 'Record fee received' : view === 'plan' ? 'Fee plan' : view === 'recon' ? 'Reconciliation' : 'Fees'}</Text>
+    {(view === 'list' || view === 'plan' || view === 'create' || (view === 'detail' && !!invoice)) && <Text style={s.body}>{view === 'create' ? 'One per enrolment per month.' : view === 'detail' && invoice ? `${invoice.batch_name} · amount fixed at ${formatFee(invoice.amount_paise)} · due ${dayLabel(invoice.due_on)}` : view === 'plan' ? 'Set how families pay you and when a new fee starts. The helper at the bottom saves nothing.' : 'A record of money received outside the app. Coach Plus takes no payment.'}</Text>}
     {loading && <ActivityIndicator accessibilityLabel="Loading fees" color={c.sky} />}
     {storageBlocked && <Button label="Retry reading pending fee save" disabled={busy} soft onPress={() => { void readPending(); }} />}
     {pending && <View style={s.pending}>
@@ -313,10 +347,18 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <View style={s.monthRow}>
         <Button label="Create monthly invoices" disabled={disabled || !list} onPress={() => { setView('create'); setInvMonth(nextMonth(today.slice(0, 7)).slice(0, 7)); setInvExisting(null); setDirty(false); error(''); notice(''); }} />
         <Button label="Fee plan" soft disabled={busy} onPress={() => setView('plan')} />
+        <Button label="Reconciliation" soft disabled={busy} onPress={() => setView('recon')} />
       </View>
       <Button label="Refresh fees" soft disabled={loading || busy} onPress={()=>{void reload(filterMonth);}} />
     </> : view === 'plan' ? <>
+      <PaymentSettingsForm academy={academy.id} />
+      {/* QA-DEF-2004: wait for the batches before the plan card decides there are none. */}
+      {context ? <FeePlanVersionCard academy={academy.id} batches={context.batches.filter(b => !b.archived_at) as never} today={today} onChanged={() => { void reload(filterMonth); }} />
+        : <View style={s.card}><ActivityIndicator accessibilityLabel="Loading your batches" /><Text style={s.body}>Loading your batches…</Text></View>}
       <FeePlanCard defaultOpen />
+      <Button label="Back to fees" soft onPress={() => setView('list')} />
+    </> : view === 'recon' ? <>
+      <ReconciliationCard academy={academy.id} month={filterMonth} onOpenInvoice={id => { void openInvoice(id); }} />
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'create' ? <>
       <View style={s.monthRow}>{monthChips(nextMonth(today.slice(0, 7))).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
@@ -336,8 +378,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Text style={s.title}>Pending: {formatFee(collectTarget.pending)}</Text>
       <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={value=>{setAmount(value);setDirty(true);}} />
       <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={value=>{setDate(value);setDirty(true);}} />
-      <Text style={s.label}>Received via</Text>
-      {(['cash','bank','upi','other'] as const).map(value=><Button key={value} label={`${value.toUpperCase()}${method===value?' · selected':''}`} soft={method!==value} disabled={disabled} onPress={()=>{setMethod(value);setDirty(true);}} />)}
+      <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+      <MethodChips value={method} disabled={disabled} onChange={value=>{setMethod(value);setDirty(true);}} />
       <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={value=>{setReference(value);setDirty(true);}} />
       <Text style={s.body}>Record money already received outside the app. The monthly charge and receipt are saved together; you do not need to create an invoice first.</Text>
       <Button label="Review fee received" disabled={disabled} onPress={review} />
@@ -353,6 +395,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {invoice.voided_at && <Text style={s.title}>Voided invoice</Text>}
         {invoice.voided_at && <Text style={s.body}>Voided {invoice.voided_at}. Reason: {invoice.void_reason}</Text>}
         {reminder('', invoice, today) && <Button label="Remind parent on WhatsApp" soft onPress={() => { void remindParent(invoice); }} />}
+        {reminder('', invoice, today) && <Button label="Add to follow-ups" soft onPress={() => { void addFeeFollowup(academy.id, invoice.id, null).then(() => setReceiptNote('Added to your follow-ups.'), () => setReceiptNote('Not added. Try again.')); }} />}
         {!!receiptNote && !receiptOpen && <Text style={s.caption}>{receiptNote}</Text>}
         <Text style={s.caption}>Recorded received: {formatFee(invoice.paid_paise)}. Manual entries are not gateway verified.</Text>
         {invoice.test_paise > 0 && <Text style={s.body}>Test payment records: {formatFee(invoice.test_paise)}. Excluded from real balance.</Text>}
@@ -362,14 +405,16 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
           <Text style={s.title}>Record a receipt</Text>
           <Field label="Amount received (₹)" money max={13} value={amount} disabled={disabled} onChange={text => { setAmount(text); setDirty(true); }} />
           <Field label="Received date (YYYY-MM-DD)" value={date} disabled={disabled} onChange={text => { setDate(text); setDirty(true); }} />
-          <Text style={s.label}>Received via</Text>
-          {(['cash', 'bank', 'upi', 'other'] as const).map(value => <Button key={value} label={`${value.toUpperCase()}${method === value ? ' · selected' : ''}`} soft={method !== value} disabled={disabled} onPress={() => { setMethod(value); setDirty(true); }} />)}
+          <Text nativeID="fee-method-label" style={s.label}>Received via</Text>
+          <MethodChips value={method} disabled={disabled} onChange={value => { setMethod(value); setDirty(true); }} />
           <Field label="Receipt reference (optional)" max={120} value={reference} disabled={disabled} onChange={text => { setReference(text); setDirty(true); }} />
           <Text style={s.body}>Only record money you have already received. This app does not collect or independently verify it.</Text>
-          <Button label="Review manual payment" disabled={disabled} onPress={review} />
+          <Button label="Save receipt" disabled={disabled} onPress={saveReceipt} />
+          <Button label="Review manual payment" soft disabled={disabled} onPress={review} />
         </> : form === 'reverse' ? <>
           <Text style={s.title}>Reverse receipt</Text>
-          <Text style={s.body}>A reversal is not a refund. The original is kept. Record the correct entry afterwards if needed.</Text>
+          <Text style={s.body}>{`${formatFee(detail?.payments.find(entry => entry.id === payment)?.amount_paise ?? 0)}. A reversal is not a refund. The original is kept.`}</Text>
+          <Text style={s.caption}>Record the correct entry afterwards if needed.</Text>
           <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
           <Button label="Review correction" disabled={disabled} onPress={review} />
         </> : <>
@@ -383,21 +428,22 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
         {!detail.payments.length && <Text style={s.body}>None recorded.</Text>}
         {detail.payments.map(entry => <View key={entry.id} testID="fee-receipt" style={s.ledger}>
           <View style={s.headline}><Text style={s.title}>{formatFee(entry.amount_paise)}</Text>{entry.reversal && <StatusPill label="Reversed" />}</View>
-          <Text style={s.body}>{entry.paid_on ?? entry.recorded_at.slice(0, 10)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}</Text>
+          <Text style={s.body}>{receiptDate(entry, academy.timezone)} · {methodLabel(entry)}{entry.mode === 'test' ? ' · TEST' : ''}{entry.reversal ? ` · reversed: ${entry.reversal.reason}` : ''}</Text>
           {!!entry.reference && <Text style={s.body}>Reference: {entry.reference}</Text>}
-          <Text style={s.caption}>Recorded {entry.recorded_at} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
+          <Text style={s.caption}>Recorded {recordedAtLabel(entry.recorded_at, academy.timezone)} · {entry.recorded_by === owner ? 'by you' : entry.source === 'gateway' ? 'by payment service' : 'legacy record'}</Text>
           {canReceipt(entry) && <Button label={receiptOpen === entry.id ? 'Hide receipt' : 'View receipt'} soft onPress={() => { const open = receiptOpen === entry.id; setReceiptOpen(open ? '' : entry.id); setReceiptNote(''); if (!open) void loadReceiptPhone(invoice.enrolment_id); }} />}
           {receiptOpen === entry.id && canReceipt(entry) && <View style={s.ledger}>
-            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry)}</Text>
-            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry)); }} />
-            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry)); if (link) void Linking.openURL(link); }} />
+            <Text selectable style={s.body}>{receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)}</Text>
+            <Button label={`Share receipt ${receiptNumber(entry)}`} soft onPress={() => { void shareReceipt(receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); }} />
+            {receiptPhone ? <Button label="Send receipt on WhatsApp" soft onPress={() => { const link = whatsappLink(receiptPhone, receiptText(academy.name ?? 'Your academy', invoice, entry, academy.timezone)); if (link) void Linking.openURL(link); }} />
               : <Text style={s.caption}>No parent phone number on file. Use Share, or add a number in Students.</Text>}
             {!!receiptNote && <Text style={s.caption}>{receiptNote}</Text>}
           </View>}
-          {entry.reversal ? <Text style={s.warning}>Reversed {entry.reversal.reversed_at}. Reason: {entry.reversal.reason}</Text>
+          {entry.reversal ? <Text style={s.warning}>Reversed {recordedAtLabel(entry.reversal.reversed_at, academy.timezone)}. Reason: {entry.reversal.reason}</Text>
             : entry.source === 'manual' && !invoice.voided_at && <Button label="Reverse" soft disabled={disabled} onPress={() => beginForm('reverse', entry.id)} />}
         </View>)}
       </View>}
+      {detail && invoice && !form && !invoice.voided_at && <MoneyPanel academy={academy.id} invoiceId={invoice.id} balancePaise={invoice.balance_paise} onChanged={() => { void openInvoice(invoice.id); }} />}
       {detail && invoice && !form && !invoice.voided_at && <View style={s.card}>
         <Text accessibilityRole="header" style={s.title}>Corrections</Text>
         <Field label="Reason (required)" max={500} value={reason} disabled={disabled} onChange={text => { setReason(text); setDirty(true); }} />
@@ -418,6 +464,7 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
   </View>;
 }
 const s = StyleSheet.create({
+  methods: { gap: 8 },
   headline:{flexDirection:'row',alignItems:'baseline',gap:8},summaryHero:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:12},heroLabel:{color:c.muted,fontSize:12,lineHeight:18},heroAmount:{color:c.text,fontSize:24,letterSpacing:-0.8,fontWeight:'700'},metricRow:{flexDirection:'row',justifyContent:'space-between',gap:12,flexWrap:'wrap'},metricValue:{color:c.text,fontSize:19,letterSpacing:-0.6,fontWeight:'700'},moneyValue:{color:c.text,fontSize:19,fontWeight:'700'},monthRow:{flexDirection:'row',flexWrap:'wrap',gap:8,alignItems:'center'},batchHeading:{gap:6},
   root:{gap:16},kicker:{color:c.sky,fontSize:10,fontWeight:'800',letterSpacing:1.5},heading:{color:c.text,fontSize:30,lineHeight:31.5,letterSpacing:-1.2,fontWeight:'700'},title:{color:c.text,fontSize:15.5,fontWeight:'700',letterSpacing:-0.2},
   body:{color:c.muted,fontSize:13,lineHeight:20},caption:{color:c.muted,fontSize:11.5,lineHeight:17},card:{backgroundColor:c.surface,borderWidth:1,borderColor:c.border,padding:14,borderRadius:18,gap:14},

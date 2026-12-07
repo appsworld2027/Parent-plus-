@@ -1,5 +1,5 @@
 import { prototypeWeight } from '../ui/prototypeTheme';
-import { coachColors as c } from '../ui/coachTheme';
+import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { PrototypeIcon } from '../ui/PrototypeIcon';
@@ -8,7 +8,8 @@ import { getStudentsNeedingFeedback, formatNeedsYouMessage } from './needsYou';
 import type { Student } from '../roster/model';
 import type { Enrolment } from '../roster/model';
 import type { Observation } from '../observations/model';
-import type { Recipient } from '../observations/model';
+import type { ObservationContext, Recipient } from '../observations/model';
+import type { ClassSession } from '../classes/model';
 import type { Academy } from '../auth/AuthProvider';
 import type { Invoice } from '../fees/model';
 import { overdueFees, formatOverdueMessage, formatPending } from './overdueFees';
@@ -84,7 +85,7 @@ export function NeedsYou({
     <View style={{ gap: 10 }}>
       {count > 0 && <Pressable accessibilityRole="button" accessibilityLabel={formatNeedsYouMessage(count)} onPress={onPress} style={s.card}>
         <View style={s.row}>
-          <View style={s.iconWrapper}><PrototypeIcon name="star" size={20} strokeWidth={2.2} color={c.sun} /></View>
+          <View testID="needs-you-feedback-count" style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{count}</Text></View>
           <View style={s.textColumn}>
             <Text style={s.countText}>{formatNeedsYouMessage(count)}</Text>
             <Text style={s.subText}>No update for over a week</Text>
@@ -94,7 +95,7 @@ export function NeedsYou({
       </Pressable>}
       {fees.students > 0 && <Pressable accessibilityRole="button" accessibilityLabel={formatOverdueMessage(fees.students)} onPress={onPressFees} style={s.card}>
         <View style={s.row}>
-          <View style={s.iconWrapper}><View testID="needs-you-fees-wallet"><PrototypeIcon name="wallet" size={20} strokeWidth={2.2} color={c.rose} /></View></View>
+          <View style={[s.iconWrapper, { backgroundColor: c.rose }]}><View testID="needs-you-fees-wallet"><PrototypeIcon name="wallet" size={18} strokeWidth={2.2} color={v4.color.avatarInk} /></View></View>
           <View style={s.textColumn}>
             <Text style={s.countText}>{formatOverdueMessage(fees.students)}</Text>
             <Text style={s.subText}>{formatPending(fees.pendingPaise)}</Text>
@@ -108,13 +109,49 @@ export function NeedsYou({
   );
 }
 
+// QA-DEF-1912 (contract AC-09, changed 6 Dec): the list behind "N children need feedback". Same rule as the count
+// (getStudentsNeedingFeedback); a feedback load error shows the error, never a guessed list.
+export function NeedsFeedbackList({ academy, students, enrolments, observations, recipients, error = null, onPick }: {
+  academy: Academy; students: Student[]; enrolments: Enrolment[]; observations: Observation[]; recipients: Recipient[];
+  error?: string | null; onPick: (studentId: string) => void;
+}) {
+  const kids = error ? [] : getStudentsNeedingFeedback(students, enrolments, observations, recipients, academy.timezone);
+  return <View style={{ gap: 10 }}>
+    <Text accessibilityRole="header" style={s.listHeading}>Children who need feedback</Text>
+    <Text style={s.subText}>No update for over a week. Tap a child to write one.</Text>
+    {!!error && <Text style={s.errorText}>{error}</Text>}
+    {!error && !kids.length && <View style={s.card}><Text style={s.caughtUpTitle}>Every child has had an update this week.</Text></View>}
+    {kids.map(k => <Pressable key={k.id} accessibilityRole="button" accessibilityLabel={k.name} onPress={() => onPick(k.id)} style={s.card}>
+      <View style={s.row}>
+        <View style={[s.iconWrapper, { backgroundColor: c.grape }]}><Text style={s.avatarText}>{k.name.trim().charAt(0).toUpperCase()}</Text></View>
+        <View style={s.textColumn}><Text style={s.countText}>{k.name}</Text><Text style={s.subText}>Write an update</Text></View>
+        <PrototypeIcon name="chev" size={20} strokeWidth={2.2} color={c.muted} />
+      </View>
+    </Pressable>)}
+  </View>;
+}
+
+// Presets the Post form through ObservationsScreen's existing initialClass prop: the child's latest class that has started in a
+// batch they are enrolled in today (not cancelled), else their next class. null when the batch has no class at all.
+export function feedbackLaunchFor(context: ObservationContext, studentId: string, timezone: string, now: Date = new Date()): { session: ClassSession; students: string[] } | null {
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const batches = new Set(context.enrolments.filter(e => e.student_id === studentId && e.starts_on <= today && (!e.ends_on || e.ends_on >= today)).map(e => e.batch_id));
+  const mine = context.sessions.filter(x => batches.has(x.batch_id) && x.status !== 'cancelled');
+  const t = now.getTime();
+  // Latest class that has started; before the first one, the soonest coming class (P28 review: never depend on the time of day).
+  const session = mine.filter(x => Date.parse(x.starts_at) <= t).sort((a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at))[0]
+    ?? mine.filter(x => Date.parse(x.starts_at) > t).sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
+  return session ? { session, students: [studentId] } : null;
+}
+
 const s = StyleSheet.create({
+  listHeading: { fontSize: 20, fontWeight: '800', color: c.white, letterSpacing: -0.3 },
   card: {
     backgroundColor: c.surface,
     borderWidth: 1,
     borderColor: c.border,
-    borderRadius: 18,
-    padding: 14,
+    borderRadius: v4.radius.card,
+    padding: v4.space.cardPad,
   },
   caughtUpTitle: {
     fontSize: 15.5,
@@ -145,13 +182,14 @@ const s = StyleSheet.create({
     gap: 12,
   },
   iconWrapper: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: v4.size.avatar,
+    height: v4.size.avatar,
+    borderRadius: v4.radius.avatar,
     backgroundColor: c.raised,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarText: { color: v4.color.avatarInk, fontSize: 14, fontWeight: '800' },
   textColumn: {
     flex: 1,
     gap: 2,

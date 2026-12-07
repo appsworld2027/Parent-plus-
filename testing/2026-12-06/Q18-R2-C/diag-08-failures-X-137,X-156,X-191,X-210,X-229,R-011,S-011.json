@@ -1,0 +1,63 @@
+{
+  "R": [
+    {
+      "id": "parent-prd-trace-X-137",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "Attendance could not be loaded. Retry to check the latest records. Reference: PP-CR5IOW-1",
+      "kept": "n/a",
+      "claimedSuccess1": "Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54 | Thank you · sent to coach",
+      "alerts2": ""
+    },
+    {
+      "id": "parent-prd-trace-X-156",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "Your reaction could not be sent. Please try again.",
+      "kept": "n/a",
+      "claimedSuccess1": "Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54 | Thank you · sent to coach",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-191",
+      "mode": "503",
+      "hits": 0,
+      "alerts1": "",
+      "kept": "n/a",
+      "claimedSuccess1": "Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54 | Helpful · sent to coach",
+      "alerts2": ""
+    },
+    {
+      "id": "parent-prd-trace-X-210",
+      "controls": "My family setup ; Refresh family records ; Add a child ; Connect a coach ; Add a family plan ; Add a reminder ; Save a family memory ; Media permissions for Q43 Fictional Academy r2c1 ; Disconnect Q43 Fictional Academy r2c1 ; Log a family moment ; Close Parent form ; Allow class photos of my child ; Allow class videos of my child ; Allow approved class media to be shared with linked parents ; I am the guardian and confirm these choices ; Save my media choices",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /Save/ }).first()\u001b[22m\n\u001b[2m    - locator resolved to <button tabindex=\"0\" role=\"button\" type=\"button\" class=\"css-g5y9jx r-1loqt21 r-1otgn"
+    },
+    {
+      "id": "parent-prd-trace-X-229",
+      "mode": "503",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Parent Home', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab\" tabindex=\"0\" aria-selected=\"false\" aria-label=\"Parent Home\""
+    },
+    {
+      "id": "parent-reactions-X-011",
+      "mode": "lost",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Parent Home', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab\" tabindex=\"0\" aria-selected=\"false\" aria-label=\"Parent Home\""
+    },
+    {
+      "id": "parent-quick-signals-X-011",
+      "mode": "lost",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('tab', { name: 'Parent Home', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <div role=\"tab\" tabindex=\"0\" aria-selected=\"false\" aria-label=\"Parent Home\""
+    }
+  ],
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "failed": [
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_attendance_sessions",
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/react_to_feedback"
+    ],
+    "tokens": []
+  }
+}

@@ -1,0 +1,15 @@
+import { BASE, launch, shot, text, log, save, btn, PW } from './lib.mjs';
+const { browser, page } = await launch();
+await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.getByText('Sign up as a Parent').click(); await page.waitForTimeout(1200);
+console.log(await text(page));
+await page.getByLabel('Email address').fill('qa-q20-r1-parent@example.test');
+await page.getByLabel('Password', { exact: true }).fill(PW);
+await page.getByLabel('Confirm password').fill(PW);
+await page.getByRole('button', { name: /Create/ }).first().click();
+await page.waitForTimeout(9000);
+console.log(await text(page));
+await shot(page, 'Q20-EXP-parent-after-signup');
+console.log(await page.getByRole('button').allInnerTexts());
+console.log(await page.locator('input,textarea').evaluateAll(es => es.map(e => [e.getAttribute('aria-label'), e.placeholder])));
+await browser.close();

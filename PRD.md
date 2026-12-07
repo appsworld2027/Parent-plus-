@@ -10,6 +10,12 @@ This is the repository’s full-product requirements draft. It sets the directio
 
 The [earlier Coach PRD](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md) and the [Parent first-slice requirements](founders/product/PARENT_PRD.md) retain detailed requirements for the existing application. The [original Word document](docs/archive/founders/product/Parent_Plus_Full_Product_PRD.docx) preserves the supplied draft.
 
+## Addendum 3 December 2026: home tutor scope
+
+Founder direction: serve home tutors (phonics, arts, crafts in societies) with very low-effort feedback, and share child reports only inside Parent Plus. This direction overrides any text in this PRD or elsewhere that allows child reports to be shared outside Parent Plus. Existing WhatsApp sharing is still in the code; its removal is not yet built or decided in detail.
+
+New requirements are in section 6A (13 sub-features: 4 Parent side, 9 Coach side): voice feedback with AI split by child and tutor approval; UPI payment link; skill checklists, portfolio and home practice; private-only reports; (parked) referrals, workshops/camps and material kit fees. Status: [PRD status map](docs/product/PRD_STATUS_MAP.md). Full list, build status, remaining work and open decisions: [home tutor features](docs/product/home-tutor/FEATURES.md).
+
 ## Product review and relationship to the current app
 
 This is a proposed full-product direction for founder review. It does not by itself approve a release scope, change the current pilot priorities, or describe behavior already present in the app. Use [current progress](PROGRESS.md), the [Coach pilot requirements](https://github.com/appsworld2027/Parent-plus-/blob/26bc034cc995a657bbb1bf51a5064c36ad96088d/PRD.md), the [Aurora first-slice requirements](founders/product/PARENT_PRD.md), and the [consolidated roadmap](founders/product/CONSOLIDATED_PRODUCT_ROADMAP.md) to understand implementation and previously agreed boundaries.
@@ -1056,6 +1062,68 @@ Report safety concerns, disputes, complaints, cancellation/refund issues, profil
 - Provider settings cannot grant staff broader access than workspace policy permits.
 
 - A safety report can be escalated without exposing the reporter to the reported party.
+
+## 6A. Home tutor additions (3 December 2026)
+
+Added after founder direction on 3 December 2026. Phase: MVP and Next in scope, Later parked. Build status for each item: [PRD status map](docs/product/PRD_STATUS_MAP.md).
+
+### Parent side additions
+
+#### P7.4 Private-only reports
+
+Child reports are delivered and viewed only inside Parent Plus; no outside share or public link.
+
+#### P9.3 Pay by UPI link
+
+Parent pays a fee by UPI link; status updates only on evidence (see C10.3).
+
+#### P10.3 Content-free notifications
+
+Notices carry no child name, report text or photo.
+
+#### P12.1 Refer a family
+
+Parent invites another family to a tutor. Later phase.
+
+### Coach side additions
+
+#### C10.4 UPI payment link
+
+Tutor sends a UPI link with an invoice; marks paid only with evidence.
+
+#### C12.1 Voice capture per batch
+
+One short spoken summary per batch; Hindi, English or mixed.
+
+#### C12.2 AI draft split by child
+
+Transcript becomes per-child drafts; unclear names flagged; never invents observations.
+
+#### C12.3 Review and approve voice drafts
+
+Tutor edits and approves; nothing reaches a parent before approval; audio deleted after approval.
+
+#### C13.1 Subject skill checklists
+
+Phonics, art and craft checklists. Next phase.
+
+#### C13.2 Child portfolio and reading clips
+
+Consented artwork and reading clips. Next phase.
+
+#### C13.3 Home practice suggestions
+
+AI suggestions the tutor approves. Next phase.
+
+#### C14.1 Workshops and camps
+
+Later phase.
+
+#### C14.2 Material kit fees
+
+Later phase.
+
+New features: P12 Referrals; C12 Voice feedback; C13 Skills and portfolio; C14 Growth and extra income. New sub-features also extend P7, P9, P10 and C10.
 
 ## 7. Shared platform and cross-app services
 

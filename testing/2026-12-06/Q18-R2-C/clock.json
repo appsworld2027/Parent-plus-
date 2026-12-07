@@ -1,0 +1,55 @@
+{
+  "T1-2359-6Dec": {
+    "header": "Sunday, 6 December",
+    "attDate": "2026-12-06",
+    "week": "Mon 30 Tue 1 Wed 2 Thu 3 Fri 4 Sat 5 Sun 6",
+    "signals": "Today’s class",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default",
+    "deviceNow": "Sun Dec 06 2026 13:29:10 GMT-0500 (Eastern Standard Time)"
+  },
+  "T2-0001-7Dec": {
+    "header": "Monday, 7 December",
+    "attDate": "2026-12-07",
+    "week": "Mon 7 Tue 8 Wed 9 Thu 10 Fri 11 Sat 12 Sun 13",
+    "signals": "Today’s class",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default",
+    "deviceNow": "Sun Dec 06 2026 13:31:09 GMT-0500 (Eastern Standard Time)"
+  },
+  "T3-2359-31Dec": {
+    "header": "Thursday, 31 December",
+    "attDate": "2026-12-31",
+    "week": "Mon 28 Tue 29 Wed 30 Thu 31 Fri 1 Sat 2 Sun 3",
+    "signals": "Today’s class",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default",
+    "deviceNow": "Thu Dec 31 2026 13:29:09 GMT-0500 (Eastern Standard Time)"
+  },
+  "T4-0001-1Jan": {
+    "header": "Friday, 1 January",
+    "attDate": "2027-01-01",
+    "week": "Mon 28 Tue 29 Wed 30 Thu 31 Fri 1 Sat 2 Sun 3",
+    "signals": "",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default",
+    "deviceNow": "Thu Dec 31 2026 13:31:11 GMT-0500 (Eastern Standard Time)"
+  },
+  "roll_before": {
+    "header": "Sunday, 6 December",
+    "attDate": "2026-12-06",
+    "week": "Mon 30 Tue 1 Wed 2 Thu 3 Fri 4 Sat 5 Sun 6",
+    "signals": "",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default"
+  },
+  "roll_after_no_action": {
+    "header": "Monday, 7 December",
+    "attDate": "2026-12-06",
+    "week": "Mon 7 Tue 8 Wed 9 Thu 10 Fri 11 Sat 12 Sun 13",
+    "signals": "",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default"
+  },
+  "roll_after_tab_switch": {
+    "header": "Monday, 7 December",
+    "attDate": "2026-12-07",
+    "week": "Mon 7 Tue 8 Wed 9 Thu 10 Fri 11 Sat 12 Sun 13",
+    "signals": "",
+    "tzLine": "Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default"
+  }
+}

@@ -11,7 +11,7 @@ declare global {
     __coachFixture: { academy: boolean; failCreate: boolean; calls: string[]; pkceMethods: string[]; roster: Roster; failStudent: boolean; loseStudentResponse: boolean; classes: ClassSession[]; attendance: Record<string, Marks>; failAttendance: boolean; loseAttendanceResponse: boolean; failClass: boolean; failArchive: boolean; holdAttendance: boolean; observations: Observation[]; observationRecipients: Record<string, string[]>; observationVersions: Record<string, { revision: number; note: string; status: string; saved_at: string }[]>; failObservation: boolean; loseObservationResponse: boolean; holdObservation: boolean };
   }
 }
-export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
+export async function backend(page: Page, options: { academy?: boolean; failLogin?: boolean; failAcademy?: boolean; unverified?: boolean; secondaryAccount?:boolean; missingRosterMigration?: boolean; readyClass?: boolean; checkinHistory?: boolean; missingClassMigration?: boolean; missingObservationMigration?: boolean } = {}) {
   // A transport fixture installed before the real app/SDK loads. No Supabase
   // request can leave this browser; authentication and storage code are unchanged.
   await page.addInitScript(({ user, options }) => {
@@ -24,8 +24,14 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
           batches: [{ id: batchId, name: 'Fictional Clay Class', room: 'Room 1', monthly_fee_paise: 250000, archived_at: null }],
           enrolments: [{ id: '00000000-0000-0000-0000-000000000041', student_id: studentId, batch_id: batchId, starts_on: '2020-01-01', ends_on: null }] }
       : { students: [], contacts: [], batches: [], enrolments: [] });
+    // S-37 (opt-in, `checkinHistory`): two earlier recorded classes (7 and 14 days ago) where the fictional child was absent, so "Worth a kind check-in"
+    // has a fact to show. Appended after the ready class so classes[0] stays the same; off by default so specs that count classes are unchanged.
+    const history = !!(options.readyClass && options.checkinHistory);
+    const ago = (days: number, hhmm: string) => `${new Date(Date.parse(`${today}T00:00:00Z`) - days * 86_400_000).toISOString().slice(0, 10)}T${hhmm}:00.000Z`;
+    const past = (n: number, days: number) => ({ id: `00000000-0000-0000-0000-00000000007${n}`, batch_id: batchId, starts_at: ago(days, '10:30'), ends_at: ago(days, '11:30'), room: 'Room 1', status: 'completed', attendance_revision: 1 });
     const teaching = JSON.parse(sessionStorage.getItem('__fictional_classes') ?? 'null') ?? {
-      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }] : [], attendance: {} };
+      classes: options.readyClass ? [{ id: classId, batch_id: batchId, starts_at: `${today}T10:30:00.000Z`, ends_at: `${today}T11:30:00.000Z`, room: 'Room 1', status: 'scheduled', attendance_revision: 0 }, ...(history ? [past(1, 7), past(2, 14)] : [])] : [],
+      attendance: history ? { [past(1, 7).id]: { [studentId]: 'absent' }, [past(2, 14).id]: { [studentId]: 'absent' } } : {} };
     const notes = JSON.parse(sessionStorage.getItem('__fictional_observations') ?? 'null') ?? { observations: [], recipients: {}, versions: {} };
     window.__coachFixture = { academy: options.academy ?? false, failCreate: false, calls: [], pkceMethods: [], roster, failStudent: false, loseStudentResponse: false, classes: teaching.classes, attendance: teaching.attendance, failAttendance: false, loseAttendanceResponse: false, failClass: false, failArchive: false, holdAttendance: false, observations: notes.observations, observationRecipients: notes.recipients, observationVersions: notes.versions, failObservation: false, loseObservationResponse: false, holdObservation: false };
     const selectedAccount=options.secondaryAccount?{...user,id:'00000000-0000-0000-0000-000000000002',email:'second@example.test'}:user;
@@ -65,6 +71,17 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         data = url.pathname.endsWith('/signup') ? { user, session: null } : {};
       }
       else if (url.pathname.endsWith('/logout')) status = 204;
+      else if (url.pathname.endsWith('/owner_notices') || url.pathname.endsWith('/rpc/mark_owner_notice_read') || url.pathname.endsWith('/rpc/my_staff_academy') || (url.pathname.endsWith('/academies') && sessionStorage.getItem('__staff_role'))) {
+        // Owner notices (D-K5-ALERT part 2) and a staff-role sign-in. Seed with sessionStorage '__owner_notices' = { rows, failLoad } and '__staff_role' = 'admin' | 'coach'.
+        // Defaults: no notices, owner sign-in. Reads return the rows even to staff, so specs prove the app's own owner-only gate; marking as staff is refused with 42501.
+        const on = JSON.parse(sessionStorage.getItem('__owner_notices') ?? 'null') ?? { rows: [], failLoad: false, marks: [] }; const staff = sessionStorage.getItem('__staff_role');
+        if (url.pathname.endsWith('/academies')) data = [];
+        else if (url.pathname.endsWith('/rpc/my_staff_academy')) data = staff ? [{ id: 'academy-test', name: 'Fictional Test Academy', timezone: 'Asia/Kolkata', currency: 'INR', role: staff }] : [];
+        else if (url.pathname.endsWith('/owner_notices')) { on.reads = (on.reads ?? 0) + 1; sessionStorage.setItem('__owner_notices', JSON.stringify(on)); if (on.failLoad) { status = 500; data = { message: 'Injected fixture failure' }; } else data = on.rows.filter((r: { read_at: string | null }) => !r.read_at); }
+        else { const r = on.rows.find((x: { id: string }) => x.id === payload.target_notice); on.marks = [...(on.marks ?? []), payload.target_notice];
+          if (staff || !r) { status = 403; data = { code: '42501', message: 'not yours' }; } else { data = !r.read_at; r.read_at = r.read_at ?? new Date().toISOString(); }
+          sessionStorage.setItem('__owner_notices', JSON.stringify(on)); }
+      }
       else if (url.pathname.endsWith('/academies')) {
         status = options.failAcademy ? 500 : 200;
         data = options.failAcademy ? { message: 'private schema failure' } : state.academy
@@ -118,17 +135,53 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         } else if (name === 'cancel_class') {
           const c = state.classes.find(x => x.id === payload.target_session); const why = String(payload.reason ?? '').trim();
           if (!c) respond('42501', 'Class unavailable'); else if (c.status === 'cancelled') respond('22023', 'Already cancelled'); else if (why.length < 3 || why.length > 300) respond('22023', 'Reason');
-          else { c.status = 'cancelled'; (c as unknown as { cancel_reason: string }).cancel_reason = why; persistClasses(); data = true; }
+          else { c.status = 'cancelled'; Object.assign(c, { cancel_reason: why, notice_state: 'not_sent' }); persistClasses(); data = true; }
         } else if (name === 'set_class_instructor') {
           const c = state.classes.find(x => x.id === payload.target_session);
           if (!c) respond('42501', 'Class unavailable'); else { (c as unknown as { instructor: string | null }).instructor = String(payload.instructor_name ?? '').trim() || null; persistClasses(); data = true; }
         }
+      } else if (url.pathname.endsWith('/rpc/cancel_classes_for_day')) {
+        // Mirrors supabase/candidates/202612051820_cancel_day_notice_state.sql: every class still left on the day, all or nothing, neutral reason, notice not yet sent.
+        const failing = (window as unknown as { __failRpc?: string[] }).__failRpc ?? [], fail = failing.includes('cancel_classes_for_day') || failing.includes('cancel_class') || !!state.failClass; // a failing class cancel fails the day cancel too
+        const dayOf = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
+        if (fail) { status = 500; data = { message: 'Fictional private failure' }; }
+        else {
+          const left = state.classes.filter(c => c.status === 'scheduled' && c.attendance_revision === 0 && Date.parse(c.ends_at) > Date.now() && dayOf(c.starts_at) === payload.day && !Object.keys(state.attendance[c.id] ?? {}).length);
+          for (const c of left) Object.assign(c, { status: 'cancelled', cancel_reason: 'Coach unavailable', notice_state: 'not_sent' });
+          persistClasses(); data = left.length;
+        }
+      } else if (url.pathname.endsWith('/rpc/mark_class_notice_sent')) {
+        const c = state.classes.find(x => x.id === payload.target_session) as (ClassSession & { notice_state?: string }) | undefined;
+        if (c?.notice_state === 'not_sent') { c.notice_state = 'sent'; persistClasses(); data = true; } else data = false;
+      } else if (url.pathname.endsWith('/rpc/send_batch_announcement')) {
+        const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number; keys?: string[] } }).__announceFixture ??= { posts: [], fails: 0 });
+        const keys = (f.keys ??= []);
+        if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
+        else { const dup = keys.includes(payload.key_in); if (!dup) { keys.push(payload.key_in); f.posts.push(payload.message); } data = [{ announcement_id: 'a1', duplicate: dup, recipients: 0 }]; }
       } else if (url.pathname.endsWith('/rpc/post_batch_announcement')) {
         const f = ((window as unknown as { __announceFixture?: { posts: string[]; fails: number } }).__announceFixture ??= { posts: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.posts.push(payload.message); data = 'a1'; }
       } else if (url.pathname.endsWith('/rpc/publish_teaching_path')) {
         const f = ((window as unknown as { __pathFixture?: { published: unknown[]; fails: number } }).__pathFixture ??= { published: [], fails: 0 });
         if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; } else { f.published.push(payload); data = f.published.length; }
+      } else if (url.pathname.endsWith('/rpc/create_workshop') || url.pathname.endsWith('/workshops') || url.pathname.endsWith('/workshop_enrolments')) {
+        // V7 S-42: camps and workshops (candidate 202612051600). create_workshop stores one; the tables read back what was stored.
+        const f = ((window as unknown as { __workshopFixture?: { rows: Record<string, unknown>[] } }).__workshopFixture ??= { rows: [] });
+        if (url.pathname.endsWith('/rpc/create_workshop')) {
+          if (!f.rows.some(r => r.id === payload.workshop_id)) f.rows.push({ id: payload.workshop_id, title: payload.title_in, starts_on: payload.starts_on_in, ends_on: payload.ends_on_in, capacity: payload.capacity_in, fee_paise: payload.fee_paise_in, kit_fee_paise: payload.kit_fee_paise_in, status: 'open' });
+          data = payload.workshop_id;
+        } else data = url.pathname.endsWith('/workshops') ? f.rows : [];
+      } else if (url.pathname.endsWith('/rpc/approve_child_card') || url.pathname.endsWith('/rpc/withdraw_child_card')) {
+        // V7 S-27 T9: server copy of the child card (public.child_cards). Approve stores it approved; withdraw marks it withdrawn.
+        const f = ((window as unknown as { __cardFixture?: { cards: Record<string, { status: string; signature?: string }> } }).__cardFixture ??= { cards: {} });
+        const k = `${payload.target_student}:${payload.card_month}`;
+        if (url.pathname.endsWith('/rpc/approve_child_card')) { f.cards[k] = { status: 'approved', signature: payload.card_signature }; data = 'card-' + k; }
+        else { if (f.cards[k]) f.cards[k].status = 'withdrawn'; data = null; status = 204; }
+      } else if (url.pathname.endsWith('/child_cards')) {
+        // V7 S-27 v4 `cards` list (P98): the owner reads this month's server cards (same fixture as approve/withdraw above).
+        const f = ((window as unknown as { __cardFixture?: { cards: Record<string, { status: string }> } }).__cardFixture ??= { cards: {} });
+        const month = url.searchParams.get('month')?.replace(/^eq\./, '');
+        data = Object.entries(f.cards).filter(([k]) => !month || k.endsWith(`:${month}`)).map(([k, v]) => ({ student_id: k.split(':')[0], status: v.status }));
       } else if (url.pathname.endsWith('/rpc/get_coach_teaching_path')) {
         const f = (window as unknown as { __pathFixture?: { published: { new_stages: unknown }[] } }).__pathFixture; const last = f?.published[f.published.length - 1];
         data = last ? [{ version: f!.published.length, stages: last.new_stages, approved_at: '2026-11-30T10:00:00Z' }] : [];
@@ -253,13 +306,27 @@ export async function backend(page: Page, options: { academy?: boolean; failLogi
         if (url.pathname.endsWith('/trial_requests')) { if (f.failLoad) { status = 500; data = { message: 'Fictional failure' }; } else { const st = url.searchParams.get('status')?.match(/^in\.\((.*)\)$/)?.[1].split(','); data = f.rows.filter(r => !st || st.includes(r.status)).map(r => ({ ...r })); } }
         else if (f.fails > 0) { f.fails--; status = 500; data = { message: 'Fictional failure' }; }
         else if (url.pathname.endsWith('/rpc/log_trial_request')) { const id = 't' + (f.rows.length + 1); f.rows.push({ id, batch_id: payload.target_batch, child_name: payload.name_in, guardian_phone: payload.phone_in || null, note: payload.note_in || null, status: 'requested', decision_note: null, created_at: new Date(Date.now() + f.rows.length * 1000).toISOString() }); data = id; }
-        else if (url.pathname.endsWith('/rpc/propose_trial_time')) { const r = f.rows.find(x => x.id === payload.target_request); if (!r || r.status === 'declined' || r.status === 'enrolled') { status = 400; data = { message: 'Request is closed' }; } else { r.proposed_time = String(payload.proposal_in); data = r.proposed_time; } }
-        else { const r = f.rows.find(x => x.id === payload.target_request); if (r && payload.decision === 'accepted' && !r.proposed_time) { status = 400; data = { message: 'Propose a time first' }; } else if (!r || r.status === 'accepted' || r.status === 'declined') { status = 400; data = { message: 'Already decided' }; } else { r.status = payload.decision; r.decision_note = payload.note_in || null; data = payload.decision; } }
+        else if (url.pathname.endsWith('/rpc/propose_trial_time')) { const r = f.rows.find(x => x.id === payload.target_request); if (!r || ['declined', 'enrolled', 'expired', 'cancelled'].includes(r.status)) { status = 400; data = { message: 'Request is closed' }; } else { r.proposed_time = String(payload.proposal_in); if (r.status === 'requested') r.status = 'proposed'; data = r.proposed_time; } }
+        else { const r = f.rows.find(x => x.id === payload.target_request); if (r && payload.decision === 'accepted' && !r.proposed_time) { status = 400; data = { message: 'Propose a time first' }; } else if (!r || ['declined', 'enrolled', 'expired', 'cancelled'].includes(r.status) || (r.status === 'accepted' && !['declined', 'cancelled'].includes(payload.decision))) { status = 400; data = { message: 'Already decided' }; } else { r.status = payload.decision; r.decision_note = payload.note_in || null; data = payload.decision; } }
       } else if (url.pathname.endsWith('/parent_signals')) {
         data = (window as unknown as { __coachSignals?: unknown[] }).__coachSignals ?? [];
       } else if (url.pathname.endsWith('/observation_versions')) {
         const id = url.searchParams.get('observation_id')?.replace(/^eq\./, '') ?? '';
         data = (state.observationVersions[id] ?? []).slice(0,5);
+      } else if (url.pathname.endsWith('/coach_private_lessons')) {
+        // S-16 own slots (candidate 202612051870): with readyClass, one private lesson overlaps the 16:00-17:00 IST class at another place and one ends 20 minutes before it at a third place.
+        // POST adds a slot (S-16 B5 "Add to My Week"); kept in sessionStorage so a reload still shows it.
+        type Lesson = { id: string; lesson_date: string; start_time: string; end_time: string; place: string };
+        const saved = JSON.parse(sessionStorage.getItem('__fictional_lessons') ?? 'null') as Lesson[] | null;
+        const lessons: Lesson[] = saved ?? (options.readyClass ? [{ id: '00000000-0000-0000-0000-000000000061', lesson_date: today, start_time: '16:30:00', end_time: '17:30:00', place: 'Fictional Lake Park' },
+          { id: '00000000-0000-0000-0000-000000000062', lesson_date: today, start_time: '15:00:00', end_time: '15:40:00', place: 'Fictional Hill School' }] : []);
+        if (method === 'POST') {
+          const row = { id: crypto.randomUUID(), lesson_date: String(payload.lesson_date), start_time: `${payload.start_time}:00`, end_time: `${payload.end_time}:00`, place: String(payload.place) };
+          lessons.push(row); sessionStorage.setItem('__fictional_lessons', JSON.stringify(lessons)); status = 201; data = row;
+        } else {
+          const gte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('gte.'))?.slice(4), lte = url.searchParams.getAll('lesson_date').find(t => t.startsWith('lte.'))?.slice(4);
+          data = lessons.filter(l => (!gte || l.lesson_date >= gte) && (!lte || l.lesson_date <= lte));
+        }
       } else if (url.pathname.endsWith('/class_sessions')) {
         if (options.missingClassMigration) { status = 400; data = { code: '42703', message: 'Missing class column' }; }
         else {

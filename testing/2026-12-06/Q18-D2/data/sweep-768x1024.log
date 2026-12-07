@@ -1,0 +1,37 @@
+sign-in 1140 ms req 3 ovX 0 clipped 0 
+sign-up 600 ms req 3 ovX 0 clipped 0 
+forgot-password 1377 ms req 3 ovX 0 clipped 0 
+today 2504 ms req 56 ovX 0 clipped 0 
+schedule 827 ms req 7 ovX 0 clipped 8 Thu, 10 Dec [735..821];Fri, 11 Dec [827..904];Sat, 12 Dec [910..993];Sun, 13 Dec [999..1086];Mon, 14 Dec [1092..1182];Tue, 15 Dec [1188..1273];Wed, 16 Dec [1279..1370];Thu, 17 Dec [1376..1460]
+post 380 ms req 5 ovX 0 clipped 0 
+students 594 ms req 11 ovX 0 clipped 0 
+  still Loading at 15s: fees
+fees 15417 ms req 7 ovX 0 clipped 0 
+menu 378 ms req 1 ovX 0 clipped 0 
+families 345 ms req 3 ovX 0 clipped 0 
+workshops 621 ms req 2 ovX 0 clipped 0 
+journeys 344 ms req 0 ovX 0 clipped 0 
+path 618 ms req 11 ovX 0 clipped 0 
+cards 551 ms req 11 ovX 0 clipped 0 
+class-page 354 ms req 2 ovX 0 clipped 0 
+waitlist 351 ms req 0 ovX 0 clipped 0 
+my-week 341 ms req 4 ovX 0 clipped 0 
+  still Loading at 15s: packs-terms-camps
+packs-terms-camps 15365 ms req 7 ovX 0 clipped 0 
+quick-start 1225 ms req 53 ovX 0 clipped 0 
+reports 572 ms req 2 ovX 0 clipped 0 
+messages 360 ms req 3 ovX 0 clipped 0 
+updates 336 ms req 5 ovX 0 clipped 0 
+trials 340 ms req 2 ovX 0 clipped 0 
+batches 600 ms req 11 ovX 0 clipped 0 
+profile 361 ms req 1 ovX 0 clipped 0 
+listing 332 ms req 1 ovX 0 clipped 0 
+staff 884 ms req 5 ovX 0 clipped 0 
+support 369 ms req 2 ovX 0 clipped 0 
+settings 385 ms req 1 ovX 0 clipped 0 
+activity 338 ms req 0 ovX 0 clipped 0 
+speak 365 ms req 5 ovX 0 clipped 0 
+unwell 554 ms req 5 ovX 0 clipped 0 
+followups 304 ms req 0 ovX 0 clipped 0 
+attendance 1145 ms req 17 ovX 0 clipped 8 Thu, 10 Dec [735..821];Fri, 11 Dec [827..904];Sat, 12 Dec [910..993];Sun, 13 Dec [999..1086];Mon, 14 Dec [1092..1182];Tue, 15 Dec [1188..1273];Wed, 16 Dec [1279..1370];Thu, 17 Dec [1376..1460]
+console/network errors []

@@ -1,0 +1,11 @@
+import { open, BASE, shot, texts, controls, signIn, rpcLog } from './lib.mjs';
+const RUN = process.env.RUN;
+const { browser, ctx, page, log } = await open(); rpcLog(page, log);
+await signIn(page, 'qa-q24-'+RUN+'-coach@example.test');
+await page.waitForTimeout(6000);
+const qs = page.getByText('Start with one class');
+console.log('QS count', await qs.count());
+const t = await texts(page); const i = t.indexOf('Start with one'); console.log(i >= 0 ? t.slice(i - 100, i + 700) : t.slice(0, 1500));
+console.log(await controls(page));
+await shot(page, 'Q24-QS', '01-today-new-coach');
+console.log(JSON.stringify(log)); await browser.close();

@@ -50,7 +50,16 @@
       "Bash(PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=* playwright test *)",
       "Bash(tsc *)",
       "Bash(git push origin *)",
-      "Bash(git -C * -c push.negotiate=true push *)"
+      "Bash(git push origin --delete:*)",
+      "Bash(git -C * -c push.negotiate=true push *)",
+      "Bash(git fetch)",
+      "mcp__claude-code-remote__list_sessions",
+      "mcp__claude-code-remote__list_events",
+      "mcp__claude-code-remote__get_session",
+      "mcp__claude-code-remote__list_triggers",
+      "mcp__claude-code-remote__get_trigger",
+      "mcp__claude-code-remote__read_documentation",
+      "mcp__Supabase__list_migrations"
     ],
     "deny": [
       "Bash(git push --force*)",

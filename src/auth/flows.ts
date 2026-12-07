@@ -1,0 +1,95 @@
+import { validateAuth, PASSWORD_WEAK } from './rules';
+
+// Pure, browserless auth flow logic with the exact v4 prototype wording (M-numbers from coach-plus-prototype-v4.html).
+export const RESEND_WAIT_MS = 60_000;
+export const AUTH_COPY = {
+  M3: 'Choose a password with at least 15 characters. A few unrelated words work well.',
+  M5: PASSWORD_WEAK,
+  M7: 'If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password.',
+  M8: 'Check your email and password, then try again.',
+  M9: 'Open your confirmation email before signing in.',
+  M11: 'This request could not finish. Check your connection and try again.',
+  M12: 'If an account exists, a recovery email will arrive. Open the newest link in this browser or on this device.',
+  M17: 'If this email still needs confirming, a new message will arrive.',
+  M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
+  RATE: 'Too many attempts. Please wait a little before trying again.',
+  LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
+} as const;
+
+const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
+
+export function describeSignInFailure(code: unknown): { message: string; needsConfirm: boolean } {
+  const c = typeof code === 'string' ? code : '';
+  const message = c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5
+    : c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' ? AUTH_COPY.RATE : AUTH_COPY.M11;
+  return { message, needsConfirm: c === 'email_not_confirmed' };
+}
+
+const RATE_CODES = ['over_email_send_rate_limit', 'over_request_rate_limit'];
+function accountExists(e: unknown) {
+  const c = codeOf(e), m = typeof e === 'object' && e !== null && 'message' in e ? String((e as { message?: unknown }).message) : '';
+  return c === 'user_already_exists' || c === 'email_exists' || /already (been )?registered/i.test(m);
+}
+// QA-DEF-1909: password recovery answers the neutral M12 for success and for every account-shaped refusal (unknown,
+// invalid or blocked address), so it never reveals whether an account exists. Only a rate limit or a real network
+// failure (no service code) gets its own message.
+export function recoverOutcome(error: unknown): { ok: true; message: string } | { ok: false; message: string } {
+  if (!error) return { ok: true, message: AUTH_COPY.M12 };
+  const c = codeOf(error);
+  if (RATE_CODES.includes(c)) return { ok: false, message: AUTH_COPY.RATE };
+  if (!c || c === 'undefined') return { ok: false, message: AUTH_COPY.M11 };
+  return { ok: true, message: AUTH_COPY.M12 };
+}
+
+type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
+// Validates first: a refused password never reaches the service, so no account is created.
+export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  const invalid = validateAuth('signup', i.email, i.password, i.confirm);
+  if (invalid) return { ok: false, message: invalid };
+  try {
+    const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
+    // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
+    if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
+    return { ok: true, message: AUTH_COPY.M7 };
+  } catch { return { ok: false, message: AUTH_COPY.M11 }; }
+}
+
+export function resendState(until: number, now: number) {
+  const wait = Math.max(0, Math.ceil((until - now) / 1000));
+  return { wait, allowed: wait === 0, label: wait > 0 ? `Resend confirmation email in ${wait} s` : 'Resend confirmation email' };
+}
+// A stored wait survives a reload, but never longer than one wait period (a bad value cannot lock a coach out).
+export function restoreResendUntil(stored: string | null, now: number): number {
+  const t = Number(stored);
+  return Number.isFinite(t) && t > 0 ? Math.min(t, now + RESEND_WAIT_MS) : 0;
+}
+type ResendClient = { auth: { resend: (a: { type: 'signup'; email: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
+export async function resendConfirmation(client: ResendClient, i: { email: string; until: number; now: number; redirectTo: string }): Promise<{ ok: boolean; message: string; until: number }> {
+  if (!resendState(i.until, i.now).allowed) return { ok: false, message: '', until: i.until };
+  const started = i.now + RESEND_WAIT_MS;
+  try {
+    const r = await client.auth.resend({ type: 'signup', email: i.email.trim().toLowerCase(), options: { emailRedirectTo: i.redirectTo } });
+    // A send limit is only reached by an account that needs confirming; the neutral M17 never reveals that.
+    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(codeOf(r.error)).message, until: i.until };
+    return { ok: true, message: AUTH_COPY.M17, until: started };
+  } catch { return { ok: false, message: AUTH_COPY.M11, until: i.until }; }
+}
+
+const plural = (n: number, one: string) => `${n} unsent ${one} draft${n === 1 ? '' : 's'}`;
+export function unsentSummary(i: { attendance: number; observation: number; voice?: number; unreadable?: boolean }): { warn: boolean; lines: string[] } {
+  if (i.unreadable) return { warn: true, lines: ['Some device drafts could not be checked'] };
+  const voice = i.voice ?? 0;
+  const lines = [...(i.attendance > 0 ? [plural(i.attendance, 'attendance')] : []), ...(i.observation > 0 ? [plural(i.observation, 'observation')] : []), ...(voice > 0 ? [plural(voice, 'voice')] : [])];
+  return { warn: lines.length > 0, lines };
+}
+// S-46: unsent drafts stay locked to their coach for 7 days; exactly 7 days is still kept. An unreadable or future timestamp is kept (fail closed: never delete what cannot be judged).
+const LOCK_MS = 7 * 24 * 60 * 60 * 1000;
+export function voiceDraftLock(createdAt: string, now: number): 'locked' | 'expired' {
+  const t = Date.parse(createdAt);
+  return Number.isFinite(t) && now - t > LOCK_MS ? 'expired' : 'locked';
+}
+// Seam for the voice lane (P38): pass a loader that returns this coach's pending voice drafts. null = the store could not be read.
+export async function countVoiceDrafts(load: (() => Promise<{ createdAt: string }[]>) | undefined, now: number): Promise<number | null> {
+  if (!load) return 0;
+  try { return (await load()).filter(d => voiceDraftLock(d.createdAt, now) === 'locked').length; } catch { return null; }
+}

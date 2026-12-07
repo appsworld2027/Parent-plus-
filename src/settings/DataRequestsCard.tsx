@@ -16,13 +16,13 @@ const Btn = ({ label, onPress, soft, disabled }: { label: string; onPress: () =>
 export function DataRequestsCard({ academy, academyName, timezone, today, client = supabase as unknown as Client | null, loadData, loadOpen, deliver = deliverFile }: {
   academy: string; academyName: string; timezone: string; today?: string; client?: Client | null; loadData?: () => Promise<Data>; loadOpen?: () => Promise<Kind[]>; deliver?: (n: string, c: string, mime?: string) => Promise<boolean>;
 }) {
-  const [open, setOpen] = useState<Kind[] | null>(null), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
+  const [open, setOpen] = useState<Kind[] | null>(null), [closureStatus, setClosureStatus] = useState('received'), [confirm, setConfirm] = useState(false), [busy, setBusy] = useState(false), [msg, setMsg] = useState(''), [err, setErr] = useState('');
   const lock = useRef(false), day = today ?? localParts(new Date().toISOString(), timezone).date;
   const refresh = useCallback(async () => {
     try {
       if (loadOpen) { setOpen(await loadOpen()); return; }
       if (!client) { setOpen([]); return; }
-      const r = await pagedRows<{ kind: Kind }>(client as never, 'account_requests', 'id,kind', academy); setOpen(r.map(x => x.kind));
+      const r = await pagedRows<{ kind: Kind; status?: string }>(client as never, 'account_requests', 'id,kind,status', academy); setOpen(r.map(x => x.kind)); setClosureStatus(r.find(x => x.kind === 'closure')?.status ?? 'received');
     } catch { setOpen([]); }
   }, [academy, client, loadOpen]);
   useEffect(() => { void refresh(); }, [refresh]);
@@ -44,7 +44,7 @@ export function DataRequestsCard({ academy, academyName, timezone, today, client
     <Text style={s.small}>Download your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap.</Text>
     {!!msg && <Text accessibilityRole="alert" style={s.small}>{msg}</Text>}{!!err && <Text accessibilityRole="alert" style={s.err}>{err}</Text>}
     <Btn label="Download my data" disabled={busy} onPress={() => { void download(); }} />
-    {closing ? <Text style={s.bold}>Account closure request: {statusLabel('received')}</Text>
+    {closing ? <Text style={s.bold}>Account closure request: {statusLabel(closureStatus)}</Text>
       : confirm ? <><Text style={s.small}>This starts a verified request. It does not delete anything yet.</Text><Btn label="Confirm closure request" disabled={busy} onPress={() => { void close(); }} /><Btn label="Cancel" soft onPress={() => setConfirm(false)} /></>
       : <Btn label="Request account closure" soft disabled={busy || open === null} onPress={() => setConfirm(true)} />}
   </View>;

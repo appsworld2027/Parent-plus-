@@ -1,11 +1,11 @@
 import { stageNames, type TeachingPath } from '../teachingpath/path';
-// Monthly progress report for one child (M2-23, MR-01..08), built from facts the coach already recorded. Shared by WhatsApp or copied.
+// Monthly progress report for one child (M2-23, MR-01..08), built from facts the coach already recorded. Sent to the family inside Parent Plus only (child content never goes by WhatsApp).
 export type ReportMark = { status: string; starts_at: string };
 export type ReportNote = { recorded_at: string; note: string };
 export const monthKey = (iso: string, tz: string) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit' }).format(new Date(iso)).slice(0, 7);
 export const previousMonth = (month: string) => { const [y, m] = month.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
 export const monthLabel = (month: string) => new Date(`${month}-15T12:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-// Cut by whole characters (never leaves half an emoji, which would make the WhatsApp link throw) and drop stray surrogates.
+// Cut by whole characters (never leaves half an emoji, which would break the text or a share link) and drop stray surrogates.
 export const cutChars = (v: string, n: number) => [...v.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')].slice(0, n).join('');
 // Words that sound like a deadline, rank, comparison, score or diagnosis. Such a line never goes into a family message.
 const FLAG = /\b(deadline|due (by|on|date)|by (the )?(mon|tues|wednes|thurs|fri|satur|sun)day|by (next|end of)|must (finish|learn|master|be)|have to|ahead of|behind|better than|worse than|best|worst|rank(ed|ing)?|top of|scores?d?|grade[sd]?|slow(er)?|faster|diagnos\w*|disorder|delay(ed)?|level \d|adh?d|autis\w*|dyslexi\w*|dyspraxi\w*|dyscalculi\w*|asperger\w*|special needs|weak(er|est)?|strong(er|est)|top (student|child|kid)|compar\w*|\w+er than|than (the )?others|tested on|test on|exam|pass by|lags?|lagging|guarantee[ds]?|promise[ds]?|will (master|be able|become|pass|win)|by (the )?age|(fluent|ready|perfect|proficient) (in|by) (just )?\d+ (weeks?|months?|years?))\b/i;

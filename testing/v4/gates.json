@@ -1,0 +1,15 @@
+{
+  "comment": "Gate state read by testing/v4/helpers.ts and scripts/check-v4-register.mjs. A phase whose gate is `passed` runs its blocked() tests as plain tests inside `npm run check`, with no environment switch. Set a gate to `passed` only in the PR that records the fresh-session gate review in SESSION_STATE.md section 2b. `npm run gate:v4` always runs everything strict. `specsRequired` flips to true in the PR that finishes the S-03..S-45 spec rewrite: from then a boilerplate spec or a scenario with no V4 test fails `npm run check`.",
+  "gates": {
+    "V1": "open",
+    "V1b": "passed",
+    "V2": "open",
+    "V3": "open",
+    "V4": "open",
+    "V5": "open",
+    "V6": "open",
+    "V7": "open",
+    "V8": "open"
+  },
+  "specsRequired": true
+}

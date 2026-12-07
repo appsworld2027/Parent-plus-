@@ -1,0 +1,48 @@
+{
+  "R": [
+    {
+      "id": "parent-prd-trace-X-229",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "Could not send the report. Your text is kept. Try again.",
+      "kept": "Q43 fictional QA report; please ignore",
+      "claimedSuccess1": "Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54 | Helpful · sent to coach",
+      "alerts2": "Report received by independent Parent Plus support. Reference PP-8864C09E. The other person is not told. / Reported privately."
+    },
+    {
+      "id": "parent-reactions-X-011",
+      "mode": "lost",
+      "hits": 1,
+      "savedStatus": 204,
+      "alerts1": "Report received by independent Parent Plus support. Reference PP-8864C09E. The other person is not told. / Reported privately. / Your reaction could not be sent. Please try again.",
+      "kept": "n/a",
+      "claimedSuccess1": "Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54 | Helpful · sent to coach",
+      "alerts2": "Report received by independent Parent Plus support. Reference PP-8864C09E. The other person is not told. / Reported privately.",
+      "count": 1
+    },
+    {
+      "id": "parent-quick-signals-X-011",
+      "mode": "lost",
+      "hits": 1,
+      "savedStatus": 204,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / Report received by independent Parent Plus support. Reference PP-8864C09E. The other person is not told. / Reported privately.",
+      "kept": "n/a",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54",
+      "alerts2": "Report received by independent Parent Plus support. Reference PP-8864C09E. The other person is not told. / Reported privately.",
+      "count": "[{\"batch_name\":\"Q43 Clay r2c1\",\"starts_at\":\"2026-12-06T14:19:00+00:00\",\"kind\":null,\"changed_at\":null}, \n {\"batch_name\":\"Q43 Clay r2c1\",\"starts_at\":\"2026-12-06T14:19:00+00:00\",\"kind\":null,\"changed_at\":null}, \n {\"student_id\":\"3ebffc90-7cf2-45"
+    }
+  ],
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failed": [
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/submit_family_thread_report",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/react_to_feedback net::ERR_FAILED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/send_parent_signal net::ERR_FAILED"
+    ],
+    "tokens": []
+  }
+}

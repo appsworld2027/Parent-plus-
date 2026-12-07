@@ -1,6 +1,7 @@
 import React, {createContext,useCallback,useContext,useEffect,useRef,useState} from 'react';
 import { Platform, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { prototypeColors as c } from './prototypeTheme';
+import { clampToViewport } from './viewportClamp';
 
 const ModalFrame=createContext<ViewStyle>({});
 // RN Modal portals preserve React context but leave the phone's DOM subtree.
@@ -17,9 +18,11 @@ export function PrototypeFrame({variant,children}:{variant:'coach'|'parent';chil
   const [bounds,setBounds]=useState<ViewStyle>({});
   const measure=useCallback(()=>{
     if(!desktop)return;
-    phone.current?.measureInWindow((left,top,w,h)=>setBounds(current=>
-      current.left===left&&current.top===top&&current.width===w&&current.height===h?current:
-        {position:'absolute',left,top,width:w,height:h,borderRadius:coach?42:43,overflow:'hidden'}));
+    phone.current?.measureInWindow((x,y,pw,ph)=>{
+      const {left,top,width:w,height:h}=Platform.OS==='web'?clampToViewport({left:x,top:y,width:pw,height:ph},window.innerWidth,window.innerHeight):{left:x,top:y,width:pw,height:ph};
+      setBounds(current=>current.left===left&&current.top===top&&current.width===w&&current.height===h?current:
+        {position:'absolute',left,top,width:w,height:h,borderRadius:coach?42:43,overflow:'hidden'});
+    });
   },[desktop,coach]);
   useEffect(()=>{
     measure();

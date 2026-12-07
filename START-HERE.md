@@ -1,22 +1,10 @@
-# Parent Plus — start here
+# Parent Plus — start here (founders)
 
-One shared product, two founders, versioned AI working rules.
+You decide in your AI chat; the AI runs the work and keeps these records. AI tools start at [AGENTS.md](AGENTS.md) and the index [docs/README.md](docs/README.md).
 
-**MM development branch: [`MM/development`](https://github.com/appsworld2027/Parent-plus-/tree/MM/development).** Full AI development authority; releases to main need founder approval. [Current rule](AGENTS.md).
-
-- [What are we building? (Parent Plus and Coach Plus)](founders/01-product.md)
-- [Where are we now?](founders/02-status.md)
-- [What must I decide?](founders/03-decisions.md)
-- [How do I test it?](docs/product/FOUNDER_TEST_SCRIPT.md)
-- [What gets built next? What is built?](docs/product/BACKLOG.md)
-- [Open issues and decisions](docs/product/OPEN_ISSUES.md)
-- [Coach Plus prototype, step by step: what is built](docs/product/coach-plus/PROTOTYPE_TRACE.md)
-- [What is in the database?](docs/engineering/DATABASE_CHANGES.md)
-- [Where does a new session start?](docs/product/SESSION_STATE.md)
-- [Full product requirements](PRD.md) and [prototypes](founders/prototypes/README.md) (visual references)
-- [Feature-by-feature testing coverage and remaining gaps](docs/quality/FEATURE_COVERAGE.md): older than the code; BACKLOG.md and the master status page win where they differ.
-- [Recreate the test environment in another account/workspace](docs/quality/LOCAL_SUPABASE_TESTING.md)
-
-## Documentation workflow
-
-Read [the documentation operating system](docs/DOCUMENTATION_OPERATING_SYSTEM.md) and follow Discover → Read → Plan → Build → Validate → Close.
+- [What are we building?](founders/01-product.md) · [Where are we now?](docs/product/SESSION_STATE.md) · [What must I decide?](founders/03-decisions.md)
+- [How do I test it? (Vercel link only)](docs/product/FOUNDER_TEST_SCRIPT.md)
+- [What is built, feature by feature](docs/product/PRD_STATUS_MAP.md) · [What is in the database](docs/engineering/DATABASE_CHANGES.md)
+- [Coach build plan: waves and gates](docs/product/coach-build/README.md) · [Open issues](docs/product/OPEN_ISSUES.md) · [Parked tech debt](docs/product/TECH_DEBT.md)
+- [Full product requirements](PRD.md) · [Prototypes](founders/prototypes/README.md)
+- `MM/development` has full AI development authority; releases to `main` need your `/approve` ([rules](AGENTS.md)).

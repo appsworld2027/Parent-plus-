@@ -1,0 +1,3 @@
+id,result,command,detail,date,commit
+S-33,pass (unit),V4_STRICT=1 npx vitest run testing/v4/unit/g1-scenarios.test.ts,unit leg only: notice has no health reason; database and browser legs NOT RUN,2026-12-05,c523ed7
+S-03,pass (unit),V4_STRICT=1 npx vitest run testing/v4/unit/l6/growth-scenarios.test.ts tests/quick-start.test.ts,same-name children all kept with a warning and separate ids across a retry; database and browser legs NOT RUN,2026-12-05,7f34b1d

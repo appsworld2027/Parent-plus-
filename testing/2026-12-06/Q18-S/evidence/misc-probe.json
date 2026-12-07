@@ -1,0 +1,14 @@
+{
+ "push http://169.254.169.254/latest/meta-data/": "Unsupported push service",
+ "push https://127.0.0.1:5432/x": "Unsupported push service",
+ "push https://evil.example.test/push": "Unsupported push service",
+ "shared_page_random": null,
+ "shared_page_sqli": null,
+ "visitor_bad_token": "false",
+ "oversized_safety_note": "Note is too long",
+ "oversized_holiday": "Name must be 1 to 60 characters",
+ "oversized_venue": "Too long",
+ "announcement_preview": "[{\"children\":3,\"connected\":1,\"unconnected\":2}]",
+ "self_verify": "Admins only",
+ "review_queue_as_coach": "Admins only"
+}

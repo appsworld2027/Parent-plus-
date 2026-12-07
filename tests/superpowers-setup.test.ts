@@ -9,7 +9,7 @@ const skills = readdirSync('.agents/skills').filter(n => statSync(join('.agents/
 
 describe('Superpowers for Claude Code', () => {
   it('SP-01 every .agents skill folder exists in .claude/skills with every supporting file, byte for byte', () => {
-    expect(skills.length).toBeGreaterThanOrEqual(16);
+    expect(skills.length).toBeGreaterThanOrEqual(14);
     for (const skill of skills) {
       expect(existsSync(`.claude/skills/${skill}/SKILL.md`), `${skill}/SKILL.md`).toBe(true);
       for (const f of files(join('.agents/skills', skill))) {

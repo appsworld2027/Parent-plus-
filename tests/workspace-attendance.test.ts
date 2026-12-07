@@ -60,7 +60,7 @@ it.each([null,{},[],[marks[0]],[marks[0],marks[0]],[marks[0],{student_id:id(23),
  expect((await db.query('select * from public.attendance')).rows).toHaveLength(0);expect((await page()).revision).toBe(0);
 });
 it('uses the academy-local class date and ended enrolments when checking every student',async()=>{
- await db.exec("update public.academies set timezone='Asia/Kolkata';update public.class_sessions set starts_at='2027-01-01T20:00Z',ends_at='2027-01-01T21:00Z' where id='00000000-0000-0000-0000-000000000041';update public.enrolments set ends_on='2027-01-01' where student_id='00000000-0000-0000-0000-000000000022'");
+ await db.exec("update public.academies set timezone='Asia/Kolkata';update public.class_sessions set starts_at='2030-01-01T20:00Z',ends_at='2030-01-01T21:00Z' where id='00000000-0000-0000-0000-000000000041';update public.enrolments set ends_on='2030-01-01' where student_id='00000000-0000-0000-0000-000000000022'");
  const current=await page();expect(current.students.map(r=>r.student_id)).toEqual([id(21)]);
  await fail(()=>save(current.context),'22023');expect(await save(current.context,0,1401,[marks[0]])).toEqual({revision:1,marked:1});
 });

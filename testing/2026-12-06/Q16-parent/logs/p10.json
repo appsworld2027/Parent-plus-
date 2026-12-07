@@ -1,0 +1,11 @@
+{
+  "results": [],
+  "log": [
+    "2026-12-06T03:25:20.232Z auth-a11y 390 /parent load 1094ms axe [] small [] ox false",
+    "2026-12-06T03:25:21.152Z auth-a11y 390 /parent/signup load 689ms axe [] small [] ox false",
+    "2026-12-06T03:25:21.883Z tab-order Sign up as a Coach > Sign up as a Parent > Email address > Password > Show password > Sign in > Create an account > Forgot password?",
+    "2026-12-06T03:25:47.175Z kbd {\"order\":[\"Sign up as a Coach\",\"Sign up as a Parent\",\"Email address\",\"Password\",\"Show password\",\"Sign in\",\"Create an account\",\"Forgot password?\"],\"ok\":false,\"log\":[]}",
+    "2026-12-06T03:25:48.764Z auth-a11y 1280 /parent load 1132ms axe [] small [] ox false",
+    "2026-12-06T03:25:49.759Z auth-a11y 1280 /parent/signup load 684ms axe [] small [] ox false"
+  ]
+}
