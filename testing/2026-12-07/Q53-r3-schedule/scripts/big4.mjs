@@ -1,0 +1,8 @@
+export default async function({S,L,log}){ const H=await import('./h.mjs?'+Date.now()); const page=S.big.page; const ev=[]; L.trace(page,ev,/rpc\//);
+ await page.getByRole('button',{name:'Repeat a class weekly'}).click(); await page.waitForTimeout(1000);
+ log('repeat ctl: '+JSON.stringify((await H.controls(page)).filter(x=>/time|Starting|Generate|Preview|Create|Close|room/i.test(x))));
+ await page.getByLabel('Start time',{exact:true}).fill('17:00'); await page.getByLabel('End time',{exact:true}).fill('18:00'); await page.getByLabel('Starting from',{exact:true}).fill('2027-03-01'); await page.getByLabel('Generate up to',{exact:true}).fill('2027-03-29');
+ let t=Date.now(); await page.getByRole('button',{name:'Preview dates'}).click(); await page.getByText(/Preview|will be created|new class/i).first().waitFor({timeout:20000}).catch(()=>{}); log('repeat preview: '+(Date.now()-t)+' ms ; '+(await L.lines(page,/class|Create|skip|Nothing/i,30000)).slice(-6).join(' | ')); await H.shots(page,['repeating-classes-Q7-004'],'02-big-repeat-preview');
+ await page.getByLabel('Make-up class date',{exact:true}).fill('2027-03-06'); await page.getByLabel('Make-up class time',{exact:true}).fill('16:00'); t=Date.now(); await page.getByRole('button',{name:'Add make-up class'}).click(); await page.waitForTimeout(100); await page.waitForFunction(()=>/added|Added|saved|Saved|offered/i.test(document.body.innerText),null,{timeout:20000}).catch(()=>{}); log('make-up add: '+(Date.now()-t)+' ms ; '+(await L.lines(page,/make-up|Make-up/i,30000)).slice(-4).join(' | ')); await H.shots(page,['makeup-classes-Q7-002'],'02-big-makeup-added');
+ log(ev.filter(e=>/DONE/.test(e)).map(e=>e.slice(0,120)).join('\n'));
+}
