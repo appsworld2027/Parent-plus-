@@ -6,7 +6,12 @@ import { openSpeak } from './voiceStub';
 
 async function recordFor(page: import('@playwright/test').Page, seconds: number) {
   await openSpeak(page, {}, true);
+  // P120 (flaky B2 under 4-worker load): install() alone lets fake time FLOW with real time, so the load-dependent real delay between
+  // Start and runFor() moved fake time too, and the app's own fake-clock timers (the 15 s / 45 s request budgets of boundedFetch,
+  // started by the upload at the cap) raced real-time-driven fake time. Freezing the clock first makes runFor() the ONLY thing that
+  // moves time: the recording is exactly `seconds` long whatever the machine load, and nothing advances fake time behind the upload.
   await page.clock.install();
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.getByRole('button', { name: 'Start recording', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stop recording', exact: true })).toBeVisible();
   await page.clock.runFor(seconds * 1000);
