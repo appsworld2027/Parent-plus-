@@ -48,6 +48,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 7 Dec ~12:15 UTC, P28 GO within "Apply Dev"):** before one fictional data change on parentplus-dev: provider profile of qa-r3-shared-coach@example.test (user 73178ed0-763d-4bad-b074-1beb3e12437c, submitted by QA in the app) set from pending to verified; no page content, no other row. Done and read back 12:12 UTC (verified, 0 page rows).
 
+**Checkpoint (P102, 7 Dec ~13:02 UTC, P28 GO + standing GO for QA round 3 fixture verifications):** before verifying the provider profile of qa-r3-shared2-coach@example.test (user 9bd684c0-edb4-4ec3-a86b-2e4014873157) on parentplus-dev; one guarded row, no other table. Done and read back 13:00 UTC (verified, 0 page rows).
 **7 Dec afternoon (P28).** Merged after independent review: #388, #390 (QA-DEF-301 cleanup gate, applied on dev 11:08 UTC by P102 and read back; #396 records it), #392, #393, #394, #395, #396, #398, #400 (QA-DEF-4101 roster load/save hang). Also merged: #386 (sync `main` → MM; `main` holds no commit that MM lacks) and #387 (state). Dev data: one fictional provider profile (qa-r3-shared-coach) set to Verified for QA round 3, with an undo in DATABASE_CHANGES. QA Q51 retest: 17 defects closed (2411, 2503, 2105, 2907, 2505, 2502, 2507, 2401, 2601, 2408, 3602, 3804, 2802, 3801, 503, 2209-parent, 902). QA-PC decisions are in `docs/product/coach-plus/DECISIONS_LOG.md` (7 Dec).
 
 ## 3. Next actions
