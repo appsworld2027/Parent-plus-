@@ -109,7 +109,7 @@ test.describe('QA-LAB-UI screen relevance sweep (every Coach tab vs documentatio
     const tabs: [string, RegExp | string, (string | RegExp)[]][] = [
       ['Today', /Good (morning|afternoon|evening)/, ['Needs you', 'Your teaching workspace']],
       ['Schedule', 'Schedule', ['Add a class']],
-      ['Post', 'Post update', ['Save feedback']],
+      ['Post', 'Post update', [/^Save$/]], // one Save since #404 (QA-PC-005)
       ['Students', /Students|Roster/i, ['Add a student']],
       ['Fees', 'Fees', []],
     ];
