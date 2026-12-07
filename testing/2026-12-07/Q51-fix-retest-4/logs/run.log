@@ -1,0 +1,266 @@
+signup ok qa-q51-r0703-coach@example.test
+✓ Workspace created
+Your academy was saved. Loading your workspace…
+Dismiss
+Coach Plus
+Fictional Clay Studio Q51 r0703
+ · Owner
+🔔
+☰
+Good morning
+Monday, 7 Dec
+No data
+Fees collected
+No data
+Attendance
+No data
+Children updated
+🎙 Speak your feedback
+Talk about the class. We split it by child. You approve.
+Speak feedback
+My week
+Only you see this. From other academies it shows time and place only: no children or fees.
+No classes this week.
+Add your own slot
+Date
+Start
+End
+Where or what
+Add to My Week
+Needs you
+All caught up
+New requests will show here
+Messages
+No new messages from families.
+Start with one class
+Three answers, about a minute. You can change everything later.
+Class name
+Start time today (24-hour)
+First names, one per line
+Create my class
+No one is marked present until you mark and save.
+Follow-ups
+Private to you. An item closes only when you record an outcome.
+No follow-ups.
+Add follow-up
+I cannot teach today
+0
+Classes today
+0
+Cancelled
+0
+Attendance saves
+Today’s classes
+2026-12-07 · Asia/Kolkata
+0 classes · 0 cancelled
+0 classes have an attendance save.
+Open classes and attendance
+Parent connections
+Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian.
+Refresh Parent requests
+No claims waiting for you.
+Your teaching workspace
+Write feedback for parents
+Create a batch
+Schedule a class
+START WITH YOUR OWN STUDENTS
+Set up your first teaching batch
+Create or choose a batch, photograph your register, then review and save your student list.
+0 students
+0 batches
+Create batch and scan students
+Have students already? Add another batch or import more students here.
+Thoughtful teaching starts with the little things.
+⌂
+Today
+▦
+Schedule
++
+Post
+☺
+Students
+₹
+Fees
+["Dismiss notification","Nothing needs you","Menu","Fees collected: No data. Open definition","Attendance: No data. Open definition","Children updated: No data. Open definition","Speak feedback","Date","Start","End","Where or what","Add to My Week","Class name","Start time today (24-hour)","First names, one per line","Create my class","Follow-up title","Follow-up due date","Add follow-up","I cannot teach today","View today's active classes","View today's cancelled classes","View saved attendance","Open classes and attendance","Refresh Parent requests","Write feedback for parents","Create a batch","Schedule a class","Create batch and scan students","Today","Schedule","Post","Students","Fees"]
+TAB1: Class attendance | Clay Twins | Class photos, videos and consent | Showing saved class attendance · 0/3 marked | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Students
+TAB2: Talk about the class. We split it by child. You approve. | No classes this week. | Start with one class | Class name | A class with this name already exists. | Create my class | Classes today | Today’s classes | 0 classes · 0 cancelled | 0 classes have an attendance save.
+2026-12-31 18:00: ✓ Class saved | Class saved. 2026-12-31 18:00 – 2026-12-31 19:00 (Asia/Kolkata).
+2026-12-07 08:00: ✓ Class saved | Class saved. 2026-12-07 08:00 – 2026-12-07 08:45 (Asia/Kolkata).
+2026-12-07 09:00: ✓ Class saved | Class saved. 2026-12-07 09:00 – 2026-12-07 09:45 (Asia/Kolkata).
+31 Dec card: Clay Twins | Clay Twins | 18:00–19:00 · Location not set · 3 children | Scheduled | Attendance for Clay Twins at 18:00 | Edit class Clay Twins at 18:00
+attendance screen: ! Action needs attention | Attendance opens on the class day. | Dismiss | Coach Plus | Fictional Clay Studio Q51 r0703 |  · Owner | 🔔 | ☰ | Schedule | Class sessions and repeating plans | Fri, 18 Dec | Sat, 19 Dec | Sun, 20 Dec | Mon, 21 Dec | Tue, 22 Dec | Wed, 23 Dec | Thu, 24 Dec | Fri, 25 Dec | Sat, 26 Dec | Sun, 27 Dec | Mon, 28 Dec | Tue, 29 Dec | Wed, 30 Dec | Thu, 31 Dec | Weekly rhythm
+save button count 0 disabled -
+after save: Attendance opens on the class day. | Attendance for Clay Twins at 18:00 | Missing attendance
+RPC: 
+ERR locator.fill: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByLabel('Class date (YYYY-MM-DD)')[22m 
+screen: Class attendance | Showing saved class attendance · 0/3 marked | Aarav Test | Kiara Test | Ria Test | Save attendance to class | Reopen saved attendance
+["Go back","Checking what needs you","Menu","Class photos, videos and consent","Mark all present","Save attendance to class","Write feedback for this class","Reopen saved attendance","Back to classes","Today","Schedule","Post","Students","Fees"]
+after save: ✓ Attendance saved to class | Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0. | Class attendance | Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0. | Showing saved class attendance · 3/3 marked | Correct saved attendance | No saved marks changed yet. Every change is kept in the class history with your reason. | View attendance history
+RPC: 06:17:56.851 REQ POST /rest/v1/rpc/save_class_attendance_checked {"target_session":"8094ec38-1dad-41aa-b467-6daddd45a766","expected_revision":0,"expected_context":"fe36bef7-59db-4069-b09b-eeddad96bb9b|2026-12-07T11:30:00.000Z
+06:17:57.279 DONE 200 /rest/v1/rpc/save_class_attendance_checked 1
+today card after save at 2026-12-07T06:18:04.452Z: 2026-12-07 17:00 – 18:00
+at 2026-12-07T06:18:12.538Z: Mon, 7 Dec | C | Clay Twins | 08:00–08:45 · Location not set · 3 children | Scheduled | Attendance for Clay Twins at 08:00 | Edit class Clay Twins at 08:00 | Cancel class Clay Twins at 08:00 | C | Clay Twins | 09:00–09:4
+at 2026-12-07T06:18:26.259Z: 17:00–18:00 · Location not set · 3 children | Scheduled | Attendance for Clay Twins at 17:00 | Edit class Clay Twins at 17:00 | Remind families about Clay Twins at 17:00 | Cancel class Clay Twins at 17:00 | Missi
+MENU: ["Dismiss notification","Go back","Checking what needs you","Menu","Families","Workshops","All coach journeys","My Teaching Path","Child cards","My Class Page","Waitlist and seats","My Week","Packs, terms, camps","Quick start","Reports","Messages and announcements","Updates","Trials","Batches","Profile and verification","Listing","Staff and roles","Support and safety","Settings and account","Activity history","Today","Schedule","Post","Students","Fees"]
+Coach Plus
+Fictional Clay Studio Q51 r0703
+ · Owner
+🔔
+☰
+Support and safety
+Cases and moderation
+Support and safety cases
+Not an emergency service. In immediate danger, call 112.
+Private to you. A case closes only when you record an outcome.
+No open cases.
+fee
+attendance
+safety
+conduct
+✓ other
+Urgency: normal (tap for urgent)
+Open a case
+Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first.
+Report a problem
+Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.
+Prepare report
+Share problem report
+Typography · Bricolage Grotesque · OFL 1.1 ⌄
+Thoughtful teaching starts with the little things.
+⌂
+Today
+▦
+Schedule
++
+Post
+☺
+Students
+₹
+Fees
+["Go back","Checking what needs you","Menu","Category fee","Category attendance","Category safety","Category conduct","Category other","Urgency: normal (tap for urgent)","Case summary","Open a case","Problem description","Prepare report","Share problem report","Bricolage font licence","Today","Schedule","Post","Students","Fees"]
+06:18:48.110 REQ GET /rest/v1/support_cases?select=id%2Ccategory%2Curgency%2Csummary%2Cstatus%2Coutcome%2Ccreated_at&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e 
+06:18:48.110 REQ GET /rest/v1/support_cases?select=id%2Ccategory%2Curgency%2Csummary%2Cstatus%2Coutcome%2Ccreated_at&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e 
+06:18:48.396 DONE 200 /rest/v1/support_cases []
+06:18:48.410 DONE 200 /rest/v1/support_cases []
+open 1: couldNotLoad=false tryAgain=0 noOpen=true
+open 2: couldNotLoad=false tryAgain=0 noOpen=true
+open 3: couldNotLoad=false tryAgain=0 noOpen=true
+open 4: couldNotLoad=false tryAgain=0 noOpen=true
+open 5: couldNotLoad=false tryAgain=0 noOpen=true
+open 6: couldNotLoad=false tryAgain=0 noOpen=true
+support_cases requests=12 failed/aborted=8 06:19:12.205 FAIL /rest/v1/enrolment_pauses net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/enrolments net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/enrolment_pauses net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/students net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/enrolments net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/batches net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/observations net::ERR_ABORTED ; 06:19:12.205 FAIL /rest/v1/attendance net::ERR_ABORTED
++5s req=6 loading=true couldNotLoad=false tryAgain=0
++9s req=8 loading=false couldNotLoad=true tryAgain=1
++13s req=8 loading=false couldNotLoad=true tryAgain=1
++17s req=8 loading=false couldNotLoad=true tryAgain=1
++21s req=8 loading=false couldNotLoad=true tryAgain=1
++25s req=8 loading=false couldNotLoad=true tryAgain=1
++29s req=8 loading=false couldNotLoad=true tryAgain=1
++33s req=8 loading=false couldNotLoad=true tryAgain=1
+after unroute: couldNotLoad=false tryAgain=0 noOpen=true
+after: Cases and moderation | Support and safety cases | Private to you. A case closes only when you record an outcome. | No open cases. | Remove phone numbers from the summary. Contact details stay in the child's profile. | Open a case | Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first. | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.
+RPC: 
+urgent: Cases and moderation | Support and safety cases | Private to you. A case closes only when you record an outcome. | No open cases. | Remove phone numbers from the summary. Contact details stay in the child's profile. | Urgency: urgent (tap for normal) | Open a case | Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first.
+RPC2: 
+control: Cases and moderation | Support and safety cases | Private to you. A case closes only when you record an outcome. | Case added. | other: Fell at 4:30 pm near gate 2 | Open a case | Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first. | Technical details only. No student names, contacts or tokens. Describe what went wrong. Do not include phone numbers, emails or keys. Nothing is stored; you choose where to share it.
+["Dismiss notification","Go back","Checking what needs you","Menu","Class photos, videos and consent","Mark all present","Save attendance to class","Write feedback for this class","Reopen saved attendance","Back to classes","Today","Schedule","Post","Students","Fees"]
+08:00: ✓ Attendance saved to class | Attendance saved to your class. Present: 2 · Late: 0 · Absent: 1.
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Attendance for Clay Twins at 09:00' })[22m 
+09:00: ✓ Attendance saved to class | Attendance saved to your class. Present: 2 · Late: 0 · Absent: 1.
+mark today check-in section: Worth a kind check-in | Only a fact: missed the last 2 recorded classes. The app does not guess why or who will leave. Only you see this. | Aarav Test · Clay Twins | “Fictional Clay Studio Q51 r0703 | Hello, we missed Aarav Test in the last two Clay Twins classes. Hope all is well. No reply needed if you ar
+RPC: 06:24:05.296 DONE 200 /rest/v1/checkin_dismissals []
+06:24:17.166 REQ GET /rest/v1/checkin_dismissals?select=student_id%2Cbatch_id%2Clast_session_id&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e8274ff&limit=1000 
+06:24:17.399 DONE 200 /rest/v1/checkin_dismissals []
+dismiss today check-in section: Worth a kind check-in | Only a fact: missed the last 2 recorded classes. The app does not guess why or who will leave. Only you see this. | Aarav Test · Clay Twins | “Fictional Clay Studio Q51 r0703 | Hello, we missed Aarav Test in the last two Clay Twins classes. Hope all is well. No reply needed if you ar
+buttons: ["Dismiss for Aarav Test"]
+after dismiss: (none)
+RPC: 06:24:31.672 DONE 200 /rest/v1/checkin_dismissals []
+06:24:38.149 REQ POST /rest/v1/rpc/dismiss_checkin {"target_academy":"df0b17d2-d024-4307-b2ff-b3d25e8274ff","target_student":"9655f047-fe2d-4a9b-99ff-58d7be54aa1e","target_batch":"fe36bef7-59db-4069-b09b-eeddad9
+06:24:38.514 DONE 200 /rest/v1/rpc/dismiss_checkin true
+check today check-in section: (none)
+RPC: 06:24:48.788 DONE 200 /rest/v1/checkin_dismissals [{"student_id":"9655f047-fe2d-4a9b-99ff-58d7be54aa1e","batch_id":"fe36bef7-59db-4069-b09b-eeddad96bb9b","last_session_id":"056bc2da-1aaa-4362-9106-075e32a0d200"}]
+list: December child cards | Built from attendance, class topics and your observations. You approve each one. | Aarav Test | 0 observations | Little to show | Kiara Test | 0 observations | Little to show | Ria Test | 0 observations | Little to show | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+card (approve): approveBtn=1 approvedLine=false withdrawn=false
+after approve: approvedLine=true approveBtn=0
+RPC/REST: 06:25:03.691 REQ GET /rest/v1/child_cards?select=student_id%2Cstatus&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e8274ff&month=eq.2026-12&order=student_id.asc&off 
+06:25:03.979 DONE 200 /rest/v1/child_cards []
+06:25:08.902 REQ GET /rest/v1/child_cards?select=status%2Csignature%2Cidea%2Ccard_text%2Capproved_at&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e8274ff&student_i 
+06:25:09.206 DONE 200 /rest/v1/child_cards []
+06:25:11.778 REQ POST /rest/v1/rpc/approve_child_card {"target_academy":"df0b17d2-d024-4307-b2ff-b3d25e8274ff","target_student":"d36f8c81-2f48-4b95-b033-c258d81e6089","card_month":"2026-12","card_signature":"3:3765
+06:25:12.151 DONE 200 /rest/v1/rpc/approve_child_card "98c918c9-e273-4af3-aeec-bc4b55e3890e"
+list: December child cards | Built from attendance, class topics and your observations. You approve each one. | Aarav Test | 0 observations | Little to show | Kiara Test | 0 observations | Little to show | Ria Test | 0 observations | Approved | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+card (check): approveBtn=0 approvedLine=true withdrawn=false
+RPC/REST: 06:25:22.879 REQ GET /rest/v1/child_cards?select=student_id%2Cstatus&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e8274ff&month=eq.2026-12&order=student_id.asc&off 
+06:25:23.160 DONE 200 /rest/v1/child_cards [{"student_id":"d36f8c81-2f48-4b95-b033-c258d81e6089","status":"approved"}]
+06:25:28.039 REQ GET /rest/v1/child_cards?select=status%2Csignature%2Cidea%2Ccard_text%2Capproved_at&academy_id=eq.df0b17d2-d024-4307-b2ff-b3d25e8274ff&student_i 
+06:25:28.322 DONE 200 /rest/v1/child_cards [{"status":"approved","signature":"3:3765bd56","idea":"","card_text":"Fictional Clay Studio Q51 r0703 — December 2026 progress for Ria Test\nClasses: attended 3 of 3.\n\n— Your 
+first open order:
+06:26:40.454 REQ sweep
+06:26:40.455 sweep held
+06:26:42.743 DONE sweep
+06:26:42.747 GET trial_requests status=requested,proposed,waitlisted
+06:26:42.748 GET trial_requests status=accepted
+06:26:42.748 GET trial_requests status=declined,enrolled,expired,cancelled
+tab1: Time proposed for Mira Test. No place is held. | Mira Test · Proposed | Accept Mira Test | Waitlist Mira Test | Decline Mira Test | Propose a time for Mira Test
+tab2 before: Mira Test · Proposed | Accept Mira Test | Waitlist Mira Test | Decline Mira Test
+tab1 after decline: Mira Test: declined. No seat is held and nobody is enrolled automatically. | Mira Test · Declined | Reply to Mira Test on WhatsApp
+tab2 server answer: 400 {"code":"22023","details":null,"hint":null,"message":"Already decided"}
+tab2 stale decline: notAllowed=true alreadyDecided=false lines=Already booked | That change is not allowed now.
+3602 [spaced] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [plain] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [plus91] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [dash] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [double-dash] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [dots] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [brackets] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [2-spaces] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [zero-width] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [nbsp] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [devanagari] previewDisabled=true msg=Remove phone numbers from the class update. Families reach you in the app.
+3602 [resid-slash] previewDisabled=false msg=(no message)
+3602 [resid-newline] previewDisabled=false msg=(no message)
+3602 [resid-tab] previewDisabled=false msg=(no message)
+3602 [resid-3spaces] previewDisabled=false msg=(no message)
+3602 [ok-time] previewDisabled=false msg=(no message)
+3602 [empty] previewDisabled=true msg=Write the class update first.
+3602 [template] previewDisabled=true msg=Fill in the missing template value (the part in curly brackets) before you share.
+2802 coach sign-in 429 (no code): rate=true wrongPw=false M11=false
+2802 coach sign-up 429: rate=true M11=false M7=false
+3804 coach recovery real-unknown: M12=true support=true rate=false M11=false
+3804 coach recovery 429: M12=true support=true rate=false M11=false
+3804 coach recovery 429-nocode: M12=true support=true rate=false M11=false
+3804 coach recovery 500: M12=true support=true rate=false M11=false
+2802 parent sign-in 429 (no code): rate=true wrongPw=false M11=false
+2802 parent sign-up 429: rate=true M11=false M7=false
+3804 parent recovery real-unknown: M12=true support=true rate=false M11=false
+3804 parent recovery 429: M12=true support=true rate=false M11=false
+3804 parent recovery 429-nocode: M12=true support=true rate=false M11=false
+3804 parent recovery 500: M12=true support=true rate=false M11=false
+3801 coach: M18=true signInButton=1 401s=14 retryVisible=0
+3801 coach: data requests in the next 10 s = 0
+3801 control: M18=false stillSignedIn=true
+parent ok qa-q51-r0703-parent@example.test
+invite code created
+claim sent
+ERR locator.waitFor: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByText('Connection approved. Previously shared feedback is now available to this parent.', { exact: true }) to be visible[22m 
+offline send: keptText=true offlineCopy=true oldCopy=false alerts=You are offline. Your message is kept; nothing was sent. Try again when online.
+back online: copies on screen=1 box=""
+390x844 tablists: [{"owns":null,"kids":["tab:Choose child Ria Test"],"w":101.25},{"owns":"parent-nav-tab-home parent-nav-tab-week parent-nav-tab-together parent-nav-tab-explore","kids":[],"w":0}]
+390x844 nav items (DOM order): [{"role":"tab","name":"Parent Home","text":"Home","x":20,"w":67,"inTablist":false},{"role":"tab","name":"Parent Week","text":"Week","x":90,"w":67,"inTablist":false},{"role":"button","name":"Log a family moment","text":"","x":160,"w":70,"inTablist":false},{"role":"tab","name":"Parent Together","text":"Together","x":233,"w":67,"inTablist":false},{"role":"tab","name":"Parent Explore","text":"Explore","x":303,"w":67,"inTablist":false}]
+axe 390x844: violations=[] passes=aria-allowed-role:35,aria-required-children:2,aria-required-parent:5,button-name:25
+axe 1280x800: violations=[] passes=aria-allowed-role:35,aria-required-children:2,aria-required-parent:5,button-name:25
+195x422 nav items: [{"role":"tab","name":"Parent Home","text":"","x":17,"w":28,"inTablist":false},{"role":"tab","name":"Parent Week","text":"","x":45,"w":28,"inTablist":false},{"role":"button","name":"Log a family moment","text":"","x":73,"w":50,"inTablist":false},{"role":"tab","name":"Parent Together","text":"","x":123,"w":28,"inTablist":false},{"role":"tab","name":"Parent Explore","text":"","x":150,"w":28,"inTablist":false}]
+319 nav items: ["Parent Home|","Parent Week|","Log a family moment|","Parent Together|","Parent Explore|"]
+320 nav items: ["Parent Home|Home","Parent Week|Week","Log a family moment|","Parent Together|Together","Parent Explore|Explore"]
+keyboard order after Parent Home: ["Parent Week","Log a family moment","Parent Together","Parent Explore"]
+3801 parent: M18=true signInButton=1 401s=11 retryVisible=0
+3801 parent: data requests in the next 10 s = 0
+3804 real existing parent try 1: http=400 M12=true support=true M11=false rate=false
+3804 real existing parent try 2: http=400,400 M12=true support=true M11=false rate=false
+submit 1: Thank you. The coach will contact you on the number you gave.
+submit 2: Thank you. The coach will contact you on the number you gave.
+RPC:
+REQ {"p_token":"1173551a3af8455e9af59a40311684668ccc2664eba44f4085463f4b74b5f80c","batch_in":"a866fb61-9b04-4cfe-a2a5-2433c61a6bb0","kind_in":"trial","child_in":"Aarav Test","age_in":6,"parent_in":"Priya","phone_in":"+919000000151","note_in":"Prefers weekends"}
+200 submit_visitor_request_v2 true
+REQ {"p_token":"1173551a3af8455e9af59a40311684668ccc2664eba44f4085463f4b74b5f80c","batch_in":"a866fb61-9b04-4cfe-a2a5-2433c61a6bb0","kind_in":"trial","child_in":"Aarav Test","age_in":6,"parent_in":"Priya","phone_in":"+919000000151","note_in":"Prefers weekends"}
+200 submit_visitor_request_v2 true
