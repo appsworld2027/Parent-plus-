@@ -49,17 +49,10 @@ test('a verified session loads its academy, survives reload, and clears on sign-
   expect(calls).toContain('/rest/v1/academies');
   await page.reload();
   await expect(page.getByText('Fictional Test Academy', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open support and diagnostics' }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Support and safety', exact: true }).click();
-  await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
-  if (process.env.QA_TARGET_ENV === 'production') {
-    // Production builds intentionally omit developer failure controls.
-    await expect(page.getByRole('button', { name: 'Run safe error check' })).toHaveCount(0);
-  } else {
-    const safeCheck = page.getByRole('button', { name: 'Run safe error check' });
-    await expect(safeCheck).toBeVisible();
-    await safeCheck.click();
-  }
+  // QA-DEF-2907 (P104, P28 OK): Support shows the signed-in case list; developer diagnostics are a dev-only route (?devtools=1).
+  await expect(page.getByRole('button', { name: 'Open a case', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Go back', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
@@ -195,7 +188,7 @@ test('signing out one tab cannot erase another tab’s pending recovery email pr
  const request=await context.newPage();await backend(request);await request.goto('/auth/recovery');
  await request.getByLabel('Email address',{exact:true}).fill('coach@example.test');await request.getByRole('button',{name:'Send recovery email',exact:true}).click();await expect(request.getByRole('status')).toContainText('If an account exists');
  const flow=await request.evaluate(()=>Object.keys(localStorage).map(key=>key.match(/-flow-([a-zA-Z0-9_-]{8,64})-code-verifier$/)?.[1]).find(Boolean));expect(flow).toBeTruthy();
- await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await page.getByRole('button',{name:'Settings and account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Settings and account',exact:true}).click();await page.getByRole('button',{name:'Sign out',exact:true}).click();
  await expect(page.getByRole('button',{name:'Sign in',exact:true})).toBeVisible();
  const recovery=await context.newPage();await backend(recovery);await recovery.goto(`/auth/recovery?code=fictional-preserved-email&sb_flow_id=${flow}`);
  await expect(recovery.getByRole('heading',{name:'Choose a new password.',exact:true})).toBeVisible();

@@ -624,7 +624,7 @@ test('core-fees-X-002 coach creates an invoice, records a synthetic payment, rev
 
 test('staff-assistant-invite-X-001 owner invites a Staff user who redeems, re-signs in and can mark attendance only for the assigned batch', async ({ page, browser }) => {
   await signIn(page, 'coach');
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Staff and roles', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Assistants', exact: true })).toBeVisible();
   // Staff and roles lists "Admin and coaches" first, then "Assistants": both offer per-batch checkboxes; the Assistants one is last.
@@ -820,7 +820,7 @@ test('Q20-P04 QA-DEF-2007 a future leave date is visible on the enrolment', asyn
 // Expected results are taken from docs/product/coach-plus-pm-pack/prototype/coach-plus-prototype-v4.html
 // (V.families, Fees plan/recon, V.more "New in v3", V.paths, V.cards, V.classpage, V.feetypes) and fixed before the first run.
 async function openMenu(page: Page) {
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'New in v3', exact: true })).toBeVisible({ timeout: 25000 });
 }
 async function openFeePlan(page: Page) {

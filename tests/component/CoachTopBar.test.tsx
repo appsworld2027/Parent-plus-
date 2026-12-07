@@ -11,7 +11,7 @@ describe('Coach Plus V3 top bar', () => {
     expect(h).toContain('>The Creative Room<');
     expect(h).toContain('> · Owner<');
     expect(h).toContain('aria-label="2 items need you"');
-    expect(h).toContain('aria-label="Open support and diagnostics"');
+    expect(h).toContain('aria-label="Menu"');
   });
   it('shows the back arrow only when there is somewhere to go back to', () => {
     expect(html({ showBack: true })).toContain('aria-label="Go back"');
@@ -52,7 +52,7 @@ describe('Coach Plus V3 top bar', () => {
   // QA-DEF-2902: v4 top bar has the compass "All coach journeys" button between the bell and the menu, when the app wires it.
   it('QA-DEF-2902: shows the All coach journeys button between the bell and the menu when a handler is given', () => {
     const h = html({ onJourneys: () => {} });
-    const bell = h.indexOf('aria-label="2 items need you"'), journeys = h.indexOf('aria-label="All coach journeys"'), menu = h.indexOf('aria-label="Open support and diagnostics"');
+    const bell = h.indexOf('aria-label="2 items need you"'), journeys = h.indexOf('aria-label="All coach journeys"'), menu = h.indexOf('aria-label="Menu"');
     expect(journeys).toBeGreaterThan(bell); expect(menu).toBeGreaterThan(journeys);
     expect(html()).not.toContain('aria-label="All coach journeys"');
   });

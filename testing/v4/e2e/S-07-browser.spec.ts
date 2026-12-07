@@ -33,7 +33,7 @@ async function coachPageService(page: Page, eligible: boolean) {
 async function open(page: Page, eligible: boolean) {
   const store = newStore(); store.profiles[ids.coach] = complete(eligible ? 'verified' : 'pending');
   await providerBackend(page, store, 'coach'); await coachPageService(page, eligible); await login(page);
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await page.getByRole('button', { name: 'Open coach page for parents' }).click();
   await expect(page.getByRole('heading', { name: 'Coach page for parents' })).toBeVisible();
 }

@@ -21,7 +21,7 @@ test('website offers role-specific signup and returning-user login', async ({pag
 
 test('signed-in Coach opens Parent setup and returns to the dashboard with the same session', async ({page}) => {
   await parentBackend(page); await login(page);
-  await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click(); await page.getByRole('button',{name:'Settings and account',exact:true}).click(); await page.getByRole('link',{name:'Open Parent space',exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click(); await page.getByRole('button',{name:'Settings and account',exact:true}).click(); await page.getByRole('link',{name:'Open Parent space',exact:true}).click();
   await expect(page.getByLabel('Your parent name',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Sign in',exact:true})).toHaveCount(0);
   await page.getByRole('link',{name:'Open Coach space',exact:true}).click();
@@ -33,7 +33,7 @@ test('Parent space is offered from the Menu account area only, and leaving a dir
   await expect(page.getByRole('link',{name:'Open Parent space',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'Create a batch',exact:true}).click();
   await page.getByLabel('Batch name',{exact:true}).fill('Unsent batch');
-  await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   await expect(page.getByRole('button',{name:'Keep editing',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Keep editing',exact:true}).click();
   await expect(page.getByLabel('Batch name',{exact:true})).toHaveValue('Unsent batch');

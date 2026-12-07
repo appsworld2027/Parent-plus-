@@ -17,6 +17,13 @@ const fail = (reason: string) => ({ ok: false as const, reason });
 // S-44 (D-K5-ALERT): an urgent case goes through open_support_case_v2, which answers { id, reference, alert: 'sent' | 'failed' }; a normal case keeps open_support_case (uuid). Anything but a confirmed 'sent' counts as not alerted (fail closed).
 export const CALL_NOW = 'Call them now. In immediate danger, call 112.';
 export const NOT_EMERGENCY = 'Not an emergency service. In immediate danger, call 112.';
+// QA-DEF-2907 (v4 V.support): the note under "Open a case". States what the app does, promises nothing about response times (D-28 open).
+export const SAFEGUARDING_NOTE = 'Safeguarding: if you think a child may be at risk of harm, open an urgent case and also tell the right person directly. If anyone is in immediate danger, call 112 first.';
+// QA-DEF-2505: a request the browser or client cancelled (supabase-js returns it as an error object, fetch throws a DOMException).
+export function isAbort(e: unknown): boolean {
+  const x = (e && typeof e === 'object' ? e : {}) as { name?: unknown; message?: unknown; code?: unknown };
+  return x.name === 'AbortError' || x.code === 20 || (typeof x.message === 'string' && /abort/i.test(x.message));
+}
 export type Opened = { ok: true; id: string | null; reference?: string; alert?: 'sent' | 'failed' };
 export function parseOpened(data: unknown): Opened {
   if (typeof data === 'string') return { ok: true, id: data };

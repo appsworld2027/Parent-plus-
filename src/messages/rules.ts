@@ -16,7 +16,16 @@ async function call(c: RpcLike | null | undefined, fn: string, args: Record<stri
   if (!c) return fail('Not available right now.');
   try { const r = await c.rpc(fn, args); return r.error ? fail(msg) : { ok: true }; } catch { return fail(`${msg} Check the connection.`); }
 }
-export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string): Promise<Done> { const bad = checkBody(body); if (bad) return fail(bad); return call(c, 'send_family_message', { target_link: link, body_in: body.trim() }, 'Could not send. The conversation may be blocked, the connection ended, or you sent too many messages this hour.'); }
+// QA-DEF-2105: a send that never reached the server (device offline, or a fetch/network failure) says so; the block/limit copy is only for server refusals.
+export const OFFLINE_SEND = 'You are offline. Your message is kept; nothing was sent. Try again when online.';
+const SEND_REFUSED = 'Could not send. The conversation may be blocked, the connection ended, or you sent too many messages this hour.';
+const isNetworkFailure = (e: unknown) => /failed to fetch|networkerror|network request failed|load failed|fetch failed/i.test(String((e as { message?: unknown } | null)?.message ?? e ?? ''));
+export async function sendMessage(c: RpcLike | null | undefined, link: string, body: string): Promise<Done> {
+  const bad = checkBody(body); if (bad) return fail(bad); if (!c) return fail('Not available right now.');
+  if (typeof navigator !== 'undefined' && navigator?.onLine === false) return fail(OFFLINE_SEND);
+  try { const r = await c.rpc('send_family_message', { target_link: link, body_in: body.trim() }); return !r.error ? { ok: true } : fail(isNetworkFailure(r.error) ? OFFLINE_SEND : SEND_REFUSED); }
+  catch (e) { return fail(isNetworkFailure(e) ? OFFLINE_SEND : `${SEND_REFUSED} Check the connection.`); }
+}
 export const blockThread = (c: RpcLike | null | undefined, link: string) => call(c, 'block_family_thread', { target_link: link }, 'Could not block the conversation.');
 export const unblockThread = (c: RpcLike | null | undefined, link: string) => call(c, 'unblock_family_thread', { target_link: link }, 'Could not unblock. Only the side that blocked can unblock.');
 export type ReportDone = { ok: true; reference: string; duplicate: boolean } | { ok: false; reason: string };

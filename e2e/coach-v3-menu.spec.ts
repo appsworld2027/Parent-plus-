@@ -5,7 +5,7 @@ test.use({ viewport: { width: 390, height: 844 } });
 async function menu(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
 }
 const row = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -27,10 +27,10 @@ test('MENU-02 rows open their existing screens', async ({ page }) => {
   await menu(page);
   await row(page, 'Profile and verification').click();
   await expect(page.getByRole('heading', { name: 'Provider profile', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Listing').click();
   await expect(page.getByRole('heading', { name: 'Provider listing', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await row(page, 'Batches').click();
   await expect(page.getByRole('tab', { name: 'Students', exact: true })).toHaveAttribute('aria-current', 'page');
 });
@@ -64,13 +64,16 @@ test('MENU-04 a row with no screen yet says Not built yet and is never a dead ta
     await expect(page.getByRole('heading', { name: 'Menu', exact: true })).toBeVisible();
   }
 });
-test('MENU-05 connection status, diagnostics and the font licence are under Support and safety', async ({ page }) => {
+// QA-DEF-2907 (P104): v4 V.support is the case list, "Open a case" and a safeguarding note; developer diagnostics are a dev-only route (?devtools=1).
+test('MENU-05 Support and safety shows the case list, Open a case, the safeguarding note and the font licence, not developer diagnostics', async ({ page }) => {
   await menu(page);
   await row(page, 'Support and safety').click();
   await expect(page.getByRole('heading', { name: 'Support and safety', exact: true })).toBeVisible();
-  await expect(page.getByText('Connection status', { exact: true })).toBeVisible();
-  await expect(page.getByText('Workspace loaded', { exact: true })).toBeVisible();
-  await expect(row(page, 'Prepare diagnostic report')).toBeVisible();
+  await expect(page.getByText('Not an emergency service. In immediate danger, call 112.', { exact: true })).toBeVisible();
+  await expect(row(page, 'Open a case')).toBeVisible();
+  await expect(page.getByText(/^Safeguarding:/)).toBeVisible();
+  for (const gone of ['Connection status', 'Development checks', 'Prepare diagnostic report', 'Run safe error check', 'Add case']) await expect(page.getByText(gone, { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/coding partner/i)).toHaveCount(0);
   await expect(page.getByText(/Bricolage|licen[sc]e/i).first()).toBeVisible();
 });
 test('MENU-06 Settings, Sign out and holidays are under Settings and account', async ({ page }) => {

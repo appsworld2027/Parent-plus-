@@ -5,10 +5,10 @@ import {academyDay,academyMonthStart,addDaysTo,testNow} from './support/academyD
 // UI_PARITY=1 also saves screenshots beside the V3 captures: docs/product/coach-plus/ui-parity/current/.
 test.use({viewport:{width:390,height:844}});
 const out='docs/product/coach-plus/ui-parity';
-async function open(page:Page,withData=true,pastMark?:'present'|'absent'|'excused',readyClass=true){
+async function open(page:Page,withData=true,pastMark?:'present'|'absent'|'excused',seedTodayClass=true){
   const now=testNow(),today=academyDay(now),month=academyMonthStart(now),inTwoDays=new Date(now.getTime()+2*864e5).toISOString(),fiveAgo=new Date(now.getTime()-5*864e5).toISOString(),dueDay=addDaysTo(today,-3);
   if(process.env.E2E_NOW)await page.clock.setFixedTime(now);
-  await backend(page,{academy:true,readyClass});
+  await backend(page,{academy:true,readyClass:seedTodayClass});
   if(withData)await page.addInitScript(({inTwoDays,fiveAgo,dueDay,month})=>{
     const fx=(window as any).__coachFixture;
     fx.classes.push({id:'00000000-0000-0000-0000-000000000099',batch_id:fx.roster.batches[0]?.id??'x',starts_at:inTwoDays,ends_at:inTwoDays,room:'Room 1',status:'scheduled',attendance_revision:0});
@@ -30,7 +30,7 @@ test('TOP-01 top bar shows Coach Plus, academy and role, bell with count and men
   await expect(page.getByText('Fictional Test Academy',{exact:true})).toBeVisible();
   await expect(page.getByText('· Owner')).toBeVisible();
   await expect(page.getByRole('button',{name:'Go back',exact:true})).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Open support and diagnostics',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   // 1 child needs feedback + 1 student with overdue fees
   await expect(page.getByRole('button',{name:'2 items need you',exact:true})).toBeVisible();
   await expect(page.getByTestId('bell-count')).toHaveText('2');
@@ -47,7 +47,7 @@ test('TOP-02 back arrow returns to Today from another tab; bell opens Today from
 });
 test('TOP-03 menu still opens Setup and support (every existing function reachable)',async({page})=>{
   await open(page);
-  await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Menu',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Go back',exact:true})).toBeVisible();
   await shot(page,'topbar-menu');
@@ -76,6 +76,9 @@ test('TILE-02 a tile opens its Definition view with source records; back returns
   await expect(page.getByRole('tab',{name:'Fees',exact:true})).toHaveAttribute('aria-current','page');
 });
 test('TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data',async({page})=>{
+  // Keep the default class out of the rolling attendance window so the 30-day
+  // fixture always contains exactly the one marked session below, regardless
+  // of the wall-clock time when CI runs.
   await open(page,true,'absent',false);
   await expect(page.getByRole('button',{name:/^Attendance: 0%/})).toBeVisible(); // a real all-absent 0%
   await page.getByRole('button',{name:/^Attendance/}).click();

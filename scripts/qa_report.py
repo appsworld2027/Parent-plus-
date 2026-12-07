@@ -203,11 +203,76 @@ def build(root: Path):
         if r["tester_status"] != "PASS" and not r["status_reason"]:
             r["status_reason"] = r.get("actual_result") or "No executed evidence or specific reason was recorded."
 
+    rules = tool_rules(root)
+    for r in rows:
+        r["tool"] = tool_of(r, rules)
     defects = parse_defects(root, by_name, rows, shots)
     parity = parse_parity(root, by_name)
     improvements = merge_improvements(rows + unmatched)
     summary = summarise(root, rows, defects, improvements, unmatched)
+    summary["by_tool"] = by_tool(rows, recorded_by_tool(root, rules))
     return dict(rows=rows, rows_by_id=by_id, defects=defects, parity=parity, improvements=improvements, summary=summary)
+
+
+# ---------------------------------------------------------------- AI tool attribution
+TOOL_NAMES = [("codex", "Codex"), ("claude", "Claude Code"), ("gemini", "Gemini"), ("chatgpt", "ChatGPT"), ("gpt", "ChatGPT")]
+TOOL_ORDER = ["Claude Code", "Codex", "Gemini", "ChatGPT", "Automated CI (GitHub Actions)", "Not recorded"]
+TOOL_NOTES = {"Gemini": "Cannot execute tests (qa/ai-qa/README.md section 0.1): review and remarks only.",
+              "ChatGPT": "Cannot execute tests (qa/ai-qa/README.md section 0.1): review and remarks only.",
+              "Not recorded": "Executed rows whose remark_by and evidence folder name no tool."}
+
+
+def tool_rules(root):
+    p = root / "testing/qa-runs/TOOL_ATTRIBUTION.csv"
+    rules = [(d["path_prefix"].strip(), d["tool"].strip()) for d in read_csv(p) if d.get("path_prefix", "").strip()] if p.is_file() else []
+    return sorted(rules, key=lambda x: -len(x[0]))
+
+
+def tool_of(r, rules):
+    """remark_by naming a tool wins; else the longest TOOL_ATTRIBUTION prefix matching an evidence path."""
+    for by in [r.get("remark_by", "")] + [m.get("by", "") for m in r.get("remarks", [])]:
+        low = (by or "").lower()
+        for key, name in TOOL_NAMES:
+            if key in low:
+                return name
+    paths = re.findall(r"testing/[\w./-]+", " ".join([r.get("tester_evidence", "")] + list(r.get("screenshots", []))))
+    for prefix, tool in rules:
+        if any(x.startswith(prefix) for x in paths):
+            return tool
+    return "Not recorded"
+
+
+def recorded_by_tool(root, rules):
+    """Every status a lane wrote in its own results file, including results later superseded in the pack."""
+    c = collections.Counter()
+    for p in sorted((root / "testing").rglob("*results*.csv")):
+        rel = p.relative_to(root).as_posix()
+        if "archived" in p.name or rel.startswith("testing/reports/"):
+            continue
+        tool = next((t for prefix, t in rules if rel.startswith(prefix)), "Not recorded")
+        for d in read_csv(p):
+            if norm_status(d.get("tester_status") or d.get("status") or d.get("result") or "") in STATUSES[:4]:
+                c[tool] += 1
+    return c
+
+
+def by_tool(rows, recorded=None):
+    c = collections.OrderedDict((t, dict(tool=t, executed=0, PASS=0, FAIL=0, BLOCKED=0, **{"NOT APPLICABLE": 0}, remarks=0, recorded=(recorded or {}).get(t, 0), folders=set(), note=TOOL_NOTES.get(t, "")))
+                                for t in TOOL_ORDER)
+    for r in rows:
+        if r["tester_status"] == "NOT RUN":
+            continue
+        x = c.setdefault(r["tool"], dict(tool=r["tool"], executed=0, PASS=0, FAIL=0, BLOCKED=0, **{"NOT APPLICABLE": 0}, remarks=0, recorded=(recorded or {}).get(r["tool"], 0), folders=set(), note=""))
+        if r["tester_status"] in x:
+            x[r["tester_status"]] += 1
+        x["executed"] += r["tester_status"] in ("PASS", "FAIL")
+        x["remarks"] += len(r["remarks"])
+        for path in re.findall(r"testing/[\w.-]+/[\w.-]+", " ".join([r.get("tester_evidence", "")] + list(r["screenshots"]))):
+            x["folders"].add(path)
+    out = []
+    for x in c.values():
+        x["folders"] = sorted(x["folders"]); out.append(x)
+    return out
 
 
 def _remark(d, src):
@@ -389,7 +454,7 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_t
     rows = [dict(id=r["test_id"], app=r["app"], area=r.get("area", ""), feature=r.get("feature", ""), type=r.get("test_type", ""),
                  pri=r.get("priority", ""), exp=r.get("expected_result", ""), act=r.get("actual_result", ""),
                  st=r["tester_status"], ev=r.get("tester_evidence", ""), commit=r.get("commit_sha") or "", date=r.get("date", ""), reason=r["status_reason"], environment=r.get("environment", ""),
-                 defect=r.get("issue_id", ""), shots=[[L(x), x] for x in r["screenshots"]],
+                 defect=r.get("issue_id", ""), tool=r.get("tool", ""), shots=[[L(x), x] for x in r["screenshots"]],
                  rm=[dict(m, ev=[L(x) for x in png_refs(m["evidence"], root, {})]) for m in r["remarks"]]) for r in data["rows"]]
     def table(head, body):
         return "<table><thead><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr></thead><tbody>" + \
@@ -406,6 +471,9 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_t
     imps = table(["#", "Impact", "Effort", "Feature", "Category", "Remark", "Suggestion", "Seen in", "By"],
                  [[i + 1, e(g["impact"]), e(g["effort"]), e(g["feature"]), e(g["category"]), e(g["remark"]), e(g["suggestion"]),
                    f"{g['count']} scenario(s): {e(', '.join(g['test_ids'][:5]))}{' …' if g['count'] > 5 else ''}", e(g["by"])] for i, g in enumerate(data["improvements"])])
+    tools = table(["AI tool", "Current results: executed (PASS+FAIL)", "PASS", "FAIL", "BLOCKED", "N/A", "Remarks", "All results it recorded (incl. superseded)", "Run folders", "Note"],
+                  [[f"<b>{e(t['tool'])}</b>", t["executed"], t["PASS"], t["FAIL"], t["BLOCKED"], t["NOT APPLICABLE"], t["remarks"], t["recorded"],
+                    e(", ".join(sorted({"/".join(f.split("/")[:3]) for f in t["folders"]})[:12])), e(t["note"])] for t in s["by_tool"]])
     pass_gap = s["ui_pass_without_screenshot"]
     verdict_cls = "bad" if s["verdict"].startswith("NOT") else "good"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -438,11 +506,13 @@ img.th{{width:96px;height:72px;object-fit:cover;object-position:top;border:1px s
 <div><h3>Remarks by impact</h3>{table(['Impact','Remarks'], [[e(k), v] for k, v in s['remarks_by_impact']])}</div></div>
 <div class="grid3"><div><h3>By app</h3>{cov(s['by_app'])}</div><div><h3>By area</h3>{cov(s['by_area'])}</div><div><h3>By test type</h3><div class="wrap" style="max-height:420px;overflow:auto">{cov(s['by_type'])}</div></div></div>
 
+<h2 id="by-tool">By AI tool</h2><p class="mute">Who executed each result. Rule: a remark_by naming a tool wins; otherwise the evidence folder is matched against <code>testing/qa-runs/TOOL_ATTRIBUTION.csv</code>. "Current results" count the latest result per scenario in the pack, so a row re-run later by another tool counts for that tool; "All results it recorded" counts every PASS/FAIL/BLOCKED/N/A row in the tool's own lane results files. NOT RUN rows are not counted. Filter the scenario table by tool below.</p><div class="wrap">{tools}</div>
+
 <h2 id="scenarios">2. Scenario results</h2>
 <div class="filters"><input id="q" placeholder="Search id, feature, text…" size="28">
 <select id="fst"><option value="">All statuses</option>{''.join(f'<option>{k}</option>' for k in STATUSES)}</select>
 <select id="fapp"><option value="">All apps</option></select><select id="farea"><option value="">All areas</option></select>
-<select id="ftype"><option value="">All types</option></select><select id="fcat"><option value="">Any remark category</option><option value="*">Has a remark</option>{''.join(f'<option>{c}</option>' for c in REMARK_CATS)}</select>
+<select id="ftype"><option value="">All types</option></select><select id="ftool"><option value="">All AI tools</option></select><select id="fcat"><option value="">Any remark category</option><option value="*">Has a remark</option>{''.join(f'<option>{c}</option>' for c in REMARK_CATS)}</select>
 <label><input type="checkbox" id="fexec" checked> executed only</label>
 <select id="sort"><option value="st">Sort: status</option><option value="id">Sort: test id</option><option value="area">Sort: area</option><option value="pri">Sort: priority</option></select>
 <span id="count" class="mute"></span><button id="more">Show more</button></div>
@@ -458,16 +528,16 @@ img.th{{width:96px;height:72px;object-fit:cover;object-position:top;border:1px s
 const R=JSON.parse(document.getElementById('data').textContent),TH=JSON.parse(document.getElementById('thumbs').textContent);const $=id=>document.getElementById(id);let limit=300;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}}[c]));
 const ord={{FAIL:0,BLOCKED:1,PASS:2,'NOT APPLICABLE':3,'NOT RUN':4}};
-for(const [id,k] of [['fapp','app'],['farea','area'],['ftype','type']]){{[...new Set(R.map(r=>r[k]))].sort().forEach(v=>$(id).add(new Option(v,v)))}}
+for(const [id,k] of [['fapp','app'],['farea','area'],['ftype','type'],['ftool','tool']]){{[...new Set(R.map(r=>r[k]))].sort().forEach(v=>$(id).add(new Option(v,v)))}}
 function draw(){{const q=$('q').value.toLowerCase(),st=$('fst').value,ap=$('fapp').value,ar=$('farea').value,ty=$('ftype').value,ca=$('fcat').value,ex=$('fexec').checked,so=$('sort').value;
-let L=R.filter(r=>(!st||r.st===st)&&(!ap||r.app===ap)&&(!ar||r.area===ar)&&(!ty||r.type===ty)&&(!ex||r.st!=='NOT RUN'||st==='NOT RUN')&&(!ca||(ca==='*'?r.rm.length:r.rm.some(m=>m.category===ca)))&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
+let L=R.filter(r=>(!st||r.st===st)&&(!ap||r.app===ap)&&(!ar||r.area===ar)&&(!ty||r.type===ty)&&(!$('ftool').value||r.tool===$('ftool').value)&&(!ex||r.st!=='NOT RUN'||st==='NOT RUN')&&(!ca||(ca==='*'?r.rm.length:r.rm.some(m=>m.category===ca)))&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
 L.sort((a,b)=>so==='st'?(ord[a.st]??5)-(ord[b.st]??5)||a.id.localeCompare(b.id):String(a[so]).localeCompare(String(b[so]))||a.id.localeCompare(b.id));
 $('count').textContent=`${{Math.min(limit,L.length)}} of ${{L.length}} rows`;$('more').style.display=L.length>limit?'':'none';
-$('sc').tBodies[0].innerHTML=L.slice(0,limit).map(r=>`<tr><td><b>${{esc(r.id)}}</b></td><td>${{esc(r.app)}}<br><span class=mute>${{esc(r.area)}} · ${{esc(r.feature)}}</span></td><td>${{esc(r.type)}} · ${{esc(r.pri)}}</td><td>${{esc(r.exp)}}</td><td>${{esc(r.act)}}</td>
+$('sc').tBodies[0].innerHTML=L.slice(0,limit).map(r=>`<tr><td><b>${{esc(r.id)}}</b></td><td>${{esc(r.app)}}<br><span class=mute>${{esc(r.area)}} · ${{esc(r.feature)}}</span></td><td>${{esc(r.type)}} · ${{esc(r.pri)}}<br><span class=mute>${{esc(r.tool)}}</span></td><td>${{esc(r.exp)}}</td><td>${{esc(r.act)}}</td>
 <td class="st-${{r.st.replace(/ /g,'')}}"><b>${{esc(r.st)}}</b><br>${{esc(r.reason)}}</td><td><code>${{esc(r.commit)}}</code><br>${{esc(r.date)}}<br>${{esc(r.environment)}}</td>
 <td>${{r.shots.map(s=>`<a href="${{esc(s[0])}}" target=_blank><img loading=lazy class=th src="${{esc(TH[s[1]])}}" alt="screenshot"></a>`).join(' ')||(r.ev?`<span class=mute>${{esc(r.ev)}}</span>`:'<span class=mute>none</span>')}}</td><td>${{esc(r.defect)}}</td>
 <td>${{r.rm.map(m=>`<div class=rm><span class=pill>${{esc(m.category)}}</span><span class=pill>impact ${{esc(m.impact)}}</span><span class=pill>effort ${{esc(m.effort)}}</span><br>${{esc(m.remark)}}<br><i>→ ${{esc(m.suggestion)}}</i> ${{m.ev.map(s=>`<a href="${{esc(s)}}" target=_blank>evidence</a>`).join(' ')||`<span class=mute>${{esc(m.evidence)}}</span>`}} <span class=mute>· ${{esc(m.by)}}</span></div>`).join('')}}</td></tr>`).join('');}}
-['q','fst','fapp','farea','ftype','fcat','fexec','sort'].forEach(i=>$(i).addEventListener('input',()=>{{limit=300;draw()}}));$('more').onclick=()=>{{limit+=300;draw()}};draw();
+['q','fst','fapp','farea','ftype','ftool','fcat','fexec','sort'].forEach(i=>$(i).addEventListener('input',()=>{{limit=300;draw()}}));$('more').onclick=()=>{{limit+=300;draw()}};draw();
 </script></body></html>"""
 
 
@@ -517,15 +587,15 @@ def render_xlsx(data, path: Path, root: Path):
     ws["A1"].font = Font(bold=True, size=14); ws.column_dimensions["A"].width = 38; ws.column_dimensions["B"].width = 90
 
     cols = ["test_id", "app", "area", "feature", "test_type", "priority", "expected", "actual", "status", "commit", "date", "screenshot", "screenshot paths",
-            "defect", "remark_category", "remark", "suggestion", "impact", "effort", "remark_evidence", "remark_by", "status_reason", "environment"]
+            "defect", "remark_category", "remark", "suggestion", "impact", "effort", "remark_evidence", "remark_by", "status_reason", "environment", "ai_tool"]
     ordered = sorted(data["rows"], key=lambda r: ({"FAIL": 0, "BLOCKED": 1, "PASS": 2, "NOT APPLICABLE": 3}.get(r["tester_status"], 4), r["test_id"]))
     body = []
     for r in ordered:
         m = r["remarks"]; j = lambda k: "\n".join(x[k] for x in m)
         body.append([r["test_id"], r["app"], r.get("area", ""), r.get("feature", ""), r.get("test_type", ""), r.get("priority", ""), r.get("expected_result", ""),
                      r.get("actual_result", ""), r["tester_status"], r.get("commit_sha") or "", r.get("date", ""), "", "\n".join(r["screenshots"]) or r.get("tester_evidence", ""),
-                     r.get("issue_id", ""), j("category"), j("remark"), j("suggestion"), j("impact"), j("effort"), j("evidence"), j("by"), r["status_reason"], r.get("environment", "")])
-    ws = sheet("Scenario results", cols, [30, 8, 14, 22, 16, 6, 40, 40, 12, 42, 11, 23, 40, 14, 20, 45, 40, 8, 8, 30, 14, 48, 36], body)
+                     r.get("issue_id", ""), j("category"), j("remark"), j("suggestion"), j("impact"), j("effort"), j("evidence"), j("by"), r["status_reason"], r.get("environment", ""), r.get("tool", "")])
+    ws = sheet("Scenario results", cols, [30, 8, 14, 22, 16, 6, 40, 40, 12, 42, 11, 23, 40, 14, 20, 45, 40, 8, 8, 30, 14, 48, 36, 18], body)
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=True); ws.add_data_validation(dv); dv.add(f"I2:I{ws.max_row}")
     dv2 = DataValidation(type="list", formula1='"' + ",".join(REMARK_CATS)+ '"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"O2:O{ws.max_row}")
     dv3 = DataValidation(type="list", formula1='"High,Medium,Low"', allow_blank=True); ws.add_data_validation(dv3); dv3.add(f"R2:R{ws.max_row}")
@@ -554,6 +624,8 @@ def render_xlsx(data, path: Path, root: Path):
                 ws.row_dimensions[i].height = 200
             except Exception as exc:  # unreadable image: keep the path text
                 print(f"warning: image not embedded: {exc}")
+    sheet("By AI tool", ["AI tool", "current executed (PASS+FAIL)", "PASS", "FAIL", "BLOCKED", "NOT APPLICABLE", "remarks", "all results recorded (incl. superseded)", "run folders", "note"], [28, 12, 8, 8, 10, 10, 9, 14, 70, 50],
+          [[t["tool"], t["executed"], t["PASS"], t["FAIL"], t["BLOCKED"], t["NOT APPLICABLE"], t["remarks"], t["recorded"], "\n".join(sorted({"/".join(f.split("/")[:3]) for f in t["folders"]})), t["note"]] for t in s["by_tool"]])
     sheet("Improvement list", ["#", "impact", "effort", "feature", "app", "category", "remark", "suggestion", "scenarios", "count", "by"], [5, 9, 9, 24, 8, 22, 55, 50, 40, 7, 14],
           [[i + 1, g["impact"], g["effort"], g["feature"], g["app"], g["category"], g["remark"], g["suggestion"], ", ".join(g["test_ids"]), g["count"], g["by"]] for i, g in enumerate(data["improvements"])])
     wb.save(path)
