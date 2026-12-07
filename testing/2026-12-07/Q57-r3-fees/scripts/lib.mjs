@@ -52,3 +52,6 @@ export async function shiftClock(page,iso){
     if(j&&j.access_token){ j.expires_in=86400*400; j.expires_at=Math.floor(new Date(iso).getTime()/1000)+86400*400; }
     r.fulfill({response:res,body:JSON.stringify(j),headers:{...res.headers(),'content-length':undefined}}); });
   await page.clock.setFixedTime(new Date(iso)); }
+export async function axeRun(page){ await page.addScriptTag({path:'/home/user/Parent-plus-/node_modules/axe-core/axe.min.js'}); return page.evaluate(async()=>{ const r=await axe.run(document,{resultTypes:['violations']}); return r.violations.map(v=>({id:v.id,impact:v.impact,n:v.nodes.length,help:v.help.slice(0,70)})); }); }
+export async function tabs(page,n=14){ const out=[]; for(let i=0;i<n;i++){ await page.keyboard.press('Tab'); await page.waitForTimeout(150); out.push(await page.evaluate(()=>{ const a=document.activeElement; if(!a||a===document.body) return 'body'; const cs=getComputedStyle(a); return (a.getAttribute('aria-label')||a.innerText||a.tagName).trim().slice(0,32)+' ['+a.getAttribute('role')+'] outline='+cs.outlineStyle+'/'+cs.outlineWidth+' shadow='+(cs.boxShadow!=='none'); })); } return out; }
+export const hscroll=(page)=>page.evaluate(()=>({sw:document.documentElement.scrollWidth,iw:window.innerWidth}));
