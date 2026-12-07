@@ -1,0 +1,8 @@
+warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-c57bcab6-471e-4179-b30e-e6a769895e03:0 (2.119.0) 2026-12-07T14:31:00.697Z The "lock" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md
+error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+error: Failed to load resource: the server responded with a status of 401 (Unauthorized)
+error: Failed to load resource: net::ERR_FAILED
+error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-ddc291c6-eb0c-4d93-a610-2fa924e9f9fb:0 (2.119.0) 2026-12-07T14:31:33.362Z The "lock" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md
+error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-fb6ec69d-0082-4cda-b2f9-00de2fdc89ae:0 (2.119.0) 2026-12-07T14:31:44.533Z The "lock" option is deprecated and will be removed in v3. The client now coordinates session refreshes without a lock, so most apps can drop the option. See https://github.com/supabase/supabase-js/blob/master/packages/core/auth-js/migrations/lockless-coordination.md

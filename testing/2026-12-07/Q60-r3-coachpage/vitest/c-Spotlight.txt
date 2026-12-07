@@ -1,0 +1,13 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/Spotlight.test.tsx > SpotlightView > renders nothing when no class has candidates today 5ms
+ ✓ tests/component/Spotlight.test.tsx > SpotlightView > shows the heading, one hooked button per child, class and note wording 12ms
+ ✓ tests/component/Spotlight.test.tsx > SpotlightView > shows the muted everyone-noted line and no rows 1ms
+ ✓ tests/component/Spotlight.test.tsx > SpotlightView > lists children in the order given 3ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  16:33:10
+   Duration  1.16s (import 83%, transform 14%, tests 2%)
+

@@ -1,0 +1,8 @@
+export default async function({page,L,log}){
+  await page.reload({waitUntil:'networkidle'}); await L.waitToday(page); await page.waitForTimeout(3000);
+  const cols=await page.evaluate(()=>{const out=[];for(const el of document.querySelectorAll('*')){const c=getComputedStyle(el).backgroundColor; if(/rgb\((174|178|242|12), ?(223|212|213|23), ?(200|240|138|34)\)/.test(c)) out.push(c+' <'+(el.innerText||'').slice(0,20).replace(/\n/g,' ')+'>');} return [...new Set(out)].slice(0,12);}); log('restyle colours found: '+cols.join(' ; '));
+  await page.getByText('Fees collected').first().scrollIntoViewIfNeeded().catch(()=>{}); await page.evaluate(()=>window.scrollTo(0,0)); await L.shot(page,'coach-plus-restyle-SC-005','01-today-stat-tiles');
+  const row=page.getByText('Spotlight today').locator('xpath=following::*[@role="button"][1]'); await row.scrollIntoViewIfNeeded(); await row.focus(); const f=await page.evaluate(()=>document.activeElement.innerText.slice(0,40)); await page.keyboard.press('Enter'); await page.waitForTimeout(2500);
+  log('spotlight focus="'+f.replace(/\n/g,' ')+'" Enter -> '+(await L.text(page,300)).replace(/\n+/g,' | ').slice(60,200)); await L.shot(page,'coach-spotlight-X-013','enter-opens-feedback');
+  const ax=await page.evaluate(()=>[...document.querySelectorAll('[aria-label]')].filter(e=>{const l=e.getAttribute('aria-label').toLowerCase(),t=(e.innerText||'').trim().toLowerCase();return t&&!l.includes(t)&&e.getAttribute('role')!=='img'}).slice(0,8).map(e=>e.getAttribute('aria-label').slice(0,40)+' != '+e.innerText.trim().slice(0,30).replace(/\n/g,' '))); log('label vs text mismatches: '+ax.join(' ; '));
+}

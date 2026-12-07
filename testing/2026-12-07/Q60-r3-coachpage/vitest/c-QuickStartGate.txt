@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/QuickStartGate.test.tsx > QuickStartGate body > QS-01 shows the form for a coach with no children and no batches 17ms
+ ✓ tests/component/QuickStartGate.test.tsx > QuickStartGate body > QS-02 shows nothing while loading, on a failed load, or when the coach already has a child or a batch 1ms
+ ✓ tests/component/QuickStartGate.test.tsx > QuickStartGate body > QS-06 shows nothing once the quick start has finished 0ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:33:17
+   Duration  521ms (import 71%, transform 23%, tests 5%, worker 1%)
+

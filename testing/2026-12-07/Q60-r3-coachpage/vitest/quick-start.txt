@@ -1,0 +1,25 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-01 a complete short form is valid 2ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-02 blank class name, bad time, no children are each refused with a clear message 0ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-03 boundaries: 22:59 ok, 23:00 refused (class would cross midnight); 100/101 character names 0ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-04 names split on lines only (a comma stays in the name), are trimmed; same names are all kept with a warning (S-03); max 12 1ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-05 class ends one hour after it starts 0ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-06 runs batch, then each child into that batch, then the class, in order 1ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-07 a failure stops there and a retry continues without creating anything twice 0ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-08 class failure after children keeps the children and says so 0ms
+ ✓ tests/quick-start.test.ts > quick start rules (slice A) > QS-09 offered only to a new coach with nothing loaded wrongly 1ms
+ ✓ tests/quick-start.test.ts > quick start retry safety (review findings 1-2) > QS-05 editing the form after a failure keeps the same ids, so nothing is created twice 1ms
+ ✓ tests/quick-start.test.ts > quick start retry safety (review findings 1-2) > QS-05 a renamed child gets its own id; reordering keeps each child on its id 0ms
+ ✓ tests/quick-start.test.ts > quick start retry safety (review findings 1-2) > QS-05 unfinished work survives leaving and returning to Today (store), and is cleared when done 0ms
+ ✓ tests/quick-start.test.ts > S-03 duplicate first names keep separate ids across a retry > each child keeps its own id when the plan is rebuilt 0ms
+ ✓ tests/quick-start.test.ts > S-03 class name already used > a class name that already exists is refused (any case) 0ms
+ ✓ tests/quick-start.test.ts > QA-DEF-2401 duplicate class name > QS-DUP-1 runQuickStart keeps the batch error; quickStartFailure maps 23505 to the duplicate copy 0ms
+ ✓ tests/quick-start.test.ts > QA-DEF-2401 duplicate class name > QS-DUP-2 any other failure keeps the retry copy 0ms
+
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+   Start at  16:33:01
+   Duration  202ms (transform 73%, import 13%, tests 10%, worker 4%)
+

@@ -1,0 +1,31 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/spotlight.test.ts > daysBetween and noteLabel > counts calendar days, including across a month end 2ms
+ ✓ tests/spotlight.test.ts > daysBetween and noteLabel > words 0, 1, many and never 1ms
+ ✓ tests/spotlight.test.ts > spotlightCandidates > lists enrolled, non-archived children of non-cancelled classes once 16ms
+ ✓ tests/spotlight.test.ts > spotlightCandidates > excludes cancelled classes, archived children, ended enrolments and children of classes not on today 1ms
+ ✓ tests/spotlight.test.ts > spotlightCandidates > lists every class a child is in, once each 1ms
+ ✓ tests/spotlight.test.ts > spotlightCandidates > returns nothing for no sessions 0ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > ranks never-noted by name, then oldest note; caps at 3 2ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > breaks ties between equal note times by name 1ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > uses the academy day, not UTC, for "today" (a note at 19:00 UTC is already tomorrow in IST) 1ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > shows no rows and flags everyone-noted-today when all have a note today 1ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > one child without a note today keeps the rows (the noted child ranks last) 0ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > handles no candidates and does not mutate its input 0ms
+ ✓ tests/spotlight.test.ts > pickSpotlight > ranks 20,000 children quickly 12ms
+ ✓ tests/spotlight.test.ts > loadLastNotes > fails closed without a client 1ms
+ ✓ tests/spotlight.test.ts > loadLastNotes > keeps the newest recorded note per child, only for requested children, and reads recorded notes only 1ms
+ ✓ tests/spotlight.test.ts > loadLastNotes > reads recipients in chunks of 100 observation ids 0ms
+ ✓ tests/spotlight.test.ts > loadLastNotes > pages observations past 500 rows 1ms
+ ✓ tests/spotlight.test.ts > loadLastNotes > propagates a read failure (the card then shows its error line) 0ms
+ ✓ tests/spotlight.test.ts > loadAbsentToday > fails closed without a client 0ms
+ ✓ tests/spotlight.test.ts > loadAbsentToday > returns children marked absent in today's classes only (excused and present stay eligible), reading just today's sessions 0ms
+ ✓ tests/spotlight.test.ts > loadAbsentToday > asks nothing when there are no classes today 1ms
+ ✓ tests/spotlight.test.ts > spotlightFor > drops an absent child before ranking so they are neither suggested nor counted 0ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  16:32:58
+   Duration  656ms (transform 75%, tests 13%, import 11%, worker 1%)
+

@@ -1,0 +1,5 @@
+buttons: Topic: Warm-up|pressed=false ; Topic: New skill|pressed=false ; Topic: Practice|pressed=false ; Topic: Game|pressed=false ; Topic: Revision|pressed=false ; Topic: Showcase|pressed=false ; Draft update|pressed=null ; Preview update|pressed=null
+Enter on Preview -> preview shown=1
+Enter on Draft -> text len=108
+live regions: 
+forced-colors 200%: scrollW=195
