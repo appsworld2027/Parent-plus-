@@ -1,0 +1,10 @@
+case 13-blank-name -> alert="Enter a class name, up to 100 characters." created=false
+case 16-spaces-name -> alert="Enter a class name, up to 100 characters." created=false
+case 10-name101 -> alert="Enter a class name, up to 100 characters." created=false
+case 11-time2500 -> alert="Enter the start time as hours and minutes, for example 16:30." created=false
+case 14-time1630 -> alert="Enter the start time as hours and minutes, for example 16:30." created=false
+case 17-time-empty -> alert="Enter the start time as hours and minutes, for example 16:30." created=false
+case 08-time2300 -> alert="Start the class before 23:00 so it ends the same day." created=false
+case 12-no-kids -> alert="Add at least one child so you can mark attendance." created=false
+case 09-13kids -> alert="Add up to 12 children now; you can add more later." created=false
+case 15-kid101 -> alert="Each child name must be 100 characters or fewer." created=false

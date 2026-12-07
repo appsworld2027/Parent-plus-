@@ -1,0 +1,17 @@
+valid-apron: len=33 previewDisabled=false alert="" previewShown=1 previewEqual=true
+share-btn count: 0 whatsapp text: 1
+SC-028 preview after edit=0
+empty: len=0 previewDisabled=true alert="Write the class update first." previewShown=0 previewEqual=true
+after touched-empty alert: Write the class update first.
+one-char: len=1 previewDisabled=false alert="" previewShown=1 previewEqual=true
+500: len=500 previewDisabled=false alert="" previewShown=1 previewEqual=true
+501: len=501 previewDisabled=true alert="Use up to 500 characters." previewShown=0 previewEqual=false
+spaces: len=5 previewDisabled=true alert="Write the class update first." previewShown=0 previewEqual=false
+hindi: len=9 previewDisabled=false alert="" previewShown=1 previewEqual=true
+zoe: len=18 previewDisabled=false alert="" previewShown=1 previewEqual=true
+uni-mix: len=26 previewDisabled=false alert="" previewShown=1 previewEqual=true
+li-blocked: len=12 previewDisabled=true alert="This update seems to name a child. Remove the name; group updates must not carry one child's details." previewShown=0 previewEqual=false
+lily-ok: len=14 previewDisabled=false alert="" previewShown=1 previewEqual=true
+ria-blocked: len=13 previewDisabled=true alert="This update seems to name a child. Remove the name; group updates must not carry one child's details." previewShown=0 previewEqual=false
+phone: len=24 previewDisabled=true alert="Remove phone numbers from the class update. Families reach you in the app." previewShown=0 previewEqual=false
+braces: len=18 previewDisabled=true alert="Fill in the missing template value (the part in curly brackets) before you share." previewShown=0 previewEqual=false
