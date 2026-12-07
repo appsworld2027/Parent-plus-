@@ -45,6 +45,8 @@ function Button({ title, onPress, disabled = false }: { title: string; onPress: 
 function Field({ label, value, onChange, disabled = false }: { label: string; value: string; onChange: (text: string) => void; disabled?: boolean }) {
   return <View style={s.field}><Text style={s.label}>{label}</Text>{Platform.OS === 'web' && /date|time/.test(label.toLowerCase()) ? React.createElement('input', { type: /date/i.test(label) ? 'date' : 'time', 'aria-label': label, value, disabled, onChange: (event: React.ChangeEvent<HTMLInputElement>) => onChange(event.target.value), style: { minHeight:44,width:'100%',boxSizing:'border-box',border:`1px solid ${c.border}`,borderRadius:12,padding:'10px 11px',fontSize:13,fontFamily:`${prototypeFontFamily}, system-ui, -apple-system, sans-serif`,backgroundColor:c.raised,color:c.text,colorScheme:'dark' } }) : <TextInput accessibilityLabel={label} value={value} onChangeText={onChange} editable={!disabled} autoCapitalize="none" autoCorrect={false} maxLength={100} style={s.input} />}</View>;
 }
+// QA-DEF-2203: Space selects a focused radio as Enter does (ARIA radio pattern). Web only; native uses the accessibility action.
+const spaceSelects = (select: () => void) => ({ onKeyDown: (e: { key?: string; nativeEvent?: { key?: string }; preventDefault?: () => void }) => { if ((e.nativeEvent?.key ?? e.key) === ' ') { e.preventDefault?.(); select(); } } }) as object;
 type Active = { session: ClassSession; marks: Marks; saved: Marks; local: boolean };
 
 // Form state stays here; model/service/draft modules own conversion, API access
@@ -90,6 +92,9 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   const [restoredHere, setRestoredHere] = useState<ReadonlyMap<string, Notice>>(new Map());
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useFeedbackMessage('info', 'Update');
+  // QA-DEF-2210: after an attendance save or correction, keyboard focus moves to the confirmation instead of falling to the page root.
+  const noticeRef = useRef<{ focus?: () => void } | null>(null), [focusNotice, setFocusNotice] = useState(0);
+  useEffect(() => { if (focusNotice) noticeRef.current?.focus?.(); }, [focusNotice]);
   const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
   const generation = useRef(0);
   const scope = (session: string) => ({ owner, academy: academy.id, session });
@@ -230,7 +235,11 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       setContext(value => value ? { ...value, batches: [...value.batches.filter(b => b.id !== created.id), created] } : value);
       setDraft(value => value ? { ...value, batch: created.id, room: value.room || created.room } : value);
       setDirty(true); setBatchDraft(null); setNotice('Batch created and selected. Choose the class time and save.');
-    } catch { setError('The batch save could not be confirmed. Keep your entries and retry.'); }
+    } catch (failure) {
+      // The server refuses a batch name already in use (23505, P28 #339 review); that is not a connection problem to retry.
+      const code = failure && typeof failure === 'object' && 'code' in failure ? String((failure as { code?: unknown }).code ?? '') : '';
+      setError(code === '23505' ? 'A class with this name already exists.' : 'The batch save could not be confirmed. Keep your entries and retry.');
+    }
     finally { saving.current = false; setBusy(false); }
   }
   async function saveSession() {
@@ -302,6 +311,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     setActive({ ...value, session: { ...value.session, attendance_revision: revision }, saved: value.marks, local: false });
     const count = (mark: Mark) => Object.values(value.marks).filter(saved => saved === mark).length;
     setDirty(false); setNotice(`Attendance saved to your class. Present: ${count('present')} · Late: ${count('late')} · Absent: ${count('absent')}${count('excused') ? ` · Excused: ${count('excused')}` : ''}.`, { kind: 'success', title: 'Attendance saved to class' });
+    setFocusNotice(n => n + 1);
     // A cleanup failure must not misrepresent a confirmed server save as failed.
     try { await attendanceDrafts.clear(scope(value.session.id)); setDeviceDraft(null); }
     catch { setNotice('Attendance saved to your class. The old device draft could not be cleared; it will be compared when reopened.', { title: 'Attendance saved; device cleanup needs attention' }); }
@@ -352,7 +362,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     try {
       const revision = await correctAttendance(active.session, changes, correctionReason);
       setActive({ ...active, session: { ...active.session, attendance_revision: revision }, saved: active.marks, local: false }); setCorrectionReason(''); setDirty(false);
-      setNotice(`Correction saved: ${changes.length} ${changes.length === 1 ? 'mark' : 'marks'} changed. The class history shows your reason.`, { kind: 'success', title: 'Correction saved' });
+      setNotice(`Correction saved: ${changes.length} ${changes.length === 1 ? 'mark' : 'marks'} changed. The class history shows your reason.`, { kind: 'success', title: 'Correction saved' }); setFocusNotice(n => n + 1);
       try { await attendanceDrafts.clear(scope(active.session.id)); setDeviceDraft(null); } catch { /* the draft is compared when the class is reopened */ }
     } catch (failure) { setError(classFailure(failure, 'The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again.')); onViewChange(); }
     finally { saving.current = false; setBusy(false); }
@@ -371,7 +381,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
     {(draft || active) && <Text style={s.kicker}>YOUR TEACHING SCHEDULE</Text>}
     <Text accessibilityRole="header" style={s.heading}>{draft ? 'Class details' : active ? 'Class attendance' : 'Schedule'}</Text>
     <Text style={s.body}>{draft || active ? `Dates and times use ${academy.timezone}.` : `Class sessions and repeating plans`}</Text>
-    {!!notice && <Text style={s.notice}>{notice}</Text>}
+    {!!notice && <View ref={noticeRef as never} {...({ tabIndex: -1 } as object)}><Text style={s.notice}>{notice}</Text></View>}
     {draft ? <View style={s.card}>
       <SelectField label="Class batch" value={draft.batch} disabled={busy || !!batchDraft} options={[{ value: '', label: 'Choose a batch' }, ...(context?.batches ?? []).filter(b => !b.archived_at || b.id === draft.batch).map(b => ({ value: b.id, label: b.name }))]} onChange={id => { update('batch', id); setDraft(value => value ? { ...value, room: context?.batches.find(b => b.id === id)?.room ?? value.room } : value); }} />
       {!batchDraft ? <Button title="Create a batch here" disabled={busy} onPress={() => setBatchDraft({ id: randomUUID(), name: '', room: '', fee: '' })} /> : <View style={s.card}>
@@ -389,7 +399,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {advanced && <>
       <Field label="End date (YYYY-MM-DD)" value={draft.endDate} onChange={v => update('endDate', v)} disabled={busy} />
       <Text style={s.label}>Class status</Text>
-      {(draft.status === 'cancelled' ? ['scheduled', 'completed', 'cancelled'] as const : ['scheduled', 'completed'] as const).map(status => <Pressable key={status} accessibilityRole="radio" accessibilityLabel={`Class status ${status}`} accessibilityState={{ checked: draft.status === status, disabled: busy }} aria-checked={draft.status === status} disabled={busy} onPress={() => update('status', status)} style={[s.choice,draft.status===status&&s.selected]}><Text style={[s.choiceText,draft.status===status&&s.selectedText]}>{draft.status === status ? '●' : '○'} {status}</Text></Pressable>)}
+      {(draft.status === 'cancelled' ? ['scheduled', 'completed', 'cancelled'] as const : ['scheduled', 'completed'] as const).map(status => <Pressable key={status} accessibilityRole="radio" accessibilityLabel={`Class status ${status}`} accessibilityState={{ checked: draft.status === status, disabled: busy }} aria-checked={draft.status === status} disabled={busy} onPress={() => update('status', status)} {...spaceSelects(() => { if (!busy) update('status', status); })} style={[s.choice,draft.status===status&&s.selected]}><Text style={[s.choiceText,draft.status===status&&s.selectedText]}>{draft.status === status ? '●' : '○'} {status}</Text></Pressable>)}
       <Text style={s.body}>To cancel a class, use Cancel class on the class list: it asks for a reason and tells families.</Text>
       <Text style={s.body}>After attendance is recorded, class times are protected. Cancel the class and create a replacement to change its timing.</Text>
       </>}
@@ -406,7 +416,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
       {(() => { const fresh = Object.fromEntries(Object.entries(usual).filter(([id]) => !active.marks[id] && !signalMarks[id])) as Marks; const n = Object.keys(fresh).length; return n > 0 && active.session.attendance_revision === 0 ? <><Text style={s.body}>Based on each child's last 5 classes. Nothing is saved until you tap Save.</Text><Button title={fillLabel(n)} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, ...fresh }); }} /></> : null; })()}
       <Button title="Mark all present" disabled={busy || !students.length || students.length > 500 || !!conflict} onPress={() => { void changeMarks(Object.fromEntries(students.map(student => [student.id, 'present']))); }} />
       {students.map(student => <View style={s.student} key={student.id}><Text style={s.title}>{student.name}</Text><SafetyBadge state={safety} studentId={student.id} />
-        <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
+        <View style={s.row}>{MARKS.map(mark => <Pressable key={mark} accessibilityRole="radio" accessibilityLabel={`${student.name}: ${mark}`} accessibilityState={{ checked: active.marks[student.id] === mark, disabled: busy || !!conflict }} aria-checked={active.marks[student.id] === mark} disabled={busy || !!conflict} onPress={() => { void changeMarks({ ...active.marks, [student.id]: mark }); }} {...spaceSelects(() => { if (!busy && !conflict) void changeMarks({ ...active.marks, [student.id]: mark }); })} style={[s.choice,active.marks[student.id]===mark&&(mark==='present'?s.attendancePresent:mark==='late'?s.attendanceLate:mark==='excused'?s.attendanceExcused:s.attendanceAbsent)]}><Text style={[s.attendanceText,active.marks[student.id]===mark&&s.selectedText]}>{mark}</Text></Pressable>)}</View>
       </View>)}
       {active.session.attendance_revision > 0 && <CorrectionBox count={changedMarks(active.saved, active.marks).length} reason={correctionReason} onReason={setCorrectionReason} onSubmit={() => { void submitCorrection(); }} busy={busy || !!conflict} />}
       {active.session.attendance_revision > 0 && <HistoryPanel key={`${active.session.id}-${active.session.attendance_revision}`} academy={academy.id} session={active.session.id} names={Object.fromEntries((context?.students ?? []).map(student => [student.id, student.name]))} timezone={academy.timezone} />}
