@@ -1,0 +1,30 @@
+{
+  "notes": {
+    "before": {
+      "attendance": true,
+      "feedback": true,
+      "thread": true
+    },
+    "status": "Coach disconnected. Your family records are kept.\nDismiss",
+    "after": {
+      "attendance": false,
+      "feedback": false,
+      "thread": false,
+      "composer": 0,
+      "signals": false,
+      "banner": true
+    },
+    "api": {
+      "att": "{\"code\":\"57014\",\"details\":null,\"hint\":null,\"message\":\"canceling statement due to",
+      "feed": "[]",
+      "msgs": "[]",
+      "send": "400 {\"code\":\"22023\",\"details\":null,\"hint\":null,\"message\":\"This connection has ended\"}",
+      "signals": "[]"
+    }
+  },
+  "diag": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}

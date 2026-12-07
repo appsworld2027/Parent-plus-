@@ -1,0 +1,57 @@
+{
+ "net": [],
+ "cons": [],
+ "R": {
+  "s19": {
+   "offlineMsg": [
+    "Not saved. You are offline. Your marks are kept as an unsent draft.",
+    "You are offline. Saved data may be out of date. Changes are refused or kept as drafts.",
+    "Draft saved on this device. Not yet saved to your class.",
+    "Unsent device draft · 3/3 marked"
+   ],
+   "offlineWrites": [],
+   "afterOnlineWrites": [],
+   "restored": [
+    "Unsent attendance draft restored from this device. Review and save to your class.",
+    "Unsent attendance draft restored from this device. Review and save to your class.",
+    "Unsent device draft · 3/3 marked"
+   ],
+   "beforeTapWrites": [
+    "15:37:23 POST rpc/get_coach_feedback_reactions",
+    "15:37:23 POST rpc/get_coach_families",
+    "15:37:23 POST rpc/list_message_inbox",
+    "15:37:23 POST rpc/get_coach_parent_requests",
+    "15:37:24 POST rpc/announcement_audience",
+    "15:37:25 POST rpc/student_safety_flags"
+   ],
+   "saved": [
+    "✓ Attendance saved to class",
+    "Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0.",
+    "Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0.",
+    "Showing saved class attendance · 3/3 marked",
+    "Correct saved attendance",
+    "No saved marks changed yet. Every change is kept in the class history with your reason.",
+    "Attendance is saved. Notice a few children, then share a group update.",
+    "Reopen saved attendance"
+   ],
+   "saveCalls": [
+    "15:37:34 POST rpc/save_class_attendance_checked"
+   ]
+  }
+ },
+ "writes": [
+  "15:36:57 POST rpc/get_coach_feedback_reactions",
+  "15:36:57 POST rpc/get_coach_families",
+  "15:36:57 POST rpc/list_message_inbox",
+  "15:36:57 POST rpc/get_coach_parent_requests",
+  "15:36:58 POST rpc/announcement_audience",
+  "15:37:00 POST rpc/student_safety_flags",
+  "15:37:23 POST rpc/get_coach_feedback_reactions",
+  "15:37:23 POST rpc/get_coach_families",
+  "15:37:23 POST rpc/list_message_inbox",
+  "15:37:23 POST rpc/get_coach_parent_requests",
+  "15:37:24 POST rpc/announcement_audience",
+  "15:37:25 POST rpc/student_safety_flags",
+  "15:37:34 POST rpc/save_class_attendance_checked"
+ ]
+}

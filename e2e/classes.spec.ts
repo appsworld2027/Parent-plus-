@@ -94,7 +94,7 @@ test('sign-out clears private attendance drafts', async ({ page }) => {
   await openClasses(page); await attendance(page);
   await page.getByRole('button', { name: 'Mark all present', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Draft saved on this device');
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByRole('button', { name: 'Remove drafts and sign out', exact: true }).click();

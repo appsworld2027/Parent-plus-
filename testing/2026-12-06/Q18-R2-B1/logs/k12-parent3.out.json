@@ -1,0 +1,69 @@
+{
+  "ok": true,
+  "result": {
+    "form": {
+      "inputs": [
+        "Child name",
+        "Birth date (optional)"
+      ],
+      "buttons": [
+        "A Parent Plus",
+        "↻",
+        "Dismiss",
+        "＋ Add child",
+        "Add my first child",
+        "",
+        "Close",
+        "Save child"
+      ]
+    },
+    "saveNames": [
+      "＋ Add child",
+      "Save child"
+    ],
+    "home": "A | Parent Plus | ↻ | Good evening, Asha | Sunday, 6 December | Child saved to your family. | Dismiss | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "c": {
+      "inputs": [],
+      "buttons": [
+        "A Parent Plus",
+        "↻",
+        "Dismiss",
+        "＋ Add child",
+        "Make a little time together Add your next family plan",
+        "See week →",
+        "Add",
+        "Add",
+        "Turn on notifications",
+        "Refresh",
+        "Connect a coach",
+        "15 MIN · TOGETHER Paper boat race Paper, water and a wide bowl →",
+        ""
+      ]
+    },
+    "ccCount": 1,
+    "c2": {
+      "inputs": [
+        "Child receiving this feedback",
+        "Coach invitation code"
+      ],
+      "buttons": [
+        "A Parent Plus",
+        "↻",
+        "Dismiss",
+        "＋ Add child",
+        "Make a little time together Add your next family plan",
+        "See week →",
+        "Add",
+        "Add",
+        "Turn on notifications",
+        "Refresh",
+        "Connect a coach",
+        "15 MIN · TOGETHER Paper boat race Paper, water and a wide bowl →",
+        "",
+        "Close",
+        "Add a different child",
+        "Review coach invitation"
+      ]
+    }
+  }
+}

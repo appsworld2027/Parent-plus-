@@ -1,0 +1,52 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "form": "Enrolments | Q40 Clay | Active | From 2026-12-06 | Open batch Q40 Clay | Pause Ria Test in Q40 Clay | First paused day in Q40 Clay (YYYY-MM-DD, blank = today) | Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume) | Ria Test stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time. | Confirm pause in Q40 Clay | Keep Ria Test active in Q40 Clay | Q40 Fee decimal | Active | From 2026-12-06 · Leaves after 2026-12-31 | Open batch Q40 Fee decimal | Pause | Leave this batch | Transfer | Edit student details | Add batch to this student | Parent connection | Guardian contact: Asha Test | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Ria Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You ",
+      "c": {
+        "inputs": [
+          "First paused day in Q40 Clay (YYYY-MM-DD, blank = today)",
+          "Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume)",
+          "Invitation guardian email",
+          "Safety and health note",
+          "Emergency contact",
+          "Who may pick up",
+          "One idea for home (optional)",
+          "What the class works on next (optional)"
+        ],
+        "buttons": [
+          "‹",
+          "🔔 23",
+          "☰",
+          "Open batch Q40 Clay",
+          "Confirm pause in Q40 Clay",
+          "Keep Ria Test active in Q40 Clay",
+          "Open batch Q40 Fee decimal",
+          "Pause",
+          "Leave this batch",
+          "Transfer",
+          "Edit student details",
+          "Add batch to this student",
+          "Create Parent invitation",
+          "Check Parent connection",
+          "Refresh Parent requests",
+          "Save safety note",
+          "Save safety card",
+          "Add photo",
+          "Use a suggested idea",
+          "Approve card",
+          "December 2026",
+          "November 2026",
+          "Archive Ria Test",
+          "Back to students"
+        ]
+      }
+    },
+    {
+      "ins": [
+        "First paused day in Q40 Clay (YYYY-MM-DD, blank = today)",
+        "Last paused day in Q40 Clay (YYYY-MM-DD, blank = until I resume)"
+      ]
+    }
+  ]
+}

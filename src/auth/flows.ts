@@ -25,6 +25,22 @@ export function describeSignInFailure(code: unknown): { message: string; needsCo
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
+const RATE_CODES = ['over_email_send_rate_limit', 'over_request_rate_limit'];
+function accountExists(e: unknown) {
+  const c = codeOf(e), m = typeof e === 'object' && e !== null && 'message' in e ? String((e as { message?: unknown }).message) : '';
+  return c === 'user_already_exists' || c === 'email_exists' || /already (been )?registered/i.test(m);
+}
+// QA-DEF-1909: password recovery answers the neutral M12 for success and for every account-shaped refusal (unknown,
+// invalid or blocked address), so it never reveals whether an account exists. Only a rate limit or a real network
+// failure (no service code) gets its own message.
+export function recoverOutcome(error: unknown): { ok: true; message: string } | { ok: false; message: string } {
+  if (!error) return { ok: true, message: AUTH_COPY.M12 };
+  const c = codeOf(error);
+  if (RATE_CODES.includes(c)) return { ok: false, message: AUTH_COPY.RATE };
+  if (!c || c === 'undefined') return { ok: false, message: AUTH_COPY.M11 };
+  return { ok: true, message: AUTH_COPY.M12 };
+}
+
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
 // Validates first: a refused password never reaches the service, so no account is created.
 export async function createAccount(client: SignUpClient, i: { email: string; password: string; confirm: string; redirectTo: string }): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
@@ -32,7 +48,8 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
   if (invalid) return { ok: false, message: invalid };
   try {
     const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
-    if (r.error) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
+    // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
+    if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
     return { ok: true, message: AUTH_COPY.M7 };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
 }

@@ -1,0 +1,392 @@
+{
+ "needs-you": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "items? need you",
+    "presses": 39,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "4 items need you"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "4 items need you",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-needs-you--opened.png"
+   },
+   {
+    "expect": "need|feedback|attendance",
+    "found": true
+   },
+   {
+    "tab": ".",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   }
+  ]
+ },
+ "_console": [],
+ "announce": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Announcement message",
+    "presses": 20,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Announcement message"
+   },
+   {
+    "type": "Q44 keyboard announcement: bri"
+   },
+   {
+    "tab": "^Post announcement",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Post announcement"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-announce--posted.png"
+   },
+   {
+    "expect": "sent|posted|announcement (was )?(sent|posted)|families",
+    "found": true
+   }
+  ]
+ },
+ "excused": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Open attendance for Q44 Maths",
+    "presses": 26,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open attendance for Q44 Maths Evening at 19:30"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Mark all present",
+    "presses": 2,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Mark all present"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "Ria Test.*excused|excused.*Ria|^excused$",
+    "presses": 16,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Ria Test: excused"
+   },
+   {
+    "key": "Space",
+    "focusAfter": "Ria Test: excused",
+    "focusTag": "DIV"
+   },
+   {
+    "shot": "Q44-KBD-excused--marked.png"
+   },
+   {
+    "tab": "^Save attendance",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save attendance to class"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-excused--saved.png"
+   },
+   {
+    "expect": "saved|Saved",
+    "found": true
+   }
+  ]
+ },
+ "correction": {
+  "ok": false,
+  "fail": "step 3: \"^Reopen saved attendance|Correct|Change\" not reachable by Tab (120 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Open attendance for Q44 Maths|View saved attendance",
+    "presses": 24,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "View saved attendance"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Reopen saved attendance|Correct|Change",
+    "reached": false,
+    "seen": [
+     "Repeating schedule",
+     "Holidays",
+     "Jump to a date",
+     "Today",
+     "Schedule",
+     "Post",
+     "Students",
+     "Fees",
+     "(body)",
+     "Go back",
+     "4 items need you",
+     "Open support and diagnost"
+    ]
+   }
+  ]
+ },
+ "safety-note": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Students$",
+    "presses": 35,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Students"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Students",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "View profile for Ria Test",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "View profile for Ria Test"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Safety and health note$",
+    "presses": 11,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Safety and health note"
+   },
+   {
+    "type": "Q44 fictional: mild nut allerg"
+   },
+   {
+    "tab": "^Save safety note",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Save safety note"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-safety-note--saved.png"
+   },
+   {
+    "expect": "saved|Saved",
+    "found": true
+   }
+  ]
+ },
+ "child-card": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Students$",
+    "presses": 35,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Students"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Students",
+    "focusTag": "DIV"
+   },
+   {
+    "tab": "View profile for Aarav Test",
+    "presses": 12,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "View profile for Aarav Test"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "tab": "^Prepare December 2026 report",
+    "presses": 19,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Prepare December 2026 report"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-child-card--prepared.png"
+   },
+   {
+    "tab": "share|send|approve",
+    "presses": 4,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Send report in app"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-child-card--shared.png"
+   },
+   {
+    "expect": "shared|sent|approved|ready",
+    "found": true
+   }
+  ]
+ },
+ "cancel": {
+  "ok": false,
+  "fail": "step 4: \"reason|Why\" not reachable by Tab (40 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^I cannot teach today",
+    "presses": 21,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "I cannot teach today"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-cancel--open.png"
+   },
+   {
+    "tab": "reason|Why",
+    "reached": false,
+    "seen": [
+     "End",
+     "Where or what",
+     "Add to My Week",
+     "3 children need feedback",
+     "Follow-up title",
+     "Follow-up due date",
+     "Add follow-up",
+     "Batch Q44 Maths Evening",
+     "Announcement message",
+     "Post announcement",
+     "View today's active class",
+     "View today's cancelled cl"
+    ]
+   }
+  ]
+ },
+ "signout": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "Open support and diagnostics",
+    "presses": 38,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Open support and diagnostics"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Open support and diagnostics",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "^Settings and account",
+    "presses": 20,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Settings and account"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-signout--settings.png"
+   },
+   {
+    "tab": "^Sign out",
+    "presses": 3,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Sign out"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-signout--out.png"
+   },
+   {
+    "expect": "Welcome back|Sign in",
+    "found": true
+   }
+  ]
+ }
+}

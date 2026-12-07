@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { whatsappLink } from '../outbound/familyWhatsapp';
 import { holdLabel, nextWaitlisted, sweepTrials } from './seats';
-import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
+import { canAccept, canEnrol, checkProposal, checkTrialInput, decideTrial, enrolTrialChild, findLoggedTrial, isSameNameRefusal, logSeatReply, logTrial, noWhatsappReason, offerTrialSeat, proposeText, proposeTrialTime, replyText, seatOfferText, trialStoredPhone, trialWhatsappPhone, waitlistPosition, welcomeText, type Decision, type RpcLike, type TrialRow } from './rules';
 
 // Trial requests and waitlist for one batch. Private to the coach. Accepting holds one seat for 48 hours (S-09) but never enrols anyone: the coach enrols by hand.
 const Btn = ({ label, onPress, disabled, soft }: { label: string; onPress: () => void; disabled?: boolean; soft?: boolean }) =>
@@ -14,7 +14,7 @@ const openWa = (phone: string, text: string) => { const l = whatsappLink(phone, 
 const STATUS: Record<TrialRow['status'], string> = { requested: 'New request', proposed: 'Proposed', waitlisted: 'Waitlisted', accepted: 'Accepted', declined: 'Declined', enrolled: 'Enrolled', expired: 'Expired', cancelled: 'Cancelled' };
 const CLOSED: TrialRow['status'][] = ['declined', 'enrolled', 'expired', 'cancelled'];
 const nameKey = (n: string) => n.trim().replace(/\s+/g, ' ').toLowerCase();
-export function TrialRequestsCard({ academy, academyName, batch, batchName, client = supabase as unknown as (RpcLike & { from: (t: string) => any }) | null }: { academy: string; academyName: string; batch: string; batchName: string; client?: (RpcLike & { from: (t: string) => any }) | null }) {
+export function TrialRequestsCard({ academy, academyName, batch, batchName, client = supabase as unknown as (RpcLike & { from: (t: string) => any }) | null, onEnrolled }: { academy: string; academyName: string; batch: string; batchName: string; client?: (RpcLike & { from: (t: string) => any }) | null; /** QA-DEF-2412: called after a confirmed enrol so the screen can refresh its roster. */ onEnrolled?: () => void }) {
   const [rows, setRows] = useState<TrialRow[] | null>(null), [loadFailed, setLoadFailed] = useState(false), [adding, setAdding] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState('');
   const [name, setName] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState(''), [reply, setReply] = useState(''), [timeBy, setTimeBy] = useState<Record<string, string>>({}), [guardBy, setGuardBy] = useState<Record<string, string>>({});
   // S-11: names already on the roster (never merged by name), rows the database refused as same-name, and the recorded parent confirmation per row.
@@ -37,9 +37,15 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
   }, [academy, batch, client]);
   useEffect(() => { setRows(null); setError(''); setNotice(''); setAdding(false); setReply(''); setTimeBy({}); setGuardBy({}); setSameBy({}); setConfirmBy({}); void load(); }, [load]);
   const lock = useRef(false); // a ref, not state: two taps before a re-render must not both run
+  const retry = useRef<{ entry: string; since: string } | null>(null);
   async function add() {
     if (busy || lock.current) return; const bad = checkTrialInput({ name, phone, note }); if (bad) { setError(bad); return; }
-    lock.current = true; setBusy(true); setError(''); const r = await logTrial(client, batch, { name, phone, note });
+    lock.current = true; setBusy(true); setError('');
+    // QA-DEF-3601: after a failed save the server may still have stored the request (lost answer); a retry of the same entry first looks for it.
+    const input = { name, phone, note }, sameEntry = JSON.stringify([name.trim(), trialStoredPhone(phone)]);
+    const earlier = retry.current?.entry === sameEntry ? await findLoggedTrial(client, academy, batch, input, retry.current.since) : null;
+    const r = earlier ? { ok: true as const, id: earlier } : await logTrial(client, batch, input);
+    retry.current = r.ok ? null : { entry: sameEntry, since: retry.current?.entry === sameEntry ? retry.current.since : new Date(Date.now() - 10 * 60_000).toISOString() };
     if (r.ok) { setName(''); setPhone(''); setNote(''); setAdding(false); setNotice('Trial request saved. Nothing is held for this child yet.'); await load(); } else setError(r.reason);
     lock.current = false; setBusy(false);
   }
@@ -82,7 +88,7 @@ export function TrialRequestsCard({ academy, academyName, batch, batchName, clie
       {same && <View accessibilityRole="alert"><Text style={s.warn}>A child with this name already exists. Records are never merged by name.</Text><Text style={s.small}>Enrolling creates a new child record. If it is the same child, add them from the roster instead.</Text></View>}
       {same && <Text style={s.bold}>Parent confirmed joining?</Text>}
       {same && <Pressable accessibilityRole="checkbox" accessibilityLabel={`Yes, confirmed for ${r.child_name}`} accessibilityState={{ checked: confirmed }} onPress={() => { setConfirmBy(m => ({ ...m, [r.id]: !m[r.id] })); setError(''); }} style={[s.chip, confirmed && s.chipOn]}><Text style={confirmed ? s.btnText : s.softText}>Yes, confirmed</Text></Pressable>}
-      {canEnrol(r) && <Btn label={`Enrol ${r.child_name}`} disabled={busy} onPress={() => { if (same && !confirmed) { setError('Record the parent’s confirmation first.'); return; } void act(async () => { const e = await enrolTrialChild(client, r.id, guardian, same && confirmed); if (!e.ok && isSameNameRefusal(e.reason)) setSameBy(m => ({ ...m, [r.id]: true })); return e.ok ? { ok: true as const } : e; }, `${r.child_name} is enrolled in ${batchName} as a new child record. Send the welcome message.`, () => setGuardBy(m => ({ ...m, [r.id]: '' }))); }} />}
+      {canEnrol(r) && <Btn label={`Enrol ${r.child_name}`} disabled={busy} onPress={() => { if (same && !confirmed) { setError('Record the parent’s confirmation first.'); return; } void act(async () => { const e = await enrolTrialChild(client, r.id, guardian, same && confirmed); if (!e.ok && isSameNameRefusal(e.reason)) setSameBy(m => ({ ...m, [r.id]: true })); return e.ok ? { ok: true as const } : e; }, `${r.child_name} is enrolled in ${batchName} as a new child record. Send the welcome message.`, () => { setGuardBy(m => ({ ...m, [r.id]: '' })); onEnrolled?.(); }); }} />}
       <Btn label={`Cancel request for ${r.child_name}`} soft disabled={busy} onPress={() => { void decide(r, 'cancelled'); }} />
     </View>;
   };

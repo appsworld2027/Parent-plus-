@@ -6,7 +6,7 @@ import { backend, login } from '../../../e2e/support/backend';
 async function openPacks(page: Page) {
   await backend(page, { academy: true, readyClass: true }); await login(page);
   await expect(page.getByRole('tab', { name: 'Today', exact: true })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Packs, terms, camps', exact: true }).click();
 }
 test('S-42 T7 the camp form takes a capacity of 10, a fee of 2000 and a kit fee of 300 and shows them as separate lines', async ({ page }) => {

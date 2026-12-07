@@ -1,0 +1,88 @@
+{
+ "safety-note": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "s": "Safety and health note\nPrivate to you. Parents never see this.\n132/500\nSave safety note\nSafety note saved. Only you can see it.\nSafety card\nPrivate to you. Use only what the parent shares.\nSave safety card\nStudent photo\nOptional · JPEG, PNG or WebP · up to 5 MB\nAdd photo\nMessages with Ria Test's fam"
+ },
+ "safety-card": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "s": "Safety card\nPrivate to you. Use only what the parent shares.\nCard saved.\nSave safety card\nSafety card saved. Only you can see it.\nStudent photo\nOptional · JPEG, PNG or WebP · up to 5 MB\nAdd photo\nMessages with Ria Test's family\nSaved in the app. Nothing is sent by WhatsApp or SMS. They find a new me"
+ },
+ "family-message": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "s": "Messages with Ria Test's family\nSaved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app.\nYou · 2026-12-06 21:00\nHello from coach <script>window.__q45=1</script> <img src=x onerror=\"window.__q45=2\"> Robert'); DROP TABLE students;-- =1+1\nMessage saved.\nSend message\nBlock conversation\nReport conversation\nRia Test · December\nThis card compares no child with another.\nAttendance\nCame to 0 of 1 recorded classes\nWhat the class worked on while Ria Test was there\nNot recorded\nWhat the coach saw\n6 Dec: Focused well.\nOne idea for home (optional)\nUse a suggested"
+ },
+ "card-rank": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "approveDisabled": null,
+  "s": "One idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedu"
+ },
+ "card-deadline": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "approveDisabled": null,
+  "s": "One idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedu"
+ },
+ "card-other": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "approveDisabled": null,
+  "s": "One idea for home\nPlay a game with =1+1 at home\nOne idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful teaching"
+ },
+ "card-probe": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "approveDisabled": null,
+  "s": "One idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedu"
+ },
+ "card-ok": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "approveDisabled": null,
+  "s": "One idea for home\nPlay one chess puzzle together at home\nOne idea for home (optional)\nUse a suggested idea\nApprove card\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful"
+ },
+ "card-approve": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "s": "Ria Test · December\nThis card compares no child with another.\nAttendance\nCame to 0 of 1 recorded classes\nWhat the class worked on while Ria Test was there\nNot recorded\nWhat the coach saw\n6 Dec: Focused well.\nOne idea for home\nPlay one chess puzzle together at home\nOne idea for home (optional)\nApproved. Send it to this family inside Parent Plus.\nSend in Parent Plus\nReopen to edit\nChild card: monthly progress report\nA short summary of Ria Test's attendance, up to three dated notes and, if you add it, what the class works on next. Child reports are shared inside the app only, never by WhatsApp. Only notes you wrote for this child alone are included. Read the text before it is shared.\nDecember 2026\nNovember 2026\nArchive Ria Test\nBack to students\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ }
+}

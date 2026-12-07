@@ -1,0 +1,11 @@
+import {start,menu,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+await menu(p,'Profile and verification');
+await p.getByLabel('Full name').fill(`Owner X Test <img src=x onerror="window.__q45=2">`); await p.getByLabel('Phone number').fill('9000045450');
+await p.getByLabel('About you').fill(`I teach chess. ${ALL}`); await p.getByLabel('Sports you coach').fill('Chess'); await p.getByLabel('Years of experience').fill('5');
+await p.getByText('Save profile').click(); await p.waitForTimeout(3000); let t=await body(p);
+await rec(p,'profile-save-bio',{msg:t.match(/[^\n]*(saved|Saved|valid|digits|Enter)[^\n]*/g)?.slice(0,6)});
+await p.reload({waitUntil:'networkidle'}); await p.waitForTimeout(5000); await menu(p,'Profile and verification');
+await shot(p,'provider-profile-verification-X-022--after-reload',true);
+await rec(p,'profile-reload2',{vals:await p.locator('input,textarea').evaluateAll(es=>es.map(e=>e.value))});
+dump('profile2'); await b.close();

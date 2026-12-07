@@ -1,0 +1,48 @@
+{
+  "notes": {
+    "signupFail": {
+      "alerts": "! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-GQ08WT-1",
+      "emailKept": "qa-q38-r2c1-parentC@example.test",
+      "pwKept": true
+    },
+    "parentC": "family + Tara Test created",
+    "signinFail": {
+      "alerts": "! Action needs attention\nThis request could not finish. Check your connection and try again. Reference: PP-GJFNKT-1",
+      "emailKept": true,
+      "pwKept": true
+    },
+    "coachSpace": "",
+    "roleSwitchFail": {
+      "alerts": "",
+      "createFamilyFormShown": 0,
+      "text": "Q\nParent Plus\n↻\nGood evening, Q43\nSunday, 6 December\nTa\nTara Test\n＋ Add child\nMake a little time together\nAdd your next family plan\nThis week\nSee week →\nTogether mins\n0\nThis week\nOpen to-dos\n0\nThis week\nMoments\n0\nThis week\nMon\n30\nTue\n1\nWed\n2\nThu\n3\nFri\n4\nSat\n5\nSun\n6\nComing up\nAdd\nNothing planned yet. Add a class, school event or family plan.\nFamily to-dos\nAdd\nA small list for the things you want to"
+    },
+    "roleSwitchRetry": {
+      "tara": 1,
+      "alerts": ""
+    },
+    "notifBtn": 1,
+    "notifFail": {
+      "hits": 0,
+      "alerts": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection",
+      "text": "Get alerts from your coach | Turn on notifications"
+    },
+    "notifRetry": {
+      "alerts": "",
+      "text": "Get alerts from your coach | Turn on notifications"
+    }
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Chrome currently does not support the Push API in incognito mode (https://crbug.com/41124656). There is deliberately no way to feature-detect this, since incognito mode needs to be undetectable by websites."
+    ],
+    "failed": [
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/get_parent_today_signals net::ERR_ABORTED",
+      "503 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_families"
+    ],
+    "tokens": []
+  }
+}

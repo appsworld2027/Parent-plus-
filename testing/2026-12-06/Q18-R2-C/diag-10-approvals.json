@@ -1,0 +1,49 @@
+{
+  "notes": {
+    "sc011": {
+      "line": "Tara Test's family is not connected yet. Messages start after a parent connects and you approve.",
+      "composer": 0
+    },
+    "claims": "Tara (C) and Asha (A) requested",
+    "x020": {
+      "alerts": "Parent connection could not load. Reload the profile to check. / The connection could not be confirmed. Keep your entries and refresh the saved status before retrying.",
+      "signInShown": 0,
+      "section": "Parent connection | Guardian contact: Q43 parentA | Parent connection could not load. Reload the profile to check. | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Asha Retry. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Asha Retry. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission recor"
+    },
+    "x020_afterReload": "still signed in",
+    "x020_noPartial": "Parent connection | Guardian contact: Q43 parentA | Not connected | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Asha Retry. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Asha Retry. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Paren",
+    "x019_serverStatus": 200,
+    "x019_after_lost": {
+      "alerts": "The connection could not be confirmed. Keep your entries and refresh the saved status before retrying.",
+      "section": "Parent connection | Guardian contact: Q43 parentA | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Asha Retry. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Asha Retry. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent req"
+    },
+    "x019_retry": {
+      "alerts": "",
+      "section": "Parent connection | Guardian contact: Q43 parentA | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Asha Retry. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Asha Retry. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent reques"
+    },
+    "x017_tab2": "Parent connection | Guardian contact: Q43 parentC | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Tara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Tara Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests",
+    "x017_rejectConfirmCount": 1,
+    "x017_tab1": {
+      "alerts": "This invitation or request is unavailable for this account, expired, or already resolved. Check the guardian email and refresh the connection status.",
+      "section": "Parent connection | Guardian contact: Q43 parentC | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Tara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Tara Test. | Create Parent invitation | Check Parent connection | Claim waiting for you | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent reque"
+    },
+    "x017_final": "Parent connection | Guardian contact: Q43 parentC | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Tara Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Tara Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests",
+    "x014_coach_dev2": "Parent connection | Guardian contact: Q43 parentA | Approved | A contact is not a Parent account. | Connect this parent to Parent Plus | Create an invitation for Mira Test. The parent signs in at the separate Parent workspace, selects their child, then requests a match. You must approve the guardian and child before feedback is released. | Intended guardian email | ☐ I checked this guardian email for Mira Test. | Create Parent invitation | Check Parent connection | Parent connections | Check the verified email and the child match before releasing already-shared feedback. A name alone is not proof; confirm against your admission records or directly with the guardian. | Refresh Parent requests",
+    "x014_parent": "Connection request: approved | Connected coaches"
+  },
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: the server responded with a status of 401 ()",
+      "Failed to load resource: net::ERR_FAILED",
+      "Failed to load resource: the server responded with a status of 400 ()"
+    ],
+    "failed": [
+      "401 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/review_parent_connection_request",
+      "401 GET https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/parent_coach_links",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/review_parent_connection_request net::ERR_FAILED",
+      "400 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/review_parent_connection_request"
+    ],
+    "tokens": []
+  }
+}

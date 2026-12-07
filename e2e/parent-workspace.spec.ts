@@ -12,7 +12,9 @@ test('Aurora Parent workspace creates family and children, logs real private tim
   expect(await page.evaluate(()=>window.__coachFixture.calls.some(path=>path.endsWith('/academies')))).toBe(false);
   await page.getByRole('tab',{name:'Parent Together',exact:true}).click();await page.getByRole('button',{name:'Try Paper boat race',exact:true}).click();
   await page.getByLabel('Together minutes',{exact:true}).fill('12');await page.getByRole('button',{name:'We did this — save time',exact:true}).click();
-  await page.getByRole('tab',{name:'Parent Home',exact:true}).click();await expect(page.getByText('12',{exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'Parent Home',exact:true}).click();
+  // Scoped to the Together mins card: the week strip also shows day numbers, and "12" is one of them in some weeks.
+  await expect(page.getByText('Together mins',{exact:true}).locator('..').getByText('12',{exact:true})).toBeVisible();
   await page.getByRole('tab',{name:'Parent Explore',exact:true}).click();await page.getByRole('button',{name:'Add a reminder',exact:true}).click();await page.getByLabel('Reminder',{exact:true}).fill('Bring the drawing book');await page.getByRole('button',{name:'Save family record',exact:true}).click();
   await page.reload();await page.getByRole('tab',{name:'Parent Home',exact:true}).click();await expect(page.getByRole('checkbox',{name:'Bring the drawing book',exact:true})).toBeVisible();
   await page.getByRole('checkbox',{name:'Bring the drawing book',exact:true}).click();await expect(page.getByRole('checkbox',{name:'Bring the drawing book',exact:true})).toBeChecked();

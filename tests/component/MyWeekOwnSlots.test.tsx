@@ -25,7 +25,7 @@ describe('My week with private lessons (S-16)', () => {
     const t = await mount(load);
     expect(load).toHaveBeenCalledWith('2099-01-05', '2099-01-11');
     expect(t).toMatch(/Clash: overlaps .+\./); expect(t).toMatch(/Only 20 minutes to reach the next place\./);
-    expect(t).toContain('Fictional Lake Park'); expect(t).toContain('Private lesson');
+    expect(t).toContain('Fictional Lake Park'); expect(t).toContain('Added by you'); expect(t).not.toContain('Private lesson'); // QA-DEF-1911: v4 source label
   });
   it('a failed private-lesson source is named and the batch week still shows', async () => {
     const t = await mount(async () => ({ ok: false }));
@@ -35,12 +35,23 @@ describe('My week with private lessons (S-16)', () => {
     expect(await mount(async () => { throw new Error('offline'); })).toContain('Could not load: your private lessons.');
   });
   it('without a private-lesson source nothing changes', async () => {
-    const t = await mount(); expect(t).not.toContain('Could not load'); expect(t).not.toContain('Private lesson');
+    const t = await mount(); expect(t).not.toContain('Could not load'); expect(t).not.toContain('Added by you');
   });
 });
 describe('My week with private lessons: empty week', () => {
   it('a week with no classes and a failed private-lesson source is never called empty', async () => {
     await act(async () => { root.render(<MyWeekCard source={{ load: async () => [{ ...academy, sessions: [] }] }} start="2099-01-05" ownSlots={async () => ({ ok: false })} />); }); await tick();
     expect(host.textContent).toContain('Could not load: your private lessons.'); expect(host.textContent).not.toContain('No classes this week.');
+  });
+});
+describe('QA-DEF-2604 clash suffix', () => {
+  it('a clash with my own slot in a single academy names the overlap but never says "another academy"', async () => {
+    const t = await mount(async () => ({ ok: true, slots: [{ id: 'p1', date: '2099-01-05', start: '16:30', end: '17:00', place: 'Fictional home visit' }] }));
+    expect(t).toMatch(/Clash: overlaps .+\./); expect(t).not.toContain('clashes with another academy');
+  });
+  it('a real overlap between two academies still says "clashes with another academy"', async () => {
+    const other = { ...academy, id: 'a2', name: 'Fictional Other Academy', batches: { b2: 'Fictional Dance' }, sessions: [{ ...academy.sessions[0], id: 's2', batch_id: 'b2', room: 'Hall' }] };
+    await act(async () => { root.render(<MyWeekCard source={{ load: async () => [academy, other] }} start="2099-01-05" />); }); await tick();
+    expect(host.textContent).toContain('clashes with another academy');
   });
 });

@@ -1,0 +1,38 @@
+{
+ "net": [],
+ "cons": [],
+ "R": {
+  "add": {
+   "a": "✓ Class saved | Class saved. 2026-12-04 17:00 – 2026-12-04 18:00 (Asia/Kolkata). | Dismiss",
+   "b": "✓ Class saved | Class saved. 2026-12-05 17:00 – 2026-12-05 18:00 (Asia/Kolkata). | Dismiss"
+  },
+  "s19": {
+   "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Mark all present', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled role=\"button\" tabindex=\"-1\" type=\"button\" aria-disabled=\"true\" class=\"css-g5y9jx r-12vffkv r-1awozwy"
+  },
+  "media": "‹ | Coach Plus | Fictional Music Room Q38 r2c |  · Owner | 🔔 | 2 | ☰ | YOUR TEACHING SCHEDULE | Class attendance | Dates and times use Asia/Kolkata. | Keys Juniors | 2026-12-04 17:00 – 18:00 | Close class media | Class photos and videos | Private class collection. Nothing is sent automatically. Photos up to 5 MB; MP4, MOV or WebM clips up to 25 MB. Record a clip with your phone’s camera, then choose it here. In-app audio/video recording is not enabled. | 1. Record guardian permission | Use permission already obtained from the guardian. These controls record your confirmation; they do not request or verify consent from a parent account. Add a new record if permission changes. | Student consent record | Choose student | 2. Select everyone who will appear | Include every visible child, including classmates in the background. Do not capture identifiable bystanders who are not covered here. | ☐ Everyone pictured is selected above | Select students with photo permission to enable photos. | Choose consented class photo | Choose consented class video | Saved class media (0) | Showing saved class attendance · 0/0 marked | No active students are enrolled for this class date. | Mark all present | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+  "att1205": {
+   "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Sat, 5 Dec', { exact: true }).first()\u001b[22m\n"
+  },
+  "att1206": {
+   "error": "TimeoutError: locator.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Sun, 6 Dec', { exact: true }).first()\u001b[22m\n"
+  },
+  "s37": {
+   "wrap": "Wrap up today\n1 class needs attendance\nFollow-ups\nPrivate to you. An item closes only when yo"
+  }
+ },
+ "writes": [
+  "15:35:22 POST rpc/get_coach_feedback_reactions",
+  "15:35:22 POST rpc/get_coach_families",
+  "15:35:22 POST rpc/list_message_inbox",
+  "15:35:22 POST rpc/get_coach_parent_requests",
+  "15:35:23 POST rpc/announcement_audience",
+  "15:35:24 POST rpc/student_safety_flags",
+  "15:35:29 POST rpc/save_class_session",
+  "15:35:36 POST rpc/save_class_session",
+  "15:36:41 POST rpc/get_coach_feedback_reactions",
+  "15:36:41 POST rpc/get_coach_families",
+  "15:36:41 POST rpc/list_message_inbox",
+  "15:36:41 POST rpc/get_coach_parent_requests",
+  "15:36:42 POST rpc/announcement_audience"
+ ]
+}

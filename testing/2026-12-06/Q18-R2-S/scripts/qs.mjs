@@ -1,0 +1,11 @@
+import {browser,page,B,PW,em,SS,body,uiSignIn,xssState} from './lib.mjs';
+const b=await browser(); const p=await page(b); await uiSignIn(p,em('ownerx'));
+const shot=n=>p.screenshot({path:SS+n+'.png'});
+await p.getByLabel('Class name',{exact:true}).fill(`QS <img src=x onerror="window.__q45=2"> =1+1`);
+const h=new Date().getUTCHours()+5; await p.getByLabel('Start time today',{exact:true}).fill(`${String((h+2)%24).padStart(2,'0')}:00`).catch(e=>console.log('time',e.message));
+await p.getByLabel('Children names').fill(`Ria Test\n<script>window.__q45=1</script>\nRobert'); DROP TABLE students;--\n<img src=x onerror="window.__q45=2">\n=1+1`);
+await shot('quick-start-safety-card-X-006--typed');
+await p.getByText('Create my class').click(); await p.waitForTimeout(6000);
+await shot('quick-start-safety-card-X-006--after');
+console.log((await body(p)).slice(0,2500)); console.log(await xssState(p), p._dialogs, p._cons, p._fail);
+await b.close();

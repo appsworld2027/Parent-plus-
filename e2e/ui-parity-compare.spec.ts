@@ -24,7 +24,7 @@ if(process.env.UI_PARITY){
       await page.getByRole('tab',{name:t,exact:true}).click();await shot(t.toLowerCase());await names(t);
     }
     await page.getByRole('button',{name:/View profile for/}).first().click();await shot('student-profile');await names('profile');
-    await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();await shot('menu');await names('menu');
+    await page.getByRole('button',{name:'Menu',exact:true}).click();await shot('menu');await names('menu');
   });
   test('compare: current app fees',async({page})=>{
     await feesBackend(page);await login(page);

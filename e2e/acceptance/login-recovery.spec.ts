@@ -205,7 +205,7 @@ async function signIn(page: Page, password: string) {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 async function signOut(page: Page) {
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Welcome back.', exact: true })).toBeVisible();

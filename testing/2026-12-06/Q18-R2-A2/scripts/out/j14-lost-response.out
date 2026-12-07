@@ -1,0 +1,11 @@
+STEPFAIL truth-before TimeoutError: locator.click: Timeout 30000ms exceeded.
+‹ | Coach Plus | QA-q34-r2e-Academy |  · Owner | 🔔 | 3 | ☰ | YOUR TEACHING SCHEDULE | Class attendance | Dates and times use Asia/Kolkata. | Clay Q39 | 2026-12-06 10:00 – 11:00 | Class photos, videos and consent | Showing saved class attendance · 0/3 marked | Mark all present | Aarav Test | present | late | absent | excused | Kiara Test | present | late | absent | excused | Ria Test | present | late | absent | excused | Save attendance to class | Write feedback for this class | Reopen saved attendance | Back to classes | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+LOST1 ms 843 ["The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again. Reference: PP-8N2WPN-1"]
+RETRY settled ms 15093 ["The correction was not saved. Your edits and reason remain on this screen. Check the class history before trying again. Reference: PP-8N2WPN-2","You changed a saved mark. Add a reason above and tap Save correction with reason.","Reopen saved attendance"]
+RETRY writes ["POST /rest/v1/rpc/correct_class_attendance"] failed ["POST /rest/v1/rpc/correct_class_attendance net::ERR_FAILED","POST /rest/v1/rpc/correct_class_attendance net::ERR_ABORTED"]
+TRUTH 12:00 ["Kiara Test: Present → Absent","Lost response check (fictional) · 2026-12-06 23:17"]
+14 state ["Showing saved class attendance · 3/3 marked","Group text never names a child. The draft is a suggestion; you decide what is shared."]
+2DEV B ["✓ Correction saved","Correction saved: 1 mark changed. The class history shows your reason.","Correction saved: 1 mark changed. The class history shows your reason.","No saved marks changed yet. Every change is kept in the class history with your reason.","Reopen saved attendance"]
+2DEV C ["You changed a saved mark. Add a reason above and tap Save correction with reason.","Reopen saved attendance"]
+2DEV TRUTH ["Ria Test","Ria Test: Excused → Present","Zoë O'Neil-D’Souza · 2026-12-06 23:18","Ria Test: marked Excused","Ria Test"]
+JOB DONE ms 148571

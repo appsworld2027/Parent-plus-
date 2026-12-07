@@ -12,7 +12,7 @@ begin
   select c.user_id into owner from public.coach_pages c join public.provider_profiles pp using (user_id) where c.status = 'shared' and pp.status = 'verified' and c.token = p_token;
   if owner is null then return false; end if;
   if char_length(n) not between 1 and 80 or ph !~ '^\+?[0-9]{10,13}$' or (t is not null and char_length(t) > 200) then return false; end if;
-  if n !~ '[^\s  -​  　﻿]' or not coach_private.page_text_ok(n) or (t is not null and not coach_private.page_text_ok(t)) then return false; end if;
+  if n !~ '[^\s\u00a0\u2000-\u200b\u202f\u205f\u3000\ufeff]' or not coach_private.page_text_ok(n) or (t is not null and not coach_private.page_text_ok(t)) then return false; end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(owner::text, 11));
   pn := right(regexp_replace(ph, '[^0-9]', '', 'g'), 10);
   if exists (select 1 from public.visitor_requests v where v.coach_user_id = owner and v.created_at > now() - interval '1 day'

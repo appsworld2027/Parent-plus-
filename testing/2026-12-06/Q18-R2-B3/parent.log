@@ -1,0 +1,8 @@
+PARENT HOME S | Parent Plus | ↻ | Good evening, Sunita | Sunday, 6 December | Child saved to your family. | Dismiss | Ri | Ria Test | ＋ Add child | Make a little time together | Add your next family plan | This week | See week → | Together mins | 0 | This week | Open to-dos | 0 | This week | Moments | 0 | This week | Mon | 30 | Tue | 1 | Wed | 2 | Thu | 3 | Fri | 4 | Sat | 5 | Sun | 6 | Coming up | Add | Nothing planned yet. Add a class, school event or family plan. | Family to-dos | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | No class today | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore
+code len 64
+ERROR locator.waitFor: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByText(/Connection approved/) to be visible[22m
+
+    at Module.default (/home/claude/qa-q37/testing/2026-12-06/Q18-R2-B3/scripts/d-parent.mjs?t=1796570968058:30:45)
+    at async Server.<anonymous> (/home/claude/qa-q37/testing/2026-12-06/Q18-R2-B3/scripts/daemon.mjs:9:53)

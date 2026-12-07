@@ -15,6 +15,13 @@ export function storageDeleteRequest(base:string,key:string,path:string):[string
   const object=path.split('/').map(encodeURIComponent).join('/');
   return [`${base}/storage/v1/object/voice-notes/${object}`,{method:'DELETE',headers:{apikey:key,Authorization:`Bearer ${key}`}}];
 }
+// A DELETE of an object that was never uploaded (a failed upload, or a typed draft with no audio) gets HTTP 400 with
+// statusCode "404" / error "not_found" from Storage, not a 404. That object is already gone, so its queue row is cleared.
+export function storageObjectGone(status:number,body:string):boolean{
+  if((status>=200&&status<300)||status===404)return true;
+  if(status!==400)return false;
+  try{const e=JSON.parse(body) as {statusCode?:unknown;error?:unknown};return String(e.statusCode)==='404'||e.error==='not_found';}catch{return false;}
+}
 export function createRetentionHandler(deps:RetentionDeps){
   return async(request:Request):Promise<Response>=>{
     const reply=(status:number,data:unknown)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST, OPTIONS'}});
