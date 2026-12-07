@@ -43,6 +43,10 @@ describe('QA-DEF-301 follow-up: immutability bypass for the dev-only cleanup onl
   it('service_role without the flag is still refused (22023)', async () => {
     expect(await run(as('service_role', false) + `delete from public.fee_invoices where id='${invoice}'`)).toBe('22023');
   });
+  it('the academy owner (signed in, no flag) still gets 22023 when deleting an invoice', async () => {
+    expect(await run(as('authenticated', false) + `delete from public.fee_invoices where id='${invoice}'`)).toBe('22023');
+    expect(await count('fee_invoices')).toBe(1);
+  });
   it('a signed-in user with the flag set is still refused', async () => {
     expect(await run(as('authenticated', true) + `delete from public.fee_invoices where id='${invoice}'`)).toBe('22023');
   });
