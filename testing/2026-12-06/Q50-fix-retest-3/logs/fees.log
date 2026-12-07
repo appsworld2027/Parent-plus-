@@ -1,0 +1,39 @@
+2004 timeline: Loading your batches…@0.0s | Loading your batches…@0.1s | Loading your batches…@0.3s | Loading your batches…@0.4s | Loading your batches…@0.6s | Loading your batches…@0.8s | Loading your batches…@0.9s | Loading your batches…@1.1s | Loading your batches…@1.2s | Loading your batches…@1.3s | Loading your batches…@1.5s | Loading your batches…@1.6s | Clay Juniors@1.8s | Clay Juniors@1.9s | Clay Juniors@2.1s | Clay Juniors@2.3s | Clay Juniors@2.4s | Clay Juniors@2.5s | Clay Juniors@2.7s | Clay Juniors@2.9s | Clay Juniors@3.0s | Clay Juniors@3.1s | Clay Juniors@3.3s | Clay Juniors@3.4s | Clay Juniors@3.6s | Clay Juniors@3.8s | Clay Juniors@3.9s | Clay Juniors@4.0s | Clay Juniors@4.2s | Clay Juniors@4.3s | Clay Juniors@4.5s | Clay Juniors@4.6s | Clay Juniors@4.8s | Clay Juniors@5.0s | Clay Juniors@5.1s | Clay Juniors@5.3s | Clay Juniors@5.4s | Clay Juniors@5.5s | Clay Juniors@5.7s | Clay Juniors@5.8s | Clay Juniors@6.0s | Clay Juniors@6.1s | Clay Juniors@6.3s | Clay Juniors@6.5s | Clay Juniors@6.6s | Clay Juniors@6.8s | Clay Juniors@6.9s | Clay Juniors@7.0s | Clay Juniors@7.2s | Clay Juniors@7.3s
+2211 radiogroups: [{"labelledby":"fee-method-label","radios":["CASH:true","BANK:false","UPI:false","OTHER:false"]}]
+2211 after UPI click: ["CASH:false","BANK:false","UPI:true","OTHER:false"]
+2210 before confirm active: BUTTON role=button text=Confirm fee save body=false
+2210 after confirm active: H1 role=heading text=Aarav Test · 2026-12 body=false
+2210 after one Tab: BUTTON role=button text=Refresh invoice body=false
+✓ Saved to your workspace
+Manual payment recorded. This app did not move money or verify a gateway payment.
+Dismiss
+‹
+Coach Plus
+Fictional Clay Studio Q50 r2101
+ · Owner
+🔔
+☰
+Aarav Test · 2026-12
+Clay Juniors · amount fixed at ₹2,500 · due Thu 31 Dec
+Paid
+Balance ₹0
+Recorded received: ₹2,500. Manual entries are not gateway verified.
+Created 2026-12-06 · by you · Ledger reference e3d6f5b8-42d9-4faf-965b-93589086094a
+Refresh invoice
+Back to fees
+Receipts
+₹2,500
+2026-12-07 · UPI (outside app)
+Recorded Mon 7 Dec, 00:36 · by you
+View receipt
+Reverse
+Pay by UPI · ₹0 due
+Plain UPI link. The app never moves money and never marks anything paid on its own.
+Nothing is due.
+Corrections
+Reason (required)
+Void invoice
+Open dispute
+Preview receipt to this family
+A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.
+Thoughtful teaching

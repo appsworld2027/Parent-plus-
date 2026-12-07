@@ -1,0 +1,15 @@
+path_prefix,tool,note
+testing/2026-12-06/Q30-,Codex,RUN_LOG says Codex QA Q30; commits by Anuman Labs without Claude trailer
+testing/2026-12-06/Q31-,Codex,RUN_LOG says Codex QA Q31
+testing/2026-12-06/Q32-coach,Codex,RUN_LOG says Codex QA Q32 (coach V5-V8)
+testing/2026-12-06/Q33-,Codex,RUN_LOG says Codex QA Q33
+testing/2026-12-06/Q34-,Codex,RUN_LOG says Codex QA Q34
+testing/2026-12-06/Q35-,Codex,RUN_LOG says Codex QA Q35 (review)
+testing/2026-12-06/Q32-fix-retest,Claude Code,Claude QA fix-retest lane
+testing/2026-12-06/,Claude Code,Q14-Q18 lanes and Q48/Q50 retests (Claude Code sessions)
+testing/2026-12-01/RUN-,Automated CI (GitHub Actions),workflow run folder
+testing/2026-12-02/RUN-,Automated CI (GitHub Actions),workflow run folder
+testing/2026-12-03/RUN-,Automated CI (GitHub Actions),workflow run folder
+testing/2026-12-03/HEADLESS-,Automated CI (GitHub Actions),headless workflow run folder
+testing/2026-12-03/DOT-HEADLESS-,Automated CI (GitHub Actions),headless workflow run folder
+testing/2026-12-05/Q,Claude Code,Q-lanes run by Claude Code on 5 Dec
