@@ -7,9 +7,10 @@ on:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 permissions:
   contents: read
+  pull-requests: read
 jobs:
   contract-lock:
-    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@c6b024ac0cf317ce90d18d477deffb6b3c52f927
+    uses: appsworld2027/parent-plus-ai-org/.github/workflows/contract-lock.yml@599c3f779d010043c5f25c1c9bfb500f431049b6
     with:
       locked-paths: e2e/acceptance/
     secrets:
