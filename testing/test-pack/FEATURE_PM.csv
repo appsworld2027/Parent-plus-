@@ -1,0 +1,87 @@
+feature,plain_name,why_it_matters
+academy-reports,Academy reports,Owners see attendance and money at a glance and can share the numbers with partners; coaches must not see fee collection.
+account-export-closure,Account export and closure,Tutors and parents can take their data or close the account; required for trust and data-protection law.
+attendance-correction,Attendance corrections,Mistakes in attendance can be fixed without losing history; fees and parent trust depend on accurate records.
+attendance-patterns,Absence alerts,The coach notices a child missing several classes in a row and can reach out before the family drops off.
+attendance-tile-safety-badges,Attendance tile and safety badges,The Today screen shows attendance health and safety notes so the coach can act without digging.
+cancel-reason,Class cancellation with reason,Families learn why a class is off and when it is restored; avoids no-shows and complaints.
+checkins-reports-settings,Check-ins and report settings,Coaches control when check-ins and reports appear so families get a steady rhythm without noise.
+child-card,Child card,A one-page view of a child's attendance and recent notes that a coach can share with the parent.
+child-progress-timeline,Child progress timeline,Parents see reviewed updates month by month; this is the main reason parents keep the app.
+class-announcements,Class announcements,The coach tells one batch's families something once; only those families see it.
+class-instructor,Class instructor,Each class shows who teaches it so families and assistants know who is responsible.
+class-reminders,Class reminders,Families are reminded before class so fewer children miss sessions.
+coach-needs-you,Needs you list,The coach sees which children have had no feedback recently and acts before parents feel ignored.
+coach-plus-class-share,Class share,The coach previews and shares a class moment with families; nothing is sent without the coach.
+coach-plus-coach-page,Coach public page,A shareable page that brings new families to the tutor; must show only what the coach chooses.
+coach-plus-restyle,Coach Plus look and feel,The app matches the approved design so it feels trustworthy and familiar.
+coach-plus-week-fees-unwell,Week view: fees and unwell notices,The coach sees this week's fees due and children reported unwell in one place.
+coach-spotlight,Child spotlight,Suggests up to three children who have waited longest for a note so every child gets attention.
+coach-v3-menu-toast,Menu and confirmations,Menu items open the right screens and each action confirms itself so the coach is never unsure.
+coach-v3-nav-today,Navigation and Today,The coach finds every main screen in one or two taps from Today.
+coach-v3-post-contract,Posting rules,Posts follow the agreed rules for what can be shared and with whom.
+coach-v3-schedule-post,Schedule and post,The coach plans classes and posts updates from the schedule without switching apps.
+coach-v3-screens,Main screens,Each main screen has the right title and layout so coaches are not confused.
+coach-v3-students-parity,Students screen,The student list matches the approved design so coaches find children quickly.
+coach-v3-topbar-today-tiles,Top bar and Today tiles,The Today tiles show the day's work at a glance.
+coach-w1-families,Family invitations,The coach invites a parent with a code that carries no child details; protects children's privacy.
+coach-w1-voice-feedback,Voice feedback,The coach speaks feedback after class and the app drafts it for approval; the core time-saver of the product.
+coach-w3-money,UPI fee payments,Parents pay fees by UPI link and the coach sees who paid; the tutor's income depends on it.
+coach-w4-business,Business rules (trials and seats),Trials hold seats fairly and batches never overfill; avoids disputes with families.
+coach-w5-tutor-extras,Tutor extras,Teaching path and child cards turn the coach's words into material parents value; only shown after approval.
+core-academy-onboarding,Academy setup,A new tutor sets up the academy in minutes with Indian time and rupees; first impression of the product.
+core-class-media,Class photos and media,Photos are private and shared only with consent for every child shown; a child-safety promise.
+core-classes-attendance,Classes and attendance,The coach runs a class and marks attendance; the daily core task.
+core-feedback-observations,Feedback notes,Coach notes stay private until reviewed; only approved text reaches the parent.
+core-fees,Fees and invoices,Balances and invoice history are correct; mistakes here cost the tutor money and trust.
+core-parent-identity,Parent identity and approval,"Only an approved, verified parent can see a child; the most important privacy rule."
+core-parent-workspace,Parent home,Parents see only their own family's data in one place.
+core-profile-photos,Profile photos,"Photos appear only inside the academy, never publicly."
+core-roster,Student roster,The coach adds and lists students correctly; everything else builds on this list.
+core-roster-scan,Roster scan import,The coach imports a student list from a photo and only reviewed rows are created; saves setup time.
+core-shell-diagnostics,App shell and diagnostics,"The app opens, navigates and reports problems without leaking personal data."
+core-whatsapp-share,WhatsApp share,The coach shares a prepared message by WhatsApp and sends it personally; no child content leaves the app.
+end-of-day-queue,End-of-day queue,Unsaved attendance and feedback are listed so nothing is lost at the end of the day.
+excused-attendance,Excused absences,Excused days are shown to parents fairly and not counted as absences.
+fee-receipts,Fee receipts,Receipts match payments so parents and tutors agree on what was paid.
+fee-reminders,Fee reminders,Polite reminders recover overdue fees without damaging the relationship.
+fees-v3-parity,Fees screen,The fees screen matches the approved design and the chosen month loads correctly.
+followups,Follow-ups,The coach keeps track of promised follow-ups with families.
+holiday-calendar,Holiday calendar,National holidays prompt the coach to cancel classes and tell families.
+kind-checkins,Kind check-ins,Suggests a friendly message to families whose child has been absent; keeps families engaged.
+leave-one-batch,Leave one batch,A child leaves one batch while keeping history and other batches intact.
+login-academy-isolation,Academy separation,Each coach sees only their own academy; a core privacy and trust rule.
+login-recovery,Password recovery,People regain access without revealing whether an account exists.
+login-session-stability,Session stability,Work is not lost when a session ends and the message is clear.
+login-signin-verification,Sign-in and verification,People reach their workspace after signing in; the front door of the app.
+login-signout-change-password,Sign-out and password change,No private data stays on a shared phone after signing out.
+login-signup-password-rules,Sign-up,New users can create an account without the app revealing who already has one.
+makeup-classes,Make-up classes,Missed classes can be made up through a clear request and approval path.
+monthly-progress-report,Monthly progress report,Parents get a short monthly summary of attendance and notes; a key reason to pay.
+needs-you-fees-overdue,Overdue fees alert,The coach sees how many fees are overdue and the total pending; protects income.
+parent-attendance,Parent attendance view,Parents see only their own child's attendance.
+parent-messages,Parent messages,Parents and coaches message inside the app; abuse can be reported safely.
+parent-notification-badge,Parent notification badge,Parents see how many new updates are waiting so they come back.
+parent-prd-trace,Parent app requirements,The parent app does everything the product requirements promise parents.
+parent-quick-signals,Parent quick signals,Parents send a quick signal (e.g. running late) and the coach sees the latest.
+parent-reactions,Parent reactions,Parents react to updates; coaches see counts only to protect privacy.
+pause-resume,Pause and resume,A child's enrolment can be paused from a date without changing past records.
+pilot-polish,Pilot polish,Small fixes from the pilot that make daily use smoother.
+provider-listing-publish,Provider listing,The academy's listing is published only when the owner chooses.
+provider-profile-verification,Provider verification,Tutors verify their identity so parents can trust them.
+quick-start-safety-card,Quick start,A new coach creates a first class with children in one step and sees the safety card.
+repeating-classes,Repeating classes,The coach sets up a weekly schedule once and the app creates the right dates.
+restore-archived,Restore archived students,A student returns with history kept.
+safety-indicator,Safety indicator,The coach sees which students have safety notes without exposing the notes.
+safety-notes,Safety notes,Private safety notes are visible only to the coach who wrote them.
+schedule-changes,Schedule changes,Changes reach the right classes and families are told.
+signal-attendance,Suggested attendance,The app suggests marks but nothing is saved until the coach confirms.
+smart-attendance-defaults,Smart attendance defaults,Likely-present children are pre-marked as a draft to save the coach time.
+staff-roles,Staff and roles,Owners add assistants with the right access and end dates.
+support-cases,Support and safety cases,Problems and safety concerns are recorded and handled privately.
+teaching-path,Teaching path,The coach's plan for a child is drafted privately and kept once approved.
+trial-enrolment,Trial enrolment,Trial families are told the time and that no place is held; avoids false promises.
+trial-guards,Trial guards,Trial steps happen in the right order so families get consistent answers.
+trial-requests,Trial requests,The coach decides on each trial request; no seat is held or child enrolled automatically.
+venue-reschedule-history,Venue and reschedule history,The coach keeps private notes on venues and changes without making claims for others.
+web-push,Web push notices,Linked parents receive batch notices on their phone.

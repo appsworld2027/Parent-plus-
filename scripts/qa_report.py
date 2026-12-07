@@ -203,9 +203,10 @@ def build(root: Path):
         if r["tester_status"] != "PASS" and not r["status_reason"]:
             r["status_reason"] = r.get("actual_result") or "No executed evidence or specific reason was recorded."
 
-    rules = tool_rules(root)
+    rules = tool_rules(root); fpm = feature_pm(root)
     for r in rows:
         r["tool"] = tool_of(r, rules)
+        add_pm(r, fpm)
     defects = parse_defects(root, by_name, rows, shots)
     parity = parse_parity(root, by_name)
     improvements = merge_improvements(rows + unmatched)
@@ -275,6 +276,47 @@ def by_tool(rows, recorded=None):
     return out
 
 
+# ---------------------------------------------------------------- plain product language
+TYPE_PLAIN = [(("author", "permission", "privacy", "security"), "keeps data private: only the right people can see or change it"),
+              (("accessib",), "works for everyone, including screen-reader, keyboard and large-text users"),
+              (("failure", "recovery", "negative"), "handles mistakes and outages without losing work"),
+              (("boundary", "validation"), "handles edge values and wrong input correctly"),
+              (("concurrency",), "stays correct when two people or tabs act at the same time"),
+              (("performance",), "is fast enough on a real phone and network"),
+              (("compatib", "device"), "works on the phones and browsers families use"),
+              (("localization", "time"), "uses Indian time, dates and rupees correctly"),
+              (("database", "integrity", "integration", "disposable"), "saves the right data and keeps its history"),
+              (("wording", "usability", "ui state", "empty"), "is clear and easy to understand"),
+              (("observab",), "leaves a clear trail for support without leaking personal data"),
+              (("regression", "smoke"), "still works after recent changes"),
+              (("unit", "component"), "behaves correctly in its building blocks (automated check)")]
+PRI_RISK = {"P0": "If this fails, it blocks launch.", "P1": "If this fails, users get wrong results or extra friction.",
+            "P2": "Polish: fix when convenient."}
+SEV_IMPACT = {"S1": "Stops launch: users cannot finish a core task, or data is at risk.",
+              "S2": "Blocks founder testing: a key promise to coaches or parents is broken.",
+              "S3": "Users get wrong results or extra friction; fix before launch.",
+              "S4": "Minor polish; fix when convenient."}
+
+
+def feature_pm(root):
+    p = root / "testing/test-pack/FEATURE_PM.csv"
+    return {d["feature"].strip(): d for d in read_csv(p)} if p.is_file() else {}
+
+
+def add_pm(r, fpm):
+    clean = lambda v: re.sub(r"^(\s*\[[^\]]*\]\s*)+", "", (v or "").strip()).strip()
+    parts = [(k, clean(r.get(f))) for k, f in (("Before", "preconditions"), ("Do", "steps"), ("Data", "input"))]
+    r["what_we_test"] = "\n".join(f"{k}: {v}" for k, v in parts if v and v not in ("—", "-"))
+    f = fpm.get(r.get("feature", ""), {})
+    r["pm_name"] = (f.get("plain_name") or "").strip() or (r.get("feature") or r.get("area") or "This feature").replace("-", " ").capitalize()
+    tt = (r.get("test_type") or "").lower()
+    phrase = next((t for keys, t in TYPE_PLAIN if any(k in tt for k in keys)), "works as promised")
+    exp = (r.get("expected_result") or "").strip().rstrip(".")
+    r["pm_what"] = f"{r['pm_name']}: checks that it {phrase}." + (f" Expected: {exp}." if exp else "")
+    why = (f.get("why_it_matters") or "").strip() or f"Part of {r.get('area') or r['pm_name']}."
+    r["pm_why"] = (why + " " + PRI_RISK.get((r.get("priority") or "").strip(), "")).strip()
+
+
 def _remark(d, src):
     cat = (d.get("remark_category") or "").strip()
     cat = CAT_ALIAS.get(cat.lower(), cat)
@@ -335,6 +377,7 @@ def parse_defects(root, by_name, rows, shots):
         d["owner"] = d["owner"] or ("build lane" if "build" in st else "fix lane" if "fix" in st else "QA tooling" if "tooling" in low
                       else "unassigned (next fix track)")
         d["sev_code"] = (re.search(r"S[1-4]", d["severity"]) or [""])[0]
+        d["pm_impact"] = SEV_IMPACT.get(d["sev_code"], "Impact not rated yet.") + f" Affects: {d['app']}."
     return sorted(out.values(), key=lambda d: (d["sev_code"] or "S9", d["id"]))
 
 
@@ -454,7 +497,7 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_t
     rows = [dict(id=r["test_id"], app=r["app"], area=r.get("area", ""), feature=r.get("feature", ""), type=r.get("test_type", ""),
                  pri=r.get("priority", ""), exp=r.get("expected_result", ""), act=r.get("actual_result", ""),
                  st=r["tester_status"], ev=r.get("tester_evidence", ""), commit=r.get("commit_sha") or "", date=r.get("date", ""), reason=r["status_reason"], environment=r.get("environment", ""),
-                 defect=r.get("issue_id", ""), tool=r.get("tool", ""), shots=[[L(x), x] for x in r["screenshots"]],
+                 defect=r.get("issue_id", ""), tool=r.get("tool", ""), wwt=r.get("what_we_test", ""), pmw=r.get("pm_what", ""), pmy=r.get("pm_why", ""), shots=[[L(x), x] for x in r["screenshots"]],
                  rm=[dict(m, ev=[L(x) for x in png_refs(m["evidence"], root, {})]) for m in r["remarks"]]) for r in data["rows"]]
     def table(head, body):
         return "<table><thead><tr>" + "".join(f"<th>{e(h)}</th>" for h in head) + "</tr></thead><tbody>" + \
@@ -462,8 +505,8 @@ def render_html(data, out_dir: Path, root: Path, base_url=None, date="", embed_t
     thumbs = lambda xs: " ".join(f'<a href="{e(L(x))}" target="_blank"><img loading="lazy" class="th" src="{e(T(x))}" alt="{e(Path(x).name)}"></a>' for x in xs) or '<span class="mute">none</span>'
     cov = lambda c: table(["Group", "Executed", "Total", "PASS"], [[e(str(x[0])), x[1], x[2], x[3]] for x in c])
     st_cards = "".join(f'<div class="card s-{k.replace(" ", "")}"><b>{v}</b><span>{e(k)}</span></div>' for k, v in s["status"].items())
-    defects = table(["ID", "Sev", "App", "Area", "Commit", "Summary", "Steps", "Expected", "Actual", "Screenshot", "Suspected file", "Status", "Owner", "Retest / hosted"],
-                    [[f"<b>{e(d['id'])}</b>", e(d["severity"]), e(d["app"]), e(d["area"]), e(d["commit"]), e(d["summary"]), e(d["steps"]) + (f"<div class='mute'>scenarios: {e(', '.join(d['linked'][:6]))}</div>" if d["linked"] else ""),
+    defects = table(["ID", "Sev", "App", "Area", "Commit", "Summary", "Business impact", "Steps", "Expected", "Actual", "Screenshot", "Suspected file", "Status", "Owner", "Retest / hosted"],
+                    [[f"<b>{e(d['id'])}</b>", e(d["severity"]), e(d["app"]), e(d["area"]), e(d["commit"]), e(d["summary"]), e(d["pm_impact"]), e(d["steps"]) + (f"<div class='mute'>scenarios: {e(', '.join(d['linked'][:6]))}</div>" if d["linked"] else ""),
                       e(d["expected"]), e(d["actual"]), thumbs(d["screenshots"][:3]), f"<code>{e(d['suspected_file'])}</code>", e(d["status"]), e(d["owner"]), e(d["retest"])] for d in data["defects"]])
     parity = table(["Screen", "Functional gaps", "Visual gaps", "Severity", "Defect", "Prototype vs app"],
                    [[f"<b>{e(p['screen'])}</b>", e(p["functional"]), e(p["visual"]), e(p["severity"]), e(p["defect"]),
@@ -516,7 +559,7 @@ img.th{{width:96px;height:72px;object-fit:cover;object-position:top;border:1px s
 <label><input type="checkbox" id="fexec" checked> executed only</label>
 <select id="sort"><option value="st">Sort: status</option><option value="id">Sort: test id</option><option value="area">Sort: area</option><option value="pri">Sort: priority</option></select>
 <span id="count" class="mute"></span><button id="more">Show more</button></div>
-<div class="wrap"><table id="sc"><thead><tr><th>Test id</th><th>App / area / feature</th><th>Type · Pri</th><th>Expected</th><th>Actual</th><th>Status</th><th>Commit · date</th><th>Evidence</th><th>Defect</th><th>Remarks (category · remark · suggestion · impact · effort · evidence · by)</th></tr></thead><tbody></tbody></table></div>
+<div class="wrap"><table id="sc"><thead><tr><th>Test id</th><th>App / area / feature</th><th>What we test · Why it matters</th><th>Type · Pri</th><th>Expected</th><th>Actual</th><th>Status</th><th>Commit · date</th><th>Evidence</th><th>Defect</th><th>Remarks (category · remark · suggestion · impact · effort · evidence · by)</th></tr></thead><tbody></tbody></table></div>
 
 <h2 id="defects">3. Defect register</h2><div class="wrap">{defects}</div>
 <h2 id="parity">4. Prototype parity (v4 prototype vs app)</h2><p class="mute">Source: testing/PROTOTYPE_PARITY.md. Side-by-side images: left prototype, right app.</p><div class="wrap">{parity}</div>
@@ -533,7 +576,7 @@ function draw(){{const q=$('q').value.toLowerCase(),st=$('fst').value,ap=$('fapp
 let L=R.filter(r=>(!st||r.st===st)&&(!ap||r.app===ap)&&(!ar||r.area===ar)&&(!ty||r.type===ty)&&(!$('ftool').value||r.tool===$('ftool').value)&&(!ex||r.st!=='NOT RUN'||st==='NOT RUN')&&(!ca||(ca==='*'?r.rm.length:r.rm.some(m=>m.category===ca)))&&(!q||JSON.stringify(r).toLowerCase().includes(q)));
 L.sort((a,b)=>so==='st'?(ord[a.st]??5)-(ord[b.st]??5)||a.id.localeCompare(b.id):String(a[so]).localeCompare(String(b[so]))||a.id.localeCompare(b.id));
 $('count').textContent=`${{Math.min(limit,L.length)}} of ${{L.length}} rows`;$('more').style.display=L.length>limit?'':'none';
-$('sc').tBodies[0].innerHTML=L.slice(0,limit).map(r=>`<tr><td><b>${{esc(r.id)}}</b></td><td>${{esc(r.app)}}<br><span class=mute>${{esc(r.area)}} · ${{esc(r.feature)}}</span></td><td>${{esc(r.type)}} · ${{esc(r.pri)}}<br><span class=mute>${{esc(r.tool)}}</span></td><td>${{esc(r.exp)}}</td><td>${{esc(r.act)}}</td>
+$('sc').tBodies[0].innerHTML=L.slice(0,limit).map(r=>`<tr><td><b>${{esc(r.id)}}</b></td><td>${{esc(r.app)}}<br><span class=mute>${{esc(r.area)}} · ${{esc(r.feature)}}</span></td><td><div style="white-space:pre-line">${{esc(r.wwt)}}</div><div class=rm><b>${{esc(r.pmw)}}</b><br><span class=mute>${{esc(r.pmy)}}</span></div></td><td>${{esc(r.type)}} · ${{esc(r.pri)}}<br><span class=mute>${{esc(r.tool)}}</span></td><td>${{esc(r.exp)}}</td><td>${{esc(r.act)}}</td>
 <td class="st-${{r.st.replace(/ /g,'')}}"><b>${{esc(r.st)}}</b><br>${{esc(r.reason)}}</td><td><code>${{esc(r.commit)}}</code><br>${{esc(r.date)}}<br>${{esc(r.environment)}}</td>
 <td>${{r.shots.map(s=>`<a href="${{esc(s[0])}}" target=_blank><img loading=lazy class=th src="${{esc(TH[s[1]])}}" alt="screenshot"></a>`).join(' ')||(r.ev?`<span class=mute>${{esc(r.ev)}}</span>`:'<span class=mute>none</span>')}}</td><td>${{esc(r.defect)}}</td>
 <td>${{r.rm.map(m=>`<div class=rm><span class=pill>${{esc(m.category)}}</span><span class=pill>impact ${{esc(m.impact)}}</span><span class=pill>effort ${{esc(m.effort)}}</span><br>${{esc(m.remark)}}<br><i>→ ${{esc(m.suggestion)}}</i> ${{m.ev.map(s=>`<a href="${{esc(s)}}" target=_blank>evidence</a>`).join(' ')||`<span class=mute>${{esc(m.evidence)}}</span>`}} <span class=mute>· ${{esc(m.by)}}</span></div>`).join('')}}</td></tr>`).join('');}}
@@ -587,15 +630,15 @@ def render_xlsx(data, path: Path, root: Path):
     ws["A1"].font = Font(bold=True, size=14); ws.column_dimensions["A"].width = 38; ws.column_dimensions["B"].width = 90
 
     cols = ["test_id", "app", "area", "feature", "test_type", "priority", "expected", "actual", "status", "commit", "date", "screenshot", "screenshot paths",
-            "defect", "remark_category", "remark", "suggestion", "impact", "effort", "remark_evidence", "remark_by", "status_reason", "environment", "ai_tool"]
+            "defect", "remark_category", "remark", "suggestion", "impact", "effort", "remark_evidence", "remark_by", "status_reason", "environment", "ai_tool", "what_we_test", "what_this_checks", "why_it_matters"]
     ordered = sorted(data["rows"], key=lambda r: ({"FAIL": 0, "BLOCKED": 1, "PASS": 2, "NOT APPLICABLE": 3}.get(r["tester_status"], 4), r["test_id"]))
     body = []
     for r in ordered:
         m = r["remarks"]; j = lambda k: "\n".join(x[k] for x in m)
         body.append([r["test_id"], r["app"], r.get("area", ""), r.get("feature", ""), r.get("test_type", ""), r.get("priority", ""), r.get("expected_result", ""),
                      r.get("actual_result", ""), r["tester_status"], r.get("commit_sha") or "", r.get("date", ""), "", "\n".join(r["screenshots"]) or r.get("tester_evidence", ""),
-                     r.get("issue_id", ""), j("category"), j("remark"), j("suggestion"), j("impact"), j("effort"), j("evidence"), j("by"), r["status_reason"], r.get("environment", ""), r.get("tool", "")])
-    ws = sheet("Scenario results", cols, [30, 8, 14, 22, 16, 6, 40, 40, 12, 42, 11, 23, 40, 14, 20, 45, 40, 8, 8, 30, 14, 48, 36, 18], body)
+                     r.get("issue_id", ""), j("category"), j("remark"), j("suggestion"), j("impact"), j("effort"), j("evidence"), j("by"), r["status_reason"], r.get("environment", ""), r.get("tool", ""), r.get("what_we_test", ""), r.get("pm_what", ""), r.get("pm_why", "")])
+    ws = sheet("Scenario results", cols, [30, 8, 14, 22, 16, 6, 40, 40, 12, 42, 11, 23, 40, 14, 20, 45, 40, 8, 8, 30, 14, 48, 36, 18, 50, 50, 45], body)
     dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=True); ws.add_data_validation(dv); dv.add(f"I2:I{ws.max_row}")
     dv2 = DataValidation(type="list", formula1='"' + ",".join(REMARK_CATS)+ '"', allow_blank=True); ws.add_data_validation(dv2); dv2.add(f"O2:O{ws.max_row}")
     dv3 = DataValidation(type="list", formula1='"High,Medium,Low"', allow_blank=True); ws.add_data_validation(dv3); dv3.add(f"R2:R{ws.max_row}")
@@ -606,9 +649,9 @@ def render_xlsx(data, path: Path, root: Path):
             except Exception as exc:  # unreadable image: keep the path text, say so
                 print(f"warning: image not embedded: {exc}")
 
-    ws = sheet("Defect register", ["id", "severity", "app", "summary", "steps", "expected", "actual", "screenshot", "screenshot paths", "suspected file", "status", "owner", "retest / hosted", "linked scenarios", "area", "commit"],
-               [14, 10, 10, 50, 40, 30, 30, 23, 40, 28, 28, 18, 26, 30, 26, 42],
-               [[d["id"], d["severity"], d["app"], d["summary"], d["steps"], d["expected"], d["actual"], "", "\n".join(d["screenshots"]), d["suspected_file"], d["status"], d["owner"], d["retest"], ", ".join(d["linked"]), d["area"], d["commit"]] for d in data["defects"]])
+    ws = sheet("Defect register", ["id", "severity", "app", "summary", "steps", "expected", "actual", "screenshot", "screenshot paths", "suspected file", "status", "owner", "retest / hosted", "linked scenarios", "area", "commit", "business_impact"],
+               [14, 10, 10, 50, 40, 30, 30, 23, 40, 28, 28, 18, 26, 30, 26, 42, 45],
+               [[d["id"], d["severity"], d["app"], d["summary"], d["steps"], d["expected"], d["actual"], "", "\n".join(d["screenshots"]), d["suspected_file"], d["status"], d["owner"], d["retest"], ", ".join(d["linked"]), d["area"], d["commit"], d["pm_impact"]] for d in data["defects"]])
     for i, d in enumerate(data["defects"], start=2):
         if d["screenshots"]:
             try:
