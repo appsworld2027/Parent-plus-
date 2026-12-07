@@ -5,7 +5,7 @@ import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { diagnosticBuild } from '../version';
 import { deliverFile } from '../settings/deliver';
-import { CALL_NOW, NOT_EMERGENCY, alertCaseOwner, CATEGORIES, OUTCOMES, buildProblemReport, cutChars, checkProblemText, scrubProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
+import { CALL_NOW, NOT_EMERGENCY, SAFEGUARDING_NOTE, isAbort, alertCaseOwner, CATEGORIES, OUTCOMES, buildProblemReport, cutChars, checkProblemText, scrubProblemText, checkSummary, closeCase, openCase, sortOpen, type Category, type Outcome, type RpcLike, type SupportCase } from './rules';
 
 // Support cases (G8). Private to the coach; a case closes only with an outcome. "Report a problem" stores nothing.
 type Client = RpcLike & { from: (t: string) => any };
@@ -16,15 +16,32 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [notice, setNotice] = useState(''), [problem, setProblem] = useState(''), [pErr, setPErr] = useState(''), [pMsg, setPMsg] = useState(''), [preview, setPreview] = useState(''), [pNote, setPNote] = useState('');
   const [callNow, setCallNow] = useState(''), [retry, setRetry] = useState<{ id: string | null; reference: string | null } | null>(null);
   const lock = useRef(false), shareLock = useRef(false), hasRows = useRef(false);
+  // QA-DEF-2505: each load has a generation; a superseded or unmounted load never touches the screen. An aborted request
+  // (browser or client cancelled it) is retried once and is not a failure. "Try again" shows only after a real failure (stale).
+  const gen = useRef(0);
+  const [stale, setStale] = useState(false);
   const load = useCallback(async (): Promise<boolean> => {
-    if (!client) { setFailed(true); return false; }
-    try {
+    const mine = ++gen.current;
+    if (!client) { setFailed(true); setStale(true); return false; }
+    const read = async () => {
       const base = () => client.from('support_cases').select('id,category,urgency,summary,status,outcome,created_at').eq('academy_id', academy);
       const [o, d] = await Promise.all([base().in('status', ['open']).order('created_at', { ascending: true }).limit(100), base().in('status', ['closed']).order('closed_at', { ascending: false }).limit(5)]);
-      if (o.error || d.error) throw o.error ?? d.error; setRows([...(o.data ?? []), ...(d.data ?? [])] as SupportCase[]); hasRows.current = true; setFailed(false); return true;
-    } catch { if (!hasRows.current) setFailed(true); return false; }
+      if (o.error || d.error) throw o.error ?? d.error;
+      return [...(o.data ?? []), ...(d.data ?? [])] as SupportCase[];
+    };
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const next = await read();
+        if (gen.current !== mine) return true; // a newer load owns the screen
+        setRows(next); hasRows.current = true; setFailed(false); setStale(false); return true;
+      } catch (e) {
+        if (gen.current !== mine) return true;
+        if (attempt === 0 && isAbort(e)) continue;
+        if (!hasRows.current) setFailed(true); setStale(true); return false;
+      }
+    }
   }, [academy, client]);
-  useEffect(() => { setRows(null); hasRows.current = false; void load(); }, [load]);
+  useEffect(() => { setRows(null); setFailed(false); setStale(false); hasRows.current = false; void load(); return () => { gen.current++; }; }, [load]);
   async function run(fn: () => Promise<{ ok: true } | { ok: false; reason: string }>, done: string, after?: () => void) {
     if (busy || lock.current) return; lock.current = true; setBusy(true); setError(''); setNotice(''); const r = await fn();
     if (r.ok) { after?.(); setNotice((await load()) ? done : `${done} The list could not refresh. Tap Try again below.`); } else setError(r.reason); lock.current = false; setBusy(false);
@@ -118,11 +135,12 @@ export function SupportCasesCard({ academy, client = supabase as unknown as Clie
       {closed.map(k => <View key={k.id} style={s.row}><Text style={s.bold}>{k.summary}</Text><Text style={s.small}>Closed: {k.outcome}</Text></View>)}
     </>}
     {!!error && <Text accessibilityRole="alert" style={s.err}>{error}</Text>}
-    <Btn label="Try again" soft onPress={() => { void load(); }} />
+    {stale && <Btn label="Try again" soft onPress={() => { void load(); }} />}
     <View style={s.wrap}>{CATEGORIES.map(x => <Btn key={x} label={`Category ${x}`} text={cat === x ? `✓ ${x}` : x} soft onPress={() => setCat(x)} />)}</View>
     <Btn label={urgent ? 'Urgency: urgent (tap for normal)' : 'Urgency: normal (tap for urgent)'} soft onPress={() => setUrgent(v => !v)} />
     <TextInput accessibilityLabel="Case summary" value={text} onChangeText={v => { setText(cutChars(v, 300)); setError(''); }} placeholder="What happened? (no phone numbers)" style={s.input} />
-    <Btn label="Add case" disabled={busy} onPress={() => { void addCase(); }} />
+    <Btn label="Open a case" disabled={busy} onPress={() => { void addCase(); }} />
+    <Text style={s.small}>{SAFEGUARDING_NOTE}</Text>
     {report}
   </View>;
 }

@@ -25,7 +25,7 @@ async function addUrgent(page: Page) {
   await page.getByRole('button', { name: 'Category safety', exact: true }).click();
   await page.getByRole('button', { name: 'Urgency: normal (tap for urgent)', exact: true }).click();
   await page.getByLabel('Case summary', { exact: true }).fill('Child was hurt at pick-up');
-  await page.getByRole('button', { name: 'Add case', exact: true }).click();
+  await page.getByRole('button', { name: 'Open a case', exact: true }).click();
 }
 test('S-44 T11 the Support and safety screen states "Not an emergency service. In immediate danger, call 112."', async ({ page }) => {
   await openSupport(page, 'sent');
