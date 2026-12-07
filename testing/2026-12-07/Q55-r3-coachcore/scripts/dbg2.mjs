@@ -1,4 +1,1 @@
-const {sess,tab}=await import('./s.mjs?'+Date.now());
-export default async function(env){ const {L,log}=env; const {page}=await sess(env,'parent');
-  await page.waitForTimeout(2000); log((await L.text(page,2500)));
-  await tab(page,'Parent Explore'); log('---'); log((await L.text(page,2500))); await L.shot(page,'dbg','parent');}
+export default async function({getPage,L,log}){ const p=await getPage('coachb'); await L.shot(p,'dbg','state'); log((await L.text(p,1800)).replace(/\n+/g,' | ')); log(JSON.stringify(await L.btns(p)));}

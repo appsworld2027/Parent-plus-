@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const p=await getPage('coachb'); await p.keyboard.press('Escape'); await p.reload({waitUntil:'networkidle'}); await L.waitToday(p); await p.getByRole('tab',{name:'Post',exact:true}).click(); await p.waitForTimeout(2500);
+ await p.getByRole('button',{name:'Discard device observation draft'}).first().click(); await p.waitForTimeout(1500); log((await L.text(p,2500)).replace(/\n+/g,' | ').slice(0,900)); log(JSON.stringify(await L.btns(p))); await L.shot(p,'dbg','discard'); }
