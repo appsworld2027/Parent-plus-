@@ -1,16 +1,16 @@
 {
-  "request_id": "FOUNDER-20261204-DEV-COACHPLUS-c16fe2a-R4",
+  "request_id": "FOUNDER-20261207-DEV-COACHPLUS-1a5e635-R5",
   "founder_approved": true,
   "project_id": "zcgcnycnanqkbdlwojln",
   "environment": "parentplus-dev",
   "branch": "MM/development",
-  "target_sha": "c16fe2a012c405927d7738fc9475f93e98e85eca",
-  "vercel_deployment_id": "dpl_8V66paw1S4iA2d3CjJ9e3VERY4tg",
-  "deployment_url": "https://parent-plus-varcel-nvy0j7qkq-appsworld2027.vercel.app",
+  "target_sha": "1a5e63575663a21fe73b543a9265c8b9fe020353",
+  "vercel_deployment_id": "dpl_65cH5jaH65vpkRySdACehgxUMCc7",
+  "deployment_url": "https://parent-plus-varcel-1okqneqan-appsworld2027.vercel.app/",
   "allowed_writes": [
     "synthetic-application-journeys"
   ],
-  "approval_reference": "Founder explicitly directed completion of all Step 3 QA work on 4 Dec 2026; existing founder authorization recorded in QA Issue #129; this one-time request is bound to exact MM/development application commit c16fe2a012c405927d7738fc9475f93e98e85eca and READY Vercel Preview dpl_8V66paw1S4iA2d3CjJ9e3VERY4tg. Synthetic DEV data only; no production, real communications or payments.",
+  "approval_reference": "Founder approved the recommended option on all pending founder actions in the QA chat on 7 Dec 2026 (Q18), which included 'approve run request' for a new write-journeys run on current MM/development. This one-time request is bound to exact MM/development commit 1a5e63575663a21fe73b543a9265c8b9fe020353 (sync of main after release #309) and READY Vercel Preview dpl_65cH5jaH65vpkRySdACehgxUMCc7. Synthetic DEV data only; no production, real communications or payments. Cleanup is limited to this run's own rows; persistent fictional QA accounts are not touched (founder 6 Dec: keep fictional test data).",
   "scope": [
     "Run-owned confirmed Coach, Parent and Staff Auth users using reserved example.test identities",
     "Owner-created academy and fee-enabled batch; fictional student/child and enrollment",
