@@ -20,7 +20,7 @@ AI-drafted under founder direction (30 Nov 2026); not separately approved. Close
 | CK-01 | A child whose last 2 recorded, non-cancelled, past classes in a batch were both "absent" (exactly 2: a 3rd absence belongs to the Attendance alerts card only, so the cards never overlap) appears in "Worth a kind check-in"; 1 absence, a present/late/excused latest mark, or an unmarked class in the run does not |
 | CK-02 | The message is fixed fact-only text naming the child and batch, with "No reply needed if you are busy"; it never contains a guess about why, leaving, scores or comparison |
 | CK-03 | The coach reviews the message; nothing opens or sends until she taps "Open in WhatsApp"; with no valid phone, the card says so and offers Share message only |
-| CK-04 | "Dismiss" hides that child for that latest missed class on this device; a newer absence brings the card back; corrupt storage is ignored |
+| CK-04 | "Dismiss" hides that child for that latest missed class on every device of the academy owner (kept on the server; this device's copy is the offline fallback); a newer absence brings the card back; corrupt storage is ignored. PROVISIONAL wording change, 6 Dec 2026 (QA-DEF-2502, S-37; AI-drafted, not separately approved): was "on this device". |
 | CK-05 | Only the coach's own academy data is read; archived, ended or future enrolments are excluded; load failure shows nothing alarming and a Try again |
 | RP-01 | Reports shows Attendance, Enrolment, Collection with a one-line definition each; counts equal the rows listed |
 | RP-02 | Attendance counts one row per saved mark per child per class; excused is listed as excused, never as absent |

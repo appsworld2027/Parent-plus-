@@ -92,6 +92,7 @@ Start any QA session by giving the tool [`templates/QA_AGENT_PROMPT.md`](templat
 2. **Exploratory review is mandatory.** Every screen a run tests is reviewed against all six remark categories (section 0.6); for each category write a remark in the run's `REMARKS.csv` or an explicit "no issue found". The lane report states the screens reviewed.
 3. **Real backend first.** Test against the preview with `parentplus-dev`. Fixture transport is allowed only with a stated reason in the run record and the results row (for example: signed-in writes need the write workflow).
 4. **Liveness.** A launched QA session must show real test activity (a commit, a run folder or a results row) within 30 minutes; if it does not, the session that launched it reports that to the founder.
+5. **Say which AI tool ran it.** The report's "By AI tool" section (and Excel sheet) counts results per tool: a `remark_by` naming the tool (for example `Codex QA Q31`, `Claude Code Q38`) wins; otherwise the run folder is matched against `testing/qa-runs/TOOL_ATTRIBUTION.csv`. A new lane folder from a tool other than Claude Code needs a row there (`path_prefix,tool,note`) in the same PR, or its results show as "Not recorded". Gemini and ChatGPT cannot execute tests (0.1), so their rows stay at zero unless they record remarks.
 
 ## 1. The chain that must hold (every run)
 

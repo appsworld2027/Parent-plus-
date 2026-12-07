@@ -243,3 +243,48 @@ def test_overlay_never_replaces_a_recorded_not_run(repo):
               [dict(test_id="s18-X-020", status="PASS", evidence="testing/old/run.txt", commit_sha="48a0139b", date="2026-12-05")])
     r = qa.build(repo)["rows_by_id"]["s18-X-020"]
     assert r["tester_status"] == "NOT RUN" and r["commit_sha"] == "605aba0f"
+
+
+def _attribution(repo):
+    t = repo / "testing"
+    write_csv(t / "qa-runs/TOOL_ATTRIBUTION.csv", ["path_prefix", "tool", "note"], [
+        dict(path_prefix="testing/run/", tool="Claude Code", note="fixture lane")])
+    rem = t / "run/REMARKS.csv"
+    rows = list(csv.DictReader(rem.open()))
+    rows[1]["remark_by"] = "Codex QA Q31"
+    write_csv(rem, list(rows[0].keys()), rows)
+
+
+def test_by_tool_counts_rows_per_ai_tool(repo):
+    _attribution(repo)
+    d = qa.build(repo)
+    by = {x["tool"]: x for x in d["summary"]["by_tool"]}
+    assert by["Codex"]["executed"] == 1 and by["Codex"]["FAIL"] == 1 and by["Codex"]["PASS"] == 0
+    assert by["Claude Code"]["PASS"] >= 1 and by["Claude Code"]["FAIL"] == 0
+    assert sum(x["executed"] for x in d["summary"]["by_tool"]) == d["summary"]["executed"]
+
+
+def test_remark_by_beats_evidence_folder(repo):
+    _attribution(repo)
+    d = qa.build(repo)
+    assert d["rows_by_id"]["feat-A-002"]["tool"] == "Codex"
+    assert d["rows_by_id"]["feat-A-001"]["tool"] == "Claude Code"
+
+
+def test_by_tool_section_in_html_and_xlsx(repo):
+    _attribution(repo)
+    out = qa.generate(repo, date="2026-12-07")
+    html = (out / "QA_Report.html").read_text()
+    assert 'id="by-tool"' in html and "By AI tool" in html and "Gemini" in html
+    assert html.index('id="by-tool"') < html.index('id="scenarios"')
+    import openpyxl
+    assert "By AI tool" in openpyxl.load_workbook(out / "QA_Report.xlsx").sheetnames
+
+
+def test_by_tool_counts_every_recorded_lane_result_including_superseded(repo):
+    _attribution(repo)
+    write_csv(repo / "testing/run/archived-pack-results.csv", ["test_id", "tester_status"], [dict(test_id="x", tester_status="PASS")])
+    d = qa.build(repo)
+    by = {x["tool"]: x for x in d["summary"]["by_tool"]}
+    assert by["Claude Code"]["recorded"] == 1  # parent-results.csv row; archived copies are not counted
+    assert by["Codex"]["recorded"] == 0

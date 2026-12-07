@@ -4,7 +4,7 @@
 //
 // UI contract measured here (from the approved contract and the QA brief):
 // - Settings: reached from the signed-in coach app through a button named "Settings" (or "Open settings"),
-//   either in the header or inside the existing "Open support and diagnostics" menu. It shows a heading
+//   either in the header or inside the existing "Menu" (header ☰; renamed from "Open support and diagnostics" on 6 Dec 2026, founder-requested, QA-DEF-2202). It shows a heading
 //   containing "Settings". The coach app has no Settings screen yet (sign-out lives in the support menu).
 // - Settings has a "Sign out of all devices" button; it opens a confirmation showing M19 with a Cancel
 //   button and a confirm button named "Sign out of all devices" or "Sign out everywhere".
@@ -208,7 +208,7 @@ async function signedIn(page: Page, email = A_EMAIL, password = OLD_PASSWORD) {
 const SETTINGS_ENTRY = /^(Open )?settings$/i;
 async function openSettings(page: Page) {
   if (!(await page.getByRole('button', { name: SETTINGS_ENTRY }).first().isVisible()))
-    { await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+    { await page.getByRole('button', { name: 'Menu', exact: true }).click();
       await page.getByRole('button', { name: 'Settings and account', exact: true }).click(); }
   await page.getByRole('button', { name: SETTINGS_ENTRY }).first().click();
   await expect(page.getByRole('heading', { name: /settings/i }).first()).toBeVisible();
@@ -234,7 +234,7 @@ async function changePassword(page: Page, current: string, next: string, confirm
   await page.getByRole('button', { name: /^Save( new)?( password)?$/ }).click();
 }
 async function signOutHere(page: Page) {
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
   const here = page.getByRole('button', { name: 'Sign out', exact: true });
   if (!(await here.first().isVisible())) await openSettings(page);
