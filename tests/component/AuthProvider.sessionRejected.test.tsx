@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const sb = vi.hoisted(() => {
   const state: { cb: null | ((e: string, s: unknown) => void); session: unknown } = { cb: null, session: null };
-  const chain: any = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
+  const chain: any = { select: () => chain, eq: () => chain, abortSignal: () => chain, maybeSingle: async () => ({ data: null, error: null }), limit: () => chain, order: () => chain, then: (f: any) => Promise.resolve({ data: [], error: null }).then(f) };
   const auth = {
     onAuthStateChange: vi.fn((cb: (e: string, s: unknown) => void) => { state.cb = cb; return { data: { subscription: { unsubscribe: () => {} } } }; }),
     getSession: vi.fn(async () => ({ data: { session: state.session }, error: null })),

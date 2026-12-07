@@ -1,5 +1,5 @@
 import { loadStaffAcademy } from './membership';
-import { retryOnceIfTransient } from './retry';
+import { retryAfterShortFirstTry } from './retry';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
@@ -168,7 +168,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         }
         if (module === 'parent') return;
         const ownerId = user.data.user.id;
-        const result = await retryOnceIfTransient(() => supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId).maybeSingle());
+        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
+        const result = await retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role
