@@ -49,6 +49,20 @@ function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: {
     keyboardType={kind === 'email' ? 'email-address' : kind === 'phone' ? 'phone-pad' : kind === 'number' ? 'number-pad' : kind === 'money' ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
+// QA-DEF-4101: a roster load always ends. Each try has a deadline (the shared fetch budget is 15 s per request, but the
+// auth lock and paging are outside it); one network-level failure (no server code) is retried once before the
+// error with Refresh roster is shown. A server refusal (it has a code) is shown at once.
+export const ROSTER_LOAD_DEADLINE_MS = 20_000;
+const transient = (failure: unknown) => { const code = typeof failure === 'object' && failure && 'code' in failure ? (failure as { code?: unknown }).code : undefined; return code === undefined || code === null || code === ''; };
+function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Roster load timed out'), { code: '' })), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+async function loadRosterBounded(academy: string) {
+  try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
+  catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
+}
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
   const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
@@ -95,7 +109,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const reload = useCallback(async () => {
     const version = ++loadVersion.current;
     setLoading(true); setError('');
-    try { const result = await loadRoster(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
+    try { const result = await loadRosterBounded(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
     catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
     finally { if (loadVersion.current === version) setLoading(false); }
   }, [academy]);
@@ -158,6 +172,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       if (twin && sameNameWarned.current !== key) { sameNameWarned.current = key; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
     }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    let saved = false;
     try {
       if (batchDraft) {
         await saveBatch(academy, batchDraft);
@@ -167,9 +182,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           setNotice('Batch created and selected. Save the student to finish.');
         } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
       } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice(sameNameWarned.current ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
-      await reload();
+      saved = true;
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
     finally { writeLock.current = false; setBusy(false); }
+    // QA-DEF-4101: the save is confirmed, so the busy flag is already released; the list refresh has its own loading state.
+    if (saved) await reload();
   }
   async function saveBeforePhoto() {
     if (!studentDraft || writeLock.current) throw new Error('Student unavailable');
