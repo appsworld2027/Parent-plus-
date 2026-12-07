@@ -6,7 +6,7 @@ export const PW=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/cred
 export const emailFor=(role)=>`qa-r3-q61-${role}@example.test`;
 export const isParent=(role)=>/^parent/.test(role);
 export async function launch(){ return chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']}); }
-export async function newCtx(browser,{size=[390,844],extra={}}={}){ return browser.newContext({viewport:{width:size[0],height:size[1]},timezoneId:'Asia/Kolkata',locale:'en-IN',permissions:['microphone'],...extra}); }
+export async function newCtx(browser,{size=[390,844],extra={}}={}){ return browser.newContext({viewport:{width:size[0],height:size[1]},timezoneId:'Asia/Kolkata',locale:'en-IN',permissions:['microphone','clipboard-read','clipboard-write'],...extra}); }
 export async function shot(page,id,step){ const p=`${SHOTS}${id}--${step}.png`; await page.screenshot({path:p}); return p.replace(/^.*testing\//,'testing/'); }
 export const text=async(page,n=4000)=>(await page.locator('body').innerText()).slice(0,n);
 export const lines=async(page,re,n=9000)=>(await text(page,n)).split('\n').filter(l=>re.test(l));
