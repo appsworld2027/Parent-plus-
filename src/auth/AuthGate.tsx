@@ -135,7 +135,8 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : '';
       if (code === 'email_not_confirmed') setNeedsConfirm(true);
-      const text = authText(code);
+      // The whole error, so a 429 with no code still shows RATE (QA-DEF-2802); recovery adds the support path (QA-DEF-3804).
+      const text = mode === 'recover' ? recoverOutcome(error).message : authText(error); // recovery never shows RATE (C9)
       setFailure(safeAuthFailure('AUTH_FAILURE', text));
     } finally { inFlight.current = false; setBusy(false); }
   }
@@ -166,6 +167,7 @@ function AuthForm({ onPreview, forceRecovery = false }: { onPreview: () => void;
   return <Page signup disabled={busy || forceRecovery}>
     <Text style={[s.kicker,parent&&s.parentText]}>{parent?'YOUR FAMILY WORKSPACE':'YOUR COACH WORKSPACE'}</Text><Text accessibilityRole="header" style={[s.title,parent&&s.parentText]}>{titles[mode]}</Text>
     <Text style={[s.body,parent&&s.parentText]}>{mode === 'login' ? parent ? 'Sign in to your private family workspace.' : 'Sign in to keep your classes and parent feedback together.' : mode === 'signup' ? parent ? 'Create your account, then set up your family.' : 'Create your owner account, then set up your academy.' : mode === 'recover' ? 'We will email you a link to choose a new password.' : 'Enter your new password twice to finish resetting it.'}</Text>
+    {mode === 'recover' && <Text style={[s.body,parent&&s.parentText]}>{AUTH_COPY.SUPPORT}</Text>}
     {!appConfig.configured && <Text style={s.notice}>Public project settings are missing. The interface is available, but sign-in is not connected.</Text>}
     {!!auth.error && <Text style={s.error}>{auth.error}</Text>}
     {!!auth.error && auth.error.startsWith(LINK_UNUSABLE) && mode !== 'recover' && <Button title="Request a new link" onPress={() => { auth.dismissError(); choose('recover'); }} soft />}

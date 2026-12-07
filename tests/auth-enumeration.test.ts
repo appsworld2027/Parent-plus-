@@ -22,7 +22,9 @@ describe('recoverOutcome', () => {
       expect(recoverOutcome(code === '' ? null : { code, status: 400 })).toEqual({ ok: true, message: AUTH_COPY.M12 });
   });
   it('a rate limit says so; a network failure without a service code says check the connection', () => {
-    expect(recoverOutcome({ code: 'over_email_send_rate_limit', status: 429 })).toEqual({ ok: false, message: AUTH_COPY.RATE });
+    // P28 review C9 (QA-DEF-3804): recovery is throttled only for existing accounts, so a rate limit reads exactly like success.
+    expect(recoverOutcome({ code: 'over_email_send_rate_limit', status: 429 })).toEqual({ ok: true, message: AUTH_COPY.M12 });
+    expect(recoverOutcome({ status: 429 })).toEqual({ ok: true, message: AUTH_COPY.M12 });
     expect(recoverOutcome({ name: 'AuthRetryableFetchError', status: 0 })).toEqual({ ok: false, message: AUTH_COPY.M11 });
   });
 });

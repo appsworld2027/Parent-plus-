@@ -13,31 +13,34 @@ export const AUTH_COPY = {
   M17: 'If this email still needs confirming, a new message will arrive.',
   M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
   RATE: 'Too many attempts. Please wait a little before trying again.',
+  SUPPORT: 'If the email does not arrive, contact Parent Plus support.',
   LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
 } as const;
 
 const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e ? String((e as { code?: unknown }).code) : '');
 
-export function describeSignInFailure(code: unknown): { message: string; needsConfirm: boolean } {
-  const c = typeof code === 'string' ? code : '';
-  const message = c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5
-    : c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' ? AUTH_COPY.RATE : AUTH_COPY.M11;
+// Takes the error code, or the whole error. QA-DEF-2802: Supabase's hosted rate limit answers HTTP 429, sometimes with no
+// listed code; that is RATE, never M11 or a wrong-password message.
+export function describeSignInFailure(codeOrError: unknown): { message: string; needsConfirm: boolean } {
+  const c = typeof codeOrError === 'string' ? codeOrError : codeOf(codeOrError);
+  const status = typeof codeOrError === 'object' && codeOrError !== null && 'status' in codeOrError ? Number((codeOrError as { status?: unknown }).status) : 0;
+  const message = c === 'over_email_send_rate_limit' || c === 'over_request_rate_limit' || status === 429 ? AUTH_COPY.RATE
+    : c === 'invalid_credentials' ? AUTH_COPY.M8 : c === 'email_not_confirmed' ? AUTH_COPY.M9 : c === 'weak_password' ? AUTH_COPY.M5 : AUTH_COPY.M11;
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
-const RATE_CODES = ['over_email_send_rate_limit', 'over_request_rate_limit'];
 function accountExists(e: unknown) {
   const c = codeOf(e), m = typeof e === 'object' && e !== null && 'message' in e ? String((e as { message?: unknown }).message) : '';
   return c === 'user_already_exists' || c === 'email_exists' || /already (been )?registered/i.test(m);
 }
-// QA-DEF-1909: password recovery answers the neutral M12 for success and for every account-shaped refusal (unknown,
-// invalid or blocked address), so it never reveals whether an account exists. Only a rate limit or a real network
-// failure (no service code) gets its own message.
+// QA-DEF-1909 + QA-DEF-3804 (P28 review C9): password recovery answers the neutral M12 for success and for every service
+// refusal, including a rate limit: Supabase throttles recovery only for existing accounts, so RATE here would reveal one.
+// Only a request that got no answer at all (offline: no code, no status) says M11. The support path is a fixed line on
+// the recovery screen (AUTH_COPY.SUPPORT), the same in every case.
 export function recoverOutcome(error: unknown): { ok: true; message: string } | { ok: false; message: string } {
   if (!error) return { ok: true, message: AUTH_COPY.M12 };
-  const c = codeOf(error);
-  if (RATE_CODES.includes(c)) return { ok: false, message: AUTH_COPY.RATE };
-  if (!c || c === 'undefined') return { ok: false, message: AUTH_COPY.M11 };
+  const c = codeOf(error), status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : 0;
+  if ((!c || c === 'undefined') && !(status > 0)) return { ok: false, message: AUTH_COPY.M11 };
   return { ok: true, message: AUTH_COPY.M12 };
 }
 
@@ -49,7 +52,7 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
   try {
     const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
     // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
-    if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(codeOf(r.error)).message };
+    if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(r.error).message };
     return { ok: true, message: AUTH_COPY.M7 };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
 }
@@ -70,7 +73,7 @@ export async function resendConfirmation(client: ResendClient, i: { email: strin
   try {
     const r = await client.auth.resend({ type: 'signup', email: i.email.trim().toLowerCase(), options: { emailRedirectTo: i.redirectTo } });
     // A send limit is only reached by an account that needs confirming; the neutral M17 never reveals that.
-    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(codeOf(r.error)).message, until: i.until };
+    if (r.error && codeOf(r.error) !== 'over_email_send_rate_limit') return { ok: false, message: describeSignInFailure(r.error).message, until: i.until };
     return { ok: true, message: AUTH_COPY.M17, until: started };
   } catch { return { ok: false, message: AUTH_COPY.M11, until: i.until }; }
 }
