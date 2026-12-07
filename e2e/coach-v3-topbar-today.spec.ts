@@ -30,7 +30,7 @@ test('TOP-01 top bar shows Coach Plus, academy and role, bell with count and men
   await expect(page.getByText('Fictional Test Academy',{exact:true})).toBeVisible();
   await expect(page.getByText('· Owner')).toBeVisible();
   await expect(page.getByRole('button',{name:'Go back',exact:true})).toHaveCount(0);
-  await expect(page.getByRole('button',{name:'Open support and diagnostics',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Menu',exact:true})).toBeVisible();
   // 1 child needs feedback + 1 student with overdue fees
   await expect(page.getByRole('button',{name:'2 items need you',exact:true})).toBeVisible();
   await expect(page.getByTestId('bell-count')).toHaveText('2');
@@ -47,7 +47,7 @@ test('TOP-02 back arrow returns to Today from another tab; bell opens Today from
 });
 test('TOP-03 menu still opens Setup and support (every existing function reachable)',async({page})=>{
   await open(page);
-  await page.getByRole('button',{name:'Open support and diagnostics',exact:true}).click();
+  await page.getByRole('button',{name:'Menu',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Menu',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Go back',exact:true})).toBeVisible();
   await shot(page,'topbar-menu');
