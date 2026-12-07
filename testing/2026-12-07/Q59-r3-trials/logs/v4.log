@@ -1,0 +1,6 @@
+age1: ["Enter the child's age from 2 to 17."]
+age18: ["Enter the child's age from 2 to 17."]
+blank child: ["Enter the child's name."]
+age ab: ["Enter the child's age from 2 to 17."]
+offline visitor send: ["Your request could not be sent. Please try again later."] child kept=q59 Offline Visitor
+burst 100 anon submits in 7040 ms: {"200 true":4,"500 {\"code\":\"57014\",\"details\":null,\"hint\":nu":2,"200 false":94}
