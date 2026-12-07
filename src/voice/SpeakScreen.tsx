@@ -29,6 +29,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
 }) {
   const [step, setStep] = useState<Step>(initialDraft ? 'review' : 'start');
   const [capped, setCapped] = useState(initialCapped);
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<PendingDraft | null>(initialDraft ?? null);
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
   const [sent, setSent] = useState<{ studentId: string; name: string }[]>([]);
@@ -94,9 +95,10 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       <Pressable accessibilityRole="button" accessibilityLabel="Record instead" disabled={typing} onPress={() => setStep('start')} style={s.link}><Text style={s.linkText}>Record instead</Text></Pressable>
     </View>
   </View>;
+  // Locked while recording or uploading: switching class then would re-key the screen and lose or mis-file the note.
   const chips = step === 'start' && onBatch && batches && batches.length > 1 ? <View style={s.chips}>
-    {batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} accessibilityState={{ selected: b.id === batchId }} aria-pressed={b.id === batchId}
-      onPress={() => { if (b.id !== batchId) onBatch(b.id); }} style={[s.chip, b.id === batchId && s.chipOn]}><Text style={[s.chipText, b.id === batchId && s.chipTextOn]}>{b.name}</Text></Pressable>)}
+    {batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} accessibilityState={{ selected: b.id === batchId, disabled: busy }} aria-pressed={b.id === batchId}
+      disabled={busy} onPress={() => { if (!busy && b.id !== batchId) onBatch(b.id); }} style={[s.chip, b.id === batchId && s.chipOn, busy && s.chipBusy]}><Text style={[s.chipText, b.id === batchId && s.chipTextOn]}>{b.name}</Text></Pressable>)}
   </View> : null;
   return <View style={s.box}>{header}{chips}
     {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
@@ -105,7 +107,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       <Text style={s.cardTitle}>Just talk. We split it by child.</Text>
       <Text style={s.body}>Up to 180 seconds. Audio is deleted when you approve or discard, and within 24 hours. Nothing reaches a parent until you approve.</Text>
       {step === 'making' ? <Text style={s.body}>Recording saved. Making a draft…</Text>
-        : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} />}
+        : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} onBusy={setBusy} />}
       <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable>
     </View>
   </View>;
@@ -114,7 +116,7 @@ const s = StyleSheet.create({
   box: { gap: 12 }, head: { gap: 4 }, h1: { color: c.white, fontSize: 22, fontWeight: '800' }, body: { color: c.muted, fontSize: 13, lineHeight: 20 },
   card: { gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.muted }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.muted, justifyContent: 'center' },
-  chipOn: { backgroundColor: c.white, borderColor: c.white }, chipText: { color: c.white, fontSize: 13, fontWeight: '700' }, chipTextOn: { color: c.black },
+  chipOn: { backgroundColor: c.white, borderColor: c.white }, chipBusy: { opacity: 0.5 }, chipText: { color: c.white, fontSize: 13, fontWeight: '700' }, chipTextOn: { color: c.black },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 }, grow: { flex: 1, gap: 2 },
   note: { padding: 12, borderRadius: 12, fontSize: 13, lineHeight: 20, overflow: 'hidden', color: c.black }, ok: { backgroundColor: '#9fe6b8' }, warn: { backgroundColor: '#f2d27a' },
   pill: { fontSize: 11.5, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, overflow: 'hidden', color: c.black }, pillOk: { backgroundColor: '#9fe6b8' }, pillHeld: { backgroundColor: '#f2d27a' },
