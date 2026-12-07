@@ -142,6 +142,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouObservations, setNeedsYouObservations] = useState<Observation[]>([]);
   const [needsYouRecipients, setNeedsYouRecipients] = useState<Recipient[]>([]);
   const [needsYouInvoices, setNeedsYouInvoices] = useState<Invoice[]>([]);
+  const [feesFromOverdue, setFeesFromOverdue] = useState(false); // QA-PC-006/008: Needs you opens Fees on Overdue.
   const [needsYouError, setNeedsYouError] = useState<string | null>(null);
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
@@ -200,15 +201,17 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   }, [screen, formDirty, formBusy, menuView]);
   if (crash) throw new Error('Controlled development render failure');
 
-  function navigate(next: Screen) {
-    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return; }
+  function navigate(next: Screen): boolean {
+    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
     setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
-    if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
-    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
+    if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
+    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
     if (next !== 'Listing') setListingSection('listing');
+    setFeesFromOverdue(false);
     setScreen(next); setNotice('');
+    return true;
   }
   // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
   function openMenuRow(row: MenuRow) {
@@ -299,7 +302,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               observations={needsYouObservations}
               recipients={needsYouRecipients}
               invoices={needsYouInvoices}
-              onPressFees={() => navigate('Fees')}
+              onPressFees={() => { if (navigate('Fees')) setFeesFromOverdue(true); }}
               onPress={() => navigate('NeedsFeedback')}
               loading={needsYouLoading}
               error={needsYouError}
@@ -407,7 +410,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
           </View>
         </>) : screen === 'NeedsFeedback' && auth.academy ? <NeedsFeedbackList academy={auth.academy} students={needsYouStudents} enrolments={needsYouEnrolments} observations={needsYouObservations} recipients={needsYouRecipients}
-          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} initialFilter={feesFromOverdue ? 'Overdue' : 'All'} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>

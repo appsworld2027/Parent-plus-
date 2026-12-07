@@ -23,7 +23,7 @@ import { MoneyPanel } from './MoneyPanel';
 import { FeePlanVersionCard, PaymentSettingsForm, ReconciliationCard } from './MoneyScreens';
 import { addFeeFollowup, applyDueFeePlans, recordReminder } from './moneyService';
 import { reminderChannel } from './money';
-import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, recordedAtLabel, rowSubtitle, type FeeFilter } from './v3';
+import { FEE_FILTERS, billableForMonth, filterFeeRows, invoiceChip, invoiceTitle, dayLabel, methodLabel, monthChips, monthHeadline, monthLong, recordedAtLabel, rowSubtitle, type FeeFilter } from './v3';
 import { allMonthInvoices, executeFee, feeFailure, feeRejected, getInvoice, listInvoices, loadFeeContext, loadOpenDisputes, loadOverdueInvoices, setDispute } from './service';
 
 const pendingFees = createPendingFees(deviceStorage);
@@ -44,9 +44,10 @@ function MethodChips({ value, onChange, disabled }: { value: Method; onChange: (
       onPress={() => onChange(m)} style={[s.button, value !== m && s.soft, disabled && { opacity: 0.5 }]}><Text style={[s.buttonText, value !== m && s.softText]}>{m.toUpperCase()}</Text></Pressable>)}
   </View>;
 }
-export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onViewChange }: {
+// initialFilter (QA-PC-006/008): "N fees overdue" on Today opens Fees with the Overdue filter already selected.
+export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onViewChange, initialFilter = 'All' }: {
   academy: { id: string; timezone: string; name?: string }; owner: string; onDirtyChange: (dirty: boolean) => void;
-  onBusyChange: (busy: boolean) => void; onViewChange: () => void;
+  onBusyChange: (busy: boolean) => void; onViewChange: () => void; initialFilter?: FeeFilter;
 }) {
   const today = localParts(new Date().toISOString(), academy.timezone).date;
   const [filterMonth, setFilterMonth] = useState(today.slice(0, 7));
@@ -60,7 +61,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
   const [invMonth, setInvMonth] = useState(nextMonth(today.slice(0, 7)).slice(0, 7));
   const [invExisting, setInvExisting] = useState<Invoice[] | null>(null);
   const [bulk, setBulk] = useState<{ month: string; rows: { id: string; student: string; batch: string; amount: number }[]; total: number } | null>(null);
-  const [feeFilter, setFeeFilter] = useState<FeeFilter>('All');
+  const [feeFilter, setFeeFilter] = useState<FeeFilter>(initialFilter);
   const [collectTarget, setCollectTarget] = useState<StudentFee | null>(null);
   const [form, setForm] = useState<'payment' | 'reverse' | null>(null);
   const [disputes, setDisputes] = useState<Set<string>>(new Set()), [disputeAvailable, setDisputeAvailable] = useState(true), [disputeFailed, setDisputeFailed] = useState(false);
@@ -314,7 +315,7 @@ export function FeesScreen({ academy, owner, onDirtyChange, onBusyChange, onView
 ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confirmation.kind === 'payment' || confirmation.kind === 'collection') ? 'Confirm you received this money outside the app. This is a manual record.' : 'This changes records only. No money is moved and no refund is made.'}` : ''}
       confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setConfirmation(null)}
       onConfirm={() => { if (confirmation) void run({ version: 1, owner, academy: academy.id, operation: confirmation }); }} />
-    <ConfirmDialog visible={!!bulk} title="Create these invoices?" message={bulk ? `${bulk.rows.length} invoice${bulk.rows.length === 1 ? '' : 's'} for ${bulk.month}, ${formatFee(bulk.total)} in total. Amounts are fixed once created. No payment request is sent.` : ''}
+    <ConfirmDialog visible={!!bulk} title="Create these invoices?" message={bulk ? `${bulk.rows.length} invoice${bulk.rows.length === 1 ? '' : 's'} for ${monthLong(bulk.month)}, ${formatFee(bulk.total)} in total. Amounts are fixed once created. No payment request is sent.` : ''}
       confirmLabel="Confirm fee save" cancelLabel="Keep editing" busy={busy} onCancel={() => setBulk(null)} onConfirm={() => { if (bulk) void runBulk(bulk); }} />
     <ConfirmDialog visible={discard} title="Discard unsaved fee entries?" message="This form is only on this screen. Keep editing to retain it, or discard it to go back."
       confirmLabel="Discard fee entries" cancelLabel="Keep editing" onConfirm={closeForm} onCancel={() => setDiscard(false)} />
@@ -362,7 +363,8 @@ ${confirmation.kind === 'invoice' ? 'The amount is fixed once created.' : (confi
       <Button label="Back to fees" soft onPress={() => setView('list')} />
     </> : view === 'create' ? <>
       <View style={s.monthRow}>{monthChips(nextMonth(today.slice(0, 7))).map(chip => <Chip key={chip.month} label={chip.label} selected={invMonth === chip.month} disabled={disabled}
-        onPress={() => { setInvMonth(chip.month); setInvExisting(null); }} />)}</View>
+        onPress={() => { if (chip.month !== invMonth) { setInvMonth(chip.month); setInvExisting(null); } }} />)}</View>
+      <Text testID="monthly-month" style={s.title}>Invoices for {monthLong(invMonth)}</Text>
       <View style={s.card}>
         {!billable ? <Text style={s.body}>Loading invoices for this month…</Text> : <>
           <Text testID="monthly-summary" style={s.title}>{billable.rows.length} invoice{billable.rows.length === 1 ? '' : 's'} · {formatFee(billable.total)}</Text>
