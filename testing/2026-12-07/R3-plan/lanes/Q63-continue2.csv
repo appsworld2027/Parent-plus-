@@ -1,0 +1,57 @@
+order,test_id,feature,area,app,priority,test_type,needs_screenshot,kind,current_status,current_reason
+1,makeup-classes-V4-S-35,makeup-classes,Coach Plus,Coach,P0,Functional,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+2,teaching-path-X-014,teaching-path,Coach Plus,Coach,P0,Failure/Recovery,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+3,teaching-path-X-017,teaching-path,Coach Plus,Coach,P0,Failure/Recovery,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+4,makeup-classes-SC-002,makeup-classes,Coach Plus,Coach,P1,Negative + boundary,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+5,makeup-classes-SC-006,makeup-classes,Coach Plus,Coach,P1,Failure/recovery + concurrency,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+6,makeup-classes-SC-007,makeup-classes,Coach Plus,Coach,P1,Failure/recovery,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+7,makeup-classes-SC-008,makeup-classes,Coach Plus,Coach,P1,Empty state,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+8,makeup-classes-SC-010,makeup-classes,Coach Plus,Coach,P1,Boundary,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+9,repeating-classes-SC-004,repeating-classes,Coach Plus,Coach,P1,Boundary + negative,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+10,repeating-classes-SC-005,repeating-classes,Coach Plus,Coach,P1,Boundary,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+11,repeating-classes-SC-008,repeating-classes,Coach Plus,Coach,P1,Failure/recovery,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+12,repeating-classes-SC-009,repeating-classes,Coach Plus,Coach,P1,Failure/recovery,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+13,repeating-classes-SC-010,repeating-classes,Coach Plus,Coach,P1,Empty state,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+14,teaching-path-SC-012,teaching-path,Coach Plus,Coach,P1,Browser (fixture backend),yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+15,teaching-path-SC-015,teaching-path,Coach Plus,Coach,P1,Browser (fixture backend),yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+16,teaching-path-SC-024,teaching-path,Coach Plus,Coach,P1,Browser (fixture backend),yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+17,teaching-path-SC-039,teaching-path,Coach Plus,Coach,P1,Unit+Browser (fixture backend),yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+18,venue-reschedule-history-SC-003,venue-reschedule-history,Coach Plus,Coach,P1,Negative,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+19,venue-reschedule-history-SC-008,venue-reschedule-history,Coach Plus,Coach,P1,Failure/recovery + concurrency,yes,continue Q53 (blocked),NOT RUN,round 3 budget: not reached by Q53
+20,class-instructor-X-011,class-instructor,Coach Plus,Coach,P1,Database/Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+21,class-instructor-X-013,class-instructor,Coach Plus,Coach,P1,Concurrency,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+22,class-instructor-X-015,class-instructor,Coach Plus,Coach,P1,Failure/Recovery,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+23,class-instructor-X-018,class-instructor,Coach Plus,Coach,P1,UI state,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+24,class-instructor-X-020,class-instructor,Coach Plus,Coach,P1,Accessibility,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+25,makeup-classes-CP11.4-B,makeup-classes,Coach Plus,Coach,P1,Boundary,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+26,makeup-classes-Q7-001,makeup-classes,Coach Plus,Coach,P1,Security,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+27,makeup-classes-Q7-002,makeup-classes,Coach Plus,Coach,P1,Performance,no,continue Q53 (notrun),NOT RUN,"round 3 budget: not reached by Q53 (screen part measured, action not timed)"
+28,makeup-classes-Q7-003,makeup-classes,Coach Plus,Coach,P1,Wording,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+29,makeup-classes-Q7-004,makeup-classes,Coach Plus,Coach,P1,Regression,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+30,makeup-classes-SC-005-V2,makeup-classes,Coach Plus,Coach,P1,Data integrity,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+31,makeup-classes-SC-011,makeup-classes,Coach Plus,Coach,P1,Preview,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+32,makeup-classes-SC-012,makeup-classes,Coach Plus,Coach,P1,Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+33,repeating-classes-Q7-001,repeating-classes,Coach Plus,Coach,P1,Permissions,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+34,repeating-classes-Q7-003,repeating-classes,Coach Plus,Coach,P1,Security,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+35,repeating-classes-Q7-004,repeating-classes,Coach Plus,Coach,P1,Performance,no,continue Q53 (notrun),NOT RUN,"round 3 budget: not reached by Q53 (screen part measured, action not timed)"
+36,repeating-classes-Q7-005,repeating-classes,Coach Plus,Coach,P1,Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+37,repeating-classes-Q7-006,repeating-classes,Coach Plus,Coach,P1,Wording,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+38,repeating-classes-Q7-007,repeating-classes,Coach Plus,Coach,P1,Regression,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+39,repeating-classes-SC-011,repeating-classes,Coach Plus,Coach,P1,Preview,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+40,repeating-classes-SC-012,repeating-classes,Coach Plus,Coach,P1,Concurrency (hosted),yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+41,teaching-path-SC-026,teaching-path,Coach Plus,Coach,P1,Browser (fixture backend),yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+42,teaching-path-X-011,teaching-path,Coach Plus,Coach,P1,Database/Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+43,teaching-path-X-013,teaching-path,Coach Plus,Coach,P1,Concurrency,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+44,teaching-path-X-015,teaching-path,Coach Plus,Coach,P1,Failure/Recovery,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+45,teaching-path-X-016,teaching-path,Coach Plus,Coach,P1,Database/Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+46,teaching-path-X-018,teaching-path,Coach Plus,Coach,P1,UI state,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+47,teaching-path-X-022,teaching-path,Coach Plus,Coach,P1,Accessibility,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+48,teaching-path-X-025,teaching-path,Coach Plus,Coach,P1,Compatibility,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+49,teaching-path-X-028,teaching-path,Coach Plus,Coach,P1,Observability,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+50,venue-reschedule-history-Q7-003,venue-reschedule-history,Coach Plus,Coach,P1,Integration,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+51,venue-reschedule-history-Q7-004,venue-reschedule-history,Coach Plus,Coach,P1,Wording,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+52,venue-reschedule-history-Q7-005,venue-reschedule-history,Coach Plus,Coach,P1,Regression,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+53,venue-reschedule-history-SC-009,venue-reschedule-history,Coach Plus,Coach,P1,Preview,yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+54,venue-reschedule-history-SC-010,venue-reschedule-history,Coach Plus,Coach,P1,Browser (fixture backend has no trigger),yes,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+55,class-instructor-X-019,class-instructor,Coach Plus,Coach,P2,Performance,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
+56,teaching-path-X-021,teaching-path,Coach Plus,Coach,P2,Performance,no,continue Q53 (notrun),NOT RUN,round 3 budget: not reached by Q53
