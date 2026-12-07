@@ -1,5 +1,6 @@
 import { pickSpotlight, type SpotlightRow } from '../today/spotlight';
 import type { Marks } from '../classes/model';
+import { hasPhone } from '../support/phoneRule';
 
 // One-minute class close and share kit (Coach Plus slice C). Pure rules: no storage, no network.
 export const MAX_UPDATE = 500, MAX_NOTICE = 3;
@@ -34,11 +35,8 @@ const whole = (text: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${e
 // QA-DEF-3602: an unfilled template value ("{item}") or a phone number never goes out in a group update.
 export const TEMPLATE_GAP = 'Fill in the missing template value (the part in curly brackets) before you share.';
 export const UPDATE_PHONE = 'Remove phone numbers from the class update. Families reach you in the app.';
-// Same rule as support cases and the server (P102 #353): Indian mobile shape only (+91/91/0, 10 digits from 6-9 as 10, 5+5, 3+3+4,
-// 4+3+3 or single spaced digits); full-width, Devanagari, Bengali and Tamil digits count. Dates, amounts and number lists pass.
-const PHONE_SHAPE = /(^|[^0-9])(\+?91[ -]?|0[ -]?)?([6-9][0-9]{9}|[6-9][0-9]{4}[ -][0-9]{5}|[6-9][0-9]{2}[ -][0-9]{3}[ -][0-9]{4}|[6-9][0-9]{3}[ -][0-9]{3}[ -][0-9]{3}|[6-9]( [0-9]){9})([^0-9]|$)/;
-const asciiDigits = (t: string) => [...t].map(ch => { const cp = ch.codePointAt(0)!; for (const z of [0xFF10, 0x0966, 0x09E6, 0x0BE6]) if (cp >= z && cp <= z + 9) return String(cp - z); return ch; }).join('');
-const hasPhone = (t: string) => PHONE_SHAPE.test(asciiDigits(t));
+// QA-DEF-3602: the shared phone rule (src/support/phoneRule.ts), identical to the server's coach_private.text_has_phone (P102 #353).
+// Class updates have no server check, so this must never be narrower than the server rule (P28 review of #380).
 const BLOCKED = 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
 // `childNames` = every child in the academy. `allowed` = the exact academy and class names: those phrases are removed before
 // checking, so they never exempt a child who happens to share a word with them.
