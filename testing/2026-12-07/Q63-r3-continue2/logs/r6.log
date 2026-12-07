@@ -1,0 +1,11 @@
+3 classes will be created | 2026-12-15 · 17:00 to 18:00 | 2026-12-22 · 17:00 to 18:00 | 2026-12-29 · 17:00 to 18:00 | Create 3 classes | Class proposed · answer by 2026-12-14
+create: 2 classes created in Saturday U12. 1 could not be saved: Could not save a class.. Preview again to add only the missing ones.
+14:29:10.134 REQ GET /rest/v1/class_sessions 
+14:29:10.443 DONE 200 /rest/v1/class_sessions [{"batch_id":"3c39abdd-171a-4235-baf4-c964f4f90d08","starts_at":"2026-12-28T11:30:00+00:00"}, 
+ {"batch_id":"3c39abdd-171a-4235-baf4-c964f4f90d08","starts_at":"2026-12-21T11:30:00+00:00"}]
+14:29:13.190 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","target_session":"1aa4954f-13c3-407b-b71b-367d799de4f4","target_batch":"3c39abdd-171a-4235-baf4-c964f4f90d08","begins_at":"2026-12-15T11:30:00.
+14:29:13.513 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","target_session":"ba407bd3-79e9-43c1-9a8b-5b0916fa6726","target_batch":"3c39abdd-171a-4235-baf4-c964f4f90d08","begins_at":"2026-12-22T11:30:00.
+14:29:13.508 DONE 200 /rest/v1/rpc/save_class_session "1aa4954f-13c3-407b-b71b-367d799de4f4"
+14:29:13.517 DONE 500 /rest/v1/rpc/save_class_session {"message":"boom"}
+14:29:13.524 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","target_session":"673b28b0-c8dd-4b9e-b204-cafc81d59ac3","target_batch":"3c39abdd-171a-4235-baf4-c964f4f90d08","begins_at":"2026-12-29T11:30:00.
+14:29:13.839 DONE 200 /rest/v1/rpc/save_class_session "673b28b0-c8dd-4b9e-b204-cafc81d59ac3"

@@ -1,0 +1,7 @@
+load avg before 2.66
+controls: ["Monday","Tuesday","Start time=16:00","End time=17:00","Starting from=2026-12-07","Generate up to=2027-01-25","Preview dates"]
+Mon pressed false Tue false
+preview ready in 1397 ms
+1 class will be created | Create 1 class
+create confirmed in 849 ms
+load avg after 2.66

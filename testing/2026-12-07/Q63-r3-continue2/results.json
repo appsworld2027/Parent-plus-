@@ -1,0 +1,186 @@
+{
+ "makeup-classes-V4-S-35": {
+  "status": "FAIL",
+  "reason": "Full-class refusal wording differs from the v4 scenario, and the coach list has no Accepted or Completed state for a parent-accepted request.",
+  "actual": "Parent (API, own token) request_makeup on an excused child: 200; second request refused (\"A make-up was already requested for this class\"); another family's child refused 403 \"Not available\". Coach added a make-up class 8/8 (button \"Propose ... Full, 8 of 8\" disabled) and 7/8, proposed 7/8 (\"Proposed. The family sees it in the app only.\"; \"answer by 2026-12-14\"). Coach accepting for the parent: 403; anon 401. Parent accept #1: 200 true; accept #2 when the class was then 8/8: 400 \"That class is full\" (spec: \"The last place is taken. Propose another class.\"); accept again 400 \"There is nothing to accept\". Attendance rows byte-identical (present/absent/excused) after accept and after completion. Accepted requests disappear from the coach \"Make-up requests\" list (only \"proposed\" rows shown), so Accepted and Completed pills are not visible; expired-proposal acceptance not run (needs clock past 14 Dec, not controllable). No parent screen to request or accept exists, so the path was driven by the app REST calls with the parent token.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-V4-S-35--01-slots-full-and-7of8.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-V4-S-35--02-proposed.png;testing/2026-12-07/Q63-r3-continue2/logs/m1.log;testing/2026-12-07/Q63-r3-continue2/logs/m2.log;testing/2026-12-07/Q63-r3-continue2/logs/m3.log",
+  "issue": "QA-DEF-6301",
+  "vp": "390x844"
+ },
+ "makeup-classes-CP11.4-B": {
+  "status": "FAIL",
+  "reason": "The refusal text is \"That class is full\", not the prototype text \"The last place is taken. Propose another class.\"",
+  "actual": "Proposed class 7/8 to request A, then request B took the last place (8/8); parent accept for A refused with HTTP 400 \"That class is full\"; the class was not over-filled (booked count stayed 8/8). Coach button for a full class shows \"Full, 8 of 8\" and is disabled. Wording differs from prototype.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-CP11.4-B--01-slots-full-and-7of8.png;testing/2026-12-07/Q63-r3-continue2/logs/m3.log",
+  "issue": "QA-DEF-6301",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-005-V2": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Offer to Kiara (absent-then-cancelled class): Offered, yes logged (\"Kiara Test's family said yes.\"), button \"Make-up done for Kiara Test\" appears only after yes; completion before yes refused 400 \"The family has not said yes\"; completing twice refused. Original attendance rows (present/absent/excused) and the class rows unchanged after completion (REST read). Accept refused for a full class (see V4-S-35).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-005-V2--01-slots-full-and-7of8.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-005-V2--02-after-accept.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-005-V2--03-family-yes-then-done-button.png;testing/2026-12-07/Q63-r3-continue2/logs/m3.log;testing/2026-12-07/Q63-r3-continue2/logs/m5.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-002": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Blank time: \"Enter a day and time for the make-up.\"; field caps typing at 120 characters and 120 chars offers OK; RPC 121 and blank refused 400 \"Time must be 1 to 120 characters\"; present child on an excused class, absent child, a held class with no excused mark, and a student from another batch each refused 400 (\"Only excused students or cancelled classes can have a make-up\", \"Student is not in this batch\"); duplicate offer refused.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-002--01-offer-refusals.png;testing/2026-12-07/Q63-r3-continue2/logs/m4.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-006": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Route 500 on offer_makeup: \"Could not save the make-up offer. It may already exist.\" and the typed time \"Sunday 5 pm (Q63)\" stayed in the field; retry then created one offer; a double tap sent exactly one offer_makeup call (calls=1) and one record exists.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-006--01-failed-offer-keeps-time.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-006--02-after-double-tap.png;testing/2026-12-07/Q63-r3-continue2/logs/m5.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-007": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "With the make-up reads failing the card shows \"Make-up classes could not be loaded. Nothing was changed.\" with a \"Try again\" button (also for Make-up requests); after the fault was removed Try again showed the candidates again; no write calls were made.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-007--01-load-failed.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-007--02-after-try-again.png;testing/2026-12-07/Q63-r3-continue2/logs/m6.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-008": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "A batch with no missed classes shows \"No missed classes to make up.\"",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-008--01-empty.png;testing/2026-12-07/Q63-r3-continue2/logs/m6.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-010": {
+  "status": "PASS",
+  "reason": "Row text says 30 rows; code caps at 60 (MAX_CANDIDATES, review fix) and says so on screen; cap itself not reached on hosted (needs more than 60 candidates).",
+  "actual": "Big academy Batch 02: 33 candidate buttons, all dated 2026-10-27..2026-12-01 (45-day cutoff 2026-10-23), no cap note; offers already made (Kiara, Ria, Aarav on my academy) are shown as offers, not again as candidates. A class that is older than a student's enrolment start is not offered (own academy, classes 23-24 Oct). The 30-row figure in the scenario text is stale against the code (60).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-010--02-big-batch02-window.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-010--01-45-day-window.png;testing/2026-12-07/Q63-r3-continue2/logs/mk10b.log;testing/2026-12-07/Q63-r3-continue2/logs/mk11.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-Q7-001": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Script text offered as the make-up time is stored and shown as plain text, no dialog fired; 5,000 chars refused 400 \"Time must be 1 to 120 characters\"; SQL quote text stored as text; another academy's coach: offer/slot/propose 403 \"Not available\", reads return []; anon 401; direct table write by coach 403; coach cannot accept (403), anon accept 401.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-Q7-001--01-script-shown-as-text.png;testing/2026-12-07/Q63-r3-continue2/logs/m8.log;testing/2026-12-07/Q63-r3-continue2/logs/m7.log;testing/2026-12-07/Q63-r3-continue2/logs/m3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-Q7-002": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Large academy Batch 02 (500 students), unthrottled, load average 2.15: batch screen with make-up card usable in 0.80-0.89 s (limit 3 s); Add make-up class confirmed in 0.89 s (limit 2 s). Earlier run at load 12.7/7.1 also within limit but not used. Fast 3G not required by the row.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-Q7-002--01-big-batch02-makeup-added.png;testing/2026-12-07/Q63-r3-continue2/logs/b1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-004": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "No day: \"Pick at least one day.\"; bad date: \"Enter the start date as YYYY-MM-DD.\"; 25:00: \"Enter times as HH:MM, for example 16:00.\"; end before or equal start: \"Class end must be after its start.\"; 0 weeks: \"Generate up to must be on or after the start date.\"; 13 weeks: \"Choose a Generate up to date within 12 weeks of the start.\"; malformed until refused; 5 requests seen during validation were reads only, no classes created. Room over 100 characters refused by the server (400 \"Check class details\" at 101 characters, see sec2.log).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-004--01-refusals.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-004--02-13-weeks-refused.png;testing/2026-12-07/Q63-r3-continue2/logs/r1.log;testing/2026-12-07/Q63-r3-continue2/logs/r2.log;testing/2026-12-07/Q63-r3-continue2/logs/sec2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-005": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "12 weeks (83 days): \"12 classes will be created\" and 12 dates listed 14 Dec 2026 to 1 Mar 2027 with \"Create 12 classes\"; 1 week: \"1 class will be created\". 13 weeks refused.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-005--01-12-weeks-preview.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-005--02-1-week-preview.png;testing/2026-12-07/Q63-r3-continue2/logs/r2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-008": {
+  "status": "PASS",
+  "reason": "Minor wording: message ends with a double full stop (\"Could not save a class..\").",
+  "actual": "Route 500 on the second save_class_session: \"2 classes created in Saturday U12. 1 could not be saved: Could not save a class.. Preview again to add only the missing ones.\"; retry preview listed only the missing date and created 1; SQL/REST read shows no duplicate sessions.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-008--01-partial-failure.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-008--02-retry-only-missing.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-008--03-retry-preview-only-missing.png;testing/2026-12-07/Q63-r3-continue2/logs/r3.log;testing/2026-12-07/Q63-r3-continue2/logs/r4.log;testing/2026-12-07/Q63-r3-continue2/logs/r6.log;testing/2026-12-07/Q63-r3-continue2/logs/r7.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-009": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "With the existing-class lookup request failing, Preview shows a message and creates nothing (0 write requests).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-009--01-lookup-failed.png;testing/2026-12-07/Q63-r3-continue2/logs/r3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-010": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "One week where the date already has a class: \"No classes to create. Nothing new: they already exist or fall on holidays.\" plus \"Skipped: 2026-12-14 (already scheduled)\"; no Create button.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-010--01-all-skipped.png;testing/2026-12-07/Q63-r3-continue2/logs/r8.log;testing/2026-12-07/Q63-r3-continue2/logs/r5.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-001": {
+  "status": "PASS",
+  "reason": "Assistant coach (staff) role was not created for this row; refusal shown for parent, other-academy coach and signed-out caller.",
+  "actual": "Owner save_class_session 200. Parent token 403 \"Workspace unavailable\"; coach of another academy 403 \"Workspace unavailable\"; anon 401 \"permission denied for function save_class_session\"; parent direct insert into class_sessions 403; other academy cannot read my sessions ([]). No URL route exists for the form (it is inside the batch screen).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/sec2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-003": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Room text \"<script>alert(1)</script>\" and \"' OR 1=1 --\" saved (200) and shown as plain text in the Schedule (17:00-18:00 line), 0 dialogs; 101 and 5,000 characters refused 400 \"Check class details\"; other academy coach and parent saving into my batch refused 403. The repeat form itself has no free-text field (days, times, dates only), so the room text was entered through the same save_class_session call the repeat uses.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-003--01-script-room-as-text.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-003--02-sql-room-as-text.png;testing/2026-12-07/Q63-r3-continue2/logs/sec2.log;testing/2026-12-07/Q63-r3-continue2/logs/sec3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-004": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Large academy Batch 02 (500 students, 20 batches), unthrottled, load average 2.2-2.7: batch screen with the repeat card usable in 0.80-0.89 s; Preview dates 1.4 s; Create 1 class confirmed in 0.85 s (limit 2 s).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-004--01-big-batch02-create.png;testing/2026-12-07/Q63-r3-continue2/logs/b2.log;testing/2026-12-07/Q63-r3-continue2/logs/b1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-005": {
+  "status": "PASS",
+  "reason": "No notice goes to families for new classes: the contract lists that as Out (RC, \"sending a message for new classes\"), the prototype repeating screen has none.",
+  "actual": "Created 2 Monday classes (14 and 21 Dec 10:00) for Sunrise Under-10: they appear once each in the coach Schedule (\"Sunrise Under-10 | Scheduled | Instructor: Anil Instructor Test\") and in the connected parent app when the class date 2026-12-14 is chosen (\"2026-12-14 04:30 UTC \u00b7 scheduled\"). The parent Home does not list upcoming classes on its own and shows times in UTC.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-005--01-sunrise-created.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-005--02-in-schedule.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-005--04-parent-date-14-dec.png;testing/2026-12-07/Q63-r3-continue2/logs/rp1.log;testing/2026-12-07/Q63-r3-continue2/logs/rp3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-006": {
+  "status": "PASS",
+  "reason": "Minor typo: partial-failure message ends \"Could not save a class..\" (QA-DEF-6302, S4).",
+  "actual": "Copy read: \"Repeat a class weekly / Preview first. Retrying creates no duplicates.\" (matches prototype sub-title), Days, Start, End, Starting from, Generate up to, Preview dates, \"N classes will be created\", \"Skipped: <date> (already scheduled)\", \"No classes to create. Nothing new: they already exist or fall on holidays.\", refusal texts listed under SC-004. No internal ids, no blame. Prototype title is \"Repeating schedule\"; app title \"Repeat a class weekly\".",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-006--01-form-copy.png;testing/2026-12-07/Q63-r3-continue2/logs/rp4.log;testing/2026-12-07/Q63-r3-continue2/logs/r1.log",
+  "issue": "QA-DEF-6302",
+  "vp": "390x844"
+ },
+ "repeating-classes-Q7-007": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Journey repeated end to end on this build: validation refusals, 12-week and 1-week previews, partial failure with retry creating only the missing class, lookup failure creating nothing, all-skipped empty state, create 2 classes for Sunrise. No regression found against the earlier fixed schedule defects.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-008--02-retry-only-missing.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-Q7-005--01-sunrise-created.png;testing/2026-12-07/Q63-r3-continue2/logs/r4.log;testing/2026-12-07/Q63-r3-continue2/logs/rp1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-011": {
+  "status": "PASS",
+  "reason": "Parent view is the class-date lookup in the Parent app (times in UTC); no upcoming-classes list.",
+  "actual": "Hosted journey: preview, create 2 Sunrise classes (14 and 21 Dec), they appear in the Schedule tab and the connected parent sees the 14 Dec class by choosing the class date.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-011--01-sunrise-created.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-011--02-in-schedule.png;testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-011--04-parent-date-14-dec.png;testing/2026-12-07/Q63-r3-continue2/logs/rp1.log;testing/2026-12-07/Q63-r3-continue2/logs/rp3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "repeating-classes-SC-012": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Two save_class_session calls for the same batch and start at the same time (different ids, own token): one 200, the other 409 23505 duplicate key (academy_id, batch_id, starts_at); one class exists at 2027-02-11 17:00 IST.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-012--01-one-class-after-parallel-create.png;testing/2026-12-07/Q63-r3-continue2/logs/sec2.log",
+  "issue": "",
+  "vp": "390x844"
+ }
+}

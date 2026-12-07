@@ -1,0 +1,3 @@
+# Q63 round 3 continue2 (schedule continuation rows)
+Target: https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app = Vercel Preview dpl_9wmCyTye51F1PVqx1tZukrua6yo8 (MM c29fc28f). Checked: HTTP 200, page title "Coach Plus", e-mail/password sign-in screen. Lane started 2026-12-07 14:11 UTC; this continuation resumed 16:43 UTC. (work in progress, see end of file for final counts)
+Accounts (fictional): qa-r3-q63-coach@example.test (academy "Fictional R3 Q63 Studio"), qa-r3-q63-parent@example.test (Priya Q63 Test, child Ria Test), qa-r3-q63-coach2@example.test ("Fictional R3 Q63 Other Studio", other-academy probes). Big academy sign-in read inside the script only; writes limited to Q44 Big Batch 02 (one make-up class added twice, one repeating class created).
