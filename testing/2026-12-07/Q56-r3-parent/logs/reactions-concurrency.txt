@@ -1,0 +1,6 @@
+round 0: 204  | 204  | 204 
+rows: [{"handoff_id":"aadf4f76-e6ca-4ddf-a3c8-7e0bd06662d3","parent_user_id":"a7ffe971-234e-4254-a8a8-7b7c627aa668","academy_id":"561163d0-2a7d-4d0e-91ca-7899e106dc55","reaction":"helpful","reacted_at":"2026-12-07T12:54:55.976376+00:00"}]
+round 1: 204  | 204  | 204 
+rows: [{"handoff_id":"aadf4f76-e6ca-4ddf-a3c8-7e0bd06662d3","parent_user_id":"a7ffe971-234e-4254-a8a8-7b7c627aa668","academy_id":"561163d0-2a7d-4d0e-91ca-7899e106dc55","reaction":"will_try","reacted_at":"2026-12-07T12:54:58.205617+00:00"}]
+round 2: 204  | 204  | 204 
+rows: [{"handoff_id":"aadf4f76-e6ca-4ddf-a3c8-7e0bd06662d3","parent_user_id":"a7ffe971-234e-4254-a8a8-7b7c627aa668","academy_id":"561163d0-2a7d-4d0e-91ca-7899e106dc55","reaction":"helpful","reacted_at":"2026-12-07T12:54:59.182197+00:00"}]

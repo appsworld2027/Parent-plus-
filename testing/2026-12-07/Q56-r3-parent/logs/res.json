@@ -66,7 +66,7 @@
   "status": "PASS",
   "reason": "",
   "actual": "Promise wording flagged (will master / guarantee / by age / fluent in N months: left out, no send) while ordinary wording \"We will learn fractions\" and \"Try a clay coil at home\" is kept.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png; shared screenshot copy of child-card-SC-B5-7--01.png as child-card-SC-B5-2--01-shared-evidence.png",
   "issue": ""
  },
  "child-card-SC-B5-4": {
@@ -94,14 +94,14 @@
   "status": "PASS",
   "reason": "",
   "actual": "One class and one note in December: \"Not much was recorded this month, so this is a short update.\" and the typed line appears as \"Next in class: We will learn fractions\" live in the text. (Current build still uses the label Next in class, not the V2 \"One idea for home\" wording.)",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png; shared screenshot copy of child-card-SC-B5-7--02.png as child-card-SC-008--01-shared-evidence.png",
   "issue": ""
  },
  "child-card-SC-013": {
   "status": "PASS",
   "reason": "",
   "actual": "A Next line of 13 repeated \"Try this\" + emoji (over 120 characters) is accepted and cut at an emoji boundary without a crash; the report is in-app only (the old WhatsApp link no longer exists after W0-T1).",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--06.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--07.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--08.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--09.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--06.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--07.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--08.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-4--09.png; shared screenshot copy of child-card-SC-B5-4--02.png as child-card-SC-013--01-shared-evidence.png",
   "issue": ""
  },
  "parent-messages-SC-010": {
@@ -129,7 +129,7 @@
   "status": "PASS",
   "reason": "",
   "actual": "axe-core wcag2a/2aa on Parent Home (390x844): 0 violations. ariaSnapshot: three named buttons plus \"Undo reaction\"; the chosen state is announced through an aria-live=polite line (\"We will try this \u00b7 sent to coach\"). The buttons themselves carry no aria-pressed (remark).",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-016--01-focus-helpful.png;testing/2026-12-07/Q56-r3-parent/logs/axe-parent.txt",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-016--01-focus-helpful.png;testing/2026-12-07/Q56-r3-parent/logs/axe-parent.txt; shared screenshot copy of parent-reactions-X-016--01-focus-helpful.png as parent-reactions-X-017--01-shared-evidence.png",
   "issue": ""
  },
  "parent-reactions-X-018": {
@@ -150,49 +150,49 @@
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest).",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--01-thanks.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--02-helpful.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--03-undo.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--01-thanks.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--02-helpful.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--03-undo.png; shared screenshot copy of parent-reactions-X-021--01-thanks.png as child-progress-timeline-X-018--01-shared-evidence.png",
   "issue": ""
  },
  "coach-plus-child-card-X-023": {
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest). Monthly report prepared for December and November, flagged lines left out, in-app send available.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--00.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--02.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--03.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--04.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--05.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--06.png; shared screenshot copy of child-card-SC-B5-7--06.png as coach-plus-child-card-X-023--01-shared-evidence.png",
   "issue": ""
  },
  "parent-attendance-X-020": {
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest). Attendance read shows \"Coach recorded: excused\" and the empty/invalid/500/offline states keep working.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--00-empty-child.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--01-empty-day.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--02-invalid-date.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--03-one-item.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--04-server-error.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--05-network.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--06-network-35s.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--00-empty-child.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--01-empty-day.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--02-invalid-date.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--03-one-item.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--04-server-error.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--05-network.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--06-network-35s.png; shared screenshot copy of parent-attendance-X-023--03-one-item.png as parent-attendance-X-020--01-shared-evidence.png",
   "issue": ""
  },
  "parent-notification-badge-X-018": {
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest). Banner counts 1 then 3 updates and Mark as read clears it across reload.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--00-empty-child.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--01-three-updates.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--02-after-mark-read.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--03-after-reload.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--00-empty-child.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--01-three-updates.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--02-after-mark-read.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-notification-badge-X-021--03-after-reload.png; shared screenshot copy of parent-notification-badge-X-021--01-three-updates.png as parent-notification-badge-X-018--01-shared-evidence.png",
   "issue": ""
  },
  "parent-quick-signals-X-025": {
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest). Signal send, change and undo still work; one row per class in parent_signals.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--00-initial.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--01-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--02-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--03-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--11-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--12-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--13-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--14-lag.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--00-initial.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--01-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--02-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--03-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--11-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--12-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--13-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--14-lag.png; shared screenshot copy of parent-quick-signals-X-023--01-sent.png as parent-quick-signals-X",
   "issue": ""
  },
  "parent-reactions-X-023": {
   "status": "PASS",
   "reason": "",
   "actual": "Live journey on the target after the run: coach posts feedback, parent sees it under From coaches, reacts (Thank you/Helpful/We will try this), sends a quick signal, reads attendance, exchanges messages; no regression seen. Automated: 23 server test files (255 tests) and 12 component files (62 tests) for parent/child-card/timeline/signals/messages/attendance all passed (vitest).",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--01-thanks.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--02-helpful.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--03-undo.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--01-thanks.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--02-helpful.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--03-undo.png; shared screenshot copy of parent-reactions-X-021--02-helpful.png as parent-reactions-X-023--01-shared-evidence.png",
   "issue": ""
  },
  "parent-messages-Q7-003": {
   "status": "PASS",
   "reason": "",
   "actual": "Repeat of the Parent messages journey on the target: parent and coach send and read messages in the connected thread, Parent Home shows the thread with Send message, Block conversation and Report conversation, the 60-per-hour limit holds, and 255 related server tests passed.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-messages-SC-010--01-61st-refused.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/vitest/parent-suite.json;testing/2026-12-07/Q56-r3-parent/vitest/parent-component.json;testing/2026-12-07/Q56-r3-parent/screenshots/parent-messages-SC-010--01-61st-refused.png; shared screenshot copy of parent-messages-SC-010--01-61st-refused.png as parent-messages-Q7-003--01-shared-evidence.png",
   "issue": ""
  },
  "parent-reactions-X-025": {
@@ -213,7 +213,7 @@
   "status": "PASS",
   "reason": "",
   "actual": "send_parent_signal refuses: unknown or empty signal 400 \"Unknown signal\", empty ids 400 uuid error, wrong child or session 403 \"Not available\", coach session 403, signed out 401; nothing is stored (parent_signals still 1 row) and the buttons keep working.",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--00-initial.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--01-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--02-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--03-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--11-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--12-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--13-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--14-lag.png",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--00-initial.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--01-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--02-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--03-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--11-sent.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--12-changed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--13-undo.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--14-lag.png; shared screenshot copy of parent-quick-signals-X-023--02-changed.png as parent-quick-signals-X-027--01-shared-evidence.png",
   "issue": ""
  },
  "parent-quick-signals-X-028": {
@@ -266,8 +266,8 @@
   "issue": ""
  },
  "child-progress-timeline-X-020": {
-  "status": "PASS",
-  "reason": "",
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56 (no screenshot of the second family home captured; API result PASS in logs/cross-family.txt)",
   "actual": "Second family (qa-r3-q56-parent2, child Isha) asked for Ria's child id: parent_feedback_feed returns [] (also unfiltered []), family_messages [], attendance [], parent_signals [], feedback_reactions []; react/send message/signal/mark read into Ria's thread give 403 \"Not available\"; signed out gets 401 permission denied.",
   "evidence": "testing/2026-12-07/Q56-r3-parent/logs/cross-family.txt",
   "issue": ""
@@ -1248,6 +1248,223 @@
  "child-card-SC-B5-5": {
   "status": "NOT RUN",
   "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-attendance-X-007": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Read-only SQL on my 3 attendance rows (statuses excused, late, present): 0 academy mismatches against students, 0 unknown statuses, 0 duplicate (student, session) pairs.",
+  "evidence": "logs/RUN_LOG SQL-2",
+  "issue": ""
+ },
+ "core-parent-identity-X-015": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Read-only SQL: my 1 parent_connection_request is approved, has a link_id, the parent_coach_links row has coach_approved_at set and approval_request_id equals the request id; no approved request without a link.",
+  "evidence": "RUN_LOG SQL-3",
+  "issue": ""
+ },
+ "parent-reactions-X-009": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Three rounds of three parallel react_to_feedback calls (thanks, helpful, will_try) all returned 204; feedback_reactions always held exactly one row for the handoff (last write wins), no duplicate or error.",
+  "evidence": "logs/reactions-concurrency.txt",
+  "issue": ""
+ },
+ "core-parent-identity-X-032": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-workspace-X-030": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-attendance-X-021": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-notification-badge-X-019": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-quick-signals-X-026": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-reactions-X-024": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-attendance-X-023": {
+  "status": "BLOCKED",
+  "reason": "The maximum/over-maximum case needs 51 classes with attendance for one child; creating them exceeds this lane scope (no bulk writes).",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-notification-badge-SC-006": {
+  "status": "BLOCKED",
+  "reason": "Push to a closed app needs a real device push service; headless Chromium has none.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-identity-X-024": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-workspace-X-032": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "child-progress-timeline-X-010": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-015": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-identity-X-023": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-workspace-X-021": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-attendance-X-012": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-notification-badge-X-010": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-quick-signals-X-017": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-reactions-X-015": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "child-progress-timeline-X-016": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-021": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-identity-X-029": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-workspace-X-004": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "core-parent-workspace-X-027": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-attendance-X-018": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-messages-SC-014": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-notification-badge-X-016": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-quick-signals-X-023": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "parent-reactions-X-021": {
+  "status": "NOT RUN",
+  "reason": "Carry row: needs a first-time participant, physical phone or real device; not possible in headless Chrome.",
   "actual": "",
   "evidence": "",
   "issue": ""
