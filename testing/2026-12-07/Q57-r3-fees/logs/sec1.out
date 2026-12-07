@@ -1,0 +1,24 @@
+have tokens: coach=true parent=true other-academy-coach=true base=true key=true
+anon GET fee_invoices?academy_id=eq.afe40642-62c2-473f-8120-e9a9e21ac -> 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.fee_invoices TO anon;","message":"permission denied 
+parent GET fee_invoices?academy_id=eq.afe40642-62c2-473f-8120-e9a9e21ac -> 200 []
+otherCoach GET fee_invoices?academy_id=eq.afe40642-62c2-473f-8120-e9a9e21ac -> 200 []
+owner GET fee_invoices?academy_id=eq.afe40642-62c2-473f-8120-e9a9e21ac -> 200 [{"id":"3ea254bd-626b-4609-9cf4-1d2eb9965970","amount_paise":150000}, {"id":"c3d3684b-fadb-4146-b681-49cf18e5f575","amount_paise":150000}, {"id":"0681bfc0-ef3d-4e18-b
+anon POST rpc/record_manual_fee_payment -> 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function record_manual_fee_payment"}
+parent POST rpc/record_manual_fee_payment -> 403 {"code":"42501","details":null,"hint":null,"message":"Invoice unavailable"}
+otherCoach POST rpc/record_manual_fee_payment -> 403 {"code":"42501","details":null,"hint":null,"message":"Invoice unavailable"}
+anon POST rpc/void_fee_invoice -> 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function void_fee_invoice"}
+parent POST rpc/void_fee_invoice -> 403 {"code":"42501","details":null,"hint":null,"message":"Invoice unavailable"}
+otherCoach POST rpc/void_fee_invoice -> 403 {"code":"42501","details":null,"hint":null,"message":"Invoice unavailable"}
+-- owner bad input
+owner POST rpc/record_manual_fee_payment -> 400 {"code":"22023","details":null,"hint":null,"message":"Check payment details"}
+owner POST rpc/record_manual_fee_payment -> 400 {"code":"22023","details":null,"hint":null,"message":"Check payment details"}
+owner POST rpc/record_manual_fee_payment -> 400 {"code":"22P02","details":null,"hint":null,"message":"invalid input syntax for type bigint: \"abc\""}
+owner POST rpc/record_manual_fee_payment -> 504 upstream request timeout
+owner POST rpc/record_manual_fee_payment -> 400 {"code":"22008","details":null,"hint":"Perhaps you need a different \"datestyle\" setting.","message":"date/time field value out of range: \"2026-13-45\""}
+-- owner on voided invoice
+owner POST rpc/record_manual_fee_payment -> 400 {"code":"22023","details":null,"hint":null,"message":"Check payment details"}
+-- SC-022 owner edit/delete issued invoice
+owner PATCH fee_invoices?id=eq.c3d3684b-fadb-4146-b681-49cf18e5f575 -> 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.fee_invoices TO authenticated;","message":"permissio
+owner PATCH fee_invoices?id=eq.c3d3684b-fadb-4146-b681-49cf18e5f575 -> 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT UPDATE ON public.fee_invoices TO authenticated;","message":"permissio
+owner DELETE fee_invoices?id=eq.c3d3684b-fadb-4146-b681-49cf18e5f575 -> 403 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT DELETE ON public.fee_invoices TO authenticated;","message":"permissio
+[end]
