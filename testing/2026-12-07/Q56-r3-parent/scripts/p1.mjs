@@ -1,0 +1,1 @@
+export default async function({parent:page,L,log}){ await page.reload({waitUntil:'networkidle'}); await page.getByRole('tab',{name:'Home'}).first().waitFor({timeout:30000}); await page.waitForTimeout(3000); log(await L.text(page,3000)); await L.shot(page,'setup','parent-connected'); }

@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ log(JSON.stringify(await L.buttons(page))); await page.getByText('Ria Q56 Test',{exact:true}).first().click(); await page.waitForTimeout(3000); log(await L.text(page,3000));log(JSON.stringify(await L.buttons(page))); }
