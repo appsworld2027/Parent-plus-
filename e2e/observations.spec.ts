@@ -12,14 +12,14 @@ async function compose(page: Page) {
   await page.getByRole('textbox', { name: 'Observation text', exact: true }).fill('Fictional child practised shaping a clay bowl.');
 }
 async function record(page: Page) {
-  await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
 }
 test('one tap saves reviewed student feedback privately and enables sharing without another save approval',async({page})=>{
  await compose(page);
- await page.getByRole('button',{name:'Save feedback',exact:true}).click();
+ await page.getByRole('button',{name:'Save',exact:true}).click();
  await expect(page.getByRole('button',{name:'Review WhatsApp message',exact:true})).toHaveCount(0);
- await expect(page.getByRole('button',{name:'Save feedback changes',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save',exact:true})).toBeVisible();
  expect(await page.evaluate(()=>window.__coachFixture.observations[0]?.status)).toBe('recorded');
  expect(await page.evaluate(()=>window.__coachFixture.calls.some(call=>call.includes('queue_parent_feedback')))).toBe(false);
  await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -36,7 +36,7 @@ test('private note autosaves locally, survives restart, records and retains immu
   await expect(page.getByRole('button', { name: 'Whole batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('Recent saved versions (up to 5)', { exact: true })).toBeVisible();
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Fictional corrected note about the same child.');
-  await page.getByRole('button', { name: 'Save feedback changes', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   await expect(page.getByTestId('action-feedback')).toContainText('Observation recorded in your workspace');
   await expect.poll(() => page.evaluate(() => window.__coachFixture.observations[0]?.revision)).toBe(2);
@@ -44,15 +44,17 @@ test('private note autosaves locally, survives restart, records and retains immu
   await page.screenshot({ path: info.outputPath('observation-recorded.png'), fullPage: true });
   expect(await page.evaluate(() => window.__coachFixture.observationRecipients[window.__coachFixture.observations[0].id].length)).toBe(1);
 });
-test('draft save is distinct from recording and widening an individual note needs confirmation', async ({ page }) => {
+test('one Save: a note left unsaved is kept as a draft, distinct from recording; widening an individual note needs confirmation', async ({ page }) => {
   await compose(page);
   await page.getByRole('button', { name: 'Whole batch', exact: true }).click();
   await expect(page.getByText('Change to a batch observation?', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Keep editing', exact: true }).click();
   await expect(page.getByRole('button', { name: 'One child · selected', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
-  expect(await page.evaluate(() => window.__coachFixture.observations[0].status)).toBe('draft');
+  await expect(page.getByRole('button', { name: 'Save draft to workspace', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(1);
+  await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Today', exact: true }).click(); // QA-PC-005: leaving keeps the unsaved note as a workspace draft
+  await expect.poll(() => page.evaluate(() => window.__coachFixture.observations[0]?.status)).toBe('draft');
   expect(await page.evaluate(() => window.__coachFixture.calls.filter(value => (value.includes('notification') || value.includes('message')) && !/\/rpc\/list_/.test(value)))).toEqual([]);
 });
 test('lost record response restores the confirmed server copy without duplicate history', async ({ page }) => {
@@ -87,8 +89,13 @@ test('failure retains draft and shows safe persistent feedback; sign-out warns a
 });
 test('changed server revision requires comparison and can copy device text to a new draft', async ({ page }) => {
   await compose(page);
-  await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
+  await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
+  await page.getByRole('tab', { name: 'Today', exact: true }).click(); // QA-PC-005: leaving keeps the unsaved note as a workspace draft
+  await expect.poll(() => page.evaluate(() => window.__coachFixture.observations[0]?.status)).toBe('draft');
+  await page.getByRole('tab', { name: 'Post', exact: true }).click();
+  // The device copy is kept (P115); Resume checks it against the workspace draft and opens that.
+  await page.getByRole('button', { name: 'Resume observation draft', exact: true }).click();
+  await expect(page.getByTestId('action-feedback')).toContainText('already saved as a draft in your workspace');
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Unsent fictional device change.');
   await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   await page.evaluate(() => {
@@ -118,7 +125,7 @@ test('device storage failure never claims a saved draft or sends an unprotected 
     Storage.prototype.setItem = function(key, value) { if (key === 'parentplus.coach.observation-draft.v1') throw new Error('Fictional storage full'); return original.call(this,key,value); };
   });
   await page.getByRole('textbox', { name: 'Observation text' }).fill('Fictional newer text that must remain on screen.');
-  await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByTestId('action-feedback')).toContainText('Device draft could not be saved. Your text is still on this screen.');
   await expect(page.getByRole('textbox', { name: 'Observation text' })).toHaveValue('Fictional newer text that must remain on screen.');
   expect(await page.evaluate(() => window.__coachFixture.calls.filter(path => path.endsWith('/rpc/save_observation')))).toEqual([]);

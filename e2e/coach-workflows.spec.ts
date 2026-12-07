@@ -66,13 +66,15 @@ test('historical observation photo stays private and read-only while new media u
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByRole('textbox',{name:'Observation text',exact:true}).fill('Fictional clay bowl with photo');
-  await page.getByRole('button',{name:'Save draft to workspace',exact:true}).click();
-  await expect(page.getByTestId('action-feedback')).toContainText('Draft saved in your workspace');
+  await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.',{exact:true})).toBeVisible();
+  await page.getByRole('tab',{name:'Today',exact:true}).click(); // QA-PC-005: leaving keeps the unsaved note as a workspace draft
+  await expect.poll(()=>page.evaluate(()=>window.__coachFixture.observations[0]?.status)).toBe('draft');
+  await page.getByRole('tab',{name:'Post',exact:true}).click();
   await page.evaluate(()=>{const note=window.__coachFixture.observations[0];window.__photoFixture.records[`observation:${note.id}`]={object_path:`academy-test/observation/${note.id}/fictional.jpg`};sessionStorage.setItem('__fictional_photos',JSON.stringify(window.__photoFixture.records));});
-  await page.reload();await page.getByRole('tab',{name:'Post',exact:true}).click();await page.getByRole('button',{name:'Open draft observation',exact:true}).click();
+  await page.reload();await page.getByRole('tab',{name:'Post',exact:true}).click();await page.getByRole('button',{name:'Resume observation draft',exact:true}).click(); // device copy kept (P115); Resume opens the verified workspace draft
   await expect(page.getByRole('img',{name:'Private observation photo',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Save draft and add photo',exact:true})).toHaveCount(0);
-  await page.getByRole('button',{name:'Save feedback',exact:true}).click();
+  await page.getByRole('button',{name:'Save',exact:true}).click();
   await expect(page.getByText('Recorded photo is fixed with this observation.',{exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'Replace photo',exact:true})).toHaveCount(0);
 });
