@@ -1,8 +1,9 @@
+process.on('uncaughtException',e=>console.error('UNCAUGHT',String(e).slice(0,200))); process.on('unhandledRejection',e=>console.error('UNHANDLED',String(e).slice(0,200)));
 // Long-lived local driver. Password read from a 0600 file outside the repo. Keeps one signed-in browser context per role.
 // /run?file=<module>&role=coach|parent|both|none ; modules get {coach,parent,page,L,log,q,browser}. POST /open?role=.. signs in once.
 import http from 'node:http'; import * as L from './lib.mjs';
 const ctxs={}; const pages={}; let browser; let n=0;
-async function ensureBrowser(){ if(!browser) browser=await L.launch(); return browser; }
+async function ensureBrowser(){ if(!browser||!browser.isConnected()){ browser=await L.launch(); for(const k of Object.keys(pages)) delete pages[k]; for(const k of Object.keys(ctxs)) delete ctxs[k]; } return browser; }
 async function signIn(role,size){
   const b=await ensureBrowser(); const key=role+(size?size.join('x'):'');
   if(pages[key]) return pages[key];

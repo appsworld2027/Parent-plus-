@@ -130,5 +130,71 @@
   "effort": "Small",
   "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Schedule.png",
   "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "coach-plus-child-card-X-009",
+  "screen": "Coach student profile > Child card",
+  "remark_category": "Performance and reliability",
+  "remark": "Preparing a report on a dead connection shows nothing (no spinner, no text) for about 10 seconds before the error appears.",
+  "suggestion": "Show \"Preparing...\" straight away and the error after a shorter timeout.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--class_sessions-abort-30s.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "child-progress-timeline-X-024",
+  "screen": "Coach Post > Review and share",
+  "remark_category": "Content and wording",
+  "remark": "After editing a shared note the share error says \"Check guardian permission for everyone pictured\" although no photo is attached.",
+  "suggestion": "Say \"This note was already shared; the family sees the first version\" and offer a way to replace it.",
+  "impact": "High",
+  "effort": "Medium",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-024--03-coach-reshare-error.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-prd-trace-X-125",
+  "screen": "Parent Together",
+  "remark_category": "Trust, privacy and safety",
+  "remark": "The paper boat activity uses a bowl of water with children but gives no supervision or safety line.",
+  "suggestion": "Add a one-line safety note per activity.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-125--01-together-activities.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-prd-trace-X-001",
+  "screen": "Parent welcome",
+  "remark_category": "Usability and flow",
+  "remark": "A parent who already has a coach invitation code must create an account first and then find Explore > Connect a coach; the welcome screen does not mention invitations.",
+  "suggestion": "Add \"I have an invitation code\" on the welcome screen.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-001--01-welcome.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-prd-trace-X-002",
+  "screen": "Parent sign-up",
+  "remark_category": "Content and wording",
+  "remark": "Sign-up asks for an e-mail and a 15-character password with a confirm box; parents expecting a phone number or one-time code have no such option.",
+  "suggestion": "Decide the launch sign-in method and say it on the welcome screen.",
+  "impact": "Medium",
+  "effort": "Large",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-002--01-create-account-no-phone.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-prd-trace-X-206",
+  "screen": "Parent Explore > Media permissions",
+  "remark_category": "Trust, privacy and safety",
+  "remark": "After saving media choices the sheet reopens with the same boxes and no \"saved on <date> for <child>\" line, so a parent cannot see what they agreed to or when.",
+  "suggestion": "Show date and current status next to each choice and a Withdraw button.",
+  "impact": "High",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-206--02-media-choices-reopened.png",
+  "remark_by": "Claude Code Q56"
  }
 ]

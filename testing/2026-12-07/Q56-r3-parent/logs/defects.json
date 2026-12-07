@@ -30,5 +30,53 @@
   "status": "Open",
   "retest": "Next fix retest",
   "test_ids": "parent-reactions-X-025;parent-reactions-X-026"
+ },
+ {
+  "id": "QA-DEF-5603",
+  "sev": "S3",
+  "app": "Coach + Parent",
+  "area": "Feedback sharing (edit after share)",
+  "summary": "A feedback note edited after it was shared cannot be shared again: \"This action could not be confirmed ... Check guardian permission for everyone pictured.\" and the parent keeps the old text",
+  "steps": "Coach Post > save feedback for Ria Q56 Test > Review and share to Parent (rev 1 shared) > Open recorded observation > change text > Save feedback changes (revision 2) > Review and share to Parent > tick review > Share approved feedback to Parent; then Parent Home > Refresh",
+  "expected": "Either the new revision replaces/sits beside the shared one for the parent, or the coach is told plainly that a shared note cannot be changed and how to correct it",
+  "actual": "Coach sees the generic class-media error text (no media is attached); \"Cancel Parent handoff\" is disabled; parent_feedback_handoffs still holds one row per observation with the revision-1 note (SQL), parent timeline still shows \"rolled a smooth coil today and stayed focused.\" not the edited text",
+  "screenshot": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-024--03-coach-reshare-error.png",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "src/class-media/service.ts (error mapping line 41) and the share_parent_feedback handoff function",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "child-progress-timeline-X-024;child-progress-timeline-X-023"
+ },
+ {
+  "id": "QA-DEF-5604",
+  "sev": "S3",
+  "app": "Parent",
+  "area": "Account, privacy and support controls (PRD P1.1, P1.2, P11.1, P11.3)",
+  "summary": "Built Parent screens miss PRD controls: no invitation path on the welcome screen, no sign-out-everywhere or account deletion, media-consent sheet shows no date granted, support report has a single free-text reason and only \"case opened\" status",
+  "steps": "Signed out /parent; signed in: My family setup; Explore > Media permissions (save choices, reopen); Home > Report conversation",
+  "expected": "PRD P1.1 welcome offers sign in, create account and an existing-invitation path; P1.2 sign-out, session revocation and account deletion entry points; P11.1 each consent shows purpose, scope, recipient, date granted, withdrawal; P11.3 category, child/class, evidence, urgency, contact preference, status that can be reopened or escalated",
+  "actual": "Welcome shows only Sign in / Create an account / Forgot password; My family setup has only Sign out and Edit child; media choices sheet has four tick boxes and no dates; Report conversation has one \"Reason for report\" field (max 300) and then \"Reported \u00b7 case opened\" with a PP- reference",
+  "screenshot": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-001--01-welcome.png;testing/2026-12-07/Q56-r3-parent/screenshots/PT-survey--family-setup.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-222--01-report-form.png",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "src/parent/ParentApp.tsx, src/auth (welcome), src/messages/MessageThread.tsx",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "parent-prd-trace-X-001;parent-prd-trace-X-011;parent-prd-trace-X-206;parent-prd-trace-X-222;parent-prd-trace-X-226"
+ },
+ {
+  "id": "QA-DEF-5605",
+  "sev": "S3",
+  "app": "Parent",
+  "area": "Coach feedback card (PRD P7.2)",
+  "summary": "The Parent feedback card shows only academy name, child, text, skills and review date: no coach identity, class or session, intended recipient or visibility scope",
+  "steps": "Coach posts and shares feedback for one child (Post > Review and share); Parent Home > From coaches",
+  "expected": "PRD P7.2: show coach identity, class/session, date, intended recipient and visibility scope",
+  "actual": "Card text: \"Fictional R3 Q56 Studio \u00b7 COACH FEEDBACK / Ria Q56 Test / <text> / Skills: Focus / Reviewed 2026-12-07\"",
+  "screenshot": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-141--01-feedback-card.png",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "src/parent/ChildFeedbackList.tsx",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "parent-prd-trace-X-141"
  }
 ]

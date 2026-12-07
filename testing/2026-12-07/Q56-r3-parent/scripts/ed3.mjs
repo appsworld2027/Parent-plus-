@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ const t=await L.text(page,12000); const a=t.indexOf('Share to Parent'); log(t.slice(a,a+1500).replace(/\n+/g,' / ')); log(JSON.stringify((await L.buttons(page)).filter(b=>/review|share|held|reviewed/i.test(b)))); await L.shot(page,'debug','coach-share'); }

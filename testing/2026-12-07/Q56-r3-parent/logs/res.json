@@ -79,8 +79,8 @@
  "child-card-SC-B5-6": {
   "status": "PASS",
   "reason": "",
-  "actual": "With the students (names) query aborted by page.route, preparing December 2026 builds no report text and shows no Send button (fails closed). No error or retry message is shown (see remark).",
-  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-6--01-names-query-aborted.png",
+  "actual": "With the students (names) query aborted by page.route the report text and the Send button are never built; after about 10 s the card says \"The report could not be prepared. Check the connection and try again.\" (fail closed; silent for the first ~10 s).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-6--01-names-query-aborted.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-6--02-names-aborted-20s.png",
   "issue": ""
  },
  "child-card-SC-016": {
@@ -235,6 +235,916 @@
   "reason": "",
   "actual": "Add child at 320x568, 390x844, 412x915, 768x1024 and 1280x800: Save child is reached by Tab after the colour choices, is fully inside the viewport (y 503-887) and works with Enter; each viewport saved exactly one child (six tabs, no duplicates). At 320 the save took longer than 4.5 s. QA-DEF-502 (Save off-screen at 1280x800) did not reproduce here: Save child at y=735 of 800.",
   "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--1280x800-after-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--1280x800-before-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--320x568-after-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--320x568-before-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--390x844-after-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--390x844-before-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--412x915-after-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--412x915-before-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--768x1024-after-save.png;testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--768x1024-before-save.png",
+  "issue": ""
+ },
+ "child-progress-timeline-SC-002": {
+  "status": "BLOCKED",
+  "reason": "Months newest first needs feedback in two months (Nov 2026 then Oct 2026); feedback is dated by the server when the coach posts (7 Dec 2026) and cannot be back-dated in the app. Next step: seeded November/October handoffs or a fixture clock.",
+  "actual": "Only the \"December 2026\" group exists for Ria (3 updates).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-SC-005--01-three-updates-count.png",
+  "issue": ""
+ },
+ "child-progress-timeline-SC-005": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Parent Home for Ria with three shared updates shows the count line \"3 updates from your coaches\" under the From coaches filters; with one update earlier it read \"1 update from your coaches\" (singular).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-SC-005--01-three-updates-count.png",
+  "issue": ""
+ },
+ "child-progress-timeline-SC-006": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Child with no feedback (Vp390 Q56 Test): no month heading and no count line; only the existing empty card \"A place for their little breakthroughs. Connect your coach with their invitation code.\"",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-SC-006--02-empty-child.png",
+  "issue": ""
+ },
+ "child-progress-timeline-X-007": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Empty child: empty card with next step (Connect a coach); one update: \"1 update from your coaches\"; three updates: \"3 updates from your coaches\", newest first. Singular and plural correct. A distinct loading state for the feed was not seen when its request was delayed 6 s (list stays; no spinner).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-007--01-three-updates-count.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-007--02-empty-child.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-007--03-loading.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-SC-005--01-three-updates-count.png",
+  "issue": ""
+ },
+ "child-progress-timeline-X-020": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Second family (qa-r3-q56-parent2, child Isha) asked for Ria's child id: parent_feedback_feed returns [] (also unfiltered []), family_messages [], attendance [], parent_signals [], feedback_reactions []; react/send message/signal/mark read into Ria's thread give 403 \"Not available\"; signed out gets 401 permission denied.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/logs/cross-family.txt",
+  "issue": ""
+ },
+ "child-progress-timeline-X-021": {
+  "status": "BLOCKED",
+  "reason": "\"Very long history\" needs hundreds of feedback entries for one child; only 3 were created (a feed page is 500 rows). The 0-entry case passed (empty card). Next step: seeded long history.",
+  "actual": "0 entries: empty card shown. 3 entries: loaded in order. Long history not created.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-021--01-three-updates-count.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-021--02-empty-child.png",
+  "issue": ""
+ },
+ "child-progress-timeline-X-024": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "Coach edited a shared note (revision 2 saved) while the parent had the timeline open; the re-share failed with the generic \"This action could not be confirmed ... Check guardian permission for everyone pictured.\" and after Refresh the parent still sees the revision-1 text. The parent never sees a half-written entry but also never the final saved version.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-024--01-parent-after-edit.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-024--02-parent-after-share.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-024--03-coach-reshare-error.png",
+  "issue": "QA-DEF-5603"
+ },
+ "child-progress-timeline-X-023": {
+  "status": "BLOCKED",
+  "reason": "The delete step is not possible: \"Cancel Parent handoff\" is disabled once the note is available to the parent, and there is no delete of shared feedback in the coach app. Next step: a withdraw/delete flow for shared feedback. Edit step: see QA-DEF-5603.",
+  "actual": "After edit (revision 2, not shareable) parent timeline stays at 3 entries matching 3 rows in parent_feedback_handoffs (available_to_parent, one per observation, no orphan); order newest first.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-023--01-parent-after-edit.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-023--02-parent-after-share.png;testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-023--03-coach-reshare-error.png;testing/2026-12-07/Q56-r3-parent/logs/sql-handoffs.txt",
+  "issue": "QA-DEF-5603"
+ },
+ "coach-plus-child-card-X-009": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "With the observations or attendance request returning 500, preparing December shows \"The report could not be prepared. Check the connection and try again.\" and no report; with class_sessions aborted the same message appears after about 10 s (silent and without spinner for the first ~5 s); after the fault is removed Prepare works again. No empty or all-done report was ever shown.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--attendance-500.png;testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--class_sessions-abort-30s.png;testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--class_sessions-abort.png;testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--observations-500.png;testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-009--observations-timeout.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-001": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "Signed-out /parent offers Sign in, Create an account (with confirm password) and Forgot password; there is no existing-invitation path on the welcome screen (the invitation code is entered only after sign-up, under Explore > Connect a coach). Nothing implies an account exists before sign-in.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-001--01-welcome.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-001--02-create-account.png",
+  "issue": "QA-DEF-5604"
+ },
+ "parent-prd-trace-X-011": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "My family setup has \"Sign out\" (works; QA-DEF-3801 session-ended prompt fixed) but no sign out of all devices / session revocation and no account deletion or data request entry in the Parent app (the coach app has Sign out of all devices).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/PT-survey--family-setup.png",
+  "issue": "QA-DEF-5604"
+ },
+ "parent-prd-trace-X-206": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "Explore > Media permissions for the academy: purpose, scope (photos, videos, sharing with linked parents), recipient (the academy) and a withdraw note exist, saved with \"Your media choices were saved. You can change or withdraw them here.\" No date granted is shown for any consent, and there is no screen for other consents.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-206--00-explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-206--01-media-choices-saved.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-206--02-media-choices-reopened.png",
+  "issue": "QA-DEF-5604"
+ },
+ "parent-prd-trace-X-222": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "Home > Report conversation shows one \"Reason for report\" field only (no category, affected child/class, evidence, urgency or contact preference); the reference PP-... is returned.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-222--01-report-form.png",
+  "issue": "QA-DEF-5604"
+ },
+ "parent-prd-trace-X-226": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "After a report the thread shows \"Reported \u00b7 case opened\" and a reference (PP-B51D9D59); the status is not updatable by the parent: no reopen or escalate.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-226--01-report-form.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-231--01-report-301.png",
+  "issue": "QA-DEF-5604"
+ },
+ "parent-prd-trace-X-231": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Report reason 1 and 300 characters accepted (RPC 200, references PP-D3A1A0AD / PP-CBA423DA); 301 refused by the server \"Reason must be 1 to 300 characters\"; blank refused; the app field itself caps typing at 300 (a 301-character entry was sent as 300).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-231--01-report-301.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-222--01-report-form.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-204": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Message 1 and 1000 characters accepted (coach RPC 200), 1001 and empty refused \"Message must be 1 to 1000 characters\"; typing 1001 in the app caps at 1000; blank in the Parent app says \"Write a message first.\" (Parent-side 1000 send could not be repeated because the parent had hit the 60 per hour limit.)",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-204--coach-ui-1001-typed.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-204--msg-1000.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-204--msg-1001.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-204--msg-blank.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-147": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Coach observation text: 1 character and 10,000 characters saved; typing 10,001 is capped at 10,000 with the counter \"10000/10,000 characters\" (no error text).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-147--obs-1.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-147--obs-10000.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-147--obs-10001.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-141": {
+  "status": "FAIL",
+  "reason": "",
+  "actual": "Feedback card shows the academy name (\"Fictional R3 Q56 Studio \u00b7 COACH FEEDBACK\"), child, text, skills and \"Reviewed 2026-12-07\"; coach identity beyond the academy, class/session and visibility scope are not shown.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-141--01-feedback-card.png",
+  "issue": "QA-DEF-5605"
+ },
+ "parent-prd-trace-X-125": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Together/Explore activities state minutes and materials (\"15 MINUTES \u00b7 Paper, water and a wide bowl\", \"10 MINUTES \u00b7 Three everyday objects\", \"A safe room to explore\") and \"Suggestions to try together\"; no separate safety note for the water activity (remark).",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-125--01-together-activities.png;testing/2026-12-07/Q56-r3-parent/screenshots/parent-prd-trace-X-125--02-try-activity.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-161": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-234": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P10.3 (content-free notifications) is \"Content-free notifications\": Partial. Web push content cannot be received in headless Chrome. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build content-free notifications, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-024": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P1.4 (role and workspace switching) is \"Partial\": Coach/Parent space switch built; multiple guardians not built. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build role and workspace switching, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-068": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-084": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-095": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-103": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-111": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-122": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-157": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-160": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-162": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-164": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-165": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-166": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P8.1 (secure upload and storage) is \"Partial\": Coach class media in private storage; parent memories are text only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build secure upload and storage, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-173": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-184": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-211": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.1 (consent and privacy center) is \"Partial\": Media permissions only; no full privacy centre. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build consent and privacy center, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-002": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P1.1 (welcome and account entry) is \"Partial\": Email and password sign-in; PRD wants phone OTP. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build welcome and account entry, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-009": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P1.2 (OTP, recovery and session management) is \"Partial\": Recovery built; no OTP. Sign-in is e-mail and password; recovery e-mail exists (QA-DEF-3804 fixed); there is no one-time code. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build OTP, recovery and session management, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-015": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P1.2 (OTP, recovery and session management) is \"Partial\": Recovery built; no OTP. Sign-in is e-mail and password; recovery e-mail exists (QA-DEF-3804 fixed); there is no one-time code. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build OTP, recovery and session management, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-022": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P1.4 (role and workspace switching) is \"Partial\": Coach/Parent space switch built; multiple guardians not built. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build role and workspace switching, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-028": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.1 (action queue) is \"Partial\": New-from-coach banner; no action queue. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build action queue, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-029": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.1 (action queue) is \"Partial\": New-from-coach banner; no action queue. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build action queue, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-045": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.3 (weekly preparation) is \"Partial\": Family plans and reminders; no provider materials. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build weekly preparation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-046": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.3 (weekly preparation) is \"Partial\": Family plans and reminders; no provider materials. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build weekly preparation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-047": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.3 (weekly preparation) is \"Partial\": Family plans and reminders; no provider materials. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build weekly preparation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-053": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P2.3 (weekly preparation) is \"Partial\": Family plans and reminders; no provider materials. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build weekly preparation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-055": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.1 (calendar views) is \"Partial\": Week view of family plans; not class calendar. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build calendar views, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-056": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.1 (calendar views) is \"Partial\": Week view of family plans; not class calendar. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build calendar views, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-057": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.1 (calendar views) is \"Partial\": Week view of family plans; not class calendar. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build calendar views, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-063": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-064": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-065": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-066": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-067": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-069": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P3.2 (recurring sessions and exceptions) is \"Partial\": Coach repeating classes built; no parent calendar view. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build recurring sessions and exceptions, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-071": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-072": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-073": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-074": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-075": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-077": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.1 (search and eligibility) is \"Not touched\": Explore is a static activity list; no provider search. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build search and eligibility, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-079": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-080": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-081": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-082": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-083": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-085": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.2 (provider and class profiles) is \"Partial\": Public coach page and visitor form; off by default. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider and class profiles, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-087": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-088": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-089": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-090": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-091": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-092": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-093": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-094": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-096": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P4.3 (listing trust and moderation) is \"Partial\": Provider verification exists; no moderation. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build listing trust and moderation, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-098": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-099": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-100": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-101": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-102": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-104": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.1 (trial request) is \"Partial\": Visitor trial form; no parent-account request. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build trial request, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-106": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-107": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-108": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-109": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-110": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-112": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.2 (provider response) is \"Partial\": Coach responds; parent view limited. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build provider response, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-114": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-115": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-116": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-117": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-118": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-119": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-120": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-121": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-123": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P5.3 (enrollment lifecycle) is \"Partial\": Trial enrolment, pause and resume on coach side. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build enrollment lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-126": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P6.1 (activity discovery) is \"Partial\": Static activity catalogue. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build activity discovery, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-149": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-150": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-151": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-153": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-154": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P7.3 (development-history sharing) is \"Not touched\": No development-history sharing found. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build development-history sharing, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-168": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-169": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-170": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-171": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-172": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-174": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.1 (fee ledger and invoices) is \"Not touched\": No parent fee screen found. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build fee ledger and invoices, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-176": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-177": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-178": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-179": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-180": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-181": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-182": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-183": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-185": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P9.2 (payment and receipt) is \"Not touched\": Receipts go from coach by WhatsApp; no parent payment. Parent Home shows a Receipts tab with \"No receipts yet. Payments you make appear here.\"; no fee, invoice or payment screen exists (known QA-DEF-2001). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build payment and receipt, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Receipts.png",
+  "issue": "QA-DEF-2001"
+ },
+ "parent-prd-trace-X-187": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P10.1 (notification center) is \"Partial\": In-app banner and web push; no native push. The only notification surface is the \"N new updates from your coach\" banner with Mark as read, and \"Turn on notifications\" (web push, not delivered in headless Chrome). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build notification center, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-189": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P10.1 (notification center) is \"Partial\": In-app banner and web push; no native push. The only notification surface is the \"N new updates from your coach\" banner with Mark as read, and \"Turn on notifications\" (web push, not delivered in headless Chrome). Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build notification center, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-200": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P10.2 (messaging) is \"Partial\": In-app thread with block and report; no delivery or read state. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build messaging, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-214": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-215": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-216": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-217": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-218": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-220": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.2 (data access and account lifecycle) is \"Not touched\": Export and closure exist for coach only. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build data access and account lifecycle, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-227": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P11.3 (support and safety reporting) is \"Partial\": Block and report in messages. Only Block / Report conversation inside a message thread exists. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build support and safety reporting, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
+  "issue": ""
+ },
+ "parent-prd-trace-X-236": {
+  "status": "BLOCKED",
+  "reason": "Not in this build: docs/product/PRD_STATUS_MAP.md P10.3 (content-free notifications) is \"Content-free notifications\": Partial. Web push content cannot be received in headless Chrome. Checked the Parent app on c29fc28f (Home, Week, Together, Explore, My family setup, media permissions, messages): no screen or control for this requirement. Next step: build content-free notifications, then run this row.",
+  "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
+  "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
   "issue": ""
  }
 }
