@@ -4,18 +4,19 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { PHONE_REGEX_SQL, DIGITS_FROM, DIGITS_TO, hasPhone } from '../src/support/phoneRule';
+import { PHONE_REGEX_SQL, DIGITS_FROM, DIGITS_TO, SPACES_FROM, DELETED, hasPhone } from '../src/support/phoneRule';
 
 const REFUSE = ['Call 9876543210 about pickup', 'mum on 98765 43210', '+91 98765-43210 please', '+91 98-765-432-10', 'dad 09876543210', '919876543210 whatsapp',
   '987 654 3210', '9876-543-210', '98-765-432-10', '98 76 54 32 10', '98765 432 10', '9 8 7 6 5 4 3 2 1 0', 'Call ９８７６５４３２１０', 'फोन ९८७६५४३२१०', 'ফোন ৯৮৭৬৫৪৩২১০', '௯௮௭௬௫௪௩௨௧௦',
   // Widened 7 Dec (P28 go, P102 #353): brackets, dots, Unicode spaces, and Gujarati/Gurmukhi/Kannada/Telugu/Malayalam/Odia digits.
-  '(98765) 43210', '98765.43210', '98765\u00a043210', '98765\u202f43210', '+91 (98765) 43210', '+91.98765.43210', '987.654.3210', '9876.543.210', '૯૮૭૬૫૪૩૨૧૦', '੯੮੭੬੫੪੩੨੧੦', '೯೮೭೬೫೪೩೨೧೦', '౯౮౭౬౫౪౩౨౧౦', '൯൮൭൬൫൪൩൨൧൦', '୯୮୭୬୫୪୩୨୧୦'];
+  '(98765) 43210', '98765.43210', '98765\u00a043210', '98765\u202f43210', '+91 (98765) 43210', '+91.98765.43210', '987.654.3210', '9876.543.210', 'call 98765.43210', '(+91) 98765 43210', '(987) 654-3210', '98765\u200b43210', '૯૮૭૬૫૪૩૨૧૦', '੯੮੭੬੫੪੩੨੧੦', '೯೮೭೬೫೪೩೨೧೦', '౯౮౭౬౫౪౩౨౧౦', '൯൮൭൬൫൪൩൨൧൦', '୯୮୭୬୫୪୩୨୧୦'];
 const ALLOW = ['Missed 3/12/2026 4/12/2026', 'Classes 17.30-18.30 19.30', 'Paid 500 300 200 100 so far', 'Fees 1500+2000+3000+4000', 'Roll 1234567890 starts with 1',
   '06/12/2026 10:30', '₹1,500 ₹2,000 ₹3,000', 'Invoice 20261206 for 4500', 'Ref 198765432101', 'Fee of 1500 unpaid since 2026-10-15', 'Late pick-up at 17:30 on 3 Dec',
-  '06.12.2026 10.30', '6.12.2026 at 10.30', '(2026) 12 06', 'Batch (6) 12 kids', 'Times 6.30 7.30 8.30 9.30'];
+  '06.12.2026 10.30', '6.12.2026 at 10.30', '(2026) 12 06', 'Batch (6) 12 kids', 'Times 6.30 7.30 8.30 9.30', 'Class (age 7) 17.30 to 18.30', 'Paid 1.500 and 2.000', '17.30-18.30 19.30'];
 
 let db: PGlite;
-const sqlHasPhone = async (t: string) => (await db.query<{ p: boolean }>('select pg_catalog.translate($1, $2, $3) ~ $4 as p', [t, DIGITS_FROM, DIGITS_TO, PHONE_REGEX_SQL])).rows[0].p;
+const sqlHasPhone = async (t: string) => (await db.query<{ p: boolean }>('select pg_catalog.translate(pg_catalog.translate($1, $2, $3), $4, $5) ~ $6 as p',
+  [t, DIGITS_FROM, DIGITS_TO, SPACES_FROM + DELETED, ' '.repeat([...SPACES_FROM].length), PHONE_REGEX_SQL])).rows[0].p;
 beforeAll(async () => { db = new PGlite(); });
 
 describe('shared phone rule: JS and SQL agree', () => {
