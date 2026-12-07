@@ -1,0 +1,12 @@
+import {start,tab,shot,rec,dump,ALL} from './common.mjs'; import {body} from './lib.mjs';
+const {b,p}=await start();
+await tab(p,'Schedule'); await p.getByRole('button',{name:/^Edit class QS/}).first().click(); await p.waitForTimeout(2500);
+let t=await body(p); const i=t.indexOf('Start date'); console.log(t.slice(i-300,i+900));
+await p.getByLabel('Class room or location').fill(`Hall ${ALL}`); await p.getByLabel(/^Instructor for this class/).fill(`Coach ${ALL}`);
+await shot(p,'core-classes-attendance-X-012--typed',true);
+const sv=p.getByText(/^(Save class|Save changes|Update class|Save)$/).first(); console.log('save:',await sv.innerText().catch(()=>'none'));
+await sv.click(); await p.waitForTimeout(3500); t=await body(p); await shot(p,'core-classes-attendance-X-012--after-save',true);
+await rec(p,'edit-save',{msg:t.split('· Owner')[1]?.slice(0,900)});
+await p.reload({waitUntil:'networkidle'}); await p.waitForTimeout(5000); await tab(p,'Schedule'); t=await body(p); await shot(p,'class-instructor-X-006--schedule-list',true);
+await rec(p,'edit-list',{msg:t.slice(t.indexOf('22:00–23:00')-100,t.indexOf('22:00–23:00')+400)});
+dump('edit'); await b.close();

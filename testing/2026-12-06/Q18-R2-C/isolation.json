@@ -1,0 +1,650 @@
+{
+  "attempts": [
+    {
+      "who": "parentB-token",
+      "label": "read A family",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A child",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "list children",
+      "method": "GET",
+      "status": 200,
+      "response": "[{\"id\":\"01ddebf3-2fc9-4036-967f-92c1c6a60465\",\"name\":\"Kabir Test\"}]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A moments",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A todos",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A events",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A messages",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read feedback feed",
+      "method": "GET",
+      "status": 200,
+      "response": "[{\"id\":\"83ce7d3e-13aa-4abd-9df5-80000962e1c4\",\"child_id\":\"01ddebf3-2fc9-4036-967f-92c1c6a60465\",\"snapshot\":{\"note\": \"Q43 fictional note: Kabir Test shaped a clay bowl today.\", \"batch_id\": \"d2363aa5-5b",
+      "leaked_A_data": true
+    },
+    {
+      "who": "parentB-token",
+      "label": "read A reactions",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "read parent_signals",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "A attendance rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "today signals rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[{\"session_id\":\"40435db4-e6ff-472a-a27d-ff2039da5978\",\"student_id\":\"ed4b8d8c-c93b-44fb-92bb-456d07f4fbde\",\"child_id\":\"01ddebf3-2fc9-4036-967f-92c1c6a60465\",\"batch_name\":\"Q43 Clay r2c1\",\"starts_at\":\"20",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "coach connections rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[{\"id\":\"3f866176-077b-41c7-988c-0d08cb63d307\",\"academy_id\":\"ca08dcde-cfaf-46f5-a458-007f5390b966\",\"student_id\":\"ed4b8d8c-c93b-44fb-92bb-456d07f4fbde\",\"child_id\":\"01ddebf3-2fc9-4036-967f-92c1c6a60465\",",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "send message on A link",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "mark A thread read",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "react to A feedback",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "remove A reaction",
+      "method": "POST",
+      "status": 204,
+      "response": "",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "withdraw A signal",
+      "method": "POST",
+      "status": 204,
+      "response": "",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "insert child into A family",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"family_children\\\"\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "rename A child",
+      "method": "PATCH",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "insert moment into A family",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"family_moments\\\"\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "delete A todos",
+      "method": "DELETE",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT DELETE ON public.family_todos TO authenticated;\",\"message\":\"permission denied for table family_todo",
+      "leaked_A_data": false
+    },
+    {
+      "who": "parentB-token",
+      "label": "disconnect A link",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Link unavailable\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A family",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A child",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "list children",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A moments",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A todos",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A events",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A messages",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read feedback feed",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read A reactions",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "read parent_signals",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "A attendance rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "today signals rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach connections rpc",
+      "method": "POST",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "send message on A link",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "mark A thread read",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "react to A feedback",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "remove A reaction",
+      "method": "POST",
+      "status": 204,
+      "response": "",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Not available\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "withdraw A signal",
+      "method": "POST",
+      "status": 204,
+      "response": "",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "insert child into A family",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"family_children\\\"\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "rename A child",
+      "method": "PATCH",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "insert moment into A family",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"new row violates row-level security policy for table \\\"family_moments\\\"\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "delete A todos",
+      "method": "DELETE",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT DELETE ON public.family_todos TO authenticated;\",\"message\":\"permission denied for table family_todo",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "disconnect A link",
+      "method": "POST",
+      "status": 403,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"Link unavailable\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A family",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.parent_families TO anon;\",\"message\":\"permission denied for table parent_families\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A child",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "list children",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_children\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A moments",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_moments TO anon;\",\"message\":\"permission denied for table family_moments\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A todos",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_todos TO anon;\",\"message\":\"permission denied for table family_todos\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A events",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_events TO anon;\",\"message\":\"permission denied for table family_events\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A messages",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.family_messages TO anon;\",\"message\":\"permission denied for table family_messages\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read feedback feed",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for view parent_feedback_feed\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read A reactions",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.feedback_reactions TO anon;\",\"message\":\"permission denied for table feedback_react",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "read parent_signals",
+      "method": "GET",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.parent_signals TO anon;\",\"message\":\"permission denied for table parent_signals\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "A attendance rpc",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_attendance_sessions\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "today signals rpc",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_today_signals\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "coach connections rpc",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function get_parent_coach_connections\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "send message on A link",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_family_message\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "mark A thread read",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function mark_family_thread_read\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "react to A feedback",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function react_to_feedback\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "remove A reaction",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function remove_feedback_reaction\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_parent_signal\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "signal for A child",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function send_parent_signal\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "withdraw A signal",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function withdraw_parent_signal\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "insert child into A family",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.family_children TO anon;\",\"message\":\"permission denied for table family_ch",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "rename A child",
+      "method": "PATCH",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, UPDATE ON public.family_children TO anon;\",\"message\":\"permission denied for table family_ch",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "insert moment into A family",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, INSERT ON public.family_moments TO anon;\",\"message\":\"permission denied for table family_mom",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "delete A todos",
+      "method": "DELETE",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT, DELETE ON public.family_todos TO anon;\",\"message\":\"permission denied for table family_todos",
+      "leaked_A_data": false
+    },
+    {
+      "who": "signed-out-public-key",
+      "label": "disconnect A link",
+      "method": "POST",
+      "status": 401,
+      "response": "{\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function disconnect_parent_link\"}",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach2 read academy1 students",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach2 read class sessions",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach2 read attendance",
+      "method": "GET",
+      "status": 200,
+      "response": "[]",
+      "leaked_A_data": false
+    },
+    {
+      "who": "coach2-token",
+      "label": "coach2 read parent links",
+      "method": "GET",
+      "status": 404,
+      "response": "{\"code\":\"PGRST205\",\"details\":null,\"hint\":null,\"message\":\"Could not find the table 'public.parent_links' in the schema cache\"}",
+      "leaked_A_data": false
+    }
+  ],
+  "summary": {
+    "attempts": 79,
+    "leaks": [
+      "parentB-token read feedback feed 200"
+    ],
+    "writes_2xx": [
+      "parentB-token remove A reaction 204 ",
+      "parentB-token withdraw A signal 204 ",
+      "parentB-token rename A child 200 []",
+      "coach2-token remove A reaction 204 ",
+      "coach2-token withdraw A signal 204 ",
+      "coach2-token rename A child 200 []"
+    ]
+  }
+}

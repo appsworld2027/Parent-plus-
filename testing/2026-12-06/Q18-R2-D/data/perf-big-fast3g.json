@@ -1,0 +1,266 @@
+{
+ "out": [
+  {
+   "screen": "signin-screen",
+   "mode": "fast3g",
+   "settle_ms": 5272,
+   "requests": 3,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-signin-screen--fast3g.png"
+  },
+  {
+   "screen": "today",
+   "mode": "fast3g",
+   "settle_ms": 5571,
+   "requests": 71,
+   "counts": [
+    "500 families connected",
+    "500 children need feedback",
+    "2 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "1 classes have an attendance save.",
+    "500 students",
+    "20 batches"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-today--fast3g.png"
+  },
+  {
+   "screen": "schedule",
+   "mode": "fast3g",
+   "settle_ms": 1567,
+   "requests": 9,
+   "counts": [
+    "25 children",
+    "25 children",
+    "25 children",
+    "25 children"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-schedule--fast3g.png"
+  },
+  {
+   "screen": "post",
+   "mode": "fast3g",
+   "settle_ms": 377,
+   "requests": 5,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-post--fast3g.png"
+  },
+  {
+   "screen": "students",
+   "mode": "fast3g",
+   "settle_ms": 288,
+   "requests": 0,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-students--fast3g.png"
+  },
+  {
+   "screen": "students-scrolled",
+   "lastNames": []
+  },
+  {
+   "screen": "fees",
+   "mode": "fast3g",
+   "settle_ms": 415,
+   "requests": 6,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-fees--fast3g.png"
+  },
+  {
+   "screen": "today",
+   "mode": "fast3g",
+   "settle_ms": 4603,
+   "requests": 69,
+   "counts": [
+    "500 families connected",
+    "500 children need feedback",
+    "2 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "1 classes have an attendance save.",
+    "500 students",
+    "20 batches"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-today--fast3g.png"
+  },
+  {
+   "screen": "attendance",
+   "mode": "fast3g",
+   "settle_ms": 2082,
+   "requests": 17,
+   "counts": [
+    "25 children",
+    "25 children",
+    "25 children",
+    "25 children"
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-attendance--fast3g.png"
+  },
+  {
+   "screen": "attendance-save",
+   "action_ms": 1727
+  },
+  {
+   "screen": "families",
+   "mode": "fast3g",
+   "settle_ms": 752,
+   "requests": 7,
+   "counts": [
+    "500 families connected",
+    "0 families."
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-families--fast3g.png"
+  },
+  {
+   "screen": "path",
+   "mode": "fast3g",
+   "settle_ms": 335,
+   "requests": 11,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-path--fast3g.png"
+  },
+  {
+   "screen": "cards",
+   "mode": "fast3g",
+   "settle_ms": 324,
+   "requests": 3,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-cards--fast3g.png"
+  },
+  {
+   "screen": "class-page",
+   "mode": "fast3g",
+   "settle_ms": 1836,
+   "requests": 11,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-class-page--fast3g.png"
+  },
+  {
+   "screen": "my-week",
+   "mode": "fast3g",
+   "settle_ms": 1738,
+   "requests": 16,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-my-week--fast3g.png"
+  },
+  {
+   "screen": "quick-start",
+   "mode": "fast3g",
+   "settle_ms": 15188,
+   "requests": 131,
+   "counts": [
+    "500 families connected",
+    "2 classes need attendance",
+    "25 children have no connected parent and ",
+    "4 classes · 0 cancelled",
+    "1 classes have an attendance save."
+   ],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-quick-start--fast3g.png"
+  },
+  {
+   "screen": "reports",
+   "mode": "fast3g",
+   "settle_ms": 1163,
+   "requests": 5,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-reports--fast3g.png"
+  },
+  {
+   "screen": "messages",
+   "mode": "fast3g",
+   "settle_ms": 428,
+   "requests": 5,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-messages--fast3g.png"
+  },
+  {
+   "screen": "updates",
+   "mode": "fast3g",
+   "settle_ms": 332,
+   "requests": 6,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-updates--fast3g.png"
+  },
+  {
+   "screen": "batches",
+   "mode": "fast3g",
+   "settle_ms": 383,
+   "requests": 8,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-batches--fast3g.png"
+  },
+  {
+   "screen": "profile",
+   "mode": "fast3g",
+   "settle_ms": 3473,
+   "requests": 17,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-profile--fast3g.png"
+  },
+  {
+   "screen": "listing",
+   "mode": "fast3g",
+   "settle_ms": 1656,
+   "requests": 11,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-listing--fast3g.png"
+  },
+  {
+   "screen": "staff",
+   "mode": "fast3g",
+   "settle_ms": 4051,
+   "requests": 32,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-staff--fast3g.png"
+  },
+  {
+   "screen": "support",
+   "mode": "fast3g",
+   "settle_ms": 782,
+   "requests": 9,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-support--fast3g.png"
+  },
+  {
+   "screen": "settings",
+   "mode": "fast3g",
+   "settle_ms": 2461,
+   "requests": 20,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-settings--fast3g.png"
+  },
+  {
+   "screen": "activity",
+   "mode": "fast3g",
+   "settle_ms": 344,
+   "requests": 1,
+   "counts": [],
+   "profileRows": 0,
+   "shot": "screenshots/Q44-PERF-activity--fast3g.png"
+  }
+ ],
+ "console": []
+}

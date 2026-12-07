@@ -1,0 +1,126 @@
+{
+  "R": [
+    {
+      "id": "parent-prd-trace-X-040",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Asha Retry",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Coach recorded: present | Saved in the app. Nothing is sent by WhatsApp or SMS. They find a new message when they open the app. | Running late · sent to coach at 20:54",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-032",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Q43 retry reminder",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Child saved to your family. | This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-051",
+      "mode": "503",
+      "hits": 1,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Q43 retry plan",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Saved to your family. | This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-059",
+      "mode": "abort",
+      "hits": 1,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Q43 calendar retry",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Saved to your family. | Your saved moments will appear here. | This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "core-parent-workspace-X-014",
+      "mode": "offline",
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Q43 offline moment",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-129",
+      "controls": "Together minutes ; We did this — save time",
+      "hits": 1,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-prd-trace-X-137",
+      "mode": "503",
+      "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Refresh attendance', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "parent-prd-trace-X-156",
+      "mode": "503",
+      "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Helpful', exact: true }).first()\u001b[22m\n"
+    },
+    {
+      "id": "parent-prd-trace-X-191",
+      "mode": "503",
+      "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Mark as read', exact: true })\u001b[22m\n"
+    },
+    {
+      "id": "parent-prd-trace-X-210",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: /^Media permissions for/ })\u001b[22m\n"
+    },
+    {
+      "id": "parent-prd-trace-X-229",
+      "mode": "503",
+      "err": "TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Report conversation', exact: true }).first()\u001b[22m\n"
+    },
+    {
+      "id": "core-parent-workspace-X-015",
+      "mode": "lost",
+      "hits": 1,
+      "savedStatus": 201,
+      "alerts1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.\nRetry family connection / This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "kept": "Q43 lost-reply reminder",
+      "claimedSuccess1": "This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | Saved to your family. | This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.",
+      "alerts2": "",
+      "count": 1
+    },
+    {
+      "id": "parent-reactions-X-011",
+      "mode": "lost",
+      "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'We will try this', exact: true }).first()\u001b[22m\n"
+    },
+    {
+      "id": "parent-quick-signals-X-011",
+      "mode": "lost",
+      "err": "TimeoutError: locator.scrollIntoViewIfNeeded: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Dropped off', exact: true }).nth(1)\u001b[22m\n"
+    }
+  ],
+  "diag": {
+    "console": [
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+      "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "Failed to load resource: net::ERR_FAILED"
+    ],
+    "failed": [
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_children",
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos",
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_events net::ERR_INTERNET_DISCONNECTED",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments net::ERR_INTERNET_DISCONNECTED",
+      "503 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_moments",
+      "POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/family_todos net::ERR_FAILED"
+    ],
+    "tokens": []
+  }
+}

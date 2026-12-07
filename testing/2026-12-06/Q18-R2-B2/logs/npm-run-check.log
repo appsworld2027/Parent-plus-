@@ -1,0 +1,59 @@
+
+> parentplus-coach@0.14.0 check
+> npm run typecheck && npm test && npm run test:component && npm run check:docs && npm run check:v4-register
+
+
+> parentplus-coach@0.14.0 typecheck
+> tsc --noEmit
+
+
+> parentplus-coach@0.14.0 test
+> vitest run
+
+
+ RUN  v5.1.0 /home/claude/qa-q36
+
+
+ Test Files  303 passed (303)
+      Tests  3039 passed | 2 expected fail (3041)
+   Start at  15:43:25
+   Duration  522.66s (tests 97%, import 2%, transform 1%)
+
+    Isolate  303 workers spawned · ~127ms startup each (spawn + environment, per file)
+             at least ~38.35s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> parentplus-coach@0.14.0 test:component
+> vitest run -c vitest.component.config.mts
+
+
+ RUN  v5.1.0 /home/claude/qa-q36
+
+
+ Test Files  119 passed (119)
+      Tests  838 passed (838)
+   Start at  15:52:08
+   Duration  105.14s (import 41%, tests 27%, environment 27%, transform 5%, worker 1%)
+
+     Import  350 modules were evaluated 805 times · 37.35s total, 41% of tracked time
+             ~21.11s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+
+
+> parentplus-coach@0.14.0 check:docs
+> node scripts/check-docs.mjs
+
+572 markdown files, 809 relative links, 0 problems
+
+> parentplus-coach@0.14.0 check:v4-register
+> node scripts/check-v4-register.mjs
+
+V4 register: 52 rows (46 scenarios)
+  pass           52
+  fail           0
+  blocked        0
+  not run        0
+  not applicable 0
+By phase: V1 pass 5/5 · V1b pass 6/6 · V2 pass 7/7 · V3 pass 3/3 · V4 pass 9/9 · V5 pass 4/4 · V6 pass 10/10 · V7 pass 5/5 · V8 pass 3/3
+Scenarios without a V4 test: 0 · boilerplate specs: 0 · blocked() calls: 0
+OK: every PASS row has evidence; no hidden skips.

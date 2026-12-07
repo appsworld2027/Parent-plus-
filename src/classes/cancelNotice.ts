@@ -10,3 +10,8 @@ export function noticeHeld(s: ClassSession, cancelledHere: ReadonlySet<string>, 
   if (s.status !== 'cancelled' || sentHere.has(s.id) || s.notice_state === 'sent') return false;
   return s.notice_state === 'not_sent' || cancelledHere.has(s.id);
 }
+// QA-DEF-2602 (S-34): restoring sends nothing by itself; when families were told about the cancel, the coach may tell them it is on again.
+export const RESTORED = 'Restored. No duplicate class was created.';
+export const RESTORE_ASK = 'Families were told this class was cancelled. They have not been told it is on again.';
+export const RESTORE_SEND = 'Tell families the class is on again';
+export const RESTORE_NOT_TOLD = 'The notice could not be sent, so families have not been told the class is on again. Tap the button again.';
