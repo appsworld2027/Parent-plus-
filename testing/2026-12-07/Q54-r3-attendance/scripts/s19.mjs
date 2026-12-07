@@ -1,0 +1,8 @@
+import {openSched as openAtt} from './h6.mjs'; import {checked} from './h4.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const ev=[]; p.on('request',r=>{ if(r.method()==='POST'&&/save_class/.test(r.url())) ev.push('REQ'); }); p.on('response',r=>{ if(/save_class/.test(r.url())) ev.push('RES '+r.status()); });
+ await openAtt(p,'20:10'); log((await L.text(p,1500)).split('\n').filter(l=>/signal|marked/i.test(l)).join(' / ')); await p.getByRole('button',{name:/Apply parent signals/}).click(); await p.waitForTimeout(500); log('after apply: '+await checked(p)); await L.shot(p,'signal-attendance-X-006','01-applied-draft');
+ for(const n of ['Aarav Test','Dev Test','Kiara Test','Meera Test','Riya Kapoor Test']) await p.getByRole('radio',{name:`${n}: present`,exact:true}).click();
+ // offline fault first
+ await p.route(/save_class_attendance/,r=>r.abort('internetdisconnected')); await p.getByRole('button',{name:'Save attendance to class'}).click(); await p.waitForTimeout(6000);
+ log('offline attempt: '+(await L.text(p,2500)).split('\n').filter(l=>/saved|error|could|Reference|retry|offline|Try|not saved|connect/i.test(l)).slice(0,4).join(' / ')); log('checked kept: '+await checked(p)); await L.shot(p,'signal-attendance-X-010','01-offline-save-failed');
+ await p.unroute(/save_class_attendance/); ev.length=0; await p.getByRole('button',{name:'Save attendance to class'}).click(); await p.waitForTimeout(6000); log('retry: '+ev.join(',')+' '+(await L.text(p,2500)).split('\n').filter(l=>/saved|Present:/i.test(l)).slice(0,2).join(' / ')); await L.shot(p,'signal-attendance-X-010','02-retry-saved'); await L.shot(p,'signal-attendance-X-006','02-saved'); }

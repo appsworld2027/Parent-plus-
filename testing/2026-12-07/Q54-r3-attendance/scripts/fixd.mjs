@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); for(const n of ['Keep old draft','Discard changes']){ const b=p.getByRole('button',{name:n}); if(await b.count()){ await b.first().click(); await p.waitForTimeout(800); log('clicked '+n);} } }

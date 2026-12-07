@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const page=await getPage('coach'); log((await L.text(page,3500)).split('\n').filter(l=>/Parent|request|approve|connection|claim/i.test(l)).slice(0,14).join(' / ')); log(JSON.stringify((await L.btns(page)).filter(x=>/Approve|Refresh|verified|Reject|Decline/i.test(x)))); }

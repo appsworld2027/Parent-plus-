@@ -1,0 +1,5 @@
+import {checked} from './h4.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const ev=[]; p.on('request',r=>{ if(r.method()==='POST'&&/rpc\/(save_|class_att|attend)/.test(r.url())) ev.push(r.url().replace(/^.*rpc\//,'')); });
+ await p.getByRole('button',{name:/Apply parent signals/}).click(); await p.waitForTimeout(800); log('after apply: '+await checked(p)); log((await L.text(p,1500)).split('\n').filter(l=>/draft|marked|signal/i.test(l)).join(' / ')); await L.shot(p,'signal-attendance-X-008','01-applied-not-saved');
+ const s=p.getByRole('button',{name:'Save attendance to class'}); await s.dblclick({delay:10}); await s.click({force:true,timeout:3000}).catch(()=>{}); await p.keyboard.press('Enter'); await p.waitForTimeout(5000);
+ log('save calls: '+ev.length+' '+ev.join(',')); log((await L.text(p,1500)).split('\n').filter(l=>/saved|Present:|Late:|error|wait/i.test(l)).slice(0,5).join(' / ')); log('checked: '+await checked(p)); await L.shot(p,'signal-attendance-X-008','02-saved-once'); }

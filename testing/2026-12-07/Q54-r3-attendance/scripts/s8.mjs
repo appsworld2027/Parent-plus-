@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.waitForTimeout(2000); log((await L.text(p,1500)).replace(/\n+/g,' | ')); log(JSON.stringify((await L.btns(p)).filter(x=>/Apply|Fill|signal|Mark all/i.test(x)))); await L.shot(p,'signal-attendance-SC-011','02-coach-sees-suggestion'); }
