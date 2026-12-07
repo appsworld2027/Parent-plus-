@@ -7,13 +7,14 @@ import { coachColors as c } from '../ui/coachTheme';
 import { creditInput, type PaymentTarget } from './money';
 import { confirmClaim, claimPaid, issueCredit, loadOpenClaim, loadPaymentTarget } from './moneyService';
 import { UpiPayCard } from './UpiPayCard';
+import { feeFailure } from './service';
 
 export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { academy: string; invoiceId: string; balancePaise: number; onChanged: () => void }) {
-  const [target, setTarget] = useState<PaymentTarget | null>(null), [claim, setClaim] = useState<string | null>(null), [failed, setFailed] = useState(false);
+  const [target, setTarget] = useState<PaymentTarget | null>(null), [claim, setClaim] = useState<string | null>(null), [failed, setFailed] = useState('');
   const [amount, setAmount] = useState(''), [reason, setReason] = useState(''), [message, setMessage] = useState(''), [saving, setSaving] = useState(false);
   const request = useRef(randomUUID()), lock = useRef(false);
   const load = useCallback(async () => {
-    try { const [t, k] = await Promise.all([loadPaymentTarget(invoiceId), loadOpenClaim(academy, invoiceId)]); setTarget(t); setClaim(k); setFailed(false); } catch { setFailed(true); }
+    try { const [t, k] = await Promise.all([loadPaymentTarget(invoiceId), loadOpenClaim(academy, invoiceId)]); setTarget(t); setClaim(k); setFailed(''); } catch (failure) { setFailed(feeFailure(failure, 'Payment details could not be loaded.')); }
   }, [academy, invoiceId]);
   useEffect(() => { void load(); }, [load]);
   async function credit() {
@@ -21,9 +22,9 @@ export function MoneyPanel({ academy, invoiceId, balancePaise, onChanged }: { ac
     const r = creditInput(amount, reason, balancePaise); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
     try { await issueCredit(academy, invoiceId, r.paise, r.reason, request.current); request.current = randomUUID(); setAmount(''); setReason(''); setMessage('Credit note recorded.'); onChanged(); await load(); }
-    catch { setMessage('Not saved. The balance may have changed. Refresh and try again.'); } finally { lock.current = false; setSaving(false); }
+    catch (failure) { setMessage(feeFailure(failure, 'Not saved. The balance may have changed. Refresh and try again.')); } // R6 B: same request id on retry; a reference for support finally { lock.current = false; setSaving(false); }
   }
-  if (failed) return <View style={s.card}><Text style={s.body}>Payment details could not be loaded.</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
+  if (failed) return <View style={s.card}><Text style={s.body}>{failed}</Text><Btn label="Retry" onPress={() => { void load(); }} /></View>;
   if (!target) return null;
   return <>
     <UpiPayCard role="coach" target={target} claimId={claim} onClaim={() => claimPaid(invoiceId, randomUUID())}

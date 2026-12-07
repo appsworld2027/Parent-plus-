@@ -5,6 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const svc = vi.hoisted(() => ({ loadPaymentTarget: vi.fn(), loadOpenClaim: vi.fn(), confirmClaim: vi.fn(), issueCredit: vi.fn(), claimPaid: vi.fn() }));
 vi.mock('../../src/fees/moneyService', () => svc);
+vi.hoisted(() => { (globalThis as any).__DEV__ = false; });
+vi.mock('../../src/auth/client', () => ({ supabase: null }));
 vi.mock('expo-crypto', () => ({ randomUUID: () => '00000000-0000-4000-8000-000000000001' }));
 import { MoneyPanel } from '../../src/fees/MoneyPanel';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
@@ -52,6 +54,16 @@ describe('MoneyPanel', () => {
     await show(); expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(1);
     await act(async () => { btn('Confirm receipt').click(); }); await act(async () => {});
     expect(svc.confirmClaim).toHaveBeenCalledTimes(1); expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); expect(host.textContent).not.toContain('Parent says paid');
+  });
+  it('R6 B: a failed credit note shows the recovery line with a support reference and keeps the entries', async () => {
+    svc.issueCredit.mockRejectedValue({ message: 'TypeError: Failed to fetch', code: '' });
+    await show(); await type('Credit amount in rupees', '100'); await type('Credit reason', 'Goodwill');
+    await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
+    expect(host.textContent).toMatch(/Not saved\..*Reference: \S+/);
+    expect((host.querySelector('[aria-label="Credit reason"]') as HTMLInputElement).value).toBe('Goodwill');
+  });
+  it('R6 B: a failed load shows a support reference too', async () => {
+    svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toMatch(/Payment details could not be loaded\..*Reference: \S+/);
   });
   it('a failed load shows an honest retry line, not a guess', async () => {
     svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toContain('Payment details could not be loaded');
