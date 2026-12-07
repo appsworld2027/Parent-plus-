@@ -46,7 +46,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 7 Dec ~08:15 UTC, founder approval relayed by Q18 + "Apply Dev"; P28 GO after #390 merged; QA run 47766887574 finished first):** before applying 202612070100_qa_cleanup_immutable_bypass and re-installing the dev-only `qa_cleanup_parent_plus_run` on parentplus-dev only. APPLIED and read back ~11:10 UTC (hosted versions 20261207110831, 20261207110909).
 
-**Checkpoint (P102, 7 Dec ~12:15 UTC, P28 GO within "Apply Dev"):** before one fictional data change on parentplus-dev: provider profile of qa-r3-shared-coach@example.test (user 73178ed0-763d-4bad-b074-1beb3e12437c, submitted by QA in the app) set from pending to verified; no page content, no other row.
+**Checkpoint (P102, 7 Dec ~12:15 UTC, P28 GO within "Apply Dev"):** before one fictional data change on parentplus-dev: provider profile of qa-r3-shared-coach@example.test (user 73178ed0-763d-4bad-b074-1beb3e12437c, submitted by QA in the app) set from pending to verified; no page content, no other row. Done and read back 12:12 UTC (verified, 0 page rows).
 
 ## 3. Next actions
 | Who | Action |
