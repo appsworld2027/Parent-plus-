@@ -1,0 +1,6 @@
+gif: ok => ! Photo needs attention|Choose a JPEG, PNG or WebP photo.
+zero: ok => ! Photo needs attention|Choose a photo up to 5 MB.
+png5mb+1: ok => ! Photo needs attention|Choose a photo up to 5 MB.
+png5mb: ok => ! Photo needs attention|Choose a photo up to 5 MB.|Saving photo…
+jpg: no-chooser => ✓ Photo saved|Photo saved privately.
+buttons: ["Replace photo","Remove photo"]

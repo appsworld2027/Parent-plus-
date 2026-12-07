@@ -1,0 +1,4 @@
+signed link, no auth header: 2s after link shown: HTTP 200 image/jpeg 255818 bytes
+43s after link shown: HTTP 200 image/jpeg 255818 bytes
+83s after link shown: HTTP 400 application/json; charset=utf-8 110 bytes
+token exp-iat seconds: 60

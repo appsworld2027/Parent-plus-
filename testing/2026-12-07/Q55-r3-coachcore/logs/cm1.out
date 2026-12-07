@@ -1,0 +1,9 @@
+ria jpg ok
+ria => Saved class media (0)
+aarav consent => Guardian permission recorded. Review who appears before adding media. | Select students with photo permission to enable photos. | Saved class media (1)
+aarav webp ok
+aarav => Class media saved privately. It has not been sent to parents. | Saved class media (2)
+kiara photo button disabled=true
+kiara => Class media saved privately. It has not been sent to parents. | Select students with photo permission to enable photos. | Saved class media (2)
+ria+kiara disabled=true
+list: Saved class media (2)|photo · 0.2 MB · Ria Test|photo · 0.2 MB · Aarav Test
