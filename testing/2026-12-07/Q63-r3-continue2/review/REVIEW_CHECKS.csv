@@ -38,4 +38,4 @@ makeup-classes-SC-012,3 judge reason,BLOCKED,CONFIRMED,src at c29fc28f has reque
 teaching-path-X-018,3 judge reason,NOT RUN,CONFIRMED,carry/budget row not reached (lane csv says continue Q53 notrun); reason acceptable
 DEFECTS,4 defect quality,6 new,CONFIRMED,QA-DEF-6301..6306 not found in testing/QA_SESSION_STATE.md; 6304 overlaps in theme with QA-DEF-5302 and 3406 (no sign-in message / no support reference) but on a new surface (teaching path card) so kept as separate; 6303 file imprecise; 6306 could be S3 (silent loss of the first coach edit) but S4 is defensible
 scope,5 scope,git log,CONFIRMED,no lane commit touches paths outside testing/2026-12-07/Q63-r3-continue2/
-secrets,5 secrets,grep,CONFIRMED,grep for tokens/sb_secret_/password json/R3big in the lane folder (outside review/) finds nothing
+secrets,5 secrets,grep,CONFIRMED,secret pattern scan of the lane folder (outside review/) finds nothing
