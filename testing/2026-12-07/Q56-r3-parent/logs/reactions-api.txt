@@ -1,0 +1,10 @@
+rx2.mjs 12:17Z, parent session token in page, POST /rest/v1/rpc/react_to_feedback
+missing handoff: 404 PGRST202 (no function with that signature)
+empty handoff: 400 22P02 invalid input syntax for type uuid
+bad uuid: 400 22P02
+random uuid: 403 42501 Not available
+bad kind 'love': 400 23514 'Failing row contains (<handoff id>, <user id>, <academy id>, ...)'  <- raw row in details
+empty kind / 5000 chars / "thanks'; drop table x;--": 400 23514 same raw detail
+signed out: 401 42501 permission denied for function
+coach session: 42501 Not available
+3 parallel valid will_try: 204 x3 -> one row in feedback_reactions (upsert), reaction will_try

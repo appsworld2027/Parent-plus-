@@ -1,0 +1,134 @@
+[
+ {
+  "test_id": "parent-reactions-X-017",
+  "screen": "Parent Home > From coaches",
+  "remark_category": "Accessibility",
+  "remark": "The three reaction buttons and the quick-signal buttons show the selected state only by colour/outline; no aria-pressed or aria-checked. The polite live line says what was sent, but a screen reader user cannot tell which button is currently chosen.",
+  "suggestion": "Add aria-pressed to the reaction and signal buttons.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-021--02-helpful.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-reactions-X-016",
+  "screen": "Parent Home",
+  "remark_category": "Accessibility",
+  "remark": "Keyboard order starts with the bottom tab bar (Week, Log a family moment, Together, Explore), then the header, then the content. A keyboard user has to pass the nav every time before reaching coach updates.",
+  "suggestion": "Put the tab bar after the main content in DOM order or add a skip link.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-reactions-X-016--01-focus-helpful.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-reactions-X-017",
+  "screen": "Parent Home",
+  "remark_category": "Accessibility",
+  "remark": "Every section title (December 2026, Class attendance, Messages with ...) is exposed as heading level 1, so the page has many h1 headings and no outline.",
+  "suggestion": "Use h1 for the screen title and h2/h3 for sections.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "core-parent-workspace-X-401",
+  "screen": "Parent Add child",
+  "remark_category": "Performance and reliability",
+  "remark": "Saving a child at 320 px still showed \"Saving...\" after 4.5 seconds although the child was saved; a parent may tap twice.",
+  "suggestion": "Show progress or an optimistic result within about 2 seconds, and keep Save disabled.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/core-parent-workspace-X-401--320x568-after-save.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-attendance-X-023",
+  "screen": "Parent Home > Class attendance",
+  "remark_category": "Content and wording",
+  "remark": "Class time reads \"2026-12-07 12:30 UTC\" for a class at 18:00 Asia/Kolkata and a class that has just been marked still says \"scheduled\" next to \"Coach recorded: excused\" (QA-DEF-2103).",
+  "suggestion": "Show academy local time (18:00 IST) and one status.",
+  "impact": "High",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-SC-004--01-excused.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-attendance-X-023",
+  "screen": "Parent Home",
+  "remark_category": "Performance and reliability",
+  "remark": "When attendance cannot be loaded the card shows only a spinner for 3-4 seconds before the error with reference PP-... appears.",
+  "suggestion": "Show the retry message at once and a retry button.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-attendance-X-023--06-network-35s.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-messages-SC-010",
+  "screen": "Parent Home > Messages",
+  "remark_category": "Content and wording",
+  "remark": "The 61st message gives \"Could not send. The conversation may be blocked, the connection ended, or you sent too many messages this hour.\" The real cause (hour limit) is known.",
+  "suggestion": "Say \"You have sent 60 messages this hour. Try again later.\" when the server returns Too many messages this hour.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-messages-SC-010--01-61st-refused.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "child-card-SC-B5-6",
+  "screen": "Coach student profile > Child card",
+  "remark_category": "Usability and flow",
+  "remark": "When the names check fails the child card quietly shows nothing: no message and no retry, so the coach does not know why the report did not appear.",
+  "suggestion": "Show \"Could not check the roster. Try again\" with a retry.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-6--01-names-query-aborted.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "child-card-SC-B5-7",
+  "screen": "Coach student profile > Child card",
+  "remark_category": "Usability and flow",
+  "remark": "A Next line that is left out is blocked with a good message but the Send button disappears completely until the text is edited, with no pointer back to the field.",
+  "suggestion": "Keep the preview and name the field to fix.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-card-SC-B5-7--01.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "child-progress-timeline-X-009",
+  "screen": "Parent Home",
+  "remark_category": "Usability and flow",
+  "remark": "Left open past midnight the date in the header stays on the old day until the parent taps Refresh.",
+  "suggestion": "Refresh the date on focus or at midnight.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/child-progress-timeline-X-009--02-after-midnight.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-quick-signals-X-023",
+  "screen": "Parent Home > Today's class",
+  "remark_category": "Usability and flow",
+  "remark": "After tapping a signal the label shows the previous choice for about a second (or \"none\") before the new \"sent to coach\" text, so a parent may tap again.",
+  "suggestion": "Update the label at once and disable the buttons while saving.",
+  "impact": "Low",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/parent-quick-signals-X-023--14-lag.png",
+  "remark_by": "Claude Code Q56"
+ },
+ {
+  "test_id": "parent-notification-badge-X-021",
+  "screen": "Parent Home > From coaches",
+  "remark_category": "Content and wording",
+  "remark": "\"Schedule\" under From coaches says \"No classes scheduled yet\" while the Today's class card below shows a class today.",
+  "suggestion": "Show today's classes in the Schedule tab.",
+  "impact": "Medium",
+  "effort": "Small",
+  "remark_evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--home-Schedule.png",
+  "remark_by": "Claude Code Q56"
+ }
+]

@@ -1,0 +1,34 @@
+[
+ {
+  "id": "QA-DEF-5601",
+  "sev": "S3",
+  "app": "Coach",
+  "area": "Accessibility (child profile skills)",
+  "summary": "Skill tick boxes on the student profile are role=checkbox without aria-checked (axe aria-required-attr, critical)",
+  "steps": "Coach > Students > Ria Q56 Test > Skills block (Rolls a coil, Pinches a pot, Joins two pieces, Glazes a piece); run axe wcag2a/2aa",
+  "expected": "Each checkbox exposes its checked state (aria-checked) so a screen reader announces ticked / not ticked (WCAG 4.1.2)",
+  "actual": "axe: aria-required-attr critical on 4 div[aria-label=\"Rolls a coil\"] etc. (same family as QA-DEF-2205 role=radio without aria-checked, which lists only Staff role and child colour)",
+  "screenshot": "testing/2026-12-07/Q56-r3-parent/screenshots/coach-plus-child-card-X-017--01-card-axe.png",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "src/learning (skill checklist) / src/roster student profile",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "coach-plus-child-card-X-017"
+ },
+ {
+  "id": "QA-DEF-5602",
+  "sev": "S3",
+  "app": "Parent",
+  "area": "Parent reactions (API)",
+  "summary": "react_to_feedback refuses a bad reaction kind with the raw Postgres check-violation text including the full row (handoff id, user id, academy id)",
+  "steps": "Signed in parent page session: POST /rest/v1/rpc/react_to_feedback {target_handoff:<own handoff>,reaction_kind:\"love\"} (also \"\", 5000 chars, SQL-looking text)",
+  "expected": "A short validation refusal (for example 22023 \"Unknown reaction\") with no row data, as send_parent_signal does (\"Unknown signal\")",
+  "actual": "HTTP 400 code 23514 with details \"Failing row contains (aadf4f76-..., a7ffe971-..., 56116...)\": internal ids and table shape are exposed; malformed uuid returns 22P02 text too",
+  "screenshot": "testing/2026-12-07/Q56-r3-parent/logs/reactions-api.txt",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "supabase/migrations (react_to_feedback function)",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "parent-reactions-X-025;parent-reactions-X-026"
+ }
+]

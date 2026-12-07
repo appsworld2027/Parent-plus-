@@ -1,0 +1,5 @@
+axe1.mjs 12:24Z (axe-core from node_modules, runOnly wcag2a,wcag2aa,wcag21a,wcag21aa)
+PARENT HOME 390x844: []
+PARENT HOME 195x422: label-content-name-mismatch serious x3
+COACH PROFILE 390: aria-required-attr critical x4 (div[aria-label="Rolls a coil"] ...), label-content-name-mismatch serious x1 (button[aria-label="Leave Q56 Clay Juniors"] visible text "Leave this batch")
+COACH CHILD CARD PREVIEW 390: aria-required-attr critical x4 (skill checkboxes)

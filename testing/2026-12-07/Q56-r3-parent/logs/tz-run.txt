@@ -1,0 +1,9 @@
+tz.mjs run 12:11Z (fake clock via page.clock.install, parent session cloned into a new context; academy zone Asia/Kolkata):
+America/New_York A-2359-IST-6dec (2026-12-06T18:29:30Z): header="Sunday, 6 December" week strip Mon 30..Sun 6 updates=true
+America/New_York B-0001-IST-7dec (2026-12-06T18:31:00Z): header="Monday, 7 December" updates=true
+America/New_York C-month-end-2359 (2026-11-30T18:29:30Z): header="Monday, 30 November" updates=true
+America/New_York D-month-start-0001 (2026-11-30T18:31:00Z): header="Tuesday, 1 December" updates=true
+America/New_York E-year-end-2359 (2025-12-31T18:29:30Z): header="Wednesday, 31 December" week Mon 29..Sun 4 updates=true
+America/New_York F-year-start-0001 (2025-12-31T18:31:00Z): header="Thursday, 1 January" week Mon 29..Sun 4 updates=true
+Asia/Kolkata: same six headers (Sunday 6 Dec, Monday 7 Dec, Monday 30 Nov, Tuesday 1 Dec, Wednesday 31 Dec, Thursday 1 Jan)
+(A later re-run to refresh screenshots was disturbed by load and timed out on one page; screenshots on disk are from the runs that completed.)
