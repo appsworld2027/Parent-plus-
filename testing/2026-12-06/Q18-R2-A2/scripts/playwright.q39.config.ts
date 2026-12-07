@@ -1,0 +1,37 @@
+import { defineConfig } from '@playwright/test';
+
+// Hosted checks exercise the deployed bundle with the same fictional transport.
+// Keep the default local runner unchanged when no external URL is provided.
+const hostedURL = process.env.PLAYWRIGHT_BASE_URL;
+
+export default defineConfig({
+  testDir: '../../../..',
+  // e2e/ as before, plus the independent V4 browser specs (testing/v4/e2e).
+  testMatch: ['e2e/**/*.spec.ts', 'testing/v4/e2e/**/*.spec.ts'],
+  // Q5 cross-cutting audit is long (11 screens x 4 sizes); it runs in qa/hosted/playwright.config.ts, not in CI e2e.
+  testIgnore: ['e2e/qa-hosted/**'],
+  outputDir: process.env.QA_E2E_OUTPUT_DIR || 'test-results',
+  fullyParallel: false,
+  use: {
+    baseURL: hostedURL ?? 'http://127.0.0.1:18134',
+    viewport: { width: 412, height: 915 },
+    trace: 'retain-on-failure',
+    screenshot: process.env.QA_CAPTURE_E2E_SHOTS === 'true' ? 'on' : 'off',
+    launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+      ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH } : {},
+  },
+  webServer: hostedURL ? undefined : {
+    cwd: '../../../..',
+    command: 'npm run web -- --host localhost --port 18134 --clear',
+    url: 'http://127.0.0.1:18134',
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: {
+      EXPO_NO_TELEMETRY: '1', EXPO_NO_DOTENV: '1', EXPO_PUBLIC_APP_ENV: 'test',
+      EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE: 'true',
+      // Fixtures only: all authentication tests intercept this domain.
+      EXPO_PUBLIC_SUPABASE_URL: 'https://example.supabase.co',
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_example_public_test_key',
+    },
+  },
+});

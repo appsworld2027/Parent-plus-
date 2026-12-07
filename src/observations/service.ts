@@ -6,7 +6,7 @@ const columns = 'id,academy_id,batch_id,session_id,note,status,audience,revision
 export function observationFailure(error: unknown, fallback: string) {
   const code = error && typeof error === 'object' && 'code' in error ? String(error.code) : '';
   const message = ['42703', '42883', 'PGRST202', 'PGRST204'].includes(code)
-    ? 'The observations database update is needed. Your coding partner has the setup script.'
+    ? 'This needs an update on our side. Please try again later.'
     : code === 'DEVICE_DRAFT_FAILURE' ? 'Device draft could not be saved. Your text is still on this screen. Keep it open and retry.'
     : code === '40001' ? 'This observation changed on the server. Reopen and compare before saving; your device draft is retained.'
     : code === '22023' ? 'Review the selected students and class. Recorded recipients cannot be changed. Your text remains available.' : fallback;

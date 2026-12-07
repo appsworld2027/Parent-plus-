@@ -10,3 +10,7 @@ export function todayGreeting(timezone: string, name?: string | null, now: Date 
 export function todayDateLine(timezone: string, now: Date = new Date()): string {
   try { return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: timezone }).format(now).replace(',', ''); } catch { return ''; }
 }
+// QA-DEF-3304: "1 class · 1 cancelled", never "1 classes".
+export function todayClassesSummary(active: number, cancelled: number): string {
+  return `${active} ${active === 1 ? 'class' : 'classes'} · ${cancelled} cancelled`;
+}

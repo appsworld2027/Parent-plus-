@@ -2,12 +2,12 @@
 // P100 accessibility fixes. Fictional data only.
 // QA-DEF-2203: Space activates a bottom tab (ARIA tab pattern, WCAG 2.1.1).
 // QA-DEF-2205: Staff role radios carry aria-checked (axe aria-required-attr).
-// QA-DEF-2209: at 200% zoom the bottom tab labels stay on one line and never spill into the next tab.
+// QA-DEF-2209: at 200% zoom (195 px) the bottom tabs show icons only with full accessible names; no truncated labels.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../src/auth/client', () => ({ supabase: null }));
-import { CoachBottomNav } from '../../src/ui/CoachBottomNav';
+import { CoachBottomNav, compactNav } from '../../src/ui/CoachBottomNav';
 import { StaffRolesCard } from '../../src/staff/StaffRolesCard';
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -27,12 +27,22 @@ describe('bottom tabs keyboard (QA-DEF-2203)', () => {
     await key(tab, 'a');
     expect(onSelect.mock.calls.length).toBe(calls);
   });
-  it('QA-DEF-2209: each tab label is held to one line', async () => {
-    await act(async () => { root.render(<CoachBottomNav current="Today" onSelect={() => {}} />); });
+  it('QA-DEF-2209: at 200% zoom (195 px) tabs show icons only, never overlapping or truncated text, and keep full names', async () => {
+    await act(async () => { root.render(<CoachBottomNav current="Today" onSelect={() => {}} width={195} />); });
+    const tabs = Array.from(host.querySelectorAll('[role=tab]'));
+    expect(tabs.map(t => t.getAttribute('aria-label'))).toEqual(['Today', 'Schedule', 'Post', 'Students', 'Fees']);
+    for (const t of tabs) expect((t.textContent ?? '').trim().length).toBeLessThanOrEqual(1);
+  });
+  it('QA-DEF-2209: at phone width the full labels show, with no ellipsis', async () => {
+    await act(async () => { root.render(<CoachBottomNav current="Today" onSelect={() => {}} width={390} />); });
     const tab = host.querySelector('[role=tab][aria-label="Students"]')!;
+    expect(tab.textContent).toContain('Students');
+    expect(tab.textContent).not.toContain('…');
     const label = Array.from(tab.querySelectorAll('div')).find(d => d.textContent === 'Students' && d.children.length === 0) as HTMLElement;
-    expect(getComputedStyle(label).whiteSpace).toBe('nowrap');
-    expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+    expect(getComputedStyle(label).textOverflow).not.toBe('ellipsis');
+  });
+  it('compactNav switches below 300 px', () => {
+    expect(compactNav(0)).toBe(false); expect(compactNav(195)).toBe(true); expect(compactNav(299)).toBe(true); expect(compactNav(300)).toBe(false); expect(compactNav(390)).toBe(false);
   });
 });
 

@@ -49,7 +49,8 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
   const names = useMemo(() => [...new Set([...(allNames ?? []), ...roster.map(r => r.name)])], [allNames, roster]);
   const topicText = TOPICS.filter(t => topics.has(t.id)).map(t => t.label.toLowerCase());
   const facts = { academy: academy.name, className, date, presentCount: present.length, topic: topicText.length ? `we did ${topicText.length > 1 ? `${topicText.slice(0, -1).join(', ')} and ${topicText[topicText.length - 1]}` : topicText[0]}` : '' };
-  const problem = text ? validateUpdate(text, names, [academy.name, className]) : null;
+  const [touched, setTouched] = useState(false); // QA-DEF-3602: once the coach has typed, an empty box says why Preview is off
+  const problem = text || touched ? validateUpdate(text, names, [academy.name, className]) : null;
   const toggle = (child: string, tap: string) => { if (done.has(child)) return; setTaps(t => { const cur = t[child] ?? []; return { ...t, [child]: cur.includes(tap) ? cur.filter(x => x !== tap) : [...cur, tap] }; }); };
   const pending = (rows ?? []).filter(r => !done.has(r.id) && (taps[r.id]?.length ?? 0) > 0);
   async function saveNotes() {
@@ -87,7 +88,7 @@ export function ClassCloseKit({ academy, session, className, date, roster, marks
     <Text style={s.muted}>Group text never names a child. The draft is a suggestion; you decide what is shared.</Text>
     <Btn title="Draft update" disabled={busy} onPress={() => { void draft(); }} />
     {!!draftMsg && <Text accessibilityRole={draftMsg.startsWith('Drafting did not') ? 'alert' : undefined} style={s.muted}>{draftMsg}</Text>}
-    <TextInput accessibilityLabel="Class update text" value={text} multiline onChangeText={v => { setText(v); setPreview(false); setShareMsg(''); }} placeholder="What did the class do today?" style={s.input} />
+    <TextInput accessibilityLabel="Class update text" value={text} multiline onChangeText={v => { setText(v); setTouched(true); setPreview(false); setShareMsg(''); }} placeholder="What did the class do today?" style={s.input} />
     <Text style={s.muted}>{text.length}/{MAX_UPDATE}</Text>
     {!!problem && <Text accessibilityRole="alert" style={s.err}>{problem}</Text>}
     <Btn title="Preview update" disabled={!text.trim() || !!problem} onPress={() => setPreview(true)} />

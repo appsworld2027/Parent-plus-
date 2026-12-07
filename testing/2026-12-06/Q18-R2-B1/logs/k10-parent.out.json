@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "result": {
+    "signup": "P | Parent Plus | ↻ | Good evening | Sunday, 6 December | Your family, your space | Start with your name and a family name. Your personal family records stay separate from the Coach workspace. | Your parent name | Family name | Create my family workspace | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "after": "P | Parent Plus | ↻ | Good evening | Sunday, 6 December | Your family, your space | Start with your name and a family name. Your personal family records stay separate from the Coach workspace. | Your parent name | Family name | Create my family workspace | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia/Kolkata default | Home | Week | Together | Explore",
+    "c": {
+      "inputs": [
+        "Your parent name",
+        "Family name"
+      ],
+      "buttons": [
+        "P Parent Plus",
+        "↻",
+        "Create my family workspace",
+        ""
+      ]
+    }
+  }
+}

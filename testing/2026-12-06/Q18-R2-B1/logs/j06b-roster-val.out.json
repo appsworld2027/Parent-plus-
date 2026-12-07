@@ -1,0 +1,307 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "id": "name-empty",
+      "vals": "{\"Student name\":\"\"}",
+      "stillOnForm": true,
+      "kept": "",
+      "alerts": [
+        "! Action needs attention\nEnter a student name, up to 100 characters."
+      ],
+      "msg": "Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian conta",
+      "before": "4",
+      "after": "4",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-scan-X-006--roster-name-empty.png"
+    },
+    {
+      "id": "name-spaces",
+      "vals": "{\"Student name\":\"     \"}",
+      "stillOnForm": true,
+      "kept": "     ",
+      "alerts": [
+        "! Action needs attention\nEnter a student name, up to 100 characters."
+      ],
+      "msg": "Add a student | Enter a student name, up to 100 characters. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian conta",
+      "before": "4",
+      "after": "4",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-012--name-spaces.png"
+    },
+    {
+      "id": "name-101",
+      "vals": "{\"Student name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 5 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | T | Tara Test | No attendance yet | Q40 Clay | › | A | Aarav Test | No attendance yet | Q40 Clay | › | K | Kiara Test | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "before": "4",
+      "after": "5",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-012--name-101.png"
+    },
+    {
+      "id": "name-100",
+      "vals": "{\"Student name\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 6 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | T | Tara Test | No attendance yet | Q40 Clay",
+      "before": "5",
+      "after": "6",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-012--name-100.png"
+    },
+    {
+      "id": "name-1",
+      "vals": "{\"Student name\":\"a\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 6 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | T | Tara Test | No attendance yet | Q40 Clay",
+      "before": "6",
+      "after": "7"
+    },
+    {
+      "id": "name-hindi",
+      "vals": "{\"Student name\":\"  आरव शर्मा  \"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 8 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | T",
+      "before": "7",
+      "after": "8",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-scan-X-008--hindi.png"
+    },
+    {
+      "id": "name-apos",
+      "vals": "{\"Student name\":\"Zoë O'Neil-D’Souza\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 9 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | T",
+      "before": "8",
+      "after": "9"
+    },
+    {
+      "id": "name-script",
+      "vals": "{\"Student name\":\"<script>alert(1)</script>\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 10 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "9",
+      "after": "10",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-012--script.png"
+    },
+    {
+      "id": "age--1",
+      "vals": "{\"Student name\":\"Q40 Age neg\",\"Age (optional)\":\"-1\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Age neg",
+      "alerts": [
+        "! Action needs attention\nEnter a whole-number age between 0 and 120, or leave it blank."
+      ],
+      "msg": "Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanc",
+      "before": "10",
+      "after": "10",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-016--age-neg.png"
+    },
+    {
+      "id": "age-4.5",
+      "vals": "{\"Student name\":\"Q40 Age frac\",\"Age (optional)\":\"4.5\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Age frac",
+      "alerts": [
+        "! Action needs attention\nEnter a whole-number age between 0 and 120, or leave it blank."
+      ],
+      "msg": "Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanc",
+      "before": "10",
+      "after": "10"
+    },
+    {
+      "id": "age-five",
+      "vals": "{\"Student name\":\"Q40 Age five\",\"Age (optional)\":\"five\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Age five",
+      "alerts": [
+        "! Action needs attention\nEnter a whole-number age between 0 and 120, or leave it blank."
+      ],
+      "msg": "Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanc",
+      "before": "10",
+      "after": "10"
+    },
+    {
+      "id": "age-121",
+      "vals": "{\"Student name\":\"Q40 Age 121\",\"Age (optional)\":\"121\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Age 121",
+      "alerts": [
+        "! Action needs attention\nEnter a whole-number age between 0 and 120, or leave it blank."
+      ],
+      "msg": "Add a student | Enter a whole-number age between 0 and 120, or leave it blank. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanc",
+      "before": "10",
+      "after": "10",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-016--age-121.png"
+    },
+    {
+      "id": "age-120",
+      "vals": "{\"Student name\":\"Q40 Age 120\",\"Age (optional)\":\"120\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 11 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "10",
+      "after": "11"
+    },
+    {
+      "id": "age-0",
+      "vals": "{\"Student name\":\"Q40 Age 0\",\"Age (optional)\":\"0\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 12 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "11",
+      "after": "12"
+    },
+    {
+      "id": "age-1000",
+      "vals": "{\"Student name\":\"Q40 Age 1000\",\"Age (optional)\":\"1000\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 13 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "12",
+      "after": "13"
+    },
+    {
+      "id": "mail-coach01",
+      "vals": "{\"Student name\":\"Q40 Mail bad1\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"coach01\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Mail bad1",
+      "alerts": [
+        "! Action needs attention\nCheck the guardian email address."
+      ],
+      "msg": "Add a student | Check the guardian email address. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optio",
+      "before": "13",
+      "after": "13",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-019--email-invalid.png"
+    },
+    {
+      "id": "mail-at-end",
+      "vals": "{\"Student name\":\"Q40 Mail bad2\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"coach01@\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Mail bad2",
+      "alerts": [
+        "! Action needs attention\nCheck the guardian email address."
+      ],
+      "msg": "Add a student | Check the guardian email address. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optio",
+      "before": "13",
+      "after": "13"
+    },
+    {
+      "id": "mail-space",
+      "vals": "{\"Student name\":\"Q40 Mail bad3\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"coach 01@example.test\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Mail bad3",
+      "alerts": [
+        "! Action needs attention\nCheck the guardian email address."
+      ],
+      "msg": "Add a student | Check the guardian email address. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optio",
+      "before": "13",
+      "after": "13"
+    },
+    {
+      "id": "mail-noLocal",
+      "vals": "{\"Student name\":\"Q40 Mail bad4\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"@example.test\"}",
+      "stillOnForm": true,
+      "kept": "Q40 Mail bad4",
+      "alerts": [
+        "! Action needs attention\nCheck the guardian email address."
+      ],
+      "msg": "Add a student | Check the guardian email address. | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optio",
+      "before": "13",
+      "after": "13"
+    },
+    {
+      "id": "mail-trim",
+      "vals": "{\"Student name\":\"Q40 Mail trim\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"  coach02@example.test  \"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 14 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "13",
+      "after": "14",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-021--email-trim.png"
+    },
+    {
+      "id": "mail-short",
+      "vals": "{\"Student name\":\"Q40 Mail short\",\"Guardian name\":\"Asha Test\",\"Guardian email\":\"a@b.co\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 15 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "14",
+      "after": "15"
+    },
+    {
+      "id": "phone-7",
+      "vals": "{\"Student name\":\"Q40 Phone 7\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+1000000\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 16 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "15",
+      "after": "16",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-023--phone-7.png"
+    },
+    {
+      "id": "phone-abc",
+      "vals": "{\"Student name\":\"Q40 Phone abc\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+91abcde\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 17 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "16",
+      "after": "17"
+    },
+    {
+      "id": "phone-16",
+      "vals": "{\"Student name\":\"Q40 Phone 16\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+1000000000000000\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 18 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "17",
+      "after": "18"
+    },
+    {
+      "id": "phone-ok",
+      "vals": "{\"Student name\":\"Q40 Phone ok\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+910000000001\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 19 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "18",
+      "after": "19",
+      "shot": "testing/2026-12-06/Q18-R2-B1/screenshots/core-roster-X-025--phone-ok.png"
+    },
+    {
+      "id": "phone-8",
+      "vals": "{\"Student name\":\"Q40 Phone 8\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+10000000\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 20 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "19",
+      "after": "20"
+    },
+    {
+      "id": "phone-31",
+      "vals": "{\"Student name\":\"Q40 Phone 31\",\"Guardian name\":\"Asha Test\",\"Guardian phone\":\"+91 0000 0000 0000 0000 0000 000\"}",
+      "stillOnForm": false,
+      "kept": null,
+      "alerts": [],
+      "msg": "Students | 21 children · 1 batch | Student saved. | Search students | Search | All batches | Q40 Clay | Archived | A | a | No attendance yet | Q40 Clay | › | A | aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa | No attendance yet | Q40 Clay | › | ",
+      "before": "20",
+      "after": "21"
+    }
+  ]
+}

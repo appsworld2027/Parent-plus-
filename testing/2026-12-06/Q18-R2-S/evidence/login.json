@@ -1,0 +1,318 @@
+{
+ "signin-email-0": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Check your email and password, then try again. Reference: PP-ELZHX0-1",
+   "Email address",
+   "Password",
+   "Show password",
+   "Check your email and password, then try again. Reference: PP-ELZHX0-1",
+   "Forgot password?"
+  ]
+ },
+ "signin-email-1": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Email address",
+   "Password",
+   "Show password",
+   "Enter a valid email address.",
+   "Forgot password?"
+  ]
+ },
+ "signin-email-2": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Email address",
+   "Password",
+   "Show password",
+   "Enter a valid email address.",
+   "Forgot password?"
+  ]
+ },
+ "signin-email-3": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Email address",
+   "Password",
+   "Show password",
+   "Enter a valid email address.",
+   "Forgot password?"
+  ]
+ },
+ "signin-pw-0": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Check your email and password, then try again. Reference: PP-ELZHX0-2",
+   "Email address",
+   "Password",
+   "Show password",
+   "Check your email and password, then try again. Reference: PP-ELZHX0-2",
+   "Forgot password?"
+  ]
+ },
+ "signin-pw-1": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "This request could not finish. Check your connection and try again. Reference: PP-ELZHX0-3",
+   "Email address",
+   "Password",
+   "Show password",
+   "This request could not finish. Check your connection and try again. Reference: PP-ELZHX0-3",
+   "Forgot password?"
+  ]
+ },
+ "signin-pw-2": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Check your email and password, then try again. Reference: PP-ELZHX0-4",
+   "Email address",
+   "Password",
+   "Show password",
+   "Check your email and password, then try again. Reference: PP-ELZHX0-4",
+   "Forgot password?"
+  ]
+ },
+ "signin-pw-3": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token"
+  ],
+  "m": [
+   "Check your email and password, then try again. Reference: PP-ELZHX0-5",
+   "Email address",
+   "Password",
+   "Show password",
+   "Check your email and password, then try again. Reference: PP-ELZHX0-5",
+   "Forgot password?"
+  ]
+ },
+ "signup-email-0": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+  ],
+  "m": [
+   "This request could not finish. Check your connection and try again. Reference: PP-U0CGBQ-1",
+   "Create your owner account. Verify your email before setting up your academy.",
+   "Email address",
+   "Password",
+   "Confirm password",
+   "Use at least 15 characters. A few unrelated words work well."
+  ],
+  "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup"
+ },
+ "signup-email-1": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Create your owner account. Verify your email before setting up your academy.",
+   "Email address",
+   "Password",
+   "Confirm password",
+   "Use at least 15 characters. A few unrelated words work well."
+  ],
+  "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup"
+ },
+ "signup-email-2": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Create your owner account. Verify your email before setting up your academy.",
+   "Email address",
+   "Password",
+   "Confirm password",
+   "Use at least 15 characters. A few unrelated words work well."
+  ],
+  "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup"
+ },
+ "signup-email-3": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+  ],
+  "m": [
+   "Enter a valid email address.",
+   "Create your owner account. Verify your email before setting up your academy.",
+   "Email address",
+   "Password",
+   "Confirm password",
+   "Use at least 15 characters. A few unrelated words work well."
+  ],
+  "url": "https://parent-plus-varcel-nfm3tdm5d-appsworld2027.vercel.app/coach/signup"
+ },
+ "signup-pw-0": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [
+   "Access to fetch at 'https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token?grant_type=password' from origin 'https://parent-plus-varcel-nfm3tdm5d-appsworld2027.",
+   "Failed to load resource: net::ERR_FAILED",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "fail": [
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/token",
+   "400 https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/signup"
+  ],
+  "m": []
+ }
+}

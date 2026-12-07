@@ -1,0 +1,210 @@
+{
+  "parentA": {
+    "families": [
+      {
+        "id": "eae62250-ac35-41fb-b621-07b81e12f62d",
+        "name": "Q43 parentA family"
+      }
+    ],
+    "children": [
+      {
+        "id": "4051d46c-5483-4c41-b084-a9219da5e157",
+        "name": "Mira Test",
+        "family_id": "eae62250-ac35-41fb-b621-07b81e12f62d"
+      },
+      {
+        "id": "a5a02958-1e39-4846-a955-795900f90db0",
+        "name": "Ravi Nair",
+        "family_id": "eae62250-ac35-41fb-b621-07b81e12f62d"
+      }
+    ],
+    "conn": [
+      {
+        "id": "d686f44f-50e1-4f29-bb5f-c1b7bfcff38b",
+        "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+        "student_id": "a301754e-c583-40a5-88cc-2c35bfae3aef",
+        "child_id": "4051d46c-5483-4c41-b084-a9219da5e157",
+        "active": true,
+        "academy_name": "Q43 Fictional Academy r2c1",
+        "student_name": "Mira Test"
+      },
+      {
+        "id": "73f72825-2506-4951-a297-52edf5dc7f75",
+        "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+        "student_id": "3ebffc90-7cf2-453e-9ddd-7312fa08b2a7",
+        "child_id": "a5a02958-1e39-4846-a955-795900f90db0",
+        "active": true,
+        "academy_name": "Q43 Fictional Academy r2c1",
+        "student_name": "Ravi Nair"
+      }
+    ],
+    "feed": [
+      {
+        "id": "229cd62e-ec5a-40fc-8646-d27618a8b5fd",
+        "child_id": "4051d46c-5483-4c41-b084-a9219da5e157",
+        "reviewed_at": "2026-12-06T15:19:30.223858+00:00"
+      }
+    ],
+    "signals": [
+      {
+        "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+        "student_id": "3ebffc90-7cf2-453e-9ddd-7312fa08b2a7",
+        "child_id": "a5a02958-1e39-4846-a955-795900f90db0",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T14:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      },
+      {
+        "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+        "student_id": "a301754e-c583-40a5-88cc-2c35bfae3aef",
+        "child_id": "4051d46c-5483-4c41-b084-a9219da5e157",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T14:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      },
+      {
+        "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+        "student_id": "3ebffc90-7cf2-453e-9ddd-7312fa08b2a7",
+        "child_id": "a5a02958-1e39-4846-a955-795900f90db0",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T17:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      },
+      {
+        "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+        "student_id": "a301754e-c583-40a5-88cc-2c35bfae3aef",
+        "child_id": "4051d46c-5483-4c41-b084-a9219da5e157",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T17:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      }
+    ],
+    "att": [
+      [
+        {
+          "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T14:19:00+00:00",
+          "ends_at": "2026-12-06T15:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": "present"
+        },
+        {
+          "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T17:19:00+00:00",
+          "ends_at": "2026-12-06T18:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": null
+        }
+      ],
+      [
+        {
+          "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T14:19:00+00:00",
+          "ends_at": "2026-12-06T15:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": "late"
+        },
+        {
+          "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T17:19:00+00:00",
+          "ends_at": "2026-12-06T18:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": null
+        }
+      ]
+    ]
+  },
+  "parentB": {
+    "families": [
+      {
+        "id": "3c832aff-d43a-4c41-9719-a9894a0e01e3",
+        "name": "Q43 parentB family"
+      }
+    ],
+    "children": [
+      {
+        "id": "01ddebf3-2fc9-4036-967f-92c1c6a60465",
+        "name": "Kabir Test",
+        "family_id": "3c832aff-d43a-4c41-9719-a9894a0e01e3"
+      }
+    ],
+    "conn": [
+      {
+        "id": "3f866176-077b-41c7-988c-0d08cb63d307",
+        "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+        "student_id": "ed4b8d8c-c93b-44fb-92bb-456d07f4fbde",
+        "child_id": "01ddebf3-2fc9-4036-967f-92c1c6a60465",
+        "active": true,
+        "academy_name": "Q43 Fictional Academy r2c1",
+        "student_name": "Kabir Test"
+      }
+    ],
+    "feed": [
+      {
+        "id": "83ce7d3e-13aa-4abd-9df5-80000962e1c4",
+        "child_id": "01ddebf3-2fc9-4036-967f-92c1c6a60465",
+        "reviewed_at": "2026-12-06T15:19:40.465224+00:00"
+      }
+    ],
+    "signals": [
+      {
+        "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+        "student_id": "ed4b8d8c-c93b-44fb-92bb-456d07f4fbde",
+        "child_id": "01ddebf3-2fc9-4036-967f-92c1c6a60465",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T14:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      },
+      {
+        "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+        "student_id": "ed4b8d8c-c93b-44fb-92bb-456d07f4fbde",
+        "child_id": "01ddebf3-2fc9-4036-967f-92c1c6a60465",
+        "batch_name": "Q43 Clay r2c1",
+        "starts_at": "2026-12-06T17:19:00+00:00",
+        "kind": null,
+        "changed_at": null
+      }
+    ],
+    "att": [
+      [
+        {
+          "session_id": "40435db4-e6ff-472a-a27d-ff2039da5978",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T14:19:00+00:00",
+          "ends_at": "2026-12-06T15:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": "absent"
+        },
+        {
+          "session_id": "818aa1dd-190e-45f0-b394-e04671aea377",
+          "academy_id": "ca08dcde-cfaf-46f5-a458-007f5390b966",
+          "academy_name": "Q43 Fictional Academy r2c1",
+          "batch_name": "Q43 Clay r2c1",
+          "starts_at": "2026-12-06T17:19:00+00:00",
+          "ends_at": "2026-12-06T18:04:00+00:00",
+          "session_status": "scheduled",
+          "attendance_status": null
+        }
+      ]
+    ]
+  }
+}

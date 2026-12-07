@@ -1,0 +1,182 @@
+{
+ "p-badge": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Mark as read",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Mark as read"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-p-badge--read.png"
+   },
+   {
+    "expect": "^((?!1 new update)[\\s\\S])*$",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "_console": [
+  "HTTP 403 POST https://zcgcnycnanqkbdlwojln.supabase.co/rest/v1/rpc/send_parent_signal"
+ ],
+ "p-attendance": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Refresh attendance",
+    "presses": 4,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Refresh attendance"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Refresh attendance",
+    "focusTag": "BUTTON"
+   },
+   {
+    "shot": "Q44-KBD-p-attendance--read.png"
+   },
+   {
+    "expect": "Coach recorded",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "p-signals": {
+  "ok": false,
+  "fail": "step 8: \"Undo|Cancel|Remove\" not reachable by Tab (20 presses)",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Running late",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Running late"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-p-signals--sent.png"
+   },
+   {
+    "expect": "late|sent|told|coach",
+    "found": true,
+    "live": [
+     "alert/:This could not be confirmed. Keep your entries and"
+    ]
+   },
+   {
+    "tab": "Missing today|Change|Undo",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Missing today"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-p-signals--changed.png"
+   },
+   {
+    "tab": "Undo|Cancel|Remove",
+    "reached": false,
+    "seen": [
+     "Parent Together",
+     "Parent Explore",
+     "(body)",
+     "My family setup",
+     "Refresh family records",
+     "Retry family connection",
+     "Choose child Ria Test",
+     "Add a child",
+     "Attendance class date",
+     "Refresh attendance",
+     "Message",
+     "Send message"
+    ]
+   }
+  ]
+ },
+ "p-push": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Turn on notifications",
+    "presses": 14,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Turn on notifications"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-p-push--after.png"
+   },
+   {
+    "expect": "notif|alert|blocked|allow|turned",
+    "found": true,
+    "live": []
+   }
+  ]
+ },
+ "p-timeline": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Refresh$",
+    "presses": 16,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Refresh"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "Refresh",
+    "focusTag": "BUTTON"
+   },
+   {
+    "tab": "Manage coach media",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Manage coach media choices"
+   },
+   {
+    "shot": "Q44-KBD-p-timeline--updates.png"
+   },
+   {
+    "expect": "From coaches",
+    "found": true,
+    "live": []
+   }
+  ]
+ }
+}
