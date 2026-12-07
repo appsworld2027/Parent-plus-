@@ -1,0 +1,9 @@
+export default async function({page,L,log,newCtx}){
+  const sw=s=>s.replace(/\n+/g,' | '); const out=(k,v)=>log(`${k}: ${v}`); const A=L.acct();
+  const X=await newCtx([390,844]); const p=X.page; await p.goto(L.BASE,{waitUntil:'networkidle'}); await p.getByLabel('Email address',{exact:true}).fill(L.emailFor('acad4')); await p.getByLabel('Password',{exact:true}).fill(A.acad4.pw); await p.getByRole('button',{name:'Sign in',exact:true}).click(); await p.getByLabel('Your name',{exact:true}).waitFor({timeout:90000});
+  await p.getByLabel('Your name',{exact:true}).fill('Q52 Owner Test'); await p.getByLabel('Academy name',{exact:true}).fill('C'.repeat(101)); await p.getByRole('button',{name:'Create my workspace',exact:true}).click(); await p.waitForTimeout(4000); const t=await L.text(p,700); out('ai-101-submit',sw(t.slice(0,300))); await L.cshot(p,'ai-101-submit');
+  const created=/Workspace created|Good evening/.test(t); out('ai-101-created',created);
+  if(!created){ const p2=await X.ctx.newPage(); await p2.goto(L.BASE,{waitUntil:'networkidle'}); await p2.getByLabel('Email address',{exact:true}).fill(L.emailFor('acad4')); await p2.getByLabel('Password',{exact:true}).fill(A.acad4.pw); await p2.getByRole('button',{name:'Sign in',exact:true}).click(); await p2.getByLabel('Your name',{exact:true}).waitFor({timeout:60000});
+    const f=async(q,n)=>{ await q.getByLabel('Your name',{exact:true}).fill('Q52 Owner Test'); await q.getByLabel('Academy name',{exact:true}).fill(n); }; await f(p,'Tab one studio'); await f(p2,'Tab two studio'); await Promise.all([p.getByRole('button',{name:'Create my workspace',exact:true}).click(),p2.getByRole('button',{name:'Create my workspace',exact:true}).click()]); await p.waitForTimeout(8000); out('ai-two-tabs',sw((await L.text(p,140)))+' || '+sw((await L.text(p2,140)))); await L.cshot(p,'ai-two-tabs'); }
+  await X.browser.close();
+}

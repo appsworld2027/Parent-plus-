@@ -1,0 +1,6 @@
+supported-card: s | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 
+btn-on-count: 1
+click-once-result: ERR This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again.
+reqs: save_push_subscription {"push_endpoint":"https://push.example.test/fictional-endpoi ## RESP notify-batch 200 {"publicKey":"BIij62I2uGLl04cF9HHMNo5YSX-FurPm0dp0AM7XzR-5PIT20RpgfQ9cD-WkVdlKhAh1C0e6OCtg ## RESP save_push_subscription 400 {"code":"22023","details":null,"hint":null,"message":"Unsupported push service"}
+btn-off: 0
+FIN

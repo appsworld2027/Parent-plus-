@@ -1,0 +1,5 @@
+sc-load-fail: Support and safety cases | Not an emergency service. In immediate danger, call 112. | Private to you. A case closes only when you record an outcome. | Cases could not be loaded. Nothing was changed. | Try again | fee | attendance | safety | conduct | ✓ other | | boom=false
+try-again: 1
+report-btn-when-cases-fail: 1
+sc-save-fail: Could not save the case. You may have 100 open already. Nothing was saved.  | boom=false | summary kept=Fictional save-fail case Q52
+sc-dbl-open-requests: 1

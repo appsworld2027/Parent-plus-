@@ -1,0 +1,5 @@
+list: 200 [{"id":"c2a542b1-2869-4b49-93f4-96216820ce6e","name":"Fictional Holi Q52"}, 
+ {"id":"cef0250b-71ca-45a9-a10e-2ab673b59256","name":"NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN"}, 
+
+remove-1: 200 true
+remove-2: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}

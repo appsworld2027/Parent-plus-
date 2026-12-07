@@ -1,0 +1,23 @@
+su-429: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | Too many attempts. Please wait a little before trying again. Reference: PP-OKJ8B5-1 | Dismiss | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create your owner account, then set u emailKept=qa-r3-q52-never-created@example.test
+su-500: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This request could not finish. Check your connection and try again. Reference: PP-OKJ8B5-2 | Dismiss | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create your owner account, the emailKept=qa-r3-q52-never-created@example.test
+su-offline: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This request could not finish. Check your connection and try again. Reference: PP-OKJ8B5-3 | Dismiss | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create your owner account, the emailKept=qa-r3-q52-never-created@example.test
+su-weak: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | This password is too easy to guess or has appeared in a data leak. Choose a different one. Reference: PP-OKJ8B5-4 | Dismiss | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create  emailKept=qa-r3-q52-never-created@example.test
+su-pw-visible-after-fail: 27
+ai11-parent-space: P | Parent Plus | ↻ | Good evening, Priya | Monday, 7 December | Mi | Mira Q52 Test | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feed
+ai10-update-metadata: 200 {"id":"7ac98f6e-2f13-4db4-bcde-79ee97c58592","aud":"authenticated","role":"authenticated","email":"qa-r3-q52-parent@exam
+ai10-after-meta-students: 200 []
+ai10-after-meta-batches: 200 []
+ai10-after-meta-academies: 400 {"code":"42703","details":null,"hint":null,"message":"column academies.academy_id does not exist"}
+ai10-after-meta-support_cases: 200 []
+ai10-after-meta-academy_holidays: 200 []
+ai10-rpc-list-staff: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+ai11-coach-space: P | Parent Plus | ↻ | Good evening, Priya | Monday, 7 December | Mi | Mira Q52 Test | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feedback reviewed for your child will appear here. | Connect a coach | No class today | Mira Q52 Test | Attendan
+retest-roster: 200 {"id": "a100f7be-f529-41aa-b24c-7226a9a10140", "status": "scheduled", "context": "97df532d-43eb-427b (444 ms)
+retest-stale-rev: ABORT AbortError (40005 ms)
+retest-bad-context: ABORT AbortError (40003 ms)
+retest-partial: ABORT AbortError (40003 ms)
+retest-repeated: 400 {"code":"22023","details":null,"hint":null,"message":"Invalid or repeated attendance entry"} (375 ms)
+retest-unenrolled: 400 {"code":"22023","details":null,"hint":null,"message":"Student is not enrolled for this class"} (281 ms)
+retest-valid-save: 200 1 (506 ms)
+retest-resave: 400 {"code":"22023","details":null,"hint":null,"message":"Attendance is already saved; ask the coach to  (251 ms)
+FIN

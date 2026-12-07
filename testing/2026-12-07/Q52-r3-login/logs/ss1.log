@@ -1,0 +1,14 @@
+ss01-refresh-calls: 2
+ss01-form-kept: half typed draft text
+ss01-opening-seen: 0
+ss01-still-today: true
+ss01-after-90min-calls: 32 form=half typed draft text
+ss11-tab2: Coach Plus | Fictional R3 Q52 Rival Studio |  · Owner | 🔔 | ☰ | Good evening | Monday, 7 Dec | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak feedback | My week | Only you see th
+ss11-tab1-academy: Fictional R3 Q52 Pw Studio
+ss03-opening-frames: 26 firstOpening=Coach space | Parent space | Coach Plus | Opening your workspace… | A little more connected. | workspaceBeforeCheck=1
+ss10-badlink: Coach Plus | Fictional R3 Q52 Pw Studio |  · Owner | 🔔 | ☰ | Good evening | Monday, 7 Dec | No data | Fees collected | No data | Attendance | No data | Children updated | 🎙 Speak your feedback | Talk about the class. We split it by child. You approve. | Speak feedback | My week | Only you see this. From other academies it shows time and place only: no children or fees. | No classes this week. | Add your own slot | 
+ss09-offline-open: Coach space | Parent space | ! Account needs attention | Your workspace could not be loaded. Check your connection and retry. Reference: PP-YLJZMO-1 | Dismiss | Coach Plus | Let’s reconnect. | Your workspace is not shown as empty while we cannot check it. | Your workspace could not be loaded. Check your connection 
+ss09-buttons: retry=1 signout=1 setupShown=false
+ss09-after-retry: Coach Plus | Fictional R3 Q52 Pw Studio |  · Owner | 🔔 | ☰ | Good evening | Monday, 7 Dec | No data | Fees collected | No data | Attendance | No data | Children updated | 🎙 Speak your feedback | Talk about the class. We split 
+so-all-confirmed-ctxZ: Sign up as a Coach | Sign up as a Parent | ✓ Signed out | Your session and device-only drafts have been cleared. | Dismiss | Coach Plus | YOUR COACH WORKSPACE | Welcome back.
+ss04-other-device-after-global-signout: Sign up as a Coach | Sign up as a Parent | Coach Plus | YOUR COACH WORKSPACE | Welcome back. | Sign in to keep your classes and parent feedback together. | Your session ended. Please sign in again. | Email address | Password | Show password | Sign in | Create an account | Forgot password? | Development preview only. No signe | privateData=false

@@ -1,0 +1,3 @@
+focus-in-dialog-on-open: true
+tab-cycle-in-dialog: in:Cancel > in:Sign out everywher > in:Cancel > in:Sign out everywher > in:Cancel > in:Sign out everywher
+focus-after-close: Sign out of all devices
