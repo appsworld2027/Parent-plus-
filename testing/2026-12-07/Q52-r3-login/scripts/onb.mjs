@@ -1,0 +1,11 @@
+import * as L from './lib.mjs';
+const {browser,ctx,page}=await L.open({state:L.CRED+'coach.json'});
+await page.goto(L.BASE,{waitUntil:'networkidle'}); await page.waitForTimeout(2500);
+await page.getByLabel('Your name',{exact:true}).fill('Asha Q52 Test'); await page.getByLabel('Academy name',{exact:true}).fill('Fictional R3 Q52 Studio');
+await page.getByRole('button',{name:'Create my workspace',exact:true}).click();
+await L.waitToday(page,60000); await page.waitForTimeout(1500);
+console.log((await L.text(page,1500)).replace(/\n+/g,' | '));
+await L.shot(page,'recon','04-today'); await ctx.storageState({path:L.CRED+'coach.json'});
+const btn=await page.locator('button,[role=tab]').evaluateAll(es=>es.filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||e.innerText||'').trim().slice(0,40)));
+console.log(btn.join(' / '));
+await browser.close();
