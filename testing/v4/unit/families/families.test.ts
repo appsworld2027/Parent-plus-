@@ -17,7 +17,8 @@ describe('S-13 invite text carries no child content', () => {
   });
   it('S-13 v4 wording with a link: "invites you to join", "Open this link to connect", then the same single-use code; still no child content', () => {
     const linked = inviteMessage('Meera', 'Creative Hands', 'b'.repeat(64), 'https://coach.example.test/parent');
-    expect(linked).toBe(`Hi! Meera invites you to join Creative Hands on Parent Plus. Open this link to connect: https://coach.example.test/parent and enter this code: ${'b'.repeat(64)}`);
+    // QA-PC-011 (PROVISIONAL, 7 Dec 2026): the same single-use code now rides in the link fragment (tap to open).
+    expect(linked).toBe(`Hi! Meera invites you to join Creative Hands on Parent Plus. Open this link to connect: https://coach.example.test/parent#invite=${'b'.repeat(64)}`);
     for (const n of NAMES) expect(linked).not.toContain(n);
     expect(inviteMessage('Meera', 'Creative Hands', 'c', '  ')).toBe(inviteMessage('Meera', 'Creative Hands', 'c'));
   });

@@ -29,6 +29,7 @@ import { activities, feedbackForChild, parentVersion, parentColors, parentToday,
 import { disablePush, enablePush, pushCopy, pushState, type PushState } from './push';
 import { readSeen, unseenCount, unseenLine, writeSeen } from './unseen';
 import { readFeedbackJourney, clearFeedbackJourney, type FeedbackJourney } from './feedbackJourney';
+import { clearPendingInvite, readPendingInvite, takeInviteFromUrl } from './inviteLink';
 import { identityFailure } from './identity';
 import { loadParentPaths, pathsForChild, type ParentPath } from '../teachingpath/sync';
 import { supabase as pathClient } from '../auth/client';
@@ -141,6 +142,13 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
     setNotice(data.feedback.some(item=>item.id===journey.handoff)?'Your child’s reviewed class update is ready below.':'Coach connected. Refresh to check the latest shared update.');
     setJourney(null);try{clearFeedbackJourney(globalThis.sessionStorage);}catch{}
   },[journey,data,loading]);
+  // QA-PC-011: a tapped invite link opens Connect with the code filled in, once the family exists. The parent still picks the child, reviews and asks the coach to approve.
+  useEffect(()=>{
+    if(Platform.OS!=='web'||!family||!data||loading||!data.identityReady||busy||sheet)return;
+    let code:string|null=null;try{code=readPendingInvite(globalThis.sessionStorage);clearPendingInvite(globalThis.sessionStorage);}catch{}
+    if(!code)return;
+    open('connect');setInvite(code);setNotice('Your coach’s invitation is filled in. Choose your child and review it.');
+  },[family,data,loading,busy,sheet]);
   async function run(action:()=>Promise<void>) {
     if(lock.current)return;lock.current=true;setBusy(true);setError('');
     try{await action();}catch(failure){if(alive.current)setError(failure instanceof Error&&(PARENT_VALIDATION.test(failure.message)||failure.message.startsWith("Child saved"))?failure.message:parentFailure(failure));}
@@ -318,6 +326,8 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
 }
 
 export default function ParentApp(){
+  // QA-PC-011: take a tapped invite out of the address bar before sign-in renders, so it never sits in history.
+  useState(()=>{if(Platform.OS==='web'){try{takeInviteFromUrl(globalThis.location,globalThis.history,globalThis.sessionStorage);}catch{}}return null;});
   useEffect(()=>{
     if(Platform.OS!=='web')return;
     const title=document.title,scheme=document.documentElement.style.colorScheme;
