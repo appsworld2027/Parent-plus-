@@ -6,42 +6,59 @@
 -- attendance and messages parents, and never sees fees"): a Coach READS the batches assigned in academy_staff.batch_ids, the
 -- classes and attendance of those batches, the children currently enrolled in them (live enrolment, not archived), those children's
 -- family contacts, and the feedback of those batches (recorded notes and the coach's own drafts; never another author's draft).
--- No fees, no owner setup, no other batch or academy, nothing after the grant is revoked. Admin access is unchanged here.
--- Additive only: two lookup helpers, permissive SELECT-only policies named staff_coach_read (writes stay owner-only), and two
+-- No fees, no owner setup, no other batch or academy, nothing after the grant is revoked. Admin access: candidate 202612070330.
+-- P119 (review of #410): batches are read through public.staff_batch_list (id, name, room, instructor; never the fee), never a row
+-- policy; archived children, archived batches and future-start enrolments are hidden from the Coach.
+-- Additive only: two lookup helpers, one column-limited read function, permissive SELECT-only policies named staff_coach_read (writes stay owner-only), and two
 -- create-or-replace function bodies that keep the owner and assistant paths byte-for-byte and add a Coach branch.
--- ROLLBACK: drop policy staff_coach_read on each table below; drop the two helpers; re-run get_coach_families from
+-- ROLLBACK: drop policy staff_coach_read on each table below; drop public.staff_batch_list and the two helpers; re-run get_coach_families from
 -- migration 202612051200 and student_safety_flags from candidate 202612010061.
 
--- Assigned batches of the caller's ACTIVE Coach grant in one academy; empty for everyone else (owner, admin, revoked, stranger).
+-- Assigned LIVE batches of the caller's ACTIVE Coach grant in one academy (archived batches dropped, P119); empty for everyone else.
 create or replace function coach_private.staff_coach_batches(target_academy uuid) returns uuid[]
 language sql stable security definer set search_path = '' as $$
-  select coalesce((select s.batch_ids from public.academy_staff s
-    where s.academy_id = target_academy and s.user_id = (select auth.uid()) and s.role = 'coach' and s.revoked_at is null limit 1), '{}'::uuid[]);
+  select coalesce((select array_agg(b.id) from public.academy_staff s join public.batches b on b.academy_id = s.academy_id and b.id = any(s.batch_ids)
+    where s.academy_id = target_academy and s.user_id = (select auth.uid()) and s.role = 'coach' and s.revoked_at is null and b.archived_at is null), '{}'::uuid[]);
 $$;
--- True when the child has a live enrolment (not ended) in one of the caller's assigned batches.
+-- True when the child is not archived and has a started, not-ended enrolment in one of the caller's assigned live batches (P119).
 create or replace function coach_private.staff_coach_sees_student(target_academy uuid, target_student uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select exists (select 1 from public.enrolments e
-    where e.academy_id = target_academy and e.student_id = target_student and (e.ends_on is null or e.ends_on >= current_date)
+  select exists (select 1 from public.enrolments e join public.students st on st.id = e.student_id and st.academy_id = e.academy_id
+    where e.academy_id = target_academy and e.student_id = target_student and st.archived_at is null
+      and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date)
       and e.batch_id = any(coach_private.staff_coach_batches(target_academy)));
 $$;
 revoke all on function coach_private.staff_coach_batches(uuid), coach_private.staff_coach_sees_student(uuid, uuid) from public, anon;
 grant execute on function coach_private.staff_coach_batches(uuid), coach_private.staff_coach_sees_student(uuid, uuid) to authenticated;
 
+-- P119 (review HIGH): NO row policy on public.batches for coaches. RLS filters rows, not columns, and authenticated has table-wide
+-- SELECT, so a row policy would expose batches.monthly_fee_paise. Coaches read batches only through this column-limited function
+-- (no fee column). The owner gets every live batch here too, so the client can use one call for every role.
 drop policy if exists staff_coach_read on public.batches;
-create policy staff_coach_read on public.batches for select to authenticated using (id = any(coach_private.staff_coach_batches(academy_id)));
+create or replace function public.staff_batch_list(target_academy uuid) returns table(id uuid, name text, room text, instructor text)
+language plpgsql stable security definer set search_path = '' as $$
+declare mine uuid[] := coach_private.staff_coach_batches(target_academy); everything boolean := coach_private.owns_academy(target_academy);
+begin
+  if auth.uid() is null or (not everything and cardinality(mine) = 0) then raise exception 'Academy unavailable' using errcode = '42501'; end if;
+  return query select b.id, b.name, b.room, b.instructor from public.batches b
+    where b.academy_id = target_academy and b.archived_at is null and (everything or b.id = any(mine)) order by b.name;
+end $$;
+revoke all on function public.staff_batch_list(uuid) from public, anon;
+grant execute on function public.staff_batch_list(uuid) to authenticated;
+
 drop policy if exists staff_coach_read on public.class_sessions;
 create policy staff_coach_read on public.class_sessions for select to authenticated using (batch_id = any(coach_private.staff_coach_batches(academy_id)));
 drop policy if exists staff_coach_read on public.attendance;
 create policy staff_coach_read on public.attendance for select to authenticated using (batch_id = any(coach_private.staff_coach_batches(academy_id)));
 drop policy if exists staff_coach_read on public.enrolments;
 create policy staff_coach_read on public.enrolments for select to authenticated
-  using ((ends_on is null or ends_on >= current_date) and batch_id = any(coach_private.staff_coach_batches(academy_id)));
+  using (starts_on <= current_date and (ends_on is null or ends_on >= current_date) and batch_id = any(coach_private.staff_coach_batches(academy_id))
+    and coach_private.staff_coach_sees_student(academy_id, student_id));
 drop policy if exists staff_coach_read on public.students;
 create policy staff_coach_read on public.students for select to authenticated
   using (archived_at is null and coach_private.staff_coach_sees_student(academy_id, id));
 drop policy if exists staff_coach_read on public.student_contacts;
-create policy staff_coach_read on public.student_contacts for select to authenticated using (coach_private.staff_coach_sees_student(academy_id, student_id));
+create policy staff_coach_read on public.student_contacts for select to authenticated using (coach_private.staff_coach_sees_student(academy_id, student_id)); -- archived children excluded inside the helper
 drop policy if exists staff_coach_read on public.observations;
 create policy staff_coach_read on public.observations for select to authenticated
   using (batch_id = any(coach_private.staff_coach_batches(academy_id)) and (status <> 'draft' or author_id = (select auth.uid())));
