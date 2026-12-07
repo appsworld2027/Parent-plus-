@@ -44,7 +44,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 7 Dec ~05:55 UTC, same founder GO, P28 confirmed after #353 merged):** before applying 202612061510_checkin_dismissals and 202612061520_support_case_no_phone to parentplus-dev only. Read-back and APPLIED rows in #384.
 
-**Checkpoint (P102, 7 Dec ~08:15 UTC, founder approval relayed by Q18 + "Apply Dev"; P28 GO after #390 merged; QA run 47766887574 finished first):** before applying 202612070100_qa_cleanup_immutable_bypass and re-installing the dev-only `qa_cleanup_parent_plus_run` on parentplus-dev only. Read-back and APPLIED row in the P102 apply PR.
+**Checkpoint (P102, 7 Dec ~08:15 UTC, founder approval relayed by Q18 + "Apply Dev"; P28 GO after #390 merged; QA run 47766887574 finished first):** before applying 202612070100_qa_cleanup_immutable_bypass and re-installing the dev-only `qa_cleanup_parent_plus_run` on parentplus-dev only. APPLIED and read back ~11:10 UTC (hosted versions 20261207110831, 20261207110909).
 
 ## 3. Next actions
 | Who | Action |
