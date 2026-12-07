@@ -50,7 +50,7 @@ export function VisitorRequestsCard({ client = supabase as unknown as Client | n
       {r.trial_request_id ? <Text style={s.small}>Moved to Trial requests</Text>
         : r.batch_id ? <Btn label={r.kind === 'waitlist' ? `Add ${r.child_name} to the waitlist` : `Move ${r.child_name} to Trial requests`} disabled={busy} onPress={() => { void move(r, null); }} />
         : choosing === r.id ? (batches.length ? batches.map(b => <Btn key={b.id} label={`Move ${r.child_name} to ${b.name}`} disabled={busy} onPress={() => { void move(r, b.id); }} />) : <Text style={s.small}>Add a batch first, then move this request into it.</Text>)
-        : <Btn label={`Choose a batch for ${r.child_name}`} soft disabled={busy} onPress={() => { setChoosing(r.id); setError(''); }} />}
+        : <Btn label={`Add ${r.child_name} to a batch as a trial request`} soft disabled={busy} onPress={() => { setChoosing(r.id); setError(''); }} />}
       <Btn label={`Call ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(`tel:${intl(r.guardian_phone)}`)).catch(() => setError('Could not start the call. Dial the number shown.')); }} />
       {link && <Btn label={`Reply on WhatsApp to ${r.child_name}`} soft onPress={() => { Promise.resolve().then(() => openLink(link)).catch(() => setError('Could not open WhatsApp. Call the number instead.')); }} />}
       {r.status === 'new' && <Btn label={`Mark ${r.child_name} as seen`} disabled={busy} onPress={() => { void seen(r.id); }} />}

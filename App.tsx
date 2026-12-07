@@ -17,6 +17,7 @@ import { ParentConnectionApprovals } from './src/parent/ParentConnectionApproval
 import ParentApp from './src/parent/ParentApp';
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
+import { MyWeekMore } from './src/classes/MyWeekMore';
 import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
@@ -355,6 +356,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'myweek' ? <>
           <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
           {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
+          {auth.academy && <MyWeekMore key={`myweek-more-${auth.academy.id}`} academy={auth.academy} role={role} today={localParts(new Date().toISOString(), auth.academy.timezone).date} onChanged={() => setWeekKey(k => k + 1)} />}
         </> : menuView === 'cards' ? <>
           {auth.academy ? <ChildCardsList key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} disabled={false} /> : <Text style={styles.small}>Sign in to see your child cards.</Text>}
         </> : menuView === 'paths' ? <>
