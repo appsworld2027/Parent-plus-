@@ -99,9 +99,13 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
 
   // QA-DEF-3801: a request refused with 401 means the session may have ended on the server. Check once with the server;
   // only when it is really gone, sign out on this device so the SIGNED_OUT handler shows M18 and the sign-in screen.
+  // P28 review of #381: act only when this device had a session when the 401 arrived; a signed-out visitor is never shown M18.
+  // One server check per burst of refusals; offline or unknown answers keep the session.
   const checkingRejection = useRef(false);
+  const hadSession = useRef(false);
+  hadSession.current = !!session;
   useEffect(() => onSessionRejected(() => {
-    if (!supabase || checkingRejection.current) return;
+    if (!supabase || checkingRejection.current || !hadSession.current) return;
     checkingRejection.current = true;
     void supabase.auth.getUser().then(async ({ data, error: failure }) => {
       const status = failure && typeof failure === 'object' && 'status' in failure ? Number((failure as { status?: unknown }).status) : 0;
