@@ -1,0 +1,17 @@
+Workshops REST probes 2026-12-07T14:02:35.716Z
+SIGNED-OUT GET workshops: HTTP 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role w
+SIGNED-OUT GET workshop_enrolments: HTTP 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role w
+SIGNED-OUT GET child_cards: HTTP 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role w
+SIGNED-OUT rpc create_workshop into coach1 academy: HTTP 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function create_workshop
+OTHER ACADEMY coach2 GET workshops: HTTP 200 []
+OTHER ACADEMY coach2 GET workshop_enrolments: HTTP 200 []
+OTHER ACADEMY coach2 GET child_cards: HTTP 200 []
+OTHER ACADEMY coach2 rpc create_workshop into coach1 academy: HTTP 403 {"code":"42501","details":null,"hint":null,"message":"Academy unavailable"}
+PARENT GET workshops: HTTP 200 []
+PARENT GET workshop_enrolments: HTTP 200 []
+PARENT GET child_cards: HTTP 200 []
+PARENT rpc create_workshop into coach1 academy: HTTP 403 {"code":"42501","details":null,"hint":null,"message":"Academy unavailable"}
+STAFF Coach role GET workshops: HTTP 200 []
+STAFF Coach role GET workshop_enrolments: HTTP 200 []
+STAFF Coach role GET child_cards: HTTP 200 []
+STAFF Coach role rpc create_workshop into coach1 academy: HTTP 403 {"code":"42501","details":null,"hint":null,"message":"Academy unavailable"}
