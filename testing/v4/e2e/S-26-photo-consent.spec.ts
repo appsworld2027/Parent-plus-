@@ -15,7 +15,7 @@ async function toShareWithUnconsentedPhoto(page: Page) {
   await page.getByRole('button', { name: 'One child', exact: true }).click();
   await page.getByRole('button', { name: await page.evaluate(() => (window as any).__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByLabel('Observation text', { exact: true }).fill('Fictional Ria shaped a bowl independently. Practise a smooth rim.');
-  await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByRole('button', { name: 'Review and share to Parent', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: 'Parent handoff for Fictional Ria', exact: true })).toBeChecked();
 }

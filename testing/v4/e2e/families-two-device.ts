@@ -223,7 +223,7 @@ export async function sendUpdate(coach: Page, child: string, note: string) {
   await batch.selectOption('00000000-0000-0000-0000-000000000031');
   await coach.getByRole('button', { name: 'One child', exact: true }).click(); await coach.getByRole('button', { name: child, exact: true }).click();
   await coach.getByRole('textbox', { name: 'Observation text', exact: true }).fill(note);
-  await coach.getByRole('button', { name: 'Save feedback', exact: true }).click();
+  await coach.getByRole('button', { name: 'Save', exact: true }).click();
   await coach.getByRole('button', { name: 'Review and share to Parent', exact: true }).click();
   await coach.getByRole('checkbox', { name: 'I reviewed the feedback, recipients and media for parents', exact: true }).check();
   await coach.getByRole('button', { name: 'Share approved feedback to Parent', exact: true }).click();

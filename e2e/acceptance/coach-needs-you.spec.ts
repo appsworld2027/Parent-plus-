@@ -37,14 +37,15 @@ async function writeFeedback(page: Page, student: string, kind: 'recorded' | 'dr
   await page.getByRole('button', { name: 'One child', exact: true }).click();
   await page.getByRole('button', { name: await page.evaluate(id => window.__coachFixture.roster.students.find(s => s.id === id)!.name, student), exact: true }).click();
   await page.getByLabel('Observation text', { exact: true }).fill('Fictional note: shaped a clay bowl with care.');
+  // Contract change 7 Dec 2026, founder-requested (QA-PC-005): one "Save" button; a note left unsaved is kept as a draft.
   if (kind === 'recorded') {
-    await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Review and share to Parent', exact: true })).toBeEnabled();
   } else {
-    await page.getByRole('button', { name: 'Save draft to workspace', exact: true }).click();
-    await expect.poll(() => page.evaluate(() => window.__coachFixture.observations.map(o => o.status).join(','))).toBe('draft');
+    await expect(page.getByText('Draft saved on this device. Not yet saved to your workspace.', { exact: true })).toBeVisible();
   }
   await page.getByRole('tab', { name: 'Today', exact: true }).click();
+  if (kind === 'draft') await expect.poll(() => page.evaluate(() => window.__coachFixture.observations.map(o => o.status).join(','))).toBe('draft');
   await expect(heading(page)).toBeVisible();
 }
 async function expectAllCaughtUp(page: Page) {

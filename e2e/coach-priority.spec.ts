@@ -65,9 +65,9 @@ async function recordedFeedback(page: Page) {
   await page.getByRole('combobox',{name:'Feedback batch',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.roster.batches[0].id));
   await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByLabel('Observation text', { exact: true }).fill('Excellent work on the clay bowl. Practise shaping at home.');
-  await page.getByRole('button', { name: 'Save feedback', exact: true }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
-  await expect(page.getByRole('button', { name: 'Save feedback changes', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save', exact: true })).toBeVisible();
 }
 
 test('saved feedback offers no WhatsApp review or link (in-app only)', async ({ page }) => {
