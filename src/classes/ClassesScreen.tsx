@@ -487,10 +487,14 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
           catch (failure) { setError(failure instanceof Error ? failure.message : 'Check the date.'); }
         }} /></View>}
       {panel === 'holidays' && <View style={s.card}>
-        <Text style={s.title}>Holidays</Text>
-        <Text style={s.body}>Marking {dayLabel(selectedDate)} as a holiday cancels its scheduled classes and tells families.</Text>
+        {/* QA-PC-009 (PROVISIONAL): two separate jobs with clear titles; only the first one cancels classes or tells families. */}
+        <Text accessibilityRole="header" style={s.title}>Cancel classes on {dayLabel(selectedDate)}</Text>
+        <Text style={s.body}>Marking this day as a holiday cancels the scheduled classes on this day and tells their families.</Text>
         <Field label={`Note to families (optional, up to ${NOTE_LIMIT} characters)`} value={familyNote} onChange={v => setFamilyNote(v.slice(0, NOTE_LIMIT))} disabled={loading || busy} />
         <Button title="Mark this day as a holiday" disabled={!context || loading || busy} onPress={() => setHolidayAsk(true)} />
+        <View style={s.holidaySplit} />
+        <Text accessibilityRole="header" style={s.title}>Plan days off ahead</Text>
+        <Text style={s.body}>Save dates you are off. Repeating classes skip them. Nothing is cancelled and no family is told.</Text>
         <HolidaysCard academy={academy.id} />
       </View>}
       {panel === 'repeat' && context && <View style={s.card}>
@@ -511,6 +515,7 @@ export function ClassesScreen({ academy, owner, initialBatch, initialSession, on
   </View>;
 }
 const s = StyleSheet.create({
+  holidaySplit: { height: 1, backgroundColor: c.border, marginVertical: 12 },
   root:{gap:16},strip:{gap:6,paddingVertical:4},dayChip:{paddingHorizontal:11,paddingVertical:9,minHeight:44,borderRadius:11,borderWidth:1,borderColor:c.outline,backgroundColor:c.raised,justifyContent:'center'},dayChipOn:{backgroundColor:c.white,borderColor:c.white},dayChipText:{fontSize:11.5,fontWeight:'800',color:c.text},dayChipTextOn:{color:c.black},
   section:{color:c.text,fontSize:18,fontWeight:'700',letterSpacing:-0.4},list:{gap:8},item:{flexDirection:'row',alignItems:'center',gap:11,minHeight:44},itemBody:{flex:1,minWidth:0,gap:2},itemTitle:{color:c.text,fontSize:14,fontWeight:'700'},itemSub:{color:c.muted,fontSize:12,lineHeight:17},
   avatar:{width:34,height:34,borderRadius:11,alignItems:'center',justifyContent:'center',backgroundColor:c.blue},avatarText:{color:'#102030',fontWeight:'800',fontSize:14},
