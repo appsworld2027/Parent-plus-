@@ -1,0 +1,20 @@
+FP-03 term 1000/3 month 1: First child || Enter the amount as the batch fee in Students. ## First child: ₹334
+FP-03 term 1000/3 month 2: First child || Enter the amount as the batch fee in Students. ## First child: ₹333
+FP-03 term 1000/3 month 3: First child || Enter the amount as the batch fee in Students. ## First child: ₹333
+FP-03 4500/3 month1: First child || Enter the amount as the batch fee in Students. ## First child: ₹1,500
+FP-04 term 1000/3 m1 discount 10: First child || Second child onward: ₹300.60 || Enter the amount as the batch fee in Students. ## First child: ₹334 / Second child onward: ₹300.60
+FP-04 monthly 1500 disc10: First child || Second child onward: ₹1,350 || Enter the amount as the batch fee in Students. ## First child: ₹1,500 / Second child onward: ₹1,350
+FP-05 amount -5: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount 0: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount abc: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount 1e3: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount 1000001: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount 12.345: Enter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals. ## 
+FP-05 amount 1000000: First child || Enter the amount as the batch fee in Students. ## First child: ₹10,00,000
+FP-05 discount -1: Sibling discount must be a whole number from 0 to 50 percent. ## 
+FP-05 discount 51: Sibling discount must be a whole number from 0 to 50 percent. ## 
+FP-05 discount 10.5: Sibling discount must be a whole number from 0 to 50 percent. ## 
+FP-05 discount NaN: Sibling discount must be a whole number from 0 to 50 percent. ## 
+FP-05 discount 50: First child || Second child onward: ₹750 || Enter the amount as the batch fee in Students. ## First child: ₹1,500 / Second child onward: ₹750
+FP-06 after leave: Coach Plus | Fictional R3 Q57 Studio |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹1,500 | of ₹4,500 | Due ₹3,000 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Clay Juniors · 2026-12 · ₹1,500 | Due | R | Ria Test | Clay Juniors · 2026-12 · ₹1,500 | Due | A | Aarav Test | Clay Juniors · 2026-12 · ₹1,500 | Paid | V | Vihaan Test | Clay Junio
+[end]

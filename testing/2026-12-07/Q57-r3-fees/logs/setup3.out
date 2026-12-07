@@ -1,0 +1,8 @@
+["Go back","Checking what needs you","Menu","Open batch Clay Juniors","Pause Clay Juniors","Leave Clay Juniors","Transfer Clay Juniors","Edit student details","Close batch choices","Create a batch for this student","Invitation guardian email","I checked the intended guardian email","Create Parent invitation","Check Parent connection","Refresh Parent requests","Rolls a coil","Pinches a pot","Joins two pieces","Glazes a piece","Safety and health note","Save safety note","Emergency contact","Who may pick up","Save safety card","Add photo","One idea for home (optional)","Use a suggested idea","Approve card","Prepare December 2026 report","Prepare November 2026 report","What the class works on next (optional)","Archive Ria Test","Back to students","Today","Schedule","Post","Students","Fees"]
+Ria Test action btn: Add make-up class
+Ria Test: Clay Juniors | Edit Clay Juniors | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.
+Aarav Test action btn: Add make-up class
+Aarav Test: Clay Juniors | Edit Clay Juniors | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.
+Kiara Test action btn: Add make-up class
+Kiara Test: Clay Juniors | Edit Clay Juniors | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone.
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'View profile for Vihaan Test', exact: true })[22m 
