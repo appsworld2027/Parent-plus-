@@ -1,0 +1,41 @@
+test_id,check,lane_status,review_verdict,note
+(all 56 rows),1 completeness,56 rows,CONFIRMED,results.csv has one line per list row (56=56; no missing or extra ids); statuses only PASS/FAIL/BLOCKED/NOT RUN; every non-PASS has a specific reason; the 5 NOT RUN are carry/budget rows (lane csv current_status notrun); no NOT APPLICABLE rows
+makeup-classes-Q7-003,1 screenshot name,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot file starts with this test_id; evidence cites screenshots named for other ids (SC-007 and SC-008). Behaviour not re-checked beyond SC-007 reuse
+makeup-classes-Q7-004,1 screenshot name,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot file starts with this test_id; cites makeup-classes-SC-005-V2--02
+makeup-classes-SC-011,1 screenshot name,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot file starts with this test_id; cites SC-005-V2 and V4-S-35 images
+repeating-classes-Q7-007,1 screenshot name,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot file starts with this test_id; cites SC-008 and Q7-005 images
+teaching-path-X-014,2 evidence image,PASS,NOT CONFIRMED,screenshot X-014--01-share-failed.png shows the roster list (Kiara Test / Ria Test) not the failure message; the claimed text is not visible. Behaviour itself reproduced (see re-execution)
+teaching-path-SC-039,2 evidence image,PASS,NOT CONFIRMED,SC-039--01-share-failed.png is the same roster image; claimed message not visible
+teaching-path-SC-012,2 evidence image,PASS,NOT CONFIRMED,SC-012--02-approved.png shows roster and trial requests not the approved path / share message
+teaching-path-X-016,2 evidence image,FAIL,NOT CONFIRMED,defect screenshot X-016--01-approve-session-ended.png shows the roster not the Teaching path card text that defect QA-DEF-6304 cites. Defect itself reproduced
+repeating-classes-SC-008,2 evidence image,FAIL,CONFIRMED,screenshot shows "Could not save a class.. Preview again" with two full stops (QA-DEF-6302)
+venue-reschedule-history-SC-010,2 evidence image,PASS,CONFIRMED,screenshot shows "Last 1 moves" (QA-DEF-6303 evidence is valid)
+class-instructor-X-013,2 evidence image,FAIL,CONFIRMED,screenshot shows Class saved and Instructor: Concurrent Instructor B Test
+teaching-path-X-017,2 evidence image,FAIL,CONFIRMED,screenshot shows device copy "Approved version 6" with Parents still see version 5 and no error or Try again
+makeup-classes-V4-S-35,2 evidence image,FAIL,CONFIRMED,screenshot shows Ria Test proposed list; consistent with log that only proposed rows are listed
+makeup-classes-CP11.4-B,2 evidence image,FAIL,CONFIRMED,screenshot shows Full 8 of 8 disabled and 7 of 8 enabled
+makeup-classes-SC-007,2 evidence image,PASS,CONFIRMED,load-failed screenshot shows "Make-up classes could not be loaded. Nothing was changed." and Try again
+class-instructor-X-018,2 evidence image,PASS,CONFIRMED,both screenshots match (Instructor line shown; Saturday U12 has no instructor line)
+repeating-classes-SC-005,2 evidence image,PASS,CONFIRMED,screenshot shows "12 classes will be created" and Create 12 classes
+venue-reschedule-history-SC-008,2 evidence image,PASS,CONFIRMED,history-load-failed screenshot shows the error and Try again
+teaching-path-X-025,2 evidence image,PASS,CONFIRMED,320x568 screenshot shows the teaching path card readable without cut-off
+teaching-path-X-014,3 re-execution R01,PASS,CONFIRMED,own account: publish_teaching_path 500 -> "Path approved and kept on this device. Could not share with parents yet. Tap Share with parents to try again."; second tap still fails with same text; after removing the fault Share works ("Shared with parents of this batch."). Screenshot teaching-path-X-014--R01-... (file teaching-path-X-014--01-share-failed.png) shows the message
+class-instructor-X-018,3 re-execution R01,PASS,CONFIRMED,Batch with instructor shows "Instructor: Anil Review Test"; batch without instructor shows no instructor line
+repeating-classes-SC-005,3 re-execution R01,PASS,CONFIRMED,12-week range previews exactly 12 classes (Mondays 14 Dec to 1 Mar)
+repeating-classes-SC-004,3 re-execution R01,PASS,CONFIRMED,13-week range refused: "Choose a Generate up to date within 12 weeks of the start."
+makeup-classes-SC-007,3 re-execution R01,PASS,CONFIRMED,makeup_offers 500 -> "Make-up classes could not be loaded. Nothing was changed." + Try again; after fault removed Try again loads ("No missed classes to make up.")
+venue-reschedule-history-SC-008,3 re-execution R01,PASS,CONFIRMED,class_reschedules 500 -> "Rescheduled classes could not be loaded. Nothing was changed." + Try again
+repeating-classes-SC-008,3 re-execution R01,FAIL,CONFIRMED,second of three saves forced to 500: "2 classes created in Review Sunrise. 1 could not be saved: Could not save a class.. Preview again to add only the missing ones." double full stop reproduced (QA-DEF-6302); suspected file src/classes/repeat.ts:69 plausible
+repeating-classes-Q7-006,3 re-execution R01,PASS,CONFIRMED,same message as SC-008 seen on the form; lane flagged QA-DEF-6302 consistently
+venue-reschedule-history-Q7-004,3 re-execution R01,FAIL,CONFIRMED,one reschedule reads "Last 1 moves, newest first." reproduced (QA-DEF-6303); real location src/classes/VenueCards.tsx:56 (lane named only src/classes)
+teaching-path-X-016,3 re-execution R01,FAIL,CONFIRMED,all rpc 401 JWT expired then Approve: "Path approved and kept on this device. Could not share with parents yet..." no sign-in wording and no PP- reference on the card (QA-DEF-6304)
+teaching-path-X-028,3 re-execution R01,FAIL,CONFIRMED,share 500 / lost response / 401 all show the same text with no PP- reference
+teaching-path-X-017,3 re-execution R01,FAIL,CONFIRMED,get_coach_teaching_path 500: card shows device copy (approved version) with no error line and no Try again (QA-DEF-6305)
+class-instructor-X-013,3 re-execution R01,FAIL,CONFIRMED,two signed-in devices; device 1 saves A then stale device 2 saves B: both "Class saved", batch shows Instructor: Concurrent B Review Test; A lost with no notice (QA-DEF-6306)
+makeup-classes-V4-S-35,3 re-execution,FAIL,COULD NOT CHECK,needs a linked parent account plus REST calls with the parent token; not rebuilt in this review. Lane log m5.log shows accept refused with "That class is full" and spec text is "The last place is taken. Propose another class." so the defect claim is consistent
+makeup-classes-CP11.4-B,3 re-execution,FAIL,COULD NOT CHECK,same dependency on a parent token; log evidence consistent
+makeup-classes-SC-012,3 judge reason,BLOCKED,CONFIRMED,src at c29fc28f has request/accept only in src/classes/makeup.ts (coach side/RPC); no parent make-up screen, so BLOCKED reason holds
+teaching-path-X-018,3 judge reason,NOT RUN,CONFIRMED,carry/budget row not reached (lane csv says continue Q53 notrun); reason acceptable
+DEFECTS,4 defect quality,6 new,CONFIRMED,QA-DEF-6301..6306 not found in testing/QA_SESSION_STATE.md; 6304 overlaps in theme with QA-DEF-5302 and 3406 (no sign-in message / no support reference) but on a new surface (teaching path card) so kept as separate; 6303 file imprecise; 6306 could be S3 (silent loss of the first coach edit) but S4 is defensible
+scope,5 scope,git log,CONFIRMED,no lane commit touches paths outside testing/2026-12-07/Q63-r3-continue2/
+secrets,5 secrets,grep,CONFIRMED,grep for tokens/sb_secret_/password json/R3big in the lane folder (outside review/) finds nothing
