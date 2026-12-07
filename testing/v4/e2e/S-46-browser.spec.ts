@@ -62,7 +62,7 @@ async function makeAttendanceDraft(page: Page) {
   await expect(page.getByRole('status')).toContainText('Draft saved on this device');
 }
 async function openSupport(page: Page) {
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await page.getByRole('button', { name: 'Settings and account', exact: true }).click();
 }
 async function openSettings(page: Page) {

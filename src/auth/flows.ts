@@ -13,7 +13,7 @@ export const AUTH_COPY = {
   M17: 'If this email still needs confirming, a new message will arrive.',
   M19: 'Sign out of all devices? You will need to sign in again everywhere. Unsent drafts on this device will be removed.',
   RATE: 'Too many attempts. Please wait a little before trying again.',
-  SUPPORT: 'If the email still does not arrive, contact Parent Plus support and quote the reference below.',
+  SUPPORT: 'If the email does not arrive, contact Parent Plus support.',
   LINK_OTHER_DEVICE: 'We could not sign you in from this link. Try signing in. If your email is not confirmed yet, request a new link.',
 } as const;
 
@@ -29,13 +29,19 @@ export function describeSignInFailure(codeOrError: unknown): { message: string; 
   return { message, needsConfirm: c === 'email_not_confirmed' };
 }
 
-// QA-DEF-3804 (P28 review C9): a refused recovery email never reveals whether the account exists. Supabase throttles recovery
-// only for existing accounts, so even a 429 shows the neutral M12; every service answer does, with the support path. Only a
-// request that got no answer (offline: no status and no code) shows M11, which says nothing about the account.
-export function recoverFailureText(error: unknown): string {
-  const status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : 0;
-  const answered = typeof error === 'string' ? !!error : status > 0 || !!codeOf(error);
-  return `${answered ? AUTH_COPY.M12 : AUTH_COPY.M11} ${AUTH_COPY.SUPPORT}`;
+function accountExists(e: unknown) {
+  const c = codeOf(e), m = typeof e === 'object' && e !== null && 'message' in e ? String((e as { message?: unknown }).message) : '';
+  return c === 'user_already_exists' || c === 'email_exists' || /already (been )?registered/i.test(m);
+}
+// QA-DEF-1909 + QA-DEF-3804 (P28 review C9): password recovery answers the neutral M12 for success and for every service
+// refusal, including a rate limit: Supabase throttles recovery only for existing accounts, so RATE here would reveal one.
+// Only a request that got no answer at all (offline: no code, no status) says M11. The support path is a fixed line on
+// the recovery screen (AUTH_COPY.SUPPORT), the same in every case.
+export function recoverOutcome(error: unknown): { ok: true; message: string } | { ok: false; message: string } {
+  if (!error) return { ok: true, message: AUTH_COPY.M12 };
+  const c = codeOf(error), status = typeof error === 'object' && error !== null && 'status' in error ? Number((error as { status?: unknown }).status) : 0;
+  if ((!c || c === 'undefined') && !(status > 0)) return { ok: false, message: AUTH_COPY.M11 };
+  return { ok: true, message: AUTH_COPY.M12 };
 }
 
 type SignUpClient = { auth: { signUp: (a: { email: string; password: string; options: { emailRedirectTo: string } }) => Promise<{ error: unknown }> } };
@@ -45,7 +51,8 @@ export async function createAccount(client: SignUpClient, i: { email: string; pa
   if (invalid) return { ok: false, message: invalid };
   try {
     const r = await client.auth.signUp({ email: i.email.trim().toLowerCase(), password: i.password, options: { emailRedirectTo: i.redirectTo } });
-    if (r.error) return { ok: false, message: describeSignInFailure(r.error).message };
+    // QA-DEF-1909/2110/2801: an existing account gets the same neutral M7 as a new address, never a connection error.
+    if (r.error && !accountExists(r.error)) return { ok: false, message: describeSignInFailure(r.error).message };
     return { ok: true, message: AUTH_COPY.M7 };
   } catch { return { ok: false, message: AUTH_COPY.M11 }; }
 }

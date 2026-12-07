@@ -1,0 +1,3 @@
+[
+{"key":"recovery","start":"/coach/signin","steps":[{"tab":"^Forgot password"},{"key":"Enter"},{"shot":"open"},{"tab":"Email"},{"type":"qa-q39-r2a-coach@example.test"},{"tab":"send|reset|link"},{"key":"Enter","after":4000},{"shot":"sent"},{"expect":"check|sent|email|link"}]}
+]

@@ -1,0 +1,135 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "a": "0",
+      "d": "2026-12-06",
+      "typed": "0",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "-100",
+      "d": "2026-12-06",
+      "typed": "-100",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "10.999",
+      "d": "2026-12-06",
+      "typed": "10.999",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "",
+      "d": "2026-12-06",
+      "typed": "",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "1;DELETE",
+      "d": "2026-12-06",
+      "typed": "1;DELETE",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "1500.01",
+      "d": "2026-12-06",
+      "typed": "1500.01",
+      "al": [
+        "That is more than the balance. Overpayment rules are not decided (D-23)."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "abc",
+      "d": "2026-12-06",
+      "typed": "abc",
+      "al": [
+        "Enter an amount above zero with up to 2 decimals."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "2026-13-01",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "2027-02-29",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "29-11-2026",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "2026-12-31",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    },
+    {
+      "a": "500",
+      "d": "1999-12-31",
+      "typed": "500",
+      "al": [
+        "The date cannot be empty or in the future."
+      ],
+      "conf": [],
+      "seg": "Record a receipt | Amount received (₹) | Received date (YYYY-MM-DD) | Received via | CASH · selected | BANK | UPI | OTHER | Receipt reference (optional) | Only record money you have already received. This app does not collect or independently verify it. | Save receipt | Review manual payment | Cancel fee entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+    }
+  ]
+}

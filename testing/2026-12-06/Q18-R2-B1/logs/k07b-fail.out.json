@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "result": {
+    "editDisabled": "true",
+    "off": [
+      "! Action needs attention\nThe save could not be confirmed. Your entries are still here. Retry safely. Reference: PP-ZL9VI4-1"
+    ],
+    "offT": "THE PEOPLE BEHIND YOUR TEACHING | Add a student | The save could not be confirmed. Your entries are still here. Retry safely. Reference: PP-ZL9VI4-1 | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | G",
+    "kept": "Q40 Offline Kid",
+    "retryName": "Save student and add photo",
+    "retry": [
+      "! Action needs attention\nThe save could not be confirmed. Your entries are still here. Retry safely. Reference: PP-ZL9VI4-1"
+    ],
+    "retryT": "THE PEOPLE BEHIND YOUR TEACHING | Add a student | The save could not be confirmed. Your entries are still here. Retry safely. Reference: PP-ZL9VI4-1 | Scan a student list instead | Student details | Keep the student’s age and learning level easy to find. | Student name | Age (optional) | Proficiency level | Not assessed | New learner | Beginner | Intermediate | Advanced | Guardian contact | Optional contact details. This does not create a parent account or send an invitation. | Guardian name | G",
+    "list": "Students | 3 children · 1 batch | Search students | Search | All batches | Q40 Pots | Archived | No archived students. | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "feesFail": "Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "rosFail": "THE PEOPLE BEHIND YOUR TEACHING | Students | Add a student | Scan student list | Refresh roster | Batches | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees"
+  }
+}

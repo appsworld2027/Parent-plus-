@@ -33,7 +33,7 @@ async function coachPageService(page: Page, eligible: boolean) {
 async function open(page: Page, eligible: boolean) {
   const store = newStore(); store.profiles[ids.coach] = complete(eligible ? 'verified' : 'pending');
   await providerBackend(page, store, 'coach'); await coachPageService(page, eligible); await login(page);
-  await page.getByRole('button', { name: 'Open support and diagnostics', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
+  await page.getByRole('button', { name: 'Menu', exact: true }).click(); await page.getByRole('button', { name: 'Listing', exact: true }).click();
   await page.getByRole('button', { name: 'Open coach page for parents' }).click();
   await expect(page.getByRole('heading', { name: 'Coach page for parents' })).toBeVisible();
 }
@@ -96,7 +96,7 @@ test('S-07 T10 the screen is My Class Page with "Preview as a parent" and the pr
   await open(page, false);
   await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Preview as a parent', exact: true })).toBeVisible({ timeout: 3000 });
-  await expect(page.getByText('Sharing needs a checked profile (requirement 1.3-F2). You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText('Sharing needs a checked profile. You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
 });
 
 test('S-07 T11 the refused-share message says preview still works (N6)', async ({ page }) => {

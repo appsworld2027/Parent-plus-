@@ -1,0 +1,13 @@
+import {browser,page,B,em,SS,body,signIn,load,save,uiSignIn} from './lib.mjs'; import {randomUUID as u} from 'node:crypto';
+const s=load(); const cX=await signIn(em('ownerx'));
+const b=await browser(); const p=await page(b); await uiSignIn(p,em('parentp')); await p.getByText('Parent space',{exact:true}).first().click().catch(()=>{}); await p.waitForTimeout(3000);
+await p.getByLabel('Your parent name').fill('Parent P Test'); await p.getByLabel('Family name').fill('P Test family');
+await p.getByText('Create my family workspace').click(); await p.waitForTimeout(5000); await p.screenshot({path:SS+'q45-setup--parent-family.png'});
+console.log((await body(p)).slice(0,600)); await b.close();
+const c=await signIn(em('parentp')); const f=await c.from('parent_families').select('id').maybeSingle(); console.log('family',f.error?.message); s.famP=f.data.id;
+s.childP=u(); console.log('child', (await c.from('family_children').insert({id:s.childP,family_id:s.famP,name:'Ria Test',born_on:'2017-05-01',color:'sky'})).error?.message);
+const code=await cX.rpc('issue_parent_link_invite',{target_academy:s.academyX,target_student:s.ria,guardian_email:em('parentp')}); console.log('invite err',code.error?.message);
+console.log('preview',(await c.rpc('preview_parent_link',{invite_code:code.data})).error?.message);
+console.log('claim',(await c.rpc('claim_parent_link',{invite_code:code.data,target_child:s.childP})).error?.message);
+const reqs=await cX.rpc('get_coach_parent_requests',{target_academy:s.academyX}); for(const q of reqs.data??[]) if(q.status==='pending') console.log('approve',(await cX.rpc('review_parent_connection_request',{target_request:q.id,approve:true})).error?.message??'ok');
+console.log('conn',JSON.stringify((await c.rpc('get_parent_coach_connections')).data).slice(0,300)); save(s);

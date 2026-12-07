@@ -1,0 +1,7 @@
+(node:29001) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+p-badge OK   ["(body)"]
+p-attendance OK   ["Refresh attendance"]
+p-signals FAIL step 8: "Undo|Cancel|Remove" not reachable by Tab (20 presses)  ["(body)","(body)"]
+p-push OK   ["(body)"]
+p-timeline OK   ["Refresh"]

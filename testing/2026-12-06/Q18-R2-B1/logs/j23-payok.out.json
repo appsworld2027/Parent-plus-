@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "result": {
+    "review": {
+      "inputs": [
+        "Amount received (₹)",
+        "Received date (YYYY-MM-DD)",
+        "Receipt reference (optional)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔 23",
+        "☰",
+        "Remind parent on WhatsApp",
+        "Add to follow-ups",
+        "CASH · selected",
+        "BANK",
+        "UPI",
+        "OTHER",
+        "Save receipt",
+        "Review manual payment",
+        "Cancel fee entry",
+        "Confirm fee save",
+        "Keep editing"
+      ]
+    },
+    "ms": 7076,
+    "after": "✓ Saved to your workspace | Manual payment recorded. This app did not move money or verify a gateway payment. | Dismiss | ‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | 23 | ☰ | Kiara Test · 2026-11 | Q40 Clay · amount fixed at ₹1,500 · due Tue 10 Nov | Overdue | Balance ₹1,000 | Remind parent on WhatsApp | Add to follow-ups | No parent phone number on file. Add one in Students to send a reminder. | Recorded received: ₹500. Manual entries are not gateway verified. | Created 2026-12-06 · by you · Ledger reference 52b781c4-6ca4-41e9-ba89-161817320f0e | Record manual payment | Refresh invoice | Back to fees | Receipts | ₹500 | 2026-12-06 · Cash | Recorded Sun 6 Dec, 21:12 · by you | View receipt | Reverse | Pay by UPI · ₹1,000 due | Plain UPI link. The app never moves money and never marks anything paid on its own. | upi://pay?pa=q40test%40okfictional&pn=QA%20Q40%20Studio&am=1000.00&cu=INR&tn=Q40%20Clay%202026-11 | Credit note | This lowers what the family owes. It cannot be more than the balance. | Issue credit note | Corrections | Reason (required) | Void invoice | Open dispute | Preview receipt to this family | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt. | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [
+        "Credit amount in rupees",
+        "Credit reason",
+        "Reason (required)"
+      ],
+      "buttons": [
+        "Dismiss",
+        "‹",
+        "🔔 23",
+        "☰",
+        "Remind parent on WhatsApp",
+        "Add to follow-ups",
+        "Record manual payment",
+        "Refresh invoice",
+        "Back to fees",
+        "View receipt",
+        "Reverse",
+        "Issue credit note",
+        "Void invoice",
+        "Open dispute",
+        "Preview receipt to this family"
+      ]
+    }
+  }
+}

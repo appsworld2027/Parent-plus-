@@ -44,6 +44,15 @@ describe('MoneyPanel', () => {
     await act(async () => { btn('Issue credit note').click(); }); await act(async () => {});
     expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); expect(host.textContent).toContain('am=1300.00'); expect(host.textContent).not.toContain('am=1500.00');
   });
+  it('P28 follow-up: after Confirm receipt the payment target is reloaded from the server', async () => {
+    svc.loadPaymentTarget.mockReset();
+    svc.loadPaymentTarget.mockResolvedValueOnce({ invoice_id: 'i1', amount_paise: 70000, vpa: 'coach@examplebank', payee: 'Fictional Studio', note: 'Pottery 2026-11', open_claim: true })
+      .mockResolvedValue({ invoice_id: 'i1', amount_paise: 0, vpa: 'coach@examplebank', payee: 'Fictional Studio', note: 'Pottery 2026-11', open_claim: false });
+    svc.loadOpenClaim.mockResolvedValueOnce('c1').mockResolvedValue(null);
+    await show(); expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(1);
+    await act(async () => { btn('Confirm receipt').click(); }); await act(async () => {});
+    expect(svc.confirmClaim).toHaveBeenCalledTimes(1); expect(svc.loadPaymentTarget).toHaveBeenCalledTimes(2); expect(host.textContent).not.toContain('Parent says paid');
+  });
   it('a failed load shows an honest retry line, not a guess', async () => {
     svc.loadPaymentTarget.mockRejectedValue(new Error('x')); await show(); expect(host.textContent).toContain('Payment details could not be loaded');
   });

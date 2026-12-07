@@ -1,0 +1,161 @@
+{
+ "helper-monthly-<script>": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "<script>window.__q45=1</script>",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nEnter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-monthly-<img src": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "<img src=x onerror=\"window.__q45=2\">",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nEnter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-monthly-Robert')": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "Robert'); DROP TABLE students;--",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nEnter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-monthly-=1+1": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "=1+1",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nEnter an amount above 0 and up to 10,00,000 rupees, with at most 2 decimals.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-monthly-1500": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "1500",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nFirst child: ₹1,500\nThis is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\n"
+ },
+ "helper-sibling": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "v": "<img src=x onerror=\"window.__q45=2\">=1+1",
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-sibling-80": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per month\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-perclass-<scrip": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per class\nClasses this month\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-perclass-=1+1": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per class\nClasses this month\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-perclass-8": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees per class\nClasses this month\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-term-<img s": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-term-Robert": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "helper-term-3": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nThoughtful teaching starts with the little things.\n⌂\nToday\n▦\nSchedule\n+\nPost\n☺\nStudents\n₹\nFees"
+ },
+ "upi-probe": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Payment details\nFamilies pay you directly by UPI. We never hold the money.\nEnter a valid UPI id such as name@bank.\nSave payment details\nFee plan versions\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\nCurrent fee: ₹0 a month\nSave new fee\nFee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onwar"
+ },
+ "upi-ok": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Payment details\nFamilies pay you directly by UPI. We never hold the money.\nSaved. Families see this name and UPI id when they pay.\nSave payment details\nFee plan versions\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\nCurrent fee: ₹0 a month\nSave new fee\nFee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (se"
+ },
+ "newfee-probe": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan versions\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\nCurrent fee: ₹0 a month\nEnter a fee above zero with up to 2 decimals.\nSave new fee\nFee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack to fees\nTho"
+ },
+ "newfee-ok": {
+  "flag": null,
+  "injectedImg": 0,
+  "injectedScript": 0,
+  "dialogs": [],
+  "cons": [],
+  "fail": [],
+  "a": "Fee plan versions\nQS <img src=x onerror=\"window.__q45=2\"> =1+1\nCurrent fee: ₹1,500 a month\nSaved from 2026-12-06. Past invoices are not changed.\nSave new fee\nFee plan helper\nMonthly\nPer class\nTerm\nRupees for the whole term\nMonths in the term\nWhich month of the term (1 = first)\nSibling discount percent (second child onward, 0 to 50)\nSibling discount must be a whole number from 0 to 50 percent.\nBack"
+ }
+}

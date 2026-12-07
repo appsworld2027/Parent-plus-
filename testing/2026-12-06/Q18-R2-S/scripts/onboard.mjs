@@ -1,0 +1,13 @@
+import {browser,page,B,PW,em,SS,body,uiSignIn,xssState} from './lib.mjs'; import fs from 'node:fs';
+const b=await browser(); const p=await page(b); await uiSignIn(p,em('ownerx'));
+const AC=`QA45 X <img src=x onerror="window.__q45=2"> '); DROP TABLE students;--`;
+const CN=`<script>window.__q45=1</script> =1+1 Coach`;
+await p.getByLabel('Your name').fill(CN).catch(async()=>p.locator('input').nth(0).fill(CN));
+await p.getByLabel('Academy name').fill(AC).catch(async()=>p.locator('input').nth(1).fill(AC));
+await p.screenshot({path:SS+'core-academy-onboarding-X-006--typed.png'});
+await p.getByText('Create my workspace').click(); await p.waitForTimeout(7000);
+await p.screenshot({path:SS+'core-academy-onboarding-X-006--after.png'});
+const t=await body(p); console.log(t.slice(0,2000)); console.log(await xssState(p), p._dialogs, p._cons, p._fail);
+const tabs=await p.getByRole('tab').allInnerTexts().catch(()=>[]); console.log('tabs',tabs);
+console.log(await p.locator('[role=button],button,a').evaluateAll(es=>es.map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim()).filter(Boolean).slice(0,80)));
+await b.close();
