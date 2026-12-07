@@ -106,7 +106,7 @@ test('changed server revision requires comparison and can copy device text to a 
 test('missing database update explains setup without showing a false empty history', async ({ page }) => {
   await backend(page, { academy: true, readyClass: true, missingObservationMigration: true }); await login(page);
   await page.getByRole('tab', { name: 'Post', exact: true }).click();
-  await expect(page.getByRole('alert')).toContainText('observations database update is needed');
+  await expect(page.getByRole('alert')).toContainText('This needs an update on our side.');
   await expect(page.getByRole('combobox', { name: 'Feedback batch', exact: true })).toHaveCount(0);
   await expect(page.getByText('No observations saved yet.', { exact: true })).toHaveCount(0);
 });
