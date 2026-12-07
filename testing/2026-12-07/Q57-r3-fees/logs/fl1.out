@@ -1,0 +1,7 @@
+FEES LOAD FAIL:  connection and retry. Reference: PP-EFROQC-1 | Dismiss | Coach Plus | Fictional R3 Q57 Studio |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+retry btn: 1
+AFTER RETRY:  connection and retry. Reference: PP-EFROQC-1 | Dismiss | Coach Plus | Fictional R3 Q57 Studio |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹1,500 | of ₹4,500 | Due ₹3,000 · Overdue (this month) ₹0 | Review all overdue foll
+FEES SLOW (4s in): ees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | +
+console during faults: ["Failed to load resource: the server responded with a status of 500 (Internal Server Error)","Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+PII/secret check in console: false
+[end]

@@ -1,0 +1,4 @@
+default:  | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 4 invoices · ₹6,000 | Vihaan Test (Clay Juniors) ₹1,500, Aarav Test (Clay Juniors) ₹1,500, Ria Test (Clay Juniors) ₹1,500, Kiara Test (Clay Juniors) ₹1,500 | Create these invoices | Due on the 10th. 
+JAN  | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | Loading invoices for this month… | Due on the 10th. The full monthly batch fee is used; there is no part-month proration, and later fee changes never alter an invoice. | Back to fees | Thoughtful tea
+JAN2  | Monthly invoices | One per enrolment per month. | Dec | Jan | Feb | 4 invoices · ₹6,000 | Vihaan Test (Clay Juniors) ₹1,500, Aarav Test (Clay Juniors) ₹1,500, Ria Test (Clay Juniors) ₹1,500, Kiara Test (Clay Juniors) ₹1,500 | Create these invoices | Due on the 10th. 
+[end]

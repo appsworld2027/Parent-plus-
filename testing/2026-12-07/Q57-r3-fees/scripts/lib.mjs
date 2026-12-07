@@ -44,7 +44,7 @@ export const E=(id,...steps)=>steps.map(s=>`testing/2026-12-07/Q57-r3-fees/scree
 export async function ctxFrom(browser,ctx,{size=[390,844],tz='Asia/Kolkata',time=null}={}){
   const st=await ctx.storageState({indexedDB:true}); const c=await browser.newContext({viewport:{width:size[0],height:size[1]},timezoneId:tz,locale:'en-IN',storageState:st});
   const p=await c.newPage(); if(time) await p.clock.setFixedTime(new Date(time)); return {ctx:c,page:p}; }
-export const openFees=async(page)=>{ const b=page.getByRole('button',{name:'Back to fees',exact:true}); if(await b.count()) await b.first().click().catch(()=>{}); await page.getByRole('tab',{name:'Fees',exact:true}).click(); await page.waitForTimeout(3000); };
+export const openFees=async(page)=>{ const b=page.getByRole('button',{name:'Back to fees',exact:true}); if(await b.count()) await b.first().click().catch(()=>{}); await page.getByRole('tab',{name:'Fees',exact:true}).click({force:true,timeout:8000}).catch(()=>{}); await page.waitForTimeout(3000); };
 export const openInv=async(page,n)=>{ await openFees(page); await page.getByRole('button',{name:new RegExp('Open invoice for '+n)}).first().click(); await page.waitForTimeout(2500); };
 // Fake "today" in the page only: Date is fixed; auth token responses get a far-future expiry so the client keeps the session (server still validates the real JWT).
 export async function shiftClock(page,iso){
