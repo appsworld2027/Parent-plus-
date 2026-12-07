@@ -28,6 +28,15 @@ const serverReason = (e: unknown) => { const x = e as { code?: string; message?:
 const server = (): Rpc | null => { const r = (supabase as unknown as { rpc?: Rpc } | null)?.rpc; return typeof r === 'function' ? r.bind(supabase) : null; };
 type Saved = { fingerprint: string; approvedAt: string; idea: string; text: string; sent?: boolean };
 async function readSaved(kv: KV, k: string): Promise<Saved | null> { try { const raw = await kv.getItem(k); if (!raw) return null; const v = JSON.parse(raw); return typeof v?.fingerprint === 'string' && typeof v.approvedAt === 'string' ? { fingerprint: v.fingerprint, approvedAt: v.approvedAt, idea: typeof v.idea === 'string' ? v.idea : '', text: typeof v.text === 'string' ? v.text : '', sent: v.sent === true } : null; } catch { return null; } }
+// QA-DEF-2503: after signing in again (empty device storage) the approved public.child_cards row is the saved approval; its signature is the
+// facts fingerprint, so the check below still withdraws it when the records changed. A failed read means "not approved" (fail closed).
+async function readServerApproval(academy: string, student: string, month: string): Promise<Saved | null> {
+  try {
+    const r = await (supabase as unknown as { from: (t: string) => any }).from('child_cards').select('status,signature,idea,card_text,approved_at').eq('academy_id', academy).eq('student_id', student).eq('month', month).eq('status', 'approved').limit(1);
+    const row = !r.error && Array.isArray(r.data) ? r.data[0] : null;
+    return row && typeof row.signature === 'string' && typeof row.approved_at === 'string' ? { fingerprint: row.signature, approvedAt: row.approved_at, idea: typeof row.idea === 'string' ? row.idea : '', text: typeof row.card_text === 'string' ? row.card_text : '' } : null;
+  } catch { return null; }
+}
 export function ChildCardPanel({ academy, academyName, timezone, student, name, disabled, kv = deviceStorage, onSent }: { academy: string; academyName: string; timezone: string; student: string; name: string; disabled: boolean; kv?: KV; onSent?: (month: string) => void }) {
   const month = monthKey(new Date().toISOString(), timezone), k = key(academy, student, month);
   const [facts, setFacts] = useState<(CardFacts & { student: string }) | null>(null), [saved, setSaved] = useState<Saved | null>(null), [failed, setFailed] = useState(false);
@@ -37,7 +46,7 @@ export function ChildCardPanel({ academy, academyName, timezone, student, name, 
   const ids = useRef<{ obs: string; req: string } | null>(null), gen = useRef(0), [reload, setReload] = useState(0);
   const load = useCallback(async () => {
     if (!supabase) { setFailed(true); return null; }
-    try { const f = await loadFacts(supabase, academy, student, month, timezone); const s = await readSaved(kv, k); return { f: { marks: f.marks, notes: f.notes, others: f.others, student }, s }; } catch { setFailed(true); return null; }
+    try { const f = await loadFacts(supabase, academy, student, month, timezone); const s = (await readSaved(kv, k)) ?? (await readServerApproval(academy, student, month)); return { f: { marks: f.marks, notes: f.notes, others: f.others, student }, s }; } catch { setFailed(true); return null; }
   }, [academy, student, month, timezone, kv, k, reload]);
   useEffect(() => { let on = true; setFacts(null); setSaved(null); setFailed(false); setMsg(''); setSent(false); setWithdrawn(false); ids.current = null; void load().then(r => { if (!on || !r) return; setFacts(r.f); if (r.s && r.s.fingerprint === factsFingerprint(r.f)) { setSaved(r.s); setIdea(r.s.idea); setSent(!!r.s.sent); } else { setIdea(r.s?.idea ?? ''); if (r.s) { setWithdrawn(true); void kv.removeItem(k); void withdrawOnServer().then(ok => { if (on && !ok) setMsg(WITHDRAW_FAILED); }); } } }); return () => { on = false; }; }, [load, kv, k, withdrawOnServer]);
   if (failed) return <View style={s.card}><Text accessibilityRole="alert" style={s.err}>The card could not be prepared. Check the connection and try again.</Text><Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => setReload(n => n + 1)} style={s.chip}><Text style={s.btnText}>Try again</Text></Pressable></View>;
