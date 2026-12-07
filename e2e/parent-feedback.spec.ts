@@ -28,7 +28,7 @@ async function feedback(page:Page,linked=false) {
   if(linked)await page.getByRole('combobox',{name:'Linked class (optional)',exact:true}).selectOption(await page.evaluate(()=>window.__coachFixture.classes[0].id));
   await page.getByRole('button', { name: 'One child', exact: true }).click(); await page.getByRole('button', { name: await page.evaluate(() => window.__coachFixture.roster.students[0].name), exact: true }).click();
   await page.getByLabel('Observation text',{exact:true}).fill('Fictional Ria shaped a bowl independently. Practise a smooth rim.');
-  await page.getByRole('button',{name:'Save feedback',exact:true}).click();
+  await page.getByRole('button',{name:'Save',exact:true}).click();
 
   await expect(page.getByRole('button',{name:'Review and share to Parent',exact:true})).toBeEnabled();
 }
