@@ -1,16 +1,16 @@
 {
-  "request_id": "FOUNDER-20261207-DEV-COACHPLUS-1a5e635-R5",
+  "request_id": "FOUNDER-20261207-DEV-COACHPLUS-c29fc28-R6",
   "founder_approved": true,
   "project_id": "zcgcnycnanqkbdlwojln",
   "environment": "parentplus-dev",
   "branch": "MM/development",
-  "target_sha": "1a5e63575663a21fe73b543a9265c8b9fe020353",
-  "vercel_deployment_id": "dpl_65cH5jaH65vpkRySdACehgxUMCc7",
-  "deployment_url": "https://parent-plus-varcel-1okqneqan-appsworld2027.vercel.app/",
+  "target_sha": "c29fc28fb8a8669dca193f122b435e29a0d89784",
+  "vercel_deployment_id": "dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "deployment_url": "https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/",
   "allowed_writes": [
     "synthetic-application-journeys"
   ],
-  "approval_reference": "Founder approved the recommended option on all pending founder actions in the QA chat on 7 Dec 2026 (Q18), which included 'approve run request' for a new write-journeys run on current MM/development. This one-time request is bound to exact MM/development commit 1a5e63575663a21fe73b543a9265c8b9fe020353 (sync of main after release #309) and READY Vercel Preview dpl_65cH5jaH65vpkRySdACehgxUMCc7. Synthetic DEV data only; no production, real communications or payments. Cleanup is limited to this run's own rows; persistent fictional QA accounts are not touched (founder 6 Dec: keep fictional test data).",
+  "approval_reference": "Founder approved the recommended option on all pending founder actions in the QA chat on 7 Dec 2026 (Q18), which included 'approve run request' for write-journeys runs on current MM/development. This one-time request (R6) confirms QA-DEF-301 end to end after P102 applied 202612070100/202612070101 on parentplus-dev (11:09 UTC, PR #390, APPLIED record PR #396) and re-checks QA-DEF-4101. It is bound to exact MM/development commit c29fc28fb8a8669dca193f122b435e29a0d89784 (merge of PR #397) and READY Vercel Preview dpl_9wmCyTye51F1PVqx1tZukrua6yo8. Synthetic DEV data only; no production, real communications or payments. Cleanup is limited to this run's own rows; persistent fictional QA accounts are not touched (founder 6 Dec: keep fictional test data).",
   "scope": [
     "Run-owned confirmed Coach, Parent and Staff Auth users using reserved example.test identities",
     "Owner-created academy and fee-enabled batch; fictional student/child and enrollment",
