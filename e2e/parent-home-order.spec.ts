@@ -28,3 +28,44 @@ test('QA-PC-012 the child card shows an empty state before any coach connects', 
   await expect(card).toBeVisible();
   await expect(card.getByText('Attendance and coach messages appear here once a coach connects.', { exact: true })).toBeVisible();
 });
+
+// P28 review of #394 (low findings a, b, c).
+test('QA-PC-012 with a coach connected, attendance, the camp notice and messages render inside the child card', async ({ page }) => {
+  await parentBackend(page);
+  await page.addInitScript(() => {
+    const original = window.fetch.bind(window);
+    const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    window.fetch = async (input, init) => {
+      const raw = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const kids = (JSON.parse(sessionStorage.getItem('__fictional_parent') ?? '{}').children ?? []) as { id: string }[];
+      const link = kids.length ? [{ id: 'link-1', academy_id: 'academy-1', student_id: 'student-1', child_id: kids[0].id, active: true, academy_name: 'Fictional Clay Studio', student_name: 'Ria (coach record)' }] : [];
+      if (raw.includes('/parent_coach_links') || raw.includes('/rpc/get_parent_coach_connections')) return json(link);
+      if (raw.includes('/workshop_notices')) return json([{ id: 'notice-1', academy_id: 'academy-1', student_id: 'student-1', workshop_id: 'camp-1', kind: 'cancelled', created_at: '2026-12-05T10:00:00Z' }]);
+      if (raw.includes('/get_parent_attendance_sessions')) return json([]);
+      return original(input, init);
+    };
+  });
+  await loginParent(page); await family(page);
+  const card = page.getByRole('group', { name: 'Fictional Family Ria at a glance', exact: true });
+  await expect(card.getByRole('heading', { name: 'Class attendance', exact: true })).toBeVisible();
+  await expect(card.getByText('Camp cancelled', { exact: true })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Messages with Fictional Clay Studio', exact: true })).toBeVisible();
+  await expect(card.getByText('Attendance and coach messages appear here once a coach connects.', { exact: true })).toHaveCount(0);
+});
+
+test('QA-PC-012 Home section titles and the child card title are headings for screen readers', async ({ page }) => {
+  await parentBackend(page);
+  await loginParent(page); await family(page);
+  for (const name of ['From coaches', 'Fictional Family Ria', 'This week', 'Coming up', 'Family to-dos'])
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+});
+
+test('QA-PC-012 while Parent connections are paused the child card says so, not "once a coach connects"', async ({ page }) => {
+  await parentBackend(page);
+  await loginParent(page); await family(page);
+  await page.evaluate(() => { const state = window.__parentFixture; state.identityMissing = true; sessionStorage.setItem('__fictional_parent', JSON.stringify(state)); });
+  await page.reload();
+  const card = page.getByRole('group', { name: 'Fictional Family Ria at a glance', exact: true });
+  await expect(card.getByText('Attendance and coach messages are paused while Parent connections are unavailable.', { exact: true })).toBeVisible();
+  await expect(card.getByText('Attendance and coach messages appear here once a coach connects.', { exact: true })).toHaveCount(0);
+});

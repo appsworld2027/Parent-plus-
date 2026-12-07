@@ -29,6 +29,7 @@ import { activities, feedbackForChild, parentVersion, parentColors, parentToday,
 import { disablePush, enablePush, pushCopy, pushState, type PushState } from './push';
 import { readSeen, unseenCount, unseenLine, writeSeen } from './unseen';
 import { readFeedbackJourney, clearFeedbackJourney, type FeedbackJourney } from './feedbackJourney';
+import { clearPendingInvite, readPendingInvite, takeInviteFromUrl } from './inviteLink';
 import { identityFailure } from './identity';
 import { loadParentPaths, pathsForChild, type ParentPath } from '../teachingpath/sync';
 import { supabase as pathClient } from '../auth/client';
@@ -141,6 +142,13 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
     setNotice(data.feedback.some(item=>item.id===journey.handoff)?'Your child’s reviewed class update is ready below.':'Coach connected. Refresh to check the latest shared update.');
     setJourney(null);try{clearFeedbackJourney(globalThis.sessionStorage);}catch{}
   },[journey,data,loading]);
+  // QA-PC-011: a tapped invite link opens Connect with the code filled in, once the family exists. The parent still picks the child, reviews and asks the coach to approve.
+  useEffect(()=>{
+    if(Platform.OS!=='web'||!family||!data||loading||!data.identityReady||busy||sheet)return;
+    let code:string|null=null;try{code=readPendingInvite(globalThis.sessionStorage);clearPendingInvite(globalThis.sessionStorage);}catch{}
+    if(!code)return;
+    open('connect');setInvite(code);setNotice('Your coach’s invitation is filled in. Choose your child and review it.');
+  },[family,data,loading,busy,sheet]);
   async function run(action:()=>Promise<void>) {
     if(lock.current)return;lock.current=true;setBusy(true);setError('');
     try{await action();}catch(failure){if(alive.current)setError(failure instanceof Error&&(PARENT_VALIDATION.test(failure.message)||failure.message.startsWith("Child saved"))?failure.message:parentFailure(failure));}
@@ -234,7 +242,7 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
     if(Platform.OS==='web')setMediaPreview({id,url:result.data.signedUrl});else await Linking.openURL(result.data.signedUrl);
   }
   const feedbackCards=()=><>{pendingForChild.length>0&&<View style={s.card}><Text style={s.cardTitle}>Waiting for coach approval</Text><Text style={s.muted}>A new connection for {child?.name} is waiting for coach approval. Feedback from that connection stays private; updates from approved connections remain available below.</Text><Button title="Check connection approval" soft disabled={busy||loading} action={()=>{void refresh();}} /></View>}{feedback.length?<ParentInbox feedback={feedback} childId={child?.id} childName={child?.name??''} timezone={family?.timezone} focusedId={focusedFeedback} renderExtra={item=><><FeedbackReactions handoffId={item.id} />{item.snapshot.media_ids.map((id,index)=><Button key={id} title={`Prepare private class media ${index+1}`} soft disabled={busy} action={()=>{void run(()=>previewMedia(id));}} />)}{mediaPreview&&item.snapshot.media_ids.includes(mediaPreview.id)&&Platform.OS==='web'&&React.createElement('a',{href:mediaPreview.url,target:'_blank',rel:'noopener noreferrer',style:{color:c.sky}},'Open private preview (expires in 60 seconds)')}</>} />:pendingForChild.length?null:<View style={s.card}><Text style={s.cardTitle}>{links.length?'Your coach is connected':'A place for their little breakthroughs'}</Text><Text style={s.muted}>{links.length?'Reviewed updates will appear here. Check your class media choices in Explore if your coach has included photos or videos.':'Connect your coach with their invitation code. Only feedback reviewed for your child will appear here.'}</Text><Button title={links.length?'Manage coach media choices':'Connect a coach'} soft disabled={!child||busy} action={()=>links.length?setTab('Explore'):open('connect')} /></View>}</>;
-  const section=(title:string,action?:()=>void,label='Add')=><View style={s.sectionHead}><Text style={s.sectionTitle}>{title}</Text>{action&&<Pressable accessibilityRole="button" disabled={busy} onPress={action} style={s.tap}><Text style={s.sectionAction}>{label}</Text></Pressable>}</View>;
+  const section=(title:string,action?:()=>void,label='Add')=><View style={s.sectionHead}><Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>{action&&<Pressable accessibilityRole="button" disabled={busy} onPress={action} style={s.tap}><Text style={s.sectionAction}>{label}</Text></Pressable>}</View>;
   const hour=Number(localParts(new Date().toISOString(),family?.timezone??'Asia/Kolkata').time.slice(0,2));
   const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
   const nextEvent=events.find(value=>value.ends_at>=new Date().toISOString());
@@ -263,11 +271,11 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
               <Text role="alert" style={s.errorText}>Could not load today’s classes.</Text>
               <Button title="Retry today’s classes" soft disabled={busy} action={()=>{void loadSignals();}} />
             </View>:<Text style={s.muted}>No class today</Text>}
-            <View role="group" aria-label={`${child.name} at a glance`} style={s.card}><Text style={s.cardTitle}>{child.name}</Text>
+            <View role="group" aria-label={`${child.name} at a glance`} style={s.card}><Text accessibilityRole="header" style={s.cardTitle}>{child.name}</Text>
               {appConfig.environment!=='production'&&process.env.EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE==='true'&&!!owner&&!!child&&data.identityReady&&links.length>0&&<ParentAttendance key={`${owner}:${child.id}:${links.map(l=>l.id).sort().join(',')}`} owner={owner} child={child.id} initialDay={today}/>}
               {!!child&&data.identityReady&&links.length>0&&<WorkshopNotices client={pathClient as never} links={links} childName={child.name} timezone={family?.timezone} />}
               {!!owner&&!!child&&data.identityReady&&links.map(l=><MessageThread key={`msg-${l.id}`} link={l.id} role="parent" otherName={l.academy_name} timezone={family.timezone} />)}
-              {!(data.identityReady&&links.length>0)&&<Text style={s.muted}>Attendance and coach messages appear here once a coach connects.</Text>}
+              {!data.identityReady?<Text style={s.muted}>Attendance and coach messages are paused while Parent connections are unavailable.</Text>:links.length===0&&<Text style={s.muted}>Attendance and coach messages appear here once a coach connects.</Text>}
             </View>
             <Pressable accessibilityRole="button" accessibilityLabel={nextEvent?'View next family plan':'Add a family plan'} disabled={busy} onPress={()=>nextEvent?setTab('Week'):open('event')} style={[s.nextBand,{backgroundColor:nextBandColor}]}><View style={s.grow}><Text style={s.nextKicker}>{nextEvent?'Next family plan':'Make a little time together'}</Text><Text style={s.nextTitle}>{nextEvent?.title??'Add your next family plan'}</Text></View>{nextEvent&&<Text style={s.nextTime}>{localParts(nextEvent.starts_at,family.timezone).time}</Text>}<View style={s.chevronBubble}><PrototypeIcon name="chev" source="parent" size={17} color={c.white} /></View></Pressable>
             {section('This week',()=>setTab('Week'),'See week →')}
@@ -322,6 +330,8 @@ function ParentWorkspace({onExitPreview}:{onExitPreview?:()=>void}) {
 }
 
 export default function ParentApp(){
+  // QA-PC-011: take a tapped invite out of the address bar before sign-in renders, so it never sits in history.
+  useState(()=>{if(Platform.OS==='web'){try{takeInviteFromUrl(globalThis.location,globalThis.history,globalThis.sessionStorage);}catch{}}return null;});
   useEffect(()=>{
     if(Platform.OS!=='web')return;
     const title=document.title,scheme=document.documentElement.style.colorScheme;

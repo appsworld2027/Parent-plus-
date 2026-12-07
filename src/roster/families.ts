@@ -1,3 +1,4 @@
+import { inviteLink } from '../parent/inviteLink';
 // Families (lane L3, v4 views families, invite, pview). Pure rules and wording; the database does the enforcing.
 // Rule (PM pack R-G2): an invitation never carries child content. Updates stay inside Parent Plus.
 import { HELD_UPDATE_DAYS } from '../contracts/heldUpdate';
@@ -34,7 +35,8 @@ export function heldNote(count: number, oldestExpiresAt: string | null, now: Dat
 // v4 wording when the Parent workspace link is known (web); the code stays single use and bound to the verified email (P43).
 export function inviteMessage(coach: string, academy: string, code: string, link?: string): string {
   const who = coach.trim() || 'Your coach', where = academy.trim() || 'their class', url = link?.trim();
-  return url ? `Hi! ${who} invites you to join ${where} on Parent Plus. Open this link to connect: ${url} and enter this code: ${code}`
+  // QA-PC-011 (PROVISIONAL): with a web link the code rides in the link's fragment, so the parent taps once instead of pasting 64 characters.
+  return url ? `Hi! ${who} invites you to join ${where} on Parent Plus. Open this link to connect: ${inviteLink(url, code)}`
     : `Hi! ${who} invites you to join ${where} on Parent Plus. Open the Parent workspace and use Connect a coach with this code: ${code}`;
 }
 
