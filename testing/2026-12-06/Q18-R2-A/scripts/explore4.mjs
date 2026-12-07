@@ -1,0 +1,10 @@
+import {open,shot,STATE,BASE,text,log,saveState} from './lib.mjs';
+const {browser,ctx,page:p}=await open({state:STATE}); p.setDefaultTimeout(12000);
+await p.goto(BASE,{waitUntil:'networkidle'}); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:45000});
+await p.getByRole('tab',{name:'Schedule',exact:true}).click(); await p.waitForTimeout(3000);
+log('btns',(await p.getByRole('button').allInnerTexts()).map(s=>s.replace(/\n/g,' ')).join(' ; ').slice(0,1500));
+log('labels',JSON.stringify(await p.locator('[aria-label]').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label')).filter(x=>/Attendance|Edit|Cancel/.test(x)))));
+await p.getByText('Attendance for Keys Juniors at 16:00',{exact:true}).first().click(); await p.waitForTimeout(3000);
+log('ATT',(await text(p,4000)).replace(/\n/g,' | '));
+log('radios',JSON.stringify(await p.locator('[role=radio],[role=button]').evaluateAll(e=>e.map(x=>x.getAttribute('aria-label')||x.innerText).slice(0,60))));
+await shot(p,'q38-explore','attendance'); await saveState(ctx,p); await browser.close();

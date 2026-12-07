@@ -96,7 +96,7 @@ test('S-07 T10 the screen is My Class Page with "Preview as a parent" and the pr
   await open(page, false);
   await expect(page.getByRole('heading', { name: 'My Class Page', exact: true })).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Preview as a parent', exact: true })).toBeVisible({ timeout: 3000 });
-  await expect(page.getByText('Sharing needs a checked profile (requirement 1.3-F2). You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
+  await expect(page.getByText('Sharing needs a checked profile. You can preview now.', { exact: false })).toBeVisible({ timeout: 3000 });
 });
 
 test('S-07 T11 the refused-share message says preview still works (N6)', async ({ page }) => {

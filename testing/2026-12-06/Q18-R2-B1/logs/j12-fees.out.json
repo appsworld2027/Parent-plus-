@@ -1,0 +1,55 @@
+{
+  "ok": true,
+  "result": {
+    "fees": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹0 | of ₹0 | Due ₹0 · Overdue (this month) ₹0 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | No invoices here. | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "c": {
+      "inputs": [],
+      "buttons": [
+        "‹",
+        "🔔",
+        "☰",
+        "Nov",
+        "Dec",
+        "Jan",
+        "Review all overdue follow-ups",
+        "All",
+        "Overdue · all months",
+        "Due",
+        "Paid",
+        "Voided",
+        "Create monthly invoices",
+        "Fee plan",
+        "Reconciliation",
+        "Refresh fees"
+      ]
+    },
+    "plan": "‹ | Coach Plus | QA-q40r2-Academy |  · Owner | 🔔 | ☰ | Fee plan | Set how families pay you and when a new fee starts. The helper at the bottom saves nothing. | Payment details | Families pay you directly by UPI. We never hold the money. | Save payment details | Fee plan versions | <script>alert(1)</script> | Q40 Fee zero | Q40 Clay | Q40 Fee decimal | आरव शर्मा | bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb | Current fee: ₹2,500 a month | Save new fee | Fee plan helper | Monthly | Per class | Term | Rupees per month | Sibling discount percent (second child onward, 0 to 50) | Enter an amount to see the proposal. | Back to fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees",
+    "pc": {
+      "inputs": [
+        "UPI id",
+        "Name families see",
+        "New monthly fee in rupees",
+        "Starts on (YYYY-MM-DD)",
+        "Rupees per month",
+        "Sibling discount percent (second child onward, 0 to 50)"
+      ],
+      "buttons": [
+        "‹",
+        "🔔",
+        "☰",
+        "Save payment details",
+        "<script>alert(1)</script>",
+        "Q40 Fee zero",
+        "Q40 Clay",
+        "Q40 Fee decimal",
+        "आरव शर्मा",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "Save new fee",
+        "Monthly",
+        "Per class",
+        "Term",
+        "Back to fees"
+      ]
+    }
+  }
+}

@@ -50,8 +50,8 @@ describe('Schedule first screen (V3)', () => {
     expect(text()).toContain('Tue, 1 Dec'); expect(text()).toContain('16:00–17:00 · Studio 2 · 2 children'); expect(text()).toContain('Scheduled');
     expect(button('Attendance for Fictional Clay at 16:00')).toBeTruthy(); expect(button('Edit class Fictional Clay at 16:00')).toBeTruthy();
   });
-  it('SCH-UI-04 a day with attendance saved shows Completed; a cancelled one shows Cancelled', async () => {
-    await mount([session({ attendance_revision: 1 }), session({ id: 's2', starts_at: '2026-12-01T12:30:00Z', ends_at: '2026-12-01T13:30:00Z', status: 'cancelled' })]);
+  it('SCH-UI-04 a day with attendance saved shows Completed (once the class has ended, QA-DEF-2601); a cancelled one shows Cancelled', async () => {
+    await mount([session({ starts_at: '2026-12-01T03:30:00Z', ends_at: '2026-12-01T04:30:00Z', attendance_revision: 1 }), session({ id: 's2', starts_at: '2026-12-01T12:30:00Z', ends_at: '2026-12-01T13:30:00Z', status: 'cancelled' })]);
     expect(text()).toContain('Completed'); expect(text()).toContain('Cancelled');
   });
   it('SCH-UI-05 an empty day says so', async () => { await mount([], []); expect(text()).toContain('No classes scheduled for 2026-12-01.'); });

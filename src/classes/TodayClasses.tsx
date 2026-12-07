@@ -9,6 +9,7 @@ import { localParts } from './model';
 import { instructorFor, instructorLine } from './instructor';
 import { classFailure, loadClasses } from './service';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
+import { todayClassesSummary } from '../today/todayHeader';
 
 // These figures are queried from actual dated sessions. A failed query is an
 // error state, never a fabricated zero. Attendance revision means a save exists,
@@ -39,7 +40,7 @@ export function TodayClasses({ academy, onOpen, onOpenSession }: { academy: Acad
     <View style={s.card}><Text style={s.title}>Today’s classes</Text>
       {!!error ? <Text style={s.body}>{error}</Text> : context ? <>
         <Text style={s.body}>{date} · {academy.timezone}</Text>
-        <Text style={s.caption}>{classes.filter(session => session.status !== 'cancelled').length} classes · {classes.filter(session => session.status === 'cancelled').length} cancelled</Text>
+        <Text style={s.caption}>{todayClassesSummary(classes.filter(session => session.status !== 'cancelled').length, classes.filter(session => session.status === 'cancelled').length)}</Text>
         <Text style={s.caption}>{classes.filter(session => session.status !== 'cancelled' && session.attendance_revision > 0).length} classes have an attendance save.</Text>
         {classes.filter(session=>session.status!=='cancelled').map(session=><View key={session.id} style={s.session}><Text style={s.time}>{localParts(session.starts_at,academy.timezone).time}</Text><View style={s.stripe}/><View style={s.sessionBody}><Text style={s.sessionName}>{context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'}</Text><Text style={s.caption}>{session.room||'Location not set'} · {session.attendance_revision>0?'Attendance saved':'Attendance to record'}</Text>{!!instructorLine(instructorFor(session,context.batches.find(batch=>batch.id===session.batch_id)))&&<Text style={s.caption}>{instructorLine(instructorFor(session,context.batches.find(batch=>batch.id===session.batch_id)))}</Text>}{onOpenSession&&<Pressable accessibilityRole="button" accessibilityLabel={`Open attendance for ${context.batches.find(batch=>batch.id===session.batch_id)?.name??'Class'} at ${localParts(session.starts_at,academy.timezone).time}`} onPress={()=>onOpenSession(session.id)} style={s.smallButton}><Text style={s.smallButtonText}>{session.attendance_revision>0?'Open attendance':'Start class'}</Text></Pressable>}</View></View>)}
       </> : <Text style={s.body}>Loading today’s classes…</Text>}

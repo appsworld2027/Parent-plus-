@@ -40,3 +40,42 @@ describe('voice-retention sweep',()=>{
     expect((await call(make(),'GET')).status).toBe(405);expect((await call(make(),'OPTIONS')).status).toBe(200);
   });
 });
+
+// QA-DEF-2702: on parentplus-dev every Storage DELETE returned 400 FST_ERR_CTP_EMPTY_JSON_BODY because the request
+// said Content-Type: application/json with no body, so queued audio blobs were never removed.
+import {storageDeleteRequest} from '../supabase/functions/voice-retention/handler';
+describe('storageDeleteRequest (QA-DEF-2702)',()=>{
+  const [url,init]=storageDeleteRequest('https://ref.supabase.co','service-key','a1/b2.audio');
+  const headers=new Headers(init.headers);
+  it('sends no Content-Type and no body on the DELETE',()=>{
+    expect(init.method).toBe('DELETE');expect(headers.has('content-type')).toBe(false);expect(init.body).toBeUndefined();
+  });
+  it('authenticates with the service key and targets the voice-notes object, encoding each path segment',()=>{
+    expect(headers.get('apikey')).toBe('service-key');expect(headers.get('authorization')).toBe('Bearer service-key');
+    expect(url).toBe('https://ref.supabase.co/storage/v1/object/voice-notes/a1/b2.audio');
+    expect(storageDeleteRequest('https://r','k','a b/c#d.audio')[0]).toBe('https://r/storage/v1/object/voice-notes/a%20b/c%23d.audio');
+  });
+});
+describe('voice-draft immediate audio delete (QA-DEF-2702)',()=>{
+  it('sends the bodiless DELETE without the JSON Content-Type header',async()=>{
+    const src=(await import('node:fs')).readFileSync('supabase/functions/voice-draft/index.ts','utf8');
+    const line=src.split('\n').find(l=>l.includes('async deleteAudio('))!;
+    expect(line).toContain("method:'DELETE'");expect(line).not.toMatch(/headers:service|Content-Type/);
+  });
+});
+// P107 (found reading back 202612061500 on parentplus-dev): Storage answers a DELETE of an object that was never uploaded with
+// HTTP 400 {"statusCode":"404","error":"not_found"}, not 404. The queue row then failed every hour forever. A missing object
+// is already gone. Typed drafts (QA-DEF-1902) never upload audio, so every one of them hits this path.
+import {storageObjectGone} from '../supabase/functions/voice-retention/handler';
+describe('storageObjectGone',()=>{
+  it('2xx and 404 are gone',()=>{expect(storageObjectGone(200,'')).toBe(true);expect(storageObjectGone(404,'')).toBe(true);});
+  it('400 not_found (missing object) is gone',()=>{
+    expect(storageObjectGone(400,'{"statusCode":"404","error":"not_found","message":"Object not found"}')).toBe(true);
+  });
+  it('any other failure stays queued',()=>{
+    expect(storageObjectGone(400,'{"statusCode":"400","error":"FST_ERR_CTP_EMPTY_JSON_BODY"}')).toBe(false);
+    expect(storageObjectGone(400,'not json')).toBe(false);
+    expect(storageObjectGone(403,'{"statusCode":"404","error":"not_found"}')).toBe(false);
+    expect(storageObjectGone(500,'')).toBe(false);
+  });
+});

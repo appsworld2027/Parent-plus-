@@ -1,0 +1,33 @@
+import {openRia} from './d-safety.mjs';
+export default async function(S,log,[run]){ const L=S.L; const cp=S.pages.owner.page;
+  const email=`qa-q37-${run}-parent@example.test`; S.pw.parent=L.newPassword(); S.email.parent=email;
+  const {page}=await S.mk('parent'); const pp=page;
+  await pp.goto(L.BASE+'/parent'); await pp.getByRole('button',{name:'Create an account',exact:true}).click(); await pp.waitForTimeout(1000);
+  await pp.getByLabel('Email address',{exact:true}).fill(email); await pp.getByLabel('Password',{exact:true}).fill(S.pw.parent); await pp.getByLabel('Confirm password',{exact:true}).fill(S.pw.parent);
+  await pp.getByRole('button',{name:'Create account',exact:true}).click();
+  await pp.getByLabel('Your parent name',{exact:true}).waitFor({timeout:60000}); await pp.waitForTimeout(2000);
+  await pp.getByLabel('Your parent name',{exact:true}).fill('Sunita Test'); await pp.getByLabel('Family name',{exact:true}).fill('Q42 Test family');
+  await pp.getByRole('button',{name:'Create my family workspace',exact:true}).click();
+  await pp.getByRole('button',{name:'Add my first child',exact:true}).waitFor({timeout:60000}); await pp.getByRole('button',{name:'Add my first child',exact:true}).click();
+  await pp.getByLabel('Child name',{exact:true}).fill('Ria Test'); await pp.getByRole('button',{name:'Save child',exact:true}).click({force:true});
+  await pp.getByRole('tab',{name:'Choose child Ria Test',exact:true}).waitFor({timeout:60000}); await pp.waitForTimeout(2500);
+  log('PARENT HOME',await L.texts(pp,1500)); await L.shot(pp,'Q42-parent','01-home-before-connect');
+  // coach invite
+  await openRia(S,cp);
+  await cp.getByLabel('Invitation guardian email',{exact:true}).fill(email);
+  await cp.getByRole('checkbox',{name:/I checked/}).first().click();
+  await cp.getByRole('button',{name:'Create Parent invitation',exact:true}).click();
+  const codeEl=cp.getByLabel('Parent invitation code',{exact:true}); await codeEl.waitFor({timeout:30000}); const code=(await codeEl.innerText()).trim();
+  log('code len',code.length);
+  await pp.getByRole('tab',{name:'Parent Explore',exact:true}).click(); await pp.getByRole('button',{name:'Connect a coach',exact:true}).click();
+  await pp.getByLabel('Child receiving this feedback',{exact:true}).selectOption({label:'Ria Test'});
+  await pp.getByLabel('Coach invitation code',{exact:true}).fill(code); await pp.getByRole('button',{name:'Review coach invitation',exact:true}).click(); await pp.waitForTimeout(5000);
+  await pp.getByRole('checkbox',{name:'This is the right coach and child',exact:true}).click(); await pp.getByRole('button',{name:'Request coach approval',exact:true}).click();
+  await pp.getByText(/Connection request sent\./).waitFor({timeout:30000});
+  await openRia(S,cp);
+  await cp.getByRole('checkbox',{name:'I verified the guardian and child match for Ria Test',exact:true}).click();
+  await cp.getByRole('button',{name:'Approve Parent connection for Ria Test',exact:true}).click();
+  await cp.getByText(/Connection approved/).waitFor({timeout:30000}); log('APPROVED');
+  await pp.reload(); await pp.waitForTimeout(8000); log('PARENT AFTER',await L.texts(pp,3000)); await L.shot(pp,'Q42-parent','02-home-connected');
+  log(JSON.stringify(pp.__log).slice(0,800));
+}

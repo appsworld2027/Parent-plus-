@@ -1,0 +1,56 @@
+{
+ "recovery": {
+  "ok": true,
+  "fail": "",
+  "noRing": [],
+  "log": [
+   {
+    "tab": "^Forgot password",
+    "presses": 6,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Forgot password?"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-recovery--open.png"
+   },
+   {
+    "tab": "Email",
+    "presses": 6,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Email address"
+   },
+   {
+    "type": "qa-q39-r2a-coach@example.test"
+   },
+   {
+    "tab": "send|reset|link",
+    "presses": 1,
+    "focusVisible": true,
+    "inDialog": false,
+    "name": "Send recovery email"
+   },
+   {
+    "key": "Enter",
+    "focusAfter": "(body)",
+    "focusTag": "BODY"
+   },
+   {
+    "shot": "Q44-KBD-recovery--sent.png"
+   },
+   {
+    "expect": "check|sent|email|link",
+    "found": true
+   }
+  ]
+ },
+ "_console": [
+  "HTTP 400 POST https://zcgcnycnanqkbdlwojln.supabase.co/auth/v1/recover?redirect_to=https%3A%2F%2Fparent-plus-varce"
+ ]
+}

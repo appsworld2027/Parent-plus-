@@ -74,3 +74,13 @@ describe('Child cards row opens the v4 month list (G7 screens, P98)', () => {
     expect(menuTarget('cards')).toEqual({ type: 'view', view: 'cards' });
   });
 });
+
+// QA-DEF-902 / QA-DEF-2208 / QA-DEF-2506 (P104): My Teaching Path, Updates and Quick start open their own v4 views (V.paths, V.updates, V.quick), never a general tab.
+describe('v4 menu views for paths, updates and quick start', () => {
+  it('My Teaching Path opens the menu page "paths", not Students', () => { expect(menuTarget('paths')).toEqual({ type: 'view', view: 'paths' }); });
+  it('Updates opens the menu page "updates", not the Post form', () => { expect(menuTarget('updates')).toEqual({ type: 'view', view: 'updates' }); });
+  it('Quick start opens the menu page "quick", not Today', () => { expect(menuTarget('quick')).toEqual({ type: 'view', view: 'quick' }); });
+  it('no New in v3 row lands on a bottom-nav tab', () => {
+    for (const r of NEW_IN_V3) { const t = menuTarget(r.key); if (t.type === 'screen') expect(['Today', 'Schedule', 'Post', 'Students', 'Fees'], r.key).not.toContain(t.screen); }
+  });
+});

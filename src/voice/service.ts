@@ -54,9 +54,32 @@ export async function createAndUploadVoiceNote(batchId: string, audio: RecordedA
   return { voiceNoteId: id };
 }
 
-export async function requestVoiceDraft(voiceNoteId: string, client: VoiceClient = defaultVoiceClient()): Promise<VoiceDraft> {
-  try { return await client.invoke('voice-draft', { note: voiceNoteId }); }
-  catch { throw new Error('The draft could not be made. Your recording is kept. Try again.'); }
+// QA-DEF-1902: "Type instead" in the Speak flow. The typed text uses a voice note with nothing uploaded (create_voice_note needs a
+// length and type; the note has no audio), then voice-draft splits {note, text} per child like a recording. The 1-hour orphan
+// sweep removes a note whose draft was never made.
+export async function createTypedVoiceNote(batchId: string, client: VoiceClient = defaultVoiceClient()): Promise<{ voiceNoteId: string }> {
+  try {
+    const academy = await client.batchAcademy(batchId); if (!academy) throw new Error('no academy');
+    const made = await client.rpc('create_voice_note', { target_academy: academy, target_batch: batchId, target_session: null, seconds: 1, note_mime: 'audio/webm' });
+    if (typeof made !== 'string') throw new Error('no id');
+    return { voiceNoteId: made };
+  } catch { throw new Error('The draft could not be made. Your text is kept. Try again.'); }
+}
+export function requestTypedDraft(voiceNoteId: string, text: string, client: VoiceClient = defaultVoiceClient()): Promise<VoiceDraft> {
+  return invokeDraft({ note: voiceNoteId, text }, 'The draft could not be made. Your text is kept. Try again.', client);
+}
+export function requestVoiceDraft(voiceNoteId: string, client: VoiceClient = defaultVoiceClient()): Promise<VoiceDraft> {
+  return invokeDraft({ note: voiceNoteId }, 'The draft could not be made. Your recording is kept. Try again.', client);
+}
+async function invokeDraft(body: Record<string, unknown>, message: string, client: VoiceClient): Promise<VoiceDraft> {
+  try { return await client.invoke('voice-draft', body); }
+  catch (e) {
+    const failure = new Error(message) as Error & { late?: true };
+    // The app gave up (network or time budget): the server may still save the draft, so the caller looks for it (P28 review of #332).
+    const name = e && typeof e === 'object' && 'name' in e ? String((e as { name?: unknown }).name) : '';
+    if (name === 'FunctionsFetchError' || name === 'AbortError' || name === 'TimeoutError') failure.late = true;
+    throw failure;
+  }
 }
 
 // ---- Review, approve, discard (W1-T7) -----------------------------------------------------------------------------
@@ -101,6 +124,17 @@ export async function loadPendingDrafts(client: ReviewClient = defaultReviewClie
 // QA-DEF-2701: the draft made from one recording, if the server finished it (for example after the request was cut).
 export async function draftForNote(noteId: string, client: ReviewClient = defaultReviewClient()): Promise<PendingDraft | null> {
   return (await loadPendingDrafts(client)).find(d => d.noteId === noteId) ?? null;
+}
+// P28 review of #332: the server path (auth, quota, audio, transcription, split, save) can outlast the 45 s client budget.
+// Look for the draft a few times (default 3 looks, 15 s apart) before telling the tutor the recording is kept.
+export async function awaitLateDraft(noteId: string, opts: { tries?: number; intervalMs?: number; find?: (id: string) => Promise<PendingDraft | null>; wait?: (ms: number) => Promise<void> } = {}): Promise<PendingDraft | null> {
+  const { tries = 3, intervalMs = 15000, find = (id: string) => draftForNote(id), wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms)) } = opts;
+  for (let i = 0; i < tries; i++) {
+    if (i > 0) await wait(intervalMs);
+    const found = await find(noteId).catch(() => null);
+    if (found) return found;
+  }
+  return null;
 }
 export function voiceDraftsNeedsYou(drafts: PendingDraft[]): { count: number; title: string; action: string } | null {
   if (!drafts.length) return null;

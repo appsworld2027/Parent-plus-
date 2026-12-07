@@ -5,7 +5,7 @@ export type MenuKey = 'reports' | 'messages' | 'updates' | 'trials' | 'batches' 
   | 'journeys' | 'paths' | 'cards' | 'classpage' | 'waitlist' | 'myweek' | 'feetypes' | 'quick';
 export type MenuRow = { key: MenuKey; title: string; subtitle: string };
 // Pages shown inside the menu screen (back returns to the menu root).
-export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'cards' | 'notBuilt';
+export type MenuView = 'root' | 'reports' | 'messages' | 'trials' | 'staff' | 'support' | 'settings' | 'myweek' | 'cards' | 'paths' | 'updates' | 'quick' | 'notBuilt';
 export type MenuScreen = 'Today' | 'Post' | 'Students' | 'Fees' | 'Profile' | 'Listing' | 'Families' | 'Workshops' | 'Camps';
 export type MenuTarget = { type: 'screen'; screen: MenuScreen } | { type: 'view'; view: Exclude<MenuView, 'root' | 'notBuilt'> } | { type: 'notBuilt' };
 
@@ -58,7 +58,7 @@ export const NOT_BUILT_KEYS: MenuKey[] = ['activity', 'journeys', 'waitlist'];
 const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
   reports: { type: 'view', view: 'reports' },
   messages: { type: 'view', view: 'messages' },
-  updates: { type: 'screen', screen: 'Post' },
+  updates: { type: 'view', view: 'updates' }, // v4 V.updates: list of updates with state, then "Write update" (QA-DEF-2208)
   trials: { type: 'view', view: 'trials' },
   batches: { type: 'screen', screen: 'Students' },
   families: { type: 'screen', screen: 'Families' },
@@ -68,12 +68,12 @@ const TARGETS: Partial<Record<MenuKey, MenuTarget>> = {
   staff: { type: 'view', view: 'staff' },
   support: { type: 'view', view: 'support' },
   settings: { type: 'view', view: 'settings' },
-  paths: { type: 'screen', screen: 'Students' },
+  paths: { type: 'view', view: 'paths' }, // v4 V.paths: one row per batch, opens that batch's teaching path (QA-DEF-902)
   cards: { type: 'view', view: 'cards' }, // v4 V.cards "<Month> child cards" list (P98); the card also stays inside the student profile
   classpage: { type: 'screen', screen: 'Listing' },
   myweek: { type: 'view', view: 'myweek' },
   feetypes: { type: 'screen', screen: 'Camps' }, // v4 V.feetypes: records-only page with camps (P95)
-  quick: { type: 'screen', screen: 'Today' },
+  quick: { type: 'view', view: 'quick' }, // v4 V.quick "Start with one class" (QA-DEF-2506)
 };
 export function menuTarget(key: MenuKey): MenuTarget { return TARGETS[key] ?? { type: 'notBuilt' }; }
 

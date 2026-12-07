@@ -1,0 +1,26 @@
+{
+  "notes": [
+    {
+      "ended": {
+        "date": "2026-12-06",
+        "start": "19:49",
+        "end": "20:34"
+      },
+      "later": {
+        "date": "2026-12-06",
+        "start": "22:49",
+        "end": "23:34"
+      }
+    },
+    "attendance saved",
+    "Mira Test share: ✓ Recorded\nObservation recorded in your workspace. No parent message was sent.",
+    "Kabir Test share: ✓ Recorded\nObservation recorded in your workspace. No parent message was sent.",
+    "message sent Mira Test",
+    "message sent Kabir Test"
+  ],
+  "diag": {
+    "console": [],
+    "failed": [],
+    "tokens": []
+  }
+}

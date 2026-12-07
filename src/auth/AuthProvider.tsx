@@ -1,4 +1,5 @@
 import { loadStaffAcademy } from './membership';
+import { retryOnceIfTransient } from './retry';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
@@ -6,7 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
-import { parseAuthLink } from './rules';
+import { linkFailureMessage, parseAuthLink } from './rules';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -78,7 +79,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         // Explicit logout awaits this same job instead of racing a second clear.
         if (!chosenSignOut.current && !keepDraftsSignOut.current) { sessionEndedByService.current = true; setError(SESSION_ENDED); }
         draftCleanup.current = !chosenSignOut.current ? Promise.resolve(null) : Promise.all([attendanceDrafts.clear(), observationDrafts.clear()]).then(() => null).catch(() => {
-          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a device draft could not be cleared. Your coding partner can help.');
+          const message = safeAuthFailure('SESSION_FAILURE', 'You are signed out, but a draft saved on this device could not be cleared. On a shared device, clear this site’s data in the browser settings.');
           if (active) setError(message);
           return message;
         });
@@ -102,7 +103,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // stored session is known, then tell a signed-in coach with a message and keep them in.
   useEffect(() => {
     if (!linkFailed || loading) return;
-    const text = linkFailed === 'recovery' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
+    const text = linkFailureMessage(linkFailed, !!session) === 'M13' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
     setLinkFailed('');
     if (session) show({ kind: 'error', title: 'Link not used', message: text, source: 'auth-link' });
     else setError(safeAuthFailure('AUTH_CALLBACK_FAILURE', text));
@@ -149,7 +150,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
           return;
         }
         if (module === 'parent') return;
-        const result = await supabase.from('academies').select('id,name,timezone,currency').eq('owner_id', user.data.user.id).maybeSingle();
+        const ownerId = user.data.user.id;
+        const result = await retryOnceIfTransient(() => supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId).maybeSingle());
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role

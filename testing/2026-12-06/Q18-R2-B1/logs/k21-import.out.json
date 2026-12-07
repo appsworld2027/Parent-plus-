@@ -1,0 +1,58 @@
+{
+  "ok": true,
+  "result": {
+    "vals": [
+      [
+        "Meera",
+        ""
+      ],
+      [
+        "Kabir",
+        ""
+      ],
+      [
+        "आरव",
+        ""
+      ],
+      [
+        "Ria",
+        ""
+      ]
+    ],
+    "checks": [
+      [
+        "Include scanned student 1",
+        "true"
+      ],
+      [
+        "Include scanned student 2",
+        "true"
+      ],
+      [
+        "Include scanned student 3",
+        "true"
+      ],
+      [
+        "Include scanned student 4",
+        "true"
+      ]
+    ],
+    "sel": "3 selected · Q40 Pots. Nothing is saved until you confirm. ",
+    "review2": "Review your students | Your student list is ready to review. Check details and batch before saving. | Batch for these students | No batch yet — assign later | Q40 Pots | + Create a new batch | Review 4 recognised students | 3 selected · Q40 Pots. Nothing is saved until you confirm. | Check each name and add any missing details. Possible existing matches need your selection. | ✓ Student 1 | Age is unclear; enter it manually. | Student name row 1 | Age row 1 | Proficiency row 1 | Not assessed | New learner | Beginner | Intermediate | Advanced | Edit more details for student 1 | ○ Student 2 | Age is unclear; enter it manually. | Student name row 2 | Age row 2 | Proficiency row 2 | Not assessed | New learner | Beginner | Intermediate | Advanced | Edit more details for student 2 | ✓ Student 3 | Age is unclear; enter it manually. | Student name row 3 | Age row 3 | Proficiency row 3 | Not assessed | New learner | Beginner | Intermediate | Advanced | Edit more details for student 3 | ✓ Student 4 | Age is unclear; enter it manually. | Student name row 4 | Age row 4 | Proficiency row 4 | Not assessed | New learner | Beginner | Intermediate | Advanced | Edit more details for student 4 | Show recognised text | Review import (3) | Back to student entry | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees | Save 3 students? | Add them to Q40 Pots. Their profiles and batch roster will be available after saving. Existing profile",
+    "c": [
+      "‹",
+      "🔔 5",
+      "☰",
+      "+ Create a new batch",
+      "Edit more details for student 1",
+      "Edit more details for student 2",
+      "Edit more details for student 3",
+      "Edit more details for student 4",
+      "Show recognised text",
+      "Review import (3)",
+      "Back to student entry",
+      "Confirm student import",
+      "Keep reviewing"
+    ]
+  }
+}
