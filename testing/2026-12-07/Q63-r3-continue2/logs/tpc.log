@@ -1,0 +1,5 @@
+v1 visible while editing: false
+stages 4
+APPROVED: Teaching path | Path approved and shared with parents of this batch. | Parents of children in this batch can see version 2. Drafts are never shown. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Approved version 2 | 1. Stage 1 v2 | First 1–3 months of regular classes | • Play, bowls, glaze, show. | Signs I look for: | ○ Joins in with the group | 2. Stage 2 v2 | Often months 3–6 | • (fictional Q63 v2) | Signs I look for: | ○ Tries new things with a little help | 3. Stage 3 v2 | Often from month 6 | • (fictional Q63 v2) | Signs I look for: | ○ Shares what they made or learned | 4. Show day (by hand) | Describe changes to how you teach | Trial requests | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone. | No trial requests yet. | Add a trial request
+17:05:25.284 REQ POST /rest/v1/rpc/publish_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","new_stages":[{"name":"Stage
+17:05:25.761 DONE 200 /rest/v1/rpc/publish_teaching_path 2

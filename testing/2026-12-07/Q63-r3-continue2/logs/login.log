@@ -1,3 +1,6 @@
 coach signed in
 coach2 signed in
 parent signed in
+ERR browser.newContext: Target page, context or browser has been closed     at async Module.newCtx (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q63/testing/2026-12-07/Q63-r3-continue2/scripts/lib.mjs:12:13)     at async mk (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q63/testing/2026-12-07/Q63-r3-continue2/scripts/driver.mjs:6:105)     at async Module.default (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q63/testing/2026-12-07/Q63-r3-continue2/scripts/login.mjs?v=20:1:124)
+coach signed in
+parent signed in

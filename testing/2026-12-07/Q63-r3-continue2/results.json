@@ -182,5 +182,269 @@
   "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/repeating-classes-SC-012--01-one-class-after-parallel-create.png;testing/2026-12-07/Q63-r3-continue2/logs/sec2.log",
   "issue": "",
   "vp": "390x844"
+ },
+ "venue-reschedule-history-SC-003": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Own batch \"Archive Me Q63\" archived through the UI (\"Archive Me Q63 archived. Its students, classes and history are kept\"; \"2 active, 1 archived\"; the batch can no longer be opened: no Open batch button). save_venue_note on the archived batch with the owner token: 403 \"Not available\"; stored venue stayed \"Hall (fictional)\" (venue saved before archiving: 200).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-003--01-archived-batch.png;testing/2026-12-07/Q63-r3-continue2/logs/v2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-SC-008": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Route 500 on save_venue_note: \"Could not save the venue note. Try again.\" and both typed fields kept; a double click on Save sent exactly one save_venue_note call and showed \"Venue note saved.\"; with class_reschedules failing the card shows \"Rescheduled classes could not be loaded. Nothing was changed.\" with Try again; Try again then showed the history (\"Last 1 moves ...\").",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-008--01-failed-save-keeps-text.png;testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-008--02-double-tap-saved-once.png;testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-008--03-history-load-failed.png;testing/2026-12-07/Q63-r3-continue2/logs/v3.log;testing/2026-12-07/Q63-r3-continue2/logs/v3b.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-SC-010": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Edit class (Sunrise Under-10, 14 Dec) from the Schedule: start 10:00 to 11:00, Save class: \"Class saved. 2026-12-14 11:00 - 12:00 ... Families of 1 batch notified.\"; the batch screen then lists \"2026-12-14 10:00 -> 2026-12-14 11:00\". Run on the hosted preview (web), not a fixture backend.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-010--01-history-after-edit.png;testing/2026-12-07/Q63-r3-continue2/logs/v1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-SC-009": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Whole journey on the preview with the hosted database: edit the class time in Classes, see the move in the batch screen history, the connected parent receives one \"Class update: Sunrise Under-10 moved from Mon 14 Dec at 10:00 to Mon 14 Dec at 11:00.\" message; venue text is never shown in the parent app.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-009--01-history-after-edit.png;testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-Q7-003--01-parent-class-update.png;testing/2026-12-07/Q63-r3-continue2/logs/v1.log;testing/2026-12-07/Q63-r3-continue2/logs/v4.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-Q7-003": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "After the time change: Schedule shows the new time, the batch screen shows one history line, and the connected parent app shows exactly one \"Class update: ... moved from Mon 14 Dec at 10:00 to ... 11:00\" message; no venue or rent text appears in the parent app (checked page text).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-Q7-003--01-parent-class-update.png;testing/2026-12-07/Q63-r3-continue2/logs/v4.log;testing/2026-12-07/Q63-r3-continue2/logs/v1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-Q7-004": {
+  "status": "FAIL",
+  "reason": "Singular/plural wording error in the history header.",
+  "actual": "With one reschedule the header reads \"Last 1 moves, newest first. Old time -> new time.\" (should be singular for one). Other copy is plain: \"Private to you. Families never see this note.\", \"No rescheduled classes.\", \"Venue note saved.\", \"Could not save the venue note. Try again.\", \"Rescheduled classes could not be loaded. Nothing was changed.\"",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-010--01-history-after-edit.png;testing/2026-12-07/Q63-r3-continue2/logs/v1.log;testing/2026-12-07/Q63-r3-continue2/logs/v3.log",
+  "issue": "QA-DEF-6303",
+  "vp": "390x844"
+ },
+ "venue-reschedule-history-Q7-005": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Journey repeated on this build: save venue note (valid, failure, double tap), rental-end boundary covered by Q53, reschedule from class edit with history line, load failure with Try again, archived batch refusal. No earlier defect came back; the Teaching path card note on the same screen still says the path is kept in this browser only (QA-DEF-3706, open).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/venue-reschedule-history-SC-008--02-double-tap-saved-once.png;testing/2026-12-07/Q63-r3-continue2/logs/v1.log;testing/2026-12-07/Q63-r3-continue2/logs/v2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-SC-012": {
+  "status": "PASS",
+  "reason": "Run on the hosted preview, not a fixture backend.",
+  "actual": "Describe how you teach, words typed, Draft my path: 3-stage template draft (\"Edit anything; nothing is official until you approve.\"); Stage 1 edited to \"Clay play (Q63)\"; Approve path: \"Path approved and shared with parents of this batch. Parents of children in this batch can see version 1.\"; after a page reload and reopening the batch the card shows \"Approved version 1\" with the same stages; publish_teaching_path returned 1.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-012--01-draft-edited.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-012--02-approved.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-012--03-after-reload.png;testing/2026-12-07/Q63-r3-continue2/logs/tpa2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-SC-015": {
+  "status": "PASS",
+  "reason": "Remark: while a draft is open the coach editor does not show the approved version; the \"Parents still see version N\" line appears only after Approve.",
+  "actual": "Edited the approved path (Describe changes, new draft) and approved again: publish_teaching_path returned 2, card shows \"Approved version 2\"; earlier versions are kept (server list shows versions 1 to 5 later); after an approve that could not be shared the card says \"Parents still see version 3. Version 4 is not shared yet.\"",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-015--01-editing-draft.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-015--02-v2-4-stages-approved.png;testing/2026-12-07/Q63-r3-continue2/logs/tpc.log;testing/2026-12-07/Q63-r3-continue2/logs/tpf2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-SC-024": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Added a fourth stage by hand with Add stage (\"Show day (by hand)\"), renamed the others, Approve path: \"Approved version 2\" lists 4 stages (publish_teaching_path 200, version 2).",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-024--02-v2-4-stages-approved.png;testing/2026-12-07/Q63-r3-continue2/logs/tpc.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-SC-039": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "With publish_teaching_path answering 500: \"Path approved and kept on this device. Could not share with parents yet. Tap Share with parents to try again. Parents still see version 3. Version 4 is not shared yet.\"; Share with parents failing again kept the same message; with the fault removed one tap showed \"Shared with parents of this batch ... version 4\" and the server holds version 4 once.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-039--01-share-failed.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-SC-039--02-share-retry-ok.png;testing/2026-12-07/Q63-r3-continue2/logs/tpf2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-014": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Approve under a 500: input kept on screen, nothing claimed as shared (\"Parents still see version 3. Version 4 is not shared yet.\"), plain retry message; retry created no duplicate (server list shows version 4 once). Drafting and editing are local so there was no server call to fail.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-014--01-share-failed.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-014--02-share-retry-ok.png;testing/2026-12-07/Q63-r3-continue2/logs/tpf2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-015": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Response to publish_teaching_path lost (route fetched then aborted) after the server stored version 5: card said \"Could not share with parents yet\" and \"Version 5 is not shared yet\"; Share with parents then re-read the server (get_coach_teaching_path) and returned version 5, so only one version 5 exists (no duplicate); screen shows \"Parents ... can see version 5\".",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-015--01-lost-response.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-015--02-after-retry.png;testing/2026-12-07/Q63-r3-continue2/logs/tpg.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-016": {
+  "status": "FAIL",
+  "reason": "Ended session gives a share-failed message, not a sign-in message; nothing partial stored.",
+  "actual": "With every rpc answering 401 JWT expired, Approve path showed \"Path approved and kept on this device. Could not share with parents yet. Tap Share with parents to try again.\" with no sign-in wording; the server list stayed at version 5 (no partial record). Same symptom as QA-DEF-5302 on the Schedule screens.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-016--01-approve-session-ended.png;testing/2026-12-07/Q63-r3-continue2/logs/tpg.log",
+  "issue": "QA-DEF-6304",
+  "vp": "390x844"
+ },
+ "teaching-path-X-017": {
+  "status": "FAIL",
+  "reason": "No error or retry is shown when the teaching path cannot be loaded.",
+  "actual": "With get_coach_teaching_path answering 500 the batch screen opens with the device copy (\"Approved version 6\", note \"Parents still see version 5. Version 6 is not shared yet.\") and no message that the server copy could not be read and no Try again; it is not an empty state, but the coach is not told the load failed.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-017--01-load-failed.png;testing/2026-12-07/Q63-r3-continue2/logs/tpg.log",
+  "issue": "QA-DEF-6305",
+  "vp": "390x844"
+ },
+ "class-instructor-X-011": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Read-only SQL on my academy 4f7dfa16 (query in RUN_LOG.md): 3 batches (1 with batches.instructor), 22 class_sessions (1 with an override), 0 duplicate batch+start, 0 sessions without a matching batch of the same academy; after clearing the override (set_class_instructor with blank) the row is null, the batch value is untouched; reschedule history rows were kept.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/z1.log;testing/2026-12-07/Q63-r3-continue2/RUN_LOG.md",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "class-instructor-X-013": {
+  "status": "FAIL",
+  "reason": "Last save silently overwrites; the second device is not told.",
+  "actual": "Two signed-in devices (same coach) opened the same class form (both empty); device 1 saved \"Concurrent Instructor A Test\", device 2 (stale form) then saved \"Concurrent Instructor B Test\": \"Class saved.\" on both, stored value is B, A is lost without any notice. Two parallel set_class_instructor calls both returned 200 and one value remained. No duplicate rows.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-013--01-second-tab-saved-over.png;testing/2026-12-07/Q63-r3-continue2/logs/ci1.log",
+  "issue": "QA-DEF-6306",
+  "vp": "1280x800"
+ },
+ "class-instructor-X-015": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Response of save_class_session lost (fetch then abort): \"The class save could not be confirmed. Keep your entries and retry. ... Reference: PP-BXA0JR-1\", typed instructor kept in the field; retry showed \"Class saved.\" and exactly one class exists for that batch and start with the instructor stored.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-015--01-lost-response.png;testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-015--02-after-retry.png;testing/2026-12-07/Q63-r3-continue2/logs/ci2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "class-instructor-X-018": {
+  "status": "PASS",
+  "reason": "Remark: a class with no instructor shows no line and no hint.",
+  "actual": "Schedule 7 Dec shows \"Instructor: Anil Instructor Test\" on each class of the batch that has one; the batch without an instructor (Saturday U12) shows room and fee only; the edit form field explains \"optional, leave blank to use the batch's\". Loading state was not captured separately; no plural wording applies.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-018--01-instructor-lines.png;testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-018--02-batch-without-instructor.png;testing/2026-12-07/Q63-r3-continue2/logs/z2.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "class-instructor-X-020": {
+  "status": "PASS",
+  "reason": "Remarks: 16 Tab stops to reach the instructor field (each date or time input is 3-4 stops); after Save focus drops to the page body instead of returning to Edit class.",
+  "actual": "Keyboard only: focus Edit class, Enter, Tab to Instructor field (visible 2px outline on every stop), typed a name, Tab 8 stops to Save class, Enter: \"Class saved.\" and \"Instructor: Keyboard Only Instructor Test\" shown.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-020--01-typed-with-keyboard.png;testing/2026-12-07/Q63-r3-continue2/screenshots/class-instructor-X-020--02-saved-by-keyboard.png;testing/2026-12-07/Q63-r3-continue2/logs/ci3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-011": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Read-only SQL: batch_teaching_paths for the batch holds versions 1 to 5 (5 rows, 5 distinct versions, none missing, none for another academy); earlier versions kept after edits; device-only version 6 was not stored until shared.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/tpg.log;testing/2026-12-07/Q63-r3-continue2/RUN_LOG.md",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-013": {
+  "status": "PASS",
+  "reason": "Concurrent approvals were driven through the app RPC, not two screens; the later device is not told the other one published.",
+  "actual": "Two publish_teaching_path calls at once returned versions 7 and 6: both kept as separate versions, none lost, no duplicate version number; parents see the highest.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/z1.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-025": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Teaching path card on the batch screen at 320x568, 390x844, 768x1024, 1440x900 and 844x390 landscape: scrollWidth equals window width at each size (no horizontal scroll); Describe/Approve actions reachable.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-025--01-320x568.png;testing/2026-12-07/Q63-r3-continue2/screenshots/teaching-path-X-025--01-1440x900.png;testing/2026-12-07/Q63-r3-continue2/logs/z1.log",
+  "issue": "320x568 to 1440x900",
+  "vp": "390x844"
+ },
+ "teaching-path-X-028": {
+  "status": "FAIL",
+  "reason": "Teaching path failure messages carry no support reference, unlike Schedule messages (PP-...).",
+  "actual": "Failures (share 500, lost response, 401) show \"Could not share with parents yet. Tap Share with parents to try again.\" without a PP- reference; the browser console showed 0 errors or warnings and no names, notes or tokens were logged. Related to QA-DEF-3406.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/tpf2.log;testing/2026-12-07/Q63-r3-continue2/logs/tpg.log;testing/2026-12-07/Q63-r3-continue2/logs/z1.log",
+  "issue": "QA-DEF-3406",
+  "vp": "390x844"
+ },
+ "teaching-path-X-018": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q63",
+  "actual": "Not executed.",
+  "ev": "",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-022": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q63",
+  "actual": "Not executed.",
+  "ev": "",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-SC-026": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q63",
+  "actual": "Not executed.",
+  "ev": "",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "teaching-path-X-021": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q63",
+  "actual": "Not executed.",
+  "ev": "",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "class-instructor-X-019": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q63",
+  "actual": "Not executed.",
+  "ev": "",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-011": {
+  "status": "PASS",
+  "reason": "Parent steps (request, accept) have no screen and were done with the parent token through the app REST calls.",
+  "actual": "Hosted journey: batch screen make-up card with missed classes, offer with time, family yes logged, Make-up done, empty state, load failure with Try again, make-up class slots 8/8 and 7/8, propose, parent accept, full-class refusal, attendance unchanged.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-005-V2--03-family-yes-then-done-button.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-V4-S-35--02-proposed.png;testing/2026-12-07/Q63-r3-continue2/logs/m5.log;testing/2026-12-07/Q63-r3-continue2/logs/m3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-SC-012": {
+  "status": "BLOCKED",
+  "reason": "Parent app has no make-up screen (contract lists the in-app parent view as Out; docs/product/makeup-classes/ACCEPTANCE.md). Next step: a parent screen for request and accept.",
+  "actual": "Connected parent page text has no make-up section; request and accept exist only as RPCs (request_makeup, accept_makeup) and worked with the parent token.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/logs/rp1.log;testing/2026-12-07/Q63-r3-continue2/logs/m3.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-Q7-003": {
+  "status": "PASS",
+  "reason": "Remark: \"Make-up requests\" rows read \"Student \u00b7 proposed\" for a family without a name when the child record is missing.",
+  "actual": "Copy read: \"Make-up classes\", \"Private to you. A make-up does not change attendance or the class that was missed.\", \"Enter a day and time for the make-up.\", \"Make-up offered to X. The offer stays inside the app. Log the family's reply when you hear it.\", \"Could not save the make-up offer. It may already exist.\", \"Make-up classes could not be loaded. Nothing was changed.\", \"No missed classes to make up.\", \"Proposed. The family sees it in the app only.\", \"Full, 8 of 8\". Plain and kind, no ids, no promises.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-007--01-load-failed.png;testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-008--01-empty.png;testing/2026-12-07/Q63-r3-continue2/logs/m2.log;testing/2026-12-07/Q63-r3-continue2/logs/m5.log",
+  "issue": "",
+  "vp": "390x844"
+ },
+ "makeup-classes-Q7-004": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Journey repeated on this build (offer, reply, done, request, propose, accept, refusals) with no earlier defect resurfacing; attendance stays unchanged.",
+  "ev": "testing/2026-12-07/Q63-r3-continue2/screenshots/makeup-classes-SC-005-V2--02-after-accept.png;testing/2026-12-07/Q63-r3-continue2/logs/m4.log;testing/2026-12-07/Q63-r3-continue2/logs/m5.log",
+  "issue": "",
+  "vp": "390x844"
  }
 }
