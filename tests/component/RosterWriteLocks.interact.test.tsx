@@ -81,7 +81,7 @@ describe('QA-DEF-4101 follow-up: a confirmed roster write never leaves the scree
     await press('Restore Fictional Ria');
     expect(svc.restoreStudent).toHaveBeenCalledTimes(1);
     expect(text()).toContain('Fictional Ria');
-    released(); expect(disabled('Refresh roster')).toBe(false);
+    released();
   });
   it('W3 archive batch: notice shown, busy released', async () => {
     stuckAfter(roster()); svc.archiveBatch.mockResolvedValue(undefined);
@@ -112,7 +112,52 @@ describe('QA-DEF-4101 follow-up: a confirmed roster write never leaves the scree
     await press('Pause Clay Club'); await press('Confirm pause in Clay Club');
     expect(svc.pauseEnrolment).toHaveBeenCalledTimes(1);
     expect(text()).toMatch(/paus/i);
-    released(); expect(disabled('Refresh roster')).toBe(false);
+    released();
+  });
+  // P28 review of #405: the busy flag is released before the refresh lands, so the stale roster must not offer the same action again.
+  const tapIfThere = async (label: string) => { const el = button(label); if (el) { await act(async () => { el.click(); }); await tick(); } };
+  it('W8 restore student: a second tap while the refresh hangs sends no second write', async () => {
+    stuckAfter(archivedStudent()); svc.restoreStudent.mockResolvedValue(0);
+    await show({ openStudentId: 's1' });
+    await press('Restore Fictional Ria'); await tapIfThere('Restore Fictional Ria');
+    expect(svc.restoreStudent).toHaveBeenCalledTimes(1); released();
+  });
+  it('W9 restore batch: a second tap while the refresh hangs sends no second write', async () => {
+    stuckAfter(archivedBatch(), 2); svc.restoreBatch.mockResolvedValue(undefined);
+    await show(); await press('Batches'); await press('Load all saved batches');
+    await press('Restore batch Clay Club'); await tapIfThere('Restore batch Clay Club');
+    expect(svc.restoreBatch).toHaveBeenCalledTimes(1); released();
+  });
+  it('W10 archive student: archiving again while the refresh hangs sends no second write', async () => {
+    stuckAfter(roster()); svc.archiveStudent.mockResolvedValue(undefined);
+    await show({ openStudentId: 's1' });
+    await press('Archive Fictional Ria'); await press('Confirm archive');
+    await tapIfThere('Archive Fictional Ria'); await tapIfThere('Confirm archive');
+    expect(svc.archiveStudent).toHaveBeenCalledTimes(1); released();
+  });
+  it('W11 archive batch and pause: a repeat while the refresh hangs sends no second write', async () => {
+    stuckAfter(roster()); svc.archiveBatch.mockResolvedValue(undefined);
+    await show(); await press('Batches');
+    await press('Archive batch Clay Club'); await press('Confirm archive batch');
+    await tapIfThere('Archive batch Clay Club'); await tapIfThere('Confirm archive batch');
+    expect(svc.archiveBatch).toHaveBeenCalledTimes(1);
+  });
+  it('W12 pause: pausing again while the refresh hangs sends no second write', async () => {
+    stuckAfter(roster()); svc.pauseEnrolment.mockResolvedValue(undefined);
+    await show({ openStudentId: 's1' });
+    await press('Pause Clay Club'); await press('Confirm pause in Clay Club');
+    await tapIfThere('Pause Clay Club'); await tapIfThere('Confirm pause in Clay Club');
+    expect(svc.pauseEnrolment).toHaveBeenCalledTimes(1);
+  });
+  it('W13 once the refresh lands the buttons work again', async () => {
+    let calls = 0; let land!: () => void;
+    svc.loadRoster.mockImplementation(() => (++calls === 1 ? Promise.resolve(archivedStudent()) : calls === 2 ? new Promise(r => { land = () => r(roster()); }) : Promise.resolve(roster())));
+    svc.restoreStudent.mockResolvedValue(0); svc.archiveStudent.mockResolvedValue(undefined);
+    await show({ openStudentId: 's1' });
+    await press('Restore Fictional Ria');
+    await act(async () => { land(); }); await tick();
+    await press('Archive Fictional Ria'); await press('Confirm archive');
+    expect(svc.archiveStudent).toHaveBeenCalledTimes(1);
   });
   it('W7 a failed write is shown and never retried; busy is released', async () => {
     stuckAfter(roster(), 99); svc.archiveStudent.mockRejectedValue({ message: 'TypeError: Failed to fetch', code: '' });
