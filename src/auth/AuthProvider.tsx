@@ -7,7 +7,7 @@ import React, { createContext, useCallback, useContext, useEffect, useRef, useSt
 import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
-import { parseAuthLink } from './rules';
+import { linkFailureMessage, parseAuthLink } from './rules';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -103,7 +103,7 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
   // stored session is known, then tell a signed-in coach with a message and keep them in.
   useEffect(() => {
     if (!linkFailed || loading) return;
-    const text = linkFailed === 'recovery' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
+    const text = linkFailureMessage(linkFailed, !!session) === 'M13' ? LINK_UNUSABLE : LINK_NOT_SIGNED_IN;
     setLinkFailed('');
     if (session) show({ kind: 'error', title: 'Link not used', message: text, source: 'auth-link' });
     else setError(safeAuthFailure('AUTH_CALLBACK_FAILURE', text));
