@@ -25,7 +25,7 @@ describe('class update validation (QA-DEF-3602)', () => {
       '06/12/2026 10:30', 'Invoice 20261206 for 4500', 'Ref 198765432101']) expect(validateUpdate(t, names), t).toBeNull();
   });
   it('refuses the server phone groupings and other-script digits', () => {
-    for (const t of ['Call 987 654 3210', 'Call 9876-543-210', '+91 98765-43210', '9 8 7 6 5 4 3 2 1 0', 'फोन ९८७६५४३२१०', '98-765-432-10', '98 76 54 32 10', '98765 432 10', '(98765) 43210', '98765.43210', '98765\u00a043210', '૯૮૭૬૫૪૩૨૧૦']) expect(validateUpdate(t, names), t).toBe(UPDATE_PHONE);
+    for (const t of ['Call 987 654 3210', 'Call 9876-543-210', '+91 98765-43210', '9 8 7 6 5 4 3 2 1 0', 'फोन ९८७६५४३२१०', '98-765-432-10', '98 76 54 32 10', '98765 432 10', '(98765) 43210', '98765.43210', '98765\u00a043210', '૯૮૭૬૫૪૩૨૧૦', '98765--43210', '98765  43210', '98765\u200b43210']) expect(validateUpdate(t, names), t).toBe(UPDATE_PHONE);
   });
   it('still allows ordinary text with dates, times and counts', () => {
     expect(validateUpdate('4 children joined on 2026-12-05 at 17:30. See you next class!', names)).toBeNull();
