@@ -1,0 +1,21 @@
+sequence,entity_type,entity_id,created_by_scenario,consumed_by_scenarios,cleanup_status,notes
+1,Academy,e3042c41-44f2-4de8-9e32-63a60c0147e7,core-academy-onboarding-X-002,core-roster-X-002; core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,CLEANUP NEEDS ATTENTION,Created through Coach onboarding; Asia/Kolkata; INR
+3,Batch,4c810795-e50c-4ee4-8c66-0bb6cb31209c,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47766887574-1-Batch; monthly fee paise=250000
+3,Batch,a4f9186e-7cc6-465c-9366-7547d0c86287,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47766887574-1-Unassigned-Batch; monthly fee paise=100000
+3,Batch,7c226ea1-727f-4d1e-be42-905cfb052bde,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47766887574-1-Batch-Contrast; monthly fee paise=0
+2,Student / Child,1f55002a-437f-4031-a377-449d0bbe4fe7,core-roster-X-002,core-classes-attendance-X-002; core-parent-identity-X-001; core-fees-X-002,CLEANUP NEEDS ATTENTION,QA Student WRITE-JOURNEYS-47766887574-1
+4,Enrollment,1b74b30c-28eb-479a-976d-5fb1223342ad,core-roster-X-002,core-classes-attendance-X-002; core-fees-X-002,CLEANUP NEEDS ATTENTION,student=1f55002a-437f-4031-a377-449d0bbe4fe7; batch=4c810795-e50c-4ee4-8c66-0bb6cb31209c
+5,Class session,6bd44c69-7a68-4c05-8ad8-d2f1c43ad872,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+5,Class session,fb82d391-e3df-48fb-9196-6e123bfa611d,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+5,Class session,e8b7fecc-6224-489c-801e-22ecbd9badd8,core-classes-attendance-X-002,core-classes-attendance-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,
+6,Attendance,6bd44c69-7a68-4c05-8ad8-d2f1c43ad872:1f55002a-437f-4031-a377-449d0bbe4fe7,core-classes-attendance-X-002,core-parent-workspace-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,student=1f55002a-437f-4031-a377-449d0bbe4fe7; class=6bd44c69-7a68-4c05-8ad8-d2f1c43ad872; status=present
+6,Attendance,fb82d391-e3df-48fb-9196-6e123bfa611d:1f55002a-437f-4031-a377-449d0bbe4fe7,core-classes-attendance-X-002,core-parent-workspace-X-002; staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,student=1f55002a-437f-4031-a377-449d0bbe4fe7; class=fb82d391-e3df-48fb-9196-6e123bfa611d; status=present
+8,Parent family child,d63c4e9d-9068-4b0c-a8c9-fc59d256f69a,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,QA Child WRITE-JOURNEYS-47766887574-1
+7,Parent family,559758bf-7a33-41d7-a0c8-90972ccc0f4f,core-parent-workspace-X-002,core-parent-identity-X-001; core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,QA-WRITE-JOURNEYS-47766887574-1-Family
+9,Parent connection request,b4e4bf29-adb8-42cc-939a-23beca7fb1e2,core-parent-identity-X-001,core-parent-identity-X-002,CLEANUP NEEDS ATTENTION,
+11,Fee invoice,d178bb1c-cb63-471c-bb13-a347cb9ce3d3,core-fees-X-002,core-fees-X-002,CLEANUP NEEDS ATTENTION,enrolment=1b74b30c-28eb-479a-976d-5fb1223342ad; student=QA Student WRITE-JOURNEYS-47766887574-1; amount paise=250000
+11,Fee invoice,c6c5f370-a2bd-46a5-8083-f86a05addb2c,core-fees-X-002,core-fees-X-002,CLEANUP NEEDS ATTENTION,enrolment=1b74b30c-28eb-479a-976d-5fb1223342ad; student=QA Student WRITE-JOURNEYS-47766887574-1; amount paise=250000
+12,Synthetic manual fee payment,751fd2d1-ec49-4787-ba57-11bac27715a3,core-fees-X-002,core-fees-X-002 reversal,CLEANUP NEEDS ATTENTION,invoice=d178bb1c-cb63-471c-bb13-a347cb9ce3d3; amount paise=100000
+13,Synthetic fee payment reversal,751fd2d1-ec49-4787-ba57-11bac27715a3,core-fees-X-002,core-fees-X-002 audit history,CLEANUP NEEDS ATTENTION,payment=751fd2d1-ec49-4787-ba57-11bac27715a3
+15,Staff academy assignment,733a042d-2e38-4004-a0ee-838e73b16b01,staff-assistant-invite-X-001,staff-assistant-invite-X-001,CLEANUP NEEDS ATTENTION,staff user=268afb14-5f32-4b56-8f66-4079b1bd581e
+14,Staff invite,15010f61-4148-4e9b-830f-f909315fae50,staff-assistant-invite-X-001,staff-assistant-invite-X-001 redemption,CLEANUP NEEDS ATTENTION,

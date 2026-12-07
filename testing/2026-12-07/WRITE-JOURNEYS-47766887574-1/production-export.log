@@ -1,0 +1,16 @@
+Starting Metro Bundler
+
+Web Bundled 14082ms index.ts (617 modules)
+
+› Assets (1):
+assets/fonts/BricolageGrotesque.7225c9dea7fc51c0d8d2b9929dba6247.ttf (408KB)
+
+› web bundles (1):
+_expo/static/js/web/index-edeb83349f5e8a008bf5815bdf9201bf.js (1.8MB)
+
+› Files (3):
+favicon.ico (15KB)
+index.html (1.2KB)
+metadata.json (49B)
+
+Exported: qa-results/hosted-e2e/production-web

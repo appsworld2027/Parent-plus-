@@ -1,0 +1,36 @@
+{
+  "test_title": "core-parent-identity-X-001 parent claims the coach invitation and requests approval",
+  "status": "passed",
+  "page_url": "https://parent-plus-varcel-1okqneqan-appsworld2027.vercel.app/parent",
+  "page_errors": [],
+  "console_errors": [],
+  "auth_mutation_requests": [],
+  "auth_login_requests": [
+    "POST /auth/v1/token"
+  ],
+  "blocked_writes": [],
+  "allowed_read_paths": [
+    "POST /rest/v1/rpc/get_parent_coach_connections",
+    "POST /rest/v1/rpc/get_parent_media_permissions",
+    "POST /rest/v1/rpc/get_parent_connection_requests",
+    "POST /rest/v1/rpc/get_parent_today_signals",
+    "POST /rest/v1/rpc/get_parent_announcements",
+    "POST /rest/v1/rpc/get_parent_teaching_paths",
+    "POST /rest/v1/rpc/get_parent_today_signals",
+    "POST /rest/v1/rpc/get_parent_announcements",
+    "POST /rest/v1/rpc/get_parent_teaching_paths",
+    "POST /rest/v1/rpc/preview_parent_link",
+    "POST /rest/v1/rpc/get_parent_coach_connections",
+    "POST /rest/v1/rpc/get_parent_media_permissions",
+    "POST /rest/v1/rpc/get_parent_connection_requests",
+    "POST /rest/v1/rpc/get_parent_today_signals",
+    "POST /rest/v1/rpc/get_parent_announcements",
+    "POST /rest/v1/rpc/get_parent_teaching_paths"
+  ],
+  "allowed_write_paths": [
+    "POST /auth/v1/token",
+    "POST /rest/v1/rpc/claim_parent_link"
+  ],
+  "screenshot_count": 2,
+  "note": "Paths and error text only. No request bodies, cookies, headers, passwords, access tokens or invitation codes are recorded."
+}

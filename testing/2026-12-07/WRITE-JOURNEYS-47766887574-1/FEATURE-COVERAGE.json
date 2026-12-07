@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-07T08:06:22.846Z",
+  "run_id": "WRITE-JOURNEYS-47766887574-1",
+  "request_id": "FOUNDER-20261207-DEV-COACHPLUS-1a5e635-R5",
+  "features": 86,
+  "features_with_any_evidence": 65,
+  "features_with_hosted_ui_evidence": 51,
+  "features_with_dev_rls_evidence": 7,
+  "features_without_evidence": [
+    "academy-reports",
+    "account-export-closure",
+    "attendance-tile-safety-badges",
+    "checkins-reports-settings",
+    "coach-plus-restyle",
+    "coach-v3-menu-toast",
+    "coach-v3-nav-today",
+    "coach-v3-post-contract",
+    "coach-v3-schedule-post",
+    "coach-v3-students-parity",
+    "coach-v3-topbar-today-tiles",
+    "coach-w1-families",
+    "coach-w1-voice-feedback",
+    "coach-w3-money",
+    "coach-w4-business",
+    "coach-w5-tutor-extras",
+    "fees-v3-parity",
+    "kind-checkins",
+    "parent-prd-trace",
+    "pilot-polish",
+    "venue-reschedule-history"
+  ],
+  "hosted_playwright": {
+    "total": 670,
+    "passed": 457,
+    "failed": 210,
+    "skipped": 3,
+    "feature_mapped_tests": 354,
+    "feature_unmapped_tests": 316,
+    "exact_canonical_scenario_ids": [
+      "coach-plus-trial-waitlist-X-001"
+    ]
+  },
+  "browserless_unit": {
+    "total": 3273,
+    "passed": 3273,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 1045,
+    "feature_unmapped_tests": 2228,
+    "exact_canonical_scenario_ids": []
+  },
+  "browserless_component": {
+    "total": 982,
+    "passed": 982,
+    "failed": 0,
+    "skipped": 0,
+    "feature_mapped_tests": 114,
+    "feature_unmapped_tests": 868,
+    "exact_canonical_scenario_ids": []
+  },
+  "hosted_write": {
+    "total": 31,
+    "passed": 26,
+    "failed": 5,
+    "skipped": 0,
+    "feature_mapped_tests": 13,
+    "feature_unmapped_tests": 18,
+    "exact_canonical_scenario_ids": [
+      "core-academy-onboarding-X-001",
+      "core-academy-onboarding-X-002",
+      "core-roster-X-001",
+      "core-roster-X-002",
+      "core-classes-attendance-X-001",
+      "core-classes-attendance-X-002",
+      "core-parent-workspace-X-001",
+      "core-parent-workspace-X-002",
+      "core-parent-identity-X-001",
+      "core-parent-identity-X-002",
+      "core-fees-X-001",
+      "core-fees-X-002"
+    ]
+  },
+  "feature_screenshot_count": 47,
+  "mapping_rule": "Exact canonical scenario IDs are kept separate. Other tests map to features only through explicit file/title aliases."
+}
