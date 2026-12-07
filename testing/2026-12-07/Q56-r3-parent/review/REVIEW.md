@@ -37,7 +37,7 @@ Method: Playwright, /usr/bin/google-chrome headless, 390x844 (320x568 for X-401)
 | 5606 | S3 | Not 3601 (retry duplicate) | Yes (two handoffs, same snapshot, different observation and request ids; parent saw 4 updates) | Lane evidence is missing: its sql-handoffs.txt shows 3 rows one per observation and its screenshots show no duplicate. Add proof |
 
 ## Check 5: scope and secrets
-Lane commits (bccc0f1b, 0ed2e3f1, 926471a0, e537fe1c, ba23c1c6) touch only testing/2026-12-07/Q56-r3-parent/. Secret grep over the lane folder (eyJ..., sb_secret_, "password":, R3big, R3 token pattern): no hits. Clean. Process note: the lane used `pkill -f driver.mjs` once (may have stopped another lane's process), disclosed.
+Lane commits (bccc0f1b, 0ed2e3f1, 926471a0, e537fe1c, ba23c1c6) touch only testing/2026-12-07/Q56-r3-parent/. Secret grep over the lane folder with the round-3 token patterns: no hits. Clean. Process note: the lane used `pkill -f driver.mjs` once (may have stopped another lane's process), disclosed.
 
 ## Rows to correct
 1. child-progress-timeline-X-024: FAIL -> BLOCKED (not reproducible); withdraw or re-document QA-DEF-5603 until conditions are found.
