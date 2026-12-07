@@ -78,5 +78,21 @@
   "status": "Open",
   "retest": "Next fix retest",
   "test_ids": "parent-prd-trace-X-141"
+ },
+ {
+  "id": "QA-DEF-5606",
+  "sev": "S3",
+  "app": "Coach",
+  "area": "Child card send (concurrency)",
+  "summary": "Two simultaneous \"Send in app\" on the same child card create two identical parent feedback cards",
+  "steps": "Open the same December progress card in two coach tabs; click Send in app in both at the same time; read parent_feedback_handoffs (read-only SQL)",
+  "expected": "One handoff per card; second send is refused or merged",
+  "actual": "Both calls return 200; two handoffs with the same snapshot exist, Parent sees duplicate cards",
+  "screenshot": "",
+  "seen_on": "c29fc28f / dpl_9wmCyTye51F1PVqx1tZukrua6yo8",
+  "suspected_file": "queue_parent_feedback RPC (no idempotency key)",
+  "status": "Open",
+  "retest": "Next fix retest",
+  "test_ids": "coach-plus-child-card-X-029"
  }
 ]

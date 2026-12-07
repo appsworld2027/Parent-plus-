@@ -1146,5 +1146,110 @@
   "actual": "Requirement not testable: the feature is not built; Parent app surfaces surveyed, none matches.",
   "evidence": "testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Explore.png;testing/2026-12-07/Q56-r3-parent/screenshots/survey--Parent-Week.png",
   "issue": ""
+ },
+ "coach-plus-child-card-X-010": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56 (no screenshot captured for this UI-state row)",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-016": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Keyboard trail on the card flow: Prepare report > note field > Back to card > Send report in app, each with a visible 2px focus outline; no keyboard trap.",
+  "evidence": "screenshots/coach-plus-child-card-X-016--01-keyboard-preview.png",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-018": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Card preview at 200% browser zoom stays readable, no horizontal clipping of the send button or text.",
+  "evidence": "screenshots/coach-plus-child-card-X-018--01-200pct-card.png",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-019": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Card flow renders at 320x568 and 1440x900 without overflow or lost controls.",
+  "evidence": "screenshots/coach-plus-child-card-X-019--320x568.png, --1440x900.png",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-017": {
+  "status": "FAIL",
+  "reason": "Skill tick boxes are role=checkbox without an accessible name (QA-DEF-5601); axe flags them.",
+  "actual": "Screen reader name for the skill tick boxes on the student profile is missing, so the card flow is not fully operable by assistive tech.",
+  "evidence": "screenshots/coach-plus-child-card-X-017--01-card-axe.png; logs/axe-parent.txt",
+  "issue": "QA-DEF-5601"
+ },
+ "coach-plus-child-card-X-027": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Coach send creates one observation (save_observation) and one handoff (queue_parent_feedback), both 200; the Parent sees the card in From coaches. SQL on parent_feedback_handoffs confirmed the snapshot.",
+  "evidence": "screenshots/coach-plus-child-card-X-027--01-card-with-attendance.png; logs/sql-handoffs.txt",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-029": {
+  "status": "FAIL",
+  "reason": "Two simultaneous \"Send in app\" clicks create two identical handoffs (QA-DEF-5606).",
+  "actual": "Two tabs clicked Send in app at the same moment: two save_observation and two queue_parent_feedback calls returned 200; SQL shows two handoffs with the same \"December 2026 progress for Ria\" snapshot, so the parent gets duplicate cards.",
+  "evidence": "screenshots/coach-plus-child-card-X-029--01-tab-A.png, --02-tab-B.png; logs/sql-handoffs.txt",
+  "issue": "QA-DEF-5606"
+ },
+ "child-card-CP9.1-B": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Academy with no students shows the empty state \"No children.\" with no error.",
+  "evidence": "screenshots/child-card-CP9.1-B--01-no-children.png",
+  "issue": ""
+ },
+ "child-card-CP9.1-F": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "With the observations call forced to 500 the card list shows \"The child cards could not be loaded. Check the connection and try again.\" plus a Try again button.",
+  "evidence": "screenshots/child-card-CP9.1-F--01-load-fails.png",
+  "issue": ""
+ },
+ "child-card-CP9.1-P": {
+  "status": "BLOCKED",
+  "reason": "Needs a Coach/Admin staff account limited to one batch; this lane has only the owner account and Coach2 in another academy (cross-academy isolation was checked instead: logs/cross-academy.txt).",
+  "actual": "Not run for batch-limited staff. Cross-academy probe: a coach of another academy reads 0 students, 0 observations, 0 handoffs, 0 messages and is refused sending into the thread (403 \"Not available\").",
+  "evidence": "logs/cross-academy.txt",
+  "issue": ""
+ },
+ "child-progress-timeline-X-017": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Feed call forced to 500: Parent Home shows \"Coach updates could not load. Your family records are here; retry to load them.\" with a Retry button; console holds only generic 500 resource lines; no token, e-mail, name or password text in console; diagnostics store empty.",
+  "evidence": "screenshots/child-progress-timeline-X-017--01-failure-screen.png; logs/driver.out (ob3)",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-022": {
+  "status": "PASS",
+  "reason": "",
+  "actual": "Observations call forced to 500 on the coach: only generic \"Failed to load resource 500\" console lines; no JWT, e-mail, child name or password in console or diagnostics store.",
+  "evidence": "screenshots/coach-plus-child-card-X-022--01-failure-screen.png; logs/driver.out (ob3)",
+  "issue": ""
+ },
+ "child-progress-timeline-X-019": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "coach-plus-child-card-X-024": {
+  "status": "BLOCKED",
+  "reason": "Old-data regression needs a pre-release dataset created before the current build; this lane only has data created in round 3.",
+  "actual": "Not run.",
+  "evidence": "",
+  "issue": ""
+ },
+ "child-card-SC-B5-5": {
+  "status": "NOT RUN",
+  "reason": "round 3 budget: not reached by Q56",
+  "actual": "",
+  "evidence": "",
+  "issue": ""
  }
 }
