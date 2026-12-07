@@ -51,6 +51,24 @@ describe('VenueNoteCard rental end (S-36 mount)', () => {
     expect(el('Venue')).toBeTruthy(); expect(el('Rental end date')).toBeNull();
   });
 });
+// G6 F5 (P118): the rental warning and the field's "today" use the academy's own calendar day, not the UTC day (as MyWeekCard does).
+// 1 Mar 2030 20:00 UTC is already 2 Mar 01:30 in Asia/Kolkata. A rental ending 16 Apr 2030 is 45 days out locally (warns) but 46 by UTC (no warning).
+describe('VenueNoteCard uses the academy-local date (G6 F5)', () => {
+  const NOW = new Date('2030-03-01T20:00:00Z');
+  const tables = (tz: string | null) => ({ from: (t: string) => q(t === 'academies' ? (tz ? { timezone: tz } : null) : { venue: 'Fictional Hall', rent_note: '', rent_ends_on: '2030-04-16' }), rpc: async () => ({ data: true, error: null }) });
+  it('F5 a rental ending 16 Apr 2030 is within 45 days on the Kolkata calendar day (2 Mar) but not on the UTC day (1 Mar)', async () => {
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" now={NOW} client={tables('Asia/Kolkata') as any} />); }); await tick();
+    expect(text()).toContain('Ends within 45 days');
+  });
+  it('F5 a timezone passed by the caller wins; a west-of-UTC academy stays on 1 Mar and does not warn', async () => {
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" now={NOW} timezone="America/New_York" client={tables('Asia/Kolkata') as any} />); }); await tick();
+    expect(text()).not.toContain('Ends within 45 days');
+  });
+  it('F5 an unreadable academy timezone falls back to the academy default (Asia/Kolkata), never to UTC', async () => {
+    await act(async () => { root.render(<VenueNoteCard academy="a" batch="b" now={NOW} client={tables(null) as any} />); }); await tick();
+    expect(text()).toContain('Ends within 45 days');
+  });
+});
 describe('RescheduleHistoryCard', () => {
   it('VR-05 lists moves; empty state', async () => {
     await act(async () => { root.render(<RescheduleHistoryCard academy="a" batch="b" timezone="Asia/Kolkata" client={{ from: () => q([{ id: 'm1', old_starts_at: '2026-12-05T10:30:00Z', new_starts_at: '2026-12-06T10:30:00Z', created_at: '2026-12-01T00:00:00Z' }]) } as any} />); }); await tick();
