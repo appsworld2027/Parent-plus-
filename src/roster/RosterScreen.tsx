@@ -39,6 +39,7 @@ import { PhotoControl } from '../photos/PhotoControl';
 import { localParts } from '../classes/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
+import { useShowsOwnerSetup } from '../today/ownerSetup';
 
 function Button({ label, onPress, soft = false, disabled = false }: { label: string; onPress: () => void; soft?: boolean; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
@@ -71,6 +72,9 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   useEffect(() => { let live = true; loadCoachName().then(n => { if (live) setCoachName(n); }, () => { if (live) setCoachName(''); }); return () => { live = false; }; }, []);
   const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
   const openedDirectly = useRef(startWithBatch);
+  // P119: owner-only roster actions and batch fees are hidden from Coach-role staff (an unknown role counts as Coach). Owner and
+  // Admin keep them. Screen tidy only; the database still refuses every owner-only write.
+  const ownerTools = useShowsOwnerSetup();
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
   const [photoUrls,setPhotoUrls]=useState<Record<string,string>>({});
@@ -460,17 +464,17 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
         </>}
-        <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
-        <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
+        {ownerTools && <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />}
+        {ownerTools && <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>}
         <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
           <Button label="Batches" soft disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>
       </> : selectedBatch ? <>
         <View style={s.batchHero}>
           <Text style={s.heroTitle}>{members.length} students</Text>
-          <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'} · {formatFee(selectedBatch.monthly_fee_paise)} per student / month</Text>
+          <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : ''}</Text>
           {!!selectedBatch.instructor?.trim() && <Text style={s.heroBody}>Instructor: {selectedBatch.instructor.trim()}</Text>}
           {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={locked} onPress={() => onScheduleBatch(selectedBatch.id)} />}
-          <Button label={`Edit ${selectedBatch.name}`} soft disabled={locked} onPress={() => editBatch(selectedBatch)} />
+          {ownerTools && <Button label={`Edit ${selectedBatch.name}`} soft disabled={locked} onPress={() => editBatch(selectedBatch)} />}
         </View>
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
@@ -494,9 +498,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label={`Add selected students (${selectedMembers.length})`} disabled={busy || !selectedMembers.length} onPress={() => { void saveMembers(); }} />
           <Button label="Cancel adding students" soft disabled={locked} onPress={back} />
         </View> : <>
+          {ownerTools && <>
           <Button label="Add existing students" disabled={working || loading} onPress={() => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); }} />
           <Button label="Scan student list into this batch" soft disabled={working||loading} onPress={()=>{setScanOpen(true);onViewChange();}}/>
           <Button label="Add new student to this batch" soft disabled={working || loading} onPress={() => editStudent(undefined, selectedBatch.id)} />
+          </>}
           <Text style={s.title}>Students in this batch</Text>
           {!error && <SafetyFlagsNotice state={safety} />}
           {!members.length && <Text style={s.body}>This batch has no students yet. Add an existing student or create a new student here.</Text>}
@@ -509,20 +515,20 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           <Button label="Back to batches" soft disabled={locked} onPress={() => { setActiveBatch(null); onViewChange(); }} />
         </>}
       </> : <>
-        <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />
+        {ownerTools && <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />}
         <Button label="Load all saved batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />
         {showAllBatches && <Button label="Show active batches only" soft disabled={loading || working} onPress={()=>setShowAllBatches(false)} />}
         {data && <Text style={s.body}>{showAllBatches?'Showing all saved batches':'Showing active batches'} for this academy: {batches.length} active, {data.batches.length-batches.length} archived.</Text>}
         {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':'No batches yet. Create your first teaching group.'}</Text>}
         {displayedBatches.map(batch => <View key={batch.id} style={s.card}><Text style={s.title}>{batch.name}</Text>
           {!!batch.archived_at && <Text style={s.body}>Archived · read only</Text>}
-          <Text style={s.body}>{batch.room || 'Location not set'} · {formatFee(batch.monthly_fee_paise)}/month</Text>
+          <Text style={s.body}>{batch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(batch.monthly_fee_paise)}/month` : ''}</Text>
           {!!batch.instructor?.trim() && <Text style={s.body}>Instructor: {batch.instructor.trim()}</Text>}
           <Text style={s.body}>{data ? batchStudents(data, batch.id, today).length : 0} active students</Text>
           <Button label={`Open batch ${batch.name}`} disabled={working || !!batch.archived_at} onPress={() => { setActiveBatch(batch.id); setAddingMembers(false); onViewChange(); }} />
-          <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />
-          {!batch.archived_at && <Button label={`Archive batch ${batch.name}`} soft disabled={locked} onPress={() => setArchiveBatchTarget(batch)} />}
-          {!!batch.archived_at && <Button label={`Restore batch ${batch.name}`} soft disabled={locked} onPress={() => { void confirmRestoreBatch(batch); }} />}
+          {ownerTools && <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />}
+          {ownerTools && !batch.archived_at && <Button label={`Archive batch ${batch.name}`} soft disabled={locked} onPress={() => setArchiveBatchTarget(batch)} />}
+          {ownerTools && !!batch.archived_at && <Button label={`Restore batch ${batch.name}`} soft disabled={locked} onPress={() => { void confirmRestoreBatch(batch); }} />}
         </View>)}
       </>}
 
