@@ -1,5 +1,6 @@
 import { pickSpotlight, type SpotlightRow } from '../today/spotlight';
 import type { Marks } from '../classes/model';
+import { hasPhone } from '../support/phoneRule';
 
 // One-minute class close and share kit (Coach Plus slice C). Pure rules: no storage, no network.
 export const MAX_UPDATE = 500, MAX_NOTICE = 3;
@@ -34,7 +35,8 @@ const whole = (text: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${e
 // QA-DEF-3602: an unfilled template value ("{item}") or a phone number never goes out in a group update.
 export const TEMPLATE_GAP = 'Fill in the missing template value (the part in curly brackets) before you share.';
 export const UPDATE_PHONE = 'Remove phone numbers from the class update. Families reach you in the app.';
-const hasPhone = (t: string) => { const n = t.normalize('NFKC'); return /\d{7,}/.test(n) || [...n.matchAll(/\d(?:[\s().\/+-]{0,2}\d)+/g)].some(m => m[0].replace(/\D/g, '').length >= 10); };
+// QA-DEF-3602: the shared phone rule (src/support/phoneRule.ts), identical to the server's coach_private.text_has_phone (P102 #353).
+// Class updates have no server check, so this must never be narrower than the server rule (P28 review of #380).
 const BLOCKED = 'This update seems to name a child. Remove the name; group updates must not carry one child\'s details.';
 // `childNames` = every child in the academy. `allowed` = the exact academy and class names: those phrases are removed before
 // checking, so they never exempt a child who happens to share a word with them.
