@@ -1,0 +1,11 @@
+import * as L from './lib.mjs';
+const {b,p}=await L.open(); const log=(...a)=>console.log(...a);
+p.on('response',async r=>{ if(/rpc\//.test(r.url())&&/coach_page/.test(r.url())) log('RPC',r.request().method(),r.url().split('rpc/')[1],r.status(),(await r.text().catch(()=>'')).slice(0,300)); });
+await L.signin(p); await p.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:60000});
+await L.menu(p,'My Class Page'); await p.getByLabel('Activity',{exact:true}).waitFor(); await p.waitForTimeout(2000);
+const F={activity:'Activity',about:'About your classes',age:'Age group',area:'Area or city',price:'Price note'};
+const V={activity:'q60 Pottery',about:'q60 weekend clay classes for young kids',age:'3 to 7 years',area:'Koramangala',price:'Fictional 1500 per month'};
+for(const [k,l] of Object.entries(F)) await p.getByLabel(l,{exact:true}).fill(V[k]);
+await p.getByRole('button',{name:/^(Save draft|Save changes)$/}).click(); await p.waitForTimeout(5000);
+log('MSG',(await p.getByTestId('coach-page-message').allInnerTexts()).join('|')); log('STATUS',await p.getByTestId('coach-page-status').innerText()); await L.shot(p,'setup','04-save-valid');
+await b.close();
