@@ -1,14 +1,14 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 6 Dec 2026, 15:00 UTC (P28) · **Parent branch:** `MM/development` @ df501d01 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
+**Updated:** 7 Dec 2026, 06:25 UTC (P28) · **Parent branch:** `MM/development` @ f8b220b1 · **main** @ c1469ad9 (release #309) · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`. Lane handovers live in the PR bodies named below, not here (feature PRs must not edit this file: it caused the merge-conflict loop; the orchestrator P28 batches).
 
 ## 1. Status
-✅ **All eight V4 gates have PASSED fresh independent reviews (6 Dec 2026).** The test register is 45 PASS, 1 pending re-derive (S-15 passes since #306), 0 fail. Nothing is live for real users. Hosted changes are on `parentplus-dev` only. Release PR #309 (`MM/development` → `main`) is waiting for the founder (one conflict from #166 on `main`, then `/approve`). **Now: QA defect fixing before M1.** Founder decision (6 Dec, via Q18): ALL QA defects are fixed and closed (register: `testing/QA_SESSION_STATE.md`, "Defect register (Q18 consolidated…)"); QA retests each on the merged preview and closes it; QA may create test accounts and adds the QA_Q20_*/Q25_* secrets itself; fictional test data stays (no cleanup, so QA-DEF-904 is won't-fix).
+✅ **All eight V4 gates have PASSED fresh independent reviews (6 Dec 2026).** The test register is 45 PASS, 1 pending re-derive (S-15 passes since #306), 0 fail. Nothing is live for real users. Hosted changes are on `parentplus-dev` only. **Released 7 Dec 05:33 UTC:** #309 merged `MM/development` (79a8da5d) into `main` (c1469ad9); Vercel production READY (dpl_FXXaunLueQW3xFMy9UjCUTqFj4kV, https://parent-plus-varcel.vercel.app, HTTP 200). **Founder approval for this release (A6):** the founder's chat message to P28 on 7 Dec 2026 ("Merge all MM/development to MAin. Trigger deployment to Vercel. - preview and production"), followed by "why are you not resolving those conflicts. Remember m non-techy". No `/approve` comment was posted on the PR. The one conflict (#166 on `main`, `e2e/coach-v3-topbar-today.spec.ts`) was resolved in #383, which aligns MM's spec with main's text; the workflow files were not touched. Production still points at the dev Supabase (`config/public-client.json`), so it holds fictional data only; DEBT-21 easy sign-up stays until launch. **Now: QA defect fixing before M1.** Founder decision (6 Dec, via Q18): ALL QA defects are fixed and closed (register: `testing/QA_SESSION_STATE.md`, "Defect register (Q18 consolidated…)"); QA retests each on the merged preview and closes it; QA may create test accounts and adds the QA_Q20_*/Q25_* secrets itself; fictional test data stays (no cleanup, so QA-DEF-904 is won't-fix).
 
 ## 2. Roadmap (plan in `docs/product/coach-build/V4-ROADMAP-WITH-GATES.md`)
-`G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · G5 ✅ · G6 ✅ · G7 ✅ · G8 ✅`
-Release to `main` only with your `/approve`; nothing is ready for production.
+`G1 ✅ · G2 ✅ · G3 ✅ · G4 ✅ · G5 ✅ · G6 ✅ · G7 ✅ · G8 ✅ · Release 1 ✅ (7 Dec) · QA fixes 🛠️ · M1 ⏳`
+Release to `main` only with founder approval (A6); production runs on fictional dev data until launch.
 
 ## 2b. Gate register (reviewer must be a fresh session or a P28 review workflow that wrote no code; never repeated)
 | Gate | State | Final evidence (6 Dec 2026) |
@@ -39,6 +39,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **Checkpoint (P102, 6 Dec ~19:45 UTC, before hosted changes):** after #361, P102 applies candidate 202612061530_visitor_v4 (QA-DEF-2407) to parentplus-dev only, and for the QA retest of 2408/2407 shares the coach page of ONE fictional QA account (qa-q24-1206a-coach@example.test, already staff-verified) the way publish_coach_page does (status shared, new token). Read-back in the P102 apply PR.
 
+**7 Dec 2026 (P28).** Every PR below passed a P28 independent review workflow: fresh reviewers who wrote no code, with high findings refuted. FAIL → fixed → PASS: #339, #360/#380 (phone drift; now byte-identical to the canonical SQL in #353), #378 (C9 enumeration), #381, #353 (zero-width). Merged into `MM/development` (6–7 Dec): #331–#335, #337, #338, #341–#343, #345, #346, #347, #348, #349, #350, #351, #352 (founder-requested contract change AC-09 and the "Menu" name, with #358 and #370), #353, #354, #355, #356, #357, #359, #361, #362, #363, #364, #365, #366, #367, #368, #369, #371, #372, #373, #374 (S-13 flake), #376 (date-dependent parent test), #377, #378, #379, #381, #383 (release sync), #385, #360, #380, #384. Merged over a red contract-lock after a fresh independent review, under the 5 Dec founder directive: #378 (one legitimate assertion change: recovery stays neutral under 429) and #385 (the parser misread a new test file). Hosted on parentplus-dev and read back: 202612061400 (batch-name guard), 202612061530 (visitor v4), 202612062300 (attendance class-day guard), each after a checkpoint (P102, fix/p102-apply-dev2 @ 62e6cbbf, PR #384); voice-retention v4 and voice-draft v11 (P107; queue 4 → 0); 202612061500 orphan sweep. 202612061510 (check-in dismissals) and 202612061520 (no phone in case summaries) were applied by P102 after #353 merged (hosted versions 20261207055939 and 20261207055946). P28 read them back read-only at about 06:20 UTC: table, RLS owner-read policy and grants as designed; functions SECURITY DEFINER with search_path '' where intended; the phone rule refuses '98765 43210', '98765--43210', '+91' and zero-width forms and allows dates and '98765/43210'. The founder's "Apply Dev" GO (7 Dec) covers dev-only applies. Decisions (P28, routine): the phone rule is P102's SQL `text_has_phone`; `src/support/phoneRule.ts` copies it, and a drift test fails if the two differ. Residuals, recorded and accepted: '98765/43210', and digits split by newline, tab or three or more spaces. New debt to add at launch under DEBT-21: QA-DEF-3301 password length and QA-DEF-2802 hosted auth rate limit. Post-M1 debt: a typed-note marker column, the 508 Post layout, the 1101 bundle split, and the QA-DEF-301 cleanup-versus-invoice-immutability bypass (P102 drafts it; dev-only, needs service_role plus a transaction-local flag). Lane B (P103), lane D (P105) and P107 are closed with verified handovers.
 **Checkpoint (P102, 7 Dec ~05:20 UTC, founder GO "Apply Dev" relayed by P28):** before hosted changes on parentplus-dev only, P102 applies in order 202612061400_batch_name_guard, 202612061530_visitor_v4, 202612062300_attendance_class_day_guard, then shares ONE fictional QA coach page (qa-q24-1206a-coach@example.test) the way publish_coach_page does. 202612061510/1520 wait for #353. APPLIED and read back ~05:26 UTC (hosted versions 20261207051933, 20261207052341, 20261207052449; QA page shared, academy 212e2d71-d07c-44aa-acda-22cc1a9ff0e2); the 2300 row is flipped in this PR (#353 merged before that commit).
 
 **Checkpoint (P102, 7 Dec ~05:55 UTC, same founder GO, P28 confirmed after #353 merged):** before applying 202612061510_checkin_dismissals and 202612061520_support_case_no_phone to parentplus-dev only. Read-back and APPLIED rows in #384.
@@ -46,23 +47,27 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI (P28)** | Review and merge lane PRs from P101–P104 one at a time; start lane D and the parent-app lane as lanes finish (keep about 4 Active); tell QA the fixed IDs per PR; post the M1 preview when the S2 defects are closed. Keep #309 current. |
-| **Founder** | (0) Merge #330 (contract-lock click; review PASS on the PR). (1) Test M1 on the preview (section 2c). (2) Release #309: resolve its one conflict (keep MM's side), then merge with `/approve`. (3) Delete the merged branches listed in the 6 Dec branch audit. (4) Accept or reject the screen differences listed in V4_DELTA and the G4 README. |
+| **AI (P28)** | Merge #386 (sync `main` → MM) once foundation is green. Send Q18 the fixed IDs per PR. Collect Q51 retest results (MM preview) and reopen any failures as lane tasks. P102: apply 1510/1520 and draft the 301 follow-up. P108: finish Parent nav Batch B. Post the M1 preview when QA's S2 rows are closed. |
+| **Founder** | (1) Test M1 on the preview (section 2c) when P28 posts it. (2) Delete the branches in section 5 marked "safe to delete" (rename to `Delete/*` is refused by the AI proxy). (3) Accept or reject the screen differences listed in V4_DELTA and the G4 README. |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P105)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P109)
 All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
 | # | Tag | Session title (exact) | State at stop |
 |---|---|---|---|
 | P28 | **Active** | `Active \| P28 \| Orchestrator` | Owns the backlog in section 2d |
 |  └ P93 | Closed | `Closed \| P93 \| Test integrity (S-44 sync, register refresh)` | Handover 6 Dec: synced #293/#294 (both merged via #294 4ad87d4; #293 closed as superseded); committed `testing/v4/tools/derive-register.mjs` (tests in `testing/v4/unit/tools/`); REGISTER re-derived (#304 at 8c6c805, then again at 20b88eb after #299/#302): 44 PASS, 2 BLOCKED (S-15 P42; S-30 P36), 0 fail, 0 not run; `check:v4-clock` +60 and +400 PASS (2964 + 2 expected fail; the +60 attendance time bomb was fixed in e09af98). Next for the lane: re-run `node testing/v4/tools/derive-register.mjs --run` after each lane merge (for example #295 S-16) |
 |  └ P100 | Closed | `Closed \| P100 \| Defect fixes before M1` | Merged #324, #325, #327, #328 (two before review); opened #330–#333; handed over to P101 at 14:19 UTC |
-|  &nbsp;&nbsp;└ P101 | **Active** | `Active \| P101 \| Defect fix lane (M1)` | Auth, voice, top bar, fees and roster screens; applies 202612061300 to dev |
-|  └ P102 | **Active** | `Active \| P102 \| DB guards and quick start` | 2401, 2408, 2504, 301, 2415, 2512; migration-number owner |
-|  └ P103 | **Active** | `Active \| P103 \| Schedule, attendance and My Week` | 1901, 1906, 1910, 2601, 2602, 1911, 2604 |
-|  └ P104 | **Active** | `Active \| P104 \| Menu views and support page` | 902, 1912, 2907, 2505, 2506 |
+|  &nbsp;&nbsp;└ P101 | Closed | `Closed \| P101 \| Defect fix lane (M1)` | Merged #334, #335, #337; handed the rest to P107 |
+|  &nbsp;&nbsp;&nbsp;&nbsp;└ P107 | Closed | `Closed \| P107 \| Defect fix lane 2 (M1)` | #347, #349, #350, #354, #356, #372, #373, #377, #378, #381 merged; voice functions redeployed on dev; handed Batch B to P108 |
+|  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└ P108 | Closed | `Closed \| P108 \| Parent nav Batch B (M1)` | #385 merged (503, 2209 parent); #378, #381 merged |
+|  └ P102 | **Active** | `Active \| P102 \| DB guards and quick start` | Applied 1400/1530/2300 (#384) and 1510/1520 on dev; flips the 1510/1520 rows, drafts the 301 follow-up (candidate only), then closes |
+|  └ P103 | Closed | `Closed \| P103 \| Schedule, attendance and My Week` | #342, #346, #355, #366 merged |
+|  └ P104 | Closed | `Closed \| P104 \| Menu views and support page` | #340, #348, #358, #360, #368, #380 merged (902/2208, 2506, 1912, 2907, 2505, 2507, 3303, 3304, 3602). Open: the 1912 no-class preset needs an ObservationsScreen `initialStudent` prop (post-M1) |
+|  └ P105 | Closed | `Closed \| P105 \| Families, trials, provider, money, messages` | Lane D: 12 defects in #351, #357, #362, #363, #367, #374 |
+|  └ P106 | Closed | `Closed \| P106 \| Visitor v4 (QA-DEF-2407)` | #361 merged |
 | P45, P74, P81, P88, P90 | Closed | lane sessions | Handovers received 5 Dec 20:44-21:11 UTC; their content is in section 2d (branches, heads, next steps) |
 
-QA chain (separate from P28): see testing/QA_SESSION_STATE.md
+QA chain (separate from P28): see testing/QA_SESSION_STATE.md. Q18 orchestrates; Q51 retests on the MM preview (79a8da5d), never on production.
 
 Closed (history in Git): P1 to P27, P29 to P44, P46 to P73, P75 to P80, P82 to P87, P89, P91, P92 and the S1 setup session (P46 QA lives in testing/QA_SESSION_STATE.md). Reviews: see section 2b and 2d. Rule: AGENTS.md A14; at most ten Active.
 
@@ -81,32 +86,20 @@ Permanent preview fix (branch `qa/vercel-preview-ensure`, parent MM/development,
 
 PRD trace (branch `qa/ai-qa-automation`, parent MM/development, start SHA 7c069e83, P46): `npm run qa:ai:coverage` found 27 of 87 PRD sub-features (all Parent, P1 to P11) with no scenario trace in docs/product/*; `--write` drafted 237 NOT RUN scenarios in the existing format at docs/product/parent-prd-trace/ (oracle: PRD requirement bullets). No new runner or store: the existing test pack and hosted screenshot report are reused. **Defect found, not mine to fix:** `scripts/build-test-pack.py` fails because coach-w1-families, coach-w1-voice-feedback, coach-w3-money, coach-w4-business and coach-w5-tutor-extras have no TEST_DATA.csv, so the master pack is stale until those lanes add it. Hosted screenshots for the new rows: NOT RUN.
 
-## 5. Branches (each under its immediate parent)
+## 5. Branches (each under its immediate parent; audit 7 Dec 06:10 UTC, `git rev-list --count origin/MM/development..<branch>`)
 ```
-main                                   protected; release only by founder /approve (1 commit ahead of MM/development: #166)
-└─ MM/development                      integration parent
-   ├─ ai/v4-v1-shell, ai/v4-v1-g1, ai/v4-v1-g1b          MERGED (#181 #192 #196 #208); ready to retire
-   ├─ ai/v4-l1-wire-20261205, -wire-2-, -g1fix-, -mounts-   MERGED (#217 #222 #226 #228); ready to retire
-   ├─ ai/v4-l1-drafts-20261205         HELD    P52 (#227, per-coach drafts; waits for founder ai:contract PR for SS-06)
-   ├─ ai/v4-l1-parity-20261205         ACTIVE  P61 (G1 remainder); parent MM/development
-   ├─ ai/coach-w1-g2fix-20261205       MERGED  (#198 #214 #218); ready to retire
-   ├─ ai/coach-w1-gap-20261205         MERGED  (#193); ready to retire
-   ├─ ai/v2-voice-g2c-20261205, ai/v2-voice-g2c-screens-20261205   MERGED (#221 #225); ready to retire
-   ├─ ai/v2-voice-g2d-speak-20261205   ACTIVE  P60 (Speak screen); parent MM/development
-   ├─ ai/v3-families-20261205          MERGED  (#203 #223); ready to retire
-   ├─ ai/v3-families-s2-20261205       ACTIVE  P56 (G3 slice 2); parent MM/development
-   ├─ ai/v4-classday-20261205, ai/v4-classday2-20261205   MERGED (#202 #219 #224); ready to retire
-   ├─ ai/v4-classday3-20261205         ACTIVE  P59 (G4 reds); parent MM/development
-   ├─ ai/v5-money-20261205, ai/v5-g5-close-20261205      MERGED (#194 #201); ready to retire
-   ├─ ai/v6-growth-20261205, ai/v6-growth-2-20261205     MERGED (#204 #206); ready to retire
-   ├─ ai/v6-growth-3-20261205          ACTIVE  P41 (staff screen, My Week, screenshots); parent MM/development
-   ├─ ai/v7-progress-20261205          ACTIVE  P54 (V7; #205 #215 merged; #216 open; contract-lock red, P53 PASS)
-   ├─ ai/v4-test-integrity-20261205    ACTIVE  P45 (#200 merged; later rounds)
-   ├─ qa/ai-qa-module, ai/v4-contracts-20261205, ai/coach-w1-finish-20261205, ai/v4-test-author-20261205, qa/hosted-journey-assertion-repair-split, ai/docs-founder-format-20261205, ai/docs-orchestration-20261205   MERGED; ready to retire
+main                                   release by PR + founder approval; @ c1469ad9 = MM 79a8da5d + #166 (sync back via #386)
+└─ MM/development                      integration parent @ f8b220b1
+   ├─ fix/p102-batch3                  ALREADY INTEGRATED: its one commit (a888547d, 2300 row APPLIED) is in MM through #384 → safe to delete
+   ├─ fix/p104-today-r2                SUPERSEDED by #380 (merged; shared phone rule) → safe to delete
+   ├─ docs/p28-state-20261207          OPEN  this status update (P28)
+   ├─ ai/v4-test-integrity-20261205    HELD  12 commits ahead: old register refresh (39 PASS), superseded by #308 and later; keep until P45's successor confirms
+   ├─ qa/run-20261206-* (5)            ALREADY INTEGRATED per Q18 (content in MM through Q30 349f5c7a and #375; #311 closed as superseded) → safe to delete
    └─ qa/hosted-journey-assertion-repair-20261204   HELD  PR #156, edits a protected workflow
-qa/reports, qa/consolidated-20261203, Delete/chatgpt-public-repo-worker   archives; leave alone
+qa/reports, qa/consolidated-20261203   archives; leave alone
 ```
-Active branches: 8 plus 1 held (limit ten). Rename-retirement is refused by this session's proxy (403), so merged branches wait for the founder to delete them. Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
+**Safe to delete (0 commits not in MM/development; work preserved in MM and in `main`):** `fix/p104-case-no-phone`, `fix/p104-classshare-phone`, `fix/p102-apply-dev2`, `fix/p102-batch3`, `fix/p104-today-r2`, `qa/run-20261206-integration`, `qa/run-20261206-coach-v1v4`, `qa/run-20261206-coach-v5v8`, `qa/run-20261206-crosscut`, `qa/run-20261206-parent`, `ai/contract-ac09-menu-20261206`, `ai/v3-families-s2-20261205`, `ai/v4-l1-parity-20261205`, `ai/v6-growth-3-20261205`, `ai/v7-progress-20261205`, `ccr-864109a0-wy4gpp`, `docs/p105-checkpoint`, `docs/p107-1500-applied`, `fix/p100-a11y`, `fix/p100-followup`, `fix/p101-auth-d`, `fix/p101-fees-roster`, `fix/p101-topbar`, `fix/p101-voice-followups`, `fix/p101-voice-orphans`, `fix/p101-voice-retention`, `fix/p102-apply-343`, `fix/p102-coding-partner-copy`, `fix/p102-quickstart-dup`, `fix/p102-server-guards`, `fix/p103-attendance-keyboard`, `fix/p103-class-day-restore`, `fix/p103-my-week-labels`, `fix/p104-menu-views`, `fix/p104-needs-feedback-list`, `fix/p104-support-needs`, `fix/p105-classpage-copy`, `fix/p105-connected-notice`, `fix/p105-roster-refresh`, `fix/p105-round2`, `fix/p105-trials-cards-messages`, `fix/p105-voice-unassigned`, `fix/p106-visitor-v4`, `fix/p107-auth-link-signed-in`, `fix/p107-auth-rate-copy`, `fix/p107-menu-label`, `fix/p107-parent-workspace-date`, `fix/p107-retention-missing`, `fix/p107-session-ended`, `fix/p107-voice-review-followups`, `fix/p108-parent-nav`, `fix/p28-release-sync`, `qa/q18-retest-3`. Renaming to `Delete/*` is refused by the AI proxy (403), so the founder deletes these from GitHub's Branches page.
+Active AI branches: this docs branch, plus whatever P102, P104 and P108 open next (limit ten). Lane map and file ownership: `docs/product/coach-build/BRANCH_REGISTER.md`.
 
 ## 6. Facts and traps
 - CI: `lab` fails on every PR (Vercel preview limit, DEBT-15); `contract-lock` fails at its handbook-fetch step (infrastructure) and, for real, when a lane edits or deletes recognised assertions in locked or independent tests (needs a fresh reviewer's PASS and possibly an `ai:contract` PR). Merge only when `foundation` = success.
