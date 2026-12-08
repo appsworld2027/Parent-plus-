@@ -59,6 +59,8 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **DONE 8 Dec ~00:47 UTC, applied and read back. Merged 8 Dec: #424, #425, #426, #427; #421 is back with P122 (staff policies must also use the set form).** **Checkpoint (P28, 8 Dec ~00:45 UTC, before a hosted change):** apply 202612070700_trial_confirmed_hold (G6 F3, founder decision of 7 Dec; #426 merged, review PASS) to parentplus-dev only. Pre-check: the hosted trial_seats_free body equals the candidate base except the F3 condition (md5 baad0c7a…). Rollback: the trial_seats_free body from 202612051500.
 
+**8 Dec 2026 (P28 checkpoint, before hosted apply).** Merged: #428 (QA round 3 evidence, d3fd25ba), #421 (attendance RLS set form, 6d0661b9; independent review PASS, 13/13 tests, CI green). About to apply 202612070500 then 202612070510 to parentplus-dev; read-back and export EXPLAIN follow. Rollback: re-create the three policies from 0320/0330 and drop the helper functions (see DATABASE_CHANGES.md). Wave 5 retests (Q65/Q66) stopped by the founder: backlog.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
