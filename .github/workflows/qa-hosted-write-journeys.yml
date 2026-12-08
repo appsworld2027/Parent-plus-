@@ -314,7 +314,7 @@ jobs:
         if: always()
         uses: actions/checkout@v5
         with:
-          ref: qa/reports
+          ref: qa/evidence-archive
           path: report-archive
           fetch-depth: 0
           token: ${{ github.token }}
@@ -339,9 +339,9 @@ jobs:
             git commit -m "test: archive authenticated write QA $QA_RUN_ID"
             pushed=false
             for attempt in 1 2 3; do
-              git fetch origin qa/reports
-              git rebase origin/qa/reports
-              if git push origin HEAD:qa/reports; then pushed=true; break; fi
+              git fetch origin qa/evidence-archive
+              git rebase origin/qa/evidence-archive
+              if git push origin HEAD:qa/evidence-archive; then pushed=true; break; fi
               sleep 3
             done
             if [ "$pushed" != true ]; then
@@ -382,6 +382,6 @@ jobs:
             exit 1
           fi
           if [ "${{ steps.archive.outcome }}" != "success" ]; then
-            echo "Dated QA evidence could not be archived to qa/reports."
+            echo "Dated QA evidence could not be archived to qa/evidence-archive."
             exit 1
           fi
