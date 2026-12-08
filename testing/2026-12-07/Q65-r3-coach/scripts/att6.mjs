@@ -1,0 +1,3 @@
+export default async function({page,L,log,q}){ const ev=[]; page.on('response',async r=>{ if(/supabase\.co/.test(r.url())&&r.request().method()!=='OPTIONS'&&(r.status()>=400)) ev.push(r.status()+' '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,130)+' '+((await r.text().catch(()=>''))||'').slice(0,200)); });
+ page.on('requestfailed',r=>ev.push('FAILED '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,100)+' '+r.failure()?.errorText));
+ await page.getByRole('button',{name:'Attendance for Q65 Clay A at 00:30'}).click(); await page.waitForTimeout(8000); log(ev.join('\n')); log((await L.text(page,600)).replace(/\n/g,' | ').slice(0,300)); await L.shot(page,q.get('id')||'att','open-fail'); }

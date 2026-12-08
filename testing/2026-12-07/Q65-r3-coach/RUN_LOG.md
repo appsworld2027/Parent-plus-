@@ -6,3 +6,4 @@ Start: 2026-12-07 23:39:16 UTC; uptime: load average: 1.05, 0.37, 0.17
 ## Scripts
 Copied from Q61-r3-retest4/scripts into scripts/ (lib, driver, signup, grant, ...) and new ones written for this lane.
 - Setup done (accounts: see below). Items executed so far: FIX-406, FIX-407, FIX-405, FIX-404.
+- Backend auth/REST outage on parentplus-dev from about 00:14 to 00:29 UTC (token endpoint timed out >15 s, workspace load failed with references PP-4SOONQ-3/4, PP-ZE1O3Z-1, PP-8OL7PD-1); testing paused, driver restarted after recovery (not caused by a fault injection).

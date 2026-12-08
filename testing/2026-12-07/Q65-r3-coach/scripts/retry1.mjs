@@ -1,0 +1,2 @@
+export default async function({page,L,log,q}){ const ev=[]; page.on('response',r=>{ if(/supabase\.co/.test(r.url())&&r.status()>=400) ev.push(r.status()+' '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,80)); }); page.on('requestfailed',r=>ev.push('FAILED '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,80)+' '+r.failure()?.errorText));
+ await page.getByRole('button',{name:'Retry',exact:true}).click(); await page.waitForTimeout(12000); log(ev.join('\n')); log((await L.text(page,500)).replace(/\n/g,' | ')); }
