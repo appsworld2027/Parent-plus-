@@ -59,10 +59,10 @@ describe('week warning provider (registered into My Week by the shell registry)'
     const lines = rentalWarningLines([{ batch: 'Chess', rent_ends_on: '2027-01-19' }, { batch: 'Art Basics', rent_ends_on: '2026-12-10' }, { batch: 'Yoga', rent_ends_on: '2027-01-20' }, { batch: 'Dance', rent_ends_on: null }], TODAY);
     expect(lines.map(l => l.batch)).toEqual(['Art Basics', 'Chess']); expect(lines[0]).toMatchObject({ kind: 'rental', level: 'soon' }); expect(lines[0].text).toContain('Art Basics'); expect(lines[0].text).toContain('5 days');
   });
-  it('providerWeekWarnings loads rental rows and clashes together; a failed read is flagged, never shown as no warnings', async () => {
+  it('providerWeekWarnings loads rental rows only (clashes sit on each My Week item, G6 F4); a failed read is flagged, never shown as no warnings', async () => {
     const ok = await providerWeekWarnings({ from: () => ({ select: () => ({ eq: async () => ({ data: [{ batch_id: 'b1', rent_ends_on: '2026-12-10' }], error: null }) }) }) } as any,
       { academy: 'a1', today: TODAY, batches: { b1: 'Art Basics' }, events: [{ id: 'e1', academy: 'A', venue: 'Hall', startsAt: '2026-12-07T10:00:00Z', endsAt: '2026-12-07T11:00:00Z', kind: 'batch' }, { id: 'e2', academy: 'A', venue: 'Hall', startsAt: '2026-12-07T10:30:00Z', endsAt: '2026-12-07T11:30:00Z', kind: 'private' }] });
-    expect(ok.ok).toBe(true); if (ok.ok) { expect(ok.lines.map(l => l.kind).sort()).toEqual(['clash', 'rental']); }
+    expect(ok.ok).toBe(true); if (ok.ok) { expect(ok.lines.map(l => l.kind)).toEqual(['rental']); }
     const failed = await providerWeekWarnings({ from: () => ({ select: () => ({ eq: async () => ({ data: null, error: { message: 'x' } }) }) }) } as any, { academy: 'a1', today: TODAY, batches: {}, events: [] });
     expect(failed.ok).toBe(false);
   });
