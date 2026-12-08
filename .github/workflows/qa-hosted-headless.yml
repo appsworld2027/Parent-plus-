@@ -130,7 +130,7 @@ jobs:
         if: always() && github.event_name == 'push'
         uses: actions/checkout@v5
         with:
-          ref: qa/reports
+          ref: qa/evidence-archive
           path: report-archive
           fetch-depth: 0
           token: ${{ github.token }}
@@ -152,7 +152,7 @@ jobs:
           git add "$QA_REPORT_DIR"
           if ! git diff --cached --quiet; then
             git commit -m "test: archive hosted QA $QA_RUN_ID"
-            git push origin HEAD:qa/reports
+            git push origin HEAD:qa/evidence-archive
           fi
 
       - name: Preserve browser assertion result
