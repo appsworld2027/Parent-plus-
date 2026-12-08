@@ -38,3 +38,21 @@ describe('draftRows with flagged loose text',()=>{
     expect(draftRows({items:[],batch:'',unassigned:'Someone was crying. Chhotu is lazy.',unassignedFlag:'distress'}).rows).toEqual([{studentId:null,text:'Someone was crying. Chhotu is lazy.',flag:'distress'}]);
   });
 });
+// P118 (QA-DEF-1904 reopened by Q61, 7 Dec): "2 draft cards for a 1-child class" on parentplus-dev. Root cause: the dev fake
+// transcriber (VOICE_FAKE_TRANSCRIBER) returns TWO sentences that name no child, and #364 saves one Needs-assigning row per
+// unnamed sentence (v4 oracle S-22 T6). Count (2) equals cards (2) equals DB rows (2): the original 1904 mismatch is not back.
+import {splitByChild} from '../supabase/functions/voice-draft/splitByChild';
+import {createFakeTranscriber} from '../supabase/functions/voice-draft/transcriber';
+describe('QA-DEF-1904 retest with the dev fake transcript',()=>{
+  it('one card per unnamed sentence; the fake text has two sentences, so a 1-child class gets 2 cards',async()=>{
+    const {text}=await createFakeTranscriber().transcribe(new Uint8Array(),'audio/webm',new AbortController().signal);
+    const split=splitByChild(text,[{id:'k1',name:'Ria Sharma'}]);
+    const out=draftRows({items:split.items,unassigned:split.unassigned,unassignedFlag:split.unassignedFlag,batch:split.batch});
+    expect(out.rows.map(r=>r.studentId)).toEqual([null,null]);
+    expect(out.rows).toHaveLength((text.match(/[.!?]/g)??[]).length);
+  });
+  it('a one-sentence note naming the only child is one card for that child (no extra card)',()=>{
+    const split=splitByChild('Ria shaped a bowl today.',[{id:'k1',name:'Ria'}]);
+    expect(draftRows({items:split.items,unassigned:split.unassigned,batch:split.batch}).rows).toEqual([{studentId:'k1',text:'Ria shaped a bowl today.',flag:null}]);
+  });
+});
