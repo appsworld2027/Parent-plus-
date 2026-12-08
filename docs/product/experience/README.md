@@ -9,6 +9,9 @@ Status: draft. Founder approved approach 1 on 8 Dec 2026: one prototype file for
 
 Authority for UI and UX: this folder outranks prototype v4. Prototype v4 stays the reference for **rules and scenarios** (46 scenarios S-01 to S-46), not for layout, navigation or menu structure. Do not build "New in v3/v4" labels, "Sample:" buttons, compass, requirement-ID chips or "Not built yet" pills.
 
+## Coverage
+The prototype panel lists every v4 requirement (78 plus 15 CP- items) and every v4 screen (94) with where it lives in v5 and an Open button. Turn on ‘Show requirement IDs under each screen’ for traceability while building.
+
 ## Structure (defaults for founder decisions F-1 to F-4, reversible)
 - Coach tabs: Today, Schedule, Speak (centre), Children, Money (owner, only once a fee is set). More opens from the profile button: Grow, Teaching, Parents (messages), Team, Account.
 - Assistant: today's classes and attendance only.
