@@ -1,0 +1,26 @@
+tokens captured: coach:true coach2:true parent:true
+anon   flags rpc              401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function student_safety_flags"}
+anon   get safety card        401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function get_student_safety_card"}
+anon   save note rpc          401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function save_student_safety_note"
+anon   pause rpc              401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function pause_enrolment"}
+anon   end_enrolment          401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function end_enrolment"}
+anon   archive_student        401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function archive_student"}
+anon   restore_student        401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function restore_student"}
+anon   correct attendance     401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function correct_class_attendance"
+coach2 flags rpc              403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2 get safety card        403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2 save note rpc          403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2 pause rpc              403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+coach2 end_enrolment          403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+coach2 archive_student        403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+coach2 restore_student        403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+coach2 correct attendance     403 {"code":"42501","details":null,"hint":null,"message":"Class unavailable"}
+parent flags rpc              403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent get safety card        403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent save note rpc          403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent pause rpc              403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+parent end_enrolment          403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+parent archive_student        403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+parent restore_student        403 {"code":"42501","details":null,"hint":null,"message":"Student unavailable"}
+parent correct attendance     403 {"code":"42501","details":null,"hint":null,"message":"Class unavailable"}
+control coach: attendance read 200 [{"status":"present"}]

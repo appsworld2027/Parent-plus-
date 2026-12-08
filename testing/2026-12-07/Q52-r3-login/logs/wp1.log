@@ -1,0 +1,9 @@
+supported-card: s | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 
+btn-on-count: 1
+after-on: no on-state reqs=save_push_subscription {"push_endpoint":"https://push.example.test/fictional-endpoi
+after-reload: Turn on notifications
+btn-off: 0
+denied-card: o-dos | Add | A small list for the things you want to remember. | Alerts are blocked | Allow notifications for this site in your browser settings, then come back and turn them on. | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 0.14.0 · Asia
+unsupported-card: NO CARD; text=P | Parent Plus | ↻ | Good evening, Priya | Monday, 7 December | Mi | Mira Q52 Test | ＋ Add child | From coaches | Refresh | A place for their little breakthroughs | Connect your coach with their invitation code. Only feed
+failsave-card: s | Add | A small list for the things you want to remember. | Get alerts from your coach | Hear about holidays, class changes and new updates even when the app is closed. | Turn on notifications | One easy thing tonight | 15 MIN · TOGETHER | Paper boat race | Paper, water and a wide bowl → | Coach space | Parent space | Parent v0.4.0 · build 
+failsave-after: This could not be confirmed. Keep your entries and retry, or refresh your saved records before entering them again. | leakedBoom=false

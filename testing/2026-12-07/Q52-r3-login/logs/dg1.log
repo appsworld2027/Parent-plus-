@@ -1,0 +1,8 @@
+root-has-diag: false
+btn-run: 0
+btns: Go back / 3 items need you / Menu / Families / Workshops / All coach journeys / My Teaching Path / Child cards / My Class Page / Waitlist and seats / My Week / Packs, terms, camps / Quick start / Reports / Messages and announcements / Updates / Trials / Batches / Profile and verification / Listing /
+scrub-field-value: It broke for parent test@example.test call 9000052099 key sb_probe_abcdefghijklmnopqrstuvwx1234
+inputs: Case summary= | Problem description=It broke for parent test@example.test call 9000052099 key sb_probe_abcdefghijklmnopqrstuvwx1234 | Report preview=Coach Plus problem report
+Build: 0.14.0+local
+
+It broke for parent [email] call [number] key [token]

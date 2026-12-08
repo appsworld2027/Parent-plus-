@@ -1,0 +1,5 @@
+SC-050 draft="Fictional R3 Shared Studio Two · q60 Clay Juniors (2026-12-07). 5 children joined today. Today we did warm-up and practice. See you next class!" msg=1
+SC-010 true draftBtn=1
+SC-010 group update still drafts: Fictional R3 Shared Studio Two · q60 Clay Juniors (2026-12-0
+rows 
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'undefined: Joined in' })[22m 

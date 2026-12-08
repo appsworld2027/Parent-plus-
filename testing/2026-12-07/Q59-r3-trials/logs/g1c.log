@@ -1,0 +1,15 @@
+MODULE TIMEOUT
+probe 0 saved=true ["Trial request saved. Nothing is held for this child yet."]
+probe 1 saved=true ["Trial request saved. Nothing is held for this child yet."]
+probe 2 saved=true ["Trial request saved. Nothing is held for this child yet."]
+probe 3 saved=true ["Trial request saved. Nothing is held for this child yet."]
+probe rows visible as text: true,true,true,true  dialogs=0  img onerror elements=0 script tags in card=0
+double tap rows: 1
+offline save: saved=false ["Could not save the request. Try again."] name kept=q59 Offline Save
+after retry rows: 1
+500 save: saved=false ["Could not save the request. Try again."]
+lost reply 1st: saved=false ["Could not save the request. Try again."]
+after retry lost-reply rows: 1
+load fail text: Trial requests | Trial requests could not be loaded. Nothing was changed. | Try again | Add existing students | Scan student list into this batch | Add new student to thi
+after Try again: Trial requests | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone. | A free seat is offered to one waiting family at a time, oldest first. | a · New request | Propose 
+dialogs total 0

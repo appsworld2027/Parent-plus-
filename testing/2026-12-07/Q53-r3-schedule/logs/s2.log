@@ -1,0 +1,4 @@
+ADD: ✓ Class saved | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Class saved. 2026-12-08 16:00 – 2026-12-08 17:00 (Asia/Kolkata). | Cancel class Sunrise Under-10 at 16:00 | Cancelled | Cancelled: Venue closed (fictional Q53) | Holidays | Jump to a date | Holidays | Marking Tue, 8 Dec as a holiday cancels its scheduled classes and tells families.
+12:06:30.377 REQ POST /rest/v1/rpc/add_academy_holiday {"target_academy":"1b1f2668-05c3-4d97-9aa0-643d342902a5","on_in":"2026-12-10","name_in":"Fictional Q53 Day"}
+12:06:30.717 DONE 200 /rest/v1/rpc/add_academy_holiday "5a1ddf41-70ec-4c10-bec8-5964c27d5310"
+10 Dec: Tue, 15 Dec | Wed, 16 Dec | Thu, 17 Dec | Fri, 18 Dec | Weekly rhythm | S | Saturday U12 | No upcoming class | S | Sunrise Under-10 | Next: Tue, 8 Dec 16:00 | Thu, 10 Dec | S | Sunrise Under-10 | 16:00–17:00 · Studio A · 3 children | Scheduled | Instructor: Anil Instructor Test | Attendance for Sunrise Under-10 at 16:00

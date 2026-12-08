@@ -1,0 +1,9 @@
+coach tok true
+200 [{"id":"bda46c91-9b50-44f3-a634-aeda25cb4243","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-11-23T10:30:00+00:00","status":"scheduled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}, 
+ {"id":"3afe153c-7c85-49b4-bd46-f63af01e0635","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-11-27T10:30:00+00:00","status":"scheduled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}, 
+ {"id":"1a453bb9-93a8-461a-affe-50e2f0357816","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-11-30T10:30:00+00:00","status":"scheduled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}, 
+ {"id":"e2cb2b6e-ab84-4552-a410-d6634eb72edd","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-12-07T02:30:00+00:00","status":"scheduled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}, 
+ {"id":"f2898950-0057-49e7-bdde-639bb4789df8","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-12-07T04:30:00+00:00","status":"scheduled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}, 
+ {"id":"0b43f268-121e-49b4-b127-de1787aa8b0b","batch_id":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","starts_at":"2026-12-07T06:30:00+00:00","status":"cancelled","academy_id":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"}]
+parent tok true
+404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.children' in the schema cache"}

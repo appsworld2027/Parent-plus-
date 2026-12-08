@@ -1,0 +1,24 @@
+w320-signin: scrollWidth=320 clientWidth=320 hscroll=false
+w320-signup: scrollWidth=320 clientWidth=320 hscroll=false
+w320-recovery: scrollWidth=320 clientWidth=320 hscroll=false
+w390-signin: scrollWidth=390 clientWidth=390 hscroll=false
+w390-signup: scrollWidth=390 clientWidth=390 hscroll=false
+w390-recovery: scrollWidth=390 clientWidth=390 hscroll=false
+axe-signin: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,8)
+axe-signup: landmark-one-main(moderate,1) page-has-heading-one(moderate,1) region(moderate,10)
+w768-signin: scrollWidth=768 clientWidth=768 hscroll=false
+w768-signup: scrollWidth=768 clientWidth=768 hscroll=false
+w768-recovery: scrollWidth=768 clientWidth=768 hscroll=false
+w1440-signin: scrollWidth=1440 clientWidth=1440 hscroll=false
+w1440-signup: scrollWidth=1440 clientWidth=1440 hscroll=false
+w1440-recovery: scrollWidth=1440 clientWidth=1440 hscroll=false
+zoom200-signin: {"sw":195,"cw":195}
+tab-order-signin: Sign up as a Coach[ring] > Sign up as a Parent[ring] > Email address[ring] > Password[ring] > Show password[ring] > Sign in[ring] > Create an account[ring] > Forgot password?[ring] > Explore interface prev[ring]
+enter-submits: true
+loadavg: 2.60
+perf-signin-none: first usable sign-in 1366 ms; DCL/load 729/733 ms; load avg 2.60
+perf-signin-fast3g: first usable sign-in 4819 ms; DCL/load 3212/3214 ms; load avg 2.60
+visitor-anon-unknown-token:unknown-: 200 false
+visitor-anon-unknown-token:00000000: 200 false
+visitor-anon-unknown-token:: 200 false
+visitor-list-anon: 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.visitor_requests TO anon;","message":"permission denied for table visitor_requests"}

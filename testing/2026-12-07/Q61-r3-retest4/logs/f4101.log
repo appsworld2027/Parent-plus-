@@ -1,0 +1,10 @@
+MODE abort1: result=LOADED after 1 s; roster requests seen by route=2 (call 1 at +47 ms; call 2 at +1061 ms)
+screen: 9 children · 9 batches | Roster5 Test | Roster2 Test | Roster1 Test | Roster7 Test | Roster8 Test | Roster4 Test | Roster9 Test
+buttons enabled: AddStudent=false Refresh=false
+MODE err500: result=ERROR after 1 s; roster requests seen by route=1 (call 1 at +29 ms)
+screen: Your roster could not be loaded. Check the connection and retry. Reference: PP-LAC2C8-3 | 9 children · 9 batches | Your roster could not be loaded. Check the connection and retry. Reference: PP-LAC2C8-3 | Roster5 Test | Roster2 Test | Roster1 Test | Roster7 Test | Roster8 Test
+buttons enabled: AddStudent=true Refresh=true
+after unroute + Refresh roster: roster loads
+MODE stall: result=LOADED after 1 s; roster requests seen by route=1 (call 1 at +78 ms)
+screen: 9 children · 9 batches | Roster5 Test | Roster2 Test | Roster1 Test | Roster7 Test | Roster8 Test | Roster4 Test | Roster9 Test
+buttons enabled: AddStudent=false Refresh=false

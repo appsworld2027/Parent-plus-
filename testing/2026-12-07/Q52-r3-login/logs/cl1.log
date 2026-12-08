@@ -1,0 +1,6 @@
+cl-step1: Your data | Download your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap. | Download my data | This starts a verified request. It does not delete anything yet. | Confirm closure request | Cancel | Full backup | Download your students, contacts, classes, attendance and notes as one file you keep. | Export my data | Back | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+cl-btns: Nothing needs you / Confirm password / Confirm closure request / Cancel
+cl-confirm-btn: 1
+cl-after: Your data | Download your students, enrolments and batches. Closing your account is a verified request: history is kept as the retention note says and nothing is deleted by the tap. | Closure request received. Nothing is deleted yet. | Download my data | Account closure request: Received · awaiting verification | Full backup | Download your students, contacts, classes, attendance and notes as one file you keep. | Export my data | Back | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees reqs=
+cl-second-request-btn: 0
+cl-cancel-count: 0

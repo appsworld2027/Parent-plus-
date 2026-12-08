@@ -1,0 +1,3 @@
+import {goStudents} from './h.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await goStudents(p); await p.getByRole('button',{name:'View profile for Aarav Test',exact:true}).click(); await p.waitForTimeout(2500);
+ await p.getByRole('button',{name:'Pause Weekday U14'}).click(); await p.waitForTimeout(1000); const t=await L.text(p,3000); const i=t.indexOf('Pause Aarav'); log(t.slice(i,i+700).replace(/\n+/g,' | ')); log(JSON.stringify((await L.btns(p)).filter(x=>/pause|date|until|resume|cancel/i.test(x)))); await L.shot(p,'pause-resume-Q7-007','01-pause-form'); }

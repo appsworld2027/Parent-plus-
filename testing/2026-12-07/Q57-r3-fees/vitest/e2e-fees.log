@@ -1,0 +1,330 @@
+
+Running 13 tests using 2 workers
+
+[1/13] e2e/fees.spec.ts:24:1 › invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history
+  1) e2e/fees.spec.ts:24:1 › invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-invoice-and-manua-1d9b8-ot-and-label-manual-history/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-invoice-and-manua-1d9b8-ot-and-label-manual-history/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-invoice-and-manua-1d9b8-ot-and-label-manual-history/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[2/13] e2e/needs-you-fees.spec.ts:15:1 › AC-11 one overdue student shows singular wording and the amount
+  2) e2e/needs-you-fees.spec.ts:15:1 › AC-11 one overdue student shows singular wording and the amount 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-needs-you-fees-AC-11-o-44e4b-ular-wording-and-the-amount/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-needs-you-fees-AC-11-o-44e4b-ular-wording-and-the-amount/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-needs-you-fees-AC-11-o-44e4b-ular-wording-and-the-amount/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[3/13] e2e/fees.spec.ts:42:1 › lost payment response survives restart and exact retry creates only one payment
+  3) e2e/fees.spec.ts:42:1 › lost payment response survives restart and exact retry creates only one payment 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-lost-payment-resp-37eb0-ry-creates-only-one-payment/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-lost-payment-resp-37eb0-ry-creates-only-one-payment/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-lost-payment-resp-37eb0-ry-creates-only-one-payment/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[4/13] e2e/needs-you-fees.spec.ts:20:1 › AC-02/10 feedback and fees items appear together
+  4) e2e/needs-you-fees.spec.ts:20:1 › AC-02/10 feedback and fees items appear together ────────────
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-needs-you-fees-AC-02-1-0123f--fees-items-appear-together/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-needs-you-fees-AC-02-1-0123f--fees-items-appear-together/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-needs-you-fees-AC-02-1-0123f--fees-items-appear-together/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[5/13] e2e/fees.spec.ts:55:1 › manual correction retains original history, then unpaid invoice can be voided and replaced
+  5) e2e/fees.spec.ts:55:1 › manual correction retains original history, then unpaid invoice can be voided and replaced 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-manual-correction-27af6--can-be-voided-and-replaced/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-manual-correction-27af6--can-be-voided-and-replaced/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-manual-correction-27af6--can-be-voided-and-replaced/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[6/13] e2e/needs-you-fees.spec.ts:26:1 › AC-12 an invoice due today is not overdue
+  6) e2e/needs-you-fees.spec.ts:26:1 › AC-12 an invoice due today is not overdue ───────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-needs-you-fees-AC-12-an-invoice-due-today-is-not-overdue/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-needs-you-fees-AC-12-an-invoice-due-today-is-not-overdue/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-needs-you-fees-AC-12-an-invoice-due-today-is-not-overdue/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[7/13] e2e/fees.spec.ts:71:1 › validation and navigation guards preserve entries; busy save blocks leaving and duplicate taps
+[8/13] e2e/needs-you-fees.spec.ts:31:1 › AC-03 tapping the fees item opens Fees
+  7) e2e/fees.spec.ts:71:1 › validation and navigation guards preserve entries; busy save blocks leaving and duplicate taps 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-validation-and-na-af7ea--leaving-and-duplicate-taps/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-validation-and-na-af7ea--leaving-and-duplicate-taps/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-validation-and-na-af7ea--leaving-and-duplicate-taps/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  8) e2e/needs-you-fees.spec.ts:31:1 › AC-03 tapping the fees item opens Fees ──────────────────────
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-needs-you-fees-AC-03-tapping-the-fees-item-opens-Fees/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-needs-you-fees-AC-03-tapping-the-fees-item-opens-Fees/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-needs-you-fees-AC-03-tapping-the-fees-item-opens-Fees/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[9/13] e2e/fees.spec.ts:90:1 › missing fees update is actionable and never looks like an empty successful list
+  9) e2e/fees.spec.ts:90:1 › missing fees update is actionable and never looks like an empty successful list 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-missing-fees-upda-43a27-ke-an-empty-successful-list/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-missing-fees-upda-43a27-ke-an-empty-successful-list/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-missing-fees-upda-43a27-ke-an-empty-successful-list/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[10/13] e2e/fees.spec.ts:96:1 › device storage failure sends no payment; retry and changed-balance rejection retain the editable form
+  10) e2e/fees.spec.ts:96:1 › device storage failure sends no payment; retry and changed-balance rejection retain the editable form 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-device-storage-fa-babdd-on-retain-the-editable-form/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-device-storage-fa-babdd-on-retain-the-editable-form/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-device-storage-fa-babdd-on-retain-the-editable-form/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[11/13] e2e/fees.spec.ts:123:1 › invoice pagination retains equal timestamps even when another device inserts a newer invoice
+  11) e2e/fees.spec.ts:123:1 › invoice pagination retains equal timestamps even when another device inserts a newer invoice 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-invoice-paginatio-9f28d-ice-inserts-a-newer-invoice/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-invoice-paginatio-9f28d-ice-inserts-a-newer-invoice/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-invoice-paginatio-9f28d-ice-inserts-a-newer-invoice/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[12/13] e2e/fees.spec.ts:139:1 › unreadable recovery record blocks new fee writes instead of silently losing its retry identity
+  12) e2e/fees.spec.ts:139:1 › unreadable recovery record blocks new fee writes instead of silently losing its retry identity 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-unreadable-recove-836a2-y-losing-its-retry-identity/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-unreadable-recove-836a2-y-losing-its-retry-identity/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-unreadable-recove-836a2-y-losing-its-retry-identity/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[13/13] e2e/fees.spec.ts:147:1 › preserved manual and gateway test receipts are labelled TEST and excluded from real outstanding
+  13) e2e/fees.spec.ts:147:1 › preserved manual and gateway test receipts are labelled TEST and excluded from real outstanding 
+
+    Error: browserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1254/chrome-headless-shell-linux64/chrome-headless-shell
+    ╔════════════════════════════════════════════════════════════╗
+    ║ Looks like Playwright was just installed or updated.       ║
+    ║ Please run the following command to download new browsers: ║
+    ║                                                            ║
+    ║     npx playwright install                                 ║
+    ║                                                            ║
+    ║ <3 Playwright Team                                         ║
+    ╚════════════════════════════════════════════════════════════╝
+
+    Error Context: test-results/e2e-fees-preserved-manual--24989-luded-from-real-outstanding/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/e2e-fees-preserved-manual--24989-luded-from-real-outstanding/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/e2e-fees-preserved-manual--24989-luded-from-real-outstanding/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  13 failed
+    e2e/fees.spec.ts:24:1 › invoice and manual payments persist, show partial/paid balances, retain fee snapshot and label manual history 
+    e2e/fees.spec.ts:42:1 › lost payment response survives restart and exact retry creates only one payment 
+    e2e/fees.spec.ts:55:1 › manual correction retains original history, then unpaid invoice can be voided and replaced 
+    e2e/fees.spec.ts:71:1 › validation and navigation guards preserve entries; busy save blocks leaving and duplicate taps 
+    e2e/fees.spec.ts:90:1 › missing fees update is actionable and never looks like an empty successful list 
+    e2e/fees.spec.ts:96:1 › device storage failure sends no payment; retry and changed-balance rejection retain the editable form 
+    e2e/fees.spec.ts:123:1 › invoice pagination retains equal timestamps even when another device inserts a newer invoice 
+    e2e/fees.spec.ts:139:1 › unreadable recovery record blocks new fee writes instead of silently losing its retry identity 
+    e2e/fees.spec.ts:147:1 › preserved manual and gateway test receipts are labelled TEST and excluded from real outstanding 
+    e2e/needs-you-fees.spec.ts:15:1 › AC-11 one overdue student shows singular wording and the amount 
+    e2e/needs-you-fees.spec.ts:20:1 › AC-02/10 feedback and fees items appear together ─────────────
+    e2e/needs-you-fees.spec.ts:26:1 › AC-12 an invoice due today is not overdue ────────────────────
+    e2e/needs-you-fees.spec.ts:31:1 › AC-03 tapping the fees item opens Fees ───────────────────────
+exit=1

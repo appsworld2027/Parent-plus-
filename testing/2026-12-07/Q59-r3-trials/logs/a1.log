@@ -1,0 +1,7 @@
+inbox shows probe text inert: script=true img=true imgs=0 dialogs=0
+axe inbox: landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:39
+axe trial card: landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:170
+after Enter on Add: tab order Trial child name > Trial guardian phone > Trial note > Save trial request > Cancel > Add existing students
+keyboard-only save: true
+focus ring on button: solid 2px
+axe listing: landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:13

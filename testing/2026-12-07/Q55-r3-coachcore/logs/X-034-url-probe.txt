@@ -1,0 +1,6 @@
+Probe (Q55): parent-side private preview link for class media 1 (signed Supabase storage URL).
+- Link fetched with no Authorization header 2 s after it appeared: HTTP 200 image/jpeg (by design for a 60-second signed link)
+- Same link 83 s later: HTTP 400 (see X-034-expiry.txt)
+- Path without ?token=: HTTP 400 "querystring must have required property 'token'"
+- /object/public/ path (anonymous): HTTP 400 Bucket not found (bucket is private)
+- /object/authenticated/ path without a session: HTTP 400 "headers must have required property 'authorization'"

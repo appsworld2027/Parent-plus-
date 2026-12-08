@@ -1,0 +1,8 @@
+sign-in to Today (Fast 3G): 8238 ms; load 5.83
+ERR locator.waitFor: Timeout 60000ms exceeded. Call log: [2m  - waiting for getByLabel('Listing title', { exact: true }) to be visible[22m 
+sign-in to Today (Fast 3G): 7638 ms; load 4.16
+Listing open (unverified big coach, no form): 481 ms
+Profile open: 5304 ms
+Batches list: 5985 ms
+Batch 08 trial card ready: 1378 ms; text:  | Private to you. Accepting a request holds one seat for 48 hours; it does not enrol anyone. | No trial requests yet. | Add a trial request | Add e
+load after 3.49

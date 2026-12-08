@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const t=await L.text(p,12000); for(const m of t.matchAll(/Riya|absent|alert/gi)) { log(m.index+' '+t.slice(Math.max(0,m.index-80),m.index+120).replace(/\n+/g,' | ')); } log('len '+t.length); }

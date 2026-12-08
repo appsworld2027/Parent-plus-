@@ -1,0 +1,7 @@
+SC-007: Make-up classes could not be loaded. Nothing was changed.|Try again
+after try again: No missed classes to make up.
+SC-008 hist fail: Rescheduled classes could not be loaded. Nothing was changed.|Try again
+both forms: |
+dev1: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+dev2 stale: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+dev2 instructor line: Instructor: Concurrent B Review Test

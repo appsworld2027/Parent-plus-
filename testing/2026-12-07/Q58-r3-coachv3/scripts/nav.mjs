@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ await page.reload({waitUntil:'networkidle'}); await page.getByRole('tab',{name:'Today',exact:true}).waitFor({timeout:30000}); await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(2500); log(await L.text(page,1500)); await L.shot(page,'setup','students'); }

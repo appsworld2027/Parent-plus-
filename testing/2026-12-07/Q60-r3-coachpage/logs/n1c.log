@@ -1,0 +1,5 @@
+SC-020 fail msg: Saved 0. 1 could not be saved; your taps are kept. Tap Save notes to retry. Reference: PP-805IUA-1 kept=true
+SC-020 retry: Saved 1 private note. Only you can see them.
+SC-022 after lost: Saved 0. 1 could not be saved; your taps are kept. Tap Save notes to retry. Reference: PP-805IUA-2
+SC-022 retry: Saved 1 private note. Only you can see them.
+console lines 3 leaks: names=false jwt=false

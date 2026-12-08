@@ -1,0 +1,25 @@
+test_id,check,lane_status,review_verdict,note
+coach-plus-trial-waitlist-X-003,P0 PASS rerun,PASS,CONFIRMED,"Empty and 5 spaces refused 'Enter your first name.', 0 submit calls (R01)."
+coach-plus-trial-waitlist-X-007,P0 PASS rerun,PASS,CONFIRMED,"+91abcde, empty, abcdefghij, 9-digit all refused with the phone message, 0 submits (R01)."
+provider-listing-publish-X-003,P0 PASS rerun,PASS,CONFIRMED,Six field errors on empty save; values unchanged after reload (R01).
+provider-listing-publish-X-005,P0 PASS rerun,PASS,CONFIRMED,"'Before publishing, complete: location.' shown, stays Draft (R01)."
+provider-listing-publish-X-006,P0 PASS rerun,PASS,CONFIRMED,"Publish gives 'Listing published privately', Published on 7 Dec 2026, private note."
+provider-listing-publish-X-009,P1 PASS rerun,PASS,CONFIRMED,Edit price note while Published persists after reload.
+provider-listing-publish-X-010,P0 PASS rerun,PASS,CONFIRMED,Unpublish returns to Draft with all six values kept.
+provider-listing-publish-X-019,P0 PASS rerun,PASS,CONFIRMED,Empty description refused 'Write a description of at least 20 characters.'
+trial-requests-X-006,P0 PASS rerun,PASS,CONFIRMED,"<img onerror> child name saved as text; 0 img elements; no dialog. Lane screenshot 01-probe-name does not show the probe (shows Flow D declined card): evidence weak, status right."
+trial-requests-X-004,FAIL rerun (QA-DEF-5903),FAIL,CONFIRMED,100-char child name refused 'Keep the name to 80 characters or fewer.' (R01).
+trial-enrolment-Q7-009,FAIL rerun (QA-DEF-5901),FAIL,CONFIRMED,"Accept, family yes, Enrol: enrol_trial_child 400 22003 'integer out of range'; card 'Could not enrol...'; row stays Accepted. Lane screenshot Q7-009--01-enrolled does not show the error text (shows New request card): evidence weak."
+trial-requests-SC-004-V2,FAIL rerun (QA-DEF-5902),FAIL,CONFIRMED,"No decline reason words (Batch is full / Age does not fit / Time not possible) on the card; same child logged twice, both log_trial_request 200, no refusal."
+provider-listing-publish-X-020,FAIL rerun (QA-DEF-5904),FAIL,CONFIRMED,"1001 chars: field holds 1000, save 'Changes saved.', no too-long message."
+provider-listing-publish-X-048,FAIL rerun (QA-DEF-5905),FAIL,CONFIRMED,Injected 401 JWT expired: 'Your listing was not saved. Try again.' only.
+provider-listing-publish-X-045,FAIL rerun (QA-DEF-5908),FAIL,CONFIRMED,Two sign-ins: A saved then B saved 'Changes saved.'; A after reload shows B's price.
+coach-plus-trial-waitlist-X-004,FAIL rerun (QA-DEF-5903/5904),FAIL,CONFIRMED,"Visitor 'Your first name' field cut at 40 (41 typed, 40 kept)."
+provider-listing-publish-CP4.3-B,FAIL (QA-DEF-5907),FAIL,CONFIRMED,"Listing form has only title, description, sport, age group, location, price note (screenshot and DOM)."
+provider-listing-publish-X-008,BLOCKED reason check,BLOCKED,CONFIRMED,Coach token: list_provider_listings 403 'Admins only'; no admin account can be made; reason holds.
+trial-requests-CP4.2-B,BLOCKED reason check,BLOCKED,CONFIRMED,"Students screen has only a search input, no capacity field found; batch form fields are Batch name and Room or location per lane script; reason plausible (batch form not re-opened by me)."
+coach-plus-trial-waitlist-X-023,NOT RUN reason check,NOT RUN,COULD NOT CHECK,"Time test; 'round 3 budget' accepted by rule (budget row) but it is a P0, so it should be run next round."
+QA-DEF-5901,defect,FAIL,CONFIRMED,"Reproduced; related to QA-DEF-2410 (same seat arithmetic family, different error: 22003 not 'No seat is free'). Keep S2; mark related-to-2410, not a duplicate."
+QA-DEF-5905,defect,FAIL,CONFIRMED,"Reproduced, but same pattern as register QA-DEF-3801 (ended session shows generic message). Suggest linking to 3801 as same family; severity S3 matches."
+QA-DEF-5902,defect,FAIL,CONFIRMED,Partly overlaps QA-DEF-2407 (v4 parity). Duplicate refusal and decline reasons reproduced; S3 right.
+QA-DEF-5908,defect,FAIL,CONFIRMED,S3 reasonable (silent loss of an edit).

@@ -1,0 +1,16 @@
+MODULE TIMEOUT
+pn-valid0 => sent=true parentLen=10 
+pn-valid1 => sent=true parentLen=9 
+pn-valid2 => sent=true parentLen=18 
+pn-valid3 => sent=false parentLen=7 ["Your request could not be sent. Please try again later."]
+pn-101-uniq => sent=false parentLen=40 ["Your request could not be sent. Please try again later."]
+probe-parent 0 => sent=false parentLen=25 ["Your request could not be sent. Please try again later."]
+probe-parent 1 => sent=false parentLen=32 ["Your request could not be sent. Please try again later."]
+probe-parent 2 => sent=false parentLen=28 ["Your request could not be sent. Please try again later."]
+probe-parent 3 => sent=false parentLen=4 ["Your request could not be sent. Please try again later."]
+same-phone 0 => sent=false parentLen=5 ["Your request could not be sent. Please try again later."]
+same-phone 1 => sent=false parentLen=5 ["Your request could not be sent. Please try again later."]
+same-phone 2 => sent=false parentLen=5 []
+same-phone 3 => sent=false parentLen=5 ["Your request could not be sent. Please try again later."]
+same-phone 4 => sent=false parentLen=5 ["Your request could not be sent. Please try again later."]
+dialogs 0

@@ -1,0 +1,9 @@
+REST probes coach_private_lessons (own two academies only), 2026-12-07T14:31:17.655Z
+owner coach1 GET: HTTP 200 rows=6 [{"id":"74ebf914-b110-4f93-8996-443629727e88","place":"<script>alert(1)</script><img src=x onerror=alert(2)>"}
+SIGNED-OUT GET: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON
+OTHER ACADEMY coach2 GET: HTTP 200 rows=0 []
+PARENT GET: HTTP 200 rows=0 []
+OTHER ACADEMY coach2 POST into coach1 academy: HTTP 403 rows=obj {"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for table \"c
+SIGNED-OUT POST: HTTP 401 rows=obj {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT, I
+PARENT POST: HTTP 403 rows=obj {"code":"42501","details":null,"hint":null,"message":"new row violates row-level security policy for table \"c
+OWNER POST 5000-char place (server check): HTTP 400 rows=obj {"code":"23514","details":null,"hint":null,"message":"new row for relation \"coach_private_lessons\" violates 

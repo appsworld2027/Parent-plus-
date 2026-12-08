@@ -1,0 +1,4 @@
+card before: Families have not been told about this change.
+after tap on 2nd device: The reminder could not be sent. Use "Send notice to families" to retry. | Families have not been told yet | The schedule change is saved, but 1 notice could not be sent. | Send notice to families | Remind families about Sunrise Under-10 at 16:00 | Families have not been told about this change. | Marking Tue, 8 Dec as a holiday cancels its scheduled classes and tells families. | Note to families (optional, up to 200 characters)
+12:12:16.505 REQ POST /rest/v1/rpc/post_batch_announcement {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","message":"Reminder: Sunrise Under-10 class tomorrow at 16:00 (Studio A). See you there!"}
+12:12:16.858 DONE 409 /rest/v1/rpc/post_batch_announcement {"code":"23505","details":null,"hint":null,"message":"This message was already sent to this class today"}

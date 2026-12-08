@@ -1,0 +1,3 @@
+import {bigPage} from './big.mjs';
+export default async function(c){ const {L,log}=c; const p=await bigPage(c,L); const bk=p.getByRole('button',{name:'Back to classes',exact:true}); if(await bk.count()) await bk.click(); await p.getByRole('tab',{name:'Schedule',exact:true}).click(); await p.waitForTimeout(4000);
+ const all=await p.getByRole('button',{name:/^Open attendance for Q44 Big Batch/}).evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))); log('missing-attendance buttons: '+all.length+' ; batch03: '+JSON.stringify(all.filter(x=>/Batch 03 /.test(x)).slice(0,4))); log('jump: '+JSON.stringify((await L.btns(p)).filter(x=>/Jump|date/i.test(x)))); }

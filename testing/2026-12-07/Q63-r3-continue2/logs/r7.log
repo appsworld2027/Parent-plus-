@@ -1,0 +1,8 @@
+1 class will be created | Skipped: 2026-12-15 (already scheduled) | Skipped: 2026-12-29 (already scheduled) | Create 1 class
+create: 1 class created in Saturday U12.
+14:29:31.151 REQ GET /rest/v1/class_sessions 
+14:29:31.454 DONE 200 /rest/v1/class_sessions [{"batch_id":"3c39abdd-171a-4235-baf4-c964f4f90d08","starts_at":"2026-12-28T11:30:00+00:00"}, 
+ {"batch_id":"3c39abdd-171a-4235-baf4-c964f4f90d08","starts_at":"2026-12-21T11:30:00+00:00"}, 
+ {"batch_i
+14:29:34.287 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7","target_session":"120100be-d712-4cf8-9c4d-33ab4f2b7fba","target_batch":"3c39abdd-171a-4235-baf4-c964f4f90d08","begins_at":"2026-12-22T11:30:00.
+14:29:34.582 DONE 200 /rest/v1/rpc/save_class_session "120100be-d712-4cf8-9c4d-33ab4f2b7fba"

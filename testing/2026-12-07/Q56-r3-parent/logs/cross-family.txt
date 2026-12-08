@@ -1,0 +1,15 @@
+own parent feed (control): 200 [{"id":"aadf4f76-e6ca-4ddf-a3c8-7e0bd06662d3","child_id":"ce029a6f-b724-427f-b53c-a35a0446f69b"}, {"id":"718d63f6-d427-4f12-8416-0d2fc1d62
+parent2 feed for Ria child id: 200 []
+parent2 feed unfiltered: 200 []
+signed-out feed: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for view parent_feedback_feed"}
+parent2 family_messages of Ria link: 200 []
+parent2 send message into Ria link: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent2 react to Ria handoff: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent2 attendance of Ria child: 200 []
+parent2 signal for Ria student: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent2 read parent_signals: 200 []
+parent2 read feedback_reactions: 200 []
+parent2 mark Ria thread read: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent2 list parent_children rows: 404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.parent_children' in the schema cache"}
+parent2 read Ria child: 404 {"code":"PGRST205","details":null,"hint":null,"message":"Could not find the table 'public.parent_children' in the schema cache"}
+signed-out messages: 401 {"code":"42501","details":null,"hint":"Grant the required privileges to the current role with: GRANT SELECT ON public.family_messages TO ano

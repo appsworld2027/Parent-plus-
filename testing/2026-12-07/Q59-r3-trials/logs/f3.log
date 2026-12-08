@@ -1,0 +1,10 @@
+propose blank: 0 Trial request saved. Nothing is held for this child yet. || Enter a day and time to propose.
+propose 1 char: 1 Time proposed for q59 Prop Lim. No place is held.
+propose 120: 120 Time proposed for q59 Prop Lim. No place is held.
+propose 121: 120 Time proposed for q59 Prop Lim. No place is held.
+propose probe: 25 Time proposed for q59 Prop Lim. No place is held.
+propose probe: 11 Time proposed for q59 Prop Lim. No place is held.
+5000 chars: 120 Time proposed for q59 Prop Lim. No place is held.
+propose offline: Time proposed for q59 Prop Lim. No place is held. || Could not save the proposed time. Try again. kept=Monday 6 pm
+reply save fails: q59 Reply Fail: accepted. A seat is held for 48 hours and nobody is enrolled automatically. || Could not save the family reply. It may already be logged. | enrol btn=0
+accepted rows listed: YYYYYYYY

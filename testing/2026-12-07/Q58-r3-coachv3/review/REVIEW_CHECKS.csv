@@ -1,0 +1,22 @@
+test_id,check,lane_status,review_verdict,note
+coach-needs-you-X-006,3 re-execution,PASS,CONFIRMED,"P0. Fresh sign-in second context shows 3 children need feedback, identical after reload (R01 screenshot)."
+coach-needs-you-X-010,3 re-execution,PASS,CONFIRMED,"P0. page.clock 23:59 IST 6 Dec -> Sunday 6 Dec All caught up; 00:01 -> Monday 7 Dec, 2 children (own data). Same flip as lane."
+coach-needs-you-X-020,3 re-execution,PASS,CONFIRMED,"P0. Needs you, Messages, Wrap up today, Follow-ups cards present on Today. Local e2e acceptance 10/10 etc. read from e2e-out summary, not rerun."
+coach-needs-you-X-009,3 re-execution,PASS,CONFIRMED,"Plural ""3 children need feedback"" on Today."
+coach-v3-nav-today-SC-005,3 re-execution,PASS,CONFIRMED,"Post glyph y 780-810, label y 814-827, no overlap."
+coach-v3-nav-today-Q7-001,3 re-execution,PASS,CONFIRMED,"Empty -> ""Enter what you need to follow up.""; abc -> ""Enter the due date as YYYY-MM-DD."""
+coach-needs-you-CP7.1-H,3 re-execution,FAIL,CONFIRMED,"Today shows Needs you with feedback only on my data; attendance appears as separate Wrap up card; v4 prototype has Needs you queue list (code shows list(q...) and 4.2-F3 Other queues). Defect screenshot is the prototype only, app side not pictured."
+coach-v3-nav-today-Q7-007,3 re-execution,FAIL,CONFIRMED,"Half-typed follow-up title is empty after reload, no notice (QA-DEF-5803)."
+coach-v3-screens-Q7-011,3 re-execution,FAIL,CONFIRMED,"Half-typed Add a student name lost after reload, lands on Today, no notice (QA-DEF-5803)."
+coach-v3-post-contract-Q7-012,3 re-execution,FAIL,CONFIRMED,"Two devices: A saves, B Save feedback changes greyed, no message (QA-DEF-5804)."
+coach-needs-you-CP7.1-P,3 re-execution,FAIL,CONFIRMED,"Coach-role staff assigned to batch: Today All caught up, Students 0 children + could not load, Families could not load with get_coach_families 403 (QA-DEF-5805, S2 fair)."
+coach-w5-tutor-extras-Q7-002,3 re-execution,PASS,CONFIRMED,"Raw errors: value out of range for type integer, workshops_title_check, date/time field value out of range (QA-DEF-5806). PASS with defect accepted; limits enforced."
+coach-w5-tutor-extras-Q7-001,3 re-execution,FAIL,CONFIRMED,"Workshop with 2020 start/end created (QA-DEF-5807). Defect screenshot column cites the all-empty image, not the 04-past-dates image."
+coach-v3-students-parity-SC-023,3 re-execution,BLOCKED,CONFIRMED,"Expected result is ""BUILD_LIST 12 13"", no measurable oracle; BLOCKED reason holds."
+coach-w1-families-SC-017,3 re-execution,BLOCKED,CONFIRMED,Real push needs a device subscription; reason holds.
+coach-v3-nav-today-SC-015,3 re-execution,NOT RUN,CONFIRMED,"Budget row; scenario text is the locked-acceptance run; reason allowed by rule, though runnable."
+coach-w1-families-Q7-002,3 re-execution,NOT RUN,CONFIRMED,"Budget row, runnable limits probe not reached; honest NOT RUN."
+coach-w5-tutor-extras-SC-027W,1 format/evidence,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot; PASS rests on local vitest only (9 passed in vitest/SC-027W.txt). Recommend keep PASS with screenshot waiver or mark NOT RUN for hosted.
+coach-w5-tutor-extras-SC-042Q,1 format/evidence,PASS,NOT CONFIRMED,needs_screenshot=yes but no screenshot; PASS rests on local vitest/e2e fixture runs. Same recommendation.
+coach-v3-topbar-today-tiles-Q7-009,3 not re-run,FAIL,COULD NOT CHECK,Same defect 5803; not re-run for tiles screen separately.
+coach-v3-menu-toast-Q7-011,3 not re-run,FAIL,COULD NOT CHECK,Same defect 5803; About you reload not re-run.

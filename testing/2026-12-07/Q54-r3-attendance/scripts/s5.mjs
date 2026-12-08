@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.getByRole('tab',{name:'Today',exact:true}).click(); await p.waitForTimeout(3000);
+ await p.getByRole('button',{name:/Open attendance for Weekday U14 at 19:00/}).click(); await p.waitForTimeout(4000); log(p.url()); log((await L.text(p,1500)).replace(/\n+/g,' | ')); log(JSON.stringify((await L.btns(p)).slice(0,25))); }

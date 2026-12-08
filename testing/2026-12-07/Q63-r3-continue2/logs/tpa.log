@@ -1,0 +1,5 @@
+START: Teaching path | Only you can see this for now. Parents do not see it yet. | In this web preview it is kept in this browser only; closing this browser tab clears it. | No teaching path yet | Describe how you teach | Trial requests
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Create my draft path (simulated AI)' })[22m 
+START: Teaching path | Only you can see this for now. Parents do not see it yet. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Draft (not approved) | Template draft (built from your words) | Continue editing draft
+after loop controls: []
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Create my draft path (simulated AI)' })[22m 

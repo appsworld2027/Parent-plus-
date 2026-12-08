@@ -1,0 +1,10 @@
+individual, no recipients: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, two students: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, blank note: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, note 10001 chars: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, random other-academy student: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, no recipients: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, two students: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, blank note: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, note 10001 chars: 400 {"code":"22023","details":null,"hint":null,"message":"Check observation details and selected students"}
+individual, random other-academy student: 400 {"code":"22023","details":null,"hint":null,"message":"Selected students changed; review recipients"}

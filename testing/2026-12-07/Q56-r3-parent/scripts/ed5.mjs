@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ const t=await L.text(page,12000); const a=t.indexOf('Held feedback'); log(t.slice(a,a+600).replace(/\n+/g,' / ')); const b=t.indexOf('Share to Parent'); log(t.slice(b,b+400).replace(/\n+/g,' / ')); }

@@ -1,0 +1,8 @@
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/q61src
+
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  14:07:18
+   Duration  239ms (transform 55%, tests 26%, import 14%, worker 4%)
+

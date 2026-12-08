@@ -1,0 +1,19 @@
+test_id,check,lane_status,review_verdict,note
+login-session-stability-X-020,re-execute (P0),PASS,CONFIRMED,Clock 23:59:30 IST 7 Dec to 00:01: Today header changes Monday 7 Dec to Tuesday 8 Dec after a tab switch; schedule after reload follows new day. Borderline: same run shows Schedule keeps 7 Dec selected and Add a class pre-fills 2026-12-07 (QA-DEF-6202); lane filed that on the P2 X-021 row.
+class-reminders-X-017,re-execute (P0),PASS,CONFIRMED,Captured request body: 23:59 IST gives 'class tomorrow at 16:00'; after 00:01 gives 'class today at 16:00' (nothing sent; answered locally).
+class-reminders-X-029,re-execute,PASS,CONFIRMED,Cancelled class shows Send notice to families and no Remind families button.
+class-reminders-X-030,re-execute,PASS,CONFIRMED,Class 23:00 IST: Remind button present at 22:59 and gone at 23:01 (fake clock).
+holiday-calendar-X-024,re-execute,PASS,CONFIRMED,Add 2027-01-26 then remove then reload: No holidays saved; no leftovers.
+schedule-changes-X-029,re-execute,PASS,CONFIRMED,End before start refused with 'Class end must be after its start.'
+cancel-reason-X-022,re-execute (QA-DEF-6201),FAIL,CONFIRMED,Focus stays on page root after opening Cancel panel; no dialog role; Escape leaves panel open; Tab goes Reason > Confirm > Keep class > Add a class (leaves panel).
+schedule-changes-X-018,re-execute (QA-DEF-6202),FAIL,CONFIRMED,After midnight with no reload Schedule still shows Mon 7 Dec selected and Add a class date is 2026-12-07.
+holiday-calendar-X-012,evidence (QA-DEF-6202),FAIL,CONFIRMED,Same defect; screenshots opened show stale selected day.
+holiday-calendar-X-020,re-execute (QA-DEF-6203),FAIL,CONFIRMED,Add holiday forced to 500 shows 'Could not save. That date may already be a holiday, or you have 100 saved.' and no reference.
+schedule-changes-X-011,re-execute (QA-DEF-6204),FAIL,CONFIRMED,Cancel with answer lost shows 'The class was not cancelled ... retry. Reference PP-...' and class stays Scheduled until reload (server had saved it).
+schedule-changes-SC-008,re-execute (QA-DEF-6205),FAIL,CONFIRMED,Mark day as holiday with cancel_class forced to 500: class stays Scheduled and no message anywhere.
+class-reminders-X-011,re-execute (QA-DEF-6206),FAIL,CONFIRMED,Lost answer after save: text 'The reminder could not be sent' plus 'The schedule change is saved' (wrong wording) and no reference; SQL shows the row was stored. The 409-on-retry part was not reproduced by me.
+class-reminders-X-009,re-execute (QA-DEF-6207),FAIL,CONFIRMED,Two devices tap Remind together: both show Reminder sent; SQL shows two identical rows 8 ms apart.
+class-announcements-CP12.3-D,reason judged,BLOCKED,CONFIRMED,Reason holds: needs a second connected parent during a preview.
+login-session-stability-X-016,reason judged,NOT RUN,CONFIRMED,Budget reason is of the allowed kind; row looked runnable so lane left coverage on the table.
+class-announcements-X-010,reason judged,NOT RUN,CONFIRMED,Budget reason of the allowed kind; real-midnight rows could not be run after the clock jump (plausible).
+class-reminders-X-022 etc (14 FAIL rows),check 1 format,FAIL,CONFIRMED,All 14 FAIL and the BLOCKED row have an empty status_reason column (reason is in actual_result). Minor format gap.

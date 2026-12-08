@@ -1,0 +1,1 @@
+export default async function({coach:page,L,log}){ await page.getByRole('tab',{name:'Post',exact:true}).click(); await page.waitForTimeout(3000); log(await L.text(page,3500)); log(JSON.stringify(await L.buttons(page))); await L.shot(page,'setup','post'); }

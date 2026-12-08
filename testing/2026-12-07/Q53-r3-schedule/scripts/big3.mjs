@@ -1,0 +1,9 @@
+import os from 'node:os';
+export default async function({S,L,log}){ const H=await import('./h.mjs?'+Date.now()); const page=S.big.page; log('load '+os.loadavg()[0].toFixed(2));
+ await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(800); const bb=page.getByRole('button',{name:'Batches',exact:true}); if(await bb.count()) await bb.click(); await page.waitForTimeout(1500);
+ let t=Date.now(); await page.getByRole('button',{name:'Open batch Q44 Big Batch 02',exact:true}).click(); await page.getByText('Make-up classes',{exact:true}).first().waitFor({timeout:60000}); await page.waitForFunction(()=>!/Loading…/.test(document.body.innerText),null,{timeout:60000}).catch(()=>{}); const tb=Date.now()-t; log('Batch 02 screen (make-up, repeat, venue, history, teaching path) usable: '+tb+' ms');
+ await H.shots(page,['makeup-classes-Q7-002','repeating-classes-Q7-004','venue-reschedule-history-Q7-002','teaching-path-X-021','class-instructor-X-019','class-announcements-X-023','class-reminders-X-019'],'01-big-batch02');
+ const tx=await L.text(page,100000); log('students shown in batch: '+(await page.getByRole('button',{name:/^View profile for/}).count())+' ; '+(tx.match(/\d+ students?/)||[''])[0]);
+ const A=page.getByLabel('Announcement text',{exact:true}); log('announce preview text: '+(tx.match(/\d+ (family|families) will be told[^\n]*/)||[''])[0]+' | '+(tx.match(/\d+ connected guardian[^\n]*/)||[''])[0]);
+ await page.getByLabel('Venue',{exact:true}).scrollIntoViewIfNeeded(); await page.getByLabel('Venue',{exact:true}).fill('Q53 hall (fictional)'); t=Date.now(); await page.getByRole('button',{name:'Save venue note'}).click(); await page.getByText('Venue note saved.').waitFor({timeout:20000}); log('venue note save confirm: '+(Date.now()-t)+' ms'); await H.shots(page,['venue-reschedule-history-Q7-002'],'02-venue-saved');
+}

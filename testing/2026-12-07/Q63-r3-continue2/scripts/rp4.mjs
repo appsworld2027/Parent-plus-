@@ -1,0 +1,4 @@
+export default async function({S,L,log,q}){ const H=await import('./h.mjs?'+Date.now()); const page=S.coach.page; await H.jump(page,'2027-02-11'); log((await L.lines(page,/Saturday U12|Sunrise/,6000)).slice(0,6).join('|')); const t=page.getByText(/Saturday U12/).last(); await t.scrollIntoViewIfNeeded().catch(()=>{}); await H.shots(page,['repeating-classes-SC-012'],'01-one-class-after-parallel-create');
+ await H.openBatch(page,'Sunrise Under-10'); await page.getByRole('button',{name:'Repeat a class weekly'}).click(); await page.waitForTimeout(500); await page.getByText('Preview first. Retrying creates no duplicates.').scrollIntoViewIfNeeded(); await H.shots(page,['repeating-classes-Q7-006'],'01-form-copy'); log('FORM: '+(await H.controls(page)).filter(x=>/Mon|Start|End|Room|Starting|Generate|Preview|Close/.test(x)).join(','));
+ const t2=(await L.text(page,20000)); const i=t2.indexOf('Repeat a class weekly'); log('COPY: '+t2.slice(i,i+500).split('\n').join(' | '));
+}

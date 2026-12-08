@@ -1,0 +1,25 @@
+status Not submitted
+all empty: 5 errs
+Phone number="000000001" -> errs=Enter a phone number with 10 digits.
+Phone number="00000000001" -> errs=none
+Phone number="0000000001" -> errs=none
+Phone number="+910000000001" -> errs=none
+Phone number="00000 00001" -> errs=none
+Phone number="abcdefghij" -> errs=Enter a phone number with 10 digits.
+Phone number="" -> errs=Enter a phone number with 10 digits.
+Phone number="+91 90000 59051" -> errs=none
+Phone number="90000 59052" -> errs=none
+About you="aaaaaaaaaaaaaaaaaaaa" -> errs=none
+About you="aaaaaaaaaaaaaaaaaaa" -> errs=Write at least 20 characters about yourself.
+About you="" -> errs=Write at least 20 characters about yourself.
+About you="I teach clay to small groups  -> errs=none
+About you="<script>alert(1)</script> pad -> errs=none
+Years of experience="0" -> errs=none
+Years of experience="60" -> errs=none
+Years of experience="61" -> errs=Enter years of experience as a whole number.
+Years of experience="-1" -> errs=Enter years of experience as a whole number.
+Years of experience="2.5" -> errs=Enter years of experience as a whole number.
+Years of experience="ten" -> errs=Enter years of experience as a whole number.
+Years of experience="" -> errs=Enter years of experience as a whole number.
+Years of experience="5" -> errs=none
+valid full save: errs=0

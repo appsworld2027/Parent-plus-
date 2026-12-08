@@ -1,0 +1,5 @@
+import {openSched as openAtt} from './h6.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); const ev=[]; const T=()=>new Date().toISOString().slice(14,23);
+ p.on('request',r=>{ if(r.method()==='POST'&&/save_class/.test(r.url())) ev.push(T()+' REQ '+r.url().replace(/^.*rpc\//,'')); }); p.on('response',async r=>{ if(/save_class/.test(r.url())) ev.push(T()+' RES '+r.status()+' '+((await r.text().catch(()=>''))||'').slice(0,160)); }); p.on('requestfailed',r=>{ if(/save_class/.test(r.url())) ev.push(T()+' FAIL '+r.failure()?.errorText); });
+ await openAtt(p,'17:30'); const m=p.getByRole('button',{name:'Mark all present'}); await m.click(); await p.waitForTimeout(500);
+ await p.getByRole('button',{name:'Save attendance to class'}).click(); await p.waitForTimeout(12000); log(ev.join('\n')); log((await L.text(p,2500)).split('\n').filter(l=>/saved|Present:|error|wait|could|Reference|Saving/i.test(l)).slice(0,4).join(' / ')); await L.shot(p,'smart-attendance-defaults-X-006','01-1730-single-save'); }

@@ -1,0 +1,6 @@
+RESTORE@401: Class sessions and repeating plans | The schedule change is saved, but 1 notice could not be sent.
+REMIND@401: The reminder could not be sent. Use "Send notice to families" to retry. | Class sessions and repeating plans | The schedule change is saved, but 1 notice could not be sent.
+INSTR@401: The class save could not be confirmed. Keep your entries and retry. Once attendance is recorded, class times are protected. Reference: PP-I8SG7A-5
+12:16:39.013 DONE 401 /rest/v1/rpc/save_class_session {"code":"PGRST301","message":"JWT expired"}
+12:16:48.385 DONE 401 /rest/v1/rpc/post_batch_announcement {"code":"PGRST301","message":"JWT expired"}
+12:16:52.278 DONE 401 /rest/v1/rpc/save_class_session {"code":"PGRST301","message":"JWT expired"}

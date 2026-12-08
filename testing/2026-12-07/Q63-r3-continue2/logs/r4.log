@@ -1,0 +1,5 @@
+retry preview => Generate up to | Preview dates | Close
+after retry create: 1 class will be created
+sessions in Saturday U12: 200 [{"starts_at":"2026-12-14T11:30:00+00:00","status":"scheduled"}, 
+ {"starts_at":"2026-12-28T11:30:00+00:00","status":"scheduled"}]
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Repeat a class weekly' })[22m 

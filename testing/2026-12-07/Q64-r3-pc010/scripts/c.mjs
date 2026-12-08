@@ -1,0 +1,11 @@
+import fs from 'node:fs'; import * as L from './lib.mjs';
+const log=(...a)=>console.log(...a); const sh=L.shared(); const ID='trial-requests-X-001';
+const {browser,ctx,page}=await L.open(); page.setDefaultTimeout(30000);
+const errs=[]; page.on('console',m=>{ if(m.type()==='error') errs.push(m.text().slice(0,120)); });
+await L.signInPw(page,sh.coach.email,sh.coach.password,'coach'); log('signed in; today visible');
+await ctx.storageState({path:'/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q64/coach-state.json'}).catch(()=>{});
+await L.menu(page,'Trials'); await page.waitForTimeout(3500);
+const t=await L.text(page,200000); const i=t.indexOf('Trial requests from your page'); log(t.slice(i,i+2500).replace(/\n+/g,' | '));
+await L.shot(page,ID,'02-inbox');
+const btn=await page.locator('[aria-label*="q64"]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))); log(JSON.stringify(btn));
+await browser.close();

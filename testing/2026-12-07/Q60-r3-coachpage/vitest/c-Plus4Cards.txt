@@ -1,0 +1,24 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/Plus4Cards.test.tsx > coach page card > CP-01 starts Off, with no link and a Share button; the label is Activity, never Sport 23ms
+ ✓ tests/component/Plus4Cards.test.tsx > coach page card > CP-02 an unverified coach is told to get verified first and is offered Profile 8ms
+ ✓ tests/component/Plus4Cards.test.tsx > coach page card > CP-09 a shared page shows its link and a Stop sharing button 7ms
+ ✓ tests/component/Plus4Cards.test.tsx > coach page card > CP-12 while loading it says so and offers nothing to tap 1ms
+ ✓ tests/component/Plus4Cards.test.tsx > public coach page > CP-07 shows only the whitelisted content 3ms
+ ✓ tests/component/Plus4Cards.test.tsx > public coach page > CP-08 an unavailable page gives one plain message with no detail 2ms
+ ✓ tests/component/Plus4Cards.test.tsx > public coach page > CP-08 a failed load is a retryable message, not "not available" 1ms
+ ✓ tests/component/Plus4Cards.test.tsx > public coach page > the link path accepts exactly a 64-character token 1ms
+ ✓ tests/component/Plus4Cards.test.tsx > My Week view > MW-02/03 both academies are shown by name, a clash is flagged, a cancelled class is marked 22ms
+ ✓ tests/component/Plus4Cards.test.tsx > My Week view > MW-04 a failed academy is named with Retry, and the rest still shows 3ms
+ ✓ tests/component/Plus4Cards.test.tsx > My Week view > MW-06 an empty week says so; loading says loading 3ms
+ ✓ tests/component/Plus4Cards.test.tsx > fee plan helper > FP-01 shows the proposal and says nothing is saved 9ms
+ ✓ tests/component/Plus4Cards.test.tsx > fee plan helper > FP-05 an invalid amount shows a plain message and no proposal 4ms
+ ✓ tests/component/Plus4Cards.test.tsx > fee plan helper > FP-05 no amount yet gives guidance, not an error 3ms
+ ✓ tests/component/Plus4Cards.test.tsx > unwell entry > is a single closed button until the coach opens it (no accidental cancellations) 1ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  16:33:20
+   Duration  901ms (import 44%, transform 43%, tests 12%)
+

@@ -1,0 +1,1 @@
+export default async function({parent:page,log}){ log(await page.evaluate(()=>JSON.stringify(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k).length,sessionStorage.getItem(k).slice(0,30).replace(/[A-Za-z0-9_-]{25,}/g,'XXX')])))); log(await page.evaluate(()=>JSON.stringify(Object.keys(localStorage).map(k=>[k,localStorage.getItem(k).length])))); }

@@ -1,0 +1,4 @@
+import * as H from './h5.mjs';
+export default async function({pages,L,log,q}){ const page=pages.coach2;
+  await page.getByRole('button',{name:'Refresh Parent requests'}).first().click(); await page.waitForTimeout(3500); const t=await H.text(page,6000); const i=t.indexOf("Parent’s child"); log('request: '+(i>=0?t.slice(i-100,i+200):t.slice(0,300)).replace(/\n/g,' | ')); log(JSON.stringify((await H.btns(page)).filter(b=>/reject|approve|verified/i.test(b)))); await H.shotAt(page,'coach-w1-families-SC-016','02-coach-sees-wrong-child','Parent’s child'); 
+  await page.getByRole('button',{name:/Reject/}).first().click(); await page.waitForTimeout(3500); log('after reject: '+(await H.text(page,6000)).split('\n').filter(l=>/reject|released|unavailable/i.test(l)).slice(0,4).join(' | ')); await H.shotAt(page,'coach-w1-families-SC-016','03-coach-rejected','Connection rejected'); await H.shot(page,'coach-w1-families-SC-020','02-row191-rejected'); }

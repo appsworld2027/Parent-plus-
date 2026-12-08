@@ -1,0 +1,5 @@
+import * as H from './h5.mjs'; import fs from 'node:fs';
+export default async function({parent:page,L,log,q}){ const code=fs.readFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q58/code2.txt','utf8').trim();
+  await page.getByRole('button',{name:'Close',exact:true}).click({timeout:1500}).catch(()=>{}); await page.getByRole('button',{name:'Connect a coach',exact:true}).click().catch(()=>{});
+  await page.getByLabel('Child receiving this feedback',{exact:true}).selectOption({label:'Ria Q58 Test'}); await page.getByLabel('Coach invitation code',{exact:true}).fill(code); await page.getByRole('button',{name:'Review coach invitation',exact:true}).click(); await page.waitForTimeout(5000);
+  await page.getByRole('checkbox',{name:'This is the right coach and child',exact:true}).click(); await page.getByRole('button',{name:'Request coach approval',exact:true}).click(); await page.getByText(/Connection request sent\./).waitFor({timeout:30000}); log('claim for Ria sent'); await H.shot(page,'coach-w1-families-SC-017','01-parent-waiting-approval'); log((await H.text(page,9000)).split('\n').filter(l=>/Waiting|approval/i.test(l)).slice(0,3).join('|')); }

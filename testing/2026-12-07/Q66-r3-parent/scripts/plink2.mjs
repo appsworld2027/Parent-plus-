@@ -1,0 +1,20 @@
+// FIX-6101: existing parent account (q.r) opens invite link q.tag signed out, signs in; Connect must open prefilled. q.child = child (added if no child yet); q.claim=1 requests approval
+import fs from 'node:fs';
+export default async function({browser,L,log,q}){
+  const id='FIX-6101'; const r=q.get('r'); const inv=JSON.parse(fs.readFileSync(`/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q66/invite-${q.get('tag')}.json`,'utf8'));
+  const ctx=await L.newCtx(browser); const page=await ctx.newPage(); const urls=[]; page.on('framenavigated',f=>{ if(f===page.mainFrame()) urls.push(f.url().replace(/invite=[0-9a-f]+/,'invite=<CODE>')); });
+  await page.goto(L.BASE+'/parent#invite='+inv.code,{waitUntil:'networkidle'}); await page.waitForTimeout(1200);
+  log('opened link: hash="'+await page.evaluate(()=>location.hash)+'" nav urls='+JSON.stringify(urls.map(u=>u.replace(L.BASE,''))));
+  await page.getByLabel('Email address',{exact:true}).fill(L.emailFor(r)); await page.getByLabel('Password',{exact:true}).fill(L.PW);
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await page.getByLabel('Coach invitation code',{exact:true}).or(page.getByLabel('Family name',{exact:true})).waitFor({timeout:90000});
+  if(await page.getByLabel('Family name',{exact:true}).count()){ log('no family yet; creating'); await page.getByLabel('Your parent name',{exact:true}).fill(q.get('who')||'Meera Test'); await page.getByLabel('Family name',{exact:true}).fill('Q66 Test family '+r); await page.getByRole('button',{name:'Create my family workspace',exact:true}).click(); await page.getByLabel('Coach invitation code',{exact:true}).waitFor({timeout:90000}); }
+  const val=await page.getByLabel('Coach invitation code',{exact:true}).inputValue(); log('Connect opened by itself, code filled with full code: '+(val===inv.code)+'; notice: '+(await L.text(page,3000)).split('\n').filter(l=>/filled in/.test(l)).join(''));
+  log('key consumed: '+!(await page.evaluate(()=>sessionStorage.getItem('parentplus.invite-link.v1')))+' URL '+page.url().replace(L.BASE,'')); await page.waitForTimeout(2500); await L.shot(page,id,'03-connect-prefilled-'+r);
+  if(!(await page.getByLabel('Child receiving this feedback',{exact:true}).locator('option').count()>1)){ log('no child yet: adding in sheet'); await page.getByRole('button',{name:'Add a different child',exact:true}).click(); await page.waitForTimeout(1500); await L.shot(page,id,'03a-add-child-form'); log('form: '+JSON.stringify(await L.buttons(page))); await page.getByLabel('New child name',{exact:true}).fill(q.get('child')); await page.getByRole('button',{name:'Save child and continue',exact:true}).click(); await page.waitForTimeout(7000); await L.shot(page,id,'03b-child-added-'+r); log('after child: '+(await L.text(page,3000)).split('\n').filter(l=>/invitation|code|Choose|child/i.test(l)).slice(0,10).join(' | ')+' | code still filled='+((await page.getByLabel('Coach invitation code',{exact:true}).inputValue().catch(()=>''))===inv.code)); }
+  log('child options: '+JSON.stringify(await page.getByLabel('Child receiving this feedback',{exact:true}).locator('option').allInnerTexts().catch(()=>[])));
+  if(q.get('claim')){ await page.getByLabel('Child receiving this feedback',{exact:true}).selectOption({label:q.get('child')}).catch(e=>log('select err '+e.message.slice(0,80)));
+    await page.getByRole('button',{name:'Review coach invitation',exact:true}).click(); await page.waitForTimeout(6000); log('review: '+(await L.text(page,3500)).split('\n').filter(l=>/Coach student|right coach|could|not |email/i.test(l)).join(' | ')); await L.shot(page,id,'04-review-'+r);
+    const cb=page.getByRole('checkbox',{name:'This is the right coach and child',exact:true}); if(await cb.count()){ await cb.click(); await page.getByRole('button',{name:'Request coach approval',exact:true}).click(); await page.waitForTimeout(6000); log('claim: '+(await L.text(page,3000)).split('\n').filter(l=>/Connection request sent|could not|approval/i.test(l)).join(' | ')); await L.shot(page,id,'05-requested-'+r); } }
+  await ctx.close();
+}

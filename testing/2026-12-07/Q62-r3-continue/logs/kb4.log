@@ -1,0 +1,11 @@
+restore btn via Tab true n=23 outline=solid 2px rgb(255, 210, 63)
+after restore: Saturday U12 | Next: Sat, 12 Dec 10:00 | S | Sunrise Under-10 | Next: Mon, 7 Dec 23:00 | Wed, 9 Dec | S | Sunrise Under-10 | 16:00–17:00 · Studio A · 3 children | Scheduled | Instructor: Anil Instructor Test | Attendance for Sunrise Under-10 at 16:00 | Edit class Sunrise Under-10 at 16:00 | Remind families about Sunrise Under-10 at 16:00 | Cancel class Sunrise Under-10 at 16:00 | Add a class | Repeating schedule | Holidays | Jump to a date | Thoughtful teaching starts with the little things. | ⌂ | Today
+focus: undefined
+Holidays btn true
+holiday date field via Tab true Jump to a date > Note to families (optional, up to 200 characters) > Mark this day as a holiday > Holiday date
+next: Holiday name
+Add holiday via Tab true Add holiday
+after add: Holidays | Holidays | Marking Wed, 9 Dec as a holiday cancels its scheduled classes and tells families. | Mark this day as a holiday | Your holidays | Holiday added. | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25
+focus: undefined
+14:22:54.196 REQ POST /rest/v1/rpc/add_academy_holiday {"target_academy":"227e1005-8ea4-4bbc-864e-b2cd4b8b84fd","on_in":"2026-12-25","name_in":"Christmas (fictional Q62)"}
+14:22:54.522 DONE 200 /rest/v1/rpc/add_academy_holiday "d72de710-bc61-4a86-814f-6e015269ab71"

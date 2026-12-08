@@ -1,0 +1,1 @@
+export default async function({parent:page,L,log}){ await page.goto(L.BASE+'/parent',{waitUntil:'domcontentloaded'}); await page.getByRole('button',{name:'Add a child',exact:true}).first().waitFor({timeout:40000}); await page.waitForTimeout(2500); log(JSON.stringify(await page.getByRole('tab',{name:/^Choose child /}).evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))))); }

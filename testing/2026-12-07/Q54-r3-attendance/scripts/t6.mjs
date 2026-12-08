@@ -1,0 +1,6 @@
+export default async function({getPage,L,log}){ const page=await getPage('coach2');
+ await page.route('**/rest/v1/attendance*',r=>r.abort()); await page.route('**/rest/v1/class_sessions*',r=>r.abort());
+ await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(1200); await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(6000);
+ const t=await L.text(page,6000); log('has Not available: '+/Not available/.test(t)+' ; tile btns: '+JSON.stringify((await L.btns(page)).filter(x=>/Attendance|Fees|Children/.test(x)))); log(t.split('\n').filter(l=>/Not available|could not|Attendance|Refresh|Retry/i.test(l)).join(' / ').slice(0,500));
+ await page.evaluate(()=>window.scrollTo(0,0)); await L.shot(page,'attendance-tile-safety-badges-SC-003','02-failed-load-both-routes');
+ await page.unroute('**/rest/v1/attendance*'); await page.unroute('**/rest/v1/class_sessions*'); await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(1000); await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(4000); log('restored: '+JSON.stringify((await L.btns(page)).filter(x=>/^Attendance/.test(x)))); }

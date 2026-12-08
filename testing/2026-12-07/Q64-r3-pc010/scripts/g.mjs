@@ -1,0 +1,12 @@
+import * as L from './lib.mjs'; import * as T from './tl.mjs';
+const log=(...a)=>console.log(...a); const sh=L.shared(); const ID='trial-requests-X-001';
+const {browser,page}=await L.open(); page.setDefaultTimeout(30000);
+await L.signInPw(page,sh.coach.email,sh.coach.password,'coach');
+await L.menu(page,'Trials'); await page.waitForTimeout(3500);
+const m=page.getByRole('button',{name:'Move q64 Visitor Ria Test to Trial requests'}); await m.scrollIntoViewIfNeeded(); await m.click(); await page.waitForTimeout(4000);
+log('Ria notice:',await page.getByText(/q64 Visitor Ria Test is now in Trial requests/).count(),'| move btn left:',await page.getByRole('button',{name:'Move q64 Visitor Ria Test to Trial requests'}).count());
+await T.toBatch(page);
+const c=await T.card(page); const lines=c.split('\n'); const idx=lines.map((l,i)=>/q64/.test(l)?i:-1).filter(i=>i>=0);
+log('card q64 lines:',idx.map(i=>lines.slice(i,i+4).join(' / ')).join(' || ').slice(0,900));
+const el=page.getByText(/q64 Legacy Aarav Test/).first(); await el.scrollIntoViewIfNeeded(); await L.shot(page,ID,'06-batch-card-new-request');
+await browser.close();

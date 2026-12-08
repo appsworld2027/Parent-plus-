@@ -1,0 +1,5 @@
+import * as H from './h5.mjs'; import fs from 'node:fs';
+export default async function({pages,L,log,q}){ const page=pages.coach2; const kid=q.get('k')||'Ria Q58 Test'; const mail=q.get('m')||L.emailFor('parent');
+  await page.getByRole('button',{name:'‹ All families'}).click({timeout:1500}).catch(()=>{}); await page.waitForTimeout(1500); await page.getByRole('button',{name:`Invite ${kid}'s family`}).click(); await page.waitForTimeout(2500); log((await H.text(page,2500)).replace(/\n/g,' | ').slice(60,700)); log(JSON.stringify((await H.btns(page)).slice(0,14))); await H.shot(page,q.get('id')||'setup','invite-screen');
+  await page.getByLabel('Invitation guardian email',{exact:true}).fill(mail); await page.getByRole('checkbox',{name:/I checked/}).click(); await page.getByRole('button',{name:'Create Parent invitation',exact:true}).click();
+  const code=page.getByLabel('Parent invitation code',{exact:true}); await code.waitFor({timeout:30000}); fs.writeFileSync('/tmp/claude-0/s/934626150196/scratchpad/r3/creds/Q58/code2.txt',(await code.innerText()).trim()); log('code created'); await H.shot(page,q.get('id')||'setup','invite-created'); }

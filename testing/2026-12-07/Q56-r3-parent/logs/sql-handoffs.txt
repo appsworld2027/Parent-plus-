@@ -1,0 +1,1 @@
+12:45Z select id, state, observation_id from parent_feedback_handoffs where academy_id='561163d0-...' -> 3 rows, all state available_to_parent, one per observation (coil, pot, glaze); the coil row still holds the revision-1 note after revision 2 was saved. parent_signals for the class: 1 row (running_late); feedback_reactions for the coil handoff: 1 row (will_try).

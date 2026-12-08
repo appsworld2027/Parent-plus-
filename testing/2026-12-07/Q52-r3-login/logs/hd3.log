@@ -1,0 +1,14 @@
+hd-add-2: Holiday added. | Add holiday || listed=1
+hd-add-1: Holiday added. | Add holiday || listed=2
+hd-impossible: Holiday added. | Enter the date as YYYY-MM-DD, for example 2026-12-24. | Add holiday || listed=2
+hd-blank-name: Holiday added. | Enter a name for the holiday. | Add holiday || listed=2
+hd-61: Holiday added. | Add holiday || listed=3
+hd-60: Holiday added. | Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=3
+hd-duplicate: Holiday added. | Could not save. That date may already be a holiday, or you have 100 saved. | Add holiday || listed=3
+hd-xss: Holiday added. | Add holiday || listed=4
+hd-long-5000: Holiday added. | Add holiday || listed=5
+hd-dbl-requests: 1
+hd-remove-btns: 6
+hd-remove-1: Removed Fictional Early break Q52. | Add holiday || listed=5 removed=Remove Fictional Early break Q52 2027-02-10
+hd-remove-2-gone-ui: true
+ERR page.evaluate: TypeError: Cannot read properties of undefined (reading 'k')     at eval (eval at evaluate (:370:30), <anonymous>:1:162)     at UtilityScript.evaluate (<anonymous>:372:16)     at UtilityScript.<anonymous> (<anonymous>:1:44)

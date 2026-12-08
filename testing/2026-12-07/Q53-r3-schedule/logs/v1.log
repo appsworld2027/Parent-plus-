@@ -1,0 +1,5 @@
+venue 201 rent 0: 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | Venue and rent | Keep the venue to 200 characters or fewer. | Save venue note | Rental end date (optional) | Save rental end | Clear rental end | Only you can see this for now. Parents do not see it yet.
+venue 200 rent 300: 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | Venue and rent | Venue note saved. | Save venue note | Rental end date (optional) | Save rental end | Clear rental end | Only you can see this for now. Parents do not see it yet.
+venue 0 rent 301: 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | Venue and rent | Keep the rent or booking note to 300 characters or fewer. | Save venue note | Rental end date (optional) | Save rental end | Clear rental end | Only you can see this for now. Parents do not see it yet.
+12:00:51.505 REQ POST /rest/v1/rpc/save_venue_note {"target_batch":"59f0cac5-7510-4872-8c26-bf9ab51d1440","venue_in":"VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV
+12:00:53.145 DONE 200 /rest/v1/rpc/save_venue_note true

@@ -1,0 +1,1 @@
+export default async function({S,L,log}){ const H=await import('./h.mjs?'+Date.now()); const page=S.coach.page; await page.getByRole('button',{name:'Repeat a class weekly'}).click(); await page.waitForTimeout(1500); log(JSON.stringify((await H.controls(page)).slice(20)).slice(0,1800)); }

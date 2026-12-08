@@ -1,0 +1,5 @@
+SC-009 lookup fails => Preview dates | Close | Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | No missed classes to make up. | Make-up requests | Private to you. A make-up does not
+sessions created after failed lookup (write requests) = 0
+preview => Preview dates | 3 classes will be created | 2026-12-14 · 17:00 to 18:00 | 2026-12-21 · 17:00 to 18:00 | 2026-12-28 · 17:00 to 18:00 | Create 3 classes | Close | Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | No m
+SC-008 after create: 2 classes created in Saturday U12. 1 could not be saved: Could not save a class.. Preview again to add only the missing ones.
+form open? 1

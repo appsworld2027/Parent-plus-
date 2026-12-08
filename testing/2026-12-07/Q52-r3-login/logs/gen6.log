@@ -1,0 +1,4 @@
+ai-create-429: Coach space | Parent space | ! Workspace needs attention | Your academy could not be saved. Your entries are still here; try again. Reference: PP-PCN1YQ-1 | Dismiss | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next mo | name kept=Fictional R3 Q52 Rate Studio
+ai-rpc-101: 404 {"code":"PGRST202","details":"Searched for the function public.create_academy with parameters p_name, p_owner_name or with a single unnamed json/jsonb parameter, but no matches were found in the schem
+hdrkeys: a,k
+ai-rpc-spaces: 404 {"code":"PGRST202","details":"Searched for the function public.create_academy with parameters p_name, p_owner_name or with a single unnamed json/jsonb parameter, but no matches were found in the schem

@@ -1,0 +1,11 @@
+clear override: 200 true
+stored: 200 [{"instructor":null}]
+parallel publish: 200 7 || 200 6
+versions now: "version":7
+width 320x568: scrollWidth 320 innerWidth 320
+width 390x844: scrollWidth 390 innerWidth 390
+width 768x1024: scrollWidth 768 innerWidth 768
+width 1440x900: scrollWidth 1440 innerWidth 1440
+width 844x390: scrollWidth 844 innerWidth 844
+state buttons: continue=0 describe=1
+console errors/warnings: 0 
