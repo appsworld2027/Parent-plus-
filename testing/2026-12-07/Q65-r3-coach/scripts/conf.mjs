@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ await page.getByRole('button',{name:/Confirm fee save/}).click(); await page.waitForTimeout(6000); log((await L.text(page,2500)).replace(/\n/g,' | ')); }
