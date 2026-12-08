@@ -117,3 +117,8 @@ Still unsettled: automatic reach to families vs coach taps send; make-up eligibi
   - QA-PC-010: "Add <child> to a batch as a trial request". Merged in #395.
   - QA-PC-011: a tap-to-open invite link (`/parent#invite=<same 64-hex code>`, carried in the URL fragment, stripped before sign-in) instead of a short code. Entropy, single use, 48 h expiry, guardian email and coach approval are unchanged. Merged in #398. A short code would be a C9 follow-up only if asked.
   - QA-PC-012: Parent Home leads with From coaches and Today's class; attendance and messages fold into the child card. This deviates from Aurora. Merged in #394.
+
+## Founder decision, 7 Dec 2026: a family-confirmed trial keeps its seat (G6 finding F3)
+- **Decision (founder-approved, not provisional):** the founder approved all five G6 recommendations in chat on 7 Dec 2026 ("Go ahead with all 5 Recommendation"). For F3: a trial the family confirmed (status Accepted, or an offered waitlist seat, with the family's yes logged) keeps its seat until the coach enrols, declines or cancels it. It no longer silently stops counting after 48 hours. Unanswered holds still expire after 48 hours, as before.
+- **Why:** after 48 hours the database still kept the confirmed request open but stopped counting its seat, so a second family could be accepted into the same place and enrolling the first child then failed with "No seat is free".
+- **Built in:** candidate `supabase/candidates/202612070700_trial_confirmed_hold.sql` (P121, NOT applied; P28 applies after review) and the screen rule in `src/trials/seats.ts` ("Seat kept: the family confirmed. Enrol or cancel to free it.").
