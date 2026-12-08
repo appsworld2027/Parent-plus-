@@ -57,6 +57,8 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 
 **DONE 7 Dec ~23:00 UTC, applied and read back (see the DATABASE_CHANGES apply record). #156 closed; #420 (CI timeout 25 min) and #422 (SI-09 contract) opened; P121 started on F3 and coach class names.** **Checkpoint (P28, 7 Dec ~22:50 UTC, before hosted changes):** on parentplus-dev ONLY, apply in this order and read each back: 202612070300_trial_p116, 0310_observation_draft_author_only, 0320_staff_coach_read, 0330_staff_admin_read, 0400_parent_fee_invoices, 0600_staff_coach_attendance_writes, 0610_staff_coach_announcements. Pre-check (read-only): none of the new functions exist; the trial_enrol_seat_guard body has the 061300 fix (md5 3363646b…); decide_trial_request md5 a22f11a3…; save_class_attendance_checked md5 33a02147…; post_batch_announcement md5 4fe3afb8…. Rollback: each candidate's ROLLBACK note in DATABASE_CHANGES.
 
+**DONE 8 Dec ~00:47 UTC, applied and read back. Merged 8 Dec: #424, #425, #426, #427; #421 is back with P122 (staff policies must also use the set form).** **Checkpoint (P28, 8 Dec ~00:45 UTC, before a hosted change):** apply 202612070700_trial_confirmed_hold (G6 F3, founder decision of 7 Dec; #426 merged, review PASS) to parentplus-dev only. Pre-check: the hosted trial_seats_free body equals the candidate base except the F3 condition (md5 baad0c7a…). Rollback: the trial_seats_free body from 202612051500.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
