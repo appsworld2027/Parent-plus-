@@ -1,0 +1,15 @@
+Home top 1280x800: 19 targets, 0 under 24px
+axe Home: label-content-name-mismatch:serious:6, landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:30
+Parent Week 1280x800: 14 targets, 0 under 24px
+axe Parent Week: label-content-name-mismatch:serious:5, landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:12
+Parent Together 1280x800: 16 targets, 0 under 24px
+axe Parent Together: label-content-name-mismatch:serious:5, landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:18
+Parent Explore 1280x800: 16 targets, 0 under 24px
+axe Parent Explore: label-content-name-mismatch:serious:5, landmark-one-main:moderate:1, page-has-heading-one:moderate:1, region:moderate:11
+Connect sheet 1280x800: 20 targets, 0 under 24px
+axe Connect sheet: aria-dialog-name:serious:1, label-content-name-mismatch:serious:5, region:moderate:11
+Add child sheet 1280x800: 28 targets, 0 under 24px
+axe Add child sheet: aria-dialog-name:serious:1, label-content-name-mismatch:serious:6, region:moderate:30
+radios before tap: true,false,false,false,false,false
+radios after tapping sky: false,false,true,false,false,false
+radiogroup accessible name: ["Choose their colour"]

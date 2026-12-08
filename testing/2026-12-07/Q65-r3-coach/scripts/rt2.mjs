@@ -1,0 +1,3 @@
+export default async function({page,L,log,q}){ const ev=[]; const T0=Date.now(); page.on('response',async r=>{ if(/supabase\.co/.test(r.url())&&r.request().method()!=='OPTIONS') ev.push((Date.now()-T0)+'ms '+r.status()+' '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,100)+' '+((await r.text().catch(()=>''))||'').slice(0,100)); });
+ page.on('requestfailed',r=>ev.push((Date.now()-T0)+'ms FAILED '+r.url().replace(/^https:\/\/[^/]+\//,'').slice(0,100)+' '+r.failure()?.errorText));
+ await page.getByRole('button',{name:'Retry',exact:true}).click(); await page.waitForTimeout(25000); log(ev.join('\n')); log((await L.text(page,500)).replace(/\n/g,' | ').slice(0,200)); }

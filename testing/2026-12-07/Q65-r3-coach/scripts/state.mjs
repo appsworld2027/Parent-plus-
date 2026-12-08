@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ log(page.url()); log((await L.text(page,2500)).replace(/\n/g,' | ')); log(JSON.stringify((await L.buttons(page)).slice(0,40))); await L.shot(page,'state',q.get('n')||'x'); }

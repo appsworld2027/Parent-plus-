@@ -1,0 +1,2 @@
+export default async function({page,L,log,q}){ await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(3000); await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(6000);
+ const b=page.getByRole('button',{name:'Attendance for Q65 Clay A at 00:30'}); log('disabled='+await b.getAttribute('aria-disabled')+' '+await b.isDisabled()); await b.click(); await page.waitForTimeout(6000); log((await L.text(page,500)).replace(/\n/g,' | ').slice(0,300)); }
