@@ -1,4 +1,5 @@
 import { supabase } from '../auth/client';
+import { batchNames } from '../staff/staffBatches';
 import type { Invoice } from '../fees/model';
 import { allMonthInvoices } from '../fees/service';
 import type { ClassSession } from '../classes/model';
@@ -35,7 +36,8 @@ export async function loadTodayHeader(academyId: string, timezone: string, month
   const classes = async () => {
     const [s, b] = await Promise.all([
       supabase!.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academyId).eq('status', 'scheduled').gte('starts_at', now.toISOString()).order('starts_at').limit(1),
-      supabase!.from('batches').select('id,name').eq('academy_id', academyId),
+      // P121: a Coach reads names through staff_batch_list (a refusal marks the tile failed); owner and admin keep the table read.
+      batchNames(academyId, () => supabase!.from('batches').select('id,name').eq('academy_id', academyId)),
     ]);
     if (s.error) throw s.error;
     if (b.error) throw b.error;

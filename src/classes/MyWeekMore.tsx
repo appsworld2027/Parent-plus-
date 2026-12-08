@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { loadStaffBatches } from '../staff/staffBatches';
 import type { MenuRole } from '../ui/menuRows';
 import { VenueNoteCard } from './VenueCards';
 import { UnwellCard } from './UnwellCard';
@@ -12,14 +13,17 @@ import { UnwellCard } from './UnwellCard';
 // UnwellCard. A Coach (staff) sees neither, the same rule as Today. "Add your own slot" already sits inside My Week (MyWeekCard).
 export type VenueBatch = { id: string; name: string; archived_at: string | null };
 export type LoadBatches = (academy: string) => Promise<VenueBatch[]>;
-const liveBatches: LoadBatches = async academy => {
+export const liveVenueBatches: LoadBatches = async academy => {
   if (!supabase) throw new Error('Client unavailable');
+  // P121: a Coach reads names through staff_batch_list (live batches only; a refusal throws); owner and admin keep the table read.
+  const coach = await loadStaffBatches(academy);
+  if (coach) return coach.map(b => ({ id: b.id, name: b.name, archived_at: null }));
   const r = await supabase.from('batches').select('id,name,archived_at').eq('academy_id', academy).order('name');
   if (r.error) throw r.error;
   return (r.data ?? []) as VenueBatch[];
 };
 
-export function MyWeekMore({ academy, today, role, onChanged, loadBatches = liveBatches }: {
+export function MyWeekMore({ academy, today, role, onChanged, loadBatches = liveVenueBatches }: {
   academy: { id: string; timezone: string }; today: string; role: MenuRole; onChanged?: () => void; loadBatches?: LoadBatches;
 }) {
   const [open, setOpen] = useState(false), [batches, setBatches] = useState<VenueBatch[] | null>(null), [failed, setFailed] = useState(false);

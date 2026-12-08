@@ -357,7 +357,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
-          {auth.academy && <VisitorRequestsCard />}
+          {auth.academy && <VisitorRequestsCard academy={auth.academy.id} />}
           <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
           <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
         </> : menuView === 'staff' ? <>
