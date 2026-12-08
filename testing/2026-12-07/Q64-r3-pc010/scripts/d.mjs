@@ -1,0 +1,31 @@
+import fs from 'node:fs'; import * as L from './lib.mjs';
+const log=(...a)=>console.log(...a); const sh=L.shared(); const ID='trial-requests-X-001';
+const {browser,ctx,page}=await L.open(); page.setDefaultTimeout(30000);
+const opened=[]; ctx.on('page',p=>opened.push(p.url())); await page.addInitScript(()=>{ const o=window.open; window.__opens=[]; window.open=(u,...a)=>{ window.__opens.push(String(u)); return null; }; });
+await L.signInPw(page,sh.coach.email,sh.coach.password,'coach');
+await L.menu(page,'Trials'); await page.waitForTimeout(3500);
+const sect=async()=>{ const t=await L.text(page,200000); const i=t.indexOf('q64 Visitor Ria Test'); return t.slice(Math.max(0,i-30),i+1400).replace(/\n+/g,' | '); };
+const bn=page.getByRole('button',{name:'Add q64 Legacy Aarav Test to a batch as a trial request'}); await bn.scrollIntoViewIfNeeded();
+await bn.click(); await page.waitForTimeout(800);
+log('picker:',JSON.stringify(await page.locator('[aria-label*="Move q64 Legacy"]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label')))));
+await L.shot(page,ID,'03-batch-picker');
+const mv=page.getByRole('button',{name:/^Move q64 Legacy Aarav Test to /}); log('picker count',await mv.count());
+const mvName=await mv.first().getAttribute('aria-label'); await mv.first().click(); await page.waitForTimeout(3000);
+const t=await L.text(page,200000); log('notice:',t.match(/q64 Legacy Aarav Test is now in Trial requests[^\n]*/)?.[0]);
+const row=t.slice(t.indexOf('q64 Legacy Aarav Test'),t.indexOf('q64 Legacy Aarav Test')+500).replace(/\n+/g,' | '); log('row after:',row);
+log('add action still offered:',await page.getByRole('button',{name:'Add q64 Legacy Aarav Test to a batch as a trial request'}).count());
+const al=await page.locator('[aria-label*="Legacy"]').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))); log('legacy buttons:',JSON.stringify(al));
+await page.getByText(/q64 Legacy Aarav Test is now in Trial requests/).first().scrollIntoViewIfNeeded(); await L.shot(page,ID,'04-moved-notice');
+// regression: call + seen on Kiara
+const call=page.getByRole('button',{name:'Call q64 Seen Kiara Test'}); await call.scrollIntoViewIfNeeded(); await call.click(); await page.waitForTimeout(800);
+log('call opens:',JSON.stringify(await page.evaluate(()=>window.__opens)),'popups',JSON.stringify(opened));
+const wa=page.getByRole('button',{name:'Reply on WhatsApp to q64 Seen Kiara Test'}); await wa.click(); await page.waitForTimeout(800); log('after whatsapp opens:',JSON.stringify(await page.evaluate(()=>window.__opens)).slice(0,300));
+const seen=page.getByRole('button',{name:'Mark q64 Seen Kiara Test as seen'}); await seen.click(); await page.waitForTimeout(3000);
+const t2=await L.text(page,200000); const k=t2.indexOf('q64 Seen Kiara Test'); log('Kiara row:',t2.slice(Math.max(0,k-12),k+300).replace(/\n+/g,' | '));
+log('mark-seen button still:',await page.getByRole('button',{name:'Mark q64 Seen Kiara Test as seen'}).count());
+await page.getByText('q64 Seen Kiara Test',{exact:false}).first().scrollIntoViewIfNeeded(); await L.shot(page,ID,'05-regression-seen');
+// batch card
+await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(2000);
+await page.getByRole('button',{name:'Batches',exact:true}).click(); await page.waitForTimeout(2500);
+log('batch btns:',JSON.stringify(await L.buttons(page)).slice(0,500));
+await browser.close();

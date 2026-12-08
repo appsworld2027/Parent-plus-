@@ -1,0 +1,7 @@
+batch {"id":"0669f4dc-fa89-4c36-b6be-60cf955f2bc8","name":"Archive Me Q63","archived_at":null}
+venue before archive: 200 true
+after archive: Archive Me Q63 archived. Its students, classes and history are kept; restore it any time.|Archive Me Q63 archived. Its students, classes and history are kept; restore it any time.|Showing active batches for this academy: 2 active, 1 archived.
+venue after archive: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+rent end after archive: 404 {"code":"PGRST202","details":"Searched for the function public.save_rent_end with parameters ends_in, target_batch or with a single unnamed json/jsonb parameter, but no matches were found in the schema cache.","hint":null,"message":"Could not find the function public.save_rent_end(ends_in, target_batch) in the schema cache"}
+venue row after: 200 [{"venue":"Hall (fictional)","rent_note":"x"}]
+open btn count 0 disabled=n/a

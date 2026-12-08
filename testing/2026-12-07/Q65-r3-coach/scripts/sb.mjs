@@ -1,0 +1,2 @@
+export default async function({page,L,log,q}){ { const b=page.getByRole('button',{name:/^Back to/}); if(await b.count()){ await b.first().click(); await page.waitForTimeout(1200);} }
+ await page.getByRole('tab',{name:'Students',exact:true}).click(); await page.waitForTimeout(1500); const bt=page.getByRole('button',{name:'Batches',exact:true}); if(await bt.count()) await bt.click(); await page.waitForTimeout(3500); log((await L.text(page,2500)).replace(/\n/g,' | ')); log(JSON.stringify(await L.buttons(page))); await L.shot(page,q.get('id')||'sb','batches-tab'); }

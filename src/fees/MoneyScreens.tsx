@@ -6,15 +6,19 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { formatFee } from '../roster/model';
 import { feePlanInput, reconciliationLines, settingsInput, type Reconciliation } from './money';
+import { isTransientFailure } from '../auth/retry';
 import { loadPaymentSettings, loadReconciliation, savePaymentSettings, setFeePlan } from './moneyService';
 
+// R6 E: a network failure or timeout (no database code) is not the coach's mistake, so it must not say "check the details".
+// Saving the same details again is harmless (one settings row per academy).
+const settingsFailure = (failure: unknown) => isTransientFailure(failure) ? 'Could not reach the server. Nothing was saved. Try again.' : 'Not saved. Check the details and try again.';
 export function PaymentSettingsForm({ academy }: { academy: string }) {
   const [vpa, setVpa] = useState(''), [payee, setPayee] = useState(''), [message, setMessage] = useState(''), [saving, setSaving] = useState(false), lock = useRef(false);
   useEffect(() => { let live = true; loadPaymentSettings(academy).then(v => { if (live && v) { setVpa(v.upi_vpa); setPayee(v.payee_name); } }).catch(() => { if (live) setMessage('Saved details could not be loaded. You can still enter them.'); }); return () => { live = false; }; }, [academy]);
   async function save() {
     if (lock.current) return; const r = settingsInput(vpa, payee); if (!r.ok) { setMessage(r.message); return; }
     lock.current = true; setSaving(true); setMessage('');
-    try { await savePaymentSettings(academy, r.vpa, r.payee); setMessage('Saved. Families see this name and UPI id when they pay.'); } catch { setMessage('Not saved. Check the details and try again.'); } finally { lock.current = false; setSaving(false); }
+    try { await savePaymentSettings(academy, r.vpa, r.payee); setMessage('Saved. Families see this name and UPI id when they pay.'); } catch (failure) { setMessage(settingsFailure(failure)); } finally { lock.current = false; setSaving(false); }
   }
   return <View style={s.card}><Text accessibilityRole="header" style={s.title}>Payment details</Text>
     <Text style={s.body}>Families pay you directly by UPI. We never hold the money.</Text>

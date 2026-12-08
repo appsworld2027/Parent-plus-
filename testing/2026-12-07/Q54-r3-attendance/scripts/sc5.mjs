@@ -1,0 +1,1 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); log(JSON.stringify((await L.btns(p)).filter(x=>/save|cancel|back|keep|confirm|import|edit/i.test(x)))); log('nm len='+(await p.getByLabel('Student name row 1',{exact:true}).inputValue()).length); }

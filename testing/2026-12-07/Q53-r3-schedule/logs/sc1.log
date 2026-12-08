@@ -1,0 +1,5 @@
+PAST: ✓ Class saved | Class saved. 2026-12-01 16:00 – 2026-12-01 17:00 (Asia/Kolkata). | Class saved. 2026-12-01 16:00 – 2026-12-01 17:00 (Asia/Kolkata).
+END<START: Class end must be after its start. | Choose a batch
+DUPLICATE: A class already exists for this batch and start time. Refresh the list before retrying. Reference: PP-11OEBL-1 | Choose a batch
+OVERLAP 1st save: ✓ Class saved | Class saved. 2026-12-08 16:30 – 2026-12-08 17:30 (Asia/Kolkata). | Class saved. 2026-12-08 16:30 – 2026-12-08 17:30 (Asia/Kolkata).
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Save class' })[22m 

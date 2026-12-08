@@ -1,0 +1,5 @@
+v-zero [v0.mp4] 8s: Choose a video up to 25 MB. | Upload not confirmed. Retry the same file and students; do not select it again. | Saved class media (9)
+  has Retry same upload button
+v-text [fakevid.mp4] 8s: Choose an MP4, MOV or WebM video. | Upload not confirmed. Retry the same file and students; do not select it again. | Saved class media (9)
+  has Retry same upload button
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Open attendance for Clay Juniors at 16:00' })[22m 

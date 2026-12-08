@@ -1,0 +1,38 @@
+student Aarav Review Test
+ERR students Error: page.waitForTimeout: Target page, context or browser has been closed
+ERR X-018 Error: locator.count: Target page, context or browser has been closed
+ERR repeat Error: locator.count: Target page, context or browser has been closed
+ERR partial Error: locator.fill: Target page, context or browser has been closed
+ERR resched Error: locator.count: Target page, context or browser has been closed
+ERR resched-fail Error: page.route: Target page, context or browser has been closed
+ERR students TimeoutError: locator.waitFor: Timeout 25000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'View profile for Aarav Review Test', exact: true }) to be visible[22m
+
+ERR X-018 TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('tab', { name: 'Students', exact: true })[22m
+[2m    - locator resolved to <div role="tab" tabindex="0"
+ERR repeat TimeoutError: locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: 'Open batch Review Sunrise', exact: true })[22m
+
+ERR partial Error: locator.fill: Target page, context or browser has been closed
+Call log:
+[2m  - waiting for getByLabel('Generate up to', { exact: true })[22m
+
+ERR resched Error: locator.count: Target page, context or browser has been closed
+ERR X-018 Error: page.waitForTimeout: Target page, context or browser has been closed
+ERR repeat Error: locator.count: Target page, context or browser has been closed
+ERR partial Error: locator.fill: Target page, context or browser has been closed
+ERR resched Error: locator.count: Target page, context or browser has been closed
+ERR resched-fail Error: page.route: Target page, context or browser has been closed
+X-018 sunrise: 2 students|Instructor: Anil Review Test|Add existing students
+X-018 sat: 0 students|Add existing students|This batch has no students yet. Add an existing student or create a new student here.
+SC-005 12wk: Generate up to | Preview dates | 12 classes will be created | 2026-12-14 · 10:00 to 11:00 | 2026-12-21 · 10:00 to 11:00 | 2026-12-28 · 10:00 to 11:00 | 2027-01-04 · 10:00 to 11:00 | 2027-01-11 · 10:00 to 11:00 | 2027-01-18 · 10:00 to 11:00 | 2027-01-25 · 10:00 to 11:00 | 2027-02-01 · 10:00 to 11:00 | 2027-02-08 · 10:00 to 11:00 | 2027-02-15 · 10:00 to 11:00 | 2027-02-22 · 10:00 to 11:00 | 2027-03-01 · 10:00 to 11:00 | Create 12 classes | Close
+SC-004 13wk: Generate up to | Preview dates | Choose a Generate up to date within 12 weeks of the start. | Close
+3wk preview: Generate up to | Preview dates | 3 classes will be created | 2026-12-14 · 10:00 to 11:00 | 2026-12-21 · 10:00 to 11:00 | 2026-12-28 · 10:00 to 11:00 | Create 3 classes | Close
+SC-008 partial: 2 classes created in Review Sunrise. 1 could not be saved: Could not save a class.. Preview again to add only the missing ones.
+day: Review Sunrise|Review Sunrise|Attendance for Review Sunrise at 10:00|Edit class Review Sunrise at 10:00|Remind families about Review Sunrise at 10:00|Cancel class Review Sunrise at 10:00
+edit: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata). Families of 1 batch notified.|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata). Families of 1 batch notified.
+SC-010 hist: Rescheduled classes|Last 1 moves, newest first. Old time → new time.|2026-12-14 10:00 → 2026-12-14 11:00

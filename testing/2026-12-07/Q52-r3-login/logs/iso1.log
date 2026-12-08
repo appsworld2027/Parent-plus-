@@ -1,0 +1,21 @@
+coach2-own-view(rows visible to a different academy; own tables hold only coach2 data): academies=200:1 students=200:0 batches=200:0 student_contacts=200:0 student_safety_notes=200:0 class_sessions=200:0 attendance=500:err:57014 observations=200:0 support_cases=200:0 academy_holidays=200:5 trial_requests=200:0 visitor_requests=200:0 academy_assistants=200:0 academy_assistant_invites=403:err:42501 account_closure_requests=200:0 push_subscriptions=403:err:42501 fee_invoice_balances=200:0 owner_notices=200:0
+coach2-reads-A-batches: 200 []
+coach2-reads-A-students: 200 []
+coach2-reads-A-class_sessions: 200 []
+coach2-reads-A-support_cases: 200 []
+coach2-write-A-batch: 200 []
+coach2-rename-A-academy: 200 []
+coach2-rpc-add_academy_holiday: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2-rpc-open_support_case: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2-rpc-grant_assistant: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2-rpc-create_assistant_invite: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2-rpc-list_staff: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2-create-second-academy: 200 {"id":"507f8f90-697f-49c9-8b68-847534f21518","owner_id":"8919d9c4-ae6c-4ec6-b7c7-a54661a3141b","name":"Fictional R3 Q52 Rival Studio","timezone":"Asia/Kolkata","currency":"INR","created_at":"2026-12-07T11:58:53.073797+00
+parent-view: academies=200:0 students=200:0 batches=200:0 student_contacts=200:0 student_safety_notes=200:0 class_sessions=200:0 attendance=500:err:57014 observations=200:0 support_cases=200:0 academy_holidays=200:0 trial_requests=200:0 visitor_requests=200:0 academy_assistants=200:0 academy_assistant_invites=403:err:42501 account_closure_requests=200:0 push_subscriptions=403:err:42501 fee_invoice_balances=200:0 owner_notices=200:0
+parent-rpc-add-holiday: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent-rpc-create-academy: 200 {"id":"3307c941-21cf-43bf-aa44-e6507cfa498c","owner_id":"7ac98f6e-2f13-4db4-bcde-79ee97c58592","name":"Parent Academy Q52","timezone":"Asia/Kolkata","currency":"INR","created_at":"2026-12-07T12:40:02.343745+00:00"}
+parent-rpc-list-assistants: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+anon-view: academies=401:err:42501 students=401:err:42501 batches=401:err:42501 student_contacts=401:err:42501 student_safety_notes=401:err:42501 class_sessions=401:err:42501 attendance=401:err:42501 observations=401:err:42501 support_cases=401:err:42501 academy_holidays=401:err:42501 trial_requests=401:err:42501 visitor_requests=401:err:42501 academy_assistants=401:err:42501 academy_assistant_invites=401:err:42501 account_closure_requests=401:err:42501 push_subscriptions=401:err:42501 fee_invoice_balances=401:err:42501 owner_notices=401:err:42501
+anon-rpc-create-academy: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function create_academy"}
+anon-rpc-add-holiday: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function add_academy_holiday"}
+ERR page.evaluate: TypeError: Cannot read properties of undefined (reading 'k')     at eval (eval at evaluate (:370:30), <anonymous>:1:137)     at UtilityScript.evaluate (<anonymous>:372:16)     at UtilityScript.<anonymous> (<anonymous>:1:44)

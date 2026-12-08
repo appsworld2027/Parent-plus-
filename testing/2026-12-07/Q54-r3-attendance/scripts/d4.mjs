@@ -1,0 +1,5 @@
+import {openSched as openAtt} from './h6.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach',[392,844]); const bk=p.getByRole('button',{name:'Back to classes',exact:true}); if(await bk.count()){ await bk.click(); await p.waitForTimeout(800); }
+ await p.route(/rest\/v1\/attendance\?/,r=>r.fulfill({status:500,contentType:'application/json',body:'{"message":"fault injected by QA"}'})); await p.route(/rpc\/.*(history|usual|default)/,r=>r.fulfill({status:500,contentType:'application/json',body:'{"message":"fault injected by QA"}'}));
+ await p.getByRole('button',{name:/^Attendance for Weekday U14 at 22:10/}).click(); await p.waitForTimeout(6000);
+ const t=await L.text(p,2500); log(t.split('\n').filter(l=>/marked|Fill|Apply|could not|Reference|error|try/i.test(l)).join(' / ')); log('btns: '+JSON.stringify((await L.btns(p)).filter(x=>/Fill|Apply|Mark all|Save|Retry/i.test(x)))); await L.shot(p,'smart-attendance-defaults-X-008','01-history-500'); await p.unroute(/rest\/v1\/attendance\?/); await p.unroute(/rpc\/.*(history|usual|default)/); }

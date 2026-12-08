@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const page=await getPage('parent'); const b=page.getByRole('button',{name:'Missing today',exact:true});
+ await b.last().scrollIntoViewIfNeeded(); await b.last().click(); await page.waitForTimeout(3000); log((await L.text(page,3000)).split('\n').filter(l=>/signal|told|sent|coach|Missing|saved/i.test(l)).slice(0,10).join(' / ')); await L.shot(page,'signal-attendance-SC-011','01-parent-missing-today'); }

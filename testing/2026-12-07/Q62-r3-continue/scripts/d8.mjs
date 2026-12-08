@@ -1,0 +1,1 @@
+export default async function({S,L,log,q}){ const H=await import('./h.mjs?'+Date.now()); const page=S.coach.page; await H.day(page,q.get('day')||'Tue, 8 Dec'); log(await H.body(page,4,60)); log(JSON.stringify((await L.buttons(page)).filter(x=>!/^(Sat|Sun|Mon|Tue|Wed|Thu|Fri),/.test(x))));}

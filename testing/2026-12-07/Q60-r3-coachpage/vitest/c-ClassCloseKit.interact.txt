@@ -1,0 +1,28 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > SPOT-UI at most 3 children offered, never-noted first; absent children never offered 80ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > AC-12 reads only this academy and only present children; saves private student observations in this academy 64ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI "Joined in" saves exactly its sentence for that child only 61ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI "Tried something new" saves exactly its sentence for that child only 52ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI "Helped a friend" saves exactly its sentence for that child only 55ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI "Focused well" saves exactly its sentence for that child only 45ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI "Needed a little help" saves exactly its sentence for that child only 77ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > TAP-UI tapping a chip twice turns it off; no taps means Save notes is disabled and nothing is saved 57ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > AC-11 two rapid clicks on Save notes save once 30ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > OFFLINE failed save keeps taps and says so; retry with the same taps reuses the id; changed taps use a fresh id 44ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > OFFLINE changed taps after a failure get a fresh id (no stuck retry) 75ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > FAIL-LOAD a failed spotlight load says so and still allows the group update 25ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > AI-FAIL a failing drafter leaves an empty box and a manual path that still previews 79ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > AI-DRAFT a draft fills the box but shares nothing until Share on the preview 28ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > PRIV an AI draft that names ANY academy child is blocked from preview and share 82ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > PREVIEW editing after the preview hides it again so a stale text is never shared 35ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > EMPTY nobody present: says so, offers no chips, group update still works 13ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > A11Y chips are toggle buttons with child and tap in the label; messages that need attention are alerts, success is not 48ms
+ ✓ tests/component/ClassCloseKit.interact.test.tsx > ClassCloseKit interaction > QA-DEF-3602 empty or spaces-only text shows a plain message, not just a disabled Preview 49ms
+
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+   Start at  16:33:14
+   Duration  2.44s (tests 44%, environment 24%, transform 19%, import 13%)
+

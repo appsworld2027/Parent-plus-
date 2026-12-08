@@ -21,6 +21,9 @@ begin
   if auth.role() is distinct from 'service_role' then
     raise exception 'QA cleanup requires the DEV service role' using errcode = '42501';
   end if;
+  -- QA-DEF-301 follow-up (candidate 202612070100): open the invoice and assistant-log delete gate for THIS transaction
+  -- only (is_local = true). The gate also requires the service_role JWT role checked above.
+  perform pg_catalog.set_config('parentplus.qa_cleanup', 'on', true);
 
   if p_academy is null and p_family is null
      and p_coach is null and p_parent is null and p_staff is null then

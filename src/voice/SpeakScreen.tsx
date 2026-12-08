@@ -5,13 +5,17 @@ import { coachColors as c } from '../ui/coachTheme';
 import { Recorder } from './Recorder';
 import { DraftFailed } from './DraftFailed';
 import { ReviewDraft } from './ReviewDraft';
-import type { PendingDraft, RecordedAudio, ReviewClient } from './service';
+import { draftForNote, type PendingDraft, type RecordedAudio, type ReviewClient } from './service';
 
 // V2 G2d: the dedicated v4 Speak screen (prototype V.speak): start, review, done, failed, offline, discarded.
 // The rules stay in ReviewDraft and service.ts; this component is the screen around them. Fictional-data tests: tests/component/SpeakScreen.v4.test.tsx.
 type Step = 'start' | 'type' | 'making' | 'fail' | 'review' | 'done' | 'discarded';
-export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft }: {
+export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft, online, onClose, client, linkedIds, initialCapped = false, initialDraft, batches, batchId, onBatch, findDraft = draftForNote }: {
   batchName: string; students: { id: string; name: string }[];
+  /** QA-PC-001 (v4 V.speak bsel): with more than one class, chips on the start step switch the class without leaving the recorder. */
+  batches?: { id: string; name: string }[]; batchId?: string; onBatch?: (id: string) => void;
+  /** QA-PC-002: the draft the server already made for a note (e.g. after the app gave up waiting), or null. */
+  findDraft?: (noteId: string) => Promise<PendingDraft | null>;
   upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   /** Turns a saved recording into the draft to review. Rejects with a message when the draft could not be made (the recording is kept). */
   makeDraft: (noteId: string) => Promise<PendingDraft>;
@@ -25,6 +29,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
 }) {
   const [step, setStep] = useState<Step>(initialDraft ? 'review' : 'start');
   const [capped, setCapped] = useState(initialCapped);
+  const [busy, setBusy] = useState(false);
   const [draft, setDraft] = useState<PendingDraft | null>(initialDraft ?? null);
   const [failed, setFailed] = useState<{ id: string; message: string } | null>(null);
   const [sent, setSent] = useState<{ studentId: string; name: string }[]>([]);
@@ -36,6 +41,15 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
     setFailed(null); setStep('making');
     void makeDraft(id).then(d => { if (mounted.current) { setDraft(d); setStep('review'); } })
       .catch(e => { if (mounted.current) { setFailed({ id, message: e instanceof Error && e.message ? e.message : 'The draft could not be made. Your recording is kept. Try again.' }); setStep('fail'); } });
+  };
+  // QA-PC-002 (PROVISIONAL): Try again first opens a draft the server already made for this note. Asking again would fail,
+  // because the first run used and deleted the audio. A failed lookup is not fatal: the server is asked again as before.
+  const retry = (id: string) => {
+    setFailed(null); setStep('making');
+    void findDraft(id).catch(() => null).then(found => {
+      if (!mounted.current) return;
+      if (found) { setDraft(found); setStep('review'); } else make(id);
+    });
   };
   const typeInstead = () => { if (typeDraft) { setTypeError(''); setStep('type'); } else onClose(); };
   const makeTyped = () => {
@@ -68,7 +82,7 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       onFinished={r => { setOutcome(r === 'sent' ? '' : 'Recording and draft discarded.'); setStep(r === 'sent' ? 'done' : 'discarded'); }} />
   </View>;
   if (step === 'fail' && failed) return <View style={s.box}>{header}
-    <DraftFailed noteId={failed.id} message={failed.message} onRetry={make} onDiscarded={() => { setOutcome('Recording deleted.'); setStep('discarded'); }} />
+    <DraftFailed noteId={failed.id} message={failed.message} onRetry={retry} onDiscarded={() => { setOutcome('Recording deleted.'); setStep('discarded'); }} />
     <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable></View>;
   if (step === 'type') return <View style={s.box}>{header}
     <View style={s.card}>
@@ -81,14 +95,19 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
       <Pressable accessibilityRole="button" accessibilityLabel="Record instead" disabled={typing} onPress={() => setStep('start')} style={s.link}><Text style={s.linkText}>Record instead</Text></Pressable>
     </View>
   </View>;
-  return <View style={s.box}>{header}
+  // Locked while recording or uploading: switching class then would re-key the screen and lose or mis-file the note.
+  const chips = step === 'start' && onBatch && batches && batches.length > 1 ? <View style={s.chips}>
+    {batches.map(b => <Pressable key={b.id} accessibilityRole="button" accessibilityLabel={`Speak about ${b.name}`} accessibilityState={{ selected: b.id === batchId, disabled: busy }} aria-pressed={b.id === batchId}
+      disabled={busy} onPress={() => { if (!busy && b.id !== batchId) onBatch(b.id); }} style={[s.chip, b.id === batchId && s.chipOn, busy && s.chipBusy]}><Text style={[s.chipText, b.id === batchId && s.chipTextOn]}>{b.name}</Text></Pressable>)}
+  </View> : null;
+  return <View style={s.box}>{header}{chips}
     {capped && <Text style={[s.note, s.warn]}>Reached 180 seconds. We used what was said.</Text>}
     {!online && <Text style={[s.note, s.warn]}>You are offline. The recording is kept on this phone and waits to send. Nothing is marked as sent.</Text>}
     <View style={s.card}>
       <Text style={s.cardTitle}>Just talk. We split it by child.</Text>
       <Text style={s.body}>Up to 180 seconds. Audio is deleted when you approve or discard, and within 24 hours. Nothing reaches a parent until you approve.</Text>
       {step === 'making' ? <Text style={s.body}>Recording saved. Making a draft…</Text>
-        : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} />}
+        : <Recorder upload={upload} onCapped={() => setCapped(true)} onUploaded={make} onBusy={setBusy} />}
       <Pressable accessibilityRole="button" accessibilityLabel="Type instead" onPress={typeInstead} style={s.link}><Text style={s.linkText}>Type instead</Text></Pressable>
     </View>
   </View>;
@@ -96,6 +115,8 @@ export function SpeakScreen({ batchName, students, upload, makeDraft, typeDraft,
 const s = StyleSheet.create({
   box: { gap: 12 }, head: { gap: 4 }, h1: { color: c.white, fontSize: 22, fontWeight: '800' }, body: { color: c.muted, fontSize: 13, lineHeight: 20 },
   card: { gap: 10, padding: 14, borderRadius: 16, borderWidth: 1, borderColor: c.muted }, cardTitle: { color: c.white, fontSize: 15, fontWeight: '800' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, chip: { minHeight: 44, paddingHorizontal: 14, borderRadius: 22, borderWidth: 1, borderColor: c.muted, justifyContent: 'center' },
+  chipOn: { backgroundColor: c.white, borderColor: c.white }, chipBusy: { opacity: 0.5 }, chipText: { color: c.white, fontSize: 13, fontWeight: '700' }, chipTextOn: { color: c.black },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 }, grow: { flex: 1, gap: 2 },
   note: { padding: 12, borderRadius: 12, fontSize: 13, lineHeight: 20, overflow: 'hidden', color: c.black }, ok: { backgroundColor: '#9fe6b8' }, warn: { backgroundColor: '#f2d27a' },
   pill: { fontSize: 11.5, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 11, overflow: 'hidden', color: c.black }, pillOk: { backgroundColor: '#9fe6b8' }, pillHeld: { backgroundColor: '#f2d27a' },

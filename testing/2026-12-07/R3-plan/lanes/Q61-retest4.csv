@@ -1,0 +1,14 @@
+order,test_id,feature,area,app,priority,test_type,needs_screenshot,kind,current_status,current_reason
+1,core-parent-identity-X-002,core-parent-identity,Parent core,Parent,P0,Functional,yes,retest QA-DEF-4101,PASS,
+2,core-parent-identity-X-001,core-parent-identity,Parent core,Parent,P0,Smoke,yes,retest QA-PC-011,PASS,
+3,core-parent-workspace-X-002,core-parent-workspace,Parent core,Parent,P0,Functional,yes,retest QA-PC-012,PASS,
+4,coach-w1-voice-feedback-V4-S-20,coach-w1-voice-feedback,Coach Plus,Coach,P0,Functional,yes,retest QA-PC-001,NOT RUN,"Partial. Hosted: the DEV transcriber is fake (fixed sentence), so the spoken P-1 split cannot be checked hosted. P-1 split was produced by the deployed splitByChild.ts at this commit and stored by service save_voice_draft (fixture reason stated); after Try again the review showed 4 child notes (Ria "
+5,coach-w1-voice-feedback-V4-S-24,coach-w1-voice-feedback,Coach Plus,Coach,P0,Functional,yes,retest QA-PC-002,FAIL,"Forced provider failure (route -> 502 PROVIDER): ""The draft could not be made. Your recording is kept. Try again."" + ""We could not turn this into text. The audio is kept up to 24 hours. Nothing was sent."" with Try again / Delete / Type instead; nothing saved. Try again re-used the same note id (b3ef"
+6,coach-w4-business-SC-012,coach-w4-business,Coach Plus,Coach,P1,Database,yes,retest QA-PC-003,PASS,
+7,coach-w4-business-SC-017,coach-w4-business,Coach Plus,Coach,P1,Unit,yes,retest QA-PC-004,PASS,
+8,core-feedback-observations-X-002,core-feedback-observations,Coach core,Coach,P0,Functional,yes,retest QA-PC-005,NOT RUN,"Partial: draft saved (Keys Juniors · draft · revision 1) and recorded (""Observation recorded in your workspace. No parent message was sent.""); the share step was not completed: ""Review and share to Parent"" turned grey and showed no review within 3 s (prepare loads media, handoffs and roster); not re"
+9,core-fees-X-028,core-fees,Coach core,Coach,P1,UI state,yes,retest QA-PC-006,PASS,
+10,needs-you-fees-overdue-X-002,needs-you-fees-overdue,Coach Today,Coach,P0,Functional,yes,retest QA-PC-008,PASS,
+11,core-fees-X-042,core-fees,Coach core,Coach,P0,Concurrency,yes,retest QA-PC-007,PASS,
+12,repeating-classes-SC-010,repeating-classes,Coach Plus,Coach,P1,Empty state,yes,retest QA-PC-009,BLOCKED,Prior PASS lacks a result-linked UI screenshot. Preserve the original result and retest. Behaviour covered by browserless tests run now: tests/component/RepeatClassesCard.interact.test.tsx 9/9 passed
+13,trial-requests-X-001,trial-requests,Coach Plus,Coach,P0,Smoke,yes,retest QA-PC-010,PASS,

@@ -1,0 +1,17 @@
+test_id,check,lane_status,review_verdict,note
+attendance-correction-X-010,re-execute,PASS,CONFIRMED,"Saved 6 marks, corrected Kiara absent->present with reason, fresh second sign-in showed identical marks (R02-device2 shot)."
+signal-attendance-X-008,re-execute,PASS,CONFIRMED,"Double-click Save sent exactly 1 save_class_attendance request, one 'Attendance saved' result."
+smart-attendance-defaults-X-008,re-execute,PASS,CONFIRMED,"Attendance reads forced to 500: 'Attendance could not be opened ... Reference PP-VGCFBF-1', no empty/all-done state."
+core-roster-X-023,re-execute,PASS,CONFIRMED,"+910000000001, +1000000, +91abcde each saved as plain text, profile shows +91abcde; matches TEST_DATA 'roster may still save text'."
+safety-indicator-SC-02,re-execute,PASS,CONFIRMED,Save safety card with blank contact -> 'Add an emergency contact.'
+pause-resume-Q7-013,re-execute,PASS,CONFIRMED,Pause 8-9 Dec shows 'Paused from 2026-12-08 to 2026-12-09. Not on the attendance list; no new fee invoice...'. Class card child count and Resume not re-run (partial).
+attendance-tile-safety-badges-SC-003,re-execute,PASS,CONFIRMED,Attendance reads 500: Today tile 'Not available' (R02 shot).
+attendance-correction-X-029,re-execute,FAIL,CONFIRMED,"Race on two devices: winner saved, loser stays on 'Please wait...' with no changed-class message within 15 s (QA-DEF-5401)."
+attendance-correction-X-016,re-execute,FAIL,CONFIRMED,"correct_class_attendance 401 JWT expired: 'The correction was not saved ... Check the class history', no sign-in prompt."
+excused-attendance-X-028,re-execute,FAIL,CONFIRMED,"305 characters typed leaves 300 in the reason box, no message (QA-DEF-5404)."
+restore-archived-X-011,re-execute,FAIL,CONFIRMED,"Lost response after server restore: 'Restoring could not be confirmed', profile keeps Archived and Restore button. NOTE: my retry succeeded ('back in your active list'), so QA-DEF-5403 claim 'retry fails again' did not reproduce; only the stale screen did."
+attendance-tile-safety-badges-SC-002,judge BLOCKED,BLOCKED,CONFIRMED,"Server refuses cancel with attendance (per lane SQL/RPC text), so precondition cannot be built; reason holds."
+core-roster-X-053,judge NOT RUN,NOT RUN,COULD NOT CHECK,"Reason is only 'budget'; the row (archive a student who has attendance) was executable in minutes (I archived and restored a student with marks), so the NOT RUN is a coverage gap, not a carry row."
+ALL,check1,-,CONFIRMED,"180 results lines = 180 plan rows, statuses valid, every non-PASS has a reason, every needs_screenshot=yes PASS has a screenshot, all evidence paths exist, no NOT APPLICABLE. 72 NOT RUN rows cite budget (high; 7 are P0)."
+ALL,check2,-,CONFIRMED,"Opened 8 lane screenshots (X-029 dev1, X-012 401, restore X-011, scan age 1000, name 101, SC-003 500, restore retry) plus my own; they match actual_result. Fewer than 15 opened."
+ALL,check5,-,CONFIRMED,Lane commits touch only the Q54 folder; secret grep empty.

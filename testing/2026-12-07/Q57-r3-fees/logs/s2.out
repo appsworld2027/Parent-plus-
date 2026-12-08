@@ -1,0 +1,14 @@
+AFTER TAP: Coach Plus | Fictional R3 Q57 Studio |  · Owner | 🔔 | 6 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | All | Overdue · all months | Due | Paid | Voided | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+OVERDUE LIST: Coach Plus | Fictional R3 Q57 Studio |  · Owner | 🔔 | 6 | ☰ | Fees | A record of money received outside the app. Coach Plus takes no payment. | Nov | Dec | Jan | ₹1,500 | of ₹4,500 | Due ₹0 · Overdue (this month) ₹3,000 | Review all overdue follow-ups | All | Overdue · all months | Due | Paid | Voided | K | Kiara Test | Clay Juniors · 2026-12 · ₹1,500 | Overdue | R | Ria Test | Clay Juniors · 2026-12 · ₹1,500 | Overdue | Create monthly invoices | Fee plan | Reconciliation | Refresh fees | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+l1 remind btn 0
+click fail
+l1 opened: none
+l1 page note: The invoice could not be loaded. Retry before recording a payment. Reference: PP-VJEBVC-1 | Review all overdue follow-ups
+l2 remind btn 1
+l2 opened: https://wa.me/919000057001?text=Fictional R3 Q57 Studio
+Hello, this is a reminder that Ria Test's 2026-12 fee of ₹1,500 is still pending (due 2026-12-10). Please let us know if there is anything we can help with.
+
+— Your coach
+l2 page note: Remind parent on WhatsApp | Add to follow-ups | Recorded received: ₹0. Manual entries are not gateway verified. | This lowers what the family owes. It cannot be more than the balance. | A correction needs a reason. Receipt preview shown here is not sent automatically; use Share or WhatsApp from the receipt.
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: /Open invoice for Ria Test/ }).first()[22m 
+[end]

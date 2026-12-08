@@ -1,4 +1,5 @@
 import { supabase } from '../auth/client';
+import { loadStaffBatches } from '../staff/staffBatches';
 import { assertNotificationPayload, buildNotificationPayload, type NotificationPayload } from '../contracts/notificationPayload';
 import { createDeliveryRecord, type UpdateDeliveryRecord } from '../contracts/updateDelivery';
 
@@ -22,7 +23,16 @@ export function defaultVoiceClient(): VoiceClient {
   const client = supabase;
   if (!client) return { batchAcademy: unavailable, rpc: unavailable, upload: unavailable, invoke: unavailable };
   return {
-    async batchAcademy(batchId) { const { data, error } = await client.from('batches').select('academy_id').eq('id', batchId).maybeSingle(); if (error) throw error; return (data as { academy_id?: string } | null)?.academy_id ?? null; },
+    async batchAcademy(batchId) {
+      const { data, error } = await client.from('batches').select('academy_id').eq('id', batchId).maybeSingle(); if (error) throw error;
+      const own = (data as { academy_id?: string } | null)?.academy_id; if (own) return own; // owner and admin: the table read, as before
+      // P121: a Coach gets no row from the table. Their academy comes from my_staff_academy, and the batch must be one of their
+      // assigned batches (staff_batch_list); anything else is null (fail closed). create_voice_note still checks on the server.
+      const staff = await client.rpc('my_staff_academy'); const academy = (staff.data as { id?: string }[] | null)?.[0]?.id;
+      if (staff.error || !academy) return null;
+      const mine = await loadStaffBatches(academy);
+      return mine?.some(b => b.id === batchId) ? academy : null;
+    },
     async rpc(name, args) { const { data, error } = await client.rpc(name, args); if (error) throw error; return data; },
     async upload(path, blob, mime) { const { error } = await client.storage.from('voice-notes').upload(path, blob, { contentType: mime, upsert: false }); if (error) throw error; },
     async invoke(fn, body) { const { data, error } = await client.functions.invoke(fn, { body }); if (error) throw error; return data as VoiceDraft; },

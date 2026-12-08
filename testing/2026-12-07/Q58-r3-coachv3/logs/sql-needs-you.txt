@@ -1,0 +1,7 @@
+Read-only SELECTs on zcgcnycnanqkbdlwojln, scoped to my two academies (ids 9abcc822..., 1b07ad8b...). Run 13:10Z.
+Q1 counts per academy: Studio: students 3, archived 1, enrolments 3, observations 0 | Studio Two: students 1, archived 0, enrolments 1, observations 2 (1 draft, 1 recorded)
+Q2 integrity: recipient/student academy mismatch 0; enrolment/student academy mismatch 0; duplicate (student,batch) enrolments 0; orphan recipients 0; recipients of Studio Two observations 2.
+UI: Studio Today = "2 children need feedback" (3 - 1 archived); Studio Two = "All caught up" (1 recorded within 7 days, draft ignored). Match.
+Q3 (13:26Z) observations of academy 9abcc822 after a double-click on Save feedback: 4 rows total (clay bowl 37 chars, vase 34, 10,000 x 'a', 'Q58 resilience post text' once). Double click created exactly one row; request log shows a single POST rpc/save_observation.
+Q4 (13:12Z) big academy 797822b4: 500 active students, 500 active enrolments, 0 children with recorded feedback in the last 7 days -> UI 500 children need feedback matches.
+Q5 (14:12Z) workshops of academy 9abcc822 grouped by title: 5 titles, count 1 each (Q58 B cap 5 fee 10000 paise, Q58 Cap1, Q58 Fee0, Q58 Clay Camp 2020 dates, the XSS-title one); rejected inputs (capacity 99999999999, date 2026-13-45, 5000-char title) created no rows.

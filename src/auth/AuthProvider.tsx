@@ -1,5 +1,5 @@
 import { loadStaffAcademy } from './membership';
-import { retryOnceIfTransient } from './retry';
+import { retryAfterShortFirstTry } from './retry';
 import { rotateDraftSlot } from './draftLock';
 import { ATTENDANCE_DRAFT_KEY, parseAttendanceDraft } from '../classes/drafts';
 import { OBSERVATION_DRAFT_KEY, parseDeviceObservation } from '../observations/drafts';
@@ -8,6 +8,7 @@ import { AppState, Linking, Platform } from 'react-native';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from './client';
 import { linkFailureMessage, parseAuthLink } from './rules';
+import { onSessionRejected } from './sessionSignals';
 import { clearFeedbackJourney } from '../parent/feedbackJourney';
 import { diagnostics } from '../diagnostics';
 import { observationDrafts } from '../observations/localDrafts';
@@ -97,6 +98,22 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
     return () => { active = false; data.subscription.unsubscribe(); };
   }, [revision]);
 
+  // QA-DEF-3801: a request refused with 401 means the session may have ended on the server. Check once with the server;
+  // only when it is really gone, sign out on this device so the SIGNED_OUT handler shows M18 and the sign-in screen.
+  // P28 review of #381: act only when this device had a session when the 401 arrived; a signed-out visitor is never shown M18.
+  // One server check per burst of refusals; offline or unknown answers keep the session.
+  const checkingRejection = useRef(false);
+  const hadSession = useRef(false);
+  hadSession.current = !!session;
+  useEffect(() => onSessionRejected(() => {
+    if (!supabase || checkingRejection.current || !hadSession.current) return;
+    checkingRejection.current = true;
+    void supabase.auth.getUser().then(async ({ data, error: failure }) => {
+      const status = failure && typeof failure === 'object' && 'status' in failure ? Number((failure as { status?: unknown }).status) : 0;
+      if (!data?.user && (status === 401 || status === 403 || (failure as { name?: string } | null)?.name === 'AuthSessionMissingError')) await supabase!.auth.signOut({ scope: 'local' });
+    }).catch(() => { /* offline or unknown: keep the session; the screen keeps its own retry */ }).finally(() => { checkingRejection.current = false; });
+  }), []);
+
   const [linkFailed, setLinkFailed] = useState<'' | 'recovery' | 'confirm'>('');
   const userId = session?.user.id;
   // A bad link must never replace a working signed-in screen (SS-10). Wait until the
@@ -151,7 +168,8 @@ export function AuthProvider({ children, module = 'coach' }: React.PropsWithChil
         }
         if (module === 'parent') return;
         const ownerId = user.data.user.id;
-        const result = await retryOnceIfTransient(() => supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId).maybeSingle());
+        // R6 C and G: a short first try, then one retry with the full budget (retry.ts). Refusals are never retried.
+        const result = await retryAfterShortFirstTry(signal => { const query = supabase!.from('academies').select('id,name,timezone,currency').eq('owner_id', ownerId); return (signal ? query.abortSignal(signal) : query).maybeSingle(); });
         if (result.error) throw result.error;
         // Owners load through their own row (scoped to owner_id); anyone else asks the database for the academy they were granted as Admin or Coach.
         const staff = result.data ? null : await loadStaffAcademy(supabase).catch(() => null); // a failed lookup shows the setup screen (creating one's own academy grants nothing); it never grants a staff role

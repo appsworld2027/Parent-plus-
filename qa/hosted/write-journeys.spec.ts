@@ -79,7 +79,10 @@ const allowedRpcs = new Set([
   // Q31 (QA-DEF-2007 carry-over): coach sets a future last class date through Students > Leave this batch.
   'end_enrolment',
   // Q31: called before monthly invoices; only re-syncs existing fee_plan_versions, which a run never creates (no-op).
-  'apply_due_fee_plans'
+  'apply_due_fee_plans',
+  // R6 (run 47817538354): Fee plan > Save payment details (coach-v5-upi-X-002) writes the run academy's own
+  // academy_payment_settings row, which qa_cleanup_parent_plus_run removes (QA-DEF-301 fix).
+  'set_academy_payment_settings'
 ]);
 // Q31: best-effort content-free "connected" push after a Parent approval (src/roster/familiesService.ts notifyConnected).
 // Fictional run accounts register no device; push_sends rows are removed by qa_cleanup_parent_plus_run.
@@ -503,7 +506,10 @@ test('core-parent-workspace-X-002 parent creates a family and adds a fictional c
   await expect(page.getByRole('heading', { name: 'Child details', exact: true })).toBeVisible();
   await page.getByLabel('Child name', { exact: true }).fill(childName);
   await page.getByRole('button', { name: 'Save child', exact: true }).click();
-  await expect(page.getByText(childName, { exact: true })).toBeVisible({ timeout: 25000 });
+  // QA-PC-012 shows the child name in the chooser tab and in the child card; assert inside the card.
+  const childCard = page.getByRole('group', { name: childName + ' at a glance', exact: true });
+  await expect(childCard).toBeVisible({ timeout: 25000 });
+  await expect(childCard.getByText(childName, { exact: true })).toBeVisible();
   const reminderText = 'QA reminder ' + runId;
   await page.getByRole('tab', { name: 'Parent Explore', exact: true }).click();
   await page.getByRole('button', { name: 'Add a reminder', exact: true }).click();
@@ -905,7 +911,6 @@ test('coach-v6-feetypes-X-001 QA-DEF-902 Packs, terms and camps opens its record
 });
 
 test('coach-v7-paths-X-001 QA-DEF-902 My Teaching Path opens the per-batch path list, not a general tab (prototype V.paths)', async ({ page }) => {
-  test.fail(true, 'QA-DEF-902 (open for this row): menuRows TARGETS still routes paths to the Students tab; Child cards, Packs and My Class Page are fixed');
   await signIn(page, 'coach');
   await openMenu(page);
   await page.getByRole('button', { name: 'My Teaching Path', exact: true }).click();

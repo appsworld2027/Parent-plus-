@@ -1,0 +1,9 @@
+coach2 reads Ria academy students: 200 []
+coach2 reads observations of Ria academy: 200 []
+coach2 reads handoffs: 200 []
+coach2 reads family_messages: 200 []
+coach2 sends into Ria thread: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+coach2 reads attendance: 400 {"code":"42703","details":null,"hint":null,"message":"column attendance.id does not exist"}
+coach2 reads parent_signals: 200 []
+control: coach1 reads own students (count shown): 200 [{"id":"02136fd5-ab7f-4f31-91e4-adc7fde7fcba"}, {"id":"6e451ed5-219b-4a97-8c9b-caf5078f6732"}, {"id":"535b9eaa-33c7-4578-8d18-
+LIST with observations 500: nce, class topics and your observations. You approve each one. / The child cards could not be loaded. Check the connection and try again. / Try again / Thoughtful teaching starts with the little things. / ⌂ / Today / ▦ / Schedule / + / Post / ☺ / Students / ₹ / Fees | retryBtn=1

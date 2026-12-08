@@ -1,0 +1,6 @@
+N1 text naming another child -> Review the selected students and class. Recorded recipients cannot be changed. Your text remains available. Reference: PP-YWDRUS-1 | Selected students: 1 | Skills worked on (you choose; none are generated) | Saving fixes the class and selected students for this note. Review and share with parents af
+N2 selected count text: Selected students: 1
+N2 no student -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | Selected students: 1
+N3 selected count text: Selected students: 1
+N3 two students individual -> ✓ Recorded | Observation recorded in your workspace. No parent message was sent. | The recorded student list and original recording time stay fixed. | Selected students: 1
+dialogs fired: []

@@ -61,8 +61,11 @@ export function reverseReasonProblem(reason: string): string | null {
   if (!reason.trim()) return 'A reason is required.';
   return reason.length > 500 ? 'Keep the reason to 500 characters or fewer.' : null;
 }
+const LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+// QA-PC-007: "December 2026" for "2026-12" or "2026-12-01"; anything else is shown as it is.
+export const monthLong = (month: string) => /^\d{4}-(0[1-9]|1[0-2])/.test(month) ? `${LONG[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}` : month;
 export function operationSummary(operation: FeeOperation) {
-  if (operation.kind === 'invoice') return `Create invoice for ${operation.month.slice(0, 7)}, due ${operation.due}`;
+  if (operation.kind === 'invoice') return `Create invoice for ${monthLong(operation.month)}, due ${operation.due}`;
   if (operation.kind === 'collection') return `Record monthly fee for ${operation.month.slice(0,7)} by ${operation.method}`;
   if (operation.kind === 'payment') return `Manual ${operation.method} payment dated ${operation.date}`;
   return operation.kind === 'reverse' ? 'Reverse a manual payment record' : 'Void an invoice';

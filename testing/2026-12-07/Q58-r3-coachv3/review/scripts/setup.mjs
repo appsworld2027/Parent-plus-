@@ -1,0 +1,16 @@
+import * as R from './rv.mjs';
+const b=await R.launch(); const c=await R.ctx(b); const p=await c.newPage();
+await p.goto(R.BASE,{waitUntil:'networkidle'});
+await p.getByRole('button',{name:'Create an account',exact:true}).click(); await p.waitForTimeout(800);
+await p.getByLabel('Email address',{exact:true}).fill(R.em('coach')); await p.getByLabel('Password',{exact:true}).fill(R.PW);
+const cf=p.getByLabel(/Confirm password/i); if(await cf.count()) await cf.fill(R.PW);
+await p.getByRole('button',{name:/Create (my )?account|Sign up/i}).first().click();
+await p.getByLabel('Your name',{exact:true}).waitFor({timeout:60000});
+await p.getByLabel('Your name',{exact:true}).fill('Rv Coach Test'); await p.getByLabel('Academy name',{exact:true}).fill('Fictional R3 Q58-review Studio');
+await p.getByRole('button',{name:'Create my workspace',exact:true}).click(); await p.waitForTimeout(8000);
+console.log((await R.text(p,600)).replace(/\n/g,' | '));
+await p.getByLabel('Class name',{exact:true}).fill('Rv Clay Juniors'); await p.getByLabel('Start time today (24-hour)',{exact:true}).fill('18:00');
+await p.getByLabel('First names, one per line',{exact:true}).fill('Ria Rv Test\nAarav Rv Test\nKiara Rv Test');
+await p.getByRole('button',{name:'Create my class',exact:true}).click(); await p.waitForTimeout(6000);
+console.log((await R.text(p,1500)).replace(/\n/g,' | '));
+await c.storageState({path:R.state}); await b.close();

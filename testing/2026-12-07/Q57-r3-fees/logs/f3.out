@@ -1,0 +1,7 @@
+FP-02 200x8: Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,600 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | 
+FP-02 200x9: Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,800 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | 
+FP-07 0 classes: Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | Enter the number of classes this month (1 to 62) for a per-class plan. | 
+X-053 per class 9 of which 2 cancelled => 7 classes: Rupees per class | Classes this month | Sibling discount percent (second child onward, 0 to 50) | First child: ₹1,400 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | 
+term controls: ["Monthly","Per class","Term","Rupees for the whole term","Months in the term","Which month of the term (1 = first)","Sibling discount percent (second child onward, 0 t","Back to fees"]
+TERM default: Rupees for the whole term | Months in the term | Which month of the term (1 = first) | Sibling discount percent (second child onward, 0 to 50) | First child: ₹68 | This is a proposal only. Nothing is saved or invoiced. Enter the amount as the batch fee in Students. | 
+[end]

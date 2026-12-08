@@ -1,0 +1,1 @@
+SQL 12:08Z: select sender,count(*),min(created_at),max(created_at) from family_messages where link_id='ca85a98e-...' group by sender -> coach 2, parent 60 (2026-12-07 12:07:12 to 12:08:22)

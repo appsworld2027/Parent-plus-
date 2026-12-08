@@ -1,0 +1,8 @@
+double tap Waitlist: decide calls=1 row=q59 Dbl A · Waitlisted (number 1)
+offline decline: q59 Dbl A: waitlisted. No seat is held and nobody is enrolled automatically. || Could not save the decision. It may already be decided. row=q59 Dbl B · New request
+retry decline row=q59 Dbl B · Declined
+keyboard waitlist: q59 Kbd Two · Waitlisted (number 2)
+blank name: saved=false ["Enter the child's name."]
+loading text: true
+short-phone closed row text: WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp reply. / WhatsApp needs this number with its country code (for example +91 98765 43210), so no WhatsApp reply.
+coach2 listing: t verified first | You can describe what you offer once your profile is verified. | Go to Profile | Open coach page for parents | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees

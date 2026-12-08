@@ -1,0 +1,12 @@
+driver listening
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+route.continue: Route is already handled!
+    at /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q59/testing/2026-12-07/Q59-r3-trials/scripts/l6.mjs?v=37:26:125 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v22.23.5

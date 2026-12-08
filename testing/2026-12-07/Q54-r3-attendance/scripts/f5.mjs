@@ -1,0 +1,2 @@
+import {openSched as openAtt} from './h6.mjs';
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await openAtt(p,'22:10'); await p.waitForTimeout(1500); const t=await L.text(p,9000); const i=t.search(/peanut/i); log(i<0?'no leak':t.slice(Math.max(0,i-300),i+200).replace(/\n+/g,' | ')); await p.getByText(/peanut/i).first().scrollIntoViewIfNeeded().catch(()=>{}); await L.shot(p,'safety-indicator-SI-C1','03-where-note-text-shows'); }

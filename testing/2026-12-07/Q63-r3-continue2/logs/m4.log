@@ -1,0 +1,11 @@
+BLANK: Enter a day and time for the make-up.
+typed 130 -> kept 120
+120 chars result: Make-up offered to Kiara Test. The offer stays inside the app. Log the family's reply when you hear it.
+present Aarav on excused session: 400 {"code":"22023","details":null,"hint":null,"message":"Only excused students or cancelled classes can have a make-up"}
+absent Kiara on session: 400 {"code":"22023","details":null,"hint":null,"message":"Only excused students or cancelled classes can have a make-up"}
+held class 10:00 (no attendance): 400 {"code":"22023","details":null,"hint":null,"message":"Only excused students or cancelled classes can have a make-up"}
+Dev (other batch) on cancelled: 400 {"code":"22023","details":null,"hint":null,"message":"Student is not in this batch"}
+121 chars: 400 {"code":"22023","details":null,"hint":null,"message":"Time must be 1 to 120 characters"}
+blank: 400 {"code":"22023","details":null,"hint":null,"message":"Time must be 1 to 120 characters"}
+dup Kiara same class: 400 {"code":"22023","details":null,"hint":null,"message":"A make-up was already offered for this class"}
+LIST: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Ria Test · class cancelled · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Aarav Test · class cancelled · 2026-12-07 | Offer make-up to Aarav Test for 2026-12-07 | Ria Test · excused · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Kiara Test · Offered | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (for 2026-12-07) | Family said yes to make-up for Kiara Test | Family said no to make-up for Kiara Test | Make-up requests | Private to you. A make-up does not change attendance or the class that was missed. Families see your pr

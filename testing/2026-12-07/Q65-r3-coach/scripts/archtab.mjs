@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ const a=page.getByRole('button',{name:/Archived/}).first(); if(await a.count()){ await a.click(); await page.waitForTimeout(2000);} log(JSON.stringify((await L.buttons(page)).filter(b=>/batch|Batch|Archiv/.test(b)))); }

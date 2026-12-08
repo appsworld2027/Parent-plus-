@@ -1,0 +1,2481 @@
+
+Running 65 tests using 1 worker
+
+[1/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:141:1 › AC-01 two students overdue show "2 fees overdue" with "₹5,500 pending", wallet icon and chevron
+[2/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:155:1 › AC-02 feedback item comes first, then the fees item
+[3/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:168:1 › AC-03 tapping the fees item opens Fees; the "Overdue · all months" chip lists each overdue invoice, any month
+[4/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:195:1 › AC-16 a fee overdue only from last month shows on Today and under the Fees "Overdue · all months" chip
+[5/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:211:1 › AC-04 no overdue fees and no feedback needed shows "All caught up"
+[6/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:218:1 › AC-05 an overdue fee for an ended enrolment is not counted
+[7/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:223:1 › AC-06 an overdue fee for an archived student is not counted
+[8/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:229:1 › AC-07 offline shows the whole-card error "Needs you list could not load. Reference: <ref>"
+[9/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:242:1 › AC-08 while any data is still loading the card shows "Checking…", never an early "All caught up"
+[10/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:262:1 › AC-17 fees fail, feedback loads: feedback item plus "Fees could not load. Reference: <ref>"
+[11/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:272:1 › AC-18 feedback fails, fees load: fees item plus "Feedback could not load. Reference: <ref>"
+[12/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:284:1 › AC-09 600 overdue students across 4 batches show "600 fees overdue" with "₹4,23,00,000 pending"
+[13/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:306:1 › AC-10 a student with an overdue fee who also needs feedback: both items, each opening its own screen
+[14/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:327:1 › AC-11 one student overdue shows "1 fee overdue" with "₹1,500 pending"
+[15/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:338:1 › AC-12 an invoice due today (Asia/Kolkata) is not overdue
+[16/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:344:1 › AC-13 a voided overdue invoice is not counted
+[17/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:349:1 › AC-14 a test receipt (mode = test) never counts as paid
+[18/65] e2e/acceptance/coach-needs-you-fees-overdue.spec.ts:358:1 › AC-15 two partly paid overdue invoices for one student: "1 fee overdue" with "₹1,500 pending"
+[19/65] e2e/acceptance/coach-needs-you.spec.ts:57:1 › AC-01 Today shows a "Needs you" heading above "Your teaching workspace"
+[20/65] e2e/acceptance/coach-needs-you.spec.ts:65:1 › AC-02 one enrolled child with no feedback shows "1 child needs feedback"
+[21/65] e2e/acceptance/coach-needs-you.spec.ts:72:1 › AC-03 two enrolled children without feedback show "2 children need feedback"
+[22/65] e2e/acceptance/coach-needs-you.spec.ts:79:1 › AC-04 a child with recorded feedback today is not counted
+[23/65] e2e/acceptance/coach-needs-you.spec.ts:86:1 › AC-05 when every child has recent recorded feedback, Today shows "All caught up"
+[24/65] e2e/acceptance/coach-needs-you.spec.ts:92:1 › AC-06 a draft (not recorded) feedback does not count
+[25/65] e2e/acceptance/coach-needs-you.spec.ts:98:1 › AC-07 recorded feedback older than 7 days does not count
+[26/65] e2e/acceptance/coach-needs-you.spec.ts:109:1 › AC-08 archived students and ended enrolments are not counted
+[27/65] e2e/acceptance/coach-needs-you.spec.ts:118:1 › AC-09 tapping the feedback item lists those children; tapping a child opens "Post update" for that child
+[28/65] e2e/acceptance/coach-needs-you.spec.ts:128:1 › AC-10 an academy with no students shows "All caught up"
+[29/65] e2e/coach-today-messages.spec.ts:25:1 › MSG-T01 the slot shows the unread count and the next action
+[30/65] e2e/coach-today-messages.spec.ts:31:1 › MSG-T02 tapping a message opens that student profile
+[31/65] e2e/coach-today-messages.spec.ts:41:1 › MSG-T03 no messages is an honest empty state
+[32/65] e2e/coach-today-messages.spec.ts:44:1 › MSG-T04 a load failure shows an error with Try again, not silence
+[33/65] e2e/coach-v3-menu.spec.ts:15:1 › MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root
+[34/65] e2e/coach-v3-menu.spec.ts:26:1 › MENU-02 rows open their existing screens
+[35/65] e2e/coach-v3-menu.spec.ts:38:1 › MENU-07 Updates, My Teaching Path and Quick start open their v4 pages with a way back
+[36/65] e2e/coach-v3-menu.spec.ts:48:1 › MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu
+[37/65] e2e/coach-v3-menu.spec.ts:57:1 › MENU-04 a row with no screen yet says Not built yet and is never a dead tap
+[38/65] e2e/coach-v3-menu.spec.ts:68:1 › MENU-05 Support and safety shows the case list, Open a case, the safeguarding note and the font licence, not developer diagnostics
+[39/65] e2e/coach-v3-menu.spec.ts:79:1 › MENU-06 Settings, Sign out and holidays are under Settings and account
+[40/65] e2e/coach-v3-menu.spec.ts:89:1 › MENU-07 the Signed in toast goes away by itself
+[41/65] e2e/coach-v3-menu.spec.ts:96:1 › TODAY-SPEAK Speak feedback on Today opens the Speak screen
+[42/65] e2e/coach-v3-nav.spec.ts:7:1 › NAV-01 bottom navigation is Today, Schedule, Post, Students, Fees with the active tab marked aria-current
+[43/65] e2e/coach-v3-nav.spec.ts:17:1 › NAV-02 the Post button does not cover its own label
+[44/65] e2e/coach-v3-nav.spec.ts:25:1 › NAV-03 Profile and Listing are reachable from the menu, not as tabs
+[45/65] e2e/coach-v3-nav.spec.ts:37:1 › TODAY-01 Today has an empty slot for the Parent messages inbox item
+[46/65] e2e/coach-v3-nav.spec.ts:41:1 › TODAY-02 the nav sits below the scrolling content, not over it
+[47/65] e2e/coach-v3-screens.spec.ts:6:1 › SCR-01 Schedule screen is titled Schedule with the V3 subtitle
+[48/65] e2e/coach-v3-screens.spec.ts:12:1 › SCR-02 Students screen is titled Students and counts children and batches
+[49/65] e2e/coach-v3-screens.spec.ts:17:1 › SCR-03 Students rows show the attendance line, falling back safely with no marks
+[50/65] e2e/coach-v3-topbar-today.spec.ts:27:1 › TOP-01 top bar shows Coach Plus, academy and role, bell with count and menu; no back on Today
+[51/65] e2e/coach-v3-topbar-today.spec.ts:39:1 › TOP-02 back arrow returns to Today from another tab; bell opens Today from anywhere
+[52/65] e2e/coach-v3-topbar-today.spec.ts:48:1 › TOP-03 menu still opens Setup and support (every existing function reachable)
+[53/65] e2e/coach-v3-topbar-today.spec.ts:55:1 › TILE-01 Today shows Fees collected, Attendance and Children updated tiles with honest values
+[54/65] e2e/coach-v3-topbar-today.spec.ts:64:1 › TILE-02 a tile opens its Definition view with source records; back returns to Today
+[55/65] e2e/coach-v3-topbar-today.spec.ts:78:1 › TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data
+[56/65] e2e/coach-v3-topbar-today.spec.ts:89:1 › TILE-03b a failed attendance read shows Not available, never 0%
+[57/65] e2e/coach-v3-topbar-today.spec.ts:97:1 › TILE-03c no classes in 30 days shows No data (empty case)
+[58/65] e2e/coach-v3-topbar-today.spec.ts:101:1 › TILE-04 a failed fees load shows Not available, never 0%
+[59/65] e2e/coach-v3-topbar-today.spec.ts:107:1 › HERO-01 Next class hero shows the next scheduled class and Open goes to Schedule
+[60/65] e2e/coach-v3-topbar-today.spec.ts:115:1 › HERO-02 no upcoming class means no hero (empty case)
+[61/65] e2e/coach-v3-topbar-today.spec.ts:120:1 › TOP-04 a failed Needs you load never says nothing needs you and shows no count
+[62/65] e2e/coach-v3-topbar-today.spec.ts:129:1 › TOP-05 while Needs you is still loading the bell says Checking, never Nothing needs you; then shows the count
+[63/65] e2e/workshop-notices-parent.spec.ts:32:1 › S-42 B1 the linked family sees "Camp cancelled" in the app with the date and what to do next
+[64/65] e2e/workshop-notices-parent.spec.ts:40:1 › S-42 B2 with no notice there is no camp card
+[65/65] e2e/workshop-notices-parent.spec.ts:45:1 › S-42 B3 a failed read says so and offers Try again
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58/node_modules/.bin/playwright",
+      "test",
+      "e2e/workshop-notices-parent.spec.ts",
+      "e2e/coach-v3-menu.spec.ts",
+      "e2e/coach-v3-nav.spec.ts",
+      "e2e/coach-v3-screens.spec.ts",
+      "e2e/coach-v3-topbar-today.spec.ts",
+      "e2e/coach-needs-you-fees-overdue.spec.ts",
+      "e2e/acceptance/coach-needs-you.spec.ts",
+      "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+      "e2e/coach-today-messages.spec.ts",
+      "--workers=1",
+      "--reporter=json,line"
+    ],
+    "configFile": "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58/playwright.config.ts",
+    "rootDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/q58-e2e-res",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/q58-e2e-res",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58",
+        "snapshotDir": "/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q58",
+        "testIgnore": [
+          "e2e/qa-hosted/**"
+        ],
+        "testMatch": [
+          "e2e/**/*.spec.ts",
+          "testing/v4/e2e/**/*.spec.ts"
+        ],
+        "timeout": 30000,
+        "use": {
+          "baseURL": "http://127.0.0.1:18081",
+          "viewport": {
+            "width": 412,
+            "height": 915
+          },
+          "trace": "retain-on-failure",
+          "screenshot": "off",
+          "launchOptions": {
+            "executablePath": "/usr/bin/google-chrome"
+          }
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "json"
+      ],
+      [
+        "line"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.0",
+    "workers": 1,
+    "webServer": {
+      "command": "npm run web -- --host localhost --port 18081 --clear",
+      "url": "http://127.0.0.1:18081",
+      "reuseExistingServer": false,
+      "timeout": 120000,
+      "env": {
+        "EXPO_NO_TELEMETRY": "1",
+        "EXPO_NO_DOTENV": "1",
+        "EXPO_PUBLIC_APP_ENV": "test",
+        "EXPO_PUBLIC_ENABLE_PARENT_ATTENDANCE": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://example.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_example_public_test_key"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+      "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AC-01 two students overdue show \"2 fees overdue\" with \"₹5,500 pending\", wallet icon and chevron",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 16896,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:17.854Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-23a96b0274de08252470",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 141,
+          "column": 1
+        },
+        {
+          "title": "AC-02 feedback item comes first, then the fees item",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2684,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:34.953Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-f218320fcf4638f9b2e9",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 155,
+          "column": 1
+        },
+        {
+          "title": "AC-03 tapping the fees item opens Fees; the \"Overdue · all months\" chip lists each overdue invoice, any month",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2710,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:37.671Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-a4aa575307b5af699a24",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 168,
+          "column": 1
+        },
+        {
+          "title": "AC-16 a fee overdue only from last month shows on Today and under the Fees \"Overdue · all months\" chip",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2614,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:40.397Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-c84d36dfc37cd61aa83f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 195,
+          "column": 1
+        },
+        {
+          "title": "AC-04 no overdue fees and no feedback needed shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3677,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:43.034Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-8fc81533b0be89b39b89",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 211,
+          "column": 1
+        },
+        {
+          "title": "AC-05 an overdue fee for an ended enrolment is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4254,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:46.742Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-88fd1508a543522e18ee",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 218,
+          "column": 1
+        },
+        {
+          "title": "AC-06 an overdue fee for an archived student is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4453,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:51.005Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-fd7f7b013dd1f0c2123e",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 223,
+          "column": 1
+        },
+        {
+          "title": "AC-07 offline shows the whole-card error \"Needs you list could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9373,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:34:55.472Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-4555ce7d8d14e3dc7c89",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 229,
+          "column": 1
+        },
+        {
+          "title": "AC-08 while any data is still loading the card shows \"Checking…\", never an early \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3383,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:04.856Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-9ac15c1393a69b3e01c3",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 242,
+          "column": 1
+        },
+        {
+          "title": "AC-17 fees fail, feedback loads: feedback item plus \"Fees could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2670,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:08.262Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-c041beb349b47573c11f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 262,
+          "column": 1
+        },
+        {
+          "title": "AC-18 feedback fails, fees load: fees item plus \"Feedback could not load. Reference: <ref>\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2327,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:10.953Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-f875b63ec30315269a83",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 272,
+          "column": 1
+        },
+        {
+          "title": "AC-09 600 overdue students across 4 batches show \"600 fees overdue\" with \"₹4,23,00,000 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2310,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:13.295Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-592bfd49f85f54337541",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 284,
+          "column": 1
+        },
+        {
+          "title": "AC-10 a student with an overdue fee who also needs feedback: both items, each opening its own screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3250,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:15.618Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-7db8539dfadb7ca76ec4",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 306,
+          "column": 1
+        },
+        {
+          "title": "AC-11 one student overdue shows \"1 fee overdue\" with \"₹1,500 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2865,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:18.891Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-6ae0e95f929d67b2c00f",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 327,
+          "column": 1
+        },
+        {
+          "title": "AC-12 an invoice due today (Asia/Kolkata) is not overdue",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4800,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:21.769Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-055e997cc1ebe1145471",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 338,
+          "column": 1
+        },
+        {
+          "title": "AC-13 a voided overdue invoice is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4800,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:26.587Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-ed075336439529523695",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 344,
+          "column": 1
+        },
+        {
+          "title": "AC-14 a test receipt (mode = test) never counts as paid",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2906,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:31.412Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-817ce0cb3d5abf6eb0a2",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 349,
+          "column": 1
+        },
+        {
+          "title": "AC-15 two partly paid overdue invoices for one student: \"1 fee overdue\" with \"₹1,500 pending\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2625,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:34.338Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "ab575c64a6f9c2522b9a-169a1aededf9f65b2252",
+          "file": "e2e/acceptance/coach-needs-you-fees-overdue.spec.ts",
+          "line": 358,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/acceptance/coach-needs-you.spec.ts",
+      "file": "e2e/acceptance/coach-needs-you.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "AC-01 Today shows a \"Needs you\" heading above \"Your teaching workspace\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1902,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:36.992Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-27f33a9de4c5dd782902",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "AC-02 one enrolled child with no feedback shows \"1 child needs feedback\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2113,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:38.909Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-7f1e22f19d8ef08a4997",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "AC-03 two enrolled children without feedback show \"2 children need feedback\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2508,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:41.035Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-64925e0992631d0e7f1a",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 72,
+          "column": 1
+        },
+        {
+          "title": "AC-04 a child with recorded feedback today is not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3159,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:43.557Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-c33e5256e9390a6b7fc8",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "AC-05 when every child has recent recorded feedback, Today shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4419,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:46.726Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-7c2f098d26b3847b6363",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 86,
+          "column": 1
+        },
+        {
+          "title": "AC-06 a draft (not recorded) feedback does not count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2903,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:51.165Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-3856a522fb73f656db4c",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 92,
+          "column": 1
+        },
+        {
+          "title": "AC-07 recorded feedback older than 7 days does not count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3305,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:54.085Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-2cc032fb406e6cb5d5a7",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 98,
+          "column": 1
+        },
+        {
+          "title": "AC-08 archived students and ended enrolments are not counted",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2249,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:57.411Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-9abd5ab4a2bf600efda6",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 109,
+          "column": 1
+        },
+        {
+          "title": "AC-09 tapping the feedback item lists those children; tapping a child opens \"Post update\" for that child",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1802,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:35:59.680Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-af85f69aa1f50695c2b1",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 118,
+          "column": 1
+        },
+        {
+          "title": "AC-10 an academy with no students shows \"All caught up\"",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3451,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:01.497Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "7c365c0e39165620e8e4-bc145a90f936419a1c90",
+          "file": "e2e/acceptance/coach-needs-you.spec.ts",
+          "line": 128,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/coach-today-messages.spec.ts",
+      "file": "e2e/coach-today-messages.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "MSG-T01 the slot shows the unread count and the next action",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1698,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:04.985Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6cabbb0149ba7572c0e3-0fd9ce9f18bc43e11b81",
+          "file": "e2e/coach-today-messages.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "MSG-T02 tapping a message opens that student profile",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2228,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:06.703Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6cabbb0149ba7572c0e3-685747e055a9f2ddd1d4",
+          "file": "e2e/coach-today-messages.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "MSG-T03 no messages is an honest empty state",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1793,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:08.948Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6cabbb0149ba7572c0e3-d7ddc3e1284893734d50",
+          "file": "e2e/coach-today-messages.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "MSG-T04 a load failure shows an error with Try again, not silence",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2142,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:10.766Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6cabbb0149ba7572c0e3-719e3324f358567d815c",
+          "file": "e2e/coach-today-messages.spec.ts",
+          "line": 44,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/coach-v3-menu.spec.ts",
+      "file": "e2e/coach-v3-menu.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "MENU-01 the Menu is a row list in V3 order, with New in v3 above it, and no old Setup & support content on the root",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2647,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:12.950Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-3a29342737d0a6e13131",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 15,
+          "column": 1
+        },
+        {
+          "title": "MENU-02 rows open their existing screens",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2559,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:15.612Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-27a802f0580861472524",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 26,
+          "column": 1
+        },
+        {
+          "title": "MENU-07 Updates, My Teaching Path and Quick start open their v4 pages with a way back",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2508,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:18.195Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-6584eb25a7b313f5665e",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 38,
+          "column": 1
+        },
+        {
+          "title": "MENU-03 Reports, Staff and roles, Trials and My Week open a page with a way back to the Menu",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2794,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:20.721Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-3bf918eee4ee343e4627",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "MENU-04 a row with no screen yet says Not built yet and is never a dead tap",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2381,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:23.538Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-fbf246bbeaa7d713aa32",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "MENU-05 Support and safety shows the case list, Open a case, the safeguarding note and the font licence, not developer diagnostics",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1831,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:25.933Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-8a74e9cbe4f63c5da652",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "MENU-06 Settings, Sign out and holidays are under Settings and account",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1962,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:27.776Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-9114ad8a0389403e01ba",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 79,
+          "column": 1
+        },
+        {
+          "title": "MENU-07 the Signed in toast goes away by itself",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 5334,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:29.748Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-99754e7b86a9d2ec73fd",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "TODAY-SPEAK Speak feedback on Today opens the Speak screen",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1836,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:35.102Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5dff4c678980a5b7f5df-226ee95a20c3042420a8",
+          "file": "e2e/coach-v3-menu.spec.ts",
+          "line": 96,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/coach-v3-nav.spec.ts",
+      "file": "e2e/coach-v3-nav.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "NAV-01 bottom navigation is Today, Schedule, Post, Students, Fees with the active tab marked aria-current",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1928,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:36.974Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "70fba75b22b451e1ac75-fa9e85a7f9bcaf1b9b53",
+          "file": "e2e/coach-v3-nav.spec.ts",
+          "line": 7,
+          "column": 1
+        },
+        {
+          "title": "NAV-02 the Post button does not cover its own label",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1841,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:38.925Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "70fba75b22b451e1ac75-cff0364486a7cf0cf998",
+          "file": "e2e/coach-v3-nav.spec.ts",
+          "line": 17,
+          "column": 1
+        },
+        {
+          "title": "NAV-03 Profile and Listing are reachable from the menu, not as tabs",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2052,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:40.780Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "70fba75b22b451e1ac75-4da6c10eb6e891a6df8e",
+          "file": "e2e/coach-v3-nav.spec.ts",
+          "line": 25,
+          "column": 1
+        },
+        {
+          "title": "TODAY-01 Today has an empty slot for the Parent messages inbox item",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1703,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:42.855Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "70fba75b22b451e1ac75-2a5db19bcc45017c11ac",
+          "file": "e2e/coach-v3-nav.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "TODAY-02 the nav sits below the scrolling content, not over it",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1712,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:44.574Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "70fba75b22b451e1ac75-b9ef6366adbf804326b0",
+          "file": "e2e/coach-v3-nav.spec.ts",
+          "line": 41,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/coach-v3-screens.spec.ts",
+      "file": "e2e/coach-v3-screens.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "SCR-01 Schedule screen is titled Schedule with the V3 subtitle",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1888,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:46.307Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a64704513ca17388d2e2-e322ef868bb3aac228fb",
+          "file": "e2e/coach-v3-screens.spec.ts",
+          "line": 6,
+          "column": 1
+        },
+        {
+          "title": "SCR-02 Students screen is titled Students and counts children and batches",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1897,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:48.211Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a64704513ca17388d2e2-10055c49218b9431e595",
+          "file": "e2e/coach-v3-screens.spec.ts",
+          "line": 12,
+          "column": 1
+        },
+        {
+          "title": "SCR-03 Students rows show the attendance line, falling back safely with no marks",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1725,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:50.121Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a64704513ca17388d2e2-81f40dfba6380d6c99a9",
+          "file": "e2e/coach-v3-screens.spec.ts",
+          "line": 17,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/coach-v3-topbar-today.spec.ts",
+      "file": "e2e/coach-v3-topbar-today.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TOP-01 top bar shows Coach Plus, academy and role, bell with count and menu; no back on Today",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1585,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:51.884Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-f8792b2c15a4abe08938",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "title": "TOP-02 back arrow returns to Today from another tab; bell opens Today from anywhere",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2630,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:53.481Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-8efdfb2ff9ced4954194",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "TOP-03 menu still opens Setup and support (every existing function reachable)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1778,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:56.119Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-b5ae262593627b678998",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 48,
+          "column": 1
+        },
+        {
+          "title": "TILE-01 Today shows Fees collected, Attendance and Children updated tiles with honest values",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1521,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:57.908Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-83a39782d4a15386de71",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 55,
+          "column": 1
+        },
+        {
+          "title": "TILE-02 a tile opens its Definition view with source records; back returns to Today",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2008,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:36:59.440Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-4549289e9a3644242d33",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 64,
+          "column": 1
+        },
+        {
+          "title": "TILE-03 Attendance tile: real figure with source rule; failed read says Not available, never 0%; no classes says No data",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1569,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:01.457Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-c8498bedae511337ac6c",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "TILE-03b a failed attendance read shows Not available, never 0%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2450,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:03.038Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-d70007a52f2f37dc4605",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 89,
+          "column": 1
+        },
+        {
+          "title": "TILE-03c no classes in 30 days shows No data (empty case)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1509,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:05.502Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-b8666e1aa834f488b187",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 97,
+          "column": 1
+        },
+        {
+          "title": "TILE-04 a failed fees load shows Not available, never 0%",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2113,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:07.030Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-8dd36c4aa777c73607f1",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 101,
+          "column": 1
+        },
+        {
+          "title": "HERO-01 Next class hero shows the next scheduled class and Open goes to Schedule",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1812,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:09.154Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-79bd9226ec80b92e2f3f",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 107,
+          "column": 1
+        },
+        {
+          "title": "HERO-02 no upcoming class means no hero (empty case)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1494,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:10.975Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-68d1fb5ab518ee75e2d8",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 115,
+          "column": 1
+        },
+        {
+          "title": "TOP-04 a failed Needs you load never says nothing needs you and shows no count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2154,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:12.478Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-2c2e4e1402eda30dfceb",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 120,
+          "column": 1
+        },
+        {
+          "title": "TOP-05 while Needs you is still loading the bell says Checking, never Nothing needs you; then shows the count",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4525,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:14.650Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "976191dfff3024882607-55fb8a5ad1c9f5540f45",
+          "file": "e2e/coach-v3-topbar-today.spec.ts",
+          "line": 129,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "e2e/workshop-notices-parent.spec.ts",
+      "file": "e2e/workshop-notices-parent.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "S-42 B1 the linked family sees \"Camp cancelled\" in the app with the date and what to do next",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3687,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:19.197Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f356df187d8391304b56-5271b762d9da72b8ea41",
+          "file": "e2e/workshop-notices-parent.spec.ts",
+          "line": 32,
+          "column": 1
+        },
+        {
+          "title": "S-42 B2 with no notice there is no camp card",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4102,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:22.902Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f356df187d8391304b56-cd543ab9ccc83b53acbf",
+          "file": "e2e/workshop-notices-parent.spec.ts",
+          "line": 40,
+          "column": 1
+        },
+        {
+          "title": "S-42 B3 a failed read says so and offers Try again",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3217,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-07T13:37:27.024Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "f356df187d8391304b56-89b9f006314800b5526c",
+          "file": "e2e/workshop-notices-parent.spec.ts",
+          "line": 45,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-07T13:34:11.972Z",
+    "duration": 198723.026,
+    "expected": 65,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
+  65 passed (3.3m)

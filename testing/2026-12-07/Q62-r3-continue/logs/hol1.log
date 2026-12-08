@@ -1,0 +1,8 @@
+LOADING: Your holidays | Loading…
+ONE: Your holidays | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25
+ADDED 26 Jan: Your holidays | Holiday added. | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25 | 2027-01-26 · Republic Day (fictional Q62) | Remove Republic Day (fictional Q62) 2027-01-26
+AFTER RELOAD: Your holidays | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25 | 2027-01-26 · Republic Day (fictional Q62) | Remove Republic Day (fictional Q62) 2027-01-26
+REMOVED: Your holidays | Removed Republic Day (fictional Q62). | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25 | 2027-01-26 · Republic Day (fictional Q62) | Remove Republic Day (fictional Q62) 2027-01-26
+AFTER RELOAD 2: Your holidays | 2026-12-25 · Christmas (fictional Q62) | Remove Christmas (fictional Q62) 2026-12-25
+26 Jan schedule: Republic Day is a national holiday. Tap "Mark this day as a holiday" if your classes are off. | Holidays
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Sun, 13 Dec', exact: true })[22m 

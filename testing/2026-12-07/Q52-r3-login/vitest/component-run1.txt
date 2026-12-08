@@ -1,0 +1,2 @@
+JSON report written to /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q52/testing/2026-12-07/Q52-r3-login/vitest/component-run1.json
+done

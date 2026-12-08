@@ -1,0 +1,3 @@
+import * as H from './h5.mjs';
+export default async function({pages,L,log,q}){ const page=pages.coach2; await page.getByRole('button',{name:'Refresh Parent requests'}).first().click(); await page.waitForTimeout(3000);
+  await page.getByRole('checkbox',{name:/I verified the guardian and child match/}).click(); await H.shotAt(page,'coach-w1-families-SC-017','02-coach-approve','Parent’s child'); await page.getByRole('button',{name:/Approve Parent connection/}).click(); await page.getByText(/Connection approved/).first().waitFor({timeout:30000}); log('approved'); await H.shot(page,'coach-w1-families-SC-017','03-coach-approved'); await H.shot(page,'coach-w1-families-SC-020','03-row192-approved'); }

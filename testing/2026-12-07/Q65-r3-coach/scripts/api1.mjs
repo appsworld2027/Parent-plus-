@@ -1,0 +1,8 @@
+// staff session API probes against my own academy (own ids only). q.role label. Writes only attempted on the UNASSIGNED batch Clay B; expect refusal.
+export default async function({page,L,log,q}){
+  let hdr=null; page.on('request',r=>{ if(!hdr&&/supabase\.co\/rest\/v1\//.test(r.url())&&r.headers()['apikey']) hdr={apikey:r.headers()['apikey'],auth:r.headers()['authorization'],base:r.url().split('/rest/v1/')[0]}; });
+  await page.getByRole('tab',{name:'Today',exact:true}).click(); await page.waitForTimeout(500); await page.getByRole('tab',{name:'Schedule',exact:true}).click(); await page.waitForTimeout(3500);
+  const B='5939a7a9-1f44-47e7-82e8-865ef30730eb', S='75b55b7c-cd35-4064-bfa2-e890ecd949fe';
+  const calls=[['save_class_attendance_checked',{target_session:S,expected_revision:0,expected_context:'x',marks:[]}],['correct_class_attendance',{target_session:S,expected_revision:0,changes:[],change_reason:'Q65 probe'}],['post_batch_announcement',{target_batch:B,message:'Q65 probe: coach posting to unassigned batch'}],['send_batch_announcement',{target_batch:B,message:'Q65 probe send',key_in:'0f7c8a52-3b0e-4a43-9a6b-6a1f0c5b7e11'}],['save_attendance',{target_session:S,marks:[]}],['save_class_attendance',{target_session:S,expected_revision:0,marks:[]}]];
+  for(const [fn,body] of calls){ const r=await page.evaluate(async([h,fn,body])=>{ const res=await fetch(h.base+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:h.apikey,Authorization:h.auth,'Content-Type':'application/json'},body:JSON.stringify(body)}); return res.status+' '+(await res.text()).slice(0,160); },[hdr,fn,body]); log(q.get('role')+' '+fn+' on Clay B => '+r); }
+}

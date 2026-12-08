@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
+import { batchNames } from '../staff/staffBatches';
 import type { Academy } from '../auth/AuthProvider';
 import { localParts } from '../classes/model';
 import { buildWeek, weekDayLabel, type Week, type WeekAcademy, type WeekSource } from './myWeek';
@@ -32,7 +33,8 @@ export function ownedAcademySource(academy: Pick<Academy, 'id' | 'name' | 'timez
       if (!supabase) throw new Error('Client unavailable');
       const [sessions, batches] = await Promise.all([
         supabase.from('class_sessions').select('id,batch_id,starts_at,ends_at,room,status,attendance_revision').eq('academy_id', academy.id).gte('starts_at', from).lt('starts_at', to).order('starts_at').limit(501),
-        supabase.from('batches').select('id,name').eq('academy_id', academy.id)]);
+        // P121: a Coach reads names through staff_batch_list (a refusal shows "could not load"); owner and admin keep the table read.
+        batchNames(academy.id, () => supabase!.from('batches').select('id,name').eq('academy_id', academy.id))]);
       if (sessions.error) throw sessions.error; if (batches.error) throw batches.error;
       if ((sessions.data?.length ?? 0) > 500) throw new Error('Too many classes to show the whole week'); // never show a silently cut week
       return [{ id: academy.id, name: academy.name, timezone: academy.timezone, batches: Object.fromEntries((batches.data ?? []).map(b => [b.id as string, b.name as string])), sessions: (sessions.data ?? []) as WeekAcademy['sessions'], error: false }];

@@ -1,0 +1,6 @@
+export default async function({S,L,log}){
+  const p=S.parent.page; let h=null; p.on('request',r=>{ if(/\/rest\/v1\//.test(r.url())&&r.headers().authorization){ h={a:r.headers().authorization,k:r.headers().apikey,base:r.url().split('/rest/v1')[0]}; } });
+  await p.reload({waitUntil:'domcontentloaded'}).catch(()=>{}); await p.waitForTimeout(8000); if(!h){ log('no token (parent session reload lost?)'); return; }
+  const REQ='b52c9afa-d26d-4418-a011-00170a65f0fd'; const call=async(path,body)=>{ const r=await fetch(h.base+'/rest/v1/'+path,{method:body?'POST':'GET',headers:{apikey:h.k,authorization:h.a,'content-type':'application/json'},body:body?JSON.stringify(body):undefined}); return r.status+' '+(await r.text()).slice(0,90); };
+  log('parent decide => '+await call('rpc/decide_trial_request',{target_request:REQ,decision:'declined',note_in:''})); log('parent enrol => '+await call('rpc/enrol_trial_child',{target_request:REQ,guardian_name_in:'x',confirm_new_child:true})); log('parent select trial_requests => '+await call('trial_requests?select=id')); log('parent select provider_listings => '+await call('provider_listings?select=*')); log('parent review queue => '+await call('rpc/list_provider_review_queue',{}));
+}

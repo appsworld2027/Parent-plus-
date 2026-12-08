@@ -1,0 +1,2 @@
+export default async function({getPage,L,log}){ const p=await getPage('coach'); await p.getByRole('button',{name:'Discard old draft and continue'}).click(); await p.waitForTimeout(4000);
+ log((await L.text(p,2500)).split('\n').slice(0,25).join(' | ')); log(JSON.stringify((await L.btns(p)).filter(x=>/Apply|Fill|signal|Mark all/i.test(x)))); await L.shot(p,'signal-attendance-SC-011','02-coach-sees-suggestion'); }

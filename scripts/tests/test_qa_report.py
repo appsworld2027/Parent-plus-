@@ -288,3 +288,47 @@ def test_by_tool_counts_every_recorded_lane_result_including_superseded(repo):
     by = {x["tool"]: x for x in d["summary"]["by_tool"]}
     assert by["Claude Code"]["recorded"] == 1  # parent-results.csv row; archived copies are not counted
     assert by["Codex"]["recorded"] == 0
+
+
+def _with_steps(repo):
+    p = repo / "testing/test-pack/scenarios.csv"
+    rows = list(csv.DictReader(p.open()))
+    cols = list(rows[0].keys()) + ["preconditions", "steps", "input"]
+    for r in rows:
+        r.update(preconditions="Signed in as coach", steps="Open Fees; tap Ria", input="Rs 1,500")
+    write_csv(p, cols, rows)
+    write_csv(repo / "testing/test-pack/FEATURE_PM.csv", ["feature", "plain_name", "why_it_matters"], [
+        dict(feature="feat-a", plain_name="Fee collection", why_it_matters="Coaches get paid on time.")])
+
+
+def test_scenario_rows_carry_what_we_test_and_pm_language(repo):
+    _with_steps(repo)
+    r = qa.build(repo)["rows_by_id"]["feat-A-002"]
+    assert "Open Fees; tap Ria" in r["what_we_test"] and "Signed in as coach" in r["what_we_test"] and "Rs 1,500" in r["what_we_test"]
+    assert r["pm_name"] == "Fee collection"
+    assert "Coaches get paid on time." in r["pm_why"]
+    assert r["pm_what"].startswith("Fee collection") and "crash" not in r["pm_what"]
+
+
+def test_pm_language_falls_back_without_feature_entry(repo):
+    _with_steps(repo)
+    r = qa.build(repo)["rows_by_id"]["par-X-001"]
+    assert r["pm_name"] and r["pm_why"]  # generated from feature and priority, never blank
+
+
+def test_defects_get_plain_business_impact(repo):
+    d = {x["id"]: x for x in qa.build(repo)["defects"]}
+    assert d["QA-DEF-900"]["pm_impact"]
+
+
+def test_report_shows_what_we_test_and_pm_columns(repo):
+    _with_steps(repo)
+    out = qa.generate(repo, date="2026-12-07")
+    html = (out / "QA_Report.html").read_text()
+    assert "What we test" in html and "Why it matters" in html and "Business impact" in html
+    import openpyxl
+    ws = openpyxl.load_workbook(out / "QA_Report.xlsx")["Scenario results"]
+    head = [c.value for c in ws[1]]
+    for col in ("what_we_test", "what_this_checks", "why_it_matters"):
+        assert col in head
+    assert "business_impact" in [c.value for c in openpyxl.load_workbook(out / "QA_Report.xlsx")["Defect register"][1]]

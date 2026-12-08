@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ await page.getByRole('button',{name:'Discard device observation draft'}).first().click(); await page.waitForTimeout(1500); log((await L.buttons(page)).join(' | ')); const c=page.getByRole('button',{name:/Discard|Confirm/}); log(await L.text(page,900)); }

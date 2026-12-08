@@ -1,0 +1,6 @@
+enrol btn before accept: 0
+accepted: q59 Enrol Tara · Accepted enrol btn=0 (before family reply)
+after family yes: q59 Enrol Tara's family said yes. You can enrol now. enrol btn=1
+enrolled: q59 Enrol Tara's family said yes. You can enrol now. || Could not enrol. It may already be enrolled or the batch is archived. row=q59 Enrol Tara · Accepted
+student listed in batch: false
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Accept q59 Enrol Tara', exact: true }).last()[22m 

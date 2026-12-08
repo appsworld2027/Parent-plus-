@@ -1,0 +1,9 @@
+export default async function({S,L,log,q}){ const H=await import('./h.mjs?'+Date.now()); const page=S.coach.page; const SES='85e75061-b9ed-4787-80ce-6c54926b88a1';
+ await H.jump(page,'2026-12-14'); const eb=page.getByRole('button',{name:/^Edit class Sunrise Under-10 at 11:00/}); await eb.focus(); 
+ const ao=()=>page.evaluate(()=>{const e=document.activeElement; if(!e) return 'none'; const cs=getComputedStyle(e); return (e.getAttribute('aria-label')||e.innerText||e.placeholder||e.tagName).trim().slice(0,45)+' ['+e.tagName+'] outline='+cs.outlineStyle+' '+cs.outlineWidth+' shadow='+(cs.boxShadow!=='none'?'yes':'no'); });
+ log('focused: '+await ao()); await page.keyboard.press('Enter'); await page.waitForTimeout(1500); log('after Enter on Edit class: '+(await L.lines(page,/Class attendance|Edit class|Instructor for this class|Save class/,3000)).slice(0,3).join('|'));
+ const order=[]; for(let i=0;i<40;i++){ await page.keyboard.press('Tab'); const a=await ao(); order.push(a); if(/Instructor for this class/.test(a)) break; } log('TAB STOPS to instructor: '+order.length+' ; distinct: '+[...new Set(order.map(x=>x.replace(/ outline.*/,'')))].join(' > '));
+ await page.keyboard.type('Keyboard Only Instructor Test'); await H.shots(page,['class-instructor-X-020'],'01-typed-with-keyboard');
+ const o2=[]; for(let i=0;i<40;i++){ await page.keyboard.press('Tab'); const a=await ao(); o2.push(a); if(/Save class/.test(a)) break; } log('TAB STOPS to Save: '+o2.length+' ; last: '+o2[o2.length-1]); await page.keyboard.press('Enter'); await page.waitForTimeout(3500); log('RESULT: '+(await L.lines(page,/saved|could/i,6000)).slice(0,2).join('|')); log('focus after save: '+await ao()); await H.shots(page,['class-instructor-X-020'],'02-saved-by-keyboard');
+ await H.jump(page,'2026-12-14'); log('shows: '+(await L.lines(page,/Instructor:/,6000)).join('|'));
+}

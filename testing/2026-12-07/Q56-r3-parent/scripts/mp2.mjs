@@ -1,0 +1,1 @@
+export default async function({parent:page,L,log}){ const t=await L.text(page,8000); const a=t.indexOf('Class media choices'); log(t.slice(a,a+1300).replace(/\n+/g,' / ')); log(JSON.stringify((await L.buttons(page)).filter(b=>/Allow|guardian|Save|Withdraw|media/i.test(b)))); }

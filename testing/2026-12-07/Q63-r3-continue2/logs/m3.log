@@ -1,0 +1,14 @@
+req2 cancelled class: 200 "6058c34e-bfd1-446e-a253-d09165ee25b2"
+Make-up requests | Private to you. A make-up does not change attendance or the class that was missed. Families see your proposal in the app only. | Proposed. The family sees it in the app only. | Ria Test · proposed | 2026-12-13 17:00 · answer by 2026-12-14 | Ria Test · proposed | 2026-12-13 17:00 · answer by 2026-12-14 | Add a make-up class | Date | Time | Capacity | Already booked | Add make-up class | Announce to this class | 1 family will be told in the app. | 1 connected guardian | 2 children have no connected parent and 
+requests: 200 [{"id":"d78bbad6-7b14-440b-8fd5-5c609f408ffa","status":"proposed","slot_id":"7cf15fbc-829d-4c58-aaf0-4ab2c2b12882","original_session_id":"e2cb2b6e-ab84-4552-a410-d6634eb72edd"}, 
+ {"id":"6058c34e-bfd1-446e-a253-d09165ee25b2","status":"proposed","slot_id":"7cf15fbc-829d-4c58-aaf0-4ab2c2b12882","original_session_id":"0b43f268-121e-49b4-b127-de1787aa8b0b"}]
+coach tries accept (not the parent): 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+anon accept: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function accept_makeup"}
+parent accept #1: 200 true
+200 [{"id":"6058c34e-bfd1-446e-a253-d09165ee25b2","status":"proposed"}]
+parent accept #2 (class now 8/8): 400 {"code":"22023","details":null,"hint":null,"message":"That class is full"}
+parent accept #1 again: 400 {"code":"22023","details":null,"hint":null,"message":"There is nothing to accept"}
+AFTER: Make-up requests | Private to you. A make-up does not change attendance or the class that was missed. Families see your proposal in the app only. | Ria Test · proposed | 2026-12-13 17:00 · answer by 2026-12-14 | Add a make-up class | Date | Time | Capacity | Already booked | Add make-up class | Announce to this class | 1 family will be told in the app. | 1 connected guardian | 2 children have no connected parent and will not receive it: Aarav Test, Kiara Test. | 0 of 500 | Send announcement | Venue and rent | Private to you. Families never see this note. | Save venue note | Rental end date (optional) | Save rental end | Clear rental e
+attendance unchanged: 200 [{"student_id":"bf757674-fb70-4fe6-97a3-69db899eef2b","status":"present"}, 
+ {"student_id":"6cb01ef3-f05b-4bb9-a99c-77b6685df725","status":"absent"}, 
+ {"student_id":"b68f8022-e1f1-485c-91e8-9f4759d96253","status":"excused"}]

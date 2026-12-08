@@ -1,0 +1,13 @@
+const { chromium } = require('/home/user/Parent-plus-/node_modules/playwright');
+const B='https://parent-plus-varcel-9wmeoqmrs-appsworld2027.vercel.app';
+const hex=(n)=>'ab12cd34'.repeat(8).slice(0,n);
+const cases={valid:hex(64),truncated:hex(40),long68:hex(64)+'abcd',nonhex:hex(63)+'g',upper:hex(64).toUpperCase(),text:'hello',empty:''};
+(async()=>{const br=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+for(const [k,v] of Object.entries(cases)){
+ const ctx=await br.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
+ const errs=[];p.on('pageerror',e=>errs.push(e.message));
+ await p.goto(`${B}/parent#invite=${v}`,{waitUntil:'domcontentloaded'});await p.waitForTimeout(4000);
+ const r=await p.evaluate(()=>({url:location.href,hist:history.length,ss:JSON.stringify(sessionStorage).slice(0,120),ls:Object.keys(localStorage).join(','),txt:document.body.innerText.slice(0,120).replace(/\n/g,' | ')}));
+ if(k==='valid')await p.screenshot({path:'/tmp/claude-0/s/934626150196/scratchpad/r3/rv2/valid.png'});
+ console.log(k,JSON.stringify(r),errs.length);await ctx.close();}
+await br.close();})();

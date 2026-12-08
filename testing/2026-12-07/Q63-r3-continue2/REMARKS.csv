@@ -1,0 +1,14 @@
+test_id,screen,remark_category,remark,suggestion,impact,effort,remark_evidence,remark_by
+makeup-classes-V4-S-35,Make-up requests,Usability and flow,Parents cannot request or accept a make-up in the Parent app; the whole request path exists only as database calls,Add a parent make-up screen,High,Large,logs/m3.log,Claude Code Q63
+makeup-classes-SC-010,Make-up classes,Content and wording,Scenario text says 30 rows but the app caps at 60 and says so,Update the scenario text,Low,Small,logs/mk11.log,Claude Code Q63
+repeating-classes-Q7-006,Repeat a class weekly,Usability and flow,Dates must be typed as YYYY-MM-DD; no date picker on mobile,Use a date picker,Medium,Medium,screenshots/repeating-classes-SC-005--01-12-weeks-preview.png,Claude Code Q63
+repeating-classes-Q7-005,Parent app,Usability and flow,Parent sees new classes only by choosing a class date and in UTC times,Show upcoming classes in IST on Home,High,Medium,logs/rp3.log,Claude Code Q63
+repeating-classes-Q7-006,Repeat a class weekly,Content and wording,Screen title differs from prototype (Repeating schedule),Align the title,Low,Small,logs/rp4.log,Claude Code Q63
+repeating-classes-SC-004,Repeat a class weekly,Usability and flow,The repeat form has no room field so the 100-character room rule cannot be reached from it,Add optional room or document,Low,Small,logs/r1.log,Claude Code Q63
+venue-reschedule-history-Q7-003,Edit class,"Trust, privacy and safety",A time change automatically posts a Class update to families with no preview,Show the message before sending,Medium,Small,logs/v1.log,Claude Code Q63
+venue-reschedule-history-Q7-005,Teaching path card,Content and wording,Card still says the path is kept in this browser only (QA-DEF-3706),Fix copy,Medium,Small,logs/v1.log,Claude Code Q63
+teaching-path-SC-015,Teaching path editor,Usability and flow,While editing a new draft the approved version is not shown; coach cannot compare,Show approved version beside the draft,Medium,Medium,logs/tpc.log,Claude Code Q63
+teaching-path-X-014,Teaching path card,"Trust, privacy and safety","Message ""kept on this device"" then ""Parents still see version N"" is honest and clear",Keep,Low,Small,logs/tpf2.log,Claude Code Q63
+class-instructor-X-020,Edit class,Accessibility,16 Tab stops to reach the instructor field because each date and time input is segmented; focus is lost after Save,Group fields and return focus to the Edit button,Medium,Medium,logs/ci3.log,Claude Code Q63
+class-instructor-X-018,Schedule,Usability and flow,Classes without an instructor show nothing; no hint that one can be set,Show a quiet add-instructor hint,Low,Small,logs/z2.log,Claude Code Q63
+makeup-classes-SC-006,Make-up classes,Performance and reliability,"Failure message says ""It may already exist"" for any server error",Distinguish network failure from duplicate,Low,Small,logs/m5.log,Claude Code Q63

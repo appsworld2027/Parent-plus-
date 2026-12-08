@@ -12,6 +12,7 @@ import { loadStudentSignals, addBatchStudents, archiveBatch, archiveStudent, end
 import { currentPause, pauseDetail, pauseFailure, pauseLabel, pauseMessage, pauseProblem, resumeFailure, resumeMessage } from './pauses';
 import { archiveBatchFailure, endDateProblem, leaveMessage, restoreBatchFailure, restoreStudentNotice } from './lifecycle';
 import { ParentLinkCard } from './ParentLinkCard';
+import { loadCoachName } from './coachName';
 import { Chip, ConsentCard, ParentConnectionCard, SafetyBanner } from './ProfileCards';
 import { TrialRequestsCard } from '../trials/TrialRequestsCard';
 import { RepeatClassesCard } from '../classes/RepeatClassesCard';
@@ -38,6 +39,7 @@ import { PhotoControl } from '../photos/PhotoControl';
 import { localParts } from '../classes/model';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { useFeedbackMessage } from '../ui/ActionFeedback';
+import { useShowsOwnerSetup } from '../today/ownerSetup';
 
 function Button({ label, onPress, soft = false, disabled = false }: { label: string; onPress: () => void; soft?: boolean; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress}
@@ -49,10 +51,30 @@ function Field({ label, value, onChange, disabled, kind = 'text', max = 100 }: {
     keyboardType={kind === 'email' ? 'email-address' : kind === 'phone' ? 'phone-pad' : kind === 'number' ? 'number-pad' : kind === 'money' ? 'decimal-pad' : 'default'} style={s.input} /></View>;
 }
 
+// QA-DEF-4101: a roster load always ends. Each try has a deadline (the shared fetch budget is 15 s per request, but the
+// auth lock and paging are outside it); one network-level failure (no server code) is retried once before the
+// error with Refresh roster is shown. A server refusal (it has a code) is shown at once.
+export const ROSTER_LOAD_DEADLINE_MS = 20_000;
+const transient = (failure: unknown) => { const code = typeof failure === 'object' && failure && 'code' in failure ? (failure as { code?: unknown }).code : undefined; return code === undefined || code === null || code === ''; };
+function withDeadline<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(Object.assign(new Error('Roster load timed out'), { code: '' })), ms); });
+  return Promise.race([work, late]).finally(() => clearTimeout(timer));
+}
+async function loadRosterBounded(academy: string) {
+  try { return await withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
+  catch (failure) { if (!transient(failure)) throw failure; return withDeadline(loadRoster(academy), ROSTER_LOAD_DEADLINE_MS); }
+}
 export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', startWithScan = false, startWithBatch = false, openStudentId = null, onStudentOpened, onScheduleBatch, onLaunchHandled, onDirtyChange, onBusyChange, onViewChange }: { academy: string; academyName?: string; timezone?: string; startWithScan?: boolean; startWithBatch?: boolean; openStudentId?: string | null; onStudentOpened?: () => void; onScheduleBatch?: (batch: string) => void; onLaunchHandled?: () => void; onDirtyChange: (dirty: boolean) => void; onBusyChange: (busy: boolean) => void; onViewChange: () => void }) {
   const [flagRefresh, setFlagRefresh] = useState(0);
+  // QA-DEF-6101: the invitation names the coach (own profile) and the academy, like the Invite screen; '' keeps the "Your coach" fallback.
+  const [coachName, setCoachName] = useState('');
+  useEffect(() => { let live = true; loadCoachName().then(n => { if (live) setCoachName(n); }, () => { if (live) setCoachName(''); }); return () => { live = false; }; }, []);
   const safety = useSafetyFlags(academy, undefined, flagRefresh); // a saved note bumps flagRefresh so list badges update
   const openedDirectly = useRef(startWithBatch);
+  // P119: owner-only roster actions and batch fees are hidden from Coach-role staff (an unknown role counts as Coach). Owner and
+  // Admin keep them. Screen tidy only; the database still refuses every owner-only write.
+  const ownerTools = useShowsOwnerSetup();
   const [scanOpen,setScanOpen]=useState(startWithScan);
   const [tab, setTab] = useState<'students' | 'batches'>(startWithBatch ? 'batches' : 'students');
   const [photoUrls,setPhotoUrls]=useState<Record<string,string>>({});
@@ -62,6 +84,12 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const [busy, setBusy] = useState(false);
   const [photoBusy, setPhotoBusy] = useState(false);
   const working = busy || photoBusy;
+  // P28 review of #405: after a confirmed write the busy flag is released (the shell is not blocked), but the roster on screen is
+  // stale until the refresh lands. `settling` keeps the roster's own action buttons disabled until then, so a second tap cannot
+  // send the same write again. It is not reported through onBusyChange.
+  const [settling, setSettling] = useState(false);
+  const settlingRef = useRef(false);
+  const locked = working || settling;
   const [error, setError] = useFeedbackMessage('error', 'Action needs attention');
   const [notice, setNotice] = useFeedbackMessage('success', 'Saved to your workspace');
   const [search, setSearch] = useState('');
@@ -95,7 +123,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
   const reload = useCallback(async () => {
     const version = ++loadVersion.current;
     setLoading(true); setError('');
-    try { const result = await loadRoster(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
+    try { const result = await loadRosterBounded(academy); if (loadVersion.current === version) { setData(result); return result; } return null; }
     catch (failure) { if (loadVersion.current === version) setError(rosterFailure(failure, 'Your roster could not be loaded. Check the connection and retry.')); return null; }
     finally { if (loadVersion.current === version) setLoading(false); }
   }, [academy]);
@@ -158,6 +186,7 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       if (twin && sameNameWarned.current !== key) { sameNameWarned.current = key; setError(`Another child is already called ${twin.name}. Press Save student again to add a separate child.`); onViewChange(); return; }
     }
     writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    let saved = false;
     try {
       if (batchDraft) {
         await saveBatch(academy, batchDraft);
@@ -167,9 +196,11 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           setNotice('Batch created and selected. Save the student to finish.');
         } else { close(); if (openedDirectly.current) { setActiveBatch(batchDraft.id); setTab('batches'); openedDirectly.current = false; } setNotice('Batch saved.'); }
       } else if (studentDraft) { await saveStudent(academy, studentDraft); close(); setNotice(sameNameWarned.current ? 'Student saved as a separate child.' : 'Student saved.'); sameNameWarned.current = ''; }
-      await reload();
+      saved = true;
     } catch (failure) { setError(rosterFailure(failure, 'The save could not be confirmed. Your entries are still here. Retry safely.')); onViewChange(); }
     finally { writeLock.current = false; setBusy(false); }
+    // QA-DEF-4101: the save is confirmed, so the busy flag is already released; the list refresh has its own loading state.
+    if (saved) await reload();
   }
   async function saveBeforePhoto() {
     if (!studentDraft || writeLock.current) throw new Error('Student unavailable');
@@ -178,46 +209,49 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     try {await saveStudent(academy,studentDraft);await reload();setDirty(false);setNotice('Student details saved.');}
     finally {writeLock.current=false;}
   }
-  async function confirmArchive() {
-    if (!archiveTarget || busy) return;
-    setBusy(true); setError(''); setNotice('');
-    try { await archiveStudent(archiveTarget.id); setArchiveTarget(null); setNotice('Student archived. Their history has been retained.'); await reload(); }
-    catch (failure) { setArchiveTarget(null); setError(rosterFailure(failure, 'Archiving could not be confirmed. Retry safely.')); }
+  // QA-DEF-4101 follow-up (#400 pattern): hold busy/writeLock only for the write itself. Once the write is confirmed the lock is
+  // released in finally, the confirmation is shown, and only then is the list refreshed (it has its own loading state).
+  // The write is sent once; a failure is shown and never retried automatically.
+  async function lockedWrite(write: () => Promise<() => void>, fail: (failure: unknown) => void) {
+    if (busy || writeLock.current || settlingRef.current) return;
+    writeLock.current = true; setBusy(true); setError(''); setNotice('');
+    let confirmed: (() => void) | null = null;
+    try { confirmed = await write(); }
+    catch (failure) { fail(failure); }
     finally { writeLock.current = false; setBusy(false); }
+    if (!confirmed) return;
+    settlingRef.current = true; setSettling(true);
+    const refreshing = reload();
+    confirmed();
+    try { await refreshing; } finally { settlingRef.current = false; setSettling(false); }
+  }
+  async function confirmArchive() {
+    const target = archiveTarget; if (!target) return;
+    await lockedWrite(async () => { await archiveStudent(target.id); setArchiveTarget(null); return () => setNotice('Student archived. Their history has been retained.'); },
+      failure => { setArchiveTarget(null); setError(rosterFailure(failure, 'Archiving could not be confirmed. Retry safely.')); });
   }
 
   // P5-3: restoring only lifts the archive. History, enrolments and active parent connections were never removed.
   async function confirmRestoreStudent(student: Student) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { const linked = await restoreStudent(student.id); await reload(); setNotice(restoreStudentNotice(student.name, linked)); }
-    catch (failure) { setError(rosterFailure(failure, 'Restoring could not be confirmed. Reload the list, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { const linked = await restoreStudent(student.id); return () => setNotice(restoreStudentNotice(student.name, linked)); },
+      failure => setError(rosterFailure(failure, 'Restoring could not be confirmed. Reload the list, then retry.')));
   }
   async function confirmArchiveBatch() {
-    const target = archiveBatchTarget; if (!target || busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await archiveBatch(target.id); setArchiveBatchTarget(null); await reload(); setNotice(`${target.name} archived. Its students, classes and history are kept; restore it any time.`); }
-    catch (failure) { setArchiveBatchTarget(null); setError(archiveBatchFailure(failure) ?? rosterFailure(failure, 'Archiving the batch could not be confirmed. Retry safely.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    const target = archiveBatchTarget; if (!target) return;
+    await lockedWrite(async () => { await archiveBatch(target.id); setArchiveBatchTarget(null); return () => setNotice(`${target.name} archived. Its students, classes and history are kept; restore it any time.`); },
+      failure => { setArchiveBatchTarget(null); setError(archiveBatchFailure(failure) ?? rosterFailure(failure, 'Archiving the batch could not be confirmed. Retry safely.')); });
   }
   async function confirmRestoreBatch(batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await restoreBatch(batch.id); await reload(); setNotice(`${batch.name} is active again.`); }
-    catch (failure) { setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await restoreBatch(batch.id); return () => setNotice(`${batch.name} is active again.`); },
+      failure => setError(restoreBatchFailure(failure) ?? rosterFailure(failure, 'Restoring the batch could not be confirmed. Reload the list, then retry.')));
   }
   // QA-DEF-2007: undo a planned leave date (today or later). end_enrolment(null) clears it; the server refuses a past date.
   async function undoLeave(student: Student, batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await endEnrolment(student.id, batch.id, null); await reload(); setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); }
-    catch (failure) {
-      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-      setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
-    }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, null); return () => setNotice(`${student.name} stays in ${batch.name}. The planned leave date was removed.`); },
+      failure => {
+        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+        setError(code === '22023' ? 'This leave date can no longer be undone: it is already in the past. Reload the profile to see the current enrolment.' : rosterFailure(failure, 'Undoing the leave date could not be confirmed. Reload the profile, then retry.'));
+      });
   }
   // P5-4: end ONE enrolment. The student, other batches and earlier attendance are untouched.
   async function confirmLeave(student: Student) {
@@ -225,13 +259,12 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     const enrolment = data?.enrolments.find(e => e.student_id === student.id && e.batch_id === leaving.batch.id);
     const date = leaving.date.trim(), problem = enrolment ? endDateProblem(date, enrolment, today) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await endEnrolment(student.id, leaving.batch.id, date); const batch = leaving.batch; setLeaving(null); await reload(); setNotice(leaveMessage(batch.name, student.name, date, today)); }
-    catch (failure) {
-      const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
-      setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
-    }
-    finally { writeLock.current = false; setBusy(false); }
+    const batch = leaving.batch;
+    await lockedWrite(async () => { await endEnrolment(student.id, batch.id, date); setLeaving(null); return () => setNotice(leaveMessage(batch.name, student.name, date, today)); },
+      failure => {
+        const code = failure && typeof failure === 'object' && 'code' in failure ? String(failure.code) : '';
+        setError(code === '22023' ? 'That date is not allowed: it may be before the student joined, or the student already has attendance after it. Choose a later date.' : rosterFailure(failure, 'Leaving the batch could not be confirmed. Reload the profile, then retry.'));
+      });
   }
 
   // V3 3.2-F5: pause or resume ONE enrolment. The child stays enrolled; attendance and fees skip the paused days. Nothing is deleted.
@@ -241,17 +274,12 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
     const problem = enrolment ? pauseProblem(pausing.from, pausing.until, enrolment, today, data?.pauses) : 'This student is not in that batch.';
     if (problem) { setError(problem); return; }
     const from = pausing.from.trim() || today, until = pausing.until.trim(), batch = pausing.batch;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); await reload(); setNotice(pauseMessage(student.name, batch.name, from, until, today)); }
-    catch (failure) { setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await pauseEnrolment(student.id, batch.id, from, until || null); setPausing(null); return () => setNotice(pauseMessage(student.name, batch.name, from, until, today)); },
+      failure => setError(pauseFailure(failure) ?? rosterFailure(failure, 'Pausing could not be confirmed. Reload the profile, then retry.')));
   }
   async function confirmResume(student: Student, batch: Batch) {
-    if (busy || writeLock.current) return;
-    writeLock.current = true; setBusy(true); setError(''); setNotice('');
-    try { await resumeEnrolment(student.id, batch.id); await reload(); setNotice(resumeMessage(student.name, batch.name)); }
-    catch (failure) { setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')); }
-    finally { writeLock.current = false; setBusy(false); }
+    await lockedWrite(async () => { await resumeEnrolment(student.id, batch.id); return () => setNotice(resumeMessage(student.name, batch.name)); },
+      failure => setError(resumeFailure(failure) ?? rosterFailure(failure, 'Resuming could not be confirmed. Reload the profile, then retry.')));
   }
 
   // Transfer = join the new batch, then end the old one. Joining first means a failure part-way never leaves the child with no batch.
@@ -310,16 +338,16 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       {!data?.students.some(x=>x.id===studentDraft.id)&&<Button label="Scan a student list instead" soft disabled={working||dirty} onPress={()=>{setScanOpen(true);onViewChange();}}/>}
       <Text style={s.formSectionTitle}>Student details</Text>
       <Text style={s.body}>Keep the student’s age and learning level easy to find.</Text>
-      <Field label="Student name" value={studentDraft.name} onChange={value => updateStudent('name', value)} disabled={working} />
-      <Field label="Age (optional)" kind="number" max={3} value={studentDraft.age} onChange={value => updateStudent('age', value)} disabled={working} />
+      <Field label="Student name" value={studentDraft.name} onChange={value => updateStudent('name', value)} disabled={locked} />
+      <Field label="Age (optional)" kind="number" max={3} value={studentDraft.age} onChange={value => updateStudent('age', value)} disabled={locked} />
       <Text style={s.label}>Proficiency level</Text>
-      <View style={s.levelChoices}>{(Object.keys(proficiencyLabels) as Proficiency[]).map(level=><Pressable key={level} accessibilityRole="radio" accessibilityLabel={`Proficiency ${proficiencyLabels[level]}`} accessibilityState={{selected:(studentDraft.proficiency??'unassessed')===level,disabled:working}} disabled={working} onPress={()=>updateStudent('proficiency',level)} style={[s.levelChoice,(studentDraft.proficiency??'unassessed')===level&&s.selected]}><Text style={[s.label,(studentDraft.proficiency??'unassessed')===level&&s.selectedText]}>{proficiencyLabels[level]}</Text></Pressable>)}</View>
+      <View style={s.levelChoices}>{(Object.keys(proficiencyLabels) as Proficiency[]).map(level=><Pressable key={level} accessibilityRole="radio" accessibilityLabel={`Proficiency ${proficiencyLabels[level]}`} accessibilityState={{selected:(studentDraft.proficiency??'unassessed')===level,disabled:locked}} disabled={locked} onPress={()=>updateStudent('proficiency',level)} style={[s.levelChoice,(studentDraft.proficiency??'unassessed')===level&&s.selected]}><Text style={[s.label,(studentDraft.proficiency??'unassessed')===level&&s.selectedText]}>{proficiencyLabels[level]}</Text></Pressable>)}</View>
       <Text style={s.formSectionTitle}>Guardian contact</Text><Text style={s.body}>Optional contact details. This does not create a parent account or send an invitation.</Text>
-      <Field label="Guardian name" value={studentDraft.guardian} onChange={value => updateStudent('guardian', value)} disabled={working} />
-      <Field label="Guardian email" kind="email" max={320} value={studentDraft.email} onChange={value => updateStudent('email', value)} disabled={working} />
-      <Field label="Guardian phone" kind="phone" max={30} value={studentDraft.phone} onChange={value => updateStudent('phone', value)} disabled={working} />
+      <Field label="Guardian name" value={studentDraft.guardian} onChange={value => updateStudent('guardian', value)} disabled={locked} />
+      <Field label="Guardian email" kind="email" max={320} value={studentDraft.email} onChange={value => updateStudent('email', value)} disabled={locked} />
+      <Field label="Guardian phone" kind="phone" max={30} value={studentDraft.phone} onChange={value => updateStudent('phone', value)} disabled={locked} />
       <Text style={s.formSectionTitle}>Batches</Text><Text style={s.body}>Choose one or more batches for this student. Existing enrolments are retained; moving or ending an enrolment comes in a later module.</Text>
-      <Button label="Create a new batch" soft disabled={working} onPress={() => editBatch()} />
+      <Button label="Create a new batch" soft disabled={locked} onPress={() => editBatch()} />
       {!batches.length && <Text style={s.body}>Create a batch first, or save this student without a batch.</Text>}
       {batches.map(batch => {
         const enrolled = existingEnrolments(studentDraft.id).includes(batch.id);
@@ -330,17 +358,17 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         </Pressable>;
       })}
       <PhotoControl key={studentDraft.id} academy={academy} kind="student" id={studentDraft.id} exists={!!data?.students.some(student=>student.id===studentDraft.id)} disabled={busy} beforeUpload={saveBeforePhoto} onWorking={setPhotoBusy} />
-      <Button label={busy ? 'Saving…' : 'Save student'} disabled={working} onPress={() => { void save(); }} />
-      <Button label={profileId?"Back to profile":"Back to students"} soft disabled={working} onPress={back} />
+      <Button label={busy ? 'Saving…' : 'Save student'} disabled={locked} onPress={() => { void save(); }} />
+      <Button label={profileId?"Back to profile":"Back to students"} soft disabled={locked} onPress={back} />
     </View> : batchDraft ? <View style={s.card}>
-      <Field label="Batch name" value={batchDraft.name} disabled={working} onChange={value => updateBatch('name', value)} />
-      <Field label="Room or location" value={batchDraft.room} disabled={working} onChange={value => updateBatch('room', value)} />
-      <Field label="Instructor (optional)" value={batchDraft.instructor ?? ''} disabled={working} onChange={value => updateBatch('instructor', value)} />
+      <Field label="Batch name" value={batchDraft.name} disabled={locked} onChange={value => updateBatch('name', value)} />
+      <Field label="Room or location" value={batchDraft.room} disabled={locked} onChange={value => updateBatch('room', value)} />
+      <Field label="Instructor (optional)" value={batchDraft.instructor ?? ''} disabled={locked} onChange={value => updateBatch('instructor', value)} />
       <Text style={s.body}>Only a batch name is required. Fees can be set later.</Text>
-      <Field label="Monthly fee (₹)" kind="money" max={12} value={batchDraft.fee} disabled={working} onChange={value => updateBatch('fee', value)} />
+      <Field label="Monthly fee (₹)" kind="money" max={12} value={batchDraft.fee} disabled={locked} onChange={value => updateBatch('fee', value)} />
       <Text style={s.body}>This sets a default fee. It does not issue an invoice or collect money.</Text>
-      <Button label={busy ? 'Saving…' : 'Save batch'} disabled={working} onPress={() => { void save(); }} />
-      <Button label="Back to batches" soft disabled={working} onPress={back} />
+      <Button label={busy ? 'Saving…' : 'Save batch'} disabled={locked} onPress={() => { void save(); }} />
+      <Button label="Back to batches" soft disabled={locked} onPress={back} />
     </View> : profile ? <>
       <Text style={s.body}>{profile.age_years===null?'Age not provided':`Age ${profile.age_years}`} · {proficiencyLabels[profile.proficiency_level??'unassessed']} · record {profile.id.slice(0,8)}</Text>
       {!!profile.archived_at&&<Text style={s.body}>Archived. Parent access is off and history is kept.</Text>}
@@ -354,45 +382,45 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
           {(()=>{const p=currentPause(data?.pauses,enrolment.id,today);return p?<Text accessibilityLabel={pauseLabel(p,today)} style={s.body}>{pauseDetail(p)} Not on the attendance list; no new fee invoice for a fully paused month.</Text>:null;})()}
           <Button label={`Open batch ${batch.name}`} soft disabled={working||!!batch.archived_at} onPress={()=>{setProfileId(null);setProfileAddBatch(false);setTab('batches');setActiveBatch(batch.id);onViewChange();}}/>
           {!profile.archived_at&&!batch.archived_at&&(leaving?.batch.id===batch.id?<View style={s.card}>
-            <Field label={`Last class date in ${batch.name} (YYYY-MM-DD)`} value={leaving.date} disabled={working} max={10} onChange={value=>setLeaving({batch,date:value})}/>
+            <Field label={`Last class date in ${batch.name} (YYYY-MM-DD)`} value={leaving.date} disabled={locked} max={10} onChange={value=>setLeaving({batch,date:value})}/>
             <Text style={s.caption}>{profile.name} stays in all other batches. Attendance already recorded is kept. A future date can be undone.</Text>
-            <Button label={`Confirm leaving ${batch.name}`} disabled={working} onPress={()=>{void confirmLeave(profile);}}/>
-            <Button label={`Keep in ${batch.name}`} soft disabled={working} onPress={()=>{setLeaving(null);setError('');}}/>
+            <Button label={`Confirm leaving ${batch.name}`} disabled={locked} onPress={()=>{void confirmLeave(profile);}}/>
+            <Button label={`Keep in ${batch.name}`} soft disabled={locked} onPress={()=>{setLeaving(null);setError('');}}/>
           </View>:transferring?.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Transfer {profile.name} out of {batch.name}</Text>
             <Text style={s.caption}>Joins the new batch today. The last class in {batch.name} is today. Attendance already recorded is kept.</Text>
-            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={working} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
+            {transferTargets.length?transferTargets.map(target=><Button key={target.id} label={`Transfer to ${target.name}`} soft disabled={locked} onPress={()=>{void confirmTransfer(profile,batch,target);}}/>):<Text style={s.body}>No other batch to move to. Create a batch first.</Text>}
             {!!transferSkipped.length&&<Text style={s.caption}>Not offered because {profile.name} already left them: {transferSkipped.map(b=>b.name).join(', ')}.</Text>}
-            <Button label="Cancel transfer" soft disabled={working} onPress={()=>setTransferring(null)}/>
+            <Button label="Cancel transfer" soft disabled={locked} onPress={()=>setTransferring(null)}/>
           </View>:pausing?.batch.id===batch.id?<View style={s.card}>
             <Text style={s.title}>Pause {profile.name} in {batch.name}</Text>
-            <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={working} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
-            <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={working} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
+            <Field label={`First paused day in ${batch.name} (YYYY-MM-DD, blank = today)`} value={pausing.from} disabled={locked} max={10} onChange={value=>setPausing({batch,from:value,until:pausing.until})}/>
+            <Field label={`Last paused day in ${batch.name} (YYYY-MM-DD, blank = until I resume)`} value={pausing.until} disabled={locked} max={10} onChange={value=>setPausing({batch,from:pausing.from,until:value})}/>
             <Text style={s.caption}>{profile.name} stays enrolled. Paused days are left off the attendance list, and a month paused on every day gets no new invoice. Resume any time.</Text>
-            <Button label={`Confirm pause in ${batch.name}`} disabled={working} onPress={()=>{void confirmPause(profile);}}/>
-            <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={working} onPress={()=>{setPausing(null);setError('');}}/>
+            <Button label={`Confirm pause in ${batch.name}`} disabled={locked} onPress={()=>{void confirmPause(profile);}}/>
+            <Button label={`Keep ${profile.name} active in ${batch.name}`} soft disabled={locked} onPress={()=>{setPausing(null);setError('');}}/>
           </View>:<View style={s.tabs}>
             {currentPause(data?.pauses,enrolment.id,today)
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
-              :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Resume ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{void confirmResume(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Resume</Text></Pressable>
+              :<Pressable accessibilityRole="button" accessibilityLabel={`Pause ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing({batch,from:'',until:''});setLeaving(null);setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Pause</Text></Pressable>}
             {enrolment.ends_on&&enrolment.ends_on>=today
-              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
-              :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
-            <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:working}} disabled={working} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
+              ?<Pressable accessibilityRole="button" accessibilityLabel={`Undo leaving ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving(null);setTransferring(null);void undoLeave(profile,batch);}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Undo leaving</Text></Pressable>
+              :<Pressable accessibilityRole="button" accessibilityLabel={`Leave ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setLeaving({batch,date:''});setTransferring(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Leave this batch</Text></Pressable>}
+            <Pressable accessibilityRole="button" accessibilityLabel={`Transfer ${batch.name}`} accessibilityState={{disabled:locked}} disabled={locked} onPress={()=>{setPausing(null);setTransferring(batch);setLeaving(null);setError('');setNotice('');}} style={[s.button,s.soft]}><Text style={[s.buttonText,s.softText]}>Transfer</Text></Pressable>
           </View>)}
         </View>)}
       </View>
       <View style={s.tabs}>
         <Button label="Edit student details" soft disabled={working||!!profile.archived_at} onPress={()=>editStudent(profile)} />
-        {!profile.archived_at&&<Button label={profileAddBatch?'Close batch choices':'Add batch to this student'} soft disabled={working} onPress={()=>setProfileAddBatch(value=>!value)} />}
+        {!profile.archived_at&&<Button label={profileAddBatch?'Close batch choices':'Add batch to this student'} soft disabled={locked} onPress={()=>setProfileAddBatch(value=>!value)} />}
       </View>
       {profileAddBatch&&!profile.archived_at&&<View style={s.card}>
         <Text style={s.body}>Choose an existing batch. The student keeps their other batches.</Text>
-        {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={working} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
-        <Button label="Create a batch for this student" soft disabled={working} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
+        {batches.filter(batch=>!data?.enrolments.some(e=>e.student_id===profile.id&&e.batch_id===batch.id)).map(batch=><Button key={batch.id} label={`Join ${batch.name}`} soft disabled={locked} onPress={()=>{if(writeLock.current)return;writeLock.current=true;setBusy(true);void addBatchStudents(academy,batch.id,[profile.id]).then(async()=>{await reload();setProfileAddBatch(false);setNotice('Student added to the batch.');}).catch(failure=>setError(rosterFailure(failure,'Adding this batch could not be confirmed. Retry safely.'))).finally(()=>{writeLock.current=false;setBusy(false);});}} />)}
+        <Button label="Create a batch for this student" soft disabled={locked} onPress={()=>{editStudent(profile);editBatch();setDirty(true);}} />
       </View>}
       {!profile.archived_at&&<ParentConnectionCard key={`conn-${profile.id}`} academy={academy} studentId={profile.id} guardian={profileContact?.name??null} reloadKey={connectionKey} />}
-      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} disabled={working} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
+      {!profile.archived_at && <ParentLinkCard key={`link-${profile.id}`} academy={academy} student={profile.id} name={profile.name} savedEmail={profileContact?.email} coachName={coachName} academyName={academyName} disabled={locked} onWorking={value=>{setBusy(value);if(!value)setConnectionKey(k=>k+1);}} />}
       <ConsentCard key={`consent-${profile.id}`} academy={academy} studentId={profile.id} readOnly={!!profile.archived_at} guardianFallback={profileContact?.name??''} />
       <View style={s.card}>
         <Text style={s.title}>Guardian</Text>
@@ -408,23 +436,23 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
       </View>
       {!profile.archived_at && <CoachThread key={`thread-${profile.id}`} academy={academy} student={profile.id} name={profile.name} timezone={timezone ?? 'Asia/Kolkata'} />}
       {!profile.archived_at && <CheckInCard key={`checkin-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} />}
-      {!profile.archived_at && <MonthlyReportCard key={`report-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={working} />}
-      {profile.archived_at?<Button label={`Restore ${profile.name}`} soft disabled={working} onPress={()=>{void confirmRestoreStudent(profile);}} />:<Button label={`Archive ${profile.name}`} soft disabled={working} onPress={()=>setArchiveTarget(profile)} />}
-      <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`} message="The student leaves the active list. Their attendance, observations, and fee records are retained." confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
-      <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={working} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
+      {!profile.archived_at && <MonthlyReportCard key={`report-${profile.id}`} academy={academy} academyName={academyName ?? 'Your academy'} timezone={timezone ?? 'Asia/Kolkata'} student={profile.id} name={profile.name} phone={firstWhatsappPhone((data?.contacts??[]).filter(contact=>contact.student_id===profile.id).map(contact=>contact.phone))} stages={childStages} disabled={locked} />}
+      {profile.archived_at?<Button label={`Restore ${profile.name}`} soft disabled={locked} onPress={()=>{void confirmRestoreStudent(profile);}} />:<Button label={`Archive ${profile.name}`} soft disabled={locked} onPress={()=>setArchiveTarget(profile)} />}
+      <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`} message="The student leaves the active list. Their attendance, observations, and fee records are retained." confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy || settling} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
+      <Button label={activeBatch?'Back to batch roster':'Back to students'} soft disabled={locked} onPress={()=>{setProfileId(null);setProfileAddBatch(false);onViewChange();}} />
     </> : <>
-      {tab==='batches'&&<View style={s.tabs}><Button label="Students" soft disabled={working} onPress={() => { setTab('students'); setError(''); }} />
-        <Button label="Batches" disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>}
+      {tab==='batches'&&<View style={s.tabs}><Button label="Students" soft disabled={locked} onPress={() => { setTab('students'); setError(''); }} />
+        <Button label="Batches" disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>}
       {loading && <ActivityIndicator accessibilityLabel="Loading roster" color={c.sky} />}
       {tab==='batches'&&<Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />}
       {tab === 'students' ? <>
         {!!data && !error && <SafetyFlagsNotice state={safety} />}
         {data && <>
-          <Field label="Search students" value={search} disabled={working} onChange={setSearch} />
-          <Button label="Search" soft disabled={working} onPress={() => Keyboard.dismiss()} />
+          <Field label="Search students" value={search} disabled={locked} onChange={setSearch} />
+          <Button label="Search" soft disabled={locked} onPress={() => Keyboard.dismiss()} />
           <View style={s.chips}>{[{ id: 'all', name: 'All batches' }, ...batches].map(b => { const on = !showArchived && batchFilter === b.id; return <Pressable key={b.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { setBatchFilter(b.id); setShowArchived(false); }} style={[s.chip, on && s.selected]}><Text style={[s.label,on&&s.selectedText]}>{b.name}</Text></Pressable>; })}
             <Pressable accessibilityRole="button" accessibilityState={{ selected: showArchived }} onPress={() => { setShowArchived(true); setBatchFilter('all'); }} style={[s.chip, showArchived && s.selected]}><Text style={[s.label,showArchived&&s.selectedText]}>Archived</Text></Pressable></View>
-          {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : 'No students yet. Add your first student.'}</Text>}
+          {!list.length && <Text style={s.body}>{search || batchFilter !== 'all' ? 'No students match these filters.' : showArchived ? 'No archived students.' : (ownerTools ? 'No students yet. Add your first student.' : 'No students in your batches yet. The academy owner adds students.')}</Text>}
           {list.map(student => <Pressable key={student.id} accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={[s.card,s.studentRow]}>
             {photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}
             <View style={s.rowText}>
@@ -436,17 +464,17 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             <PrototypeIcon name="chev" size={18} color={c.muted} />
           </Pressable>)}
         </>}
-        <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />
-        <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>
+        {ownerTools && <Button label="Add a student" disabled={!data || loading || working} onPress={() => editStudent()} />}
+        {ownerTools && <Button label="Scan student list" soft disabled={!data||loading||working} onPress={()=>{setScanOpen(true);onViewChange();}}/>}
         <View style={s.tabs}><Button label="Refresh roster" soft disabled={loading || busy} onPress={() => { setNotice(''); void reload().then(ok => { if (ok) setNotice('Roster refreshed.', { title: 'Refresh complete' }); }); }} />
-          <Button label="Batches" soft disabled={working} onPress={() => { setTab('batches'); setError(''); }} /></View>
+          <Button label="Batches" soft disabled={locked} onPress={() => { setTab('batches'); setError(''); }} /></View>
       </> : selectedBatch ? <>
         <View style={s.batchHero}>
           <Text style={s.heroTitle}>{members.length} students</Text>
-          <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'} · {formatFee(selectedBatch.monthly_fee_paise)} per student / month</Text>
+          <Text style={s.heroBody}>{selectedBatch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(selectedBatch.monthly_fee_paise)} per student / month` : ''}</Text>
           {!!selectedBatch.instructor?.trim() && <Text style={s.heroBody}>Instructor: {selectedBatch.instructor.trim()}</Text>}
-          {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={working} onPress={() => onScheduleBatch(selectedBatch.id)} />}
-          <Button label={`Edit ${selectedBatch.name}`} soft disabled={working} onPress={() => editBatch(selectedBatch)} />
+          {onScheduleBatch && <Button label="Schedule a class for this batch" disabled={locked} onPress={() => onScheduleBatch(selectedBatch.id)} />}
+          {ownerTools && <Button label={`Edit ${selectedBatch.name}`} soft disabled={locked} onPress={() => editBatch(selectedBatch)} />}
         </View>
         <RepeatClassesCard key={`repeat-${selectedBatch.id}`} academy={academy} timezone={timezone} batch={selectedBatch.id} batchName={selectedBatch.name} room={selectedBatch.room ?? ''} />
         <MakeupCard key={`makeup-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} timezone={timezone} members={members.map(m => { const en = (data?.enrolments ?? []).find(e => e.student_id === m.id && e.batch_id === selectedBatch.id); return { id: m.id, name: m.name, starts_on: en?.starts_on ?? null, ends_on: en?.ends_on ?? null, phone: firstWhatsappPhone((data?.contacts ?? []).filter(k => k.student_id === m.id).map(k => k.phone)) }; })} />
@@ -458,21 +486,23 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
         <TrialRequestsCard key={`trial-${selectedBatch.id}`} academy={academy} academyName={academyName ?? 'Your academy'} batch={selectedBatch.id} batchName={selectedBatch.name} onEnrolled={() => { void reload(); }} />
         {addingMembers ? <View style={s.card}>
           <Text style={s.title}>Add existing students</Text>
-          <Field label="Find an existing student" value={memberSearch} disabled={working} onChange={setMemberSearch} />
+          <Field label="Find an existing student" value={memberSearch} disabled={locked} onChange={setMemberSearch} />
           {data?.students.filter(student => !student.archived_at && student.name.toLowerCase().includes(memberSearch.toLowerCase())
             && !data.enrolments.some(e => e.student_id === student.id && e.batch_id === activeBatch)).map(student => <Pressable key={student.id}
               accessibilityRole="checkbox" accessibilityLabel={`Add ${student.name} to batch`} aria-checked={selectedMembers.includes(student.id)}
-              accessibilityState={{ checked: selectedMembers.includes(student.id), disabled: busy }} disabled={working}
+              accessibilityState={{ checked: selectedMembers.includes(student.id), disabled: busy }} disabled={locked}
               onPress={() => { setSelectedMembers(ids => ids.includes(student.id) ? ids.filter(id => id !== student.id) : [...ids, student.id]); setDirty(true); }} style={[s.check, selectedMembers.includes(student.id) && s.selected]}>
               <Text style={[s.label,selectedMembers.includes(student.id)&&s.selectedText]}>{selectedMembers.includes(student.id) ? '✓ ' : '+ '}{student.name}</Text>
             </Pressable>)}
           <Text style={s.caption}>Students already in this batch are retained. The same student can belong to other batches too.</Text>
           <Button label={`Add selected students (${selectedMembers.length})`} disabled={busy || !selectedMembers.length} onPress={() => { void saveMembers(); }} />
-          <Button label="Cancel adding students" soft disabled={working} onPress={back} />
+          <Button label="Cancel adding students" soft disabled={locked} onPress={back} />
         </View> : <>
+          {ownerTools && <>
           <Button label="Add existing students" disabled={working || loading} onPress={() => { setAddingMembers(true); setSelectedMembers([]); setMemberSearch(''); }} />
           <Button label="Scan student list into this batch" soft disabled={working||loading} onPress={()=>{setScanOpen(true);onViewChange();}}/>
           <Button label="Add new student to this batch" soft disabled={working || loading} onPress={() => editStudent(undefined, selectedBatch.id)} />
+          </>}
           <Text style={s.title}>Students in this batch</Text>
           {!error && <SafetyFlagsNotice state={safety} />}
           {!members.length && <Text style={s.body}>This batch has no students yet. Add an existing student or create a new student here.</Text>}
@@ -480,34 +510,34 @@ export function RosterScreen({ academy, academyName, timezone = 'Asia/Kolkata', 
             <Pressable accessibilityRole="button" accessibilityLabel={`View profile for ${student.name}`} onPress={()=>{setProfileId(student.id);setProfileAddBatch(false);onViewChange();}} style={s.studentHeading}>{photoUrls[student.id]?<Image accessibilityLabel={`Photo of ${student.name}`} source={{uri:photoUrls[student.id]}} style={s.smallAvatar}/>:<View style={s.initialAvatar}><Text style={s.initial}>{student.name.slice(0,1).toUpperCase()}</Text></View>}<Text style={s.title}>{student.name}</Text></Pressable>
             <SafetyBadge state={safety} studentId={student.id} />
             <Text style={s.body}>{data?.contacts.find(c => c.student_id === student.id)?.name ? `Guardian: ${data.contacts.find(c => c.student_id === student.id)!.name}` : 'Guardian not provided'}</Text>
-            <Button label={`Edit ${student.name}`} soft disabled={working} onPress={() => editStudent(student)} />
+            <Button label={`Edit ${student.name}`} soft disabled={locked} onPress={() => editStudent(student)} />
           </View>)}
-          <Button label="Back to batches" soft disabled={working} onPress={() => { setActiveBatch(null); onViewChange(); }} />
+          <Button label="Back to batches" soft disabled={locked} onPress={() => { setActiveBatch(null); onViewChange(); }} />
         </>}
       </> : <>
-        <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />
+        {ownerTools && <Button label="Create a batch" disabled={!data || loading || working} onPress={() => editBatch()} />}
         <Button label="Load all saved batches" soft disabled={loading || working} onPress={()=>{void loadAllBatches();}} />
         {showAllBatches && <Button label="Show active batches only" soft disabled={loading || working} onPress={()=>setShowAllBatches(false)} />}
         {data && <Text style={s.body}>{showAllBatches?'Showing all saved batches':'Showing active batches'} for this academy: {batches.length} active, {data.batches.length-batches.length} archived.</Text>}
-        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':'No batches yet. Create your first teaching group.'}</Text>}
+        {data && !displayedBatches.length && <Text style={s.body}>{data.batches.length?'Earlier batches may be archived. Load all saved batches to review them.':(ownerTools ? 'No batches yet. Create your first teaching group.' : 'No batches assigned to you yet. Ask the academy owner to add you to a batch.')}</Text>}
         {displayedBatches.map(batch => <View key={batch.id} style={s.card}><Text style={s.title}>{batch.name}</Text>
           {!!batch.archived_at && <Text style={s.body}>Archived · read only</Text>}
-          <Text style={s.body}>{batch.room || 'Location not set'} · {formatFee(batch.monthly_fee_paise)}/month</Text>
+          <Text style={s.body}>{batch.room || 'Location not set'}{ownerTools ? ` · ${formatFee(batch.monthly_fee_paise)}/month` : ''}</Text>
           {!!batch.instructor?.trim() && <Text style={s.body}>Instructor: {batch.instructor.trim()}</Text>}
           <Text style={s.body}>{data ? batchStudents(data, batch.id, today).length : 0} active students</Text>
           <Button label={`Open batch ${batch.name}`} disabled={working || !!batch.archived_at} onPress={() => { setActiveBatch(batch.id); setAddingMembers(false); onViewChange(); }} />
-          <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />
-          {!batch.archived_at && <Button label={`Archive batch ${batch.name}`} soft disabled={working} onPress={() => setArchiveBatchTarget(batch)} />}
-          {!!batch.archived_at && <Button label={`Restore batch ${batch.name}`} soft disabled={working} onPress={() => { void confirmRestoreBatch(batch); }} />}
+          {ownerTools && <Button label={`Edit ${batch.name}`} soft disabled={working || !!batch.archived_at} onPress={() => editBatch(batch)} />}
+          {ownerTools && !batch.archived_at && <Button label={`Archive batch ${batch.name}`} soft disabled={locked} onPress={() => setArchiveBatchTarget(batch)} />}
+          {ownerTools && !!batch.archived_at && <Button label={`Restore batch ${batch.name}`} soft disabled={locked} onPress={() => { void confirmRestoreBatch(batch); }} />}
         </View>)}
       </>}
 
       <ConfirmDialog visible={archiveBatchTarget !== null} title={`Archive ${archiveBatchTarget?.name ?? 'batch'}?`}
         message="The batch leaves the active list and takes no new classes. Students, attendance and fee history are kept, and you can restore it any time."
-        confirmLabel="Confirm archive batch" cancelLabel="Keep batch" busy={busy} onConfirm={() => { void confirmArchiveBatch(); }} onCancel={() => setArchiveBatchTarget(null)} />
+        confirmLabel="Confirm archive batch" cancelLabel="Keep batch" busy={busy || settling} onConfirm={() => { void confirmArchiveBatch(); }} onCancel={() => setArchiveBatchTarget(null)} />
       <ConfirmDialog visible={archiveTarget !== null} title={`Archive ${archiveTarget?.name ?? 'student'}?`}
         message="The student leaves the active list. Their attendance, observations, and fee records are retained."
-        confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
+        confirmLabel="Confirm archive" cancelLabel="Cancel archive" busy={busy || settling} onConfirm={() => { void confirmArchive(); }} onCancel={() => setArchiveTarget(null)} />
     </>}
   </View>;
 }

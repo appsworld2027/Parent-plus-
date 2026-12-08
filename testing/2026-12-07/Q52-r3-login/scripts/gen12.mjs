@@ -1,0 +1,7 @@
+export default async function({log,L,newCtx}){
+  const sw=s=>s.replace(/\n+/g,' | '); const out=(k,v)=>log(`${k}: ${v}`); const A=L.acct();
+  for(const [w,hgt] of [[320,568],[390,844],[768,1024],[1440,900],[844,390]]){ const X=await newCtx([w,hgt]); const p=X.page; await p.goto(L.BASE,{waitUntil:'networkidle'}); await p.getByLabel('Email address',{exact:true}).fill(L.emailFor('acad5')); await p.getByLabel('Password',{exact:true}).fill(A.acad5.pw); await p.getByRole('button',{name:'Sign in',exact:true}).click(); await p.getByLabel('Your name',{exact:true}).waitFor({timeout:60000}); await p.waitForTimeout(800);
+    const m=await p.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth})); const btn=await p.getByRole('button',{name:'Create my workspace',exact:true}).isVisible(); out(`ai-onb-${w}x${hgt}`,`scrollWidth=${m.sw} clientWidth=${m.cw} hscroll=${m.sw>m.cw} createBtnVisible=${btn}`); await L.cshot(p,`ai-onb-${w}x${hgt}`);
+    if(w===390){ await p.getByLabel('Your name',{exact:true}).focus(); const seq=[]; for(let i=0;i<5;i++){ seq.push(await p.evaluate(()=>{ const e=document.activeElement; const cs=getComputedStyle(e); return (e.getAttribute('aria-label')||e.innerText||e.tagName).trim().slice(0,20)+(cs.outlineStyle!=='none'||cs.boxShadow!=='none'?'[ring]':'[noring]'); })); await p.keyboard.press('Tab'); } out('ai-onb-tab-order',seq.join(' > ')); }
+    await X.browser.close(); }
+}

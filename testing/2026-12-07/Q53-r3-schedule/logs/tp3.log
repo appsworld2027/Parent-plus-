@@ -1,0 +1,2 @@
+BLANK: Teaching path | Tell us how you teach | Question 1 of 4. Speak in English, Hindi or a mix. You can also type. | What do you do with a new child in the first month? | Next question | Skip
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Draft my path', exact: true })[22m 

@@ -1,6 +1,6 @@
 // Coach Plus item 7: trial requests and waitlist. Coach-private. Accepting records a decision only: no seat is held and no one is enrolled.
 export type Decision = 'accepted' | 'declined' | 'waitlisted';
-export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | 'proposed' | Decision | 'enrolled' | 'expired' | 'cancelled'; hold_expires_at?: string | null; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null };
+export type TrialRow = { id: string; batch_id: string; child_name: string; guardian_phone: string | null; note: string | null; status: 'requested' | 'proposed' | Decision | 'enrolled' | 'expired' | 'cancelled'; hold_expires_at?: string | null; decision_note: string | null; created_at: string; proposed_time?: string | null; seat_offered_at?: string | null; family_reply?: 'accepted' | 'declined' | null; enrolled_student_id?: string | null; /** When the request joined the waitlist; the database orders the line by this (then created_at). */ waitlisted_at?: string | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }> };
 export type TrialInput = { name: string; phone: string; note: string };
 export function checkTrialInput(i: TrialInput): string | null {
@@ -39,7 +39,9 @@ export const noWhatsappReason = (raw: string | null | undefined, kind: 'reply' |
 // Position among waitlisted requests of the same batch, oldest first (1 = first in line). Null when not waitlisted.
 export function waitlistPosition(rows: TrialRow[], id: string): number | null {
   const me = rows.find(r => r.id === id); if (!me || me.status !== 'waitlisted') return null;
-  const line = rows.filter(r => r.batch_id === me.batch_id && r.status === 'waitlisted').sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
+  const at = (r: TrialRow) => Date.parse(r.waitlisted_at ?? r.created_at);
+  // F6 (P116): same order as the database (offer_trial_seat, decide_trial_request): waitlisted_at, then created_at, then id.
+  const line = rows.filter(r => r.batch_id === me.batch_id && r.status === 'waitlisted').sort((a, b) => at(a) - at(b) || Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id));
   return line.findIndex(r => r.id === id) + 1;
 }
 export function replyText(o: { academy: string; batch: string; child: string; decision: Decision; note: string; position: number | null }): string {
@@ -55,7 +57,7 @@ export async function logTrial(c: RpcLike | null | undefined, batch: string, i: 
   catch { return fail('Could not save the request. Check the connection and try again.'); }
 }
 // Plain-English refusals from the database that are safe to show as they are (S-09 T1 pack wording, S-09 T5 archived batch).
-const SAFE_DECIDE_REFUSALS: [string, string][] = [['The last place is taken. Propose another time.', 'The last place is taken. Propose another time.'], ['Batch unavailable', 'This batch is archived, so no seat was held.'], ['Request is closed', 'This request is already closed. Reload to see its latest state.'], ['Already decided', 'That change is not allowed now.']];
+const SAFE_DECIDE_REFUSALS: [string, string][] = [['The last place is taken. Propose another time.', 'The last place is taken. Propose another time.'], ['Batch unavailable', 'This batch is archived, so no seat was held.'], ['Request is closed', 'This request is already closed. Reload to see its latest state.'], ['Already decided', 'That change is not allowed now.'], ['The oldest waiting family is offered first', 'The family waiting longest is offered a place first.'], ['Another family already has an open offer', 'Another family has an open seat offer. Wait for their reply first.']];
 export async function decideTrial(c: RpcLike | null | undefined, id: string, decision: Decision | 'cancelled', note: string): Promise<{ ok: true } | { ok: false; reason: string }> {
   if (!c) return fail('Not available right now.');
   try { const r = await c.rpc('decide_trial_request', { target_request: id, decision, note_in: note.trim() }); if (r.error) { const m = r.error.message ?? ''; const known = SAFE_DECIDE_REFUSALS.find(([k]) => m.includes(k)); return fail(known ? known[1] : 'Could not save the decision. It may already be decided.'); } return { ok: true }; }
@@ -81,6 +83,9 @@ export async function offerTrialSeat(c: RpcLike | null | undefined, id: string):
 export async function logSeatReply(c: RpcLike | null | undefined, id: string, reply: 'accepted' | 'declined'): Promise<Done> { const r = await call(c, 'log_seat_reply', { target_request: id, reply_in: reply }, 'Could not save the family reply. It may already be logged.'); return r.ok ? { ok: true } : r; }
 const SAME_NAME_REFUSALS = ['already exists without a matching phone', 'More than one child matches this name', 'is already in your academy'];
 const SAFE_ENROL_REFUSALS = [...SAME_NAME_REFUSALS, 'Review the ended enrolment before rejoining'];
+// QA-DEF-5901 (P116): known database refusals get a plain sentence with a next step; anything else says nothing changed (never a guess such as "already enrolled").
+const ENROL_REFUSALS: [string, string][] = [['No seat is free in this batch', 'No seat is free in this batch. Raise the batch size or ask the family to wait.'], ['Not ready to enrol', 'Not ready to enrol yet: the family must say yes to the time first.'], ['Batch unavailable', 'This batch is archived. Choose another batch for the child.']];
+const ENROL_UNKNOWN = 'Could not enrol. Nobody was enrolled and the request is unchanged. Reload and try again; if it fails again, report it from Help.';
 /** True when the database refused because a child with the same name already exists (S-11): the screen shows the never-merge warning. */
 export const isSameNameRefusal = (reason: string) => SAME_NAME_REFUSALS.some(x => reason.includes(x));
 /** confirmNew: the coach recorded the parent's confirmation that this is a different child; the database then always creates a NEW child (never a merge). */
@@ -89,7 +94,7 @@ export async function enrolTrialChild(c: RpcLike | null | undefined, id: string,
   if (!c) return fail('Not available right now.');
   try {
     const r = await c.rpc('enrol_trial_child', { target_request: id, guardian_name_in: guardian.trim(), ...(confirmNew ? { confirm_new_child: true } : {}) });
-    if (r.error) { const m = r.error.message ?? ''; return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : 'Could not enrol. It may already be enrolled or the batch is archived.'); } // only our own plain-English refusals are shown
+    if (r.error) { const m = r.error.message ?? ''; const known = ENROL_REFUSALS.find(([k]) => m.includes(k)); return fail(SAFE_ENROL_REFUSALS.some(x => m.includes(x)) ? m : known ? known[1] : ENROL_UNKNOWN); } // only our own plain-English refusals are shown
     return { ok: true, studentId: typeof r.data === 'string' ? r.data : null };
   } catch { return fail('Could not enrol. It may already be enrolled or the batch is archived. Check the connection.'); }
 }

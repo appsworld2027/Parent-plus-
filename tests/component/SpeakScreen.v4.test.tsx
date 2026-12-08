@@ -96,4 +96,18 @@ describe('V2 G2d Speak screen (v4 V.speak)', () => {
   it('SP-11 Type instead closes the Speak screen', async () => {
     const onClose = vi.fn(); await mount({ onClose }); await click('Type instead'); expect(onClose).toHaveBeenCalled();
   });
+  // P28 review of #392 (medium): switching class while a recording is uploading would re-key the screen and lose or mis-file the note.
+  it('SP-CHIPS-BUSY class chips are disabled while a recording uploads, and enabled again when it fails', async () => {
+    let fail!: (e: Error) => void; const onBatch = vi.fn();
+    const batches = [{ id: 'b1', name: 'Fictional Clay Class' }, { id: 'b2', name: 'Fictional Dance Class' }];
+    await mount({ batches, batchId: 'b1', onBatch, upload: vi.fn(() => new Promise((_r, j) => { fail = j; })) });
+    expect(el('Speak about Fictional Dance Class')!.getAttribute('aria-disabled')).not.toBe('true');
+    await upload();
+    expect(el('Speak about Fictional Dance Class')!.getAttribute('aria-disabled')).toBe('true');
+    await click('Speak about Fictional Dance Class'); expect(onBatch).not.toHaveBeenCalled();
+    await act(async () => { fail(new Error('Upload failed. Try again.')); }); await flush();
+    expect(el('Speak about Fictional Dance Class')!.getAttribute('aria-disabled')).not.toBe('true');
+    await click('Speak about Fictional Dance Class'); expect(onBatch).toHaveBeenCalledWith('b2');
+  });
 });
+

@@ -373,6 +373,9 @@ test('SI-08 a failed Resend request shows a reference code and no raw service er
 test('SI-09 Resend on the Check-your-email panel sends a new email (simulated delivery), then waits 60 seconds with a countdown', async ({ page }) => {
   const server = newServer();
   await page.clock.install();
+  // Contract change 7 Dec 2026, founder-requested: freeze the fake clock so only fastForward moves it (as #418 did for S-25);
+  // with install() alone fake time also flows with real time, so a slow CI runner could read the countdown as 0 s.
+  await page.clock.pauseAt(Date.now() + 1000);
   await setup(page, server);
   await signUp(page, NEW_COACH);
   expect(emailsTo(server, NEW_COACH), 'sign-up delivered the first email (simulated)').toHaveLength(1);
@@ -400,6 +403,8 @@ test('SI-09 Resend on the Check-your-email panel sends a new email (simulated de
 test('SI-09 the Resend wait started at sign-in survives a reload', async ({ page }) => {
   const server = newServer([{ email: UNVERIFIED, password: PASSWORD, confirmed: false }]);
   await page.clock.install();
+  // Contract change 7 Dec 2026, founder-requested: same frozen clock as above.
+  await page.clock.pauseAt(Date.now() + 1000);
   await setup(page, server);
   await signIn(page, UNVERIFIED, PASSWORD);
   await expect(page.getByText(startsWith(M09)).first()).toBeVisible();

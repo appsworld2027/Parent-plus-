@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ await page.unrouteAll({behavior:'ignoreErrors'}); await page.getByRole('button',{name:'Refresh fees'}).click(); await page.waitForTimeout(5000); log((await L.text(page,1500)).replace(/\n/g,' | ').slice(0,700)); }

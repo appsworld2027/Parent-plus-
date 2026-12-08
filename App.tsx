@@ -17,6 +17,7 @@ import { ParentConnectionApprovals } from './src/parent/ParentConnectionApproval
 import ParentApp from './src/parent/ParentApp';
 import { FeesScreen } from './src/fees/FeesScreen';
 import { UnwellCard } from './src/classes/UnwellCard';
+import { MyWeekMore } from './src/classes/MyWeekMore';
 import { OwnerNoticesCard } from './src/today/OwnerNoticesCard';
 import { LiveMyWeek } from './src/today/MyWeekCard';
 import { localParts } from './src/classes/model';
@@ -70,6 +71,7 @@ import { FamiliesRing } from './src/today/FamiliesRing';
 import { OneMinuteCard, SpeakFeedbackCard, TimingClashRow } from './src/today/TodayTop';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
+import { loadCoachName } from './src/roster/coachName';
 import { WorkshopsSection } from './src/workshops/WorkshopsSection';
 import { PacksTermsCamps } from './src/workshops/PacksTermsCamps';
 import { ChildCardsList } from './src/reports/ChildCardsList';
@@ -132,6 +134,10 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [formDirty, setFormDirty] = useState(false);
   const [formBusy, setFormBusy] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<Screen | null>(null);
+  // QA-PC-005 (P115): true only while a signed-in coach moves to another screen, so Post keeps an unsaved note as a workspace
+  // draft on tab or Back, never on session end, sign-out or academy switch. Reset after every screen change.
+  const leaveIntent = useRef(false);
+  useEffect(() => { leaveIntent.current = false; }, [screen]);
   const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const scrollToTop = useCallback(() => scroll.current?.scrollTo({ y: 0, animated: false }), []);
   useEffect(scrollToTop, [screen, scrollToTop]);
@@ -142,6 +148,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [needsYouObservations, setNeedsYouObservations] = useState<Observation[]>([]);
   const [needsYouRecipients, setNeedsYouRecipients] = useState<Recipient[]>([]);
   const [needsYouInvoices, setNeedsYouInvoices] = useState<Invoice[]>([]);
+  const [feesFromOverdue, setFeesFromOverdue] = useState(false); // QA-PC-006/008: Needs you opens Fees on Overdue.
   const [needsYouError, setNeedsYouError] = useState<string | null>(null);
   const [needsYouFeedbackError, setNeedsYouFeedbackError] = useState<string | null>(null);
   const [needsYouFeesError, setNeedsYouFeesError] = useState<string | null>(null);
@@ -155,6 +162,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [metricOpen, setMetricOpen] = useState<MetricKey | null>(null);
   // The role comes from the signed-in membership (the academy query is owner-scoped today, so it is 'owner'); a missing or unknown role is the least-privileged one.
   const role = appRole(auth.academy);
+  // P120: the Families invite says the coach's own name (QA-DEF-6101); empty falls back to "Your coach".
+  const [coachName, setCoachName] = useState('');
+  useEffect(() => { let live = true; if (!auth.academy?.id) { setCoachName(''); return; } loadCoachName().then(n => { if (live) setCoachName(n); }, () => { if (live) setCoachName(''); }); return () => { live = false; }; }, [auth.academy?.id]);
 
   useEffect(() => { // lists belong to one academy: drop them when it changes
     setNeedsYouLoadedFor(null); setNeedsYouStudents([]); setNeedsYouEnrolments([]); setNeedsYouObservations([]); setNeedsYouRecipients([]); setNeedsYouInvoices([]);
@@ -200,15 +210,18 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   }, [screen, formDirty, formBusy, menuView]);
   if (crash) throw new Error('Controlled development render failure');
 
-  function navigate(next: Screen) {
-    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return; }
+  function navigate(next: Screen): boolean {
+    if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
     setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
-    if (formBusy) { setNotice('Please wait for the save to finish.'); return; }
-    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return; }
+    if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
+    if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
     if (next !== 'Post') setFeedbackLaunch(null);
     if (next !== 'Listing') setListingSection('listing');
+    setFeesFromOverdue(false);
+    if (next !== screen) leaveIntent.current = true;
     setScreen(next); setNotice('');
+    return true;
   }
   // A Menu row opens an existing screen, a page inside the menu, or the honest Not built yet page.
   function openMenuRow(row: MenuRow) {
@@ -299,7 +312,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               observations={needsYouObservations}
               recipients={needsYouRecipients}
               invoices={needsYouInvoices}
-              onPressFees={() => navigate('Fees')}
+              onPressFees={() => { if (navigate('Fees')) setFeesFromOverdue(true); }}
               onPress={() => navigate('NeedsFeedback')}
               loading={needsYouLoading}
               error={needsYouError}
@@ -344,7 +357,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <CoachAnnounce academyId={auth.academy.id} /> : <Text style={styles.small}>Sign in to send announcements.</Text>}
         </> : menuView === 'trials' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Trials</Text>
-          {auth.academy && <VisitorRequestsCard />}
+          {auth.academy && <VisitorRequestsCard academy={auth.academy.id} />}
           <Text style={styles.small}>Trial requests for a batch, and turning a trial into an enrolment, are on that batch in Students.</Text>
           <Action label="Open batches in Students" secondary onPress={() => navigate('Students')} />
         </> : menuView === 'staff' ? <>
@@ -352,6 +365,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         </> : menuView === 'myweek' ? <>
           <Text accessibilityRole="header" style={styles.heading}>My Week</Text>
           {auth.academy ? <LiveMyWeek key={auth.academy.id} academy={auth.academy} reloadKey={weekKey} /> : <Text style={styles.small}>Sign in to see your week.</Text>}
+          {auth.academy && <MyWeekMore key={`myweek-more-${auth.academy.id}`} academy={auth.academy} role={role} today={localParts(new Date().toISOString(), auth.academy.timezone).date} onChanged={() => setWeekKey(k => k + 1)} />}
         </> : menuView === 'cards' ? <>
           {auth.academy ? <ChildCardsList key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} disabled={false} /> : <Text style={styles.small}>Sign in to see your child cards.</Text>}
         </> : menuView === 'paths' ? <>
@@ -407,7 +421,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Action label="Back to the menu" secondary onPress={() => setMenuView('root')} />
           </View>
         </>) : screen === 'NeedsFeedback' && auth.academy ? <NeedsFeedbackList academy={auth.academy} students={needsYouStudents} enrolments={needsYouEnrolments} observations={needsYouObservations} recipients={needsYouRecipients}
-          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
+          error={needsYouError ?? needsYouFeedbackError} onPick={id => { void openFeedbackFor(id); }} /> : screen === 'Speak' && auth.academy ? <SpeakLauncher key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} online={online} onClose={() => navigate('Today')} /> : screen === 'Families' && auth.academy ? <FamiliesMount key={auth.academy.id} academy={auth.academy.id} academyName={auth.academy.name} coachName={coachName} /> : screen === 'Workshops' && auth.academy ? <WorkshopsSection key={auth.academy.id} academy={auth.academy.id} students={needsYouStudents.filter(x => !x.archived_at).map(x => ({ id: x.id, name: x.name }))} disabled={formBusy} /> : screen === 'Camps' && auth.academy ? <PacksTermsCamps key={auth.academy.id} academy={auth.academy.id} db={supabase as never} today={new Intl.DateTimeFormat('en-CA', { timeZone: auth.academy.timezone || 'Asia/Kolkata' }).format(new Date())} /> : screen === 'Profile' && auth.session ? <ProviderProfileScreen key={auth.session.user.id} /> : screen === 'Listing' && auth.session ? <ListingScreen key={`${auth.session.user.id}:${listingSection}`} initialSection={listingSection} onOpenProfile={() => navigate('Profile')} /> : screen === 'Fees' && auth.academy && auth.session ? <><FeesScreen key={auth.academy.id} initialFilter={feesFromOverdue ? 'Overdue' : 'All'} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /></> : screen === 'Post' && auth.academy && auth.session ? <ObservationsScreen initialClass={feedbackLaunch} onLaunchHandled={feedbackLaunchHandled} voiceDraft={voiceLaunch} onVoiceDraftHandled={voiceLaunchHandled} key={auth.academy.id} academy={auth.academy} owner={auth.session.user.id} leaveIntent={leaveIntent} onKeepFailed={setNotice} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Schedule' && auth.academy && auth.session ? <ClassesScreen key={auth.academy.id} startWithCreate={!!classLaunch&&!classLaunch.session} initialSession={classLaunch?.session} initialBatch={classLaunch?.batch} onWriteFeedback={(session,students)=>{setFeedbackLaunch({session,students});navigate('Post');}} academy={auth.academy} owner={auth.session.user.id} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : screen === 'Students' && auth.academy ? <RosterScreen key={auth.academy.id} openStudentId={launchStudent} onStudentOpened={()=>setLaunchStudent(null)} academy={auth.academy.id} academyName={auth.academy.name} timezone={auth.academy.timezone} startWithScan={launchRosterSetup} startWithBatch={launchBatch} onScheduleBatch={batch => { setClassLaunch({batch}); navigate('Schedule'); }} onLaunchHandled={rosterLaunchHandled} onDirtyChange={setFormDirty} onBusyChange={setFormBusy} onViewChange={scrollToTop} /> : <>
           <Text style={styles.eyebrow}>{screen === 'Post' ? 'CLASS UPDATES' : screen.toUpperCase()}</Text>
           <Text accessibilityRole="header" style={styles.heading}>{stages[screen].title}</Text>
           <Text style={styles.subtitle}>{stages[screen].body}</Text>
@@ -421,9 +435,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         <Text style={styles.footer}>Thoughtful teaching starts with the little things.</Text>
       </View></ScrollView>
       <CoachBottomNav role={role} current={screen} onSelect={navigate} />
-      <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. Any earlier device draft is retained.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
+      <ConfirmDialog visible={pendingNavigation !== null} title="Leave your unsaved changes?" message={screen === 'Post' ? 'Your latest edits have not been saved on this device. Keep editing and retry saving, or leave and lose these latest edits. The note already saved on this device is kept as a draft in your workspace and stays on this device. Nothing is shared with parents.' : screen === 'Schedule' ? 'Unsaved edits will be discarded. Attendance drafts already saved on this device are retained.' : 'Your changes have not been saved. Keep editing or discard this form before leaving.'}
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
-        onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); setScreen(pendingNavigation); setPendingNavigation(null); } }} />
+        onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); if (pendingNavigation !== screen) leaveIntent.current = true; setScreen(pendingNavigation); setPendingNavigation(null); } }} />
     </View>
   </SafeAreaView>;
 }

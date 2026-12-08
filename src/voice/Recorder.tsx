@@ -47,12 +47,16 @@ async function durationOf(file: File): Promise<number> {
 }
 
 type Status = 'idle' | 'recording' | 'uploading' | 'failed';
-export function Recorder({ engine: given, upload, onUploaded, onCapped, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
+export function Recorder({ engine: given, upload, onUploaded, onCapped, onBusy, maxSeconds = MAX_VOICE_SECONDS, allowFileUpload = true }: {
   engine?: RecorderEngine | null; upload: (audio: RecordedAudio) => Promise<{ voiceNoteId: string }>;
   onUploaded: (voiceNoteId: string) => void; onCapped?: () => void; maxSeconds?: number; allowFileUpload?: boolean;
+  /** Told true while recording or uploading, false otherwise, so the screen can lock choices that would lose the note. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const [engine] = useState(() => given === undefined ? createWebEngine() : given);
   const [status, setStatus] = useState<Status>('idle');
+  const busyRef = useRef(onBusy); busyRef.current = onBusy;
+  useEffect(() => { busyRef.current?.(status === 'recording' || status === 'uploading'); }, [status]);
   const [message, setMessage] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const [capped, setCapped] = useState(false);

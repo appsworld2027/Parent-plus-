@@ -1,0 +1,19 @@
+parent save_venue_note: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent post_batch_announcement: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent send_batch_announcement: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent cancel_class: 403 {"code":"42501","details":null,"hint":null,"message":"Class unavailable"}
+parent add_academy_holiday: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+parent set_class_instructor: 403 {"code":"42501","details":null,"hint":null,"message":"Class unavailable"}
+parent publish_teaching_path: 403 {"code":"42501","details":null,"hint":null,"message":"Not available"}
+anon save_venue_note: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function save_venue_note"}
+anon post_batch_announcement: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function post_batch_announcement"}
+anon send_batch_announcement: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function send_batch_announcement"}
+anon cancel_class: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function cancel_class"}
+anon add_academy_holiday: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function add_academy_holiday"}
+anon set_class_instructor: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function set_class_instructor"}
+anon publish_teaching_path: 401 {"code":"42501","details":null,"hint":null,"message":"permission denied for function publish_teaching_path"}
+coach token captured: true
+owner venue script: 200 true
+owner venue sql: 200 true
+owner venue 5000: 400 {"code":"22023","details":null,"hint":null,"message":"Too long"}
+owner venue back to fictional: 200 true

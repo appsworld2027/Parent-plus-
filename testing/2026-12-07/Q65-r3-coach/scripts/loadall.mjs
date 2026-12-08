@@ -1,0 +1,1 @@
+export default async function({page,L,log,q}){ await page.getByRole('button',{name:'Load all saved batches',exact:true}).click(); await page.waitForTimeout(3000); log(JSON.stringify((await L.buttons(page)).filter(b=>/batch|Batch/.test(b)))); }

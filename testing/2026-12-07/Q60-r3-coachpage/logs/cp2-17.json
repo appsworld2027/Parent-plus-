@@ -1,0 +1,155 @@
+[
+ {
+  "id": "18",
+  "cat": "Boundary",
+  "field": "Age group",
+  "len": 61,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Age group: enter 1 to 60 characters."
+ },
+ {
+  "id": "19",
+  "cat": "Boundary",
+  "field": "Area or city",
+  "len": 121,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Area or city: enter 2 to 80 characters."
+ },
+ {
+  "id": "20",
+  "cat": "Boundary",
+  "field": "Price note",
+  "len": 121,
+  "exp": "REJECT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "21",
+  "cat": "Invalid",
+  "field": "Activity",
+  "len": 0,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Activity: enter 1 to 60 characters."
+ },
+ {
+  "id": "22",
+  "cat": "Invalid",
+  "field": "About your classes",
+  "len": 0,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "About your classes: enter 20 to 600 characters."
+ },
+ {
+  "id": "23",
+  "cat": "Invalid",
+  "field": "Age group",
+  "len": 0,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Age group: enter 1 to 60 characters."
+ },
+ {
+  "id": "24",
+  "cat": "Invalid",
+  "field": "Area or city",
+  "len": 0,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Area or city: enter 2 to 80 characters."
+ },
+ {
+  "id": "25",
+  "cat": "Invalid",
+  "field": "Price note",
+  "len": 0,
+  "exp": "REJECT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "26",
+  "cat": "Invalid",
+  "field": "Activity",
+  "len": 5,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Activity: enter 1 to 60 characters."
+ },
+ {
+  "id": "27",
+  "cat": "Invalid",
+  "field": "About your classes",
+  "len": 5,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "About your classes: enter 20 to 600 characters."
+ },
+ {
+  "id": "28",
+  "cat": "Invalid",
+  "field": "Age group",
+  "len": 5,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Age group: enter 1 to 60 characters."
+ },
+ {
+  "id": "29",
+  "cat": "Invalid",
+  "field": "Area or city",
+  "len": 5,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "Area or city: enter 2 to 80 characters."
+ },
+ {
+  "id": "30",
+  "cat": "Invalid",
+  "field": "Price note",
+  "len": 5,
+  "exp": "REJECT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "31",
+  "cat": "Unicode",
+  "field": "Activity",
+  "len": 9,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "32",
+  "cat": "Boundary",
+  "field": "About your classes",
+  "len": 19,
+  "exp": "REJECT",
+  "saved": 0,
+  "err": "About your classes: enter 20 to 600 characters."
+ },
+ {
+  "id": "33",
+  "cat": "Unicode",
+  "field": "Age group",
+  "len": 9,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ },
+ {
+  "id": "34",
+  "cat": "Unicode",
+  "field": "Area or city",
+  "len": 9,
+  "exp": "ACCEPT",
+  "saved": true,
+  "err": ""
+ }
+]

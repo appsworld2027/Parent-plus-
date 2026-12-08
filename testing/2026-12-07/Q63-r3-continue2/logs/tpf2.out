@@ -1,0 +1,18 @@
+versions before: "version":3
+500 APPROVE: Teaching path | Path approved and kept on this device. Could not share with parents yet. Tap Share with parents to try again. | Parents still see version 3. Version 4 is not shared yet. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Approved version 4 | 1. Fault test stage | First 1–3 months of regular classes | • Fault test words (fictional Q63) | Signs I look for: | ○ Joins in with the group | 2. Building up | Often months 3–6
+versions after 500: "version":3
+share btn 1
+RETRY STILL 500: Teaching path | Could not share with parents yet. Tap Share with parents to try again. | Parents still see version 3. Version 4 is not shared yet. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Approved version 4 | 1. Fault test stage | First 1–3 months of regular classes | • Fault test words (fictional Q63)
+RETRY OK: Teaching path | Shared with parents of this batch. | Parents of children in this batch can see version 4. Drafts are never shown. | In this web preview it is kept in this browser only; closing this browser tab clears it. | Approved version 4 | 1. Fault test stage | First 1–3 months of regular classes | • Fault test words (fictional Q63) | Signs I look for: | ○ Joins in with the group
+versions after retry: "version":4
+17:07:24.663 REQ POST /rest/v1/rpc/get_coach_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732"}
+17:07:24.933 DONE 200 /rest/v1/rpc/get_coach_teaching_path [{"version":3,"stages":[{"acts": ["Fault test words (fictiona
+17:07:24.997 REQ POST /rest/v1/rpc/publish_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","new_sta
+17:07:25.008 DONE 500 /rest/v1/rpc/publish_teaching_path {"message":"boom"}
+17:07:28.044 REQ POST /rest/v1/rpc/get_coach_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732"}
+17:07:28.342 DONE 200 /rest/v1/rpc/get_coach_teaching_path [{"version":3,"stages":[{"acts": ["Fault test words (fictiona
+17:07:28.377 REQ POST /rest/v1/rpc/publish_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","new_sta
+17:07:28.393 DONE 500 /rest/v1/rpc/publish_teaching_path {"message":"boom"}
+17:07:30.909 REQ POST /rest/v1/rpc/publish_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732","new_sta
+17:07:31.270 DONE 200 /rest/v1/rpc/publish_teaching_path 4
+17:07:33.963 REQ POST /rest/v1/rpc/get_coach_teaching_path {"target_batch":"1ffd1153-87b9-43e2-a25d-ad74d56cd732"}

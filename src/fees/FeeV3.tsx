@@ -6,7 +6,7 @@ import { coachColors as c } from '../ui/coachTheme';
 
 export function Chip({ label, selected, onPress, disabled = false }: { label: string; selected: boolean; onPress: () => void; disabled?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected, disabled }} aria-pressed={selected} disabled={disabled} onPress={onPress}
-    style={[s.chip, selected && s.chipOn, disabled && { opacity: 0.5 }]}><Text style={[s.chipText, selected && s.chipTextOn]}>{label}</Text></Pressable>;
+    style={[s.chip, selected && s.chipOn, disabled && { opacity: 0.5 }]}><Text style={[s.chipText, selected && s.chipTextOn]}>{selected ? `✓ ${label}` : label}</Text></Pressable>;
 }
 const tone: Record<string, { bg: string; fg: string }> = {
   Paid: { bg: c.mint, fg: '#0F3D2A' }, Overdue: { bg: c.rose, fg: '#5A1426' }, Due: { bg: c.sun, fg: '#4A3A0A' },
@@ -30,7 +30,8 @@ export function ProgressBar({ percent }: { percent: number }) {
 }
 const s = StyleSheet.create({
   chip: { minHeight: 44, paddingHorizontal: 18, borderRadius: 999, backgroundColor: c.raised, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: c.white }, chipText: { color: c.text, fontSize: 14, fontWeight: '700' }, chipTextOn: { color: c.black },
+  // QA-PC-007: the selected chip carries a tick, not colour alone.
+  chipOn: { backgroundColor: c.white, borderColor: c.white, borderWidth: 2 }, chipText: { color: c.text, fontSize: 14, fontWeight: '700' }, chipTextOn: { color: c.black },
   pill: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 999 }, pillText: { fontSize: 12, fontWeight: '800' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, minHeight: 56 },
   avatar: { width: 32, height: 32, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }, avatarText: { color: '#1b1b24', fontWeight: '800' },

@@ -1,0 +1,9 @@
+edit-away msg=Changes saved. The page parents see is updated.
+CP-12 save500 msg=Your page was not saved. Your entries are still here; try again. price kept=Fictional 1600 per month
+X-032 401 msg=Your page was not saved. Your entries are still here; try again. url=https://parent-plus-varcel-gnpvagsf3-appsworld2027.vercel.app/
+X-031 lost msg=Your page was not saved. Your entries are still here; try again.
+X-031 retry msg=Changes saved. The page parents see is updated.
+stop500 msg=Your page was not changed. Try again. status=Shared by link
+X-033 read503: Coach Plus | Fictional R3 Shared Studio Two |  · Owner | 🔔 | 2 | ☰ | My Class Page | Your own page for WhatsApp. It is not a public directory. | Preview as a parent | Coach page for parents | Your coach page could not load. Check your connection and reopen this tab. | Back to listing | Thoughtful teaching starts with the little things. | ⌂ | Today | ▦ | Schedule | + | Post | ☺ | Students | ₹ | Fees
+X-034 loading: Coach Plus | Fictional R3 Shared Studio Two |  · Owner | 🔔 | 2 | ☰ | My Class Page | Your own page for WhatsApp. It is not a public directory. | Preview as a parent | Coach page for parents | Loading your coach page… | Back to listing | Thoughtful teaching starts with the little things. | ⌂ | Today
+console n=8 leaks names=false jwt=false

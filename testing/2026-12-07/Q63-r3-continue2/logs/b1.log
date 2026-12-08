@@ -1,0 +1,21 @@
+load avg before 12.73 net=none
+batch screen (make-up, repeat, venue, teaching path cards) usable in 6516 ms
+makeup seg: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Fictional Child 037 Test · excused · 2026-12-01 | Offer make-up to Fictional Child 037 Test for 2026-12-01 | Fictional Child 038 Test · excused · 2026-12-01 | Offer ma
+Add make-up class confirmed in 879 ms (Batch 02 only)
+load avg after 11.31
+load avg before 7.11 net=none
+batch screen (make-up, repeat, venue, teaching path cards) usable in 1008 ms
+makeup seg: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Fictional Child 037 Test · excused · 2026-12-01 | Offer make-up to Fictional Child 037 Test for 2026-12-01 | Fictional Child 038 Test · excused · 2026-12-01 | Offer ma
+load avg after 6.70
+rpc/get_coach_teaching_path 361ms ; class_sessions?select=id%2Cstarts_at%2Cstatus&academy_id=eq. 508ms ; makeup_requests?select=id%2Cstudent_id%2Coriginal_session_id 339ms ; makeup_slots?select=id%2Cstarts_at%2Ccapacity%2Cbooked_base& 315ms ; rpc/announcement_audience 375ms ; batch_venue_notes?select=venue%2Crent_note%2Crent_ends_on&ac 392ms ; class_reschedules?select=id%2Cold_starts_at%2Cnew_starts_at% 470ms ; students?select=name%2Carchived_at&academy_id=eq.797822b4-1f 947ms ; rpc/sweep_trial_requests 451ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 282ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 331ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 472ms ; attendance?select=session_id%2Cstudent_id%2Cstatus&academy_i 412ms ; makeup_offers?select=id%2Cstudent_id%2Coriginal_session_id%2 298ms
+load avg before 2.25 net=none
+batch screen (make-up, repeat, venue, teaching path cards) usable in 892 ms
+makeup seg: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Fictional Child 037 Test · excused · 2026-12-01 | Offer make-up to Fictional Child 037 Test for 2026-12-01 | Fictional Child 038 Test · excused · 2026-12-01 | Offer ma
+load avg after 2.25
+enrolments?select=id%2Cstudent_id%2Cbatch_id%2Cstarts_on%2Ce 950ms ; rpc/get_coach_teaching_path 295ms ; class_sessions?select=id%2Cstarts_at%2Cstatus&academy_id=eq. 416ms ; makeup_requests?select=id%2Cstudent_id%2Coriginal_session_id 330ms ; makeup_slots?select=id%2Cstarts_at%2Ccapacity%2Cbooked_base& 445ms ; rpc/announcement_audience 393ms ; batch_venue_notes?select=venue%2Crent_note%2Crent_ends_on&ac 542ms ; class_reschedules?select=id%2Cold_starts_at%2Cnew_starts_at% 465ms ; rpc/sweep_trial_requests 470ms ; attendance?select=session_id%2Cstudent_id%2Cstatus&academy_i 382ms ; makeup_offers?select=id%2Cstudent_id%2Coriginal_session_id%2 324ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 350ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 341ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 355ms
+load avg before 2.15 net=none
+batch screen (make-up, repeat, venue, teaching path cards) usable in 799 ms
+makeup seg: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Fictional Child 037 Test · excused · 2026-12-01 | Offer make-up to Fictional Child 037 Test for 2026-12-01 | Fictional Child 038 Test · excused · 2026-12-01 | Offer ma
+Add make-up class confirmed in 889 ms (Batch 02 only)
+load avg after 2.62
+makeup_slots?select=id%2Cstarts_at%2Ccapacity%2Cbooked_base& 335ms ; rpc/announcement_audience 370ms ; batch_venue_notes?select=venue%2Crent_note%2Crent_ends_on&ac 270ms ; class_reschedules?select=id%2Cold_starts_at%2Cnew_starts_at% 324ms ; students?select=name%2Carchived_at&academy_id=eq.797822b4-1f 866ms ; rpc/sweep_trial_requests 310ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 339ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 346ms ; trial_requests?select=id%2Cbatch_id%2Cchild_name%2Cguardian_ 296ms ; attendance?select=session_id%2Cstudent_id%2Cstatus&academy_i 320ms ; makeup_offers?select=id%2Cstudent_id%2Coriginal_session_id%2 268ms ; rpc/create_makeup_slot 340ms ; makeup_requests?select=id%2Cstudent_id%2Coriginal_session_id 306ms ; makeup_slots?select=id%2Cstarts_at%2Ccapacity%2Cbooked_base& 256ms

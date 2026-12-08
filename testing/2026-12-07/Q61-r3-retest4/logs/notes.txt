@@ -1,0 +1,3 @@
+voice: late55 run + fail run done; pc001 pass; pc002 pass; note ids late 43620f35 / fail ce82b755 (server slow >45s on 2nd)
+state: coach(Clay Juniors: Ria,Aarav,Kiara; Bronze Seniors: Dev); staff=Coach role Clay; admin=Admin; parent<->Ria approved; parent2<->Aarav approved; invites in creds/Q61/invite-*.json
+PC-001 PASS, PC-002 PASS (late55 note 43620f35; fail note ce82b755 server >45s on that call), PC-003 PASS partly (staff coach empty = QA-DEF-1507; admin sees setup actions), PC-004 slot+venues ok (unwell not yet), PC-011 mostly done (ria link T1 parent1 not observed Connect prefill with code since script error; parent2 observed)

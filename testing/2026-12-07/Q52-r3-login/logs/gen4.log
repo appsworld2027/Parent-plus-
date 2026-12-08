@@ -1,0 +1,14 @@
+su-valid-su15: len=15 bytes=15 -> Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Academy name: 0 of 100 characters. | Starting with INR and Asia/Kolkata. | Create m
+su-valid-su72: len=72 bytes=72 -> Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Academy name: 0 of 100 characters. | Starting with INR and Asia/Kolkata. | Create m
+su-valid-suuni: len=29 bytes=71 -> Coach space | Parent space | Coach Plus | MAKE YOURSELF AT HOME | Your academy, your way. | Set up your workspace. You can add students and batches in the next module. | Your name | Academy name | Academy name: 0 of 100 characters. | Starting with INR and Asia/Kolkata. | Create m
+su-73-bytes: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | Choose a password up to 72 bytes long. Letters in other scripts use more than one byte each. | Dismiss | Coach Plus | YOUR COACH WORKSPACE | A calmer teaching day starts here. | Create your owner account, t
+su-existing-email: Sign up as a Coach | Sign up as a Parent | Coach Plus | ALMOST THERE | Check your email | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password. | Resend confirmation email in 5
+su-upper-case-email: Sign up as a Coach | Sign up as a Parent | Coach Plus | ALMOST THERE | Check your email | If this email can be registered, a confirmation message will arrive. Open it on this device. Already have an account? Sign in or reset your password. | Resend confirmation email in 5
+si-valid-su15: 
+si-valid-su72: Coach space | Parent space | Coach Plus | Opening your workspace… | A little more connected.
+si-valid-suuni: Sign up as a Coach | Sign up as a Parent | Save or close your current form before switching spaces. | Coach Plus | YOUR 
+si-unicode-reload: Sign up as a Coach | Sign up as a Parent | Coach Plus | YOUR COACH WORKSPACE | Welcome back. | Sign in to keep your classes and pa
+si-unicode-trimmed-pw: Sign up as a Coach | Sign up as a Parent | ! Action needs attention | Check your email and password, then try again. Reference: PP-899W4S-1 
+su-bypass-12chars: 401 {"message":"Invalid API key","hint":"Double check your Supabase `anon` or `service role` API key."}
+su-bypass-14chars: 401 {"message":"Invalid API key","hint":"Double check your Supabase `anon` or `service role` API key."}
+FIN

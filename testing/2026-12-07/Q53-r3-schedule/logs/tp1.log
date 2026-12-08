@@ -1,0 +1,5 @@
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByText('Sunrise Under-10', { exact: true }).first()[22m [2m    - locator resolved to <option value="59f0cac5-7510-4872-8c26-bf9ab51d1440">Sunrise Under-10</option>[22m
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: 'Open batch Sunrise Under-10', exact: true })[22m 
+btn names: ["Describe how you teach"]
+BLANK: undefined
+ERR locator.fill: Error: Element is not an <input>, <textarea>, <select> or [contenteditable] and does not have a role allowing [aria-readonly] Call log: [2m  - waiting for getByLabel('Describe how you teach', { exact: true })[22m [2m    - locator resolved to <button tabindex="0" role="button" type="button" aria-label="Describe how you teach" class="css-g5y9jx r-1loqt21 r-1otgn73 r-1awozwy r-14lw9ot r-1q9bdsx r-156q2ks r-xyw6el">…</button>[22m

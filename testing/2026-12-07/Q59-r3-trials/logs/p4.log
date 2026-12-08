@@ -1,0 +1,5 @@
+after submit: status=Pending review | Submitted
+after reload: status=Pending review fields editable=0
+second device: status=Pending review name=Meera Test
+tab order: Go back[outline] > Checking what needs you[outline] > Menu[outline] > Full name[outline] > Phone number[outline] > About you[outline] > Sports you coach[outline] > Years of experience[outline] > Today[outline] > Schedule[outline] > Post[outline] > Students[outline] > Fees[outline] > Coach Plus
+Fictional R3 Q

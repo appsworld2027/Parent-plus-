@@ -1,0 +1,27 @@
+test_id,check,lane_status,review_verdict,note
+coach-plus-coach-page-X-003,P0 re-run,PASS,CONFIRMED,"Activity empty, 5 spaces, 61 chars refused ""Activity: enter 1 to 60 characters."" (R01 screenshot X-003--act-empty)"
+coach-plus-coach-page-X-011,P0 re-run,PASS,CONFIRMED,Age group empty/spaces/61 refused (s2.log)
+coach-plus-coach-page-X-053,P0 re-run,PASS,CONFIRMED,"18 attempts (phone, +91, e-mail, flat, road, link x About/Activity/Price) all refused with the address/phone/email message"
+coach-plus-coach-page-X-052,P0 re-run,PASS,CONFIRMED,"10 address words and 560001 refused; ""Koramangala, Bengaluru"" passes validation"
+coach-plus-coach-page-X-050,P0 re-run,PASS,CONFIRMED,"Names of roster children (Ria, Aarav, Li, RIA, Li Wei) refused in all fields; ""Lily"" not refused. Also explains the lane X-013 inconclusive runs, see DEF-6005"
+coach-plus-coach-page-X-033,P0 re-run,PASS,CONFIRMED,"get_my_coach_page 503 -> ""Your coach page could not load. Check your connection and reopen this tab."" (screenshot X-033--read-503)"
+coach-plus-coach-page-X-035,P0 re-run,PASS,CONFIRMED,"Public read returns only area, about, activity, age_group, coach_name, price_note; page html has no token or e-mail"
+coach-plus-coach-page-X-048,P0 re-run,PASS,CONFIRMED,"After Stop sharing the old link and an unknown 64-char token both show ""This page is not available. Ask the coach for a new link."""
+coach-plus-coach-page-X-055,P0 re-run,PASS,CONFIRMED,"Share, stop, share again: old link dead, new link different and live"
+coach-plus-coach-page-X-047,P0 re-run,PASS,CONFIRMED,"Public page shows coach name, activity, about, age, area, price note and class list with Ask for a trial"
+quick-start-safety-card-SC-008,P1 re-run (other feature),PASS,CONFIRMED,"9 of the 10 invalid cases re-run on my own new coach (blank, spaces, 101 chars, 25:00, 1630, empty time, no kids, 13 kids, 101-char child): each refused with a plain role=alert message, nothing created"
+quick-start-safety-card-SC-006,P1 re-run (other feature),PASS,CONFIRMED,"Created first class with 3 children, landed on the class list; Today no longer shows the start form (SC-007)"
+M2-18-SC-001,P1 re-run (other feature),PASS,CONFIRMED,"""Spotlight today"" shown on Today"
+M2-18-SC-002,P1 re-run (other feature),PASS,CONFIRMED,"Rows show child, class and ""No note yet"""
+M2-18-SC-009,P1 re-run (other feature),PASS,CONFIRMED,Tapping a spotlight row opens Post update with the class preselectable
+coach-plus-coach-page-X-019,FAIL re-run (DEF-6001),FAIL,CONFIRMED,"On the verified coach a 121-char Price note is stored as 120 with ""Draft saved"", no refusal"
+coach-plus-coach-page-X-020,FAIL re-run (DEF-6001),FAIL,CONFIRMED,601-char About cut to 600 (field length after paste 600) with no message; save path is the same as X-019
+coach-plus-coach-page-X-016,FAIL re-run (DEF-6003),FAIL,CONFIRMED,"Area ""a"" and 120 chars refused ""enter 2 to 80 characters""; 80 chars passes validation. The app follows the contract, so the row fails only against stale TEST_DATA (see DEF-6003 note)"
+coach-plus-coach-page-CP-04d,FAIL re-run (DEF-6004),FAIL,CONFIRMED,Spelled-out digits in About pass validation (no refusal)
+coach-plus-coach-page-X-013,BLOCKED re-run,BLOCKED,NOT CONFIRMED,"Reason does not hold: on the verified coach, Devanagari Age group saved (""Draft saved"") and the reload shows it. Cause of the lane result: Activity ""q60 Pottery"" collided with a roster child named ""Pottery"" so every save was refused with ""Do not name children on this page."" (my run reproduced that message). Recommend PASS (or NOT RUN for a clean lane re-run)"
+coach-plus-coach-page-X-021,BLOCKED re-run,BLOCKED,NOT CONFIRMED,Unicode Price note saved and reloaded identically. Recommend PASS
+coach-plus-coach-page-X-017,BLOCKED re-run,BLOCKED,NOT CONFIRMED,"Unicode Area saved and reloaded identically. The D-04 ""society"" part stays a data conflict (DEF-6003). Recommend PASS for the unicode half, keep note"
+coach-plus-coach-page-X-019 / X-013 defect,DEF-6005 judgement,FAIL,NOT CONFIRMED,"QA-DEF-6005 is not a product defect: persistence works, the lane roster child ""Pottery"" made saves fail by design. Withdraw it"
+coach-plus-class-share-X-023 / coach-spotlight-X-013,DEF-6002 judgement,FAIL,NOT CONFIRMED,"Duplicate of QA-DEF-504 (axe label-content-name-mismatch, Coach Today 5 and others, register line 128/338). On my fresh coach (no bell count) the rule found 0 nodes, so the 7 count could not be reproduced"
+coach-plus-class-share-X-019,BLOCKED judgement,BLOCKED,CONFIRMED,Clock at 23:59 and month end cannot be set on a hosted preview; reason holds
+coach-plus-class-share-SC-037,NOT APPLICABLE judgement,NOT APPLICABLE,CONFIRMED,"AGENTS.md A8 says child content is shared inside the app only, never by WhatsApp; the build text matches"

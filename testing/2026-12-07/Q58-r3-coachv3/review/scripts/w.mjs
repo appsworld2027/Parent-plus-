@@ -1,0 +1,13 @@
+import * as R from './rv.mjs';
+const b=await R.launch(); const [c,p]=await R.signin(b);
+await p.getByRole('button',{name:/^Menu/}).first().click(); await p.waitForTimeout(1200);
+console.log((await R.text(p,1500)).replace(/\n/g,' | '));
+await p.getByText(/Workshops/).first().click(); await p.waitForTimeout(2500);
+const F=n=>p.getByLabel(n,{exact:true}); const create=p.getByRole('button',{name:'Create workshop',exact:true});
+const msg=async()=>(await R.text(p,9000)).split('\n').filter(l=>/Give|Enter|Use|must|cannot|violat|range|Workshop created|could not|Capacity|check|invalid|syntax/i.test(l)&&!/Starts on|Ends on|Fee in rupees|Fee and kit|Workshops and camps/.test(l)).slice(0,4).join(' | ');
+await create.click(); await p.waitForTimeout(1500); console.log('empty:',await msg()); await R.shot(p,'coach-w5-tutor-extras-Q7-001','R01-empty');
+await F('Workshop title').fill('Rv Camp Past'); await F('Starts on (YYYY-MM-DD)').fill('2020-01-01'); await F('Ends on (YYYY-MM-DD)').fill('2020-01-02'); await F('Capacity').fill('10'); await F('Fee in rupees').fill('500'); await create.click(); await p.waitForTimeout(2500); console.log('past:',await msg()); await R.shot(p,'coach-w5-tutor-extras-Q7-001','R02-past-dates');
+await F('Workshop title').fill('Rv Cap Big'); await F('Starts on (YYYY-MM-DD)').fill('2026-12-28'); await F('Ends on (YYYY-MM-DD)').fill('2026-12-29'); await F('Capacity').fill('99999999999'); await create.click(); await p.waitForTimeout(2500); console.log('cap:',await msg()); await R.shot(p,'coach-w5-tutor-extras-Q7-002','R01-capacity');
+await F('Capacity').fill('10'); await F('Starts on (YYYY-MM-DD)').fill('2026-13-45'); await create.click(); await p.waitForTimeout(2500); console.log('date:',await msg()); await R.shot(p,'coach-w5-tutor-extras-Q7-002','R02-date');
+await F('Starts on (YYYY-MM-DD)').fill('2026-12-28'); await F('Workshop title').fill('T'.repeat(5000)); await create.click(); await p.waitForTimeout(2500); console.log('title:',await msg()); await R.shot(p,'coach-w5-tutor-extras-Q7-002','R03-title5000');
+await b.close();

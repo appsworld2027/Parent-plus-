@@ -1,0 +1,7 @@
+both forms show:  | 
+page1 saved: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+page2 (stale form) saved: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+stored: 200 [{"instructor":"Concurrent Instructor B Test"}]
+page1 after reload shows: Instructor: Concurrent Instructor B Test
+parallel API: 200 true || 200 true
+stored after parallel: 200 [{"instructor":"Parallel P Test"}]

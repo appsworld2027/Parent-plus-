@@ -1,0 +1,5 @@
+import * as H from './h5.mjs';
+export default async function({coach:page,L,log,q}){
+  await page.getByLabel('Staff email',{exact:true}).fill(L.emailFor('staff')); await page.getByRole('button',{name:'Coach',exact:true}).click().catch(()=>{}); const cb=page.getByRole('checkbox',{name:/Q58 Clay Juniors/}).first(); if(await cb.count()) await cb.click(); 
+  await page.getByRole('button',{name:'Add person',exact:true}).click(); await page.waitForTimeout(3500); log((await H.text(page,6000)).split('\n').filter(l=>/added|could not|Coach|staff|invite/i.test(l)).slice(0,6).join(' | ')); await H.shot(page,'setup','staff-added');
+  await page.getByLabel('Assistant email',{exact:true}).fill(L.emailFor('assist')); const cb2=page.getByRole('checkbox',{name:/Q58 Clay Juniors/}).nth(1); if(await cb2.count()) await cb2.click(); await page.getByRole('button',{name:'Add assistant',exact:true}).click(); await page.waitForTimeout(3500); log((await H.text(page,6000)).split('\n').filter(l=>/added|could not|assistant|Access/i.test(l)).slice(0,6).join(' | ')); await H.shot(page,'setup','assistant-added'); }

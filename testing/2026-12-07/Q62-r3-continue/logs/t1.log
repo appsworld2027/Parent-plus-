@@ -1,0 +1,6 @@
+TODAY before: Sunday, 6 Dec
+SCHED before: Sun, 6 Dec | h2:Fri, 4 Dec,Sat, 5 Dec,Sun, 6 Dec strip: Fri, 4 Dec,Sat, 5 Dec,Sun, 6 Dec
+SCHED after +95s (no reload): Sun, 6 Dec | h2:Sat, 5 Dec,Sun, 6 Dec,Mon, 7 Dec strip: Sat, 5 Dec,Sun, 6 Dec,Mon, 7 Dec
+Add-class default date after midnight (no reload): 2026-12-06
+TODAY after reload: Monday, 7 Dec
+SCHED after reload: Mon, 7 Dec | h2:Sat, 5 Dec,Sun, 6 Dec,Mon, 7 Dec

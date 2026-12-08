@@ -1,0 +1,1 @@
+export default async function({page,L,log}){ await page.waitForTimeout(4000); const t=await L.text(page,9000); log(t.slice(0,2500)); log('message boxes: '+await page.getByLabel('Message',{exact:true}).count()); }

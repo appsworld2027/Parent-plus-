@@ -1,0 +1,7 @@
+supported-card: NO CARD; text=P | Parent Plus | ↻ | Good evening, Priya | Monday, 7 December | Load your family records | Your workspace is connected, but its latest records have not loaded. | Load saved family records | Coach space | Parent space | 
+btn-on-count: 0
+click-once-result: ON after 4360ms
+reqs: save_push_subscription {"push_endpoint":"https://fcm.googleapis.com/fcm/send/fictio ## RESP notify-batch 200 {"publicKey":"BIij62I2uGLl04cF9HHMNo5YSX-FurPm0dp0AM7XzR-5PIT20RpgfQ9cD-WkVdlKhAh1C0e6OCtg ## RESP save_push_subscription 204 
+btn-off: 1
+after-reload: Turn on notifications
+FIN

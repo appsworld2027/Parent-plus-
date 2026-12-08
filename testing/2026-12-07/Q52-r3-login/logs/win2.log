@@ -1,0 +1,5 @@
+roster-today2: 200 {"id": "a100f7be-f529-41aa-b24c-7226a9a10140", "status": "scheduled", "context": "97df532d-43eb-427b-865f-6e8b0eaaac53|2
+stale-rev: upstream request timeout
+bad-context: upstream request timeout
+invalid-mark: {"code":"22023","details":null,"hint":null,"message":"Invalid or repeated attendance entry"}
+ERR page.evaluate: Target page, context or browser has been closed     at call (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q52/testing/2026-12-07/Q52-r3-login/scripts/win2.mjs?v=58:5:23)     at Module.default (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q52/testing/2026-12-07/Q52-r3-login/scripts/win2.mjs?v=58:11:24)     at async Server.<anonymous> (/tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q52/testing/2026-12-07/Q52-r3-login/scripts/driver.mjs:19:45)

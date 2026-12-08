@@ -1,0 +1,16 @@
+status=Off msg=Your page is off. The old link no longer works. share btn=1
+label Activity count=1 Sport=0
+reload activity sent="Zoë O'Neil-D’Souza" got="Zoë O'Neil-D’Souza" equal=true trimmedEqual=true msg=Draft saved. Nothing is shared yet.
+reload activity sent="आरव शर्मा" got="आरव शर्मा" equal=true trimmedEqual=true msg=Draft saved. Nothing is shared yet.
+reload activity sent="  padded activity  " got="padded activity" equal=false trimmedEqual=true msg=Draft saved. Nothing is shared yet.
+reload age sent="आरव शर्मा" got="3 to 7 years" equal=false trimmedEqual=false msg=
+reload age sent="Zoë O'Neil-D’Souza" got="3 to 7 years" equal=false trimmedEqual=false msg=
+reload age sent="  3 to 7  " got="3 to 7 years" equal=false trimmedEqual=false msg=
+reload area sent="आरव शर्मा" got="Koramangala, Bengaluru" equal=false trimmedEqual=false msg=
+reload area sent="Zoë Nagar" got="Koramangala, Bengaluru" equal=false trimmedEqual=false msg=
+reload area sent="  Indiranagar  " got="Koramangala, Bengaluru" equal=false trimmedEqual=false msg=
+reload price sent="आरव शर्मा" got="Fictional 1500 per month" equal=false trimmedEqual=false msg=
+reload price sent="Zoë O'Neil-D’Souza" got="Fictional 1500 per month" equal=false trimmedEqual=false msg=
+reload price sent="  Fictional 1500 per month  " got="Fictional 1500 per month" equal=false trimmedEqual=true msg=
+keyboard: Save draft > saveMsg= > Preview what parents see > previewCards=0 > Back to listing
+share via Enter: status=Off msg=Before sharing: complete the page.

@@ -1,0 +1,8 @@
+Tue 8: 16:00–17:00 · Studio A · 3 children | Scheduled
+HOLIDAY partial fail: Scheduled | Dates your classes are off. Repeating classes skip them. Nothing is cancelled for you.
+CONSOLE: warning: GoTrueClient@sb-zcgcnycnanqkbdlwojln-auth-token-context-d27a935d-29b0-418c-a5e0-159324bab2b5:0 (2.119.0) 2026-12-07T17:19:08.070Z The "lock" option is deprecate || error: Failed to load resource: the server responded with a status of 500 (Internal Server Error)
+list after: Scheduled
+Mon 14: 16:00–17:00 · Studio C · 0 children | Scheduled
+after lost response: The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-PS9TD3-1 | Scheduled
+after RETRY (no reload): The class was not cancelled. Your reason is kept on this screen; retry. Reference: PP-PS9TD3-2 | Scheduled
+after reload: Cancelled | Cancelled: Lost response retry (fictional Q62) | Restore class Empty Batch Q62 at 16:00

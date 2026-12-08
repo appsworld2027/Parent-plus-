@@ -1,0 +1,11 @@
+LOST RESPONSE: The class save could not be confirmed. Keep your entries and retry. Once attendance is recorded, class times are protected. Reference: PP-BXA0JR-1
+field now: Lost Response Instructor Test
+stored after lost response: 200 [{"instructor":"Parallel P Test"}]
+RETRY: ✓ Class saved|Class saved. 2026-12-14 11:00 – 2026-12-14 12:00 (Asia/Kolkata).
+stored after retry: 200 [{"instructor":"Lost Response Instructor Test","starts_at":"2026-12-14T05:30:00+00:00"}]
+17:12:34.089 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"
+17:12:34.930 FAIL /rest/v1/rpc/save_class_session net::ERR_FAILED
+17:12:38.419 REQ POST /rest/v1/rpc/save_class_session {"target_academy":"4f7dfa16-1cdc-4e03-9d32-2e4dea1e25d7"
+17:12:38.707 REQ POST /rest/v1/rpc/set_class_instructor {"target_session":"85e75061-b9ed-4787-80ce-6c54926b88a
+17:12:38.705 DONE 200 /rest/v1/rpc/save_class_session "85e75061-b9ed-4787-80ce-6c54926b88a1"
+17:12:38.990 DONE 200 /rest/v1/rpc/set_class_instructor true

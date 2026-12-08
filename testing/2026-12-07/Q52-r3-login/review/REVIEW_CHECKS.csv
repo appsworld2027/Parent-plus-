@@ -1,0 +1,24 @@
+test_id,check,lane_status,review_verdict,note
+login-signin-verification-X-007,re-exec P0,PASS,CONFIRMED,"Token endpoint forced 429: Too many attempts message with reference, still on sign-in, no session. Screenshot R01-429."
+login-signin-verification-X-032,re-exec P0,PASS,CONFIRMED,"Token endpoint 500: could-not-finish text with reference, never a signed-in state."
+login-signup-password-rules-X-024,re-exec P0,PASS,CONFIRMED,"Sign-up forced 429 shows Too many attempts with reference, fields kept."
+login-recovery-X-021,re-exec P0,PASS,CONFIRMED,Known and unknown e-mail show identical M12 text. Timing not re-measured.
+login-recovery-X-016,re-exec P0,PASS,CONFIRMED,Script string in recovery e-mail field gives Enter a valid email address; no dialog.
+login-academy-isolation-X-008,re-exec P0,PASS,CONFIRMED,"Parent-only account: academies, students, batches, class_sessions, support_cases, holidays all 200 []; attendance 500 57014 (QA-DEF-5203). PASS wording keeps the 500 visible. Lane screenshot is a text rendering of a log, not an app screen."
+web-push-X-008,re-exec P0,PASS,CONFIRMED,Double tap sent exactly one save_push_subscription request (stand-in Push API).
+web-push-X-013,re-exec P0,PASS,CONFIRMED,"Behaviour confirmed: 500 on save shows This could not be confirmed message at top of page, Turn on button stays. EVIDENCE WEAKNESS: lane screenshot is scrolled below the message and does not show it; claim rests on logs only. Re-capture with the top of the page."
+pilot-polish-HD-002,re-exec defect 5201,FAIL,CONFIRMED,"61-character holiday name listed with 60 characters, no refusal. Reproduced."
+support-cases-SC-002,re-exec defect 5202,FAIL,CONFIRMED,301 characters accepted: field stops at 300 and case opens with Case added. Reproduced. Note this is a maxlength cap not a server accept; S3 is arguable (S4).
+login-recovery-X-022,re-exec defect 5205,FAIL,CONFIRMED,Recovery answered 429 over_email_send_rate_limit shows the success text. Reproduced.
+login-signout-change-password-X-026,re-exec defect 5207,FAIL,CONFIRMED,"session_not_found on PUT /auth/v1/user shows could-not-finish with reference, stays on Settings. Reproduced."
+web-push-X-012,re-exec defect 5212,FAIL,CONFIRMED,"401 JWT expired on save shows This could not be confirmed message and Turn on button, no sign-in message. Reproduced. Lane screenshot scrolled below the message (same weakness)."
+web-push-X-024,defect 5208 (partly re-exec),FAIL,CONFIRMED,Same generic message about keeping entries seen on 500 and 401 in my run; no support reference. Lane screenshot does not show the message.
+login-academy-isolation-X-027,re-exec defect 5213,FAIL,CONFIRMED,"create_academy 401 shows Your academy could not be saved ... try again, not a sign-in message. Reproduced."
+support-cases-SC-004-V2,re-exec defect 5209,FAIL,CONFIRMED,"Closed (Resolved) shown; no Reopen, Escalate or appeal control anywhere. Reproduced."
+login-academy-isolation-X-009,defect 5203 re-exec,FAIL,CONFIRMED,Coach own empty academy: GET attendance 500 57014 after 11 s; other tables 200. Reproduced for coach and parent.
+support-cases-SC-005,check1 NA,NOT APPLICABLE,CONFIRMED,"V4_DELTA.md line 187 (S-43) says scrub emails/phones/names/tokens with coach review, so cited decision does say it. But docs/product/support-cases/ACCEPTANCE.md SC-05 still says refuse; lane should note that conflict."
+account-export-closure-Q7-001,check3 BLOCKED reason,BLOCKED,NOT CONFIRMED,"Reason (closure account already holds its one open request) does not hold: lane created 17 accounts and could have made a fresh one per boundary run, as its own next step says. Recommend NOT RUN (retest with fresh account)."
+web-push-X-009,check3 NOT RUN reason,NOT RUN,NOT CONFIRMED,"Reason round 3 budget not reached, but lane summary says run finished well inside the 3.5 h budget. 17 rows are NOT RUN for budget. Two-tab push check was feasible with the stand-in. Recommend leaving NOT RUN but reason must say budget was not the limit; schedule for retest."
+account-export-closure-Q7-004,defect 5211,FAIL,COULD NOT CHECK,Not re-run (large academy write-free read but heavy). Lane screenshot shows the export failure message on Q44 Big Academy; consistent with 5203.
+support-cases-Q7-005,defect 5210,FAIL,COULD NOT CHECK,"Not re-run; timing lives in the log only, screenshot shows the case list without timing. Marginal S4."
+login-signout-change-password-X-025,defect 5206,FAIL,COULD NOT CHECK,Needs response-drop after server commit; not re-run. Screenshot shows the claimed message.

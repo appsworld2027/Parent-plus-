@@ -1,0 +1,4 @@
+note len 300: Venue note saved.
+note len 301: Keep the rent or booking note to 300 characters or fewer.
+ERR locator.click: Timeout 30000ms exceeded. Call log: [2m  - waiting for getByRole('button', { name: /Open batch Clay Juniors/ }).first()[22m 
+[end]

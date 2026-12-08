@@ -1,0 +1,16 @@
+LOST RESPONSE: ✓ Attendance saved to class | Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0. | Attendance saved to your class. Present: 3 · Late: 0 · Absent: 0. | Showing saved class attendance · 3/3 marked | Correct saved attendance | No saved marks changed yet. Every change is kept in the class history with your reason. | Attendance is saved. Notice a few children, then share a group update. | Reopen saved attendance || alerts 
+RETRY: Attendance is already saved for this class. To change a mark, tap it and add a reason. | Attendance is already saved for this class. To change a mark, tap it and add a reason. | Showing saved class attendance · 3/3 marked | Correct saved attendance | No saved marks changed yet. Every change is kept in the class history with your reason. | Attendance is saved. Notice a few children, then share a group update. | Revision | Reopen saved attendance || alerts 
+17:23:21.064 REQ GET /rest/v1/class_sessions 
+17:23:21.351 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"
+17:23:21.629 REQ POST /rest/v1/rpc/save_class_attendance_checked {"target_session":"b155a230-9b72-4251-9732-fe9add8db8c6","expected_revision":0,"expected_context":"e58386f0-b714-4b92-9c2f-15ac39c6bb65|2026-12-07T17:30:00.000Z|2026-12-07T18:00:00.000Z|scheduled","ma
+17:23:22.763 FAIL /rest/v1/rpc/save_class_attendance_checked net::ERR_CONNECTION_RESET
+17:23:22.767 REQ GET /rest/v1/class_sessions 
+17:23:22.767 REQ GET /rest/v1/attendance 
+17:23:23.036 REQ GET /rest/v1/class_sessions 
+17:23:23.031 DONE 200 /rest/v1/class_sessions {"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status":
+17:23:23.031 DONE 200 /rest/v1/attendance [{"student_id":"2c58d069-35ac-4c51-9147-cc94ae8049b8","status":"present"}, 
+ {"student_id":"f6e6e1af-87ea-42ff-a4a4-f19af56c4cde","status":"present"}, 
+ {"student_id":"bce2f13c-976b-4811-8e7b-1907646b
+17:23:23.294 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A","status"
+17:23:27.162 REQ GET /rest/v1/class_sessions 
+17:23:27.423 DONE 200 /rest/v1/class_sessions [{"id":"b155a230-9b72-4251-9732-fe9add8db8c6","batch_id":"e58386f0-b714-4b92-9c2f-15ac39c6bb65","starts_at":"2026-12-07T17:30:00+00:00","ends_at":"2026-12-07T18:00:00+00:00","room":"Studio A"

@@ -1,0 +1,12 @@
+
+ RUN  v5.1.0 /tmp/claude-0/s/934626150196/scratchpad/r3/wt-Q60
+
+ ✓ tests/component/ClassCloseKit.test.tsx > ClassCloseKit first render > CS-C1 shows the heading, update box, a disabled preview and no preview/share before any text 23ms
+ ✓ tests/component/ClassCloseKit.test.tsx > ClassCloseKit first render > CS-C2 never prints a child name before the coach adds one, and offers no attendance control 7ms
+ ✓ tests/component/ClassCloseKit.test.tsx > ClassCloseKit first render > CS-C3 with no one present it says so (no children to notice) 6ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:33:12
+   Duration  651ms (import 47%, transform 45%, tests 8%, worker 1%)
+

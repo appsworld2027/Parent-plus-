@@ -30,8 +30,13 @@ function Button({ title, action, disabled = false, soft = false }: { title: stri
 
 // A single device draft prevents accidental silent replacement. Each save carries
 // its own UUID and revision, so a lost response can be retried without duplication.
-export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange }: {
+export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandled, voiceDraft, onVoiceDraftHandled, onDirtyChange, onBusyChange, onViewChange, leaveIntent, onKeepFailed }: {
   academy: Academy; owner: string; initialClass?: {session:ClassSession;students:string[]}|null; onLaunchHandled?:()=>void;
+  /** QA-PC-005: App sets this true only while a signed-in coach navigates to another screen (tab or Back). Session end,
+   *  sign-out and academy switch never set it, so they never save a draft to the workspace. Absent means never. */
+  leaveIntent?: { readonly current: boolean };
+  /** Called (after this screen has gone) when keeping the note as a workspace draft failed. The message carries no child content. */
+  onKeepFailed?: (message: string) => void;
   /** QA-DEF-1903: a waiting voice draft chosen in Needs you opens straight on its review. */
   voiceDraft?: PendingDraft | null; onVoiceDraftHandled?: () => void; onDirtyChange: (dirty: boolean) => void;
   onBusyChange: (busy: boolean) => void; onViewChange: () => void;
@@ -45,6 +50,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const [photoBusy, setPhotoBusy] = useState(false);
   const [parentBusy, setParentBusy] = useState(false);
   const [speaking, setSpeaking] = useState(false);
+  const [speakBatch, setSpeakBatch] = useState('');   // QA-PC-001: the class being spoken about, switchable on the Speak screen
   const [linkedIds, setLinkedIds] = useState<ReadonlySet<string> | undefined>(undefined);   // family-link status for the Speak delivery pill; unknown stays unknown
   // S-24 N5: offline, say so before any upload is attempted; the recording stays on the phone until Try again.
   const [, setNetTick] = useState(0); const online = (globalThis as { navigator?: { onLine?: boolean } }).navigator?.onLine !== false;
@@ -94,6 +100,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   const persisted = useRef('');
   const [dirty, setDirty] = useState(false);
   const request = useRef(false);
+  // QA-PC-005: true while the open note has edits not yet saved to the workspace; leaving then keeps it as a draft.
+  const unsaved = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function snapshot(value: ObservationDraft): DeviceObservation {
@@ -102,7 +110,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
   function edit(value: ObservationDraft) {
     publish(''); // Clear a previous outcome without dismissing the typing keyboard.
     const next = snapshot(value);
-    current.current = next; setDraft(value); setDirty(true); setLocalState('Saving draft on this device…');
+    current.current = next; unsaved.current = true; setDraft(value); setDirty(true); setLocalState('Saving draft on this device…');
   }
   async function persist(value: DeviceObservation) {
     let result: 'saved' | 'superseded';
@@ -138,7 +146,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       catch (error) { if (mounted.current) { publish(observationFailure(error, 'Observations could not load. Check your connection and retry.')); voiceHandled.current?.(); } }
       finally { if (mounted.current) setBusy(false); }
     })();
-    return () => { mounted.current = false; onDirtyChange(false); onBusyChange(false); };
+    return () => { mounted.current = false; if (leaveIntent?.current === true) keepAsDraft(academy.id); onDirtyChange(false); onBusyChange(false); };
   }, [academy.id, owner]);
   useEffect(()=>{
     if(!ready||busy||!initialClass)return;
@@ -179,8 +187,25 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     catch (error) { if (mounted.current) publish(observationFailure(error, 'The action could not be confirmed. Your device draft is retained. Check your connection and retry.')); }
     finally { request.current = false; if (mounted.current) setBusy(false); }
   }
+  // QA-PC-005 (founder decision A, 7 Dec 2026): there is one Save. A written note the coach leaves without saving is kept in the
+  // workspace as a DRAFT (never recorded, never shared), so Needs you still lists the child. Only the copy already saved on this
+  // device is kept: edits the coach chose to discard on leaving are not. It runs only on in-app navigation (leaveIntent), never on
+  // session end, sign-out or academy switch (P115 fix for SS-05/06/08). The device copy is never removed here: it stays locked to
+  // this coach (parked at sign-in by another coach) and Resume verifies it against the workspace. A failure is reported without child content.
+  function keepAsDraft(academyId: string) {
+    const latest = current.current;
+    if (!unsaved.current || request.current || !latest || latest.draft.status !== 'draft') return;
+    let value: DeviceObservation | null = null;
+    try { value = persisted.current ? JSON.parse(persisted.current) as DeviceObservation : null; } catch { value = null; }
+    if (!value || value.draft.id !== latest.draft.id || value.draft.status !== 'draft' || !value.draft.note.trim() || validateObservation(value.draft, false)) return;
+    unsaved.current = false;
+    const kept = { ...value.draft, note: finalizeNote(value.draft.note), status: 'draft' as const };
+    void saveObservation(academyId, kept, 'draft').catch(() => {
+      onKeepFailed?.('Your feedback note could not be saved to your workspace. It is still on this device: open Post update and resume it.');
+    });
+  }
   function open(value: ObservationDraft, recent: ObservationVersion[] = []) {
-    setDraft(value); current.current = null; setDirty(false); setLocalState(''); setVersions(recent); setConflict(null); onViewChange();
+    unsaved.current = false; setDraft(value); current.current = null; setDirty(false); setLocalState(''); setVersions(recent); setConflict(null); onViewChange();
   }
   function create() {
     if (stored || storageBlocked) { publish('Resume or explicitly discard the saved device draft before starting another observation.'); return; }
@@ -263,10 +288,16 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       linkedIds={linkedIds} upload={audio => createAndUploadVoiceNote(reviewDraft.batchId, audio)} makeDraft={makeDraft} typeDraft={typeDraft(reviewDraft.batchId)} onClose={() => { setReviewDraft(null); onViewChange(); }} /></View>;
   }
   // V2 G2d: Speak is its own v4 screen (header, start, review, done), not a block under the form. "Type instead" and "Back" return to the form.
-  if (speaking && draft?.batch) {
-    const kids = eligibleRecipients(context, draft.batch, draft.session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
-    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}`} batchName={context.batches.find(b => b.id === draft.batch)?.name ?? 'This class'} students={kids} online={online} linkedIds={linkedIds}
-      upload={audio => createAndUploadVoiceNote(draft.batch, audio)} makeDraft={makeDraft} typeDraft={typeDraft(draft.batch)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
+  // QA-PC-001 (PROVISIONAL, v4 V.speak bsel): no batch has to be chosen on the form first. Speak opens on the form's batch, else the first
+  // active class, and chips on the Speak screen switch it. The typed form keeps its own batch.
+  const activeBatches = context.batches.filter(b => !b.archived_at).map(b => ({ id: b.id, name: b.name }));
+  const spoken = speaking && draft ? (activeBatches.find(b => b.id === speakBatch) ?? activeBatches[0]) : undefined;
+  if (spoken && draft) {
+    const session = spoken.id === draft.batch ? draft.session : '';
+    const kids = eligibleRecipients(context, spoken.id, session, academy.timezone).map(st => ({ id: st.id, name: st.name }));
+    return <View style={s.stack}><SpeakScreen key={`voice:${draft.id}:${spoken.id}`} batchName={spoken.name} students={kids} online={online} linkedIds={linkedIds}
+      batches={activeBatches} batchId={spoken.id} onBatch={setSpeakBatch}
+      upload={audio => createAndUploadVoiceNote(spoken.id, audio)} makeDraft={makeDraft} typeDraft={typeDraft(spoken.id)} onClose={() => { setSpeaking(false); onViewChange(); }} /></View>;
   }
   return <View style={s.stack} pointerEvents={photoBusy?'none':'auto'}>
     <Text accessibilityRole="header" style={s.heading}>Post update</Text>
@@ -317,8 +348,7 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
         </>}
       </> : <Text style={s.body}>Batch: {context.batches.find(batch => batch.id === draft.batch)?.name ?? 'Unavailable'}</Text>}
       {draft.status === 'draft' && <>
-        <Button title="Speak feedback" soft disabled={disabled || !draft.batch} action={() => setSpeaking(true)} />
-        {!draft.batch && <Text style={s.body}>Choose a batch to speak feedback.</Text>}
+        <Button title="Speak feedback" soft disabled={disabled || !activeBatches.length} action={() => { setSpeakBatch(draft.batch); setSpeaking(true); }} />
       </>}
       <Text style={s.title}>Selected students: {draft.recipients.length}</Text><Text style={s.body}>{names(draft.recipients) || 'None selected'}</Text>
       {draft.status === 'draft' && <>
@@ -340,9 +370,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
       <Text style={s.body}>For new class photos and videos, record guardian permission and capture/upload from the class attendance screen. Link that class here to review media for the Parent module. Older attached photos remain private and unchanged.</Text>
       {!!localState && <Text style={s.body}>{localState}</Text>}
       {dirty && <Button title="Retry device save" soft disabled={busy} action={() => { const value = current.current; if (value) void run(() => persist(value)); }} />}
-      {draft.status === 'draft' && <Button title="Save draft to workspace" disabled={disabled} action={() => { void run(() => save(false)); }} />}
-      {draft.status === 'draft' && <Text style={s.body}>Saving fixes the class and selected students for this note. Review and share with parents after saving.</Text>}
-      <Button title={draft.status === 'recorded' ? 'Save feedback changes' : 'Save feedback'} disabled={disabled} action={() => {
+      {draft.status === 'draft' && <Text style={s.body}>Saving fixes the class and selected students for this note. Review and share with parents after saving. If you leave without saving, your note is kept as a draft.</Text>}
+      <Button title="Save" disabled={disabled} action={() => {
         void run(() => save(true));
       }} />
       {draft.status === 'recorded' && <ParentModuleReview key={`parent:${draft.id}`} academy={academy.id} observation={draft.id} revision={draft.revision} disabled={busy || photoBusy || storageBlocked || dirty || draft.note !== versions[0]?.note} onWorking={setParentBusy} />}
@@ -356,8 +385,8 @@ export function ObservationsScreen({ academy, owner, initialClass, onLaunchHandl
     </View>}
     {ready && <>
       <Text style={s.title}>Workspace history</Text>
-      {ready && !history.length && <Text style={s.body}>No observations saved yet.</Text>}
-      {history.map(row => <View key={row.id} style={s.card}>
+      {ready && !history.some(row => row.status !== 'draft' || row.author_id === owner) && <Text style={s.body}>No observations saved yet.</Text>}
+      {history.filter(row => row.status !== 'draft' || row.author_id === owner).map(row => <View key={row.id} style={s.card}>
         <Text style={s.title}>{context.batches.find(batch => batch.id === row.batch_id)?.name ?? 'Batch'} · {row.status}</Text>
         <Text style={s.body}>{localParts(row.created_at, academy.timezone).date} · {row.audience === 'student' ? 'Individual' : 'Batch'} · revision {row.revision}</Text>
         <Text numberOfLines={3} style={s.body}>{row.note || 'No text yet'}</Text>

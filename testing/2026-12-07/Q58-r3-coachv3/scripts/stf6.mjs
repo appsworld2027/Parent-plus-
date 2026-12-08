@@ -1,0 +1,3 @@
+import * as H from './h5.mjs';
+export default async function({pages,L,log,q}){ const p=pages.staff; const ev=[]; p.on('response',async r=>{ if(/supabase\.co\/(rest|functions)/.test(r.url())&&r.request().method()!=='OPTIONS') ev.push(r.status()+' '+r.request().method()+' '+r.url().replace(/^https:\/\/[^/]+/,'').replace(/\?.*/,'').slice(0,50)+' '+(await r.text().catch(()=>'')).slice(0,90).replace(/\s+/g,' ')); });
+  await p.reload({waitUntil:'networkidle'}); await p.waitForTimeout(5000); await H.tab(p,'Students'); await p.waitForTimeout(4000); const ts=await H.text(p,1500); log(ts.replace(/\n/g,' | ').slice(60,420)); log(ev.filter(e=>!/^200 GET .*(academies|profiles)/.test(e)).slice(0,25).join('\n')); }

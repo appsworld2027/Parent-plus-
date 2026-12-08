@@ -1,0 +1,20 @@
+YES: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Kiara Test's family said yes. | Ria Test · class cancelled · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Aarav Test · class cancelled · 2026-12-07 | Offer make-up to Aarav Test for 2026-12-07 | Ria Test · excused · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Kiara Test · Family said yes | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+DONE: Make-up classes | Private to you. A make-up does not change attendance or the class that was missed. | Make-up marked done for Kiara Test. | Ria Test · class cancelled · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Aarav Test · class cancelled · 2026-12-07 | Offer make-up to Aarav Test for 2026-12-07 | Ria Test · excused · 2026-12-07 | Offer make-up to Ria Test for 2026-12-07 | Kiara Test · Done | xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+attendance after: 200 [{"student_id":"bf757674-fb70-4fe6-97a3-69db899eef2b","status":"present"}, 
+ {"student_id":"6cb01ef3-f05b-4bb9-a99c-77b6685df725","status":"absent"}, 
+ {"student_id":"b68f8022-e1f1-485c-91e8-9f4759d96253","status":"excused"}]
+complete again: 400 {"code":"22023","details":null,"hint":null,"message":"The family has not said yes"}
+FAIL500: Could not save the make-up offer. It may already exist. | kept=Sunday 5 pm (Q63)
+double tap offer calls=1 | Make-up offered to Aarav Test. The offer stays inside the app. Log the family's reply when you hear it.
+200 [{"student_id":"6cb01ef3-f05b-4bb9-a99c-77b6685df725","status":"completed","proposed_time":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}, 
+ {"student_id":"bf757674-fb70-4fe6-97a3-69db899eef2b","status":"offered","proposed_time":"Sunday 5 pm (Q63)"}]
+14:21:03.821 REQ POST /rest/v1/rpc/log_makeup_reply {"target_offer":"d8487f7c-f0da-489d-a986-336895c1a944","reply_in":"accepted"}
+14:21:04.250 DONE 200 /rest/v1/rpc/log_makeup_reply "accepted"
+14:21:07.046 REQ POST /rest/v1/rpc/complete_makeup {"target_offer":"d8487f7c-f0da-489d-a986-336895c1a944"}
+14:21:07.386 DONE 200 /rest/v1/rpc/complete_makeup true
+14:21:10.707 REQ POST /rest/v1/rpc/complete_makeup {"target_offer":"d8487f7c-f0da-489d-a986-336895c1a944"}
+14:21:11.190 DONE 400 /rest/v1/rpc/complete_makeup {"code":"22023","details":null,"hint":null,"message":"The family has not said yes"}
+14:21:11.361 REQ POST /rest/v1/rpc/offer_makeup {"target_session":"0b43f268-121e-49b4-b127-de1787aa8b0b","target_student":"bf757674-fb70-4fe6-97a3-69db899eef2b","proposed_in":"Sunday 5 pm (Q63)"}
+14:21:11.383 DONE 500 /rest/v1/rpc/offer_makeup {"message":"boom"}
+14:21:14.198 REQ POST /rest/v1/rpc/offer_makeup {"target_session":"0b43f268-121e-49b4-b127-de1787aa8b0b","target_student":"bf757674-fb70-4fe6-97a3-69db899eef2b","proposed_in":"Sunday 5 pm (Q63)"}
+14:21:17.072 DONE 200 /rest/v1/rpc/offer_makeup "8f2fa9a3-4ee9-45b5-a508-056bfa41d77d"

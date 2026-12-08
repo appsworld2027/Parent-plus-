@@ -1,0 +1,14 @@
+import * as C from './common.mjs'; import fs from 'node:fs';
+const b=await C.launch(); const ctx=await C.newCtx(b); const page=await ctx.newPage();
+await page.goto(C.BASE+'/',{waitUntil:'networkidle'});
+console.log('title',await page.title());
+await C.shot(page,'setup','00-signin');
+await page.getByLabel('Email address',{exact:true}).fill(C.CRED.coach.email);
+await page.getByLabel('Password',{exact:true}).fill(C.CRED.coach.password);
+await page.getByRole('button',{name:'Sign in',exact:true}).click();
+await page.waitForTimeout(8000); console.log(await C.text(page,1200)); await C.shot(page,'setup','01-after-signin'); 
+await ctx.storageState({path:C.STATE}); fs.chmodSync(C.STATE,0o600);
+await page.waitForTimeout(2000);
+console.log(await C.text(page,1500));
+console.log(JSON.stringify(await page.locator('button,[role=tab]').evaluateAll(es=>es.filter(e=>e.offsetParent).map(e=>(e.getAttribute('aria-label')||e.innerText||'').trim().slice(0,40)))));
+await b.close();

@@ -71,7 +71,7 @@ describe('VisitorRequestsCard v4', () => {
   });
   it('VT4-07 an old request without a batch asks the coach to choose one first', async () => {
     const calls: any[] = []; await render(<VisitorRequestsCard client={coachClient([vreq({ batch_id: null, child_age: null, parent_first_name: null })], (n, a) => { calls.push([n, a]); return { data: 't3', error: null }; })} />);
-    expect(el('Move Fictional Ria to Trial requests')).toBeNull(); await click('Choose a batch for Fictional Ria'); await click('Move Fictional Ria to Fictional Weekend');
+    expect(el('Move Fictional Ria to Trial requests')).toBeNull(); await click('Add Fictional Ria to a batch as a trial request'); await click('Move Fictional Ria to Fictional Weekend');
     expect(calls).toEqual([['move_visitor_request_to_trials', { target_request: 'v1', target_batch: 'b2' }]]);
   });
   it('VT4-07 a refused move shows a plain message and keeps the request', async () => {
