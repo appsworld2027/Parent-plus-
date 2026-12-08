@@ -48,6 +48,26 @@ describe('PaymentSettingsForm', () => {
     await type('UPI id', 'coach@examplebank'); await type('Name families see', 'Studio'); await act(async () => { btn('Save payment details').click(); });
     expect(host.textContent).toContain('Not saved'); expect((host.querySelector('[aria-label="UPI id"]') as HTMLInputElement).value).toBe('coach@examplebank');
   });
+  const R6E_NETWORK = 'Could not reach the server. Nothing was saved. Try again.';
+  const R6E_REFUSED = 'Not saved. Check the details and try again.';
+  it.each([
+    ['a dropped connection', { message: 'TypeError: Failed to fetch', code: '' }],
+    ['a timeout (request budget abort)', { message: 'AbortError: The operation was aborted', code: '' }],
+    ['a thrown network error', new TypeError('NetworkError when attempting to fetch resource.')],
+  ])('R6 E: %s says the server was not reached and nothing was saved', async (_label, failure) => {
+    svc.savePaymentSettings.mockRejectedValue(failure); await show(<PaymentSettingsForm academy="a1" />);
+    await type('UPI id', 'coach@examplebank'); await type('Name families see', 'Studio'); await act(async () => { btn('Save payment details').click(); });
+    expect(host.textContent).toContain(R6E_NETWORK); expect(host.textContent).not.toContain(R6E_REFUSED);
+    expect((host.querySelector('[aria-label="UPI id"]') as HTMLInputElement).value).toBe('coach@examplebank');
+  });
+  it.each([
+    ['a validation refusal', { message: 'Enter a valid UPI id', code: '22023' }],
+    ['a permission refusal', { message: 'permission denied', code: '42501' }],
+  ])('R6 E: %s keeps "check the details"', async (_label, failure) => {
+    svc.savePaymentSettings.mockRejectedValue(failure); await show(<PaymentSettingsForm academy="a1" />);
+    await type('UPI id', 'coach@examplebank'); await type('Name families see', 'Studio'); await act(async () => { btn('Save payment details').click(); });
+    expect(host.textContent).toContain(R6E_REFUSED); expect(host.textContent).not.toContain(R6E_NETWORK);
+  });
 });
 describe('FeePlanVersionCard', () => {
   const batches = [{ id: 'b1', name: 'Pottery', monthly_fee_paise: 70000 }];

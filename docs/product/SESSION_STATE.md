@@ -1,6 +1,6 @@
 # Session state: the one live record (edit in place; AGENTS.md A11, A13, A14)
 
-**Updated:** 7 Dec 2026, 12:45 UTC (P28) · **Parent branch:** `MM/development` @ dc78451c (integrated `npm run check` PASS: 3295 unit + 2 expected fail, 1012 component, docs 0) · **main** @ c1469ad9 (release #309) · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
+**Updated:** 7 Dec 2026, 22:15 UTC (P28) · **Parent branch:** `MM/development` @ dbb83830 (integrated: `npm run check` PASS 3413 unit + 2 expected fail, 1087 component; full Playwright 690 passed, 3 skipped, 0 failed) · **main** @ c1469ad9 · **Handover:** Synced to GitHub when pushed; Verified once a fresh session reads it back.
 History: `docs/archive/checkpoints/` (never current). Only wave and design reports stay in `docs/product/checkpoints/`. Lane handovers live in the PR bodies named below, not here (feature PRs must not edit this file: it caused the merge-conflict loop; the orchestrator P28 batches).
 
 ## 1. Status
@@ -51,13 +51,19 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 **Checkpoint (P102, 7 Dec ~13:02 UTC, P28 GO + standing GO for QA round 3 fixture verifications):** before verifying the provider profile of qa-r3-shared2-coach@example.test (user 9bd684c0-edb4-4ec3-a86b-2e4014873157) on parentplus-dev; one guarded row, no other table. Done and read back 13:00 UTC (verified, 0 page rows).
 **7 Dec afternoon (P28).** Merged after independent review: #388, #390 (QA-DEF-301 cleanup gate, applied on dev 11:08 UTC by P102 and read back; #396 records it), #392, #393, #394, #395, #396, #398, #400 (QA-DEF-4101 roster load/save hang). Also merged: #386 (sync `main` → MM; `main` holds no commit that MM lacks) and #387 (state). Dev data: one fictional provider profile (qa-r3-shared-coach) set to Verified for QA round 3, with an undo in DATABASE_CHANGES. QA Q51 retest: 17 defects closed (2411, 2503, 2105, 2907, 2505, 2502, 2507, 2401, 2601, 2408, 3602, 3804, 2802, 3801, 503, 2209-parent, 902). QA-PC decisions are in `docs/product/coach-plus/DECISIONS_LOG.md` (7 Dec).
 
+**7 Dec evening (P28).** Merged after independent review (C6). Where CI `foundation` was cut off by its 15-minute limit, merges used a local integrated run (check + full Playwright) instead: #403, #404 (founder-approved contract, one Save), #405, #406, #407, #408, #409, #410, #411, #412, #413, #414, #415, #416, #417, #418. P28's own full e2e run on #404 caught 6 regressions, including a cross-coach draft leak, before merge; fixed by P115. DB candidates merged but NOT applied (held for the founder's GO): 0300, 0310, 0320, 0330, 0400, 0600, 0610. QA: 17+ defects closed by the Q51 and wave-4 retests; QA-DEF-301 closed (#390 applied 11:08 UTC); 5805, 1507, 5901 and 2001 BLOCKED on the DB apply; 504 open; round 3 still running. G6 re-review: CONDITIONAL PASS; F1, F2, F4, F5 and F6 fixed (#408, P118); F3 is a founder decision.
+
+**Founder decisions, 7 Dec ~22:45 UTC (chat to P28: "Go ahead with all 5 Recommendation"):** (a) GO for the dev-only DB applies (AI applies with checkpoint and read-back); (b) G6 F3: a family-confirmed trial keeps the seat until enrolled; (c) close stale PR #156; (d) raise the `foundation` job timeout from 15 to 25 min; (e) contract fix for the flaky locked SI-09 (clock pauseAt).
+
+**DONE 7 Dec ~23:00 UTC, applied and read back (see the DATABASE_CHANGES apply record). #156 closed; #420 (CI timeout 25 min) and #422 (SI-09 contract) opened; P121 started on F3 and coach class names.** **Checkpoint (P28, 7 Dec ~22:50 UTC, before hosted changes):** on parentplus-dev ONLY, apply in this order and read each back: 202612070300_trial_p116, 0310_observation_draft_author_only, 0320_staff_coach_read, 0330_staff_admin_read, 0400_parent_fee_invoices, 0600_staff_coach_attendance_writes, 0610_staff_coach_announcements. Pre-check (read-only): none of the new functions exist; the trial_enrol_seat_guard body has the 061300 fix (md5 3363646b…); decide_trial_request md5 a22f11a3…; save_class_attendance_checked md5 33a02147…; post_batch_announcement md5 4fe3afb8…. Rollback: each candidate's ROLLBACK note in DATABASE_CHANGES.
+
 ## 3. Next actions
 | Who | Action |
 |---|---|
-| **AI (P28)** | Collect QA results: the QA-DEF-4101 retest and the QA-PC retests on the next pinned build; QA round 3 (9 lanes, 1,328 NOT RUN rows) sends FAILs as lanes close. Open a fix lane per batch of defects. Post the M1 preview when QA's S2 rows are closed. |
-| **Founder** | (0) Decide QA-PC-005: merge the two feedback save buttons into one "Save" (A, recommended; needs a contract PR on `e2e/acceptance/coach-needs-you.spec.ts`) or keep two (B). Close stale PR #156: yes/no (recommended yes). (1) Test M1 on the preview (section 2c) when P28 posts it. (2) Delete the branches in section 5 marked "safe to delete" (rename to `Delete/*` is refused by the AI proxy). (3) Accept or reject the screen differences listed in V4_DELTA and the G4 README. |
+| **AI (P28)** | (1) On the founder's GO, checkpoint, then apply on parentplus-dev in this order and read each back: 202612070300 (trials), 0310 (draft privacy), 0320 (coach read), 0330 (admin read), 0400 (parent fees), 0600 + 0610 (coach writes). Before 0320: move the 7 remaining direct `batches` reads to `loadStaffBatches()` (MyWeekMore, today/MyWeekCard, today/CoachAnnounce, today/todayTilesService, roster/familiesService.loadBatchMembership, visitors/VisitorRequestsCard, voice/service.batchAcademy), or Coaches see blank class names. (2) Review and merge P118 (5211 export, 1904, 2702, G6 F4/F5). (3) Follow-ups: push for Coach announcements (notify-batch checks the owner); Admin writes; QA-DEF-504 a11y; role cache in src/staff/staffBatches.ts not cleared on sign-out (low). (4) Collect QA round 3 and R7; post the M1 preview once S2 rows are closed. |
+| **Founder** | Decisions open (7 Dec): (a) GO for the dev-only DB applies above (A: AI applies with checkpoint and read-back, recommended; B: ask each time). The founder interrupted an approval prompt at 19:0x UTC, so applies are HELD. (b) G6 F3: does a family-confirmed trial keep the seat until enrolled (A, recommended) or lapse after 48 h (B)? (c) Close stale PR #156 (recommended: yes). (d) Raise the `foundation` job timeout from 15 to 25 min in .github/workflows/checks.yml (founder-requested PR; recommended; it cancels most runs at ~640/690 tests). (e) Contract fix for flaky locked SI-09 (e2e/acceptance/login-signin-verification.spec.ts: add clock pauseAt, as #418 did for S-25). (f) Then: M1 phone test; launch items (separate production DB, voice provider key, lawyer review of consent text, Play Store or web only). |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P113)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P121)
 All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
 | # | Tag | Session title (exact) | State at stop |
 |---|---|---|---|
@@ -76,6 +82,14 @@ All lanes were told to finish only the task in hand at the 5 Dec stop and close 
 |  └ P110 | Closed | `Closed \| P110 \| Schedule, fees and trials (QA-PC)` | #393 (006/007/008, reworked after a FAIL review), #395 (004/009/010) merged |
 |  └ P111 | Closed | `Closed \| P111 \| Parent home and invites (QA-PC)` | #394 (012), #398 (011 + follow-ups) merged |
 |  └ P112 | Closed | `Closed \| P112 \| Roster load and save hang (QA-DEF-4101)` | #400 merged; hosted retest with Q18 |
+|  └ P113 | Closed | `Closed \| P113 \| One Save on Feedback (QA-PC-005 contract)` | #404 (founder "A"); fixed by P115 after a P28 full e2e found a cross-coach draft leak |
+|  └ P114 | Closed | `Closed \| P114 \| Resilience hardening` | #405, #406, #407 merged (two after a FAIL review) |
+|  └ P115 | Closed | `Closed \| P115 \| Fix #404 one Save` | session-end drafts kept private; locked SS-05/06/08 unchanged |
+|  └ P116 | Closed | `Closed \| P116 \| Staff roles, trials and draft privacy` | #408, #409 merged; #410 fixed by P119 |
+|  └ P117 | Closed | `Closed \| P117 \| Parent app and fees` | #411 (2001), #412 (502), #413 (2205, 2103; 504 still OPEN), #414 (6101) merged |
+|  └ P118 | **Active** | `Active \| P118 \| Export, voice drafts and My Week` | 5211, 1904, 2702, G6 F4/F5 |
+|  └ P119 | Closed | `Closed \| P119 \| Coach and Admin role access` | #410, #415 merged |
+|  └ P120 | Closed | `Closed \| P120 \| Coach role completion` | #416, #417, #418 merged |
 | P45, P74, P81, P88, P90 | Closed | lane sessions | Handovers received 5 Dec 20:44-21:11 UTC; their content is in section 2d (branches, heads, next steps) |
 
 QA chain (separate from P28): see testing/QA_SESSION_STATE.md. Q18 orchestrates; Q51 retests on the MM preview (79a8da5d), never on production.

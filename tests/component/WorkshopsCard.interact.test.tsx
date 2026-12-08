@@ -4,6 +4,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('expo-crypto', () => ({ randomUUID: () => 'uuid-fixed' }));
+vi.mock('../../src/auth/AuthProvider', () => ({ useAuth: () => { throw new Error('no provider'); } })); // P119: no auth provider here = the owner view (ownerSetup)
 import { WorkshopsCard } from '../../src/workshops/WorkshopsCard';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement; let rpc: ReturnType<typeof vi.fn>;

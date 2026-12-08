@@ -1,6 +1,7 @@
 import { supabase } from '../auth/client';
 import { diagnostics } from '../diagnostics';
 import { loadPauses } from '../roster/service';
+import { loadStaffBatches } from '../staff/staffBatches';
 import type { ClassContext, ClassDraft, ClassSession, Marks } from './model';
 import { classValues, dayRange, fingerprint } from './model';
 import type { HistoryRow } from './history';
@@ -25,9 +26,12 @@ export async function loadClasses(academy: string, date: string, timezone: strin
   const older = <T,>(newer: () => PromiseLike<T & { error: unknown }>, fallback: () => PromiseLike<T>) => Promise.resolve(newer()).then(result => result.error && ['42703', 'PGRST204'].includes(String((result.error as { code?: unknown }).code)) ? fallback() : result);
   // S-33/S-34: notice_state arrives with candidate 202612051820; an older database is read without it (held notices then live on this screen only).
   const withNotice = () => supabase!.from('class_sessions').select(`${SESSION_COLUMNS},instructor,cancel_reason,notice_state`).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at');
+  // P120: a Coach reads batch names through staff_batch_list (no fee); owner and admin keep the table read.
+  const coachBatches = await loadStaffBatches(academy);
+  const batchRead = coachBatches ? Promise.resolve({ data: coachBatches, error: null }) : older(batches, () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name'));
   const results = await Promise.all([
     older(withNotice, () => older(sessions, () => supabase!.from('class_sessions').select(SESSION_COLUMNS).eq('academy_id', academy).gte('starts_at', range.start).lt('starts_at', range.end).order('starts_at'))),
-    older(batches, () => supabase!.from('batches').select('id,name,room,monthly_fee_paise,archived_at').eq('academy_id', academy).order('name')),
+    batchRead,
     supabase.from('students').select('id,name,age_years,archived_at').eq('academy_id', academy).order('name'),
     supabase.from('enrolments').select('id,student_id,batch_id,starts_on,ends_on').eq('academy_id', academy),
   ]);
