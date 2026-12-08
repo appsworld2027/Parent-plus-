@@ -1,4 +1,4 @@
-// V6 trial seats (lane L6; S-09, S-10, S-12). Pure rules mirroring supabase/candidates/202612051500_trial_seat_holds.sql and 202612051540_trial_fixes.sql. The database is the authority.
+// V6 trial seats (lane L6; S-09, S-10, S-12). Pure rules mirroring supabase/candidates/202612051500_trial_seat_holds.sql, 202612051540_trial_fixes.sql and 202612070700_trial_confirmed_hold.sql. The database is the authority.
 import type { TrialRow } from './rules';
 export const HOLD_HOURS = 48;
 export const CLOSED_STATES: TrialRow['status'][] = ['declined', 'enrolled', 'expired', 'cancelled'];
@@ -11,10 +11,15 @@ export const holdExpiresAt = (from: Date) => new Date(from.getTime() + HOLD_HOUR
 export function holdLeft(r: Pick<TrialRow, 'status' | 'hold_expires_at'>, now: Date): { hours: number; minutes: number } | null {
   if (!holdLive(r, now)) return null; const m = Math.floor((ms(r.hold_expires_at) - now.getTime()) / 60_000); return { hours: Math.floor(m / 60), minutes: m % 60 };
 }
-export const holdLabel = (r: Pick<TrialRow, 'status' | 'hold_expires_at'>, now: Date) => { const h = holdLeft(r, now); return h ? `Seat held for ${h.hours}h ${h.minutes}m` : null; };
-/** Seats free = capacity (null = no limit) minus enrolled minus live holds, never below zero. */
-export function seatsFree(capacity: number | null, enrolled: number, rows: Pick<TrialRow, 'status' | 'hold_expires_at'>[], now: Date): number {
-  if (capacity === null) return Number.MAX_SAFE_INTEGER; return Math.max(0, capacity - enrolled - rows.filter(r => holdLive(r, now)).length);
+type SeatRow = Pick<TrialRow, 'status' | 'hold_expires_at'> & { family_reply?: TrialRow['family_reply'] };
+/** G6 F3 (founder decision 7 Dec 2026; candidate 202612070700): a request the family confirmed keeps its seat until it is enrolled, declined or cancelled. */
+const confirmed = (r: SeatRow) => (r.status === 'accepted' || r.status === 'waitlisted') && r.family_reply === 'accepted';
+/** True when this request takes a seat: a live hold, or a family-confirmed request (no 48 h limit). */
+export const seatTaken = (r: SeatRow, now: Date) => holdLive(r, now) || confirmed(r);
+export const holdLabel = (r: SeatRow, now: Date) => { if (confirmed(r)) return 'Seat kept: the family confirmed. Enrol or cancel to free it.'; const h = holdLeft(r, now); return h ? `Seat held for ${h.hours}h ${h.minutes}m` : null; };
+/** Seats free = capacity (null = no limit) minus enrolled minus seats taken by trials, never below zero. */
+export function seatsFree(capacity: number | null, enrolled: number, rows: SeatRow[], now: Date): number {
+  if (capacity === null) return Number.MAX_SAFE_INTEGER; return Math.max(0, capacity - enrolled - rows.filter(r => seatTaken(r, now)).length);
 }
 /** The one family who may be offered a freed seat: the oldest waiting family with no offer yet, and only when no offer is open. */
 export function nextWaitlisted<T extends Pick<TrialRow, 'id' | 'status' | 'created_at' | 'seat_offered_at' | 'family_reply' | 'hold_expires_at'> & { waitlisted_at?: string | null }>(rows: T[], now: Date): T | null {
