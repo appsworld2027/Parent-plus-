@@ -60,7 +60,7 @@ entitlementsFor(role: 'owner' | 'admin' | 'coach' | 'assistant'): { identityAsse
 2. **Owns**: `batches`, `batch_venue_notes`, `batch_announcements` (posting is module 30).
 3. **Interface**
 ```ts
-// Exists: src/roster/service.ts saveBatch, archiveBatch, restoreBatch, addBatchStudents; DB guard migration 202612061400_batch_name_guard.sql
+// Exists: src/roster/service.ts saveBatch, archiveBatch, restoreBatch, addBatchStudents; DB guard candidate `supabase/candidates/202612061400_batch_name_guard.sql`
 // New (W2.3 wiring): emit after a successful save, never before
 bus.emit({ type: 'BatchCreated', batchId })            // ExperienceEvent, src/experience/events.ts (exists)
 // New (W4, 15.08): batchTemplate(pack: PackCode): { name: string; minutes: number; days: string[] }
