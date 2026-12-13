@@ -22,7 +22,7 @@ function commit(r){if(left!==r)leftHistory.push(left);left=r;right=null;history=
 function toast(t){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.append(el);setTimeout(()=>el.remove(),2600)}
 function setPack(k,src='declared'){s.pack=k;s.planApproved=false;s.alts={};s.weeks=null;if(s.pack2===k)s.pack2='';s.packSrc=src;const P=PACKS[k];s.subjectLabel=P.subject;if(s.themeSrc!=='declared')s.theme=P.color;if(!P.specs.includes(s.spec)){s.spec=P.specs[0];s.specSrc='inferred'}if(P.physical&&s.dur===60&&!s.durSet)s.dur=45;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.assetsStale=s.published}
 function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s&&s._custom?{...s}:null;s=fresh();if(keep)['name','pack','pack2','spec','role','gender','skin','style','age','mode','lang','theme','packSrc','specSrc','styleSrc','themeSrc','avatarSrc','dur'].forEach(k=>s[k]=keep[k]),s._custom=true;s.subjectLabel=pack(s).subject;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.ideaMinLabel='30';
- if(!keep&&['welcome','profile'].includes(stage))s.gender='neutral'; // 1.01: avatar presentation is neutral until the coach chooses
+ if(!keep&&['welcome','profile'].includes(stage)){s.gender='neutral';s.avatarSrc=undefined}else if(!keep)s.avatarSrc='declared'; // 1.01: neutral and “Not set” until the coach chooses
  s.stage=stage;left=stage==='welcome'?'welcome':stage==='profile'?'profile':'today';right=null;history=[];leftHistory=[];trace=[];
  if(!['welcome','profile','studentsOnly'].includes(stage))s.batch=true;
  if(['studentsOnly','combined','courseReady','live','after','feedbackReady','published','regular','lapsed'].includes(stage))s.students=['Aarav','Riya','Kabir','Meera'];
@@ -35,18 +35,18 @@ function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s
  if(stage==='published'){s.enquiry=true;s.parentName='Fictional parent';s.enquiryText='Interested in the 5 PM batch.';s.status='scheduled'}
  if(stage==='regular'){s.sent=true;s.status='scheduled';s.saved=[s.pack+'-0'];s.celebrated=true}
  if(stage==='lapsed'){s.status='scheduled';s.celebrated=true}
- if(stage!=='first')s.celebrated=true;render()}
+ if(stage!=='first')s.celebrated=true;if(!s.pub||!s.pub.page)s.pub={...(s.pub||{}),page:Domain.snapshot(s)};render()}
 function updateStage(){if(s.batch&&s.students.length)s.stage=s.course?'courseReady':'combined';else if(s.batch)s.stage=s.course?'courseOnly':'first';else if(s.students.length)s.stage='studentsOnly';else s.stage='profile'}
 function handle(a,lane){const p=pack(s);switch(a){
  case'verify':if($('entry').value==='return'){snapshot('regular');break}s.stage='profile';open('profile',lane);break;
  case'returnIn':snapshot('regular');break;
- case'classify':{const k=Domain.classify(s.describe||'');if(k==='general'){toast('We could not tell the subject. Pick it below; nothing is guessed.');break}setPack(k,'declared');const sp=PACKS[k].specs.find(x=>String(s.describe).toLowerCase().includes(x.toLowerCase().split(/[ (]/)[0]));if(sp){s.spec=sp;s.specSrc='declared'}toast(`Found: ${PACKS[k].subject}${sp?' · '+sp:''}. Change it any time.`);render();break}
+ case'classify':{const k=Domain.classify(s.describe||'');if(k==='general'){toast('We could not tell the subject. Pick it below; nothing is guessed.');break}setPack(k,'declared');const sp=Domain.detectSpec(s.describe,k);if(sp){s.spec=sp;s.specSrc='declared'}toast(`Found: ${PACKS[k].subject}${sp?' · '+sp:''}. Change it any time.`);render();break}
  case'previewDraft':s.previewDraft=true;open('public',lane);s.previewDraft=true;render();break;
  case'addTime':{const v=s.times.at(-1)||'15:00',h=(Number(v.slice(0,2))+1)%24;s.times.push(pad(h)+v.slice(2));render();break}
  case'makeBatch':{Analytics.track('batch_created',s);if(!s.days.length||!s.times.length){toast('Choose days and timings first.');break}const m=s.times.map(toMin).sort((a,b)=>a-b);if(m.some((v,i)=>i>0&&v-m[i-1]<s.dur)){toast('Two batch timings overlap. Please adjust.');break}s.times.sort();s.batch=true;s.celebrated=false;updateStage();const lbl=(s.batchName||'').trim(),le=lbl?Domain.validate(lbl,s.students,s.name):null;if(le){toast(le+' Timings saved; your page keeps the previous label.');render();break}if(lbl){s.pubLabels=[...(s.pubLabels||[])];s.pubLabels[0]=lbl}open('batchDone',lane);break}
  case'home':commit('today');break;
  case'celebrated':s.celebrated=true;render();break;
- case'addStudents':{const ns=s.importText.split(/[\n,]/).map(n=>n.trim()).filter(Boolean);if(!ns.length){toast('Add at least one name.');break}s.students=[...new Set([...s.students,...ns])];s.selected=s.students[0];updateStage();commit('today');toast(`${ns.length} names reviewed. Your student list is ready.`);break}
+ case'addStudents':{const ns=s.importText.split(/[\n,]/).map(n=>n.trim()).filter(Boolean);if(!ns.length){toast('Add at least one name.');break}s.students=[...new Set([...s.students,...ns])];s.selected=s.students[0];updateStage();const iss=Domain.recheck(s);commit('today');toast(Object.keys(iss).length?`A published field named a learner and was removed from your page: ${Object.keys(iss).join(', ')}.`:`${ns.length} names reviewed. Your student list is ready.`);break}
  case'saveAssign':updateStage();commit('today');toast('Batch members saved');break;
  case'confirmCourse':if(!s.batch){toast('Create a batch before confirming its course.');open('batch',lane);break}s.course=true;updateStage();toast('Your course is ready (curriculum v1 kept until you accept an update)');render();break;
  case'savePrep':toast('Plan saved');open('class',lane);break;
@@ -58,7 +58,7 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'dismissIdea':{const t=Domain.tryThis(s);if(t)s.notRelevant.push(t.id);s.dismissed.tryThis=true;toast('You’ll see fewer ideas like this for 30 days');commit('today');break}
  case'resetIdeas':s.notRelevant=[];s.dismissed={};s.ideaMinutes=30;s.ideaMinLabel='30';render();toast('Discovery preferences reset');break;
  case'approveRoadmap':{const r=Domain.approveRoadmap(s);if(!r.ok){toast(Object.values(r.errors)[0]+' Parents still see the last approved themes.');render();break}s.roadmapApproved=true;s.course=true;toast('Roadmap approved: parents see these themes in the app');render();break}
- case'publish':{Analytics.track('page_publish_tapped',s);const was=s.published,r=Domain.publish(s);if(!r.ok){toast(Object.values(r.errors)[0]+' Nothing was published.');render();break}s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
+ case'publish':{Analytics.track('page_publish_tapped',s);const was=s.published,r=Domain.publish(s);if(r.ok)s.pubIssues={};if(!r.ok){toast(Object.values(r.errors)[0]+' Nothing was published.');render();break}s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
  case'unpublish':s.published=false;render();toast('Page unpublished');break;
  case'shareAsset':if(!s.published&&!academyCoach()){toast('Publish your page before sharing a live link.');open('pageEdit',lane)}else toast('Share preview only. Nothing sent.');break;
  case'copyMsg':toast('Copied (demo)');break;
@@ -125,5 +125,5 @@ $('entry').onchange=()=>snapshot('welcome');
 $('index').innerHTML=Object.entries(titles).map(([r,t])=>`<button class="stage" data-go="${r}">${t}</button>`).join('');
 $('principles').innerHTML=PRINCIPLES.map(x=>`<li>${x}</li>`).join('');
 /* QA hook: lets qa/regress.mjs call the pure validator and rules table directly. */
-window.CoachProto={Domain,SAFETY,SAFE_PRE,SPEC,PACKS,safetyKeyFor:({pack,spec})=>SAFETY[spec]?spec:'pack:'+(PACK_ORDER.find(k=>PACKS[k].subject===pack)||'')};
+window.CoachProto={Domain,Experience,ARCH,state:()=>s,SAFETY,SAFE_PRE,SPEC,PACKS,safetyKeyFor:({pack,spec})=>SAFETY[spec]?spec:'pack:'+(PACK_ORDER.find(k=>PACKS[k].subject===pack)||'')};
 s=fresh();snapshot('first');open('plan');

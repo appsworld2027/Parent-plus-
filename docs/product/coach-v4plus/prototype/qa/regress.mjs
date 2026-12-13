@@ -164,7 +164,7 @@ await P(0,'published'); await S('[data-quick="subjectLabel"]','Dance'); await go
 // B. one validator, pure function, table of cases
 const ROSTER = ['Aarav','Riya','Kabir','Meera'];
 const BLOCK = ['Call 9876543210','Call 98765 43210','Ring 98-765-432-10','+91 98765 43210','(987) 654-3210 any time','nine eight seven six five four three two one zero','call nine eight seven six five four','ananya at gmail dot com','ananya@gmail.com','write to ananya.art on yahoo','mail me on outlook','follow @ananya_art','wa.me/919876543210','Message me on WhatsApp','Find me on Telegram','DM me on insta','www.ananya-art.in','https://ananya.example','House 12/3, Indiranagar','#45, 2nd Main','Flat A-204, Green Towers','12, 4th Cross, MG Road','Near Forum Mall, Koramangala','Opposite City Park','560038','Indiranagar 560 038','Sector 21, Noida','Block C, Phase 2','Prestige Apartments, Whitefield','HSR Layout','Lake View Society','3rd Floor, Jain Heights','Flat 4B','Rated 5 stars by parents','4.9★ rating','No.1 drawing class','Number one coach in Bengaluru','Best art teacher in town','Top coach','200+ happy students','Trusted by 50 parents','Flat 20% discount','Festive offer on fees','Enrol now!','Enroll now','Limited seats','Guaranteed results','Riya’s mom says hello',"Riya's mom says hello",'Great work by Aarav','(Kabir) joined us','Aarav2 won','RIYA did well'];
-const ALLOW = ['Indiranagar, Bengaluru','Koramangala','I teach drawing for 5–7 years.','₹1,500 a month','2 seats in the 5 PM batch','5–7 years','Teaching children since 2019','BFA in painting','Games first, learning follows.','We explore shapes, lines and colour.','Classes on Monday, Wednesday and Friday','Batch 1 · Drawing · 4:00 PM','I offer calm, small classes.','Bring a pencil and an eraser.','Online or at my home','One circle, five creations','Mixed ages welcome','Wet-on-wet skies','Middle C and finger numbers','Main idea: have fun','Open floor and music player','Kathak with Meera','Riyaz sir teaches tabla too','Grade 2 to 5 maths','Sa re ga with the tanpura','Phonics for 3–5 years'];
+const ALLOW = ['Indiranagar, Bengaluru','Koramangala','I teach drawing for 5–7 years.','₹1,500 a month','2 seats in the 5 PM batch','5–7 years','Teaching children since 2019','BFA in painting','Games first, learning follows.','We explore shapes, lines and colour.','Classes on Monday, Wednesday and Friday','Batch 1 · Drawing · 4:00 PM','Bring a pencil and an eraser.','Online or at my home','One circle, five creations','Mixed ages welcome','Wet-on-wet skies','Middle C and finger numbers','Main idea: have fun','Open floor and music player','Kathak with Meera','Riyaz sir teaches tabla too','Grade 2 to 5 maths','Sa re ga with the tanpura','Phonics for 3–5 years'];
 const vr = await X(a => { const V = window.CoachProto && window.CoachProto.Domain.validate; if (!V) return null; return { b: a.B.filter(x => !V(x, a.R, 'Meera')), n: a.N.filter(x => V(x, a.R, 'Meera')).map(x => x + ' → ' + V(x, a.R, 'Meera')) }; }, { B: BLOCK, N: ALLOW, R: ROSTER });
 ok(`R3-B validator blocks ${BLOCK.length} unsafe strings` + (vr && vr.b.length ? ' — missed: ' + vr.b.join(' | ') : ''), !!vr && !vr.b.length);
 ok(`R3-B validator allows ${ALLOW.length} safe strings` + (vr && vr.n.length ? ' — wrongly blocked: ' + vr.n.join(' | ') : ''), !!vr && !vr.n.length);
@@ -218,5 +218,56 @@ await go('batch'); await F('#right [data-field="batchName"]','Call 98765 43210 b
 ok('R3-8.13 unsafe batch label shows an inline error', (await pg.$('#right .err')) !== null); await go('public'); t = await R();
 ok('R3-8.13 unsafe label never published; previous label kept', !t.includes('98765') && t.includes('Sunflowers'));
 await lens('public'); ok('R3-8.13 lens re-claims 8.13', (await lensText()).includes('8.13'));
+
+// ===== Review 4 =====
+const ST = () => 'window.CoachProto';
+// 1 sentinel: nothing a coach types or picks reaches a parent surface without publishing
+await P(0,'published'); await S('[data-quick="subjectLabel"]','Football'); await S('[data-quick="spec"]','Futsal'); await S('[data-quick="style"]','Calm');
+await go('pageEdit'); for (const f of ['name','venue','experience','quals','publicFee','publicAge','seats']) await F(`#right [data-field="${f}"]`, 'Zqx ' + f); await F('#right [data-field="bio"]','Zqx bio');
+await go('faqEdit'); for (const k of ['fees','seats','bring']) await F(`#right [data-faqc="${k}"]`, 'Zqx faq ' + k);
+await go('roadmap'); await F('#right [data-week="0"]','Zqx theme'); await go('plan'); await F('#right [data-stagein="0"]','Zqx stage');
+const leaks = []; const SENT = /Zqx|Football|FOOTBALL|Futsal|Space to notice/;
+for (const r of ['public','enquiry','kit','share','card','dp','group','welcomeImg','brochure','poster','status','creative','qr','parent','gift']) { await go(r); const x = await R(); if (SENT.test(x)) leaks.push(r + ': ' + x.match(new RegExp('.{0,30}(' + SENT.source + ').{0,20}'))[0]); }
+await go('share'); for (const f of ['card','group','brochure','qr','status']) { await C(`#right [data-set="shareFmt|${f}"]`); const x = await pg.textContent('#right .msg'); if (SENT.test(x)) leaks.push('share ' + f + ': ' + x.slice(0, 60)); }
+await go('faq'); for (const q of ['fees?','what will my child learn?','what to bring?','experience?','where is the class?','seats?','age group?']) { const x = await ask(q); if (SENT.test(x)) leaks.push('faq ' + q + ': ' + x); }
+await go('roadmap'); const summary = (await R()).split('What parents will see')[1] || ''; if (SENT.test(summary)) leaks.push('roadmap summary');
+ok('R4-1 sentinel: no draft value reaches any parent surface' + (leaks.length ? ' — ' + leaks.slice(0, 4).join(' | ') : ''), !leaks.length);
+// 2 validator: normalise, then match (reviewer strings + own variants)
+const B4 = ['Ananya nine 8 seven 6 five 4 three 2 one 0','Message me: nine 8 seven 6 five 4 three 2 one 0, or ananya[at]zoho[dot]in, IG ananya.draws','Indiranagar, opposite metro station','5-star coach, number 1 in the area','Toppers every year, 50 percent off for siblings','Sketch walk near the big temple','free trial','most popular',
+ 'Call 9 8 7 6 5 4 3 2 1 0','98765-43210','987.654.3210','double nine eight seven six five four three two','ananya (at) gmail (dot) com','ananya at zoho dot in','IG: ananya.draws','yt ananyadraws','snap ananya_d','fb ananya.art','wa 9876543210','NEAR the lake','next to Cafe Coffee Day','behind the school','beside temple road','5 star rated','star rated coach','No 1 art class','#1 coach','30% off this month','limited batch','sibling discount','Enroll now','I offer weekend classes'];
+const A4 = ['Online or at my home','We meet at the community hall','One circle, five creations','Breathe in for four, out for four','Ages 6 to 8','Two-colour sky','Stop-and-freeze shapes on the floor','First ten words'];
+const v4 = await X(a => { const V = window.CoachProto && window.CoachProto.Domain.validate; if (!V) return null; return { b: a.B.filter(x => !V(x, ['Aarav','Riya'], '')), n: a.N.filter(x => V(x, ['Aarav','Riya'], '')) }; }, { B: B4, N: A4 });
+ok(`R4-2 normalised validator blocks ${B4.length} reviewer and variant strings` + (v4 && v4.b.length ? ' — missed: ' + v4.b.join(' | ') : ''), !!v4 && !v4.b.length);
+ok(`R4-2 normalised validator still allows ${A4.length} safe strings` + (v4 && v4.n.length ? ' — blocked: ' + v4.n.join(' | ') : ''), !!v4 && !v4.n.length);
+await P(0,'published'); await go('pageEdit'); await F('#right [data-field="bio"]','Painting with Zoya and friends.'); await pub(); await go('public'); const hadZ = (await R()).includes('Zoya');
+await go('import'); await C('#right [data-import="manual"]'); await F('#right [data-field="importText"]','Zoya'); await C('#right [data-act="addStudents"]'); await go('public'); const pubZ = await R(); await go('pageEdit');
+ok('R4-2 roster change re-validates published fields and unpublishes the one naming a child', hadZ && !pubZ.includes('Zoya') && (await R()).includes('Removed from your page'));
+// 3 safety over Try This variants, stage edits and pack-wide rules
+const allIdeas = async k => X(a => { const C = window.CoachProto; if (!C || !C.state) return null; const s = C.state(); return C.Domain.ideas(s, a).map(x => [x.title, x.text, x.easier, x.harder].join(' / ')).join(' || '); }, k);
+await P(2,'first'); await S('[data-quick="subjectLabel"]','Yoga'); await S('[data-quick="spec"]','Kids yoga'); let ideasTxt = await allIdeas('yoga');
+ok('R4-3 Kids yoga before the gate: no variant says "Add a balance pose"', ideasTxt !== null && !/balance pose/i.test(ideasTxt) && /Supervise/.test(ideasTxt));
+await P(2,'first'); await S('[data-quick="subjectLabel"]','Dance'); await S('[data-quick="spec"]','Bollywood'); await go('plan'); await C('#right [data-set="age|3–5 years|declared"]'); await C('#right [data-equip="dance|Open floor and music player"]'); ideasTxt = await allIdeas('dance');
+ok('R4-3 Bollywood at 3–5: no "Add a direction change" (6+)', ideasTxt !== null && !/direction change/i.test(ideasTxt));
+await P(2,'first'); await go('plan'); await F('#right [data-stagein="1"]','Cartwheel and beam work'); await go('idea'); await go('plan');
+ok('R4-3 a gated plan-stage edit becomes safe with a Supervise note', !/beam/i.test(await val('#right [data-stagein="1"]')) && (await R()).includes('Supervise'));
+// 4 roadmap follows the batch of the next-class record
+await P(0,'first'); await go('plan'); await C('#right [data-set="planBatch|1"]'); await C('#right [data-act="altPlan"]'); const b2 = (await pg.textContent('#right .card.banner h1')).trim(); await go('roadmap');
+ok(`R4-4 roadmap follows Batch 2 after Another idea (${b2})`, (await pg.textContent('#right .card.banner')).includes('Batch 2') && (await val('#right [data-current] input')) === b2);
+// 5 FAQ priority
+await P(0,'published'); await go('faq');
+const f5 = [['What age kids do you take?', x => /age group/i.test(x)],['What will children learn?', x => /Drawing:/.test(x)],['Is it safe for kids?', x => /safe|supervis/i.test(x) || x.includes('I don’t have')],['class kitni der ki hai', x => /minutes/.test(x)],['kitne bachche hain batch me', x => /batch size|seats/i.test(x)],['Is the batch full?', x => /seat/i.test(x)],['Will the fees change next year?', x => /fee/i.test(x) && !/Batch changes/.test(x)],['How old is the coach?', x => x.includes('I don’t have')],['Do you teach at our home?', x => /mode/i.test(x)]];
+const f5bad = []; for (const [q, f] of f5) { const x = await ask(q); if (!f(x)) f5bad.push(`${q} → ${x}`); }
+ok('R4-5 FAQ intent priority' + (f5bad.length ? ' — ' + f5bad.slice(0, 3).join(' | ') : ''), !f5bad.length);
+await go('pageEdit'); await F('#right [data-field="publicFee"]','₹9,999 draft'); await C('#right [data-act="unpublish"]'); await go('faq'); a = await ask('fees?');
+ok('R4-5 after unpublish the FAQ answers from the snapshot or says unpublished', !a.includes('9,999'));
+// 6 class in progress shows the running class
+await P(0,'live'); t = await L(); ok('R4-6 Continue class shows the running 4:00 PM class', /Continue class[^]{0,80}4:00 PM–5:00 PM/.test(t));
+// 7 lows
+const fake = await X(() => { const C = window.CoachProto; if (!C || !C.ARCH) return ['no ARCH']; const bad = []; Object.entries(C.ARCH).forEach(([r, a]) => (a.domain.match(/(Domain|Experience)\.\w+/g) || []).forEach(f => { const [o, m] = f.split('.'); if (!(o === 'Domain' ? C.Domain : C.Experience)[m]) bad.push(r + ' ' + f); })); return bad; });
+ok('R4-7 lens names only real domain functions' + (fake.length ? ' — ' + fake.join(', ') : ''), !fake.length);
+ok('R4-7 lens drops 12.01 and 10.05', !(await lens('idea')).includes('12.01') && !(await lens('faq')).includes('10.05'));
+await P(0,'profile'); await go('settings'); let avr = await pg.$$eval('#right .listrow', rs => rs.map(r => r.textContent).find(x => /^Avatar/.test(x)) || '');
+await C('#right [data-set="gender|female|declared"]'); const avr2 = await pg.$$eval('#right .listrow', rs => rs.map(r => r.textContent).find(x => /^Avatar/.test(x)) || '');
+ok('R4-7 unset avatar says "Not set (neutral)" until the coach picks one', avr.includes('Not set (neutral)') && !avr.includes('Your choice') && avr2.includes('Your choice'));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();
