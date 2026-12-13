@@ -158,8 +158,7 @@ await go('pageEdit'); await C('#right [data-act="publish"]'); await go('identity
 await P(0,'published'); await go('roadmap'); await F('#right [data-week="1"]','Riya’s favourite colours'); await C('#right [data-act="approveRoadmap"]');
 ok('R3-A5 roadmap theme with a child name blocked inline', (await pg.$('#right .err')) !== null); await go('parent'); ok('R3-A5 parents never see it', !(await R()).includes('Riya’s favourite'));
 await P(0,'published'); await go('pageEdit'); await U('#right [data-showbatch="1"]'); await go('public'); t = await R(); await go('card'); const tc = await R();
-ok('R3-A6 show-on-page toggle is draft until publish', t.includes('5:00 PM–') && tc.includes('5:00 PM'));
-await pub(); await go('public'); t = await R(); await go('card'); ok('R3-A6 unticked batch excluded from page and visiting card after publish', !t.includes('5:00 PM–') && !(await R()).includes('5:00 PM'));
+ok('R3-A6 (8.13 decision) show-on-page toggle is a structured pick and applies live to page and visiting card', !t.includes('5:00 PM–') && !tc.includes('5:00 PM') && t.includes('4:00 PM–'));
 await P(0,'published'); await go('pageEdit'); await F('#right [data-field="bio"]','Riya’s mom says I am patient.'); await C('#right [data-act="publish"]'); await go('public'); ok('R3-A7 "Riya’s mom" blocked', !(await R()).includes('Riya’s mom'));
 await P(0,'published'); await S('[data-quick="subjectLabel"]','Dance'); await go('public'); t = await R(); ok('R3-A8 subject change stays draft', t.includes('Drawing') && !t.includes('Dance'));
 // B. one validator, pure function, table of cases
@@ -208,5 +207,16 @@ await go('style'); await C('#right [data-set="mode|Online|declared"]'); await S(
 await P(0,'published'); await go('plan'); t = await R(); await go('kit'); const kt = await R(); await go('faq'); a = await ask('what to bring?');
 ok('R3-F low: materials, kit and FAQ follow the specialisation (watercolour paints)', /paints/i.test(t) && /paints/i.test(kt) && /paints/i.test(a));
 await P(0,'first'); await S('[data-quick="subjectLabel"]','Music'); await S('[data-quick="spec"]','Keyboard'); await go('plan'); t = await R(); ok('R3-F low: "Middle C" keeps its capitals', t.includes('Middle C') && !t.includes('middle c'));
+
+// ===== 8.13 restored (orchestrator decision): structured timings publish live; free-text labels still go through the validator =====
+await P(0,'published'); await go('cancel'); await C('#right [data-act="applyPreview"]'); await go('public'); t = await R();
+ok('R3-8.13 timing change reaches the public page without republishing', t.includes('5:10 PM–') && !t.includes('5:00 PM–'));
+await go('faq'); a = await ask('class timings?'); ok('R3-8.13 FAQ timings are live', a.includes('5:10 PM'));
+await P(0,'published'); await go('batch'); await F('#right [data-field="batchName"]','Sunflowers'); await C('#right [data-act="makeBatch"]'); await go('public');
+ok('R3-8.13 a safe batch label publishes live', (await R()).includes('Sunflowers'));
+await go('batch'); await F('#right [data-field="batchName"]','Call 98765 43210 batch'); await C('#right [data-act="makeBatch"]');
+ok('R3-8.13 unsafe batch label shows an inline error', (await pg.$('#right .err')) !== null); await go('public'); t = await R();
+ok('R3-8.13 unsafe label never published; previous label kept', !t.includes('98765') && t.includes('Sunflowers'));
+await lens('public'); ok('R3-8.13 lens re-claims 8.13', (await lensText()).includes('8.13'));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();
