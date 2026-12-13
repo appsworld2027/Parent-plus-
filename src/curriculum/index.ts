@@ -1,0 +1,22 @@
+// Course & Curriculum Engine: public interface (docs/engineering/coach-v4plus/ARCHITECTURE.md section 16).
+import { classifyWith } from './classify';
+import { drawing } from './packs/drawing';
+import { general } from './packs/general';
+import { gymnastics } from './packs/gymnastics';
+import { phonetics } from './packs/phonetics';
+import type { Classification, ExpertisePack, PackCode } from './types';
+
+export type * from './types';
+export { packGuardErrors, textGuardError } from './guards';
+export { normaliseText } from './classify';
+
+// Order matters only for ties in classification (earlier wins).
+export const PACKS: Record<PackCode, ExpertisePack> = { drawing, phonetics, gymnastics, general };
+export const LAUNCH_PACKS: PackCode[] = ['drawing', 'phonetics', 'gymnastics'];
+
+export function getPack(code: PackCode): ExpertisePack {
+  return PACKS[code] ?? PACKS.general;
+}
+export function classifyExpertise(text: string): Classification {
+  return classifyWith(Object.values(PACKS), text);
+}

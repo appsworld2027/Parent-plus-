@@ -57,7 +57,7 @@ Rule: only facts from scheduled sessions; free time in Coach Plus is "unschedule
 | ID | Acceptance criterion | Phase |
 |---|---|---|
 | 4.01 | Consecutive sessions with gap < 10 min on the same day → "A little breathing room?" with the batch names and day. | P0 |
-| 4.02 | Overlapping sessions → conflict observation naming both batches and the date (reuses `weekWarnings`). | P0 |
+| 4.02 | Overlapping sessions → conflict observation naming both batches and the date (own rule: `weekWarnings` deliberately ignores same-academy batch overlaps, which V4+ must show). | P0 |
 | 4.03 | Weekly load: sessions, hours, per-day distribution for the coming week. | P0 |
 | 4.04 | Monthly variation: count sessions per calendar month for the next 3 months from the repeat pattern; if counts differ, explain ("12 in January, 13 in March, because some months have more Mondays"). | P0 |
 | 4.05 | Rhythm: gap in days between recurring sessions of a batch (e.g. Mon/Wed/Fri → 2, 2, 3). | P0 |
