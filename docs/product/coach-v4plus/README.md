@@ -7,6 +7,7 @@ Root branch: `v4plus/development` (parent `MM/development`). Status: P0 in progr
 | [01-PRD.md](01-PRD.md) | Problem, principles, users, scope mapped to the existing build, honesty fixes, metrics |
 | [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md) | Branch tree, phases P0–P5, gate evidence |
 | [03-MODULE-SPECS.md](03-MODULE-SPECS.md) | All 173 requirements with acceptance criteria and phase |
+| [REQUIREMENTS-REGISTER.csv](REQUIREMENTS-REGISTER.csv) | The to-do list: one row per requirement (173) with area, module (1–32), phase, wave, task, status (Done, Partial, To do, Later), code and test paths, acceptance link, performance note. Enforced by `npm run check:v4plus-register` (part of `npm run check`) |
 | [04-EXPERTISE-PACKS.md](04-EXPERTISE-PACKS.md) | Pack schema, guards, the twelve packs |
 | [05-DECISIONS.md](05-DECISIONS.md) | Provisional and founder decisions |
 | [prototype/](prototype/README.md) | High-fidelity clickable prototype (Experience studio V4+): the UI and journey reference for W2 and W3 |
