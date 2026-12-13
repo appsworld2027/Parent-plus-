@@ -51,7 +51,7 @@ function slotRate(at: number[]): number {
   if (at.length < 2) return 1;
   const sorted = [...at].sort((a, b) => a - b);
   const gaps = sorted.slice(1).map((t, i) => Math.max(1, Math.round((t - sorted[i]) / (7 * 86_400_000)))).sort((a, b) => a - b);
-  return 1 / gaps[Math.floor(gaps.length / 2)];
+  return 1 / gaps[Math.floor((gaps.length - 1) / 2)]; // lower median: one cancelled class never halves a weekly slot
 }
 // Classes a week per batch (D-V4P-15): the sum of its slots' rates (fortnightly alternating Saturday/Sunday = 1).
 export function batchWeeklyRate(input: ScheduleInput, slots: Slot[] = weeklySlots(input)): Map<string, number> {

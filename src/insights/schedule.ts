@@ -85,7 +85,8 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
       m++; if (m > 12) { m = 1; y++; }
       const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
       let n = 0;
-      for (let d = 1; d <= days; d++) { const wd = weekdayOf(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); n += slots.filter(s => s.weekday === wd).length; }
+      for (let d = 1; d <= days; d++) { const wd = weekdayOf(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); n += slots.filter(s => s.weekday === wd).reduce((a, s) => a + s.perWeek, 0); }
+      n = Math.round(n);
       counts.push({ m, n });
     }
     if (new Set(counts.map(c => c.n)).size > 1) out.push({ kind: 'monthly_variation', title: 'Not every month looks the same.',
@@ -112,7 +113,11 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
   // 4.03 weekly load.
   if (slots.length) {
     const g = coachingGlance(input);
-    out.push({ kind: 'weekly_load', title: 'Your week', body: `${plural(g.weeklySessions, 'class', 'classes')} and ${hours(g.weeklyHours)} a week, across ${plural(g.perDay.filter(n => n > 0).length, 'day')}.`, batchIds: [] });
+    const every = g.weeklySessions < 1 ? Math.round(1 / g.weeklySessions) : 0;
+    const body = every > 1
+      ? `1 class every ${['', '', 'two', 'three', 'four'][every] ?? every} weeks (${hours(Math.round((g.weeklyHours / g.weeklySessions) * 10) / 10)}).`
+      : `${plural(g.weeklySessions, 'class', 'classes')} and ${hours(g.weeklyHours)} a week, across ${plural(g.perDay.filter(n => n > 0).length, 'day')}.`;
+    out.push({ kind: 'weekly_load', title: 'Your week', body, batchIds: [] });
   }
   return out.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }

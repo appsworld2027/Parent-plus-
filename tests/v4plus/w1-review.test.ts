@@ -97,3 +97,26 @@ describe('#5–#8 planner edges', () => {
     expect(() => editRoadmap(r, { kind: 'replace', week: 0, withWeek: 9 })).toThrow(/week/);
   });
 });
+
+describe('second review (57db9c98)', () => {
+  it('A: one cancelled class does not halve a weekly slot', () => {
+    const sessions = ['2026-12-14', '2026-12-28', '2027-01-04'].map(d => session('w', d, '16:00')); // 21 Dec missing
+    const g = coachingGlance({ batches: [batch('w', 'Weekly')], sessions, now: NOW, timezone: TZ });
+    expect([g.weeklySessions, g.annualHours]).toEqual([1, 52]);
+  });
+  it('A: Ananya with one cancelled Wednesday stays 9 a week and keeps the rhythm line for all three batches', async () => {
+    const { scheduleObservations } = await import('../../src/insights');
+    const sessions = ananya.sessions.map(s => s.batch_id === 'a1' && s.starts_at.startsWith('2026-12-23') ? { ...s, status: 'cancelled' as const } : s);
+    const g = coachingGlance({ batches: ananya.batches, sessions, now: NOW, timezone: TZ });
+    expect([g.weeklySessions, g.annualHours]).toEqual([9, 468]);
+    const r = scheduleObservations({ batches: ananya.batches, sessions, holidays: [], now: NOW, timezone: TZ }).filter(o => o.kind === 'rhythm');
+    expect(r[0].batchIds).toEqual(['a1', 'a2', 'a3']);
+  });
+  it('B and C: a fortnightly Saturday batch reads naturally and monthly counts follow its rate', async () => {
+    const { scheduleObservations } = await import('../../src/insights');
+    const obs = scheduleObservations({ batches: [batch('f', 'Fortnightly')], sessions: ['2026-12-19', '2027-01-02'].map(d => session('f', d, '10:00')), holidays: [], now: NOW, timezone: TZ });
+    expect(obs.find(o => o.kind === 'weekly_load')!.body).toBe('1 class every two weeks (1 hour).');
+    const m = obs.find(o => o.kind === 'monthly_variation');
+    if (m) expect(m.body).not.toMatch(/5 in January/);
+  });
+});
