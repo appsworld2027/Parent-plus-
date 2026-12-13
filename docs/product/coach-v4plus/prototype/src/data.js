@@ -27,7 +27,7 @@ const PACKS = {
   extra:[['Skills workshop','A weekend skills format'],['Trial session','A first taste for new players'],['Holiday football club','Games in the holidays']],seasonal:[[4,5,'Summer football camp'],[10,10,'Festive tournament day']],advanced:'Advanced skills squad',oneToOne:'Individual technique session',
   specs:['Grassroots football','Goalkeeping','Futsal','Girls’ football'],physical:true,online:false,learn:'Ball control, passing, movement and teamwork in safe, small-sided games.',bring:'Sports shoes, water bottle, comfortable clothes.'},
  dance:{subject:'Dance',color:'#f1b9c7',mood:'Expressive · Rose · Rhythmic',prop:'ribbon',slogan:['Little steps.','Big expression.'],hi:['छोटे कदम।','बड़ी अभिव्यक्ति।'],
-  topic:'Movement and expression',month:'A month from rhythm to routine.',roadmapName:'Rhythm to routine',weeks:['Feel the beat','Moves and shapes','Expression and story','Our little routine'],
+  topic:'Movement and expression',month:'A month from rhythm to expression.',roadmapName:'Rhythm and expression',weeks:['Feel the beat','Moves and shapes','Expression and story','Our little routine'],
   stages:['Rhythm warm-up','Learn a sequence','Express a feeling','Cool down and share'],material:'Open floor, a music player',dims:['Rhythm','Coordination','Expression','Confidence','Memory'],
   ideas:[['Rhythm and freeze',5,'Move to the beat; freeze in a shape when the music stops.','Clap the beat first.','Freeze in a partner shape.'],['Mirror dance',5,'Pairs mirror each other’s slow moves.','Coach leads everyone.','Add a level change.']],
   extra:[['Festive dance workshop','A short celebration format'],['Parent–child dance session','Move together'],['Holiday routine club','Learn one routine']],seasonal:[[10,11,'Festive dance club']],advanced:'Performance group',oneToOne:'Individual technique session',
@@ -108,7 +108,7 @@ const HOLIDAYS=[['2026-12-25','Christmas'],['2027-01-26','Republic Day'],['2027-
    Each entry: [four roadmap themes, four plan stages, materials, three "look for" areas, own Try This idea].
    "General …" specialisations use the pack defaults. Week 1 is the first plan title; the plan, Today and the roadmap read the same list. */
 const SPEC={
- 'Watercolour':[['Wet-on-wet skies','Layers and washes','Colour mixing with water','A small watercolour scene'],['Brush and water warm-up','Wet-on-wet demonstration','Paint your own sky','Dry and share'],'Watercolour paper, brushes, water cups, cloth',['Water control','Colour blending','Patience'],['Two-colour sky',10,'Wet the paper; drop two colours and watch them blend into a sky.','Use one colour.','Add a silhouette when dry.']],
+ 'Watercolour':[['Wet-on-wet skies','Layers and washes','Colour mixing with water','A small watercolour scene'],['Brush and water warm-up','Wet-on-wet demonstration','Paint your own sky','Dry and share'],'Watercolour paper, watercolour paints, brushes, water cups, cloth',['Water control','Colour blending','Patience'],['Two-colour sky',10,'Wet the paper; drop two colours and watch them blend into a sky.','Use one colour.','Add a silhouette when dry.']],
  'Sketching & shading':[['Lines and pressure','Shading scales','Form and light','Still-life sketch'],['Pressure warm-up','Make a shading scale','Shade a simple form','Compare and reflect'],'Pencils (HB, 2B, 4B), eraser, sketchbook',['Pencil pressure','Tonal range','Observation'],['Shade a sphere',10,'Draw a circle; shade from dark to light as if a lamp shines from one side.','Shade a square.','Add a cast shadow.']],
  'Cartooning':[['Expressions in three lines','Bodies in motion','Make a character','A four-panel comic'],['Face doodle warm-up','Expression sheet','Draw your character','Comic share'],'Markers, paper, comic panel sheets',['Expression','Simplifying shapes','Visual storytelling'],['Emotion faces',5,'Draw one face shape; change only eyes and mouth to show four feelings.','Two feelings.','Add a speech bubble.']],
  'Mandala art':[['Symmetry from the centre','Repeating motifs','Colour harmony','A finished mandala'],['Dot and line warm-up','Centre and first ring','Add repeating rings','Colour and reflect'],'Compass or round lid, fine pens, colour pencils',['Symmetry','Precision','Focus'],['Ring by ring',10,'Draw a centre dot and add one repeating pattern per ring.','Three rings.','Use only lines.']],
@@ -160,15 +160,61 @@ const SPEC={
  'Hindi':[['Matras revision','Reading a Hindi lesson','Vyakaran: sangya and sarvanaam','Writing a short paragraph'],['Shabd warm-up','Read the lesson aloud','Vyakaran practice','Write and check'],'Notebook, Hindi textbook',['Reading fluency','Matras','Vyakaran'],['Matra match',5,'Show a word without its matra; learners add the right one.','Two matras.','Make a sentence.']],
  'Social studies':[['Maps and directions','Our history stories','How government works','Revision with timelines'],['Map warm-up','Explain with a story','Timeline or map task','Check understanding'],'Notebook, atlas, textbook',['Map reading','Remembering facts','Explaining causes'],['Timeline line-up',10,'Give event cards; learners put them in order on a string line.','Three events.','Add dates.']],
 };
-/* Physical subjects before age and equipment are known (P12): no specific exercises are named anywhere. */
-const SAFE_WEEKS=['Getting to know the group safely','Safe movement basics','Body awareness and control','Review together'];
 /* Related subject for complementary class ideas (6.09). */
 const COMPLEMENT={drawing:'storytelling',phonetics:'handwriting',gymnastics:'yoga',football:'yoga',dance:'music',music:'dance',chess:'maths',maths:'chess',storytelling:'drawing',yoga:'dance',handwriting:'drawing',tuition:'storytelling'};
 const STYLE_ORDER=['Playful','Energetic','Structured','Calm'];
 const SRC_LABEL={declared:'Your choice',inferred:'Suggested',observed:'From your use',missing:'Not added'};
-/* Street-level detail is never published (8.09: area only). */
-const ADDRESS=/\b(flat|house|h\.?\s?no|door|plot|floor|block|sector|apt|apartment|building|bldg)\b\.?\s*(no\.?\s*)?[#:]?\s*\d+|\b\d+\s*(st|nd|rd|th)?\s*,?\s*(cross|main|road|rd|street|lane|floor|block|sector|phase|stage)\b|\b(cross|main|road|street|lane|sector|block)\s*(no\.?\s*)?\d+|\b[1-9]\d{2}\s?\d{3}\b/i;
-const EQUIP={gymnastics:['Mats','Mats and low beam','Open floor only'],football:['Cones and balls','Small goals and bibs','Open field only'],dance:['Open floor and music player','Studio with mirror','Small room'],yoga:['Mats','Mats and blocks','Open floor only']};
+/* Equipment is declared per subject (review 3, C). */
+const EQUIP={gymnastics:['Mats','Low beam','Trampoline','Spotter (second adult)','Ribbons'],football:['Balls','Cones','Small goals','Mats','Gloves'],dance:['Open floor and music player','Studio with mirror','Dandiya sticks'],yoga:['Mats','Blocks','Quiet space']};
+const AGE_MIN={'3–5 years':3,'5–7 years':5,'6–8 years':6,'8–12 years':8,'13+ years':13,'Mixed ages':3};
+/* SAFETY rules per physical specialisation ('pack:<key>' = the subject's general content).
+   [pattern naming the activity, activity, minimum age, equipment needed, safe alternative]. An activity appears in a plan, roadmap or
+   Try This only when the group's age band and the declared equipment pass; otherwise the alternative is shown with a "Supervise" note. */
+const SAFETY={
+ 'pack:gymnastics':[[/roll|landing/i,'Rolls and landings',5,['Mats'],'Rocking shapes on the floor'],[/station/i,'Practice stations',5,['Mats'],'Floor-level shape practice']],
+ 'Artistic gymnastics':[[/roll/i,'Rolls',5,['Mats'],'Rocking shapes on the floor'],[/beam/i,'Low beam',6,['Low beam','Mats'],'Balance walk along a floor line'],[/landing/i,'Landings',5,['Mats'],'Soft-knee stops on the floor'],[/station/i,'Station rotation',6,['Mats'],'Floor-level shape practice']],
+ 'Rhythmic gymnastics':[[/ribbon/i,'Ribbon work',5,['Ribbons'],'Arm waves to music'],[/routine/i,'Routine',6,['Mats'],'Two-move pattern on the spot']],
+ 'Pre-school gym':[[/jump|landing/i,'Jumps and landings',3,['Mats'],'Stepping and stopping game'],[/circuit/i,'Circuit',3,['Mats'],'Follow-the-leader walk']],
+ 'Trampoline':[[/trampoline|bounc|in the air|sequence/i,'Trampoline work',6,['Trampoline','Spotter (second adult)'],'Stop-and-freeze shapes on the floor']],
+ 'pack:football':[[/small games|small-group/i,'Small games',5,['Balls','Cones'],'Passing in pairs']],
+ 'Grassroots football':[[/small-sided/i,'Small-sided games',5,['Balls','Small goals'],'Passing in pairs']],
+ 'Goalkeeping':[[/div/i,'Diving',8,['Mats','Gloves'],'Ready stance and side steps'],[/catch|collection/i,'Catching',5,['Balls'],'Ready stance and footwork']],
+ 'Futsal':[[/small spaces|mini game/i,'Mini games',6,['Balls','Small goals'],'Passing in a square']],
+ 'Girls’ football':[[/team games/i,'Team games',6,['Balls','Cones'],'Passing and talking in pairs']],
+ 'pack:dance':[[/routine/i,'Routine',6,['Open floor and music player'],'Two-step pattern on the spot']],
+ 'Classical (Bharatanatyam)':[[/araimandi/i,'Araimandi holds',6,['Open floor and music player'],'Standing tall posture']],
+ 'Kathak':[[/chakkar|spin/i,'Chakkars (spins)',7,['Open floor and music player'],'Slow turns on the spot']],
+ 'Bollywood':[[/direction change|routine/i,'Routine',6,['Open floor and music player'],'Groove on the spot']],
+ 'Contemporary':[[/floor work|floor and breath|release/i,'Floor work',7,['Open floor and music player','Studio with mirror'],'Standing flow']],
+ 'Folk':[[/dandiya|props/i,'Dandiya',6,['Dandiya sticks'],'Clap patterns in a circle']],
+ 'pack:yoga':[[/balance pose|supervised balance/i,'Balance poses',6,['Mats'],'Seated balance games']],
+ 'Kids yoga':[[/partner balance|balance poses/i,'Partner balance',5,['Mats'],'Seated balance games']],
+ 'Hatha':[[/salutation|standing poses/i,'Sun salutation',8,['Mats'],'Seated breathing flow']],
+ 'Mindfulness':[[/body scan/i,'Body scan',6,['Quiet space'],'Listening game']],
+};
+/* Before age and equipment are known: safe, ground-level content that still differs by specialisation. [weeks, stages, materials, idea] */
+const SAFE_PRE={
+ 'pack:gymnastics':[['Getting to know the group safely','Balance shapes on the floor','Body awareness and control','Review together'],['Safe warm-up','Observe and get to know the group','Floor-level balance shapes','Cool down'],'Clear floor',['Statue shapes',5,'Learners hold a shape on two feet for five counts while you watch each child.','Wide stance.','One hand up.']],
+ 'Artistic gymnastics':[['Body shapes on the floor','Straight and tucked shapes','Balance on a floor line','Shape story'],['Joint warm-up','Body-shape game','Walk a floor line','Stretch and cool down'],'Clear floor, a taped line',['Tuck and stretch',5,'Learners switch between a tucked crouch and a tall stretch on your call.','Slow calls.','Add a star shape.']],
+ 'Rhythmic gymnastics':[['Moving to music','Arm waves','Flow on the spot','Music and shapes'],['Music warm-up','Arm waves to music','Walk the beat','Calm stretch'],'Music player, clear floor',['Wave to the beat',5,'Learners make slow and fast arm waves to the music.','Slow only.','Add a step.']],
+ 'Pre-school gym':[['Animal walks','Stop and go games','Follow the leader','Play and rest'],['Animal walk warm-up','Stop-and-go game','Follow the leader','Calm stretch'],'Clear floor, cones',['Stop and go',5,'Learners walk like animals and stop when you raise a hand.','Two animals.','Freeze in a shape.']],
+ 'Trampoline':[['Safety rules first','Floor shapes for later','Stopping on command','Body position on the floor'],['Rules and warm-up','Freeze shapes on the floor','Stop-and-start game','Cool down'],'Clear floor',['Freeze and hold',5,'Learners jog on the spot and freeze in a straight shape on your call.','Walk instead of jog.','Hold for ten counts.']],
+ 'pack:football':[['Footwork and fun','Passing with purpose','Movement and space','Review together'],['Dynamic warm-up','Footwork','Passing in pairs','Reflect and cool down'],'Cones',['Cone tag',5,'Learners walk between cones and tag the cone you call.','Two cones.','Jog.']],
+ 'Grassroots football':[['Footwork for everyone','Passing in pairs','Finding space','Team talk'],['Footwork warm-up','Passing in pairs','Find-the-space game','Team talk'],'Balls if you have them, cones',['Find the space',5,'Learners walk around and stop in an empty space on your call.','Walk.','Jog.']],
+ 'Goalkeeping':[['Ready stance','Footwork for keepers','Watching the play','Talking to defenders'],['Ready-stance warm-up','Side-step footwork','Watch-the-ball game','Cool down'],'Cones',['Ready position',5,'Learners hold a ready stance and side-step to the cone you point at.','Slow pointing.','Faster pointing.']],
+ 'Futsal':[['Sole touches','Quick passing','Moving into space','Team review'],['Sole-touch warm-up','Quick passing in pairs','Move into space','Reflect'],'Futsal ball, cones',['Sole taps',5,'Learners tap the top of the ball with alternate soles.','Slow.','Faster.']],
+ 'Girls’ football':[['Confident touches','Passing and talking','Movement off the ball','Team spirit'],['Partner warm-up','Confident touches','Talk-and-pass practice','Reflect'],'Balls, cones',['Name and pass',5,'Learners say a teammate’s name, then roll the ball to them.','Roll with hands.','Pass with the foot.']],
+ 'pack:dance':[['Feel the beat','Moves and shapes','Expression and story','Moves on the spot'],['Rhythm warm-up','Learn a short pattern','Express a feeling','Cool down and share'],'Music player',['Beat clap',5,'Clap and step to the beat.','Clap only.','Add a head turn.']],
+ 'Classical (Bharatanatyam)':[['Namaskaram and rhythm','Standing posture','Hand gestures (hastas)','A short standing sequence'],['Namaskaram and warm-up','Rhythm clapping','Hastas and expression','Close'],'Open floor, rhythm claps',['Hasta show',5,'Show a hasta; learners copy it and say its name.','Two hastas.','Add an expression.']],
+ 'Kathak':[['Tatkar footwork, slowly','Hastaks','Counting the taal','Short footwork piece'],['Tatkar warm-up','Footwork patterns','Hastak practice','Close'],'Open floor, music player',['Taal clap',5,'Clap the taal; learners stamp on the first beat.','Four counts.','Sixteen counts.']],
+ 'Bollywood':[['Groove on the spot','Signature steps','Facial expression','Step chain'],['Groove warm-up','Learn the steps','Add expression','Cool down'],'Music player',['Mirror moves',5,'Learners copy your groove on the spot, facing you.','Slow song.','Add a clap.']],
+ 'Contemporary':[['Breath and stillness','Levels and shapes','Standing flow','Short improvised piece'],['Breath warm-up','Levels while standing','Standing flow','Share'],'Calm music',['Breath shapes',5,'Breathe in and grow tall; breathe out and soften.','Three breaths.','Add a level change.']],
+ 'Folk':[['Folk rhythms','Circle formations','Clap patterns','Group folk dance'],['Clap-rhythm warm-up','Basic folk step','Circle formation','Close'],'Open floor, music player',['Clap circle',5,'In a circle, pass a clap pattern around.','One clap.','Two-part pattern.']],
+ 'pack:yoga':[['Breathing','Animal poses','Seated balance games','Calm routine'],['Breathing warm-up','Gentle poses','Seated balance game','Relaxation'],'Quiet floor space',['Belly breathing',5,'Hand on the belly; breathe in to push it out, breathe out slowly.','Three breaths.','Count to five.']],
+ 'Kids yoga':[['Animal poses','Breathing games','Seated balance games','Calm routine'],['Breathing warm-up','Animal pose story','Seated balance game','Relaxation'],'Quiet floor space',['Animal breaths',5,'Breathe like a bee (hum) and a lion (open mouth) in turn.','Bee only.','Add a snake hiss.']],
+ 'Hatha':[['Seated breathing','Gentle joint movements','Seated poses','Relaxation'],['Breath and joints','Seated breathing','Seated poses','Shavasana'],'Quiet floor space',['Seated breath count',5,'Count four in, four out, seated tall.','Three breaths.','Count six.']],
+ 'Mindfulness':[['Breathing and noticing','Listening walk','Mindful colouring','Calm routine'],['Settle in','Breathing practice','Listening game','Quiet reflection'],'A bell',['Sound count',5,'Learners close their eyes and count the different sounds they hear.','Eyes open.','Name each sound.']],
+};
 const THEME_NAMES={'#f5c6a2':'Peach','#cdbbeb':'Lavender','#aedfc8':'Mint','#f2d58a':'Gold','#f1b9c7':'Rose','#3abeff':'Sky (V4 default)'};
 const LABELS={female:'Female',male:'Male',neutral:'Neutral',en:'English',hi:'हिंदी · Hindi',page:'Page link',card:'Card',group:'Group',brochure:'Brochure',qr:'QR',status:'Status',creative:'Creative'};
 const COACH_TYPE_NOTE={'Independent tutor':'Your own page and identity are yours to publish.','Home tutor':'You travel to learners: we add travel time between homes.','Part-time coach':'Your classes fit around other work: we keep Today short.','Academy owner':'You manage the academy page and your team.','Academy coach':'Your academy manages the public page; your teaching studio is yours.'};

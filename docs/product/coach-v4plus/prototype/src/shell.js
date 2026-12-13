@@ -20,7 +20,7 @@ function render(){const l=$('left'),r=$('right'),ls=l.querySelector('.phonebody'
 function open(r,lane='left'){if(!titles[r])return;if(r!=='public')s.previewDraft=false;logApi(r);if(lane==='left'){right=r;history=[]}else{if(right!==r)history.push(right);right=r}render()}
 function commit(r){if(left!==r)leftHistory.push(left);left=r;right=null;history=[];render()}
 function toast(t){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.append(el);setTimeout(()=>el.remove(),2600)}
-function setPack(k,src='declared'){s.pack=k;s.planApproved=false;s.planAlt=0;s.weeks=null;s.roadmapApproved=false;if(s.pack2===k)s.pack2='';s.packSrc=src;const P=PACKS[k];s.subjectLabel=P.subject;if(s.themeSrc!=='declared')s.theme=P.color;if(!P.specs.includes(s.spec)){s.spec=P.specs[0];s.specSrc='inferred'}if(P.physical&&s.dur===60&&!s.durSet)s.dur=45;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.assetsStale=s.published}
+function setPack(k,src='declared'){s.pack=k;s.planApproved=false;s.alts={};s.weeks=null;if(s.pack2===k)s.pack2='';s.packSrc=src;const P=PACKS[k];s.subjectLabel=P.subject;if(s.themeSrc!=='declared')s.theme=P.color;if(!P.specs.includes(s.spec)){s.spec=P.specs[0];s.specSrc='inferred'}if(P.physical&&s.dur===60&&!s.durSet)s.dur=45;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.assetsStale=s.published}
 function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s&&s._custom?{...s}:null;s=fresh();if(keep)['name','pack','pack2','spec','role','gender','skin','style','age','mode','lang','theme','packSrc','specSrc','styleSrc','themeSrc','avatarSrc','dur'].forEach(k=>s[k]=keep[k]),s._custom=true;s.subjectLabel=pack(s).subject;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.ideaMinLabel='30';
  if(!keep&&['welcome','profile'].includes(stage))s.gender='neutral'; // 1.01: avatar presentation is neutral until the coach chooses
  s.stage=stage;left=stage==='welcome'?'welcome':stage==='profile'?'profile':'today';right=null;history=[];leftHistory=[];trace=[];
@@ -31,7 +31,7 @@ function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s
  if(stage==='live')s.status='live';
  if(['after','feedbackReady','published','regular','lapsed'].includes(stage)){s.status='done';s.notes=`Aarav joined in confidently with today’s ${pack(s).subject.toLowerCase()} activity.`}
  if(['feedbackReady','published','regular','lapsed'].includes(stage)){s.attendance={Aarav:'Present',Riya:'Present',Kabir:'Absent',Meera:'Present'};s.invite=true;s.feedback='Aarav joined in confidently today. Keep encouraging small steps at home.'}
- if(['published','regular'].includes(stage)){s.published=true;s.venue=s.venue||'Indiranagar, Bengaluru';s.bio='';s.roadmapApproved=true;s.pub=Domain.pageDraft(s)}
+ if(['published','regular'].includes(stage)){s.venue=s.venue||'Indiranagar, Bengaluru';s.bio='';if(stage==='regular')s.lastTaughtWeek=0;s.roadmapApproved=true;Domain.approveRoadmap(s);Domain.publish(s)}
  if(stage==='published'){s.enquiry=true;s.parentName='Fictional parent';s.enquiryText='Interested in the 5 PM batch.';s.status='scheduled'}
  if(stage==='regular'){s.sent=true;s.status='scheduled';s.saved=[s.pack+'-0'];s.celebrated=true}
  if(stage==='lapsed'){s.status='scheduled';s.celebrated=true}
@@ -50,15 +50,15 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'saveAssign':updateStage();commit('today');toast('Batch members saved');break;
  case'confirmCourse':if(!s.batch){toast('Create a batch before confirming its course.');open('batch',lane);break}s.course=true;updateStage();toast('Your course is ready (curriculum v1 kept until you accept an update)');render();break;
  case'savePrep':toast('Plan saved');open('class',lane);break;
- case'usePlan':if(Domain.plan(s).gated){toast('Add your learners’ age group and equipment first.');break}s.planApproved=true;Analytics.track('plan_approved',s);s.prep=Domain.plan(s,s.planDur||s.dur,s.planAlt).stages.map(x=>x.n).join(' · ');toast('Saved to your next class');render();break;
- case'altPlan':s.planAlt=(s.planAlt||0)+1;s.planApproved=false;render();break;
+ case'usePlan':if(Domain.plan(s,s.dur,s.planBatch??Domain.nextBatch(s)).gated){toast('Add your learners’ age group and equipment first.');break}s.planApproved=true;Analytics.track('plan_approved',s);s.prep=Domain.plan(s,s.planDur||s.dur,s.planBatch??Domain.nextBatch(s)).stages.map(x=>x.n).join(' · ');toast('Saved to your next class');render();break;
+ case'altPlan':{const b=s.planBatch??Domain.nextBatch(s);s.alts={...(s.alts||{}),[b]:((s.alts||{})[b]||0)+1};s.planApproved=false;render();break}
  case'reusePlan':toast(`Plan applied to ${s.times.length-1} more ${s.times.length===2?'batch':'batches'}`);break;
  case'saveIdea':{Analytics.track('idea_saved',s);const t=Domain.tryThis(s);if(t&&!s.saved.includes(t.id))s.saved.push(t.id);render();toast('Saved to your ideas');break}
  case'useIdea':{const t=Domain.tryThis(s);s.prep=(s.prep?s.prep+'\n':'')+(t?t.title:'');s.planApproved=true;toast('Added to the explore stage of your next class');open('plan',lane);break}
  case'dismissIdea':{const t=Domain.tryThis(s);if(t)s.notRelevant.push(t.id);s.dismissed.tryThis=true;toast('You’ll see fewer ideas like this for 30 days');commit('today');break}
  case'resetIdeas':s.notRelevant=[];s.dismissed={};s.ideaMinutes=30;s.ideaMinLabel='30';render();toast('Discovery preferences reset');break;
- case'approveRoadmap':s.roadmapApproved=true;s.course=true;toast('Roadmap approved as teaching path version 1');render();break;
- case'publish':{Analytics.track('page_publish_tapped',s);const e=Domain.pageErrors(s),k=Object.keys(e);if(k.length){toast(e[k[0]]+' Nothing was published.');render();break}const was=s.published;s.pub=Domain.pageDraft(s);s.published=true;s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
+ case'approveRoadmap':{const r=Domain.approveRoadmap(s);if(!r.ok){toast(Object.values(r.errors)[0]+' Parents still see the last approved themes.');render();break}s.roadmapApproved=true;s.course=true;toast('Roadmap approved: parents see these themes in the app');render();break}
+ case'publish':{Analytics.track('page_publish_tapped',s);const was=s.published,r=Domain.publish(s);if(!r.ok){toast(Object.values(r.errors)[0]+' Nothing was published.');render();break}s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
  case'unpublish':s.published=false;render();toast('Page unpublished');break;
  case'shareAsset':if(!s.published&&!academyCoach()){toast('Publish your page before sharing a live link.');open('pageEdit',lane)}else toast('Share preview only. Nothing sent.');break;
  case'copyMsg':toast('Copied (demo)');break;
@@ -79,13 +79,13 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'regular':s.stage='regular';s.status='scheduled';commit('today');break;
  case'resetPersona':{const keepName=s.name;const was=pi;s.themeSrc=s.avatarSrc=s.styleSrc=undefined;const P0=PERSONAS[was]||PERSONAS[0];Object.assign(s,{gender:'neutral',skin:P0.skin,style:P0.style,lang:P0.lang,theme:pack(s).color,name:keepName});toast('Reset to suggested');render();break}
  case'v4look':s.v4look=!s.v4look;if(s.v4look){s.prevTheme=s.theme;s.theme='#3abeff'}else s.theme=s.prevTheme||pack(s).color;toast(s.v4look?'Original V4 look: no personalised artwork or accent':'Personalised look restored');render();break;
- case'saveFaq':Analytics.track('faq_updated',s);toast('Answers saved. Parents see them on your page.');render();break;
+ case'saveFaq':{Analytics.track('faq_updated',s);const e=Domain.check(s,Object.entries(s.faqCustom||{}).map(([k,x])=>['faq.'+k,x]));if(Object.keys(e).length){toast(Object.values(e)[0]+' Nothing was published.');render();break}if(!s.published){toast('Saved as a draft. Parents see them when you publish your page.');render();break}const r=Domain.publish(s);toast(r.ok?'Answers published with your page.':Object.values(r.errors)[0]+' Nothing was published.');render();break}
  case'applyPreview':s.times=Domain.preview(s,10).moved;toast('Timings updated (demo). Families hear only if you send a notice.');render();break;
  case'contactDemo':toast('Opens the coach’s chosen contact app (demo). Child details are never sent.');break;
  case'reschedule':toast('Proposed change saved. Families are told only when you send a notice.');open('schedule',lane);break;
  case'cancelDay':s.cancelled=['2026-12-16'];toast('Wednesday 16 Dec cancelled (demo)');open('observations',lane);break;
  case'back':if(lane==='right'){right=history.pop()||null;render()}else{left=leftHistory.pop()||(s.stage==='welcome'||s.stage==='profile'?'welcome':'today');right=null;history=[];render()}break;}}
-function setValue(k,v,src){if(k==='qrStyle'){s.qrStyle=v;s.qrBranded=v==='Branded';return}if(k==='planBatch'){s.planBatch=Number(v);s.planAlt=0;return}if(k==='role'){s.role=v;s.mode=Domain.mode(s)||s.mode;s.assetsStale=s.published;return}if(k==='spec'){s.planApproved=false;s.weeks=null}if(k==='subjectLabel'){const key=PACK_ORDER.find(x=>PACKS[x].subject===v);if(key)setPack(key,src||'declared');return}
+function setValue(k,v,src){if(k==='qrStyle'){s.qrStyle=v;s.qrBranded=v==='Branded';return}if(k==='planBatch'){s.planBatch=Number(v);s.planAlt=0;return}if(k==='role'){s.role=v;s.assetsStale=s.published;return}if(k==='mode'){s.mode=v;if(src)s.modeSrc=src;return}if(k==='spec'){s.planApproved=false;s.weeks=null}if(k==='subjectLabel'){const key=PACK_ORDER.find(x=>PACKS[x].subject===v);if(key)setPack(key,src||'declared');return}
  if(k==='durLabel'){s.dur=Number(v);s.durSet=true;s.durLabel=v;s.planDurLabel=v;return}if(k==='planDurLabel'){s.planDur=Number(v);s.planDurLabel=v;return}if(k==='ideaMinLabel'){s.ideaMinutes=Number(v);s.ideaMinLabel=v;return}
  s[k]=v;if(src){if(k==='theme')s.themeSrc=src;if(k==='gender'||k==='skin')s.avatarSrc=src;if(k==='style')s.styleSrc=src;if(k==='spec')s.specSrc=src}if(['name','gender','skin','theme','spec','style','lang'].includes(k)&&s.published)s.assetsStale=true}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const lane=b.closest('#right')?'right':'left',d=b.dataset;
@@ -97,6 +97,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.tpl){const[n,days,times,m]=d.tpl.split('|');s.batchName=n;s.days=days.split(',');s.times=times.split(',');s.dur=Number(m);s.durLabel=m;s.durSet=true;render();return}
  if(d.opp){s.batchName=d.opp;s.days=['Sat'];s.times=['10:00'];s.dur=90;s.durLabel='90';s.durSet=true;Analytics.track('opportunity_to_batch',s);open('batch',lane);toast('Draft prefilled. Nothing is saved until you create it.');return}
  if(d.move){const[i,dir]=d.move.split('|').map(Number);s.weeks??=Domain.roadmap(s).map(x=>x.theme);const j=i+dir;if(j>=0&&j<s.weeks.length){[s.weeks[i],s.weeks[j]]=[s.weeks[j],s.weeks[i]]}render();return}
+ if(d.equip){const[k,x]=d.equip.split('|');s.equip={...(s.equip||{})};const cur=s.equip[k]||[];s.equip[k]=cur.includes(x)?cur.filter(y=>y!==x):[...cur,x];s.planApproved=false;render();return}
  if(d.gal){s.gallery=s.gallery.includes(d.gal)?s.gallery.filter(x=>x!==d.gal):[...s.gallery,d.gal];render();return}
  if(d.chan){s.channels=s.channels.includes(d.chan)?s.channels.filter(x=>x!==d.chan):[...s.channels,d.chan];render();return}
  if(d.prefbatch){s.prefBatch=d.prefbatch;open('enquiry',lane);return}
@@ -123,4 +124,6 @@ $('persona').onchange=()=>{const st=s.stage;pi=Number($('persona').value);s._cus
 $('entry').onchange=()=>snapshot('welcome');
 $('index').innerHTML=Object.entries(titles).map(([r,t])=>`<button class="stage" data-go="${r}">${t}</button>`).join('');
 $('principles').innerHTML=PRINCIPLES.map(x=>`<li>${x}</li>`).join('');
+/* QA hook: lets qa/regress.mjs call the pure validator and rules table directly. */
+window.CoachProto={Domain,SAFETY,SAFE_PRE,SPEC,PACKS,safetyKeyFor:({pack,spec})=>SAFETY[spec]?spec:'pack:'+(PACK_ORDER.find(k=>PACKS[k].subject===pack)||'')};
 s=fresh();snapshot('first');open('plan');
