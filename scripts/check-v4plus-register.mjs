@@ -13,6 +13,7 @@ const MASTER = 'docs/product/coach-v4plus/sources/01-feature-master-list.md';
 const REGISTER = 'docs/product/coach-v4plus/REQUIREMENTS-REGISTER.csv';
 const PLAN = 'docs/engineering/coach-v4plus/BUILD-PLAN.md';
 const SPECS = 'docs/product/coach-v4plus/03-MODULE-SPECS.md';
+const CONTRACTS = 'docs/engineering/coach-v4plus/MODULE-CONTRACTS.md';
 
 export const COLUMNS = ['id', 'title', 'area', 'module_no', 'module_name', 'phase', 'wave', 'task', 'status', 'code_paths', 'test_paths', 'acceptance_ref', 'perf_or_scale_note'];
 const OPTIONAL = new Set(['perf_or_scale_note']);
@@ -63,6 +64,26 @@ for (const line of read(PLAN).split('\n')) {
   if (wave && /^IDs:/.test(line.trim())) for (const id of line.match(ID_RE) ?? []) planIds.get(wave).add(id);
 }
 
+// 4. MODULE-CONTRACTS field 7 ("7. **Requirements · wave**: 1.01, 1.05–1.07 · W0 ..."): which modules list each ID.
+// An ID may be listed by several modules (owner and contributors); the register's module_no is the owner and must be one of them.
+const listedBy = new Map(); // id -> Set of module numbers
+const contractsPath = join(root, CONTRACTS);
+const haveContracts = existsSync(contractsPath);
+if (haveContracts) {
+  let mod = null;
+  for (const line of readFileSync(contractsPath, 'utf8').split('\n')) {
+    const h = line.match(/^####\s+(\d+)\.\s/);
+    if (h) { mod = +h[1]; continue; }
+    if (mod === null || !/^7\.\s+\*\*Requirements/.test(line)) continue;
+    const field = line.replace(/^7\.\s+\*\*[^*]*\*\*:?/, '').split(' · ')[0];
+    for (const [, a, b] of field.matchAll(/(\d{1,2}\.\d{2})(?:\s*[–-]\s*(\d{1,2}\.\d{2}))?/g)) {
+      const [major, from] = a.split('.');
+      const to = b && b.split('.')[0] === major ? +b.split('.')[1] : +from;
+      for (let k = +from; k <= to; k++) { const id = `${major}.${String(k).padStart(2, '0')}`; if (!listedBy.has(id)) listedBy.set(id, new Set()); listedBy.get(id).add(mod); }
+    }
+  }
+}
+
 const seen = new Map();
 const counts = Object.fromEntries(STATUSES.map((s) => [s, 0]));
 const byWave = {};
@@ -85,6 +106,14 @@ for (const r of rows) {
     if ([...code, ...tests].some((p) => p.startsWith('new:'))) bad(`${id}: Done but lists a planned path (new:); Done needs existing code and tests only`);
     if (!code.some((p) => p.startsWith('src/'))) bad(`${id}: Done needs a code path under src/`);
     if (!tests.some((p) => p.startsWith('tests/') || p.startsWith('testing/'))) bad(`${id}: Done needs a test path under tests/ or testing/`);
+  }
+  if (r.status === 'Done' && tests.length && tests.every((p) => !p.startsWith('new:') && existsSync(join(root, p)))) {
+    const idRe = new RegExp(`(^|[^0-9.])${id.replace('.', '\\.')}(?![0-9])`);
+    if (!tests.some((p) => idRe.test(readFileSync(join(root, p), 'utf8')))) bad(`${id}: Done but no named test file mentions ${id} (name the ID in the test that proves it)`);
+  }
+  if (haveContracts && /^\d+$/.test(r.module_no)) {
+    const owners = listedBy.get(id);
+    if (!owners?.has(+r.module_no)) bad(`${id}: module ${r.module_no} does not list it in MODULE-CONTRACTS field 7 (listed under ${owners ? [...owners].sort((a, b) => a - b).join(', ') : 'none'})`);
   }
   if (STATUSES.includes(r.status)) counts[r.status]++;
   if (WAVES.includes(r.wave)) { byWave[r.wave] ??= Object.fromEntries(STATUSES.map((s) => [s, 0])); if (STATUSES.includes(r.status)) byWave[r.wave][r.status]++; }

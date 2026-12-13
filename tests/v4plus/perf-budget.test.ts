@@ -2,10 +2,14 @@
 // Times every W0/W1 engine on a generated worst-case coach: 20 batches × 28 days (the batch limit in section 17), three
 // sessions a week each, mixed lengths, tight gaps, overlaps, holidays and a long Try This history. Fictional data only.
 //
-// Budget: each engine call < 50 ms (ENGINE_BUDGET_MS). CI margin: CI_MARGIN = 4, so the assertion is < 200 ms on the
-// median of 7 timed runs after 2 warm-up runs. Why ×4: shared CI runners and agent sandboxes are often 2–3× slower than a
-// laptop and noisy; ×4 keeps the gate free of flaky failures while still catching an accidental O(n²) or O(n³) change
-// (those cost seconds on this fixture, not milliseconds). Measured timings are printed so a PR can quote them.
+// Budget: each engine call < 50 ms (ENGINE_BUDGET_MS). CI margin: CI_MARGIN = 2, so the assertion is < 100 ms on the
+// median of 7 timed runs after 2 warm-up runs. Why ×2: GitHub runners are up to ~2× slower than the sandbox; ×2 stays
+// stable there and still fails an engine at 3× the budget.
+// History: on 13 Dec schedule observations (~140–155 ms) and context + feed (~157–166 ms) exceeded the 50 ms budget and
+// passed only under a ×4 margin; CI browserless-report failed one unnamed test on 7c956977 (most likely this
+// one: it passes locally, and the log does not name the test). Cause: localParts (src/classes/model.ts) built
+// a new Intl.DateTimeFormat per call. W2.15 (14 Dec) caches one formatter per time zone: now ~10 ms and ~12 ms. Measured
+// timings are printed so a PR can quote them.
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
 import { getPack, classifyExpertise } from '../../src/curriculum';
@@ -17,7 +21,7 @@ import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
-export const CI_MARGIN = 4;
+export const CI_MARGIN = 2;
 const LIMIT = ENGINE_BUDGET_MS * CI_MARGIN;
 
 const NAMES = ['Little Strokes', 'Sketching Juniors', 'Drawing Club', 'Jolly Phonics', 'Tumble Tots Gym', 'Watercolour Weekend', 'Chess Minis', 'Story Circle'];

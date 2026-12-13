@@ -31,7 +31,8 @@ const roots: string[] = [];
 afterEach(() => { for (const r of roots.splice(0)) rmSync(r, { recursive: true, force: true }); });
 
 function csvCell(v: string) { return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }
-function fixture(rows: Row[] = base(), plan = PLAN, master = MASTER, header = HEADER) {
+const CONTRACTS = '#### 1. Coach Profile\n7. **Requirements · wave**: 1.01, 1.05–1.07 · W0.\n#### 24. Insights Engine\n7. **Requirements · wave**: 4.01–4.11 · W0.\n';
+function fixture(rows: Row[] = base(), plan = PLAN, master = MASTER, header = HEADER, testText = "it('display name (1.01)')\n", contracts: string | null = CONTRACTS) {
   const root = mkdtempSync(join(tmpdir(), 'v4p-reg-'));
   roots.push(root);
   const put = (p: string, text: string) => { mkdirSync(dirname(join(root, p)), { recursive: true }); writeFileSync(join(root, p), text); };
@@ -40,7 +41,8 @@ function fixture(rows: Row[] = base(), plan = PLAN, master = MASTER, header = HE
   const cols = header.split(',');
   put('docs/product/coach-v4plus/REQUIREMENTS-REGISTER.csv', [header, ...rows.map(r => cols.map(c => csvCell(r[c] ?? '')).join(','))].join('\n') + '\n');
   put('src/persona/derive.ts', 'export {};\n');
-  put('tests/v4plus/persona.test.ts', '// fixture\n');
+  put('tests/v4plus/persona.test.ts', testText);
+  if (contracts !== null) put('docs/engineering/coach-v4plus/MODULE-CONTRACTS.md', contracts);
   return root;
 }
 function run(root: string): { code: number; out: string } {
@@ -146,6 +148,27 @@ describe('check-v4plus-register: each failure mode fails', () => {
     const r = run(fixture(edit(1, { title: 'Something else' })));
     expect(r.code).toBe(1);
     expect(r.out).toMatch(/4\.01: title .* master list/);
+  });
+});
+
+describe('check-v4plus-register: Done evidence and module ownership', () => {
+  it('a Done row whose named tests never mention the ID fails', () => {
+    const r = run(fixture(base(), PLAN, MASTER, HEADER, "it('display name')\n"));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/1\.01: Done but no named test file mentions 1\.01/);
+  });
+  it('the register module must list the ID in its MODULE-CONTRACTS field 7 (ranges expanded)', () => {
+    const r = run(fixture(edit(1, { module_no: '1', module_name: 'Coach Profile' })));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/4\.01: module 1 does not list it in MODULE-CONTRACTS field 7 \(listed under 24\)/);
+  });
+  it('an ID listed by no module in MODULE-CONTRACTS fails', () => {
+    const r = run(fixture(base(), PLAN, MASTER, HEADER, undefined, '#### 1. Coach Profile\n7. **Requirements · wave**: 1.01 · W0.\n'));
+    expect(r.code).toBe(1);
+    expect(r.out).toMatch(/4\.01: module 24 does not list it in MODULE-CONTRACTS field 7 \(listed under none\)/);
+  });
+  it('without a MODULE-CONTRACTS file the ownership rule is skipped (fixtures only)', () => {
+    expect(run(fixture(base(), PLAN, MASTER, HEADER, undefined, null)).code).toBe(0);
   });
 });
 

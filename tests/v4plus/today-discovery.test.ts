@@ -95,7 +95,7 @@ describe('composeFeed', () => {
     expect((def.build(ctx) as { title: string }).title).toBe('Something to consider');
     expect(def.priority).toBeLessThan(CARD_REGISTRY.find(d => d.type === 'nextClass')!.priority);
   });
-  it('deterministic: same context → same feed (3.11)', () => {
+  it('deterministic: same context → same feed (3.11; 16.04 card eligibility is a pure function)', () => {
     expect(composeFeed(buildContext(input()))).toEqual(composeFeed(buildContext(input())));
   });
   it('rotates by expertise: a phonetics coach gets phonetics content', () => {

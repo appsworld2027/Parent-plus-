@@ -19,9 +19,21 @@ export type ClassContext = { sessions: ClassSession[]; batches: Batch[]; student
 export type AttendanceDraft = { version: 1; owner: string; academy: string; session: string; fingerprint: string;
   revision: number; marks: Marks; savedAt: string };
 
+// One formatter per time zone: building an Intl.DateTimeFormat is far slower than using one (V4+ W2.15 perf gate).
+// An invalid zone throws in the constructor, before anything is cached.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+function formatterFor(timezone: string): Intl.DateTimeFormat {
+  let f = formatters.get(timezone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    formatters.set(timezone, f);
+  }
+  return f;
+}
+
 export function localParts(iso: string, timezone: string) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
+  const parts = formatterFor(timezone).formatToParts(new Date(iso));
   const get = (type: string) => parts.find(p => p.type === type)!.value;
   return { date: `${get('year')}-${get('month')}-${get('day')}`, time: `${get('hour')}:${get('minute')}` };
 }
