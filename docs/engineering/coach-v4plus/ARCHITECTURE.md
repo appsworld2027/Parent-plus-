@@ -103,6 +103,7 @@ Founder architecture notes (13 Dec, "Personalised product and modular architectu
 | Business rules | Never inside React hooks or components. Hooks (`useX`) only load data and hold UI state. |
 | Communication | Direct typed function calls inside the app; events as in-app notifications (section 13); database functions across app boundaries (Coach app, Parent app, public page). |
 | Existing V4 folders | Stay where they are; the module map (MODULE-MAP.md) assigns each to a logical module. Moves happen only when a wave already edits that code. |
+Per-module contracts (scope, data, typed interfaces, consumers, tests, events, RPCs, pipelines, lifecycle × card matrix): [MODULE-CONTRACTS.md](MODULE-CONTRACTS.md); how an AI agent takes one module: [AI-BUILD-LOOP.md](AI-BUILD-LOOP.md).
 
 ## 12. Dynamic Experience Engine (`src/experience/`)
 ```

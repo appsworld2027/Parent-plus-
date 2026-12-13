@@ -1,6 +1,7 @@
 # Product capability and module map (Coach Plus + Parent Plus)
 
 Status: AI-drafted 13 Dec 2026 from the founder's 32-module decomposition, reconciled against `MM/development` @ 5f5b74fa by folder review (code not executed for this map). Logical modules, not packages: a module is a boundary with an owner, a public interface and its own tests. "Status" = Built (V4, tested), Partial, New (V4+ wave), Later.
+Full contract per module (purpose, data owned, typed interface, consumers, code, tests, requirement IDs, wave): [MODULE-CONTRACTS.md](MODULE-CONTRACTS.md).
 
 ## A. Core coaching and operations (9)
 | # | Module | Owns | Existing code | Status | Consumers |
