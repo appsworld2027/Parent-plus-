@@ -149,7 +149,7 @@ ok('R3-A2 roadmap edit not visible to parents before approval', !t.includes('Col
 await go('roadmap'); await C('#right [data-act="approveRoadmap"]'); await go('public'); t = await R(); await go('parent');
 ok('R3-A2 roadmap approval publishes roadmap content', t.includes('Colour stories') && (await R()).includes('Colour stories'));
 await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); await go('public'); t = await R(); await go('parent'); const tp3 = await R();
-ok('R3-A3 specialisation change needs re-approval before parents see it', t.includes('Wet-on-wet skies') && !t.includes('Expressions in three lines') && tp3.includes('Wet-on-wet skies'));
+ok('R3-A3 (R5-M1 rule) specialisation change needs re-approval; parents see neither old nor new themes meanwhile', !t.includes('Wet-on-wet skies') && !t.includes('Expressions in three lines') && !tp3.includes('Wet-on-wet skies') && tp3.includes('The coach is updating the plan'));
 await go('roadmap'); ok('R3-A3 roadmap shows it needs approval again', (await R()).includes('Approve my roadmap'));
 await C('#right [data-act="approveRoadmap"]'); await go('parent'); ok('R3-A3 after re-approval parents see new themes', (await R()).includes('Expressions in three lines'));
 await P(0,'published'); await go('faqEdit'); await F('#right [data-faqc="fees"]','Call 98765 43210 for fees'); await C('#right [data-act="saveFaq"]');
@@ -234,8 +234,8 @@ await go('roadmap'); const summary = (await R()).split('What parents will see')[
 ok('R4-1 sentinel: no draft value reaches any parent surface' + (leaks.length ? ' — ' + leaks.slice(0, 4).join(' | ') : ''), !leaks.length);
 // 2 validator: normalise, then match (reviewer strings + own variants)
 const B4 = ['Ananya nine 8 seven 6 five 4 three 2 one 0','Message me: nine 8 seven 6 five 4 three 2 one 0, or ananya[at]zoho[dot]in, IG ananya.draws','Indiranagar, opposite metro station','5-star coach, number 1 in the area','Toppers every year, 50 percent off for siblings','Sketch walk near the big temple','free trial','most popular',
- 'Call 9 8 7 6 5 4 3 2 1 0','98765-43210','987.654.3210','double nine eight seven six five four three two','ananya (at) gmail (dot) com','ananya at zoho dot in','IG: ananya.draws','yt ananyadraws','snap ananya_d','fb ananya.art','wa 9876543210','NEAR the lake','next to Cafe Coffee Day','behind the school','beside temple road','5 star rated','star rated coach','No 1 art class','#1 coach','30% off this month','limited batch','sibling discount','Enroll now','I offer weekend classes'];
-const A4 = ['Online or at my home','We meet at the community hall','One circle, five creations','Breathe in for four, out for four','Ages 6 to 8','Two-colour sky','Stop-and-freeze shapes on the floor','First ten words'];
+ 'Call 9 8 7 6 5 4 3 2 1 0','98765-43210','987.654.3210','double nine eight seven six five four three two','ananya (at) gmail (dot) com','ananya at zoho dot in','IG: ananya.draws','yt ananyadraws','snapchat ananya_d','fb ananya.art','wa 9876543210','NEAR the lake','next to Cafe Coffee Day','behind the school','beside temple road','5 star rated','star rated coach','No 1 art class','#1 coach','30% off this month','limited batch','sibling discount','Enroll now'];
+const A4 = ['I offer weekend classes','Online or at my home','We meet at the community hall','One circle, five creations','Breathe in for four, out for four','Ages 6 to 8','Two-colour sky','Stop-and-freeze shapes on the floor','First ten words'];
 const v4 = await X(a => { const V = window.CoachProto && window.CoachProto.Domain.validate; if (!V) return null; return { b: a.B.filter(x => !V(x, ['Aarav','Riya'], '')), n: a.N.filter(x => V(x, ['Aarav','Riya'], '')) }; }, { B: B4, N: A4 });
 ok(`R4-2 normalised validator blocks ${B4.length} reviewer and variant strings` + (v4 && v4.b.length ? ' — missed: ' + v4.b.join(' | ') : ''), !!v4 && !v4.b.length);
 ok(`R4-2 normalised validator still allows ${A4.length} safe strings` + (v4 && v4.n.length ? ' — blocked: ' + v4.n.join(' | ') : ''), !!v4 && !v4.n.length);
@@ -269,5 +269,61 @@ ok('R4-7 lens drops 12.01 and 10.05', !(await lens('idea')).includes('12.01') &&
 await P(0,'profile'); await go('settings'); let avr = await pg.$$eval('#right .listrow', rs => rs.map(r => r.textContent).find(x => /^Avatar/.test(x)) || '');
 await C('#right [data-set="gender|female|declared"]'); const avr2 = await pg.$$eval('#right .listrow', rs => rs.map(r => r.textContent).find(x => /^Avatar/.test(x)) || '');
 ok('R4-7 unset avatar says "Not set (neutral)" until the coach picks one', avr.includes('Not set (neutral)') && !avr.includes('Your choice') && avr2.includes('Your choice'));
+
+// ===== Review 5 =====
+const state = fn => X(fn);
+// H1 + H2: batch labels and FAQ answers are re-validated on roster change, using every name token
+await P(0,'first'); await go('batch'); await F('#right [data-field="batchName"]','Zara and Ishaan group'); await C('#right [data-act="makeBatch"]');
+await go('faqEdit'); await F('#right [data-faqc="bring"]','Same kit as the Mehta family uses'); await C('#right [data-act="saveFaq"]'); await pub(); await go('public'); const h1a = (await R()).includes('Zara and Ishaan');
+await go('import'); await C('#right [data-import="manual"]'); await F('#right [data-field="importText"]','Zara\nIshaan Mehta'); await C('#right [data-act="addStudents"]');
+await go('public'); const h1b = await R(); await go('faq'); a = await ask('what to bring?'); await go('pageEdit'); const h1c = await R();
+ok('R5-H1 published batch label naming a new learner is removed and the coach is told', h1a && !h1b.includes('Zara') && !h1b.includes('Ishaan') && h1c.includes('Removed from your page') && /label/i.test(h1c));
+ok('R5-H2 FAQ answer naming a learner’s surname is removed on roster change', !a.includes('Mehta'));
+const h2 = await X(() => { const V = window.CoachProto.Domain.validate; return [V("Aarav's group", ['Aarav Sharma'], ''), V('Sharma2 team', ['Aarav Sharma'], ''), V('SHARMA family', ['Aarav Sharma'], ''), V('Al and Bo', ['Al Bo'], '')]; });
+ok('R5-H2 every name token (≥3 letters) counts, with possessives, digits and any case', !!h2[0] && !!h2[1] && !!h2[2] && !h2[3]);
+let h1d = await X(() => { const C = window.CoachProto, s = C.state(); s.pubLabels = ['Zara group']; s.students = [...s.students]; s.pub.page.page.bio = 'ok'; const r = C.Domain.publish(s); return r.ok; });
+ok('R5-H1 publish() refuses when a batch label names a learner', h1d === false);
+// M1: subject/spec change after approval → "updating", on every parent surface
+await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); const m1 = [];
+for (const r of ['public','parent','brochure']) { await go(r); const x = await R(); if (/Wet-on-wet|Expressions in three/.test(x) || !x.includes('The coach is updating the plan')) m1.push(r); }
+await go('faq'); a = await ask('what will my child learn?'); if (/Wet-on-wet|Expressions/.test(a)) m1.push('faq');
+await go('roadmap'); if (!(await R()).includes('needs re-approval')) m1.push('roadmap label');
+ok('R5-M1 roadmap needs re-approval; parents see only "The coach is updating the plan"' + (m1.length ? ' — ' + m1.join(', ') : ''), !m1.length);
+// M2: most restrictive rule, unvetted coach text, pre-gate drafts, common gated terms
+await P(2,'first'); await go('plan'); await C('#right [data-set="age|8–12 years|declared"]'); await C('#right [data-equip="gymnastics|Mats"]');
+await F('#right [data-stagein="1"]','Rolls then low beam walk'); await F('#right [data-stagein="2"]','Partner stretches'); await go('idea'); await go('plan'); t = await R();
+ok('R5-M2 all matching rules apply; the most restrictive wins (beam after rolls)', !/beam/i.test(await val('#right [data-stagein="1"]')));
+ok('R5-M2 unvetted coach text gets "Supervise: check age and equipment"', t.includes('Supervise: check age and equipment'));
+await F('#right [data-stagein="1"]','Cartwheel practice'); await go('idea'); await go('plan'); ok('R5-M2 common gated terms (cartwheel) are in the rules', !/cartwheel/i.test(await val('#right [data-stagein="1"]')));
+await P(2,'first'); await go('roadmap'); await F('#right [data-week="1"]','Fun games'); await go('plan'); await go('roadmap'); t = await R();
+ok('R5-M2 before the gate, coach roadmap text is held as a draft', t.includes('add age and equipment first') && !(await pg.$$eval('#right [data-week]', es => es.map(e => e.value))).includes('Fun games'));
+const gterms = await X(() => { const C = window.CoachProto; const all = Object.entries(C.SAFETY).filter(([k]) => k.startsWith('pack:')).flatMap(([, r]) => r.map(x => x[0].source)).join(' '); return ['cartwheel','headstand','handstand','somersault','backflip','flip','vault','rings','heading','slide tackle','diving'].filter(w => !all.includes(w)); });
+ok('R5-M2 gated list includes the common terms' + (gterms.length ? ' — missing ' + gterms.join(', ') : ''), !gterms.length);
+// M3: a second subject's Try This uses its own pack, even with one batch
+const m3 = await X(() => { const C = window.CoachProto, s = { ...C.state(), pack2: 'gymnastics', times: ['16:00'] }; const ideas = C.Domain.ideas(s, 'gymnastics'), drawingTitles = [...C.PACKS.drawing.ideas.map(x => x[0]), ...Object.values(C.SPEC).map(x => x[4][0])].filter(x => !C.PACKS.gymnastics.ideas.map(y => y[0]).includes(x)); return { bad: ideas.filter(x => drawingTitles.includes(x.title) || /paper|crayon|brush/i.test(x.prep)).map(x => x.title + ' / ' + x.prep), n: ideas.length }; });
+ok('R5-M3 Domain.ideas(s,"gymnastics") never includes drawing ideas or materials' + (m3.bad.length ? ' — ' + m3.bad.join(', ') : ''), m3.n > 0 && !m3.bad.length);
+// M4: "Your next class" marker sits on the row with the next class date
+await P(0,'regular'); await go('roadmap'); ok('R5-M4 marker row contains the next class date (Mon 14 Dec)', (await pg.textContent('#right [data-current]').catch(() => '')).includes('Monday, 14 Dec'));
+// M5: fewer false positives, cheap bypasses blocked
+const A5 = ['I offer drawing classes','do their best','on top of the beam','Limited to small groups','Up to 6 children per batch','Fees 1200 1500 2000 by level','2011-2016','near post','behind the beat','Snap your fingers'];
+const B5 = ['9845O12345','nine8four5zero1two3four5','ananya @ artstudio . in','Close to Forum Mall','In front of St. Mary’s school','mandir ke paas','Ranked first','100% results','Most loved','the best coach','top-rated','special offer','limited seats','९८४५०१२३४५','９８４５０１２３４５','snapchat ananya'];
+const v5 = await X(a => { const V = window.CoachProto.Domain.validate; return { b: a.B.filter(x => !V(x, [], '')), n: a.N.filter(x => V(x, [], '')).map(x => x + ' → ' + V(x, [], '')) }; }, { B: B5, N: A5 });
+ok('R5-M5 reviewer false positives now pass' + (v5.n.length ? ' — ' + v5.n.join(' | ') : ''), !v5.n.length);
+ok('R5-M5 cheap bypasses blocked' + (v5.b.length ? ' — missed ' + v5.b.join(' | ') : ''), !v5.b.length);
+// M7: feedback is checked before approval
+await P(0,'feedbackReady'); await go('feedback'); await F('#right [data-field="feedback"]','Aarav and Riya worked well together. Call 98765 43210.'); await go('approve'); await C('#right [data-act="shareFeedback"]');
+ok('R5-M7 feedback naming another child or contact details is blocked inline and not sent', (await pg.$('#right .err')) !== null && !(await R()).includes('A little progress, shared'));
+await go('feedback'); await F('#right [data-field="feedback"]','Aarav joined in confidently today.'); await go('approve'); await C('#right [data-act="shareFeedback"]'); ok('R5-M7 clean feedback still sends', (await R()).includes('A little progress, shared'));
+// Lows
+await P(0,'published'); await go('faq'); const l5 = [['admission kaise le', x => x.includes('Express interest')],['kya lana hai', x => /needed|bring|paints/i.test(x)],['fess?', x => /fee/i.test(x)],['do you teach on sunday', x => x.includes('Mon')],['kya batch badal sakte hai', x => /Batch changes/.test(x)],['is it safe', x => !/safety rules/i.test(x)]]; const l5bad = [];
+for (const [q, f] of l5) { const x = await ask(q); if (!f(x)) l5bad.push(q + ' → ' + x); }
+ok('R5-L FAQ: admission, lana, fess, sunday, badal, safe (non-physical)' + (l5bad.length ? ' — ' + l5bad.join(' | ') : ''), !l5bad.length);
+ok('R5-L FAQ note no longer claims 10.05', !(await pg.innerHTML('#right')).includes('10.05'));
+await P(2,'published'); await go('faq'); a = await ask('is it safe for kids?'); ok('R5-L physical pack before the gate: rules apply once age and equipment are set', /once/i.test(a));
+await P(2,'first'); await go('plan'); await C('#right [data-set="age|3–5 years|declared"]'); await C('#right [data-equip="gymnastics|Mats"]');
+const l6 = await X(() => { const C = window.CoachProto; return C.Domain.ideas(C.state(), 'gymnastics').map(x => x.easier + ' ' + x.harder).join(' '); }); ok('R5-L variants tagged for older ages are hidden', !/ages 6\+/.test(l6));
+await P(2,'first'); await go('plan'); const lk1 = await pg.textContent('#right [data-look]'); await S('[data-quick="spec"]','Rhythmic gymnastics'); await go('plan'); ok('R5-L pre-gate "Look for" differs per specialisation', lk1 !== await pg.textContent('#right [data-look]'));
+await P(0,'published'); await go('pageEdit'); await C('#right [data-act="unpublish"]'); await go('public'); const u1 = await R(); await go('enquiry'); const u2 = await R(); await go('faq'); a = await ask('fees?');
+ok('R5-L unpublished: public, enquiry and FAQ say the page is not published', u1.includes('This page is not published') && /not published/.test(u2) && /not published/.test(a));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();

@@ -58,8 +58,8 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'dismissIdea':{const t=Domain.tryThis(s);if(t)s.notRelevant.push(t.id);s.dismissed.tryThis=true;toast('You’ll see fewer ideas like this for 30 days');commit('today');break}
  case'resetIdeas':s.notRelevant=[];s.dismissed={};s.ideaMinutes=30;s.ideaMinLabel='30';render();toast('Discovery preferences reset');break;
  case'approveRoadmap':{const r=Domain.approveRoadmap(s);if(!r.ok){toast(Object.values(r.errors)[0]+' Parents still see the last approved themes.');render();break}s.roadmapApproved=true;s.course=true;toast('Roadmap approved: parents see these themes in the app');render();break}
- case'publish':{Analytics.track('page_publish_tapped',s);const was=s.published,r=Domain.publish(s);if(r.ok)s.pubIssues={};if(!r.ok){toast(Object.values(r.errors)[0]+' Nothing was published.');render();break}s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
- case'unpublish':s.published=false;render();toast('Page unpublished');break;
+ case'publish':{Analytics.track('page_publish_tapped',s);const was=s.published,r=Domain.publish(s);if(r.ok){s.pubIssues={};s.unpublished=false}if(!r.ok){toast(Object.values(r.errors)[0]+' Nothing was published.');render();break}s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
+ case'unpublish':s.published=false;s.unpublished=true;render();toast('Page unpublished');break;
  case'shareAsset':if(!s.published&&!academyCoach()){toast('Publish your page before sharing a live link.');open('pageEdit',lane)}else toast('Share preview only. Nothing sent.');break;
  case'copyMsg':toast('Copied (demo)');break;
  case'regen':s.assetsStale=false;render();toast('Assets regenerated');break;
@@ -75,7 +75,7 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'voice':s.notes='Sample voice transcript: '+(s.selected||'The student')+' joined in confidently today.';render();toast('Sample transcription loaded');break;
  case'saveNotes':toast('Private note saved');open('class',lane);break;
  case'draftFeedback':if(!s.notes.trim()){toast('Add a real observation first.');break}s.feedback=s.notes;render();break;
- case'shareFeedback':if(!s.invite){toast('Confirm an authorised parent connection before sharing.');open('connect',lane);break}if(!s.feedback.trim()){toast('Write feedback before sharing.');break}s.sent=true;s.stage='regular';open('sent',lane);toast('Delivered privately in Parent Plus (simulated)');break;
+ case'shareFeedback':{const fe=Domain.checkFeedback(s);if(fe){toast(fe+' Nothing was sent.');render();break}}if(!s.invite){toast('Confirm an authorised parent connection before sharing.');open('connect',lane);break}if(!s.feedback.trim()){toast('Write feedback before sharing.');break}s.sent=true;s.stage='regular';open('sent',lane);toast('Delivered privately in Parent Plus (simulated)');break;
  case'regular':s.stage='regular';s.status='scheduled';commit('today');break;
  case'resetPersona':{const keepName=s.name;const was=pi;s.themeSrc=s.avatarSrc=s.styleSrc=undefined;const P0=PERSONAS[was]||PERSONAS[0];Object.assign(s,{gender:'neutral',skin:P0.skin,style:P0.style,lang:P0.lang,theme:pack(s).color,name:keepName});toast('Reset to suggested');render();break}
  case'v4look':s.v4look=!s.v4look;if(s.v4look){s.prevTheme=s.theme;s.theme='#3abeff'}else s.theme=s.prevTheme||pack(s).color;toast(s.v4look?'Original V4 look: no personalised artwork or accent':'Personalised look restored');render();break;
