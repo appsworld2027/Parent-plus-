@@ -638,7 +638,7 @@ The founder's internal structure, adapted to this repository. We keep `src/<modu
 | Activity and lesson templates | 10 / 12 | pack content; approved plans `session_plans` | content Exists; table New W2.6 |
 | Persona and theme preferences | 17 Theme & Persona | `coach_persona` (`theme_key`, `avatar`, `prefs`, `overrides`) | candidate |
 | Experience-card definitions | 19 Composer | `CARD_REGISTRY` (code) | Exists |
-| Public profile publication | 21 Public Profile | `coach_pages` + published snapshot | live row Exists; snapshot New W3.1 |
+| Public profile publication | 21 Public Profile | `coach_pages` + published snapshot | live row Exists; snapshot New W3.0 |
 | Generated assets and versions | 22 Creative | generated on device; `sourceVersion` from the snapshot | New W3 |
 | Derived insights | 24 Insights | none (computed) | Exists |
 | Product usage events | 32 Analytics | none yet | New W5 |
@@ -654,7 +654,7 @@ The same schedule is never stored twice: Today, the page, insights and assets al
 6. **Approval is the publish step for roadmap content**; a later subject or specialisation change needs approval again before parents see new themes.
 7. **Server-side checks are required in the build.** The prototype validator is pattern-based; its known bypasses are listed in [prototype README "Validator limits"](../../product/coach-v4plus/prototype/README.md) and become database or Edge Function checks in W3 (on save, before anything reaches a parent).
 
-Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). There is no separate published snapshot yet. W3.1 adds it (section 7, item 1). Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
+Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). There is no separate published snapshot yet. BUILD-PLAN W3.0 adds it (section 7, item 1). Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
 
 ---
 
@@ -708,11 +708,11 @@ Persona: Ananya (independent tutor, drawing, Playful). Lifecycle is what the pro
 ---
 
 ## 7. Where the existing code differs from the founder's notes or earlier docs
-1. **Publish snapshot**: V4 `coach_pages` has no draft/published split (section 5.2). New in W3.1.
+1. **Publish snapshot**: V4 `coach_pages` has no draft/published split (section 5.2). New in BUILD-PLAN W3.0 (privacy-critical, first W3 task).
 2. **APIs**: no REST layer exists; boundaries are Supabase RPCs and RLS. The founder's `GET /coach/next-class` is a label, mapped in section 3.3.
 3. **Events**: the bus has 4 event types, in-app only; `RosterChanged`, `RoadmapApproved`, `FeedbackApproved`, `PlanApproved`, `CurriculumUpdateAccepted` do not exist yet (W2.11).
-4. **Coach types**: code has 3 (`independent`, `academy_owner`, `academy_employed`, matching the founder's "coaching model"); the prototype shows 5 (adds part-time coach and home tutor as variants of independent). W2.5 decides how part-time and home tutor are stored (recommended: a `prefs.coachingStyle` value under `independent`, provisional).
-5. **Lifecycle**: ARCHITECTURE section 12 says "active: taught within 14 days"; `lifecycleOf` returns active for any taught session until the first one is 56 days old. The code is the current truth; W2.12 tests whichever rule is kept.
+4. **Coach types**: code has 3 (`independent`, `academy_owner`, `academy_employed`, matching the founder's "coaching model"); the prototype shows 5 (adds part-time coach and home tutor as variants of independent). BUILD-PLAN W2.14 stores part-time and home tutor as a declared `prefs.coachType` value under `independent` in `coach_persona.prefs` (candidate 1800; no new column), provisional.
+5. **Lifecycle**: resolved 13 Dec. ARCHITECTURE section 12 now states the code's rule (`lifecycleOf`: active until 56 days after the first class taught, then established; returning after 14 days unused); BUILD-PLAN W2.14 and W2.12 test it.
 6. **Card types**: registry and prototype differ (section 6).
 7. **Packs**: 4 in code, 12 in the prototype; nine more arrive in W5.
 8. **MODULE-MAP paths**: `src/identity/theme` and `src/identity/avatars` are a file and a planned folder; `src/identity/qr.ts`, `src/experience/pipelines.ts`, `src/possibilities`, `src/faq` do not exist yet (all New).
