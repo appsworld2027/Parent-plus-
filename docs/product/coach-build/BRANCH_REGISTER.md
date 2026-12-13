@@ -33,6 +33,7 @@ Wave A after G1: `PP-V4 · orchestrator`, `PP-V4 · L2 voice`, `PP-V4 · L5 mone
 | L8 hardening | `src/support/**`, `src/privacy/**`, `src/account/**`, `src/diagnostics.ts`, audit and export | 1700-1799 |
 Shared files (navigation, theme, types, `supabase/migrations` numbering, test configs, `src/today/needsYou.ts` and `todayTiles.ts`) have one owner at a time: lanes request additions through L1 (UI) or L0 (contracts, configs). Lanes add tile or queue entries through the registry interface L1 exposes, not by editing the shared file.
 Temporary ownership (6 Dec 2026, P96, lane L8): `App.tsx` settings mount only (S-45 `DataRequestsCard`), branch `ai/v8-s45-one-path-20261206`; lane L1 is idle, so no conflict. Ownership returns to L1 when that PR merges.
+| L9 V4+ personalised space (13 Dec 2026, root `v4plus/development`) | `src/curriculum/**`, `src/persona/**`, `src/insights/**`, `src/teaching/**`, `src/possibilities/**`, `src/faq/**`, `src/identity/**`, `src/experience/**`, `src/space/**`, `tests/v4plus/**`, `testing/v4plus/**`, `docs/product/coach-v4plus/**`, `docs/engineering/coach-v4plus/**`; borrows `src/today/TodayTop.tsx`, `App.tsx`, `src/coachpage/**`, `src/teachingpath/**` one wave at a time | 1800-1899 |
 Tests: each lane owns only its own files under `testing/v4/{unit,db,e2e}/<lane>/`. `e2e/acceptance/**` is never touched.
 
 
@@ -67,3 +68,9 @@ Governance session unblocked V1 after merging #173 #174 #175 #176 #178 #137 #179
 | qa/hosted-journey-assertion-repair-20261204 | QA | MM/development | other tool | #156 | HELD (also edits protected contract-lock workflow) |
 Active AI branches: 3, plus 2 held = 5 (P30 branch merged). Lane branches L3 to L8 are created only when a slot is free.
 | ai/v7-progress-20261205 | L7 progress | MM/development (start c523ed7) | P44 V7 progress lane (child of P28) | none yet | ACTIVE: Teaching Path, card, home ideas, workshops, reports; owns src/teachingpath, learning, reports, class-media, photos, src/workshops; destination MM/development by PR |
+
+## V4+ branch register (lane L9, P123)
+| Branch | Parent | Purpose / start SHA | PR | Reviewed | Tests before / after | Status |
+|---|---|---|---|---|---|---|
+| `v4plus/development` | `MM/development` | V4+ root / 5f5b74fa | (P5) | n/a | check PASS on 5f5b74fa base | ACTIVE root |
+| `v4plus/w0-foundation` | `v4plus/development` | W0 docs + engines / 5f5b74fa | #438 | independent review (PR comment) | `npm run check` PASS | IN PROGRESS |

@@ -1,0 +1,72 @@
+// V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
+import { describe, expect, it } from 'vitest';
+import { derivePersona } from '../../src/persona';
+import { ananya, arjun, batch, neha } from './fixtures';
+
+describe('derivePersona', () => {
+  it('works from the first batch alone and fills every field (1.06)', () => {
+    const p = derivePersona({ profileName: neha.name, batches: neha.batches });
+    expect(p.displayName).toBe('Neha');
+    expect(p.primary).toBe('phonetics');
+    expect(p.expertise).toEqual(['phonetics']);
+    expect(p.specialisations).toEqual(['jolly phonics']);
+    expect(p.batchExpertise).toEqual({ n1: 'phonetics' });
+    expect(p.coachType).toBe('independent');
+    expect(p.avatar).toEqual({ style: 'neutral', prop: 'letter-card' });
+    expect(p.themeKey).toBe('lavender');
+    expect(p.language).toBe('en');
+    expect(p.provenance.expertise).toBe('inferred');
+  });
+  it('no name and an unknown batch still gives a complete persona (V4P-W0-07)', () => {
+    const p = derivePersona({ profileName: null, batches: [batch('x', 'Batch A')] });
+    expect(p.displayName).toBe('');
+    expect(p.primary).toBe('general');
+    expect(p.themeKey).toBe('gold');
+    expect(p.avatar.style).toBe('neutral');
+  });
+  it('no batches at all → general, nothing breaks', () => {
+    const p = derivePersona({ profileName: 'Ravi', batches: [] });
+    expect(p.expertise).toEqual(['general']);
+    expect(p.primary).toBe('general');
+  });
+  it('several subjects: primary has most active batches (V4P-W0-06, 1.04)', () => {
+    const p = derivePersona({ profileName: 'Kavya', batches: [batch('p', 'Phonics A'), batch('d1', 'Drawing A'), batch('d2', 'Art club')] });
+    expect(p.expertise).toEqual(['drawing', 'phonetics']);
+    expect(p.primary).toBe('drawing');
+    expect(p.batchExpertise).toEqual({ p: 'phonetics', d1: 'drawing', d2: 'drawing' });
+  });
+  it('a tie goes to the earliest batch', () => {
+    expect(derivePersona({ batches: [batch('g', 'Kids gym'), batch('d', 'Drawing')] }).primary).toBe('gymnastics');
+  });
+  it('archived batches do not count', () => {
+    const p = derivePersona({ batches: [batch('d', 'Drawing', '2026-01-01T00:00:00Z'), batch('g', 'Kids gym')] });
+    expect(p.expertise).toEqual(['gymnastics']);
+  });
+  it('profile activity text counts when batch names are generic', () => {
+    expect(derivePersona({ activityText: 'I teach watercolour painting', batches: [batch('x', 'Batch A')] }).primary).toBe('drawing');
+  });
+  it('coach type from role and staff (1.05)', () => {
+    expect(derivePersona({ batches: ananya.batches, role: 'owner', hasStaff: true }).coachType).toBe('academy_owner');
+    expect(derivePersona({ batches: ananya.batches, role: 'coach' }).coachType).toBe('academy_employed');
+    expect(derivePersona({ batches: ananya.batches, role: 'owner' }).coachType).toBe('independent');
+  });
+  it('theme and prop follow the pack (drawing peach brush, gymnastics mint cone)', () => {
+    expect(derivePersona({ batches: ananya.batches })).toMatchObject({ themeKey: 'peach', avatar: { prop: 'brush' } });
+    expect(derivePersona({ batches: arjun.batches })).toMatchObject({ themeKey: 'mint', avatar: { prop: 'balance-beam' } });
+  });
+  it('declared overrides win and are marked declared (1.01, 1.10)', () => {
+    const p = derivePersona({ profileName: 'Ananya Rao', batches: ananya.batches, overrides: { displayName: 'Ananya Ma\'am', avatar: { style: 'female', prop: 'palette' }, themeKey: 'rose' } });
+    expect(p.displayName).toBe('Ananya Ma\'am');
+    expect(p.avatar).toEqual({ style: 'female', prop: 'palette' });
+    expect(p.themeKey).toBe('rose');
+    expect(p.provenance).toMatchObject({ displayName: 'declared', avatar: 'declared', themeKey: 'declared', expertise: 'inferred' });
+  });
+  it('display name is trimmed to 40 characters', () => {
+    expect(derivePersona({ profileName: 'A'.repeat(60), batches: [] }).displayName).toHaveLength(40);
+  });
+  it('avatar style never changes the theme (no gender-based styling)', () => {
+    const female = derivePersona({ batches: ananya.batches, overrides: { avatar: { style: 'female', prop: 'brush' } } });
+    const male = derivePersona({ batches: ananya.batches, overrides: { avatar: { style: 'male', prop: 'brush' } } });
+    expect(female.themeKey).toBe(male.themeKey);
+  });
+});
