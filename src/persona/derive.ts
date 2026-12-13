@@ -1,4 +1,5 @@
 // Requirements 1.01, 1.04–1.06, 1.10 (docs/product/coach-v4plus/03-MODULE-SPECS.md, module M1).
+// D-V4P-14: an admin manages someone else's academy, so counts as academy-employed.
 // The persona is derived from what the coach already gave us; nothing is a required form. Declared overrides win.
 import { classifyExpertise, getPack, type AccentKey, type PackCode } from '../curriculum';
 
@@ -41,7 +42,7 @@ export function derivePersona(input: PersonaInput): Persona {
   const o = input.overrides ?? {};
   const primary = o.primary && expertise.includes(o.primary) ? o.primary : expertise[0];
   const pack = getPack(primary);
-  const coachType: CoachType = input.role === 'coach' || input.role === 'assistant' ? 'academy_employed' : input.role === 'owner' && input.hasStaff ? 'academy_owner' : 'independent';
+  const coachType: CoachType = input.role === 'coach' || input.role === 'assistant' || input.role === 'admin' ? 'academy_employed' : input.role === 'owner' && input.hasStaff ? 'academy_owner' : 'independent';
   return {
     displayName: (o.displayName ?? firstName(input.profileName)).trim().slice(0, 40),
     expertise, primary, specialisations, batchExpertise,
