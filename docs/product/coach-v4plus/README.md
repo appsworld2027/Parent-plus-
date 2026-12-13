@@ -1,0 +1,15 @@
+# Coach Plus V4+ (my personalised coaching space) — start here
+
+Root branch: `v4plus/development` (parent `MM/development`). Status: P0 in progress (see `docs/product/SESSION_STATE.md`, section "V4+").
+
+| Read | What it gives you |
+|---|---|
+| [01-PRD.md](01-PRD.md) | Problem, principles, users, scope mapped to the existing build, honesty fixes, metrics |
+| [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md) | Branch tree, phases P0–P5, gate evidence |
+| [03-MODULE-SPECS.md](03-MODULE-SPECS.md) | All 173 requirements with acceptance criteria and phase |
+| [04-EXPERTISE-PACKS.md](04-EXPERTISE-PACKS.md) | Pack schema, guards, the twelve packs |
+| [05-DECISIONS.md](05-DECISIONS.md) | Provisional and founder decisions |
+| [ACCEPTANCE.md](ACCEPTANCE.md), [SCENARIOS.csv](SCENARIOS.csv) | Contract and scenarios for the wave in progress |
+| [../../engineering/coach-v4plus/ARCHITECTURE.md](../../engineering/coach-v4plus/ARCHITECTURE.md) | Layers, modules, data model, algorithms, flag |
+| [../../engineering/coach-v4plus/BUILD-PLAN.md](../../engineering/coach-v4plus/BUILD-PLAN.md) | Waves, tasks, owned files, tests, next-session prompt |
+Inputs used (13 Dec 2026): founder's V4+ master list (16 modules, 173 requirements), "personalised coaching experience" design concept (V4 palette, inspiration, connected journeys, lightweight FAQ), three concept boards (Drawing/Phonetics/Gymnastics Today; Coach Raj and Coach Rahul football boards), the V4 prototype and PM pack in this repository.

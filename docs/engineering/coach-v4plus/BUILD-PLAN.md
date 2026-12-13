@@ -1,0 +1,55 @@
+# Coach Plus V4+ — Build plan (the file Claude Code executes)
+
+Status: AI-drafted 13 Dec 2026, an approved plan for execution under AGENTS.md A5 (wave files are approved plans; do not re-plan). Read first: AGENTS.md, `docs/product/SESSION_STATE.md` (V4+ section), [ARCHITECTURE.md](ARCHITECTURE.md), the module rows in [03-MODULE-SPECS.md](../../product/coach-v4plus/03-MODULE-SPECS.md).
+
+## 1. How every task runs
+1. Branch from current `v4plus/development` as `v4plus/w<N>-<short>`; record it in `docs/product/coach-build/BRANCH_REGISTER.md` (lane L9).
+2. Write the failing test named in the task; run it; see it fail for the right reason.
+3. Implement the smallest change; run the test; then `npm run check`.
+4. Component tests for UI; Playwright spec in `testing/v4plus/e2e/` for journeys (flag on).
+5. PR into `v4plus/development`; fresh independent reviewer checks the diff against the acceptance rows; merge; re-run `npm run check` on the root; update `docs/product/SESSION_STATE.md` V4+ section.
+6. Status words: PASS, FAIL, BLOCKED, NOT APPLICABLE, NOT RUN.
+
+## 2. Waves
+### W0 — Foundations engines (P0) · branch `v4plus/w0-foundation`
+| Task | Files (owned) | Tests | Done when |
+|---|---|---|---|
+| W0.1 Docs set | `docs/product/coach-v4plus/**`, `docs/engineering/coach-v4plus/**` | `npm run check:docs` | 0 problems |
+| W0.2 Pack types, registry, guards | `src/expertise/types.ts`, `registry.ts`, `guards.ts` | `tests/v4plus/expertise-packs.test.ts` | guards reject banned words, contact, unsafe physical activity |
+| W0.3 Launch packs | `src/expertise/packs/{drawing,phonetics,gymnastics,general}.ts` | same | each pack passes all guards and minimum content |
+| W0.4 Classifier | `src/expertise/classify.ts` | `tests/v4plus/expertise-classifier.test.ts` (≥ 40 cases) | 1.02–1.04 |
+| W0.5 Persona derivation | `src/persona/derive.ts` | `tests/v4plus/persona.test.ts` | 1.01, 1.05, 1.06 |
+| W0.6 Weekly pattern + schedule observations | `src/insights/pattern.ts`, `schedule.ts` | `tests/v4plus/schedule-insights.test.ts` | 4.01–4.06, 4.08, 4.09, 4.11 |
+| W0.7 Glance | `src/insights/glance.ts` | `tests/v4plus/glance.test.ts` | 5.01–5.04 incl. 9 / 39 / 468 |
+| W0.8 Next session | `src/teaching/nextSession.ts` | `tests/v4plus/next-session.test.ts` | 11.01 |
+| W0.9 Persona migration (candidate) | `supabase/candidates/20261213_1800_coach_persona.sql` | `tests/v4plus/coach-persona-db.test.ts` (PGlite) | owner-only RLS proven; anon denied |
+
+### W1 — Aha moment engines (P1) · branch `v4plus/w1-teaching`
+W1.1 Planner (`src/teaching/planner.ts`, 11.02–11.09, 11.11) · W1.2 Try This (`tryThis.ts`, 12.01–12.08) · W1.3 Roadmap (`roadmap.ts`, 13.01–13.07) · W1.4 Theme and hero copy (`src/identity/theme.ts`, `copy.ts`, 2.01, 2.04–2.07, 2.10, contrast test) · W1.5 Feed composer (`src/today/discovery/feed.ts`, 3.01–3.14 rules incl. operational priority and dismissals) · W1.6 Flag (`src/space/flag.ts`).
+
+### W2 — Aha moment UI (P1) · branch `v4plus/w2-today`
+W2.1 Avatar library (`src/identity/avatars/*.tsx`, 3 styles × launch props) · W2.2 `PersonalHero`, `NextClassCard`, `TryThisCard`, `RoadmapTeaser`, `PageTeaser`, `GlanceCard`, `ObservationsCard` (`src/today/discovery/`) · W2.3 Mount in `TodayTop.tsx` behind the flag · W2.4 Studios: plan screen, Try This screen, roadmap screen, insights screen (`src/space/`) · W2.5 Persona settings (1.10, 2.08) · W2.6 Services: persona, saved items, session plans (+ migrations 1810, 1820) · W2.7 Teaching path bridge (13.08) · W2.8 Page draft prefill (8.01, 8.04, 8.10, 8.11) · W2.9 Playwright `testing/v4plus/e2e/first-batch-aha.spec.ts` for Ananya, Neha, Arjun · W2.10 M15 audit row per item.
+
+### W3 — Identity and connections (P2) · branch `v4plus/w3-identity`
+W3.1 Page v2 fields + `public_coach_page_v2` (migration 1830) · W3.2 Public page redesign with theme, programmes, timings · W3.3 FAQ engine + editor + public chips (migration 1840) · W3.4 QR + round-trip test · W3.5 Asset templates (card, DP, group icon, welcome, status, poster) + PNG export · W3.6 Brochure PDF and welcome kit · W3.7 Sharing studio + share messages · W3.8 Enquiry wiring to visitor requests · W3.9 Playwright: publish → open as guest → ask FAQ → send request → coach inbox.
+
+### W4 — Long-term intelligence (P3) · branch `v4plus/w4-possibilities`
+Opportunities + free windows (M6), simulator + saved scenarios (M7), preference learning (1.08), continuity (11.12, 13.09), replacement slots and scenario preview (4.07, 4.10), progressive dashboard (5.07–5.09), feedback chips and home practice (M14), batch templates (15.08).
+
+### W5 — Packs, language, hardening (P4) · branch `v4plus/w5-packs`
+Nine packs (football, dance, music, chess, maths, storytelling, yoga, handwriting, tuition); Hindi strings for P1 surfaces (1.09); analytics (16.11); performance test on 20-batch fixture; axe on V4+ screens; privacy sweep of every outbound string; webpage aggregates (10.14).
+
+### W6 — Integration (P5)
+Sync `MM/development` into the root; full `npm run check` + Playwright; PR `v4plus/development` → `MM/development`; Vercel preview; founder test rows (`<!-- feature:coach-v4plus -->`).
+
+## 3. Parallel lanes (when sessions are available)
+W1 engines and W3.3/W3.4 engines touch disjoint files and may run in parallel. UI waves W2 and W3 share `App.tsx` and `TodayTop.tsx`: one at a time. At most ten active branches in the repository (BRANCH_MANAGEMENT.md).
+
+## 4. Paste prompt for the next Claude Code session
+```
+Read AGENTS.md, docs/product/SESSION_STATE.md (section "V4+"), docs/engineering/coach-v4plus/BUILD-PLAN.md.
+Continue Coach Plus V4+ on the root branch v4plus/development (parent MM/development).
+Take the first wave in BUILD-PLAN section 2 whose tasks are not PASS in SESSION_STATE, branch v4plus/w<N>-<short> from v4plus/development,
+build test-first, run npm run check, open a PR into v4plus/development, get a fresh independent review, merge, update SESSION_STATE, continue with the next wave.
+Do not edit e2e/acceptance/**. Fictional data only. No paid services.
+```
