@@ -9,6 +9,7 @@ Root branch: `v4plus/development` (parent `MM/development`). Status: P0 in progr
 | [03-MODULE-SPECS.md](03-MODULE-SPECS.md) | All 173 requirements with acceptance criteria and phase |
 | [04-EXPERTISE-PACKS.md](04-EXPERTISE-PACKS.md) | Pack schema, guards, the twelve packs |
 | [05-DECISIONS.md](05-DECISIONS.md) | Provisional and founder decisions |
+| [sources/](sources/README.md) | The founder's four source documents and three concept boards, verbatim |
 | [ACCEPTANCE.md](ACCEPTANCE.md), [SCENARIOS.csv](SCENARIOS.csv) | Contract and scenarios for the wave in progress |
 | [../../engineering/coach-v4plus/ARCHITECTURE.md](../../engineering/coach-v4plus/ARCHITECTURE.md) | Layers, modules, data model, algorithms, flag |
 | [../../engineering/coach-v4plus/MODULE-MAP.md](../../engineering/coach-v4plus/MODULE-MAP.md) | 32 logical capability modules mapped to existing code and V4+ waves |
