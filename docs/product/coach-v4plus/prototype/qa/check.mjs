@@ -18,7 +18,7 @@ for (let p = 0; p < 6; p++) {
       await pg.evaluate(r => document.querySelector(`#index button[data-go="${r}"]`).click(), r);
       screens++;
       const t = await pg.textContent('#right');
-      if (/Something went wrong|undefined|NaN|\[object Object\]/.test(t)) broken.push(`${p}/${st}/${r}: ${(t.match(/.{0,40}(Something went wrong|undefined|NaN|\[object Object\]).{0,40}/)||[''])[0]}`);
+      if (/Something went wrong|undefined|NaN|\[object Object\]|twice times|\b1 (classes|batches|hours|students)\b/.test(t)) broken.push(`${p}/${st}/${r}: ${(t.match(/.{0,40}(Something went wrong|undefined|NaN|\[object Object\]).{0,40}/)||[''])[0]}`);
     }
   }
 }

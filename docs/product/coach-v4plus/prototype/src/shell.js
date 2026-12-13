@@ -17,27 +17,31 @@ function render(){const l=$('left'),r=$('right'),ls=l.querySelector('.phonebody'
  const p=pack(s);$('quick').innerHTML=[['Subject','subjectLabel',PACK_ORDER.map(k=>PACKS[k].subject)],['Specialisation','spec',p.specs],['Teaching style','style',Object.keys(STYLES)],['Avatar','gender',['female','male','neutral']],['Skin tone','skin',Object.keys(SKINS)],['Coach type','role',COACH_TYPES],['Language','lang',['en','hi']],['Also teaches','pack2',['',...PACK_ORDER.filter(k=>k!==s.pack)]]].map(([l,k,vals])=>`<label class="small">${l}<select class="select" data-quick="${k}">${vals.map(v=>`<option ${s[k]===v?'selected':''} value="${esc(v)}">${v===''?'Nothing else':PACKS[v]&&k==='pack2'?PACKS[v].subject:LABELS[v]||v}</option>`).join('')}</select></label>`).join('');
  $('panels').innerHTML=enginePanel()+archPanel();
  $('trail').innerHTML=`<b style="color:#f9fbfd">${esc(s.name)} · ${esc(p.subject)}${s.spec&&!s.spec.startsWith('General')?' ('+esc(s.spec)+')':''} · ${esc(s.style)} · ${esc(s.role)}</b> &nbsp;/&nbsp; ${stages.find(x=>x[0]===s.stage)?.[1]||s.stage} &nbsp;/&nbsp; ${titles[left]}${right?' → '+titles[right]:''}<br><span style="font-size:11px">${s.batch?s.times.length+' batches · '+s.days.join('/'):'No batches'} · ${s.students.length} students · ${s.course?'Course confirmed':'Course optional'} · ${s.published?'Published page (demo, unlisted)':'Private page draft'} · theme ${esc(s.theme)} · ${s.lang==='hi'?'Hindi':'English'}</span>`}
-function open(r,lane='left'){if(!titles[r])return;logApi(r);if(lane==='left'){right=r;history=[]}else{if(right!==r)history.push(right);right=r}render()}
+function open(r,lane='left'){if(!titles[r])return;if(r!=='public')s.previewDraft=false;logApi(r);if(lane==='left'){right=r;history=[]}else{if(right!==r)history.push(right);right=r}render()}
 function commit(r){if(left!==r)leftHistory.push(left);left=r;right=null;history=[];render()}
 function toast(t){document.querySelector('.toast')?.remove();const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');el.textContent=t;document.body.append(el);setTimeout(()=>el.remove(),2600)}
 function setPack(k,src='declared'){s.pack=k;s.planApproved=false;s.planAlt=0;s.weeks=null;s.roadmapApproved=false;if(s.pack2===k)s.pack2='';s.packSrc=src;const P=PACKS[k];s.subjectLabel=P.subject;if(s.themeSrc!=='declared')s.theme=P.color;if(!P.specs.includes(s.spec)){s.spec=P.specs[0];s.specSrc='inferred'}if(P.physical&&s.dur===60&&!s.durSet)s.dur=45;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.assetsStale=s.published}
 function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s&&s._custom?{...s}:null;s=fresh();if(keep)['name','pack','pack2','spec','role','gender','skin','style','age','mode','lang','theme','packSrc','specSrc','styleSrc','themeSrc','avatarSrc','dur'].forEach(k=>s[k]=keep[k]),s._custom=true;s.subjectLabel=pack(s).subject;s.durLabel=String(s.dur);s.planDurLabel=String(s.dur);s.ideaMinLabel='30';
+ if(!keep&&['welcome','profile'].includes(stage))s.gender='neutral'; // 1.01: avatar presentation is neutral until the coach chooses
  s.stage=stage;left=stage==='welcome'?'welcome':stage==='profile'?'profile':'today';right=null;history=[];leftHistory=[];trace=[];
  if(!['welcome','profile','studentsOnly'].includes(stage))s.batch=true;
  if(['studentsOnly','combined','courseReady','live','after','feedbackReady','published','regular','lapsed'].includes(stage))s.students=['Aarav','Riya','Kabir','Meera'];
  if(s.batch&&s.students.length&&stage!=='combined')s.assigned=[...s.students];
- if(['courseOnly','courseReady','live','after','feedbackReady','published','regular','lapsed'].includes(stage)){s.course=true;s.prep=pack(s).topic;s.planApproved=true}
+ if(['courseOnly','courseReady','live','after','feedbackReady','published','regular','lapsed'].includes(stage)){s.course=true;s.planApproved=true;s.prep=Domain.plan(s).title}
  if(stage==='live')s.status='live';
  if(['after','feedbackReady','published','regular','lapsed'].includes(stage)){s.status='done';s.notes=`Aarav joined in confidently with today’s ${pack(s).subject.toLowerCase()} activity.`}
  if(['feedbackReady','published','regular','lapsed'].includes(stage)){s.attendance={Aarav:'Present',Riya:'Present',Kabir:'Absent',Meera:'Present'};s.invite=true;s.feedback='Aarav joined in confidently today. Keep encouraging small steps at home.'}
- if(['published','regular'].includes(stage)){s.published=true;s.venue=s.venue||'Indiranagar, Bengaluru';s.bio=`I teach ${pack(s).subject.toLowerCase()} for ${(s.age||'children').toLowerCase()}. ${STYLES[s.style].sub}`;s.roadmapApproved=true}
+ if(['published','regular'].includes(stage)){s.published=true;s.venue=s.venue||'Indiranagar, Bengaluru';s.bio='';s.roadmapApproved=true;s.pub=Domain.pageDraft(s)}
  if(stage==='published'){s.enquiry=true;s.parentName='Fictional parent';s.enquiryText='Interested in the 5 PM batch.';s.status='scheduled'}
  if(stage==='regular'){s.sent=true;s.status='scheduled';s.saved=[s.pack+'-0'];s.celebrated=true}
  if(stage==='lapsed'){s.status='scheduled';s.celebrated=true}
  if(stage!=='first')s.celebrated=true;render()}
 function updateStage(){if(s.batch&&s.students.length)s.stage=s.course?'courseReady':'combined';else if(s.batch)s.stage=s.course?'courseOnly':'first';else if(s.students.length)s.stage='studentsOnly';else s.stage='profile'}
 function handle(a,lane){const p=pack(s);switch(a){
- case'verify':s.stage='profile';open($('entry').value==='return'?'today':'profile',lane);break;
+ case'verify':if($('entry').value==='return'){snapshot('regular');break}s.stage='profile';open('profile',lane);break;
+ case'returnIn':snapshot('regular');break;
+ case'classify':{const k=Domain.classify(s.describe||'');if(k==='general'){toast('We could not tell the subject. Pick it below; nothing is guessed.');break}setPack(k,'declared');const sp=PACKS[k].specs.find(x=>String(s.describe).toLowerCase().includes(x.toLowerCase().split(/[ (]/)[0]));if(sp){s.spec=sp;s.specSrc='declared'}toast(`Found: ${PACKS[k].subject}${sp?' · '+sp:''}. Change it any time.`);render();break}
+ case'previewDraft':s.previewDraft=true;open('public',lane);s.previewDraft=true;render();break;
  case'addTime':{const v=s.times.at(-1)||'15:00',h=(Number(v.slice(0,2))+1)%24;s.times.push(pad(h)+v.slice(2));render();break}
  case'makeBatch':{Analytics.track('batch_created',s);if(!s.days.length||!s.times.length){toast('Choose days and timings first.');break}const m=s.times.map(toMin).sort((a,b)=>a-b);if(m.some((v,i)=>i>0&&v-m[i-1]<s.dur)){toast('Two batch timings overlap. Please adjust.');break}s.times.sort();s.batch=true;s.celebrated=false;updateStage();open('batchDone',lane);break}
  case'home':commit('today');break;
@@ -54,7 +58,7 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'dismissIdea':{const t=Domain.tryThis(s);if(t)s.notRelevant.push(t.id);s.dismissed.tryThis=true;toast('You’ll see fewer ideas like this for 30 days');commit('today');break}
  case'resetIdeas':s.notRelevant=[];s.dismissed={};s.ideaMinutes=30;s.ideaMinLabel='30';render();toast('Discovery preferences reset');break;
  case'approveRoadmap':s.roadmapApproved=true;s.course=true;toast('Roadmap approved as teaching path version 1');render();break;
- case'publish':{Analytics.track('page_publish_tapped',s);const e=Domain.guard(s.bio||'',s.students)||Domain.guard(s.venue||'',s.students);if(e){toast(e);break}s.published=true;s.assetsStale=false;open('public',lane);toast('Published in this demo only (unlisted link)');break}
+ case'publish':{Analytics.track('page_publish_tapped',s);const e=Domain.pageErrors(s),k=Object.keys(e);if(k.length){toast(e[k[0]]+' Nothing was published.');render();break}const was=s.published;s.pub=Domain.pageDraft(s);s.published=true;s.assetsStale=false;s.previewDraft=false;open('public',lane);toast(was?'Changes published (demo, unlisted link)':'Published in this demo only (unlisted link)');break}
  case'unpublish':s.published=false;render();toast('Page unpublished');break;
  case'shareAsset':if(!s.published&&!academyCoach()){toast('Publish your page before sharing a live link.');open('pageEdit',lane)}else toast('Share preview only. Nothing sent.');break;
  case'copyMsg':toast('Copied (demo)');break;
@@ -73,7 +77,7 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'draftFeedback':if(!s.notes.trim()){toast('Add a real observation first.');break}s.feedback=s.notes;render();break;
  case'shareFeedback':if(!s.invite){toast('Confirm an authorised parent connection before sharing.');open('connect',lane);break}if(!s.feedback.trim()){toast('Write feedback before sharing.');break}s.sent=true;s.stage='regular';open('sent',lane);toast('Delivered privately in Parent Plus (simulated)');break;
  case'regular':s.stage='regular';s.status='scheduled';commit('today');break;
- case'resetPersona':{const keepName=s.name;const was=pi;s.themeSrc=s.avatarSrc=s.styleSrc=undefined;const P0=PERSONAS[was]||PERSONAS[0];Object.assign(s,{gender:P0.gender,skin:P0.skin,style:P0.style,lang:P0.lang,theme:pack(s).color,name:keepName});toast('Reset to suggested');render();break}
+ case'resetPersona':{const keepName=s.name;const was=pi;s.themeSrc=s.avatarSrc=s.styleSrc=undefined;const P0=PERSONAS[was]||PERSONAS[0];Object.assign(s,{gender:'neutral',skin:P0.skin,style:P0.style,lang:P0.lang,theme:pack(s).color,name:keepName});toast('Reset to suggested');render();break}
  case'v4look':s.v4look=!s.v4look;if(s.v4look){s.prevTheme=s.theme;s.theme='#3abeff'}else s.theme=s.prevTheme||pack(s).color;toast(s.v4look?'Original V4 look: no personalised artwork or accent':'Personalised look restored');render();break;
  case'saveFaq':Analytics.track('faq_updated',s);toast('Answers saved. Parents see them on your page.');render();break;
  case'applyPreview':s.times=Domain.preview(s,10).moved;toast('Timings updated (demo). Families hear only if you send a notice.');render();break;
@@ -81,7 +85,7 @@ function handle(a,lane){const p=pack(s);switch(a){
  case'reschedule':toast('Proposed change saved. Families are told only when you send a notice.');open('schedule',lane);break;
  case'cancelDay':s.cancelled=['2026-12-16'];toast('Wednesday 16 Dec cancelled (demo)');open('observations',lane);break;
  case'back':if(lane==='right'){right=history.pop()||null;render()}else{left=leftHistory.pop()||(s.stage==='welcome'||s.stage==='profile'?'welcome':'today');right=null;history=[];render()}break;}}
-function setValue(k,v,src){if(k==='qrStyle'){s.qrStyle=v;s.qrBranded=v==='Branded';return}if(k==='spec'){s.planApproved=false;s.weeks=null}if(k==='subjectLabel'){const key=PACK_ORDER.find(x=>PACKS[x].subject===v);if(key)setPack(key,src||'declared');return}
+function setValue(k,v,src){if(k==='qrStyle'){s.qrStyle=v;s.qrBranded=v==='Branded';return}if(k==='planBatch'){s.planBatch=Number(v);s.planAlt=0;return}if(k==='role'){s.role=v;s.mode=Domain.mode(s)||s.mode;s.assetsStale=s.published;return}if(k==='spec'){s.planApproved=false;s.weeks=null}if(k==='subjectLabel'){const key=PACK_ORDER.find(x=>PACKS[x].subject===v);if(key)setPack(key,src||'declared');return}
  if(k==='durLabel'){s.dur=Number(v);s.durSet=true;s.durLabel=v;s.planDurLabel=v;return}if(k==='planDurLabel'){s.planDur=Number(v);s.planDurLabel=v;return}if(k==='ideaMinLabel'){s.ideaMinutes=Number(v);s.ideaMinLabel=v;return}
  s[k]=v;if(src){if(k==='theme')s.themeSrc=src;if(k==='gender'||k==='skin')s.avatarSrc=src;if(k==='style')s.styleSrc=src;if(k==='spec')s.specSrc=src}if(['name','gender','skin','theme','spec','style','lang'].includes(k)&&s.published)s.assetsStale=true}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const lane=b.closest('#right')?'right':'left',d=b.dataset;
@@ -106,17 +110,17 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.skill){s.notes=(s.notes?s.notes+' · ':'')+d.skill;render();return}
  if(d.fbchip){s.feedback=(s.feedback?s.feedback+' ':'')+`${d.fbchip}:`;render();return}
  if(d.mark){const[id,x]=d.mark.split('|');const key=id+x;s.marks=s.marks.includes(key)?s.marks.filter(m=>m!==key):[...s.marks,key];if(x==='Not relevant'&&!s.notRelevant.includes(id))s.notRelevant.push(id);render();return}});
-document.addEventListener('input',e=>{const d=e.target.dataset;if(d.faqc){s.faqCustom[d.faqc]=e.target.value}if(d.range==='saveMin'){s.saveMin=Number(e.target.value);const w=Domain.weekly(s);document.querySelectorAll('[id="v-saveMin"]').forEach(x=>x.textContent=s.saveMin);document.querySelectorAll('[id="saveOut"]').forEach(x=>x.textContent=`About ${Math.round(w.weekly*s.saveMin/6)/10} hours a week, by your estimate.`);return}if(d.field){s[d.field]=e.target.value;if(['bio','venue','name'].includes(d.field)&&s.published)s.assetsStale=true}if(d.time!==undefined)s.times[Number(d.time)]=e.target.value;if(d.week!==undefined){s.weeks??=[...pack(s).weeks];s.weeks[Number(d.week)]=e.target.value}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.faqc){s.faqCustom[d.faqc]=e.target.value}if(d.range==='saveMin'){s.saveMin=Number(e.target.value);const w=Domain.weekly(s);document.querySelectorAll('[id="v-saveMin"]').forEach(x=>x.textContent=s.saveMin);document.querySelectorAll('[id="saveOut"]').forEach(x=>x.textContent=`About ${Math.round(w.weekly*s.saveMin/6)/10} hours a week, by your estimate.`);return}if(d.field){s[d.field]=e.target.value;if(['bio','venue','name'].includes(d.field)&&s.published)s.assetsStale=true}if(d.time!==undefined)s.times[Number(d.time)]=e.target.value;if(d.stagein!==undefined){const b=s.planBatch??Domain.nextBatch(s);s.stageEdits??={};s.stageEdits[`${b}:${d.stagein}`]=e.target.value}if(d.week!==undefined){s.weeks??=Domain.weeks(s);s.weeks[Number(d.week)]=e.target.value}
  if(d.range){s[d.range]=Number(e.target.value);const r=Domain.simulate(s);document.querySelectorAll('[id="v-'+d.range+'"]').forEach(x=>x.textContent=s[d.range]);document.querySelectorAll('[id="revenue"]').forEach(x=>x.textContent='₹'+r.gross.toLocaleString('en-IN'));document.querySelectorAll('[id="capacity"]').forEach(x=>x.textContent=`${r.enr} potential enrolments · ₹${r.annual.toLocaleString('en-IN')} a year`)}});
-document.addEventListener('change',e=>{const d=e.target.dataset;if(d.assign)s.assigned=e.target.checked?[...new Set([...s.assigned,d.assign])]:s.assigned.filter(x=>x!==d.assign);if(d.toggle){s[d.toggle]=e.target.checked;render()}if(d.field==='selected'||d.field==='pack2'){render()}if(d.quick){s._custom=true;setValue(d.quick,e.target.value,'declared');render()}if(d.range)render()});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.assign)s.assigned=e.target.checked?[...new Set([...s.assigned,d.assign])]:s.assigned.filter(x=>x!==d.assign);if(d.toggle){s[d.toggle]=e.target.checked;render()}if(d.showbatch!==undefined){const i=Number(d.showbatch),h=(s.hiddenBatches||[]).filter(x=>x!==i);s.hiddenBatches=e.target.checked?h:[...h,i];render()}if(d.field==='selected'||d.field==='pack2'){render()}if(d.quick){s._custom=true;setValue(d.quick,e.target.value,'declared');render()}if(d.range)render()});
 $('frtoggle').onclick=()=>{review=!review;$('main').classList.toggle('review',review);$('frtoggle').textContent='FR notes: '+(review?'On':'Off')};
 $('archtoggle').onclick=()=>{archOn=!archOn;$('archtoggle').textContent='Architecture: '+(archOn?'On':'Off');render()};
 $('enginetoggle').onclick=()=>{engineOn=!engineOn;$('enginetoggle').textContent='Engine: '+(engineOn?'On':'Off');render()};
 $('promote').onclick=()=>{if(right){leftHistory.push(left,...history.filter(Boolean));left=right;right=null;history=[];render()}};
-$('reset').onclick=()=>{s._custom=false;snapshot($('entry').value==='return'?'regular':'welcome');toast('Journey restarted for '+s.name)};
+$('reset').onclick=()=>{s._custom=false;snapshot('welcome');toast('Journey restarted for '+s.name)};
 $('persona').innerHTML=PERSONAS.map((x,i)=>`<option value="${i}">${x.name} · ${PACKS[x.pack].subject} · ${x.role}</option>`).join('');
 $('persona').onchange=()=>{const st=s.stage;pi=Number($('persona').value);s._custom=false;snapshot(st)};
-$('entry').onchange=()=>snapshot($('entry').value==='return'?'regular':'welcome');
+$('entry').onchange=()=>snapshot('welcome');
 $('index').innerHTML=Object.entries(titles).map(([r,t])=>`<button class="stage" data-go="${r}">${t}</button>`).join('');
 $('principles').innerHTML=PRINCIPLES.map(x=>`<li>${x}</li>`).join('');
 s=fresh();snapshot('first');open('plan');
