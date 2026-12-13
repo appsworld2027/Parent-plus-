@@ -46,7 +46,8 @@ Nine packs (football, dance, music, chess, maths, storytelling, yoga, handwritin
 ### W6 — Integration (P5)
 Sync `MM/development` into the root; full `npm run check` + Playwright; PR `v4plus/development` → `MM/development`; Vercel preview; founder test rows (`<!-- feature:coach-v4plus -->`).
 
-## 3. Parallel lanes (when sessions are available)
+## 3. Parallel lanes (founder 13 Dec: orchestrated inside one Claude Code session; no scheduled tasks)
+The Claude Code session is the orchestrator. Parallel lanes and independent reviews run as subagents (Agent tool) with disjoint files; the orchestrator merges one PR at a time. On a session switch, write the handover into SESSION_STATE.md and give the founder the paste prompt below.
 W1 engines and W3.3/W3.4 engines touch disjoint files and may run in parallel. UI waves W2 and W3 share `App.tsx` and `TodayTop.tsx`: one at a time. At most ten active branches in the repository (BRANCH_MANAGEMENT.md).
 
 ## 4. Paste prompt for the next Claude Code session
