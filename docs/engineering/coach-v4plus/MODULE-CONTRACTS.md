@@ -368,8 +368,8 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 // Exists (src/coachpage/page.ts): validatePage, publishBlockers, publicView, looksLikeContact, shareMessage
 // Exists (RPC): save_coach_page, publish_coach_page, unpublish_coach_page, get_my_coach_page; anon: get_shared_coach_page(token)
 // New (W2.8): draftFromPersona(persona: Persona, pack: ExpertisePack): PageValues   // prefill, never invented facts
-// New (W3.1): publish(client): Promise<{ ok: true; version: number } | { ok: false; fieldErrors: Record<string, string> }>  // all-or-nothing
-// New (W3.1): validatePublic(text: string, ctx: { learnerTokens: string[]; coachIdentity: string }): string | null  // one validator, every public field
+// New (W3.0): publish(client): Promise<{ ok: true; version: number } | { ok: false; fieldErrors: Record<string, string> }>  // all-or-nothing
+// New (W3.0): validatePublic(text: string, ctx: { learnerTokens: string[]; coachIdentity: string }): string | null  // one validator, every public field
 ```
 4. **Consumers**: guests (public page), Content & Knowledge (31, FAQ answers from published fields), Creative (22), Sharing (23), Trial & Admissions (8).
 5. **Code**: `src/coachpage/*`, `src/provider/listing.ts`, `src/provider/ListingScreen.tsx`.
