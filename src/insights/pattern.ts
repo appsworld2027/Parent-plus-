@@ -22,9 +22,9 @@ export function listWords(items: string[]): string {
 }
 
 // Upcoming, live sessions of active batches inside the window.
-export function upcoming({ batches, sessions, now }: ScheduleInput): ClassSession[] {
+export function upcoming({ batches, sessions, now }: ScheduleInput, days = WINDOW_DAYS): ClassSession[] {
   const active = new Set(batches.filter(b => !b.archived_at).map(b => b.id));
-  const from = now.getTime(), to = from + WINDOW_DAYS * 86_400_000;
+  const from = now.getTime(), to = from + days * 86_400_000;
   return sessions.filter(s => active.has(s.batch_id) && s.status !== 'cancelled' && Date.parse(s.starts_at) > from && Date.parse(s.starts_at) <= to);
 }
 
@@ -45,5 +45,19 @@ export function weeklySlots(input: ScheduleInput): Slot[] {
     .filter(g => g.n >= Math.min(2, perBatch.get(g.batchId) ?? 1))
     .map(({ n: _n, ...slot }) => slot)
     .sort((a, b) => (order.get(a.batchId)! - order.get(b.batchId)!) || mondayFirst(a.weekday, b.weekday) || a.time.localeCompare(b.time));
+}
+// Classes a week per batch: occurrences over the weeks they span (a fortnightly batch that alternates Saturday and
+// Sunday has two slots but one class a week). Never more than the batch's slot count, never less than one.
+export function batchWeeklyRate(input: ScheduleInput, slots: Slot[] = weeklySlots(input)): Map<string, number> {
+  const seen = new Map<string, number[]>();
+  for (const s of upcoming(input)) seen.set(s.batch_id, [...(seen.get(s.batch_id) ?? []), Date.parse(s.starts_at)]);
+  const out = new Map<string, number>();
+  for (const [id, times] of seen) {
+    const own = slots.filter(s => s.batchId === id).length;
+    if (!own) continue;
+    const weeks = Math.max(1, Math.ceil((Math.max(...times) - Math.min(...times) + 86_400_000) / (7 * 86_400_000)));
+    out.set(id, Math.min(own, Math.max(1, Math.round(times.length / weeks))));
+  }
+  return out;
 }
 export const toMinutes = (time: string) => { const [h, m] = time.split(':').map(Number); return h * 60 + m; };

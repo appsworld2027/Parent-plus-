@@ -9,6 +9,7 @@ import type { Classification, ExpertisePack, PackCode } from './types';
 export type * from './types';
 export { packGuardErrors, textGuardError } from './guards';
 export { normaliseText } from './classify';
+export { fnv1a } from './hash';
 
 // Order matters only for ties in classification (earlier wins).
 export const PACKS: Record<PackCode, ExpertisePack> = { drawing, phonetics, gymnastics, general };

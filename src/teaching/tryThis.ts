@@ -1,0 +1,37 @@
+// Module M12 Try This Out (requirements 12.01, 12.03–12.06, 12.08). One idea a day per coach, deterministic.
+import { fnv1a, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
+
+export const IDEA_STATES = ['shown', 'saved', 'tried', 'useful', 'not_relevant'] as const;
+export type IdeaState = (typeof IDEA_STATES)[number];
+export type IdeaRecord = { id: string; state: IdeaState; date: string; savedOn?: string };
+export type IdeaHistory = IdeaRecord[];
+export type TryThisInput = { pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; maxMinutes?: 5 | 10 | 20; ageBand?: AgeBand };
+
+const REPEAT_DAYS = 14;
+const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+
+export function pickTryThis(input: TryThisInput): Activity | null {
+  const { pack, history } = input;
+  const never = new Set(history.filter(h => h.state === 'not_relevant').map(h => h.id));
+  let pool = pack.activities.filter(a => !never.has(a.id) && (!pack.physical || a.supervised));
+  if (input.maxMinutes) pool = pool.filter(a => a.minutes <= input.maxMinutes!);
+  if (input.ageBand) { const fit = pool.filter(a => a.ageBands.includes(input.ageBand!)); if (fit.length) pool = fit; }
+  if (!pool.length) return null;
+  const last = new Map(history.map(h => [h.id, h.date]));
+  const fresh = pool.filter(a => { const d = last.get(a.id); return !d || daysBetween(d, input.date) >= REPEAT_DAYS; });
+  if (!fresh.length) return [...pool].sort((a, b) => (last.get(a.id) ?? '').localeCompare(last.get(b.id) ?? ''))[0];
+  return fresh[fnv1a(input.coachId + input.date) % fresh.length];
+}
+
+// One record per idea holding the latest state; "saved" is remembered even after the idea is tried.
+export function markIdea(history: IdeaHistory, id: string, state: IdeaState, date: string): IdeaHistory {
+  if (!IDEA_STATES.includes(state)) throw new Error(`Unknown idea state "${state}".`);
+  const prev = history.find(h => h.id === id);
+  const savedOn = state === 'saved' ? date : state === 'not_relevant' ? undefined : prev?.savedOn;
+  const next: IdeaRecord = { id, state, date, ...(savedOn ? { savedOn } : {}) };
+  return [...history.filter(h => h.id !== id), next];
+}
+
+export function savedIdeas(history: IdeaHistory): string[] {
+  return history.filter(h => h.savedOn).sort((a, b) => b.savedOn!.localeCompare(a.savedOn!) || a.id.localeCompare(b.id)).map(h => h.id);
+}
