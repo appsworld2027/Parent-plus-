@@ -50,6 +50,15 @@ describe('coach_persona (V4+ persona store)', () => {
     expect(await code(`insert into public.coach_persona(user_id, theme_key) values ($1,'neon')`, [owner])).toBe('23514');
     expect(await code(`insert into public.coach_persona(user_id, display_name) values ($1,$2)`, [owner, 'A'.repeat(41)])).toBe('23514');
   });
+  it('limits stored preferences to 4 KB and keeps updated_at current (review notes)', async () => {
+    await as(owner);
+    expect(await code(`insert into public.coach_persona(user_id, prefs) values ($1, jsonb_build_object('x', repeat('a', 5000)))`, [owner])).toBe('23514');
+    await upsert(owner, 'Ananya');
+    await db.exec(`update public.coach_persona set updated_at = '2020-01-01' where user_id = '${owner}'`);
+    await upsert(owner, 'Ananya R');
+    const r = await db.query<{ fresh: boolean }>(`select updated_at > '2021-01-01' as fresh from public.coach_persona where user_id = $1`, [owner]);
+    expect(r.rows[0].fresh).toBe(true);
+  });
   it('the owner can delete their own row; deleting the auth user removes it', async () => {
     await as(owner); await upsert(owner, 'Ananya');
     expect(await code('delete from public.coach_persona where user_id=$1', [owner])).toBe('ok');

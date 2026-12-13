@@ -15,7 +15,7 @@ export const gymnastics: ExpertisePack = {
   theme: { accent: 'mint', mood: ['Energetic', 'Mint', 'Athletic'] },
   avatarProps: ['balance-beam', 'cone', 'mat', 'ribbon'],
   copy: {
-    headlines: [['Small moves.', 'Big confidence.'], ['Find your balance.', 'Grow your strength.'], ['Step by step.', 'Stronger every week.']],
+    headlines: [['Small moves.', 'Big confidence.'], ['Find your balance.', 'Grow your strength.'], ['Step by step.', 'Move with confidence.']],
     roadmapTitle: 'A month of movement awaits.', monthTheme: 'movement',
   },
   sessionTemplates: [
@@ -57,7 +57,7 @@ export const gymnastics: ExpertisePack = {
       materials: ['mats'], observe: ['coordination', 'confidence', 'body control'] }),
   ],
   activities: [
-    activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Lay mats with space between children.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold with eyes closed for three counts, coach close by.', A, FLOOR, true),
+    activity('gy-a-balance', 'Balance explorer', 5, 'Hold balance on different body parts.', ['Lay mats with space between children.'], ['Call a body part count (two feet, one foot and one hand).', 'Children make a shape and hold for five counts, coach watching.'], 'Use wide, two-point balances.', 'Hold with eyes closed for three counts, coach close by (ages 6 and up).', A, FLOOR, true),
     activity('gy-a-statue', 'Shape statues', 5, 'Freeze in clear shapes.', ['Clear floor.'], ['Children move freely; on the signal they freeze in a named shape.'], 'Show the shape first.', 'Hold the shape on one foot.', A, ['open floor space'], true),
     activity('gy-a-animal', 'Animal walk relay', 10, 'Warm up with coordination.', ['Two lines of cones.'], ['Teams travel as bears, crabs and frogs between cones.'], 'Walk the distance at their own pace.', 'Add a turn at the far cone.', A, ['open floor space', 'cones'], true),
     activity('gy-a-line', 'Tightrope walk', 5, 'Balance along a line.', ['Tape a straight line on the floor.'], ['Walk heel to toe along the line, arms out.'], 'Walk beside the line.', 'Walk backwards slowly.', A, ['open floor space', 'floor tape'], true),
@@ -71,7 +71,7 @@ export const gymnastics: ExpertisePack = {
     activity('gy-a-cone-hop', 'Cone hop', 5, 'Jumping coordination.', ['Low cones in a line.'], ['Two-foot jumps over each cone, landing softly.'], 'Step over the cones.', 'Hop on one foot over flat markers.', A, ['open floor space', 'cones'], true),
     activity('gy-a-stretch-story', 'Stretch story', 10, 'Gentle flexibility.', ['Mats.'], ['Tell a story where children become a tree, a bridge and a cat.'], 'Fewer shapes.', 'Hold each shape longer.', A, FLOOR, true),
     activity('gy-a-plank', 'Plank count', 5, 'Core strength.', ['Mats.'], ['Hold a plank on knees while the group counts together.'], 'Five counts.', 'Full plank for ten counts if form is good.', ['6-8', '9-12'], FLOOR, true),
-    activity('gy-a-wheelbarrow', 'Crab football', 10, 'Strength and teamwork.', ['A soft ball and two cones as goals.'], ['In crab position, children push the ball to the goal.'], 'Sit and push with feet.', 'Play in small teams.', ['6-8', '9-12'], ['open floor space', 'soft ball', 'cones'], true),
+    activity('gy-a-crab-football', 'Crab football', 10, 'Strength and teamwork.', ['A soft ball and two cones as goals.'], ['In crab position, children push the ball to the goal.'], 'Sit and push with feet.', 'Play in small teams.', ['6-8', '9-12'], ['open floor space', 'soft ball', 'cones'], true),
     activity('gy-a-freeze-dance', 'Shape freeze', 5, 'Listening and control.', ['Clap rhythm.'], ['Move to the clap; freeze in a gymnastic shape when it stops.'], 'Name the shape before stopping.', 'Freeze on one foot.', A, ['open floor space'], true),
   ],
   roadmaps: [

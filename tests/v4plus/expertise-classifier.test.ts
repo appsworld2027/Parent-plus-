@@ -58,6 +58,9 @@ describe('classifyExpertise on the labelled set', () => {
     expect(classifyExpertise('Gymkhana colony batch').code).toBe('general');
     expect(classifyExpertise('Partition batch').code).toBe('general');
   });
+  it.each(['Martial arts', 'Language arts', 'Art of Living yoga', 'Brain gym'])('"%s" is not drawing or gymnastics (review defect 2)', text => {
+    expect(classifyExpertise(text).code).toBe('general');
+  });
   it('the stronger signal wins when two subjects appear', () => {
     expect(classifyExpertise('Phonics and drawing combo, phonics focus, letter sounds').code).toBe('phonetics');
   });

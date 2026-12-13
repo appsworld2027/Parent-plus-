@@ -13,7 +13,7 @@ export const general: ExpertisePack = {
   keywords: [], specialisations: {}, physical: false,
   theme: { accent: 'gold', mood: ['Warm', 'Gold', 'Encouraging'] },
   avatarProps: ['star', 'book'],
-  copy: { headlines: [['Little steps.', 'Big progress.'], ['Every class.', 'A little better.']], roadmapTitle: 'A month of progress awaits.', monthTheme: 'progress' },
+  copy: { headlines: [['Little steps.', 'Big progress.'], ['Every class.', 'A little step.']], roadmapTitle: 'A month of progress awaits.', monthTheme: 'progress' },
   sessionTemplates: [
     t('ge-explore', 'Explore and practise', 'Introduce one new idea and practise it.', 'Show one new idea with a simple example.'),
     t('ge-review', 'Look back, step forward', 'Review last class and build on it.', 'Recap last class, then add one small step.'),

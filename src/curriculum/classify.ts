@@ -12,9 +12,12 @@ function hits(norm: string, phrase: string): number {
 }
 
 const KEYWORD = 2, SPECIALISATION = 3;
+// Phrases that contain a subject keyword but mean something else (review of PR #438): removed before matching.
+const NOT_A_SUBJECT = ['martial arts', 'language arts', 'liberal arts', 'art of living', 'brain gym', 'gym membership', 'state of the art'];
 
 export function classifyWith(packs: ExpertisePack[], text: string): Classification {
-  const norm = normaliseText(text ?? '');
+  let norm = normaliseText(text ?? '');
+  for (const phrase of NOT_A_SUBJECT) norm = norm.split(normaliseText(phrase)).join(' ');
   let best: Classification = { code: 'general', score: 0 };
   for (const pack of packs) {
     if (pack.code === 'general') continue;

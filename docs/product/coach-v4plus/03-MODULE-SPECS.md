@@ -56,7 +56,7 @@ Rule: Today teases; studios explain. Order (flag on): urgent operational items (
 Rule: only facts from scheduled sessions; free time in Coach Plus is "unscheduled", never "available".
 | ID | Acceptance criterion | Phase |
 |---|---|---|
-| 4.01 | Consecutive sessions with gap < 10 min on the same day → "A little breathing room?" with the batch names and day. | P0 |
+| 4.01 | Consecutive sessions with gap < 10 min on the same day → "A little breathing room?" naming the batches (or "Two <batch> classes" for one batch) and the days, once. | P0 |
 | 4.02 | Overlapping sessions → conflict observation naming both batches and the date (own rule: `weekWarnings` deliberately ignores same-academy batch overlaps, which V4+ must show). | P0 |
 | 4.03 | Weekly load: sessions, hours, per-day distribution for the coming week. | P0 |
 | 4.04 | Monthly variation: count sessions per calendar month for the next 3 months from the repeat pattern; if counts differ, explain ("12 in January, 13 in March, because some months have more Mondays"). | P0 |
@@ -75,7 +75,7 @@ Rule: projections are labelled "scheduled", exclude holidays and cancellations o
 | 5.01 | Batches count (active, not archived) and scheduled sessions per week. | P0 |
 | 5.02 | Weekly hours = sum of session durations in a typical week (to one decimal). | P0 |
 | 5.03 | Monthly outlook: average sessions per month = weekly × 52 / 12 rounded (9 → 39). | P0 |
-| 5.04 | Annual projection = weekly hours × 52 (3 h × 3 days → 468 h) with the line "Your potential scheduled teaching time over 52 weeks". | P0 |
+| 5.04 | Annual projection = weekly scheduled minutes × 52 ÷ 60, rounded (3 h × 3 days → 468 h; exact minutes, not the rounded weekly hours) with the line "Your potential scheduled teaching time over 52 weeks". | P0 |
 | 5.05 | Distribution across weekdays for the week view (bars). | P1 |
 | 5.06 | Batch comparison: frequency, time, duration per batch. | P1 |
 | 5.07 | Milestones only from real events (first class taught, 10 classes, first parent connected); never from projections. | P3 |

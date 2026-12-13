@@ -28,7 +28,7 @@ export function coachingGlance(input: ScheduleInput): Glance {
     weeklySessions: slots.length,
     weeklyHours,
     monthlyAverageSessions: Math.round((slots.length * 52) / 12),
-    annualHours: Math.round(weeklyHours * 52),
+    annualHours: Math.round((minutes * 52) / 60),
     perDay, byBatch,
   };
 }

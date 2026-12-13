@@ -15,7 +15,7 @@ describe('Ananya (three back-to-back drawing batches)', () => {
     const b = kind(obs, 'back_to_back');
     expect(b).toHaveLength(1);
     expect(b[0].title).toBe('A little breathing room?');
-    expect(b[0].body).toBe('Your 3 batches run back to back on Monday, Wednesday and Friday. Explore a short transition between classes.');
+    expect(b[0].body).toBe('Little Strokes 4 PM, Sketching Juniors 5 PM and Drawing Club 6 PM run back to back on Monday, Wednesday and Friday. Explore a short transition between classes.');
   });
   it('weekly load (4.03)', () => {
     expect(kind(obs, 'weekly_load')[0].body).toBe('9 classes and 9 hours a week, across 3 days.');
@@ -54,6 +54,18 @@ describe('other cases', () => {
     const c = kind(scheduleObservations({ batches: [batch('x', 'Clay'), batch('y', 'Art')], sessions, holidays: [], now: NOW, timezone: TZ }), 'conflict');
     expect(c).toHaveLength(1);
     expect(c[0].body).toBe('Clay and Art overlap on Wednesday, 16 Dec.');
+  });
+  it('one batch with two back-to-back classes on a day reads naturally (review defect 3)', () => {
+    const sessions = [session('c', '2026-12-14', '16:00'), session('c', '2026-12-14', '17:00'), session('c', '2026-12-21', '16:00'), session('c', '2026-12-21', '17:00')];
+    const b = kind(scheduleObservations({ batches: [batch('c', 'Clay')], sessions, holidays: [], now: NOW, timezone: TZ }), 'back_to_back');
+    expect(b[0].body).toBe('Two Clay classes run back to back on Monday. Explore a short transition between classes.');
+  });
+  it('a daily batch has a plain rhythm sentence (review defect 4)', () => {
+    const daily = [0, 1, 2, 3, 4, 5, 6];
+    const sessions = Array.from({ length: 28 }, (_, i) => session('d', new Date(Date.parse('2026-12-14T12:00:00Z') + i * 86400000).toISOString().slice(0, 10), '07:00'));
+    const r = kind(scheduleObservations({ batches: [batch('d', 'Sunrise yoga')], sessions, holidays: [], now: NOW, timezone: TZ }), 'rhythm');
+    expect(r[0].body).toBe('You teach this batch every day.');
+    expect(daily).toHaveLength(7);
   });
   it('a class on an academy holiday (V4P-W0-11, 4.08)', () => {
     const h = kind(run({ holidays: [{ on_date: '2026-12-25', name: 'Christmas' }] }), 'holiday_conflict');

@@ -5,7 +5,7 @@ import type { ExpertisePack, StageKind } from './types';
 // P3: coach-facing copy is about pride, not selling.
 const SALES = /\b(marketing|sales|funnel|lead generation|generate leads|business setup|monetis(?:e|ation)|monetiz(?:e|ation)|upsell)\b/i;
 // P4: never invent demand, results, credentials, reviews or urgency.
-const FABRICATION = /\b(high demand|in demand|guarantee[ds]?|guaranteed|certified by|best in|top[- ]rated|rated|students love|parents love|limited seats|hurry|only \d+ seats|#1|number one)\b/i;
+const FABRICATION = /\b(high demand|in[- ]demand|guarantee[ds]?|guaranteed|certified|certificated|accredited|best in|top[- ]rated|rated|students love|parents love|limited seats|hurry|only \d+ seats|#1|number one)\b/i;
 
 export function textGuardError(text: string): string | null {
   if (SALES.test(text)) return 'uses sales language';

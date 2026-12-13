@@ -1,7 +1,7 @@
 // V4P-W0-08, V4P-W0-13: requirements 5.01–5.04 (concept board numbers 3 / 9 / 39 / 468).
 import { describe, expect, it } from 'vitest';
 import { coachingGlance } from '../../src/insights';
-import { ananya, arjun, batch, NOW, session, TZ } from './fixtures';
+import { ananya, arjun, batch, NOW, session, TZ, weekly } from './fixtures';
 
 describe('coachingGlance', () => {
   it('reproduces the concept numbers for Ananya', () => {
@@ -19,6 +19,11 @@ describe('coachingGlance', () => {
       { batchId: 'g1', name: 'Tumble Tots Gym', perWeek: 2, minutes: 45, days: ['Tuesday', 'Thursday'], time: '16:00' },
       { batchId: 'g2', name: 'Gymnastics Beginners', perWeek: 2, minutes: 60, days: ['Tuesday', 'Thursday'], time: '17:30' },
     ]);
+  });
+  it('annual hours use exact minutes, not the rounded weekly figure (review note)', () => {
+    const sessions = [...weekly('s', [1, 3, 5], '10:00', 25)];
+    const g = coachingGlance({ batches: [batch('s', 'Short')], sessions, now: NOW, timezone: TZ });
+    expect(g).toMatchObject({ weeklyHours: 1.3, annualHours: 65 });
   });
   it('no sessions → zeros, no crash (V4P-W0-13)', () => {
     expect(coachingGlance({ batches: [], sessions: [], now: NOW, timezone: TZ })).toMatchObject({ batches: 0, weeklySessions: 0, weeklyHours: 0, monthlyAverageSessions: 0, annualHours: 0 });

@@ -39,6 +39,9 @@ describe('guards reject unsafe or untrue content (V4P-W0-02, V4P-W0-03)', () => 
     ['Visit www.example.com', 'link'],
     ['Students love this class', 'fabrication'],
     ['Limited seats, hurry', 'urgency'],
+    ['A certified coach', 'credential claim'],
+    ['In-demand skill for kids', 'invented demand (hyphenated)'],
+    ['Top rated classes', 'rating'],
   ])('rejects "%s" (%s)', text => {
     expect(textGuardError(text)).not.toBeNull();
   });

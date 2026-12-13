@@ -58,8 +58,12 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
       if (gap >= 0 && gap < BACK_TO_BACK_MINUTES) { b2bDays.add(d); b2bBatches.add(day[i].batchId); b2bBatches.add(day[i - 1].batchId); }
     }
   }
-  if (b2bDays.size) out.push({ kind: 'back_to_back', title: 'A little breathing room?',
-    body: `Your ${b2bBatches.size} batches run back to back on ${listWords([...b2bDays].sort(mondayFirst).map(d => WEEKDAYS[d]))}. Explore a short transition between classes.`, batchIds: [...b2bBatches] });
+  if (b2bDays.size) {
+    const ids = input.batches.map(b => b.id).filter(id => b2bBatches.has(id));
+    const who = ids.length === 1 ? `Two ${name.get(ids[0])} classes` : listWords(ids.map(id => name.get(id) ?? ''));
+    out.push({ kind: 'back_to_back', title: 'A little breathing room?',
+      body: `${who} run back to back on ${listWords([...b2bDays].sort(mondayFirst).map(d => WEEKDAYS[d]))}. Explore a short transition between classes.`, batchIds: ids });
+  }
 
   // 4.09 preparation reuse across batches of the same subject.
   const bySubject = new Map<string, string[]>();
@@ -97,7 +101,9 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
   for (const [key, ids] of rhythms) {
     const days = key.split(',').map(Number);
     const gaps = days.map((d, i) => { const next = days[(i + 1) % days.length]; return ((next - d + 7) % 7) || 7; });
-    out.push({ kind: 'rhythm', title: 'Your coaching rhythm', body: `${listWords(days.map(d => WEEKDAYS[d]))}: your classes are ${listWords(gaps.map(String))} days apart.`, batchIds: ids });
+    const body = days.length === 7 ? `You teach ${ids.length === 1 ? 'this batch' : 'these batches'} every day.`
+      : `${listWords(days.map(d => WEEKDAYS[d]))}: your classes are ${listWords(gaps.map(String))} ${gaps.every(g => g === 1) ? 'day' : 'days'} apart.`;
+    out.push({ kind: 'rhythm', title: 'Your coaching rhythm', body, batchIds: ids });
   }
 
   // 4.03 weekly load.

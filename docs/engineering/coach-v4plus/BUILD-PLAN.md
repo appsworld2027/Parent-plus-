@@ -25,6 +25,9 @@ Status: AI-drafted 13 Dec 2026, an approved plan for execution under AGENTS.md A
 | W0.10 Module boundary guard | `tests/v4plus/module-boundaries.test.ts` | same | V4+ modules import each other only through `index.ts`/`types.ts`; engines import no supabase/React |
 | W0.9 Persona migration (candidate) | `supabase/candidates/20261213_1800_coach_persona.sql` | `tests/v4plus/coach-persona-db.test.ts` (PGlite) | owner-only RLS proven; anon denied |
 
+### W0 review follow-ups (carry into W1, from the independent review of PR #438)
+Decide and test: an `admin` role with staff → coach type (spec 1.05 says owner only); a fortnightly batch that alternates weekdays counts as one class a week in the glance; holiday conflicts beyond the 28-day window (look 90 days ahead); qualified-coach review of the gymnastics pack before G+1.
+
 ### W1 — Aha moment engines (P1) · branch `v4plus/w1-teaching`
 W1.1 Planner (`src/teaching/planner.ts`, 11.02–11.09, 11.11) · W1.2 Try This (`tryThis.ts`, 12.01–12.08) · W1.3 Roadmap (`roadmap.ts`, 13.01–13.07) · W1.4 Theme and hero copy (`src/identity/theme.ts`, `copy.ts`, 2.01, 2.04–2.07, 2.10, contrast test) · W1.5 Dynamic Experience Engine (`src/experience/`: `context.ts` CoachContext with provenance and lifecycle, `registry.ts` card definitions, `decide.ts` eligibility/relevance/priority/frequency, `compose.ts`, `events.ts`; 3.01–3.14 incl. operational priority, dismissals, independent card failure) · W1.6 Flag (`src/space/flag.ts`).
 
