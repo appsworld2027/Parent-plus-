@@ -51,8 +51,10 @@ export function buildPlan(input: PlanInput): SessionPlan {
   if (!Number.isInteger(input.minutes) || input.minutes < MIN_MINUTES || input.minutes > MAX_MINUTES) throw new Error(`A class duration must be between ${MIN_MINUTES} and ${MAX_MINUTES} minutes.`);
   const { pack } = input;
   const forced = input.templateId ? pack.sessionTemplates.find(t => t.id === input.templateId) : undefined;
+  if (input.templateId && !forced) throw new Error(`The ${pack.label} pack has no template "${input.templateId}".`);
   const list = forced ? [forced] : chooseTemplates(input);
-  const t = list[(input.another ?? 0) % list.length];
+  const n = Math.trunc(input.another ?? 0) || 0;
+  const t = list[((n % list.length) + list.length) % list.length];
   const stages = [...t.stages].sort((a, b) => STAGE_ORDER.indexOf(a.kind) - STAGE_ORDER.indexOf(b.kind));
   const mins = allocate(stages.map(s => s.weight), input.minutes);
   const observe = [...t.observe];
@@ -75,6 +77,7 @@ export function editStage(plan: SessionPlan, index: number, patch: Partial<Pick<
   const stages = plan.stages.map((s, i) => i !== index ? { ...s, steps: [...s.steps] } : {
     ...s, title: patch.title?.trim() ?? s.title, steps: patch.steps ? patch.steps.map(x => x.trim()).filter(Boolean) : [...s.steps], minutes: patch.minutes ?? s.minutes,
   });
+  if (total(stages) > MAX_MINUTES) throw new Error(`A plan cannot be longer than ${MAX_MINUTES} minutes.`);
   return { ...plan, stages, minutes: total(stages) };
 }
 
@@ -86,12 +89,14 @@ export function reusePlan(plan: SessionPlan, targetPack: PackCode, batchId: stri
 }
 
 // 12.07: put a Try This idea into the explore stage, borrowing minutes from the main stage (kept at 5+) so the total holds.
-export function addActivityToPlan(plan: SessionPlan, idea: Activity): SessionPlan {
+export function addActivityToPlan(plan: SessionPlan, idea: Activity, pack: ExpertisePack): SessionPlan {
+  if (pack.code !== plan.pack || !pack.activities.some(a => a.id === idea.id)) throw new Error('This idea belongs to another pack.');
+  if (pack.physical && !idea.supervised) throw new Error('Only supervised activities can join a movement class.');
   const stages = plan.stages.map(s => ({ ...s, steps: [...s.steps] }));
   const explore = stages.find(s => s.kind === 'explore') ?? stages[stages.length - 1];
   const main = stages.find(s => s.kind === 'main');
   const need = idea.minutes - explore.minutes;
   if (need > 0 && main && main !== explore) { const take = Math.min(need, Math.max(0, main.minutes - 5)); main.minutes -= take; explore.minutes += take; }
-  explore.steps = [`Try this: ${idea.title} (${idea.minutes} min)`, ...idea.steps, ...explore.steps];
+  explore.steps = [`Try this: ${idea.title} (${Math.min(idea.minutes, explore.minutes)} min)`, ...idea.steps, ...explore.steps];
   return { ...plan, stages };
 }

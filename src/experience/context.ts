@@ -25,6 +25,12 @@ export function sessionLabel(iso: string, timezone: string): string {
   return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} · ${time}`;
 }
 
+export const SCHEDULE_UNAVAILABLE = 'Your schedule will appear here shortly';
+// Academy-local date of an instant; falls back to the UTC date if the timezone cannot be read.
+export function localDate(iso: string, timezone: string): string {
+  try { return localParts(iso, timezone).date; } catch { return iso.slice(0, 10); }
+}
+
 // new: no class taught yet · returning: not seen for 14+ days · established: first class 8+ weeks ago · active: otherwise.
 export function lifecycleOf({ sessions, now, lastSeenAt }: { sessions: Pick<ClassSession, 'ends_at' | 'status'>[]; now: Date; lastSeenAt?: string }): Lifecycle {
   if (lastSeenAt && now.getTime() - Date.parse(lastSeenAt) >= 14 * DAY) return 'returning';
@@ -73,7 +79,9 @@ export function buildContext(input: ContextInput): CoachContext {
       nextSession: 'observed', preferences: declaredLook ? 'declared' : 'inferred', operational: 'observed', behaviour: 'observed',
     },
     theme: themeFor(persona),
-    hero: heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: active.length > 0 && next !== null }),
+    hero: degraded.includes('nextSession')
+      ? { ...heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: true }), status: SCHEDULE_UNAVAILABLE }
+      : heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: active.length > 0 && next !== null }),
     tryThis: idea ? { id: idea.id, title: idea.title, minutes: idea.minutes } : null,
     roadmapBatchId: next?.batchId ?? active[0]?.id ?? null,
     glance, observations, degraded,

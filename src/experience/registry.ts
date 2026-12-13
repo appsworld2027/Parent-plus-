@@ -1,5 +1,6 @@
 // Card registry (ARCHITECTURE.md section 12). Adding a card = one definition + tests + one line here; Today never changes.
 import { fnv1a, getPack } from '../curriculum';
+import { SCHEDULE_UNAVAILABLE } from './context';
 import type { CardDefinition, CardType, CoachContext, ExperienceCard } from './types';
 
 const card = (ctx: CoachContext, c: Omit<ExperienceCard, 'id' | 'version'> & { version?: number }): ExperienceCard =>
@@ -19,7 +20,9 @@ export const CARD_REGISTRY: CardDefinition[] = [
       ? card(ctx, { type: 'nextClass', priority: 800, title: `${ctx.nextSession.label} · ${ctx.nextSession.batchName}`,
         description: ctx.nextSession.planTitle ? `Peek at your plan: ${ctx.nextSession.planTitle}` : 'Peek at your plan',
         action: { type: 'open:plan', sessionId: ctx.nextSession.sessionId }, contextRef: ctx.nextSession.sessionId, artworkKey: `${ctx.primary}/plan` })
-      : card(ctx, { type: 'nextClass', priority: 800, title: 'Add your class days to see your next plan', action: { type: 'open:studio' } }) },
+      : ctx.degraded.includes('nextSession')
+        ? card(ctx, { type: 'nextClass', priority: 800, title: SCHEDULE_UNAVAILABLE })
+        : card(ctx, { type: 'nextClass', priority: 800, title: 'Add your class days to see your next plan', action: { type: 'open:studio' } }) },
   { type: 'addStudents', version: 1, priority: 750, dismissible: true, frequency: { cooldownDays: 0, maxPerDay: 99 },
     eligible: ctx => hasClasses(ctx) && ctx.teaching.studentCount === 0, relevance: () => 50,
     build: ctx => card(ctx, { type: 'addStudents', priority: 750, title: 'Add your students', description: 'Attendance and updates start once your students are in.', action: { type: 'open:studio' } }) },

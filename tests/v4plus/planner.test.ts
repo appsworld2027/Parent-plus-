@@ -94,7 +94,7 @@ describe('editing and reuse', () => {
   });
   it('"Add to next class" inserts a Try This idea into the explore stage, total unchanged (12.07)', () => {
     const idea = drawing.activities.find(a => a.id === 'dr-a-mirror')!; // 10 min
-    const p = addActivityToPlan(plan, idea);
+    const p = addActivityToPlan(plan, idea, drawing);
     const explore = p.stages.find(s => s.kind === 'explore')!;
     expect(explore.steps[0]).toBe('Try this: Mirror halves (10 min)');
     expect(explore.minutes).toBeGreaterThanOrEqual(10);

@@ -15,7 +15,8 @@ export function pickTryThis(input: TryThisInput): Activity | null {
   const never = new Set(history.filter(h => h.state === 'not_relevant').map(h => h.id));
   let pool = pack.activities.filter(a => !never.has(a.id) && (!pack.physical || a.supervised));
   if (input.maxMinutes) pool = pool.filter(a => a.minutes <= input.maxMinutes!);
-  if (input.ageBand) { const fit = pool.filter(a => a.ageBands.includes(input.ageBand!)); if (fit.length) pool = fit; }
+  // Age band is strict: an idea made for older children is never offered to a younger class.
+  if (input.ageBand) pool = pool.filter(a => a.ageBands.includes(input.ageBand!));
   if (!pool.length) return null;
   const last = new Map(history.map(h => [h.id, h.date]));
   const fresh = pool.filter(a => { const d = last.get(a.id); return !d || daysBetween(d, input.date) >= REPEAT_DAYS; });

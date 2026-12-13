@@ -1,5 +1,6 @@
 // Decision engine (ARCHITECTURE.md section 12): eligibility, relevance, priority, frequency. A failing card is skipped and
 // logged; the rest render.
+import { localDate } from './context';
 import type { CardDefinition, CardType, CoachContext, DismissMode, Behaviour, ExperienceCard } from './types';
 
 const DAY = 86_400_000;
@@ -17,7 +18,7 @@ export function decide(ctx: CoachContext, registry: CardDefinition[]): Decision 
     try {
       if (ctx.behaviour.dismissed.some(d => d.card === def.type && Date.parse(d.until) > now)) return;
       const opens = ctx.behaviour.opened.filter(o => o.card === def.type);
-      if (opens.filter(o => o.at.slice(0, 10) === ctx.today).length >= def.frequency.maxPerDay) return;
+      if (opens.filter(o => localDate(o.at, ctx.timezone) === ctx.today).length >= def.frequency.maxPerDay) return;
       if (!def.eligible(ctx)) return;
       const cooling = def.frequency.cooldownDays > 0 && opens.some(o => now - Date.parse(o.at) < def.frequency.cooldownDays * DAY);
       const relevance = Math.max(0, Math.min(100, def.relevance(ctx)));
