@@ -103,6 +103,7 @@ Founder architecture notes (13 Dec, "Personalised product and modular architectu
 | Business rules | Never inside React hooks or components. Hooks (`useX`) only load data and hold UI state. |
 | Communication | Direct typed function calls inside the app; events as in-app notifications (section 13); database functions across app boundaries (Coach app, Parent app, public page). |
 | Existing V4 folders | Stay where they are; the module map (MODULE-MAP.md) assigns each to a logical module. Moves happen only when a wave already edits that code. |
+Per-module contracts (scope, data, typed interfaces, consumers, tests, events, RPCs, pipelines, lifecycle × card matrix): [MODULE-CONTRACTS.md](MODULE-CONTRACTS.md); how an AI agent takes one module: [AI-BUILD-LOOP.md](AI-BUILD-LOOP.md).
 
 ## 12. Dynamic Experience Engine (`src/experience/`)
 ```
@@ -113,7 +114,7 @@ Operational queue (NeedsYou) ─────────────────
                                                      priority           sections
                                                      frequency
 ```
-- **CoachContext** (`types.ts`): `profession` (pack codes), `coachModel` (independent, owner, employed), `lifecycle` (new: no class taught yet; active: taught within 14 days; established: 8+ weeks of history; returning: no use for 14+ days), `now`, `timezone`, `nextSession`, `teaching` (age band, level, duration if known), `behaviour` (opened, saved, dismissed with dates), `preferences` (avatar, theme, language), `operational` (counts from NeedsYou), and `provenance` per field: `declared` (coach said), `observed` (usage), `inferred` (derived). Inferred values are never shown as facts and never driven by gender (no "female → pink" rule; avatar style does not change theme or content).
+- **CoachContext** (`types.ts`): `profession` (pack codes), `coachModel` (independent, owner, employed), `lifecycle` (new: no class taught yet; active: has taught, under 8 weeks since the first class taught; established: 8+ weeks (56 days) since the first class taught (rule in `src/experience/context.ts`); returning: no use for 14+ days), `now`, `timezone`, `nextSession`, `teaching` (age band, level, duration if known), `behaviour` (opened, saved, dismissed with dates), `preferences` (avatar, theme, language), `operational` (counts from NeedsYou), and `provenance` per field: `declared` (coach said), `observed` (usage), `inferred` (derived). Inferred values are never shown as facts and never driven by gender (no "female → pink" rule; avatar style does not change theme or content).
 - **Card registry**: every card is a registered capability with a standard contract. The server never sends executable UI; the composer returns card data, the app renders only registered types.
 ```ts
 type ExperienceCard = { id: string; type: CardType; version: number; priority: number; title: string;
