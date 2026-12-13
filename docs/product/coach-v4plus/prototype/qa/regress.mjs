@@ -213,8 +213,8 @@ await P(0,'first'); await S('[data-quick="subjectLabel"]','Music'); await S('[da
 await P(0,'published'); await go('cancel'); await C('#right [data-act="applyPreview"]'); await go('public'); t = await R();
 ok('R3-8.13 timing change reaches the public page without republishing', t.includes('5:10 PM–') && !t.includes('5:00 PM–'));
 await go('faq'); a = await ask('class timings?'); ok('R3-8.13 FAQ timings are live', a.includes('5:10 PM'));
-await P(0,'published'); await go('batch'); await F('#right [data-field="batchName"]','Sunflowers'); await C('#right [data-act="makeBatch"]'); await go('public');
-ok('R3-8.13 a safe batch label publishes live', (await R()).includes('Sunflowers'));
+await P(0,'published'); await go('batch'); await F('#right [data-field="batchName"]','Sunflowers'); await C('#right [data-act="makeBatch"]'); await pub(); await go('public');
+ok('R3-8.13 (R9 rule: labels come from the snapshot) a safe batch label publishes on republish', (await R()).includes('Sunflowers'));
 await go('batch'); await F('#right [data-field="batchName"]','Call 98765 43210 batch'); await C('#right [data-act="makeBatch"]');
 ok('R3-8.13 unsafe batch label shows an inline error', (await pg.$('#right .err')) !== null); await go('public'); t = await R();
 ok('R3-8.13 unsafe label never published; previous label kept', !t.includes('98765') && t.includes('Sunflowers'));
@@ -366,8 +366,8 @@ for (const nm of ['Kabir','Ananya 98450 12345']) for (const q of QUICK) for (con
   for (const r of PARENT) { await go(r); let x = await R(); if (r === 'faq') x += await ask('who is the coach and what are the fees?'); sweeps++; if (x.includes(nm) || (nm !== 'Kabir' && /98450/.test(x))) { sweepBad.push(`${nm}/${q}/${st}/${r}`); break; } } }
 ok(`R7-H1 sweep (${sweeps} parent renders): no invalid kept name reaches a parent surface` + (sweepBad.length ? ' — ' + sweepBad.slice(0, 4).join(', ') + ` (${sweepBad.length})` : ''), !sweepBad.length && sweeps > 0);
 const h1fb = await X(() => { const C = window.CoachProto, s = C.state(); return s.pub && s.pub.page ? s.pub.page.page.name : null; });
-await P(0,'profile'); await F('#left [data-field="name"]','Kabir'); await S('[data-quick="style"]','Calm'); await pg.click('#stages button[data-stage="combined"]'); await go('parent');
-ok('R7-H1 a failing kept name falls back to the onboarding name', (await R()).includes('ANANYA'));
+await P(0,'profile'); await F('#left [data-field="name"]','Kabir'); await S('[data-quick="style"]','Calm'); await pg.click('#stages button[data-stage="combined"]'); await go('kit');
+ok('R7-H1 (R9: Parent Plus needs a connected child, so checked on the welcome kit) a failing kept name falls back to the onboarding name', (await R()).includes('with Ananya'));
 const seedFns = await X(() => typeof window.CoachProto.Domain.seedPublished === 'function'); ok('R7-H1 one seeding function runs the validator', seedFns === true);
 // M1 roster token splitting
 const m1t = await X(() => { const V = window.CoachProto.Domain.validate; return [V('Marie painted today', ['Anne-Marie Rao'], ''), V('Anne-Marie painted', ['Anne-Marie Rao'], ''), V('Anne joined', ['Anne-Marie Rao'], ''), V('Kabir joined', ['Kabir.'], ''), V("Dsouza family", ["Ria D'souza"], ''), V('Al and Jo', ['Al-Jo'], '')].map(Boolean); });
@@ -419,5 +419,41 @@ await P(2,'first'); await go('plan'); await C('#right [data-set="age|3–5 years
 const lowM = await pg.textContent('#right [data-mat]'); const lowB = await X(() => window.CoachProto.Domain.bring(window.CoachProto.state()));
 ok('R8-L Artistic at 3–5 lists no low beam in materials or what to bring', !/beam/i.test(lowM) && !/beam/i.test(lowB));
 await P(2,'first'); const preB = await X(() => window.CoachProto.Domain.bring(window.CoachProto.state())); ok('R8-L before the gate, what to bring lists only basic safe items', !/beam|trampoline|spotting/i.test(preB));
+
+// ===== Review 9 (final) =====
+const engSrc = readFileSync(new URL('../src/engine.js', import.meta.url), 'utf8');
+const methodSrc = (src, name) => { const i = src.indexOf('\n ' + name + '('); if (i < 0) return null; let d = 0, j = src.indexOf('{', i); for (let k = j; k < src.length; k++) { if (src[k] === '{') d++; else if (src[k] === '}' && --d === 0) return src.slice(i, k + 1); } return null; };
+// strip string literals (keeping ${...} expressions) so apostrophes in copy are not mistaken for code
+const codeOnly = src => src.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"/g, "''").replace(/`(?:[^`\\]|\\.)*`/g, m => (m.match(/\$\{[^}]*\}/g) || []).join(' ')).replace(/(^|[(,=:!&|?{};\s])\/(?![*\/])(?:[^\/\\\n]|\\.)+\/[gimsuy]*/g, '$1/r/');
+const pureBad = [];
+for (const n of ['faqFrom','shareText']) { const m = methodSrc(engSrc, n); if (!m) pureBad.push(n + ' missing'); else { const body = codeOnly(m.replace(/^\s*\w+\([^)]*\)/, '')); if (/\bs\b/.test(body) || /\bthis\.\w+\(/.test(body)) pureBad.push(n + ' reads live state'); } }
+const faqM = methodSrc(engSrc, 'faq'); if (!faqM || /\bs\.(?!unpublished\b)\w/.test(faqM) || /\bthis\.(?!view\b|faqFrom\b)\w+\(/.test(faqM)) pureBad.push('faq() calls live state');
+ok('R9-H1 static: faq() and shareText() use only the published record' + (pureBad.length ? ' — ' + pureBad.join(', ') : ''), !pureBad.length);
+await P(4,'published'); await go('faq'); const safe0 = await ask('is it safe for kids?'); await go('plan'); await C('#right [data-equip="dance|Open floor and music player"]'); await go('faq'); const safe1 = await ask('is it safe for kids?');
+await pub(); await go('faq'); const safe2 = await ask('is it safe for kids?');
+ok('R9-H1 FAQ safety answer follows the published gate state, not live equipment', /once/.test(safe0) && safe1 === safe0 && !/once/.test(safe2));
+// H2 per-subject roadmaps
+await P(0,'published'); await S('[data-quick="pack2"]','chess'); await pub(); await go('public'); const exp0 = await pg.textContent('#right [data-explore]').catch(() => ''); await go('parent'); const par0 = await R();
+await go('plan'); await C('#right [data-set="planBatch|2"]'); await go('roadmap'); await C('#right [data-move$="|1|0"]'); await F('#right [data-current] input','Chess week typed'); await C('#right [data-act="approveRoadmap"]');
+await go('public'); const exp1 = await pg.textContent('#right [data-explore]').catch(() => ''); const pubT = await R(); await go('parent'); const par1 = await R();
+ok('R9-H2 second-subject roadmap edits and approval leave the Drawing page and Parent Plus unchanged', exp0 && exp0 === exp1 && par0 === par1 && !exp1.includes('Chess week typed'));
+ok('R9-H2 the second subject’s approved roadmap shows under its own heading', /Chess · what learners explore/.test(pubT) && pubT.includes('Chess week typed'));
+// H3 per-child parent connections
+await P(0,'combined'); await go('students'); await C('#right [data-student="Aarav"]'); await go('connect'); await F('#right [data-field="parentContact"]','fictional'); await C('#right [data-act="inviteParent"]');
+await go('feedback'); await S('#right select[data-field="selected"]','Riya'); await F('#right [data-field="feedback"]','Riya shaded the sky carefully.'); await go('approve'); await C('#right [data-act="shareFeedback"]'); const h3t = await R();
+await go('parent'); const h3p = await R();
+ok('R9-H3 feedback for a child with no connected parent is not sent ("Connect a parent first")', !h3t.includes('A little progress, shared') && /Connect a parent first/.test(await pg.textContent('.toast').catch(() => '') + h3t));
+ok('R9-H3 Aarav’s parent sees nothing new', h3p.includes('Aarav’s journey') && !h3p.includes('Riya shaded'));
+// Medium: reorder at any current week; next class follows
+await P(0,'regular'); await go('roadmap'); const rows0 = await pg.$$eval('#right [data-week]', es => es.map(e => e.value)); await C('#right [data-current] [data-move$="|1|0"]');
+const rows1 = await pg.$$eval('#right [data-week]', es => es.map(e => e.value)); const cur1 = await val('#right [data-current] input'); await go('plan'); const pt = (await pg.textContent('#right .card.banner h1')).trim();
+ok('R9-M reorder swaps adjacent rows at a later current week and the next class follows', rows1[0] === rows0[1] && rows1[1] === rows0[0] && rows1[2] === rows0[2] && cur1 === rows0[1] && pt === rows0[1]);
+await P(0,'published'); await go('batch'); await F('#right [data-field="batchName"]','Sunflowers'); await C('#right [data-act="makeBatch"]'); await go('public'); ok('R9-M public batch labels come from the snapshot', !(await R()).includes('Sunflowers'));
+// Lows
+await P(0,'published'); await go('faq'); await ask('fees?'); await go('pageEdit'); await C('#right [data-act="unpublish"]'); await go('faq'); ok('R9-L unpublish clears cached FAQ answers', (await pg.textContent('#right #answer')).includes('Choose a question'));
+await P(0,'regular'); await go('import'); await C('#right [data-import="manual"]'); await F('#right [data-field="importText"]','Joined'); await C('#right [data-act="addStudents"]');
+const sfx = await X(() => { const C = window.CoachProto, s = C.state(); s.sharedFeedback = { Aarav: { text: 'Aarav painted with Zubin.', approvedAt: 'x' } }; s.students = [...s.students, 'Zubin']; const iss = C.Domain.recheck(s); return [!!s.sharedFeedback.Aarav, Object.keys(iss).join(',')]; });
+ok('R9-L roster re-check removes shared feedback that names another learner and tells the coach', sfx[0] === false && /feedback/i.test(sfx[1]));
+await P(0,'first'); await go('public'); ok('R9-L pre-publish guest page shows "Draft preview: not public"', (await R()).includes('Draft preview: not public'));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();
