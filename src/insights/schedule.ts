@@ -3,13 +3,14 @@
 import { localParts } from '../classes/model';
 import type { PackCode } from '../curriculum';
 import { coachingGlance } from './glance';
-import { dayLabel, listWords, mondayFirst, monthName, toMinutes, upcoming, weekdayOf, weeklySlots, WEEKDAYS, type ScheduleInput } from './pattern';
+import { batchWeeklyRate, dayLabel, listWords, mondayFirst, monthName, toMinutes, upcoming, weekdayOf, weeklySlots, WEEKDAYS, type ScheduleInput } from './pattern';
 
 export type ObservationKind = 'conflict' | 'holiday_conflict' | 'cancellation_impact' | 'back_to_back' | 'prep_reuse' | 'monthly_variation' | 'rhythm' | 'weekly_load';
 export type Observation = { kind: ObservationKind; title: string; body: string; batchIds: string[] };
 export type ObservationInput = ScheduleInput & { holidays: { on_date: string; name: string }[]; batchExpertise?: Record<string, PackCode> };
 
 const BACK_TO_BACK_MINUTES = 10;
+const HOLIDAY_DAYS = 90;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const hours = (h: number) => `${Number.isInteger(h) ? h : h.toFixed(1)} ${h === 1 ? 'hour' : 'hours'}`;
 const WORDS = ['zero', 'once', 'twice', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -33,9 +34,10 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
     out.push({ kind: 'conflict', title: 'Two classes overlap', body: `${name.get(a.batch_id)} and ${name.get(b.batch_id)} overlap on ${dayLabel(date)}.`, batchIds: [a.batch_id, b.batch_id] });
   }
 
-  // 4.08 classes on academy holidays.
+  // 4.08 classes on academy holidays, looking further ahead (90 days) so a coach can plan.
+  const horizon = upcoming(input, HOLIDAY_DAYS);
   for (const h of input.holidays) {
-    const on = live.filter(s => local(s.starts_at).date === h.on_date);
+    const on = horizon.filter(s => local(s.starts_at).date === h.on_date);
     if (on.length) out.push({ kind: 'holiday_conflict', title: 'A holiday on a class day', body: `${plural(on.length, 'class', 'classes')} fall on ${h.name} (${dayLabel(h.on_date)}). Decide whether to keep or move them.`, batchIds: [...new Set(on.map(s => s.batch_id))] });
   }
 
@@ -83,7 +85,8 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
       m++; if (m > 12) { m = 1; y++; }
       const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
       let n = 0;
-      for (let d = 1; d <= days; d++) { const wd = weekdayOf(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); n += slots.filter(s => s.weekday === wd).length; }
+      for (let d = 1; d <= days; d++) { const wd = weekdayOf(`${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`); n += slots.filter(s => s.weekday === wd).reduce((a, s) => a + s.perWeek, 0); }
+      n = Math.round(n);
       counts.push({ m, n });
     }
     if (new Set(counts.map(c => c.n)).size > 1) out.push({ kind: 'monthly_variation', title: 'Not every month looks the same.',
@@ -92,9 +95,10 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
 
   // 4.05 rhythm: days between a batch's recurring classes; batches with the same days are described once.
   const rhythms = new Map<string, string[]>();
+  const rate = batchWeeklyRate(input, slots);
   for (const b of input.batches) {
     const days = [...new Set(slots.filter(s => s.batchId === b.id).map(s => s.weekday))].sort(mondayFirst);
-    if (days.length < 2) continue;
+    if (days.length < 2 || (rate.get(b.id) ?? 0) < days.length) continue; // not a weekly pattern (e.g. fortnightly)
     const key = days.join(',');
     rhythms.set(key, [...(rhythms.get(key) ?? []), b.id]);
   }
@@ -109,7 +113,11 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
   // 4.03 weekly load.
   if (slots.length) {
     const g = coachingGlance(input);
-    out.push({ kind: 'weekly_load', title: 'Your week', body: `${plural(g.weeklySessions, 'class', 'classes')} and ${hours(g.weeklyHours)} a week, across ${plural(g.perDay.filter(n => n > 0).length, 'day')}.`, batchIds: [] });
+    const every = g.weeklySessions < 1 ? Math.round(1 / g.weeklySessions) : 0;
+    const body = every > 1
+      ? `1 class every ${['', '', 'two', 'three', 'four'][every] ?? every} weeks (${hours(Math.round((g.weeklyHours / g.weeklySessions) * 10) / 10)}).`
+      : `${plural(g.weeklySessions, 'class', 'classes')} and ${hours(g.weeklyHours)} a week, across ${plural(g.perDay.filter(n => n > 0).length, 'day')}.`;
+    out.push({ kind: 'weekly_load', title: 'Your week', body, batchIds: [] });
   }
   return out.sort((a, b) => ORDER.indexOf(a.kind) - ORDER.indexOf(b.kind));
 }

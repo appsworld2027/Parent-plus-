@@ -74,3 +74,4 @@ Active AI branches: 3, plus 2 held = 5 (P30 branch merged). Lane branches L3 to 
 |---|---|---|---|---|---|---|
 | `v4plus/development` | `MM/development` | V4+ root / 5f5b74fa | (P5) | n/a | V4+ tests 125/125 on 16b4994e | ACTIVE root @ 16b4994e |
 | `v4plus/w0-foundation` | `v4plus/development` | W0 docs + engines / 5f5b74fa | #438 | independent review PASS 15/15, fixes in 320a82f3 | check PASS 320a82f3; CI foundation PASS; merged tree identical | MERGED 16b4994e; READY TO RETIRE (rename refused by auto mode) |
+| `v4plus/w1-teaching` | `v4plus/development` | W0 follow-ups + W1 engines (planner, Try This, roadmap, theme/copy, experience engine, flag) / 578078e2 | tbd | pending fresh review | before: V4+ 131/131; after: see PR | ACTIVE (P124) |
