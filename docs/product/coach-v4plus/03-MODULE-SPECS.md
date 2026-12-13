@@ -3,7 +3,7 @@
 Status: AI-drafted 13 Dec 2026, not separately approved. One row per requirement of the founder's master list (173). Each row gives the acceptance criterion a test must prove. Test file names are the plan; a row is PASS only when the named test exists and passes. Phase column: P0–P4 (see [02-ROADMAP-WITH-GATES.md](02-ROADMAP-WITH-GATES.md)). Fictional data only.
 Shared fixtures (in `tests/v4plus/fixtures.ts`): **Ananya** drawing, 3 batches (4, 5, 6 PM) Mon/Wed/Fri, 60 min, Asia/Kolkata; **Neha** phonetics, 1 batch Mon 4 PM; **Arjun** gymnastics, 2 batches Tue/Thu; **Blank** coach with no batch.
 
-## M1 Persona engine — `src/persona`, `src/expertise` (tests `tests/v4plus/persona.test.ts`, `expertise-classifier.test.ts`)
+## M1 Persona engine — `src/persona`, `src/curriculum` (tests `tests/v4plus/persona.test.ts`, `expertise-classifier.test.ts`)
 Problem: personalise without asking the coach to describe themselves. Rule: persona is derived, never a mandatory form; every derived value shows its source and can be changed or reset.
 | ID | Acceptance criterion | Phase |
 |---|---|---|
@@ -33,7 +33,7 @@ Rule: personalise accent, illustration and copy within V4 tokens; never change l
 | 2.09 | The chosen theme and avatar are read by Today, page, card, DP, brochure (one source: persona). | P2 |
 | 2.10 | "Return to original look" restores the V4 appearance; theme preview does not save until confirmed. | P1 |
 
-## M3 Today activation — `src/today/discovery/` (tests `today-discovery.test.ts`, `tests/component/v4plus/today-hero.test.tsx`, `e2e` V4+ journey)
+## M3 Today activation — `src/experience/` (tests `today-discovery.test.ts`, `tests/component/v4plus/today-hero.test.tsx`, `e2e` V4+ journey)
 Rule: Today teases; studios explain. Order (flag on): urgent operational items (existing NeedsYou) → hero → next class → Try This → roadmap teaser → page teaser → glance → observations → possibilities teaser.
 | ID | Acceptance criterion | Phase |
 |---|---|---|

@@ -5,7 +5,7 @@ Status: AI-drafted 13 Dec 2026, not separately approved. Packs are how one app e
 ## 1. Mental model
 Think of the app as a theatre and each pack as a play's script and costume box. The stage (engines, screens) never changes; the pack supplies words, colours, props, activities and plans. Engineers build the stage once; content editors add packs.
 
-## 2. Pack schema (TypeScript type `ExpertisePack` in `src/expertise/types.ts`)
+## 2. Pack schema (TypeScript type `ExpertisePack` in `src/curriculum/types.ts`)
 | Field | Content | Used by |
 |---|---|---|
 | `code`, `version`, `label` | `drawing`, `1`, "Drawing" | everywhere |

@@ -15,20 +15,21 @@ Status: AI-drafted 13 Dec 2026, an approved plan for execution under AGENTS.md A
 | Task | Files (owned) | Tests | Done when |
 |---|---|---|---|
 | W0.1 Docs set | `docs/product/coach-v4plus/**`, `docs/engineering/coach-v4plus/**` | `npm run check:docs` | 0 problems |
-| W0.2 Pack types, registry, guards | `src/expertise/types.ts`, `registry.ts`, `guards.ts` | `tests/v4plus/expertise-packs.test.ts` | guards reject banned words, contact, unsafe physical activity |
-| W0.3 Launch packs | `src/expertise/packs/{drawing,phonetics,gymnastics,general}.ts` | same | each pack passes all guards and minimum content |
-| W0.4 Classifier | `src/expertise/classify.ts` | `tests/v4plus/expertise-classifier.test.ts` (≥ 40 cases) | 1.02–1.04 |
+| W0.2 Pack types, registry, guards | `src/curriculum/types.ts`, `registry.ts`, `guards.ts` | `tests/v4plus/expertise-packs.test.ts` | guards reject banned words, contact, unsafe physical activity |
+| W0.3 Launch packs | `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts` | same | each pack passes all guards and minimum content |
+| W0.4 Classifier | `src/curriculum/classify.ts` | `tests/v4plus/expertise-classifier.test.ts` (≥ 40 cases) | 1.02–1.04 |
 | W0.5 Persona derivation | `src/persona/derive.ts` | `tests/v4plus/persona.test.ts` | 1.01, 1.05, 1.06 |
 | W0.6 Weekly pattern + schedule observations | `src/insights/pattern.ts`, `schedule.ts` | `tests/v4plus/schedule-insights.test.ts` | 4.01–4.06, 4.08, 4.09, 4.11 |
 | W0.7 Glance | `src/insights/glance.ts` | `tests/v4plus/glance.test.ts` | 5.01–5.04 incl. 9 / 39 / 468 |
 | W0.8 Next session | `src/teaching/nextSession.ts` | `tests/v4plus/next-session.test.ts` | 11.01 |
+| W0.10 Module boundary guard | `tests/v4plus/module-boundaries.test.ts` | same | V4+ modules import each other only through `index.ts`/`types.ts`; engines import no supabase/React |
 | W0.9 Persona migration (candidate) | `supabase/candidates/20261213_1800_coach_persona.sql` | `tests/v4plus/coach-persona-db.test.ts` (PGlite) | owner-only RLS proven; anon denied |
 
 ### W1 — Aha moment engines (P1) · branch `v4plus/w1-teaching`
-W1.1 Planner (`src/teaching/planner.ts`, 11.02–11.09, 11.11) · W1.2 Try This (`tryThis.ts`, 12.01–12.08) · W1.3 Roadmap (`roadmap.ts`, 13.01–13.07) · W1.4 Theme and hero copy (`src/identity/theme.ts`, `copy.ts`, 2.01, 2.04–2.07, 2.10, contrast test) · W1.5 Feed composer (`src/today/discovery/feed.ts`, 3.01–3.14 rules incl. operational priority and dismissals) · W1.6 Flag (`src/space/flag.ts`).
+W1.1 Planner (`src/teaching/planner.ts`, 11.02–11.09, 11.11) · W1.2 Try This (`tryThis.ts`, 12.01–12.08) · W1.3 Roadmap (`roadmap.ts`, 13.01–13.07) · W1.4 Theme and hero copy (`src/identity/theme.ts`, `copy.ts`, 2.01, 2.04–2.07, 2.10, contrast test) · W1.5 Dynamic Experience Engine (`src/experience/`: `context.ts` CoachContext with provenance and lifecycle, `registry.ts` card definitions, `decide.ts` eligibility/relevance/priority/frequency, `compose.ts`, `events.ts`; 3.01–3.14 incl. operational priority, dismissals, independent card failure) · W1.6 Flag (`src/space/flag.ts`).
 
 ### W2 — Aha moment UI (P1) · branch `v4plus/w2-today`
-W2.1 Avatar library (`src/identity/avatars/*.tsx`, 3 styles × launch props) · W2.2 `PersonalHero`, `NextClassCard`, `TryThisCard`, `RoadmapTeaser`, `PageTeaser`, `GlanceCard`, `ObservationsCard` (`src/today/discovery/`) · W2.3 Mount in `TodayTop.tsx` behind the flag · W2.4 Studios: plan screen, Try This screen, roadmap screen, insights screen (`src/space/`) · W2.5 Persona settings (1.10, 2.08) · W2.6 Services: persona, saved items, session plans (+ migrations 1810, 1820) · W2.7 Teaching path bridge (13.08) · W2.8 Page draft prefill (8.01, 8.04, 8.10, 8.11) · W2.9 Playwright `testing/v4plus/e2e/first-batch-aha.spec.ts` for Ananya, Neha, Arjun · W2.10 M15 audit row per item.
+W2.1 Avatar library (`src/identity/avatars/*.tsx`, 3 styles × launch props) · W2.2 `PersonalHero`, `NextClassCard`, `TryThisCard`, `RoadmapTeaser`, `PageTeaser`, `GlanceCard`, `ObservationsCard` (`src/experience/`) · W2.3 Mount in `TodayTop.tsx` behind the flag · W2.4 Studios: plan screen, Try This screen, roadmap screen, insights screen (`src/space/`) · W2.5 Persona settings (1.10, 2.08) · W2.6 Services: persona, saved items, session plans (+ migrations 1810, 1820) · W2.7 Teaching path bridge (13.08) · W2.8 Page draft prefill (8.01, 8.04, 8.10, 8.11) · W2.9 Playwright `testing/v4plus/e2e/first-batch-aha.spec.ts` for Ananya, Neha, Arjun · W2.10 M15 audit row per item.
 
 ### W3 — Identity and connections (P2) · branch `v4plus/w3-identity`
 W3.1 Page v2 fields + `public_coach_page_v2` (migration 1830) · W3.2 Public page redesign with theme, programmes, timings · W3.3 FAQ engine + editor + public chips (migration 1840) · W3.4 QR + round-trip test · W3.5 Asset templates (card, DP, group icon, welcome, status, poster) + PNG export · W3.6 Brochure PDF and welcome kit · W3.7 Sharing studio + share messages · W3.8 Enquiry wiring to visitor requests · W3.9 Playwright: publish → open as guest → ask FAQ → send request → coach inbox.

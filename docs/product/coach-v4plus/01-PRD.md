@@ -66,7 +66,7 @@ Status legend: **Reuse** = exists in V4, only wired in · **Extend** = an existi
 
 | Module | IDs | Status | Existing code to reuse | Phase |
 |---|---|---|---|---|
-| M1 Persona engine | 1.01–1.10 | New (`src/persona`, `src/expertise`) | `src/provider` profile, `src/onboarding` | P0 |
+| M1 Persona engine | 1.01–1.10 | New (`src/persona`, `src/curriculum`) | `src/provider` profile, `src/onboarding` | P0 |
 | M2 Theme and avatar | 2.01–2.10 | New (`src/identity`) | `src/ui/prototypeTheme.ts` tokens | P1 |
 | M3 Today activation | 3.01–3.14 | Extend `src/today` | `TodayTop`, `TodayTiles`, `NeedsYou`, `todayHeader.ts` | P1 |
 | M4 Schedule observations | 4.01–4.11 | New engine (`src/insights`) | `src/classes/weekClash.ts`, `src/holidays`, `repeat.ts` | P0 engine, P1 UI |
