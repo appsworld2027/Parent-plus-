@@ -31,11 +31,11 @@ function snapshot(stage){document.querySelector('.toast')?.remove();const keep=s
  if(stage==='live')s.status='live';
  if(['after','feedbackReady','published','regular','lapsed'].includes(stage)){s.status='done';s.notes=`Aarav joined in confidently with today’s ${pack(s).subject.toLowerCase()} activity.`}
  if(['feedbackReady','published','regular','lapsed'].includes(stage)){s.attendance={Aarav:'Present',Riya:'Present',Kabir:'Absent',Meera:'Present'};s.invite=true;s.feedback='Aarav joined in confidently today. Keep encouraging small steps at home.'}
- if(['published','regular'].includes(stage)){s.venue=s.venue||'Indiranagar, Bengaluru';s.bio='';if(stage==='regular')s.lastTaughtWeek=0;s.roadmapApproved=true;Domain.approveRoadmap(s);Domain.publish(s)}
+ if(['published','regular'].includes(stage)){s.venue=s.venue||'Indiranagar, Bengaluru';s.bio='';if(stage==='regular')s.lastTaughtWeek=0;s.roadmapApproved=true;Domain.approveRoadmap(s);if(!Domain.publish(s).ok)s.published=Domain.seedPublished(s)}
  if(stage==='published'){s.enquiry=true;s.parentName='Fictional parent';s.enquiryText='Interested in the 5 PM batch.';s.status='scheduled'}
  if(stage==='regular'){s.sent=true;s.status='scheduled';s.saved=[s.pack+'-0'];s.celebrated=true}
  if(stage==='lapsed'){s.status='scheduled';s.celebrated=true}
- if(stage!=='first')s.celebrated=true;if(!s.pub||!s.pub.page)s.pub={...(s.pub||{}),page:Domain.snapshot(s)};render()}
+ if(stage!=='first')s.celebrated=true;if(!s.pub||!s.pub.page)Domain.seedPublished(s);render()}
 function updateStage(){if(s.batch&&s.students.length)s.stage=s.course?'courseReady':'combined';else if(s.batch)s.stage=s.course?'courseOnly':'first';else if(s.students.length)s.stage='studentsOnly';else s.stage='profile'}
 function handle(a,lane){const p=pack(s);switch(a){
  case'verify':if($('entry').value==='return'){snapshot('regular');break}s.stage='profile';open('profile',lane);break;

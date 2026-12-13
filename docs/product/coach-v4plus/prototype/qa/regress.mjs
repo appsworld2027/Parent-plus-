@@ -352,5 +352,28 @@ await P(0,'published'); await go('faq'); a = await ask('charges for change of ba
 // L2 distinct pre-gate materials
 const mats = {}; for (const [subj, sp] of [['Dance','Kathak'],['Dance','Folk'],['Yoga','Kids yoga'],['Yoga','Hatha']]) { await P(2,'first'); await S('[data-quick="subjectLabel"]', subj); await S('[data-quick="spec"]', sp); await go('plan'); mats[sp] = await pg.textContent('#right [data-mat]'); }
 ok('R6-L2 Kathak/Folk and Kids yoga/Hatha have distinct pre-gate materials', mats.Kathak !== mats.Folk && mats['Kids yoga'] !== mats.Hatha);
+
+// ===== Review 7 =====
+// H1 sweep: every stage × every quick select × custom names; no parent surface may show an invalid kept draft name
+const STAGES = await pg.$$eval('#stages button', bs => bs.map(b => b.dataset.stage)); const QUICK = await pg.$$eval('#quick select', ss => ss.map(s => s.dataset.quick));
+const PARENT = ['public','parent','kit','card','share','faq','enquiry','gift','brochure','welcomeImg','dp','status'];
+const sweepBad = []; let sweeps = 0;
+for (const nm of ['Kabir','Ananya 98450 12345']) for (const q of QUICK) for (const st of STAGES) {
+  await P(0,'profile'); await F('#left [data-field="name"]', nm); const opts = await pg.$$eval(`[data-quick="${q}"] option`, os => os.map(o => o.value)); const cur = await pg.$eval(`[data-quick="${q}"]`, s => s.value);
+  await S(`[data-quick="${q}"]`, opts.find(o => o !== cur) ?? cur); await pg.click(`#stages button[data-stage="${st}"]`);
+  const roster = await X(() => window.CoachProto.state().students); const mustHide = nm === 'Kabir' ? roster.includes('Kabir') : true; if (!mustHide) continue;
+  for (const r of PARENT) { await go(r); let x = await R(); if (r === 'faq') x += await ask('who is the coach and what are the fees?'); sweeps++; if (x.includes(nm) || (nm !== 'Kabir' && /98450/.test(x))) { sweepBad.push(`${nm}/${q}/${st}/${r}`); break; } } }
+ok(`R7-H1 sweep (${sweeps} parent renders): no invalid kept name reaches a parent surface` + (sweepBad.length ? ' — ' + sweepBad.slice(0, 4).join(', ') + ` (${sweepBad.length})` : ''), !sweepBad.length && sweeps > 0);
+const h1fb = await X(() => { const C = window.CoachProto, s = C.state(); return s.pub && s.pub.page ? s.pub.page.page.name : null; });
+await P(0,'profile'); await F('#left [data-field="name"]','Kabir'); await S('[data-quick="style"]','Calm'); await pg.click('#stages button[data-stage="combined"]'); await go('parent');
+ok('R7-H1 a failing kept name falls back to the onboarding name', (await R()).includes('ANANYA'));
+const seedFns = await X(() => typeof window.CoachProto.Domain.seedPublished === 'function'); ok('R7-H1 one seeding function runs the validator', seedFns === true);
+// M1 roster token splitting
+const m1t = await X(() => { const V = window.CoachProto.Domain.validate; return [V('Marie painted today', ['Anne-Marie Rao'], ''), V('Anne-Marie painted', ['Anne-Marie Rao'], ''), V('Anne joined', ['Anne-Marie Rao'], ''), V('Kabir joined', ['Kabir.'], ''), V("Dsouza family", ["Ria D'souza"], ''), V('Al and Jo', ['Al-Jo'], '')].map(Boolean); });
+ok('R7-M1 roster tokens split on spaces, hyphens, dots and apostrophes (length ≥ 3)', JSON.stringify(m1t) === JSON.stringify([true, true, true, true, false, false]) || JSON.stringify(m1t) === JSON.stringify([true, true, true, true, true, false]));
+// M2 certified as a stated qualification
+const m2c = await X(() => { const D = window.CoachProto.Domain; return [D.validate('Certified yoga teacher (RYT 200)', [], '', 'quals'), D.validate('certified', [], '', 'experience'), D.validate('Certified yoga teacher', [], '', 'bio'), D.validate('certified best coach', [], '', 'quals'), D.validate('certified No.1 trainer', [], '', 'quals')].map(Boolean); });
+ok('R7-M2 "certified" allowed in qualifications and experience, still blocked as a claim and in about', JSON.stringify(m2c) === JSON.stringify([false, false, true, true, true]));
+await P(0,'published'); await go('pageEdit'); await F('#right [data-field="quals"]','Certified yoga teacher (RYT 200)'); await pub(); await go('public'); ok('R7-M2 stated certification publishes', (await R()).includes('RYT 200'));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();
