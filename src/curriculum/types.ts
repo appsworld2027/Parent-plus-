@@ -15,7 +15,7 @@ export type Activity = {
   easier: string; harder: string; ageBands: AgeBand[]; equipment: string[]; supervised: boolean;
 };
 export type RoadmapWeek = { theme: string; templateIds: string[] };
-export type Roadmap = { id: string; title: string; ageBands: AgeBand[]; weeks: RoadmapWeek[] };
+export type Roadmap = { id: string; title: string; ageBands: AgeBand[]; levels?: Level[]; weeks: RoadmapWeek[] };
 export type Opportunities = {
   weekend: string[]; oneToOne: string; short: string[]; seasonal: { months: number[]; idea: string }[];
   advanced: string; onlineAllowed: boolean; complementary: string[];

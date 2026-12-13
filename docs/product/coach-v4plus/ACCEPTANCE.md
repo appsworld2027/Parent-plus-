@@ -27,5 +27,55 @@ In: pack schema, guards, drawing/phonetics/gymnastics/general packs, expertise c
 | V4P-W0-14 | sessions in the past, a cancelled one and a future one | next session | the earliest future non-cancelled session | next-session.test.ts |
 | V4P-W0-15 | persona table candidate | another user or anon reads or writes | denied; owner can read and update own row | coach-persona-db.test.ts |
 
+# Wave W1 — aha-moment engines (P1)
+Status: AI-drafted 13 Dec 2026 (P124), recommended options taken; **not separately approved**. Branch `v4plus/w1-teaching`. Engines only: nothing is visible to coaches until W2 mounts the cards behind the `personalisedSpace` flag (default off).
+
+## In / Out
+In: W0 review follow-ups; planner (11.02–11.09, 11.11), Try This (12.01, 12.03–12.08 engine part), roadmap (13.01–13.07), theme and hero copy (2.01, 2.04–2.07, 2.10), Dynamic Experience Engine (context with provenance and lifecycle, card registry, decide, compose, events; 3.01–3.07, 3.09–3.14), flag. Out: screens, avatars, services and migrations (W2); saving a plan to `session_plans` (11.10, W2); the qualified-coach review of the gymnastics pack (needs a human reviewer, before G+1).
+
+## Acceptance criteria (W1)
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W1-01 | an `admin` role, with or without staff | persona derived | coach type academy-employed (D-V4P-14) | w0-followups.test.ts |
+| V4P-W1-02 | a fortnightly batch alternating Saturday and Sunday | glance and rhythm computed | 1 class a week, 52 h a year; no "1 and 6 days apart" rhythm; Ananya still 9 a week, 468 h | w0-followups.test.ts |
+| V4P-W1-03 | a holiday 63 days ahead on a class day; another 105 days ahead | observations computed | the first is named; the second is ignored (90-day horizon) | w0-followups.test.ts |
+| V4P-W1-04 | any launch pack and 30/45/60/90 min | plan built | stage minutes sum to the duration, every stage ≥ 1 min, stages warm-up → main → explore → close | planner.test.ts |
+| V4P-W1-05 | drawing template weights 1,3,2,1 and 45 min | plan built | 6, 19, 13, 7 (largest remainder, ties to the later stage) | planner.test.ts |
+| V4P-W1-06 | a plan | built | one objective, template materials, 2–3 observation areas, pack curriculum version | planner.test.ts |
+| V4P-W1-07 | age band, level, equipment, roadmap week, last 3 templates | plan built | each refines the choice; a filter that empties the list is ignored | planner.test.ts |
+| V4P-W1-08 | "Another idea" | pressed | the next template, the same every time | planner.test.ts |
+| V4P-W1-09 | an edit to a stage | saved | title/steps/minutes change, total follows; empty, out-of-range, contact or sales text refused | planner.test.ts |
+| V4P-W1-10 | an approved plan; a Try This idea | reused / added to next class | same-pack batch only; idea goes first in the explore stage, total unchanged, main ≥ 5 min | planner.test.ts |
+| V4P-W1-11 | a coach and a date | Try This picked | hash(coach + date) mod eligible ideas; same answer on repeat; ≥ 5 different ideas in a week | try-this.test.ts |
+| V4P-W1-12 | an idea seen 13 days ago / 15 days ago | Try This picked | not repeated / allowed again; all seen → least recently seen, never empty | try-this.test.ts |
+| V4P-W1-13 | ≤ 5, ≤ 10, ≤ 20 minutes; age band | Try This filtered | only ideas that fit; none fit → nothing (no crash) | try-this.test.ts |
+| V4P-W1-14 | a "not relevant" idea; a physical pack | Try This picked | never shown again; only supervised activities | try-this.test.ts |
+| V4P-W1-15 | saved, tried, useful, not relevant | marked | one record per idea, latest state kept, saved list newest first; unknown state refused | try-this.test.ts |
+| V4P-W1-16 | Ananya batch a1 (Mon/Wed/Fri) | roadmap built | 4 pack themes in order, 12 real sessions with real dates and labels, templates cycle per week | roadmap.test.ts |
+| V4P-W1-17 | cancelled session; one-day batch; no sessions | roadmap built | 11 rows; 4 rows; 4 themed empty weeks | roadmap.test.ts |
+| V4P-W1-18 | age 9-12 intermediate variant exists | roadmap built | the more specific variant is used; 3-5 gets the default | roadmap.test.ts |
+| V4P-W1-19 | a roadmap row | tapped | that session's plan with its template and real duration; unknown row → nothing | roadmap.test.ts |
+| V4P-W1-20 | rename, reorder, replace | edited | dates stay in place, themes move; empty/unsafe text or bad week refused | roadmap.test.ts |
+| V4P-W1-21 | drawing, phonetics, gymnastics personas | theme resolved | peach, lavender, mint on #0C1722/#132231 | theme.test.ts |
+| V4P-W1-22 | each of the six accents | contrast measured | button text ≥ 4.5:1, body text on base ≥ 4.5:1, accent on base ≥ 3:1 | theme.test.ts |
+| V4P-W1-23 | "Return to original look"; a theme preview | chosen | V4 appearance; preview never saved until confirmed, cancel restores | theme.test.ts |
+| V4P-W1-24 | known / unknown pack | illustration key asked | pack key / general key | theme.test.ts |
+| V4P-W1-25 | coach with / without a name and classes | hero copy built | "Hi Ananya" / "Hi there"; pack headline rotating daily and deterministic; "Your classes are ready" / add-class-days prompt; avatar style never changes the theme | theme.test.ts |
+| V4P-W1-26 | Ananya just saved her batches | context built | profession, coach model, lifecycle new, provenance per field (declared overrides marked declared) | today-discovery.test.ts |
+| V4P-W1-27 | no class taught / taught 3 days ago / first 70 days ago / not seen 15 days | lifecycle | new / active / established / returning | today-discovery.test.ts |
+| V4P-W1-28 | first batch saved | Today composed | celebration "Your classes are ready" first, once only (3.01); plan, Try This, glance, observations exist (3.02) | today-discovery.test.ts |
+| V4P-W1-29 | next class exists / none | Today composed | "Monday, 14 Dec · 16:00 · Little Strokes 4 PM" with "Peek at your plan" / "Add your class days to see your next plan" (3.04) | today-discovery.test.ts |
+| V4P-W1-30 | Today composed | — | Try This with minutes (3.05), "A month of creativity awaits" (3.06), "Your own page" (3.07), at most 2 insights (3.09) | today-discovery.test.ts |
+| V4P-W1-31 | identity and possibilities cards | Today composed | hidden until their screens exist; possibilities eligible only after 3 days or 3 opened cards, "Something to consider", below class work (3.08, 3.10) | today-discovery.test.ts |
+| V4P-W1-32 | the same context twice; a phonetics coach | Today composed | identical feed; phonetics theme and roadmap words (3.11) | today-discovery.test.ts |
+| V4P-W1-33 | students added; a class taught; a card used | Today recomposed | add-students card goes; next class moves on; the used card drops (3.12) | today-discovery.test.ts |
+| V4P-W1-34 | "Not now" / "Show fewer like this" | chosen | hidden 7 / 30 days; class work cannot be hidden (3.13) | today-discovery.test.ts |
+| V4P-W1-35 | unmarked attendance, held update, overdue fee | Today composed | urgent items above the hero in that order, zero counts hidden (3.14) | today-discovery.test.ts |
+| V4P-W1-36 | any card | built | its action is one of the seven approved navigations | today-discovery.test.ts |
+| V4P-W1-37 | a card that throws; an invalid timezone | Today composed | the card is skipped and logged, others render; failing engines are listed in `degraded`, hero still renders | today-discovery.test.ts |
+| V4P-W1-38 | a class at 16:00 IST tomorrow, now 23:30 IST | next class ranked | by academy date, not UTC date | today-discovery.test.ts |
+| V4P-W1-39 | BatchCreated, SessionTaught, PagePublished, PersonaChanged | emitted | typed delivery, unsubscribe works, a throwing listener never blocks others, unknown events refused | experience-events.test.ts |
+| V4P-W1-40 | env on/off, coach preference, nothing | flag read | env wins, then preference, default and anything unexpected off | space-flag.test.ts |
+
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-13.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.
