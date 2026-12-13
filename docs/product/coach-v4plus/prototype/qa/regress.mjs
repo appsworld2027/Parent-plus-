@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { chromium } from '../../../../../node_modules/playwright/index.mjs';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args:['--no-sandbox'] });
 const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } });
@@ -148,10 +149,10 @@ await go('public'); t = await R(); await go('parent'); const tp = await R();
 ok('R3-A2 roadmap edit not visible to parents before approval', !t.includes('Colour stories') && !tp.includes('Colour stories'));
 await go('roadmap'); await C('#right [data-act="approveRoadmap"]'); await go('public'); t = await R(); await go('parent');
 ok('R3-A2 roadmap approval publishes roadmap content', t.includes('Colour stories') && (await R()).includes('Colour stories'));
-await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); await go('public'); t = await R(); await go('parent'); const tp3 = await R();
+await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); await pub(); await go('public'); t = await R(); await go('parent'); const tp3 = await R();
 ok('R3-A3 (R5-M1 rule) specialisation change needs re-approval; parents see neither old nor new themes meanwhile', !t.includes('Wet-on-wet skies') && !t.includes('Expressions in three lines') && !tp3.includes('Wet-on-wet skies') && tp3.includes('The coach is updating the plan'));
 await go('roadmap'); ok('R3-A3 roadmap shows it needs approval again', (await R()).includes('Approve my roadmap'));
-await C('#right [data-act="approveRoadmap"]'); await go('parent'); ok('R3-A3 after re-approval parents see new themes', (await R()).includes('Expressions in three lines'));
+await go('roadmap'); await C('#right [data-act="approveRoadmap"]'); await go('parent'); ok('R3-A3 (R8-M2 rule: republish first) after republish and re-approval parents see new themes', (await R()).includes('Expressions in three lines'));
 await P(0,'published'); await go('faqEdit'); await F('#right [data-faqc="fees"]','Call 98765 43210 for fees'); await C('#right [data-act="saveFaq"]');
 ok('R3-A4 unsafe FAQ answer blocked inline', (await pg.$('#right .err')) !== null); await go('faq'); a = await ask('fees?'); ok('R3-A4 FAQ never serves the unsafe answer', !a.includes('98765'));
 await go('pageEdit'); await C('#right [data-act="publish"]'); await go('identity'); await go('public'); ok('R3-A4 whole publish blocked while a FAQ answer fails', !(await R()).includes('98765'));
@@ -284,7 +285,7 @@ ok('R5-H2 every name token (≥3 letters) counts, with possessives, digits and a
 let h1d = await X(() => { const C = window.CoachProto, s = C.state(); s.pubLabels = ['Zara group']; s.students = [...s.students]; s.pub.page.page.bio = 'ok'; const r = C.Domain.publish(s); return r.ok; });
 ok('R5-H1 publish() refuses when a batch label names a learner', h1d === false);
 // M1: subject/spec change after approval → "updating", on every parent surface
-await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); const m1 = [];
+await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); await pub(); const m1 = [];
 for (const r of ['public','parent','brochure']) { await go(r); const x = await R(); if (/Wet-on-wet|Expressions in three/.test(x) || !x.includes('The coach is updating the plan')) m1.push(r); }
 await go('faq'); a = await ask('what will my child learn?'); if (/Wet-on-wet|Expressions/.test(a)) m1.push('faq');
 await go('roadmap'); if (!(await R()).includes('needs re-approval')) m1.push('roadmap label');
@@ -375,5 +376,48 @@ ok('R7-M1 roster tokens split on spaces, hyphens, dots and apostrophes (length �
 const m2c = await X(() => { const D = window.CoachProto.Domain; return [D.validate('Certified yoga teacher (RYT 200)', [], '', 'quals'), D.validate('certified', [], '', 'experience'), D.validate('Certified yoga teacher', [], '', 'bio'), D.validate('certified best coach', [], '', 'quals'), D.validate('certified No.1 trainer', [], '', 'quals')].map(Boolean); });
 ok('R7-M2 "certified" allowed in qualifications and experience, still blocked as a claim and in about', JSON.stringify(m2c) === JSON.stringify([false, false, true, true, true]));
 await P(0,'published'); await go('pageEdit'); await F('#right [data-field="quals"]','Certified yoga teacher (RYT 200)'); await pub(); await go('public'); ok('R7-M2 stated certification publishes', (await R()).includes('RYT 200'));
+
+// ===== Review 8: parent routes read only published records =====
+const uiSrc = readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8');
+const fnSrc = name => { const i = uiSrc.indexOf('function ' + name + '('); if (i < 0) return null; let d = 0, j = uiSrc.indexOf('{', i); for (let k = j; k < uiSrc.length; k++) { if (uiSrc[k] === '{') d++; else if (uiSrc[k] === '}' && --d === 0) return uiSrc.slice(i, k + 1); } return null; };
+const parentFns = ['parentRoute','assetV','artV','heroV','qrV'].map(n => [n, fnSrc(n)]);
+const FORBID = /\bs\.\w|\bs\[|[(,]\s*s\s*[,)]|\bP\(\)|\bDomain\.|\b(art|hero|asset|qr|next|field|text|chips|greet|slogan)\(/;
+const staticBad = parentFns.filter(([, src]) => !src || FORBID.test(src.replace(/^function \w+\([^)]*\)/, ''))).map(([n, src]) => src ? n + ': ' + src.replace(/^function \w+\([^)]*\)/, '').match(FORBID)[0] : n + ' missing');
+ok('R8 static: parent renderers read only the published record (no live s.*, Domain or live helpers)' + (staticBad.length ? ' — ' + staticBad.join(', ') : ''), !staticBad.length);
+// sentinel sweep: publish + share, snapshot every parent surface, mutate every coach field, compare
+const PSURF = ['public','parent','kit','card','dp','group','welcomeImg','brochure','poster','status','creative','qr','share','faq','enquiry','gift'];
+const snapAll = async () => { const o = {}; await go('faq'); o.ans = await ask('fees?'); for (const r of PSURF) { await go(r); o[r] = await pg.innerHTML('#right .phonebody'); } return o; };
+await P(0,'regular'); await go('feedback'); await F('#right [data-field="feedback"]','Aarav mixed two blues into a sky today.'); await go('approve'); await C('#right [data-act="shareFeedback"]');
+const before = await snapAll();
+await S('[data-quick="subjectLabel"]','Gymnastics'); await S('[data-quick="spec"]','Trampoline'); await S('[data-quick="style"]','Calm'); await S('[data-quick="gender"]','male'); await S('[data-quick="skin"]','Deep'); await S('[data-quick="role"]','Home tutor'); await S('[data-quick="pack2"]','music');
+await go('pageEdit'); for (const f of ['name','venue','experience','quals','publicFee','publicAge','seats','bio']) await F(`#right [data-field="${f}"]`, 'Qzv ' + f);
+await go('faqEdit'); for (const k of ['fees','seats','bring']) await F(`#right [data-faqc="${k}"]`, 'Qzv ' + k);
+await go('roadmap'); await F('#right [data-week="0"]','Qzv week'); await go('plan'); await F('#right [data-stagein="0"]','Qzv stage');
+await go('settings'); await C('#right [data-set="theme|#3abeff|declared"]'); await go('feedback'); await F('#right [data-field="feedback"]','Qzv draft feedback'); await S('#right select[data-field="selected"]','Riya');
+const after = await snapAll(); const changed = Object.keys(before).filter(k => before[k] !== after[k]);
+ok('R8 sentinel: mutating every coach field after publish and share changes no parent surface' + (changed.length ? ' — changed: ' + changed.join(', ') : ''), !changed.length);
+// H1 feedback records
+await P(0,'feedbackReady'); await go('feedback'); await F('#right [data-field="feedback"]','Aarav blended colours carefully.'); await go('approve'); await C('#right [data-act="shareFeedback"]');
+await go('feedback'); await F('#right [data-field="feedback"]','Edited later, not approved.'); await go('parent'); t = await R();
+ok('R8-H1 repro A: a later edit stays a draft; Parent Plus shows the approved text', t.includes('Aarav blended colours carefully.') && !t.includes('Edited later'));
+await go('feedback'); await S('#right select[data-field="selected"]','Riya'); await go('parent'); t = await R();
+ok('R8-H1 repro B: changing "For" never moves feedback to another child', t.includes('Aarav’s journey') && t.includes('Aarav blended colours carefully.') && !t.includes('Riya’s journey'));
+await go('reports'); ok('R8-H1 reports show only shared records', (await R()).includes('Aarav blended colours carefully.') && !(await R()).includes('Edited later'));
+const seeded = await X(() => { const C = window.CoachProto; return null; }); await P(0,'regular'); const sf = await X(() => { const s = window.CoachProto.state(); return s.sharedFeedback && s.sharedFeedback.Aarav ? s.sharedFeedback.Aarav.text : null; });
+ok('R8-H1 Returning · active seeds sharedFeedback through the validator', typeof sf === 'string' && sf.length > 0);
+// M1 FAQ cache cleared on roster re-check
+await P(0,'published'); await go('faqEdit'); await F('#right [data-faqc="bring"]','Same kit as the Mehta family uses'); await C('#right [data-act="saveFaq"]'); await go('faq'); await ask('what to bring?'); await go('public');
+const m1a = (await R()).includes('Mehta'); await go('import'); await C('#right [data-import="manual"]'); await F('#right [data-field="importText"]','Ishaan Mehta'); await C('#right [data-act="addStudents"]');
+await go('public'); const m1b = await R(); await go('faq'); const m1c = await R();
+ok('R8-M1 removed FAQ answer is cleared from the cached answer, public page and FAQ screen', m1a && !m1b.includes('Mehta') && !m1c.includes('Mehta'));
+// M2 roadmap approval held until the page matches
+await P(0,'published'); await S('[data-quick="spec"]','Cartooning'); await go('roadmap'); await C('#right [data-act="approveRoadmap"]'); t = await R(); await go('parent');
+ok('R8-M2 approval held with "Republish your page first" when subject/spec differ from the published page', t.includes('Republish your page first') && !(await R()).includes('Expressions in three lines'));
+await P(0,'published'); await S('[data-quick="subjectLabel"]','Gymnastics'); await go('parent'); ok('R8-M2 Parent Plus "Upcoming class" uses the published class length', (await R()).includes('4:00 PM–5:00 PM'));
+// Low: safe materials
+await P(2,'first'); await go('plan'); await C('#right [data-set="age|3–5 years|declared"]'); await C('#right [data-equip="gymnastics|Mats"]'); await C('#right [data-equip="gymnastics|Low beam"]');
+const lowM = await pg.textContent('#right [data-mat]'); const lowB = await X(() => window.CoachProto.Domain.bring(window.CoachProto.state()));
+ok('R8-L Artistic at 3–5 lists no low beam in materials or what to bring', !/beam/i.test(lowM) && !/beam/i.test(lowB));
+await P(2,'first'); const preB = await X(() => window.CoachProto.Domain.bring(window.CoachProto.state())); ok('R8-L before the gate, what to bring lists only basic safe items', !/beam|trampoline|spotting/i.test(preB));
 console.log(res.join('\n')); console.log('page errors', errs.length);
 await b.close();
