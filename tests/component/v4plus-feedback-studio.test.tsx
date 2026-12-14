@@ -68,6 +68,12 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
   it('P147 L3: two different children with the same name: the other one (filtered by id) does not block the note', () => {
     expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew a calm spiral', student: ria, others: [ria, { id: 's-ria2', name: 'Ria Sharma' }] }).canSave).toBe(true);
   });
+  it('P147 pin: the other child is filtered by id, not by name: a twin sharing name parts is still checked', () => {
+    const twin = { id: 's-ria2', name: 'Ria Sharma Iyer' };
+    // self (by id) is left out; the twin stays in the list, so its own part "Iyer" still blocks
+    expect(prepareFeedback({ chips, chosen: [], words: 'Iyer helped today', student: ria, others: [ria, twin] }).canSave).toBe(false);
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria Sharma drew today', student: ria, others: [ria, twin] }).canSave).toBe(true);
+  });
   it('P126 HIGH/MEDIUM: another child named by a 2-letter part, a plural, a hidden character or an accent blocks the save', () => {
     const om = { id: 's-om', name: 'Om Rao' };
     for (const words of ['Om helped today', 'OM helped', 'Kabir Mehta helped', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir']) {
@@ -216,6 +222,28 @@ describe('FeedbackStudio (14.02, 14.03, 15.03, 14.04)', () => {
       expect(saved).toBeTruthy();
     } finally { console.error = orig; }
     expect(errors.filter(e => String(e).includes('same key'))).toEqual([]);
+  });
+  it('P147 pin: a prepared draft stays tied to its child id even if the list changes under it (no reset)', async () => {
+    const s = studio(); await s.mount();
+    await typeInto('Feedback draft', 'drew a calm spiral');
+    await press('Prepare from my note');
+    expect(q('Review before sharing: Ria Sharma')).not.toBeNull();
+    await act(async () => { root.render(<FeedbackStudio {...s.props} students={[kabir]} />); }); await tick();
+    expect(q('For Kabir Mehta')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Review before sharing: Kabir Mehta')).toBeNull();
+    expect(text()).not.toContain('DRAFT · NEEDS YOUR APPROVAL');
+    expect(s.saved).toEqual([]);
+  });
+  it('P147 pin: repeated draft lines render once each with unique keys (no React key warning)', async () => {
+    const errors: string[] = []; const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a.map(String).join(' ')); };
+    try {
+      await studio().mount();
+      await press('Area: line control');
+      await typeInto('Feedback draft', 'We worked on: line control.');
+      await press('Prepare from my note');
+      expect([...host.querySelectorAll('*')].filter(e => e.tagName !== 'TEXTAREA' && e.children.length === 0 && e.textContent === 'We worked on: line control.')).toHaveLength(2);
+    } finally { console.error = orig; }
+    expect(errors.filter(e => /same key|unique "key"/.test(e))).toEqual([]);
   });
   it('save failure: an alert and the same button to try again; nothing reported as saved', async () => {
     let fail = true; const saved: ObservationDraft[] = [];
