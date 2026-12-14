@@ -68,12 +68,13 @@ import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { FamiliesRing } from './src/today/FamiliesRing';
-import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, PersonalSpaceTop, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
+import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
 import { PersonaSettings } from './src/space/PersonaSettings';
-import { personalisedSpaceEnabled, spaceEnv } from './src/space';
+import { PersonaSettingsEntry, PersonaSettingsHost, SpaceFlagProvider, SpaceTodayTop } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
+import { loadRoster } from './src/roster/service';
 import { WorkshopsSection } from './src/workshops/WorkshopsSection';
 import { PacksTermsCamps } from './src/workshops/PacksTermsCamps';
 import { ChildCardsList } from './src/reports/ChildCardsList';
@@ -121,6 +122,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   const [menuView, setMenuView] = useState<MenuView>('root');
   const [notBuiltTitle, setNotBuiltTitle] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [personaOpen, setPersonaOpen] = useState(false); // V4+ "Your personal style" (L13 mount 1), only behind the personalisedSpace flag.
   const [launchRosterSetup,setLaunchRosterSetup]=useState(false);
   const [launchBatch,setLaunchBatch]=useState(false);
   // Menu "My Class Page" opens Listing straight on its Class Page section (S-07 T10); leaving Listing resets it.
@@ -205,16 +207,17 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (screen === 'Today') return false;
+      if (personaOpen) { setPersonaOpen(false); return true; }
       if (screen === 'Support' && menuView !== 'root') { setSettingsOpen(false); setMenuView('root'); return true; }
       navigate('Today'); return true;
     });
     return () => back.remove();
-  }, [screen, formDirty, formBusy, menuView]);
+  }, [screen, formDirty, formBusy, menuView, personaOpen]);
   if (crash) throw new Error('Controlled development render failure');
 
   function navigate(next: Screen): boolean {
     if ((next === 'Fees' && !canOpenTab(role, 'Fees')) || (next === 'Profile' && !canOpenMenuKey(role, 'profile')) || (next === 'Listing' && !canOpenMenuKey(role, 'listing'))) { setNotice('This area is not available to your role.'); return false; }
-    setMetricOpen(null); setSettingsOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
+    setMetricOpen(null); setSettingsOpen(false); setPersonaOpen(false); setMenuView('root'); // Any navigation, including the support icon, leaves Settings.
     if (formBusy) { setNotice('Please wait for the save to finish.'); return false; }
     if ((screen === 'Students' || screen === 'Schedule' || screen === 'Post' || screen === 'Fees') && next !== screen && formDirty) { Keyboard.dismiss(); setPendingNavigation(next); return false; }
     if (next !== 'Schedule') setClassLaunch(null);
@@ -266,7 +269,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
     }
   }
 
-  return <SafeAreaView style={styles.safe}>
+  // One personalisedSpace flag read per signed-in coach for every V4+ mount (fail closed; env on/off never reads).
+  return <SpaceFlagProvider client={supabase as never} userId={auth.session?.user.id}><SafeAreaView style={styles.safe}>
     <StatusBar style="light" />
     <View style={styles.shell}>
       <ActionFeedback />
@@ -277,7 +281,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         const count = bellState({ academyId: auth.academy?.id, loadedFor: needsYouLoadedFor, error: !!needsYouError, feedbackError: !!needsYouFeedbackError, feesError: !!needsYouFeesError,
           feedbackChildren: getStudentsNeedingFeedback(needsYouStudents, needsYouEnrolments, needsYouObservations, needsYouRecipients, tz).length, overdueStudents: overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length });
         return <CoachTopBar academy={auth.academy?.name ?? 'A little more connected.'} role={role} count={count} showBack={screen !== 'Today' || !!metricOpen || settingsOpen}
-          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
+          onBack={() => { if (metricOpen) setMetricOpen(null); else if (settingsOpen) setSettingsOpen(false); else if (personaOpen) setPersonaOpen(false); else if (screen === 'Support' && menuView !== 'root') setMenuView('root'); else navigate('Today'); }}
           onBell={() => navigate('Today')} onMenu={() => navigate('Support')} />;
       })()}
       <ScrollView testID="workspace-scroll" ref={scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent}>
@@ -293,7 +297,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
-          {auth.academy && <PersonalSpaceTop key={`space-${auth.academy.id}`} enabled={personalisedSpaceEnabled({ env: spaceEnv() })} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
+          {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
@@ -385,6 +389,9 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <UpdatesView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onWrite={() => navigate('Post')} /> : <Text style={styles.small}>Sign in to see your updates.</Text>}
         </> : menuView === 'quick' ? <>
           {auth.academy ? <QuickView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} /> : <Text style={styles.small}>Sign in to start a class.</Text>}
+        </> : menuView === 'settings' && personaOpen && auth.session && supabase ? <>
+          <PersonaSettingsHost key={auth.session.user.id} client={supabase as never} userId={auth.session.user.id} coachName={coachName} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'}
+            loadBatches={async () => auth.academy ? (await loadRoster(auth.academy.id)).batches : []} onBack={() => setPersonaOpen(false)} />
         </> : menuView === 'settings' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Settings and account</Text>
           <Text style={styles.subtitle}>Preferences, password, data</Text>
@@ -392,6 +399,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
             <Text style={styles.sectionTitle}>Your account</Text>
             <WorkspaceSwitcher current="coach" disabled={formDirty||formBusy} />
             {!exitPreview && <Action label="Settings" secondary onPress={() => setSettingsOpen(true)} />}
+            <PersonaSettingsEntry onOpen={() => setPersonaOpen(true)} />
             {exitPreview ? <Action label="Return to sign in" secondary onPress={exitPreview} /> : <SignOutButton />}
           </View>
           {auth.academy && <HolidaysCard academy={auth.academy.id} />}
@@ -450,7 +458,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         confirmLabel="Discard and leave" cancelLabel="Keep editing" onCancel={() => setPendingNavigation(null)}
         onConfirm={() => { if (pendingNavigation) { setFormDirty(false); if (pendingNavigation !== 'Schedule') setClassLaunch(null); if (pendingNavigation !== screen) leaveIntent.current = true; setScreen(pendingNavigation); setPendingNavigation(null); } }} />
     </View>
-  </SafeAreaView>;
+  </SafeAreaView></SpaceFlagProvider>;
 }
 
 // AuthProvider owns identity/data readiness; AuthGate decides which screen is safe to show.

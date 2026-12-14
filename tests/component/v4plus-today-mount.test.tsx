@@ -165,14 +165,15 @@ describe('QA #454 r2: the celebration stays for the visit; a read that never res
 });
 
 describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
-  it('App passes the L3 sources, the stores and the settings screen to PersonalSpaceTop', async () => {
+  it('App passes the L3 sources, the stores and the settings screen to the Today mount (SpaceTodayTop, flag from #478)', async () => {
     const { readFileSync } = await import('node:fs');
     const app = readFileSync('App.tsx', 'utf8');
-    const mount = app.slice(app.indexOf('<PersonalSpaceTop'), app.indexOf('/>', app.indexOf('<PersonaSettings')) + 2);
+    const mount = app.slice(app.indexOf('<SpaceTodayTop'), app.indexOf('/>', app.indexOf('<PersonaSettings client')) + 2);
     expect(mount).toContain('personalDepsFor(supabase');
     expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');
     expect(mount).toContain('<PersonaSettings client={supabase');
-    expect(mount).toMatch(/enabled=\{personalisedSpaceEnabled\(/);
+    // #478: the shared flag (env or coach_persona.prefs.space) lives in SpaceTodayTop; App passes no `enabled`.
+    expect(mount).not.toMatch(/enabled=/);
     // QA-E2E D1: the coach name loads after the academy; Today reloads when it arrives (no "Hi there").
     expect(mount).toMatch(/reloadKey=\{`[^`]*\$\{coachName\}/);
   });
