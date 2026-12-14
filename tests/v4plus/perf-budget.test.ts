@@ -12,6 +12,7 @@
 // timings are printed so a PR can quote them.
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
+import { createTracker } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
@@ -100,6 +101,8 @@ const cases: [string, () => unknown][] = [
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
     return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  // W5 (lane L4): product analytics, 1,000 events through validation, sampling and batching.
+  ['analytics tracker (1,000 events)', () => { const t = createTracker({ send: () => {}, batchSize: 50, sampleRate: 0.5 }); for (let i = 0; i < 1000; i++) t.track({ event: 'card_opened', coachId: `00000000-0000-4000-8000-${String(i % 40).padStart(12, '0')}`, pack: 'drawing', card: 'tryThis' }); t.flush(); return t.stats(); }],
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,

@@ -2,14 +2,16 @@
 // at publish; this is defence in depth with the SAME shared validator as the page (src/coachpage/validate.ts, W3.0 #450, QA #463
 // M1): lookalike, accented, zero-width and full-width learner names; contact details; street addresses and PIN codes; claims and
 // counts of students; a phone number split across two fields. If anything fails, nothing is rendered.
-import { crossFieldContact, foldText, learnerTokens as tokensFor, normalisePublicText, validatePublic } from '../coachpage/validate';
+import { crossFieldContact, foldText, learnerTokens as tokensFor, validatePublic } from '../coachpage';
 import type { AssetSnapshot } from './types';
 
 const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText'];
 // 9.03 (assets only): no member counts. The shared validator catches "200+ happy students" but not a bare "25 students"; this
-// one extra rule runs on the shared fold/normalise (lookalike digits and number words included), not on a separate copy.
+// one extra rule runs on the shared foldText (lookalike and non-Latin digits) plus number words up to twenty.
 const MEMBER_COUNT = /\b[0-9]+\s*(members?|students?|children|kids|learners?|families|parents|joined)\b/;
-const countsMembers = (t: string) => MEMBER_COUNT.test(normalisePublicText(foldText(t).toLowerCase()));
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'hundred'];
+const WORDS = new RegExp(`\\b(${NUMBER_WORDS.join('|')})\\b`, 'g');
+const countsMembers = (t: string) => MEMBER_COUNT.test(foldText(t).toLowerCase().replace(WORDS, '1'));
 const textsOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []);
 
 // The first unsafe field, or null when every public field is safe to print. `roster` = the coach's learner names.
