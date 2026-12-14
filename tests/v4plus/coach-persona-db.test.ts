@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../support/supabaseDatabase';
+import { isStampText } from '../../src/persona';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [owner, other] = [1, 2].map(id);
@@ -123,6 +124,16 @@ describe('coach_persona_save (W2.6 persona service RPC)', () => {
     expect(await save({ lastSeenAt: 'yesterday' })).toBe('22023');
     expect(await save({ lastSeenAt: '2026-12-14T10:30:00.000Z' + 'x'.repeat(10) })).toBe('22023');
   });
+  it('P126 follow-up: a time must be a real, parseable timestamp, not just start like one (22023)', async () => {
+    await as(owner);
+    for (const bad of ['2026-12-14T09:00<script>', '9999-99-99T99:99', '2026-02-30T09:00:00Z', '2026-12-14T25:00:00Z', '2026-12-14T09:00:00.000Zjunk']) {
+      expect(await save({ lastSeenAt: bad })).toBe('22023');
+      expect(await save({ celebratedAt: bad })).toBe('22023');
+      expect(await save({ dismissed: [{ card: 'tryThis', until: bad }] })).toBe('22023');
+    }
+    expect(await rows()).toEqual([]);
+    expect(await save({ lastSeenAt: '2026-12-14T09:00:00+05:30', celebratedAt: '2026-12-14T09:00Z', dismissed: [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }] })).toBe('ok');
+  });
   it('stores card dismissals in prefs.dismissed (3.13)', async () => {
     await as(owner);
     const dismissed = [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }, { card: 'page', until: '2027-01-13T09:00:00.000Z' }];
@@ -136,5 +147,24 @@ describe('coach_persona_save (W2.6 persona service RPC)', () => {
     expect((await row(owner)).display_name).toBe('Ananya');
     expect((await row(other)).display_name).toBe('Other');
     await as(null); expect(await save({ displayName: 'x' })).toBe('42501');
+  });
+});
+
+// P126 Low (#455 round 2): the database check and the client check must agree on every time, so a value the client sends
+// is never refused by the server (or the other way round). Years 1970-2999, hours 00-23, minutes and seconds 00-59,
+// zone Z or an offset of at most 15:59.
+describe('stamp check: server and client agree (P126 #455)', () => {
+  const cases: [string, boolean][] = [
+    ['2026-12-14T09:00:00.000Z', true], ['2026-12-14T09:00Z', true], ['2026-12-14T09:00:00+05:30', true], ['2026-12-14T23:59:59-15:59', true],
+    ['2024-02-29T00:00:00Z', true], ['1970-01-01T00:00:00Z', true],
+    ['2026-12-14T24:00:00Z', false], ['2026-12-14T23:59:60Z', false], ['0050-01-01T00:00:00Z', false], ['2026-12-14T09:00:00+23:59', false],
+    ['2026-12-14T09:00:00-16:00', false], ['2026-02-30T09:00:00Z', false], ['2026-12-14T09:00<script>', false], ['3000-01-01T00:00:00Z', false],
+    ['2026-12-14T09:00:00', false], ['2026-12-14T09:60Z', false],
+  ];
+  it.each(cases)('%s → %s on both sides', async (stamp, expected) => {
+    expect(isStampText(stamp)).toBe(expected);
+    await db.exec('reset role');
+    const r = await db.query<{ ok: boolean }>('select coach_private.persona_stamp_ok($1) as ok', [stamp]);
+    expect(r.rows[0].ok).toBe(expected);
   });
 });
