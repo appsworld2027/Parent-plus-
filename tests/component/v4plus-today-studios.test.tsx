@@ -81,7 +81,7 @@ describe('D2: studio actions open the studios in place', () => {
     const { readFileSync } = await import('node:fs');
     const app = readFileSync('App.tsx', 'utf8');
     expect(app).toMatch(/import \{[^}]*PlanStudio[^}]*\} from '\.\/src\/space\/ui'/);
-    expect(app.slice(app.indexOf('<PersonalSpaceTop'), app.indexOf('<PersonalSpaceTop') + 3000)).toMatch(/studios=\{\{ PlanStudio, TryThisScreen, RoadmapStudio, InsightsScreen \}\}/);
+    expect(app.slice(app.indexOf('<SpaceTodayTop'), app.indexOf('<SpaceTodayTop') + 3000)).toMatch(/studios=\{\{ PlanStudio, TryThisScreen, RoadmapStudio, InsightsScreen \}\}/);
   });
 });
 
