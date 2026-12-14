@@ -49,18 +49,28 @@ export function stageHero(ctx: CoachContext, urgent: UrgentCard[]): StageHero {
     sub: `${ctx.hero.greeting}. ${status}${ctx.coachVariant === 'part_time' ? ' Fits around your week.' : ''}` };
 }
 
+// QA M2: sources that returned nothing (not failed) for a coach with classes; each shows its card's empty state.
+function emptyTypes(ctx: CoachContext): ExperienceCard['type'][] {
+  const ok = (name: string) => !ctx.degraded.includes(name);
+  const out: ExperienceCard['type'][] = [];
+  if (ctx.tryThis === null && ok('tryThis')) out.push('tryThis');
+  if (ctx.glance === null && ok('glance')) out.push('glance');
+  if (ctx.observations.length === 0 && ok('observations')) out.push('insight');
+  return out;
+}
+
 export function composeFeed(ctx: CoachContext, registry: CardDefinition[] = CARD_REGISTRY): Feed {
   const urgent: UrgentCard[] = ctx.operational
     .filter(o => o.count > 0 && URGENT[o.kind])
     .sort((a, b) => URGENT[a.kind].order - URGENT[b.kind].order)
     .map(o => ({ kind: o.kind, title: URGENT[o.kind].title(o.count), priority: URGENT_BASE - URGENT[o.kind].order }));
   const stage = stageHero(ctx, urgent);
-  if (ctx.teaching.batches === 0) return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections: starterCards(ctx), skipped: [] };
+  if (ctx.teaching.batches === 0) return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections: starterCards(ctx), skipped: [], empty: [], degraded: [...ctx.degraded] };
   const { cards, skipped } = decide(ctx, registry);
   let sections = cards;
   if (ctx.coachVariant === 'part_time') {
     let kept = 0;
     sections = cards.filter(c => c.type === 'celebration' || kept++ < PART_TIME_CARDS);
   }
-  return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections, skipped };
+  return { theme: ctx.theme, primary: ctx.primary, hero: ctx.hero, stage, urgent, sections, skipped, empty: emptyTypes(ctx), degraded: [...ctx.degraded] };
 }

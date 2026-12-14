@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // W2.3 mount (requirements 3.14, 2.01, 2.04): the personalised Today renders above the V4 Today only behind the
-// personalisedSpace flag. Flag off → nothing is loaded or drawn (V4 unchanged). A failed load also draws nothing (fail closed).
+// personalisedSpace flag. Flag off → nothing is loaded or drawn (V4 unchanged). A failed load shows one error card (QA M2).
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,9 +40,9 @@ describe('PersonalSpaceTop (W2.3)', () => {
     expect(el('Illustrated coach avatar with a brush (original illustration, not a likeness)')).not.toBeNull();
     expect(host.textContent).toContain('Your next class');
   });
-  it('a failed load draws nothing; the V4 Today below still works', async () => {
+  it('a failed load shows one error card with "Try again" (QA M2: never silence); the V4 Today below still works', async () => {
     await mount({ load: async () => { throw new Error('offline'); } });
-    expect(host.innerHTML).toBe('');
+    expect(host.textContent).toBe('Your personal Today could not load. Your classes below still work.Try again');
   });
   it('"Not now" hides Try This for this visit and reports the dismissal', async () => {
     const dismissed: string[] = [];
@@ -60,6 +60,37 @@ describe('PersonalSpaceTop (W2.3)', () => {
     await act(async () => { el('Mark attendance for 1 class')!.click(); el('Peek at your plan')!.click(); });
     expect(urgent).toEqual(['attendance_unmarked']);
     expect(actions).toEqual(['open:plan']);
+  });
+});
+
+describe('M1: choices persist across visits (injected store; L3 service)', () => {
+  it('marks the visit seen once after a successful load, never on a failed load', async () => {
+    const seen = vi.fn(async () => {});
+    await mount({ persist: { seen } });
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect((seen.mock.calls[0] as unknown[])[0]).toBe(NOW);
+    const again = vi.fn(async () => {});
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount({ load: async () => { throw new Error('x'); }, persist: { seen: again } });
+    expect(again).not.toHaveBeenCalled();
+  });
+  it('"Got it" stores the celebration; "Not now" stores the dismissal; both hide the card', async () => {
+    const celebrated = vi.fn(async () => true), dismissed = vi.fn(async () => true);
+    await mount({ persist: { celebrated, dismiss: dismissed } });
+    await act(async () => { el('Got it')!.click(); }); await tick();
+    expect(celebrated).toHaveBeenCalledWith(NOW);
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
+    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW);
+    expect(host.textContent).not.toContain(idea);
+  });
+  it('a failed save keeps the card and says so (fail safe)', async () => {
+    await mount({ persist: { dismiss: async () => false } });
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
+    expect(host.textContent).toContain(idea);
+    expect(host.textContent).toContain('Could not save. The card stays for now.');
   });
 });
 

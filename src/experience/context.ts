@@ -17,6 +17,8 @@ export type ContextInput = {
   // W2.14 declared coach type (coach_persona.prefs.coachType). TODO(L3 P129, W2.6/W2.14): read it from the persona once
   // src/persona stores the declared type; until then the loader passes the raw prefs value here.
   declaredCoachType?: unknown;
+  // W2.3 follow-up (QA M1): the first class taught, when it is older than the loaded schedule window (ISO time or null).
+  firstTaughtAt?: string | null;
 };
 
 const DAY = 86_400_000;
@@ -35,9 +37,11 @@ export function localDate(iso: string, timezone: string): string {
 }
 
 // new: no class taught yet · returning: not seen for 14+ days · established: first class 8+ weeks ago · active: otherwise.
-export function lifecycleOf({ sessions, now, lastSeenAt }: { sessions: Pick<ClassSession, 'ends_at' | 'status'>[]; now: Date; lastSeenAt?: string }): Lifecycle {
+export function lifecycleOf({ sessions, now, lastSeenAt, firstTaughtAt }: { sessions: Pick<ClassSession, 'ends_at' | 'status'>[]; now: Date; lastSeenAt?: string; firstTaughtAt?: string | null }): Lifecycle {
   if (lastSeenAt && now.getTime() - Date.parse(lastSeenAt) >= 14 * DAY) return 'returning';
   const taught = sessions.filter(s => s.status !== 'cancelled' && Date.parse(s.ends_at) <= now.getTime()).map(s => Date.parse(s.ends_at));
+  const first = firstTaughtAt ? Date.parse(firstTaughtAt) : NaN;
+  if (Number.isFinite(first) && first <= now.getTime()) taught.push(first);
   if (!taught.length) return 'new';
   return now.getTime() - Math.min(...taught) >= 56 * DAY ? 'established' : 'active';
 }
@@ -74,7 +78,7 @@ export function buildContext(input: ContextInput): CoachContext {
   const idea = attempt('tryThis', degraded, null, () => pickTryThis({ pack, coachId: input.coachId, date: today, history: input.behaviour.ideas }));
   const glance = attempt<Glance | null>('glance', degraded, null, () => coachingGlance({ batches: input.batches, sessions: input.sessions, now, timezone }));
   const observations = attempt<Observation[]>('observations', degraded, [], () => scheduleObservations({ batches: input.batches, sessions: input.sessions, holidays: input.holidays, now, timezone, batchExpertise: persona.batchExpertise }));
-  const lifecycle = attempt<Lifecycle>('lifecycle', degraded, 'new', () => lifecycleOf({ sessions: own, now, lastSeenAt: input.behaviour.lastSeenAt }));
+  const lifecycle = attempt<Lifecycle>('lifecycle', degraded, 'new', () => lifecycleOf({ sessions: own, now, lastSeenAt: input.behaviour.lastSeenAt, firstTaughtAt: input.firstTaughtAt }));
   const nowMs = now.getTime();
   const classNow = attempt<CoachContext['classNow']>('classNow', degraded, null, () => {
     const s = own.find(x => x.status !== 'cancelled' && Date.parse(x.starts_at) <= nowMs && nowMs < Date.parse(x.ends_at));

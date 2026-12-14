@@ -1,10 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import type { ClassSession } from '../classes/model';
+import { missingAttendance } from '../classes/scheduleView';
 import { loadScheduleOverview } from '../classes/service';
-import { buildContext, composeFeed, dismissCard, type ApprovedAction, type Behaviour, type CardType, type ContextInput, type OperationalItem, type OperationalKind } from '../experience';
-import { TodayFeed, type ArtRenderer } from '../experience/ui';
+import { appRole } from '../auth/role';
+import type { MenuRole } from '../ui/menuRows';
+import type { Batch } from '../roster/model';
+import { buildContext, composeFeed, dismissCard, type ApprovedAction, type Behaviour, type CardType, type ContextInput, type OperationalKind } from '../experience';
+import { TodayFeed, TodayFeedError, TodayFeedLoading, type ArtRenderer } from '../experience/ui';
+import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
-import { derivePersona, type Persona } from '../persona';
+import { derivePersona, type Persona, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
@@ -52,43 +58,97 @@ export function personalArt(persona: Pick<Persona, 'avatar' | 'primary'>, accent
   };
 }
 
-// Interim loader. TODO(L3 P129, W2.6): replace with loadContextInput from the experience service once it merges (persona
-// with declared coach type and look from coach_persona, behaviour and dismissals, page state, holidays, staff count, full
-// teaching history for the established lifecycle). Until then: roster + the ±30-day schedule window, persona derived as in W0.
-export async function loadPersonalInput({ academy, coachName, now, operational }: {
-  academy: { id: string; timezone?: string | null; role?: 'owner' | 'admin' | 'coach' }; coachName: string; now: Date; operational: OperationalItem[];
-}): Promise<ContextInput> {
-  const [roster, sessions] = await Promise.all([loadRoster(academy.id), loadScheduleOverview(academy.id, now.toISOString())]);
+// Loader for the personalised Today (W2.3; QA M1, M3). Every source is injected so it can be tested and swapped:
+// roster and schedule are required (a failure fails the load, and the caller shows the error card); the stored persona
+// (L3 loadPersona), behaviour from prefs (celebrated, last seen, dismissals) and the first class taught are optional and
+// each degrades alone. Role follows appRole (missing or unknown → Coach), so the two can never disagree.
+export type LoadedPersonaLike = { persona: Persona | null; declaredCoachType: unknown; prefs: Record<string, unknown> };
+export type PersonalDeps = {
+  roster: (academyId: string) => Promise<{ batches: Batch[]; students: { archived_at: string | null }[] }>;
+  sessions: (academyId: string, nowIso: string) => Promise<ClassSession[]>;
+  persona?: (base: Omit<PersonaInput, 'overrides'>) => Promise<LoadedPersonaLike>;
+  behaviour?: (prefs: Record<string, unknown>, now: Date) => Partial<Behaviour>;
+  firstTaughtAt?: (academyId: string, nowIso: string) => Promise<string | null>;
+};
+export const DEFAULT_PERSONAL_DEPS: PersonalDeps = { roster: loadRoster, sessions: loadScheduleOverview };
+const ROLE: Record<MenuRole, 'owner' | 'admin' | 'coach'> = { Owner: 'owner', Admin: 'admin', Coach: 'coach' };
+const EMPTY_BEHAVIOUR: Behaviour = { opened: [], dismissed: [], ideas: [] };
+const quiet = async <T,>(fn: (() => Promise<T> | T) | undefined, fallback: T): Promise<T> => { if (!fn) return fallback; try { return await fn(); } catch { return fallback; } };
+
+export async function loadPersonalInput({ academy, coachName, now, heldUpdates, overdueFees }: {
+  academy: { id: string; timezone?: string | null; role?: 'owner' | 'admin' | 'coach' }; coachName: string; now: Date; heldUpdates: number; overdueFees: number;
+}, deps: PersonalDeps = DEFAULT_PERSONAL_DEPS): Promise<ContextInput> {
+  const timezone = academy.timezone || 'Asia/Kolkata';
+  const [roster, sessions] = await Promise.all([deps.roster(academy.id), deps.sessions(academy.id, now.toISOString())]);
+  const base = { profileName: coachName, batches: roster.batches, role: ROLE[appRole(academy)] };
+  const [stored, firstTaughtAt] = await Promise.all([
+    quiet<LoadedPersonaLike | null>(deps.persona && (() => deps.persona!(base)), null),
+    quiet<string | null>(deps.firstTaughtAt && (() => deps.firstTaughtAt!(academy.id, now.toISOString())), null),
+  ]);
+  const extra = await quiet<Partial<Behaviour>>(deps.behaviour && stored ? () => deps.behaviour!(stored.prefs ?? {}, now) : undefined, {});
   return {
-    coachId: academy.id, now, timezone: academy.timezone || 'Asia/Kolkata', batches: roster.batches, sessions, holidays: [],
-    studentCount: roster.students.filter(x => !x.archived_at).length, operational, page: 'none',
-    persona: derivePersona({ profileName: coachName, batches: roster.batches, role: academy.role ?? 'owner' }),
-    behaviour: { opened: [], dismissed: [], ideas: [] },
+    coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
+    studentCount: roster.students.filter(x => !x.archived_at).length, page: 'none',
+    operational: [
+      { kind: 'attendance_unmarked', count: missingAttendance(sessions, now.toISOString(), timezone).length },
+      { kind: 'update_held', count: heldUpdates }, { kind: 'fee_overdue', count: overdueFees },
+    ],
+    persona: stored?.persona ?? derivePersona(base),
+    declaredCoachType: stored?.declaredCoachType ?? undefined,
+    firstTaughtAt,
+    behaviour: { ...EMPTY_BEHAVIOUR, ...extra, opened: extra.opened ?? [], dismissed: extra.dismissed ?? [], ideas: extra.ideas ?? [] },
   };
 }
 
+// QA M1: where choices are stored (L3's experience service once #447 merges). Each returns false or throws on failure;
+// the card then stays visible (fail safe). `seen` runs once per successful visit, after the context was read.
+export type PersonalPersist = {
+  seen?: (now: Date) => Promise<unknown>;
+  celebrated?: (now: Date) => Promise<boolean>;
+  dismiss?: (type: CardType, now: Date) => Promise<boolean>;
+};
 export type PersonalSpaceTopProps = {
   enabled: boolean; load: () => Promise<ContextInput>; onAction: (a: ApprovedAction) => void; onUrgent: (k: OperationalKind) => void;
-  onDismissed?: (type: CardType) => void; reloadKey?: unknown;
+  onDismissed?: (type: CardType) => void; reloadKey?: unknown; persist?: PersonalPersist;
 };
 export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey }: PersonalSpaceTopProps) {
+const SAVE_FAILED = 'Could not save. The card stays for now.';
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist }: PersonalSpaceTopProps) {
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
-    load().then(i => { if (live) { setInput(i); setBehaviour(i.behaviour); } }, () => { if (live) setInput(null); });
+    setStatus('loading');
+    load().then(i => {
+      if (!live) return;
+      setInput(i); setBehaviour(i.behaviour); setStatus('ready');
+      persist?.seen?.(i.now).catch(() => {});
+    }, () => { if (live) { setInput(null); setStatus('error'); } });
     return () => { live = false; };
-  }, [reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!input || !behaviour) return null;
+  }, [reloadKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  const retry = () => setAttempt(n => n + 1);
+  // QA M2: loading shows skeleton cards; a failed load shows one error card with "Try again" (the V4 Today below still works).
+  if (status === 'loading') return <TodayFeedLoading theme={V4_THEME} />;
+  if (status === 'error' || !input || !behaviour) return <TodayFeedError theme={V4_THEME} onRetry={retry} />;
   let feed;
-  try { feed = composeFeed(buildContext({ ...input, behaviour })); } catch { return null; }
-  // In-session dismissal (3.13). TODO(L3 P129, W2.6): persist through the behaviour store.
-  const dismiss = (type: CardType) => {
+  try { feed = composeFeed(buildContext({ ...input, behaviour })); } catch { return <TodayFeedError theme={V4_THEME} onRetry={retry} />; }
+  const store = async (type: CardType): Promise<boolean> => {
+    try { return type === 'celebration' ? (persist?.celebrated ? await persist.celebrated(input.now) : true) : (persist?.dismiss ? await persist.dismiss(type, input.now) : true); }
+    catch { return false; }
+  };
+  const dismiss = async (type: CardType) => {
+    if (!(await store(type))) { setNote(SAVE_FAILED); return; }
+    setNote(null);
     setBehaviour(b => (type === 'celebration' ? { ...b!, celebratedAt: input.now.toISOString() } : dismissCard(b!, type, 'not_now', input.now)));
     onDismissed?.(type);
   };
-  return <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onDismiss={dismiss} art={personalArt(input.persona, feed.theme.accent)} />;
+  return <View>
+    {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
+    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)} />
+  </View>;
 }
