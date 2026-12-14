@@ -123,6 +123,16 @@ describe('coach_persona_save (W2.6 persona service RPC)', () => {
     expect(await save({ lastSeenAt: 'yesterday' })).toBe('22023');
     expect(await save({ lastSeenAt: '2026-12-14T10:30:00.000Z' + 'x'.repeat(10) })).toBe('22023');
   });
+  it('P126 follow-up: a time must be a real, parseable timestamp, not just start like one (22023)', async () => {
+    await as(owner);
+    for (const bad of ['2026-12-14T09:00<script>', '9999-99-99T99:99', '2026-02-30T09:00:00Z', '2026-12-14T25:00:00Z', '2026-12-14T09:00:00.000Zjunk']) {
+      expect(await save({ lastSeenAt: bad })).toBe('22023');
+      expect(await save({ celebratedAt: bad })).toBe('22023');
+      expect(await save({ dismissed: [{ card: 'tryThis', until: bad }] })).toBe('22023');
+    }
+    expect(await rows()).toEqual([]);
+    expect(await save({ lastSeenAt: '2026-12-14T09:00:00+05:30', celebratedAt: '2026-12-14T09:00Z', dismissed: [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }] })).toBe('ok');
+  });
   it('stores card dismissals in prefs.dismissed (3.13)', async () => {
     await as(owner);
     const dismissed = [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }, { card: 'page', until: '2027-01-13T09:00:00.000Z' }];
