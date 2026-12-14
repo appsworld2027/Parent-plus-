@@ -27,9 +27,10 @@ export const CARD_VIEWS: Partial<Record<CardType, (p: CardViewProps) => React.Re
 export type TodayFeedProps = {
   feed: Feed; onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void; onUrgent?: (kind: OperationalKind) => void;
   art?: ArtRenderer; plain?: boolean; onRetry?: () => void;
+  onMakeItYours?: () => void; // W2.5 entry to the persona settings (shown only when the app can open them)
 };
 
-export function TodayFeed({ feed, onAction, onDismiss, onUrgent, art, plain, onRetry }: TodayFeedProps) {
+export function TodayFeed({ feed, onAction, onDismiss, onUrgent, art, plain, onRetry, onMakeItYours }: TodayFeedProps) {
   const theme = feed.theme;
   const keyed: ArtRenderer | undefined = art && !plain ? art : undefined;
   return <View testID="personal-today">
@@ -38,6 +39,10 @@ export function TodayFeed({ feed, onAction, onDismiss, onUrgent, art, plain, onR
       <Text style={{ color: theme.text, fontSize: 14.5, fontWeight: '800' }}>{u.title}</Text>
     </Pressable>)}
     <PersonalHero stage={feed.stage} theme={theme} pack={feed.primary} art={keyed} plain={plain} onAction={onAction} />
+    {onMakeItYours ? <Pressable accessibilityRole="button" accessibilityLabel="Make it yours" onPress={onMakeItYours}
+      style={{ minHeight: TAP, minWidth: TAP, justifyContent: 'center', alignSelf: 'flex-end', paddingHorizontal: 4 }}>
+      <Text style={{ color: theme.accent, fontSize: 13, fontWeight: '800' }}>Make it yours</Text>
+    </Pressable> : null}
     {feed.sections.map(card => {
       const View_ = CARD_VIEWS[card.type];
       return View_ ? <View_ key={card.id} card={card} theme={theme} art={keyed} onAction={onAction} onDismiss={onDismiss} /> : null;

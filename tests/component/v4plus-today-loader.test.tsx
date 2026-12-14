@@ -102,3 +102,53 @@ describe('M1: stored persona, declared coach type and behaviour', () => {
     expect(buildContext({ ...base, firstTaughtAt: at(56) }).lifecycle).toBe('established');
   });
 });
+
+// After #447: the real L3 functions behind the injected sources (fake client; fictional rows only).
+import { personalDepsFor, personalPersistFor } from '../../src/today/TodayTop';
+const fakeClient = (opts: { rpcError?: boolean; personaError?: boolean } = {}) => {
+  const calls: { name: string; args: unknown }[] = [];
+  const chain = (result: unknown) => { const b: Record<string, unknown> = {}; for (const m of ['select', 'eq', 'neq', 'lte', 'order']) b[m] = () => b;
+    b.maybeSingle = async () => result; b.limit = async () => result; return b; };
+  return { calls, client: {
+    from: (t: string) => t === 'coach_persona'
+      ? chain(opts.personaError ? { data: null, error: { message: 'x' } } : { data: { display_name: 'Ananya', avatar: { style: 'female', prop: 'brush' }, theme_key: 'rose', coach_type: null,
+          prefs: { coachType: 'home_tutor', celebratedAt: '2026-12-01T10:00:00.000Z', lastSeenAt: '2026-11-20T10:00:00.000Z', dismissed: [] } }, error: null })
+      : chain({ data: [{ ends_at: '2026-09-01T10:00:00.000Z' }], error: null }),
+    rpc: async (name: string, args?: Record<string, unknown>) => { calls.push({ name, args }); return { data: null, error: opts.rpcError ? { message: 'x' } : null }; },
+  } };
+};
+
+describe('wired to L3 (persona, behaviour, first class taught, saves)', () => {
+  it('stored look, declared home tutor, last seen and first class taught reach the context', async () => {
+    const { client } = fakeClient();
+    const i = await loadPersonalInput({ academy, coachName: 'Ananya Rao', now: NOW, heldUpdates: 0, overdueFees: 0 }, { ...deps(), ...personalDepsFor(client as never, 'user-1') });
+    expect(i.persona.themeKey).toBe('rose');
+    expect(i.persona.avatar).toEqual({ style: 'female', prop: 'brush' });
+    expect(i.declaredCoachType).toBe('home_tutor');
+    expect(i.behaviour).toMatchObject({ celebratedAt: '2026-12-01T10:00:00.000Z', lastSeenAt: '2026-11-20T10:00:00.000Z' });
+    expect(i.firstTaughtAt).toBe('2026-09-01T10:00:00.000Z');
+    const ctx = buildContext(i);
+    expect(ctx.coachVariant).toBe('home_tutor');
+    expect(ctx.lifecycle).toBe('returning');
+  });
+  it('a failed persona read keeps the derived persona; nothing declared', async () => {
+    const { client } = fakeClient({ personaError: true });
+    const i = await loadPersonalInput({ academy, coachName: 'Ananya Rao', now: NOW, heldUpdates: 0, overdueFees: 0 }, { ...deps(), ...personalDepsFor(client as never, 'user-1') });
+    expect(i.persona.themeKey).toBe('peach');
+    expect(i.declaredCoachType).toBeUndefined();
+  });
+  it('seen, celebrated and "Not now" save through coach_persona_save; a failed save reports false', async () => {
+    const { client, calls } = fakeClient();
+    const p = personalPersistFor(client as never);
+    await p.seen!(NOW);
+    expect(await p.celebrated!(NOW)).toBe(true);
+    expect(await p.dismiss!('tryThis', NOW, { opened: [], dismissed: [{ card: 'roadmap', until: '2026-12-20T00:00:00.000Z' }], ideas: [] })).toBe(true);
+    expect(calls.map(c => c.name)).toEqual(['coach_persona_save', 'coach_persona_save', 'coach_persona_save']);
+    expect(calls[0].args).toEqual({ patch: { lastSeenAt: NOW.toISOString() } });
+    expect(calls[1].args).toEqual({ patch: { celebratedAt: NOW.toISOString() } });
+    expect((calls[2].args as { patch: { dismissed: { card: string }[] } }).patch.dismissed.map(d => d.card)).toEqual(['roadmap', 'tryThis']);
+    const bad = personalPersistFor(fakeClient({ rpcError: true }).client as never);
+    expect(await bad.celebrated!(NOW)).toBe(false);
+    expect(await bad.dismiss!('tryThis', NOW, { opened: [], dismissed: [], ideas: [] })).toBe(false);
+  });
+});

@@ -10,7 +10,8 @@ import { buildContext, composeFeed, dismissCard, type ApprovedAction, type Behav
 import { TodayFeed, TodayFeedError, TodayFeedLoading, type ArtRenderer } from '../experience/ui';
 import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
-import { derivePersona, type Persona, type PersonaInput } from '../persona';
+import { behaviourFromPrefs, loadFirstTaughtAt, markCelebrated, markSeen, saveDismissal } from '../experience/service';
+import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
 import { Text } from '../ui/Typography';
 import { coachColors as c, coachV4 as v4 } from '../ui/coachTheme';
@@ -105,17 +106,35 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
 export type PersonalPersist = {
   seen?: (now: Date) => Promise<unknown>;
   celebrated?: (now: Date) => Promise<boolean>;
-  dismiss?: (type: CardType, now: Date) => Promise<boolean>;
+  dismiss?: (type: CardType, now: Date, behaviour: Behaviour) => Promise<boolean>;
 };
+// After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
+export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt'> {
+  return {
+    persona: async base => { const r = await loadPersona(client, userId, base); return { persona: r.persona, declaredCoachType: r.declaredCoachType, prefs: r.prefs }; },
+    behaviour: (prefs, now) => behaviourFromPrefs(prefs, now),
+    firstTaughtAt: async (academyId, nowIso) => { const r = await loadFirstTaughtAt(client, academyId, new Date(nowIso)); return r.ok ? r.firstTaughtAt : null; },
+  };
+}
+export function personalPersistFor(client: PersonaClient): PersonalPersist {
+  return {
+    seen: now => markSeen(client, now),
+    celebrated: async now => (await markCelebrated(client, now)).ok,
+    dismiss: async (type, now, behaviour) => (await saveDismissal(client, behaviour, type, 'not_now', now)).ok,
+  };
+}
 export type PersonalSpaceTopProps = {
   enabled: boolean; load: () => Promise<ContextInput>; onAction: (a: ApprovedAction) => void; onUrgent: (k: OperationalKind) => void;
   onDismissed?: (type: CardType) => void; reloadKey?: unknown; persist?: PersonalPersist;
+  // W2.5 "Make it yours": the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
+  settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
 };
 export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
 const SAVE_FAILED = 'Could not save. The card stays for now.';
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist }: PersonalSpaceTopProps) {
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings }: PersonalSpaceTopProps) {
+  const [editing, setEditing] = useState(false);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -132,13 +151,17 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
     return () => { live = false; };
   }, [reloadKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   const retry = () => setAttempt(n => n + 1);
+  if (editing && settings && input) {
+    const role = input.persona.coachType === 'academy_employed' ? 'coach' : 'owner';
+    return <>{settings(() => { setEditing(false); retry(); }, { profileName: input.persona.displayName, batches: input.batches, role, hasStaff: input.persona.coachType === 'academy_owner' })}</>;
+  }
   // QA M2: loading shows skeleton cards; a failed load shows one error card with "Try again" (the V4 Today below still works).
   if (status === 'loading') return <TodayFeedLoading theme={V4_THEME} />;
   if (status === 'error' || !input || !behaviour) return <TodayFeedError theme={V4_THEME} onRetry={retry} />;
   let feed;
   try { feed = composeFeed(buildContext({ ...input, behaviour })); } catch { return <TodayFeedError theme={V4_THEME} onRetry={retry} />; }
   const store = async (type: CardType): Promise<boolean> => {
-    try { return type === 'celebration' ? (persist?.celebrated ? await persist.celebrated(input.now) : true) : (persist?.dismiss ? await persist.dismiss(type, input.now) : true); }
+    try { return type === 'celebration' ? (persist?.celebrated ? await persist.celebrated(input.now) : true) : (persist?.dismiss ? await persist.dismiss(type, input.now, behaviour!) : true); }
     catch { return false; }
   };
   const dismiss = async (type: CardType) => {
@@ -149,6 +172,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
-    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)} />
+    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)}
+      onMakeItYours={settings ? () => setEditing(true) : undefined} />
   </View>;
 }

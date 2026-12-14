@@ -82,7 +82,7 @@ describe('M1: choices persist across visits (injected store; L3 service)', () =>
     expect(host.textContent).not.toContain('FIRST BATCH CREATED');
     const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
-    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW);
+    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW, expect.objectContaining({ dismissed: [] }));
     expect(host.textContent).not.toContain(idea);
   });
   it('a failed save keeps the card and says so (fail safe)', async () => {
@@ -91,6 +91,25 @@ describe('M1: choices persist across visits (injected store; L3 service)', () =>
     await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
     expect(host.textContent).toContain(idea);
     expect(host.textContent).toContain('Could not save. The card stays for now.');
+  });
+});
+
+describe('"Make it yours" (W2.5 entry on Today)', () => {
+  it('a labelled 44 px entry opens the persona settings in place; Back returns to Today and reloads it', async () => {
+    const load = vi.fn(async () => input());
+    await mount({ load, settings: (onBack: () => void) => <button aria-label="Fake settings back" onClick={onBack}>settings open</button> });
+    const entry = el('Make it yours')!;
+    expect(entry.getAttribute('style')).toContain('min-height: 44px');
+    await act(async () => { entry.click(); }); await tick();
+    expect(host.textContent).toContain('settings open');
+    expect(host.textContent).not.toContain('Your next class');
+    await act(async () => { el('Fake settings back')!.click(); }); await tick();
+    expect(host.textContent).toContain('Your next class');
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+  it('no settings available → no entry (never a dead button)', async () => {
+    await mount({});
+    expect(el('Make it yours')).toBeNull();
   });
 });
 

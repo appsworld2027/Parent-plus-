@@ -5,7 +5,7 @@ import { localParts } from '../classes/model';
 import { getPack, type AgeBand, type ExpertisePack } from '../curriculum';
 import { heroCopy, themeFor } from '../identity';
 import { coachingGlance, scheduleObservations, type Glance, type Observation } from '../insights';
-import type { CoachType, Persona } from '../persona';
+import { isDeclaredCoachType, type CoachType, type Persona } from '../persona';
 import type { Batch } from '../roster/model';
 import { buildPlan, nextSession, pickTryThis } from '../teaching';
 import type { Behaviour, CoachContext, CoachVariant, Lifecycle, NextSessionView, OperationalItem } from './types';
@@ -14,8 +14,7 @@ export type ContextInput = {
   coachId: string; persona: Persona; now: Date; timezone: string;
   batches: Batch[]; sessions: ClassSession[]; holidays: { on_date: string; name: string }[]; studentCount: number;
   behaviour: Behaviour; operational: OperationalItem[]; page: 'none' | 'draft' | 'shared';
-  // W2.14 declared coach type (coach_persona.prefs.coachType). TODO(L3 P129, W2.6/W2.14): read it from the persona once
-  // src/persona stores the declared type; until then the loader passes the raw prefs value here.
+  // W2.14 declared coach type: src/persona declaredCoachType(prefs) via the loader (loadPersona); anything else is ignored.
   declaredCoachType?: unknown;
   // W2.3 follow-up (QA M1): the first class taught, when it is older than the loaded schedule window (ISO time or null).
   firstTaughtAt?: string | null;
@@ -79,7 +78,8 @@ export function lifecycleOf({ sessions, now, lastSeenAt, firstTaughtAt }: { sess
 const VARIANT_OF: Record<CoachType, CoachVariant> = { independent: 'independent', academy_owner: 'academy_owner', academy_employed: 'academy_coach' };
 export function coachVariantOf(persona: Pick<Persona, 'coachType'>, declared: unknown): CoachVariant {
   const base = VARIANT_OF[persona.coachType] ?? 'independent';
-  return base === 'independent' && (declared === 'home_tutor' || declared === 'part_time') ? declared : base;
+  // W2.14 after #447: the declared type is L3's (src/persona isDeclaredCoachType); only its two independent variants apply here.
+  return base === 'independent' && isDeclaredCoachType(declared) && (declared === 'home_tutor' || declared === 'part_time') ? declared : base;
 }
 
 function attempt<T>(name: string, degraded: string[], fallback: T, fn: () => T): T {
