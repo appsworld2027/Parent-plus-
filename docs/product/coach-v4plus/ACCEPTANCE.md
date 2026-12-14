@@ -79,3 +79,26 @@ In: W0 review follow-ups; planner (11.02–11.09, 11.11), Try This (12.01, 12.03
 
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.
+
+# Wave W2 — lane L2: studios, teaching path bridge, page draft prefill (W2.4, W2.7, W2.8)
+Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not separately approved**. Branch `v4plus/w2-studios`. Screens live in `src/space/ui.ts` behind `SpaceGate` (flag `personalisedSpace`, default off); mounting from Today (`open:studio`) is lane L1's, services are lane L3's (PR #447), page wiring is lane L5's.
+
+## Acceptance criteria (W2, lane L2)
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L2-01 | a drawing coach, no age, level or equipment given (1.07) | plan studio opens | a full plan for the class length; no age or equipment questions | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-02 | a gymnastics coach without both age group and equipment (P12) | plan studio opens | "Specific exercises after two details"; only ground-level (base equipment) templates; "Add age and equipment to use this plan" disabled; after both: "Your group and equipment" and Use this plan | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-03 | a plan (11.09) | coach edits a stage title, changes length or batch, taps Another idea | the edit is kept in the plan handed over; an empty or blocked title shows the reason; Another idea gives the next template deterministically | v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-04 | Try This (12.07) | Save idea, Useful, Tried it, Not relevant, Add to my next class | marks reported; saving keeps the idea on screen; Not relevant shows another; Add hands the idea to the plan, which shows "Try this: …" in the explore stage with the same total minutes | v4plus-studio-try-this.test.tsx, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-05 | Try This on a physical pack before age and equipment | idea chosen | coach-supervised ideas within the base equipment only; "Coach-supervised. Adapt for age and ability." | studio-model.test.ts, v4plus-studio-try-this.test.tsx |
+| V4P-W2-L2-06 | the four-week roadmap (13.05) | coach taps Open session plan | that session's plan; a template removed by a newer curriculum shows a message, never a crash | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-07 | the roadmap (13.07) | rename, move up/down, use the suggested theme | edits apply; an empty or blocked theme shows the reason and blocks approval | v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-08 | Approve my roadmap (13.08) | approved | a new teaching path version (one stage per week) stamped with the curriculum version; sessions linked to their plans; RoadmapApproved {batchId, curriculumVersion, pathVersion}; a hand draft stays a draft | teachingpath-bridge.test.ts |
+| V4P-W2-L2-09 | a newer pack version (13.08) | path read | offered as an update only; accepting adds a version with the same stages and emits CurriculumUpdateAccepted | teachingpath-bridge.test.ts |
+| V4P-W2-L2-10 | candidate 202612141860 on a disposable database | owner publishes with a curriculum version | stored with the version, never lowered; other coach and anon refused; the parent function's columns unchanged | teachingpath-bridge-db.test.ts |
+| V4P-W2-L2-11 | an approved roadmap (13.10) | parent summary built | "This month we explore: …" from approved themes only; edits after approval do not change it until approved again | teachingpath-bridge.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-12 | Ananya's schedule (5.05, 5.06) | insights screen | metrics, scheduled teaching time, Monday-first bars each labelled ("Monday: 3 classes"), one comparison row per batch; empty schedule invites a first batch; never "availability" | studio-model.test.ts, v4plus-studio-insights.test.tsx |
+| V4P-W2-L2-13 | a persona and pack (8.01, 8.04) | page draft made | activity and about prefilled, age group only when given, area and price empty; nothing invented for an unknown subject; no experience claims; own words dropped when they break the text or promise rules; every filled field passes validatePage | studio-page-draft.test.ts |
+| V4P-W2-L2-14 | flag off | any studio rendered through SpaceGate | nothing renders (V4 unchanged) | v4plus-studio-plan.test.tsx |
+
+Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
