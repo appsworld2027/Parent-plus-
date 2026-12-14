@@ -75,7 +75,7 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
         <FamilyPreview key={child.id} academyId={academy.id} child={child} students={context.students.map(x => ({ id: x.id, name: x.name }))} />
       </>}
     </FeedbackStudio>
-    <ReportPreviewStudio month={month} academy={academy.name ?? 'Your academy'} areas={pack.observationDimensions.slice(0, 2)} timezone={academy.timezone} />
+    <ReportPreviewStudio month={month} academy={academy.name ?? 'Your academy'} areas={pack.observationDimensions.slice(0, 2)} known={pack.observationDimensions} timezone={academy.timezone} />
   </View>;
 }
 
