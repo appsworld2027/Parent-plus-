@@ -121,8 +121,8 @@ describe('13.08 approve and 13.10 what parents see', () => {
 describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () => {
   it('a 3–5 group does not get the 6+ strength circuit from a roadmap row; the reason is shown', async () => {
     const gym = getPack('gymnastics');
-    // Since #458 a 3–5 roadmap never schedules gy-strength; build the 6–8 roadmap (which does) and open it for a 3–5 group,
-    // so the studio still has an unsafe row to grey out (L6 fix of the root failure on 88bc57c0; L2 may replace it).
+    // After #458 (W5 gymnastics v2) a 3–5 month never schedules the 6+ circuit, so the roadmap is built for 6–8 and opened
+    // for a 3–5 group (the group's age changed after the roadmap was made): the row must still be greyed and refused.
     const gr = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '6-8' });
     const row = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-strength')!;
     const onOpenPlan = vi.fn();
