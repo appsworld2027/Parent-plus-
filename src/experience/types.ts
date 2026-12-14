@@ -39,7 +39,7 @@ export type ContextField = 'profession' | 'coachModel' | 'lifecycle' | 'nextSess
 
 export type CoachContext = {
   coachId: string; now: Date; timezone: string; today: string;
-  profession: PackCode[]; primary: PackCode; coachModel: CoachType; coachVariant: CoachVariant; lifecycle: Lifecycle;
+  profession: PackCode[]; primary: PackCode; coachModel: CoachType; coachVariant?: CoachVariant; lifecycle: Lifecycle;
   persona: Persona; nextSession: NextSessionView | null;
   teaching: { batches: number; studentCount: number };
   behaviour: Behaviour; preferences: { themeKey: Persona['themeKey']; avatar: Persona['avatar']; language: Persona['language'] };
@@ -49,7 +49,7 @@ export type CoachContext = {
   tryThis: { id: string; title: string; minutes: number } | null;
   roadmapBatchId: string | null; glance: Glance | null; observations: Observation[];
   // W2.12 stage heroes: a class running now, and whether a class already ended today (academy-local date).
-  classNow: { sessionId: string; batchName: string } | null; endedToday: boolean;
+  classNow?: { sessionId: string; batchName: string } | null; endedToday?: boolean;
   degraded: string[];
 };
 
