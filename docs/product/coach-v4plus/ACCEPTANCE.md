@@ -77,5 +77,18 @@ In: W0 review follow-ups; planner (11.02–11.09, 11.11), Try This (12.01, 12.03
 | V4P-W1-39 | BatchCreated, SessionTaught, PagePublished, PersonaChanged | emitted | typed delivery, unsubscribe works, a throwing listener never blocks others, unknown events refused | experience-events.test.ts |
 | V4P-W1-40 | env on/off, coach preference, nothing | flag read | env wins, then preference, default and anything unexpected off | space-flag.test.ts |
 
+## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
+AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L6-01 (6.01) | a coach's typical week | free windows computed | blocks of 60+ min between 07:00 and 20:00 with no class, Monday first, labelled "Free in Coach Plus (you may be busy)" | possibilities-free-windows.test.ts |
+| V4P-W4-L6-02 (6.02–6.09) | a pack, free windows and a month | opportunities listed | pack ideas only, each "to consider" with evidence from the coach's own data; weekend ideas only with a free weekend block; seasonal by month; online only where the pack allows; no demand, earnings, seats or ratings words | possibilities-opportunities.test.ts |
+| V4P-W4-L6-03 (6.05) | a physical pack without age band or equipment | trial concept built | 45 min warm-up + observation, "Supervise closely"; full plan once both are set | possibilities-opportunities.test.ts |
+| V4P-W4-L6-04 (6.10) | an idea | "Turn into a batch" | name and class length pre-filled; nothing saved | possibilities-opportunities.test.ts |
+| V4P-W4-L6-05 (7.01–7.07) | batches, learners, fee, weekly minutes | simulated | enrolments, monthly, annual (Indian grouping), per hour (hidden at 0 h), +1 batch, up to 3 fees; inputs clamped and named; current setup from real data, else labelled assumptions; footer always | possibilities-simulator.test.ts |
+| V4P-W4-L6-06 (7.08) | two coaches and anon | scenarios saved | owner-only, no update, limits as 7.01, max 20 per coach with a plain message | possibilities-scenarios-db.test.ts, possibilities-scenarios-service.test.ts |
+| V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
+| V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
+
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.
