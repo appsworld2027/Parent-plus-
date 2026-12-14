@@ -119,6 +119,9 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W5-L4-01 | a product event with extra keys (child name, page text, counts) or an unknown event, pack, card or a non-id coach id | tracked | only event, coachId, pack, card leave; unknown or text values dropped and counted (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-02 | a tracker with batch size, sample rate and queue cap; a throwing or rejecting sink | events tracked | one send per full batch; same coach always in or out of the sample; queue never above the cap; sink failure never reaches the caller (16.11) | analytics-events.test.ts |
 | V4P-W5-L4-03 | a batch of events | counted for founders | counts per event only, no coach ids (16.11) | analytics-events.test.ts |
+| V4P-W2-L4-11 | gymnastics, ages 6–8, only open floor space (or 13+, any kit) | plan or Try This chosen | no template or idea that needs mats or another age; `safePlan`/`safeTryThis` return null, "Warm-up and observation only" and a "Supervise closely" reason; `buildPlan` refuses (G+1, D-V4P-L4-04) | safety-gate.test.ts |
+| V4P-W2-L4-12 | gymnastics with age band or equipment unknown | plan or Try This chosen | only ground-level content (open floor space, mats) made for every age band, marked gated with the "Supervise closely" reason; a pack with only apparatus gives none | safety-gate.test.ts |
+| V4P-W2-L4-13 | two or three batches of one subject | prep reuse observation | "Prepare once. Adapt twice." / "Adapt three times." (was "Adapt twice times.") | safety-gate.test.ts |
 
 ## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
 AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
@@ -144,6 +147,18 @@ AI-drafted 14 Dec 2026 (P138), not separately approved. Screens `GrowthStudio`, 
 | V4P-W4-L4b-05 (7.01–7.07) | current setup from the schedule | simulator opens and inputs change | "ILLUSTRATIVE MONTHLY REVENUE" ₹45,000; "30 potential enrolments · ₹5,40,000 a year"; each input shows its value and "From your data", "Assumption" or "Changed by you"; ± steppers and typed values recompute; out-of-range values clamped and named; three fee options side by side; per hour hidden at 0 h; "+1 batch" or the 20-batch limit; footer always | v4plus-growth-simulator.test.tsx |
 | V4P-W4-L4b-06 (7.08) | a signed-in client; none | save, list, use, delete | name required; shown values and fees saved through the service; list, use and delete; load and limit failures in plain words; no save control without a client | v4plus-growth-simulator.test.tsx |
 | V4P-W4-L4b-07 (honest copy, a11y) | all packs and months | screens rendered | no demand, interest, availability, income or profit claim (copyClaimError clean); every control labelled, ≥ 44 px, headings marked, results aria-live | both component tests |
+
+## Acceptance criteria (W5 row 10.14, lane L4b: webpage aggregates, engine + candidate)
+AI-drafted 14 Dec 2026 (P138), not separately approved. No screen yet and candidate NOT APPLIED, so the row is Partial. Decisions D-V4P-L4b-05, 06.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-10.14-01 | no rows or zero rows | summarised | not shown (no "0 views" card) | page-aggregates.test.ts |
+| V4P-W5-10.14-02 | one view, request or question in the last 28 days | summarised | shown: "N page views in the last 28 days", "N requests to join", "Most asked: …" (top 3, plain labels, unknown keys "Other questions") | page-aggregates.test.ts |
+| V4P-W5-10.14-03 | rows carrying ip, visitor id, name or phone; bad numbers | summarised | output keys fixed, nothing echoed, bad numbers 0, never NaN | page-aggregates.test.ts |
+| V4P-W5-10.14-04 | a guest on a published page | view or FAQ question | +1 in today's row (India date); no identity column exists | page-aggregates-db.test.ts |
+| V4P-W5-10.14-05 | unknown token, unpublished page, unknown kind, guest "request" | called | nothing counted, no error (no token probing) | page-aggregates-db.test.ts |
+| V4P-W5-10.14-06 | a real join request stored | trigger | +1 request, nothing copied; a coach with no page row still gets the request | page-aggregates-db.test.ts |
+| V4P-W5-10.14-07 | other coach, anon, direct writes | read or write | owner-only read; anon 42501; direct insert/update 42501; SECURITY DEFINER with empty search_path | page-aggregates-db.test.ts |
 
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-11 and D-V4P-L4b-01 to D-V4P-L4b-04.
@@ -217,6 +232,10 @@ Status: AI-drafted 14 Dec 2026 (P134, lane L8), not separately approved. Module 
 - **FAQ-4a (QA #461 LOW)** questions are cut to 300 characters before matching (question box `maxLength` 300); a blank coach name reads "The coach … ask the coach"; timings read "Days: … Times: …"; class length counts only as a whole number from 5 to 300 minutes.
 - **FAQ-5 (performance)** match plus answer for 64 long, typo-heavy questions runs in one timed call under the shared engine limit (measured 7.07 ms on 14 Dec). Test: `tests/v4plus/perf-budget.test.ts`.
 
+## Acceptance criteria (W3.3 slice 2: 10.08 coach FAQ editor, lane L8)
+- **FAQ-6 (10.08, database)** candidate 1840: drafts in `coach_faq` never reach guests; `publish_coach_faq` needs a published page, runs L5's server validator (contact, address, claims, roster child names, a phone number split across answers) over every answer and publishes all or nothing; only fees, seats and what to bring; at most 300 characters; `get_shared_coach_faq(token)` returns published answers only (null when not shared); a learner added later whose name is in a published answer removes it and lists it; unpublishing the page drops published answers; owner-only tables; anon executes only the guest read. Test: `tests/v4plus/faq-db.test.ts`.
+- **FAQ-7 (10.08, editor)** `FaqEditor` (src/faq/ui.ts): three answers with the prototype placeholders; "Save answers (draft)" while the page is unpublished, "Save & publish answers" once published; the shared validator (`checkPublicText`, `src/coachpage/index.ts`) blocks a phone number, address or claim before anything is sent; a server field error (child name) shows under that answer and nothing is published; "Not on your page yet" and "Removed from your page" lists; load failure shows an error; behind the personalisedSpace flag. Test: `tests/component/v4plus-faq-editor.test.tsx`.
+- **FAQ-8 (10.08, guest)** `fromSharedPage(row, publishedAnswers)` takes the published custom answers (editable intents only), so the chips answer with the coach's own words.
 # Wave W4 — lane L3: feedback and family engines (engine only)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
 

@@ -174,12 +174,10 @@ describe('QA-452 HIGH 1: the studio never offers a physical plan that fails age 
     }
     expect(tryThisPack(gym, {}).activities.some(a => a.id === 'gy-a-plank')).toBe(false);
   });
-  // Engine level (L4 owns src/teaching/planner.ts). Expected to fail until the planner stops falling back on age and
-  // equipment; when L4's fix lands this turns red and must become a plain it().
-  it.fails('engine (L4): buildPlan itself never falls back to a template that needs missing equipment', async () => {
+  // Engine level (L4, #457): the planner no longer falls back on age and equipment; nothing fits → it refuses.
+  it('engine (L4): buildPlan never falls back to a template that needs missing equipment; it refuses with "Supervise"', async () => {
     const { buildPlan } = await import('../../src/teaching');
-    const p = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space'] });
-    expect(fits(gym, p.templateId, '6-8', ['open floor space'])).toBe(true);
+    expect(() => buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space'] })).toThrow(/Supervise/);
   });
 });
 
@@ -225,13 +223,22 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
     const ok = rows.find(r => r.templateId === 'gy-body-awareness')!;
     expect(roadmapRowPlan(gymRoadmap, ok.sessionId, gym).kind).toBe('plan');
   });
+  it('P145 pin (studio.ts roadmapRowPlan): a 6–8 class with open floor space, mats and cones opens the gy-jumps row as a plan', () => {
+    // Fails if roadmapRowPlan stops passing { ageBand, equipment } to planForRoadmapSession: the planner then sees an unknown
+    // class and refuses gy-jumps (needs cones) with "Supervise closely…".
+    const jumps = rows.find(r => r.templateId === 'gy-jumps')!;
+    expect(jumps).toBeDefined();
+    const r = roadmapRowPlan(gymRoadmap, jumps.sessionId, gym, { ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'] });
+    expect(r.kind).toBe('plan');
+    expect(r.kind === 'plan' && r.plan.templateId).toBe('gy-jumps');
+  });
   it('a drawing roadmap row is never blocked by the safety check', () => {
     const r = buildRoadmap({ pack: drawing, batchId: 'a1', sessions: weekly('a1', [1], '16:00'), now: NOW, timezone: TZ });
     expect(roadmapRowPlan(r, r.weeks[0].sessions[0].sessionId, drawing, { ageBand: '3-5' }).kind).toBe('plan');
   });
   it('reuse: a 6–8 strength plan goes only to the 6–8 batch; 3–5 and unknown-age batches are excluded (QA-452 M)', () => {
     // Built explicitly: gy-strength is for 6–12 only, so a reuseTargets that skipped the re-check would wrongly add 'young' and 'none'.
-    const plan = buildPlan({ pack: gym, minutes: 45, templateId: 'gy-strength', batchId: 'src' });
+    const plan = buildPlan({ pack: gym, minutes: 45, templateId: 'gy-strength', batchId: 'src', ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     const targets = reuseTargets(plan, gym, [
       { id: 'young', ageBand: '3-5', equipment: packEquipment(gym) },
       { id: 'none' },

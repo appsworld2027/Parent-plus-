@@ -12,6 +12,7 @@ import type { Classification, ExpertisePack, PackCode } from './types';
 
 export type * from './types';
 export { packGuardErrors, textGuardError } from './guards';
+export { claimError, CLAIMS } from './claims'; // shared honest-copy claim list (L6)
 export { normaliseText } from './classify';
 export { fnv1a } from './hash';
 export type { CurriculumInput, CurriculumRequest, CurriculumResult, CurriculumWeek } from './resolve';

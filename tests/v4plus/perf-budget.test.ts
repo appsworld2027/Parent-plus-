@@ -12,9 +12,9 @@
 // timings are printed so a PR can quote them.
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
-import { createTracker } from '../../src/analytics';
+import { createTracker, pageStats } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
-import { ask as faqAsk, FAQ_INTENTS } from '../../src/faq';
+import { ask as faqAsk, draftErrors as faqDraftErrors, FAQ_INTENTS } from '../../src/faq';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
@@ -25,7 +25,7 @@ import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
-import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, safePlan, safeTryThis, type IdeaHistory } from '../../src/teaching';
 import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
@@ -56,6 +56,7 @@ const FAQ_QUESTIONS = Array.from({ length: 64 }, (_, i) => `${['Timmings for the
 // W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
 const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
 const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
+const pageRows = Array.from({ length: 365 }, (_, i) => ({ day: addDays('2025-12-15', i), views: i, requests: i % 3, questions: Object.fromEntries(['fees', 'timings', 'age', 'location', 'trial', 'batch', 'a', 'b', 'c', 'd', 'e', 'other'].map((k, j) => [k, i + j])) }));
 const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
@@ -104,6 +105,10 @@ const cases: [string, () => unknown][] = [
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
     return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
+  ['safety gate: plan + Try This, gymnastics gated and 6-8 with kit', () => { const gym = getPack('gymnastics'); return [
+    safePlan({ pack: gym, minutes: 60 }), safePlan({ pack: gym, minutes: 60, ageBand: '6-8', equipment: ['open floor space', 'mats'] }),
+    safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history }), safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history, ageBand: '6-8', equipment: ['open floor space', 'mats'] })]; }],
   // W5 (lane L4): product analytics, 1,000 events through validation, sampling and batching.
   ['analytics tracker (1,000 events)', () => { const t = createTracker({ send: () => {}, batchSize: 50, sampleRate: 0.5 }); for (let i = 0; i < 1000; i++) t.track({ event: 'card_opened', coachId: `00000000-0000-4000-8000-${String(i % 40).padStart(12, '0')}`, pack: 'drawing', card: 'tryThis' }); t.flush(); return t.stats(); }],
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
@@ -113,6 +118,8 @@ const cases: [string, () => unknown][] = [
   // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
   // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
   ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
+  // W3.3 slice 2 (lane L8): editor pre-check, the page validator over three answers at the 300-character limit.
+  ['FAQ editor draftErrors (3 answers × 300 chars)', () => faqDraftErrors({ fees: 'Fictional 1500 per month, paid at the start. '.repeat(8).slice(0, 300), seats: 'Ask about seats in the evening batch. '.repeat(9).slice(0, 300), bring: 'A pencil, an eraser and an apron. '.repeat(10).slice(0, 300) })],
   // L6 (W4): Growth Engine and teaching continuity.
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
@@ -120,6 +127,8 @@ const cases: [string, () => unknown][] = [
   // L4b (W4 UI): everything the Growth studio and simulator screens compute per render (6.01–6.10, 7.01–7.07).
   ['growth studio + simulator screen data (6.01–7.07)', () => { const ws = freeWindows(schedule); const a = currentSetup({ schedule }).assumptions;
     return [opportunities(drawing, ws, { month: 4 }), trialConcept(drawing), onlineNotSuggested(drawing), simulate(a), compareFees(a, [a.feePerMonth, a.feePerMonth + 500, a.feePerMonth - 500])]; }],
+  // L4b (10.14): page aggregates over a year of daily rows with 12 question keys each (more than the 28-day window reads).
+  ['page aggregates (10.14, 365 daily rows)', () => pageStats(pageRows, { today: '2026-12-14' })],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
   // W3.4/W3.5 (lane L9): Creative & Asset Engine. All six templates (three carry the page QR), the QR matrix, and a QR PNG.
