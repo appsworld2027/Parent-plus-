@@ -8,7 +8,6 @@ import type { Behaviour, CardType, DismissMode } from './types';
 
 type Dismissal = Behaviour['dismissed'][number];
 const CARD_TYPES: CardType[] = ['celebration', 'nextClass', 'addStudents', 'tryThis', 'roadmap', 'page', 'insight', 'identity', 'possibilities'];
-const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const MAX = 20;
 
 // Valid, still-active dismissals from stored prefs; anything malformed or unknown is dropped (the card shows).
@@ -16,7 +15,7 @@ export function dismissalsFromPrefs(prefs: PersonaPrefs | null | undefined, now:
   const list = prefs && typeof prefs === 'object' ? (prefs as { dismissed?: unknown }).dismissed : undefined;
   if (!Array.isArray(list)) return [];
   return list.filter((d): d is Dismissal => !!d && typeof d === 'object' && CARD_TYPES.includes((d as Dismissal).card)
-    && typeof (d as Dismissal).until === 'string' && STAMP.test((d as Dismissal).until) && Date.parse((d as Dismissal).until) > now.getTime()).slice(0, MAX);
+    && isStampText((d as Dismissal).until) && Date.parse((d as Dismissal).until) > now.getTime()).slice(0, MAX);
 }
 
 export async function loadDismissals(client: PersonaClient, userId: string, now: Date): Promise<{ ok: boolean; dismissed: Dismissal[]; error?: string }> {

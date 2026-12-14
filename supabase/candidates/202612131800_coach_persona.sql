@@ -3,7 +3,7 @@
 -- access; no child data, no contact data. Additive only. Lane L9 migration range 1800-1899.
 -- W2.6 (14 Dec 2026, lane L3; requirements 16.01, 1.05, 1.10, 2.08, 2.10, 3.13): adds the declared coach-type check and
 -- coach_persona_save(patch), the one write path the persona and experience services use. NOT APPLIED to parentplus-dev.
--- ROLLBACK: drop function public.coach_persona_save(jsonb); drop table public.coach_persona; drop function public.coach_persona_touch().
+-- ROLLBACK: drop function public.coach_persona_save(jsonb); drop function coach_private.persona_stamp_ok(text); drop table public.coach_persona; drop function public.coach_persona_touch().
 create table if not exists public.coach_persona (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '' check (char_length(display_name) <= 40),
@@ -31,6 +31,22 @@ create or replace function public.coach_persona_touch() returns trigger language
 begin new.updated_at := now(); return new; end $$;
 drop trigger if exists coach_persona_touch on public.coach_persona;
 create trigger coach_persona_touch before update on public.coach_persona for each row execute function public.coach_persona_touch();
+
+-- P126 follow-up on #447/#455: a stored time must be a full ISO instant that Postgres can read, with the same ranges as the
+-- client (src/persona/declared.ts isStampText): years 1970-2999, hours 00-23, minutes/seconds 00-59, offsets up to 15:59.
+create or replace function coach_private.persona_stamp_ok(t text) returns boolean language plpgsql stable set search_path = '' as $$
+begin
+  if t is null or char_length(t) > 32
+     or t !~ '^(19[7-9][0-9]|2[0-9]{3})-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9]([.][0-9]{1,6})?)?(Z|[+-](0[0-9]|1[0-5]):[0-5][0-9])$' then
+    return false;
+  end if;
+  perform t::timestamptz;
+  return true;
+exception when others then
+  return false;
+end $$;
+revoke all on function coach_private.persona_stamp_ok(text) from public, anon;
+grant execute on function coach_private.persona_stamp_ok(text) to authenticated;
 
 -- W2.6: save only what the coach edited. Keys present in the patch are set; a null value resets that field to suggested.
 -- SECURITY INVOKER: RLS above still decides; the row is always the caller's own (auth.uid()). Unknown keys fail (22023).
@@ -64,7 +80,7 @@ begin
        and not exists (select 1 from jsonb_array_elements(patch->'dismissed') e
          where jsonb_typeof(e) <> 'object'
             or coalesce(e->>'card', '') not in ('celebration','nextClass','addStudents','tryThis','roadmap','page','insight','identity','possibilities')
-            or coalesce(e->>'until', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}')) then
+            or jsonb_typeof(e->'until') <> 'string' or not coach_private.persona_stamp_ok(e->>'until'))) then
     raise exception 'Unknown card dismissal' using errcode = '22023';
   end if;
   if patch ? 'originalLook' and jsonb_typeof(patch->'originalLook') not in ('null','boolean') then
@@ -72,8 +88,7 @@ begin
   end if;
   -- celebratedAt, lastSeenAt (L1 lifecycle, M1): ISO timestamp strings of at most 32 characters, or null.
   for k in select unnest(array['celebratedAt','lastSeenAt']) loop
-    if patch ? k and jsonb_typeof(patch->k) <> 'null' and not (jsonb_typeof(patch->k) = 'string' and char_length(patch->>k) <= 32
-         and (patch->>k) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}') then
+    if patch ? k and jsonb_typeof(patch->k) <> 'null' and not (jsonb_typeof(patch->k) = 'string' and coach_private.persona_stamp_ok(patch->>k)) then
       raise exception 'Unknown time' using errcode = '22023';
     end if;
   end loop;

@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, patchError, storedToOverrides } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, patchError, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -120,5 +120,16 @@ describe('patchError: celebratedAt and lastSeenAt (M1 lifecycle prefs)', () => {
     expect(patchError({ lastSeenAt: 'yesterday' })).toBe('Unknown time.');
     expect(patchError({ celebratedAt: '2026-12-14T09:00:00.000Z' + 'x'.repeat(10) })).toBe('Unknown time.');
     expect(patchError({ celebratedAt: 5 as never })).toBe('Unknown time.');
+  });
+});
+
+// P126 follow-up on #447: a stamp must parse as a real instant, not only start like one.
+describe('isStampText (full ISO, parseable, real calendar date)', () => {
+  it('accepts UTC and offset ISO timestamps', () => {
+    for (const ok of ['2026-12-14T09:00:00.000Z', '2026-12-14T09:00Z', '2026-12-14T09:00:00+05:30', '2024-02-29T00:00:00Z']) expect(isStampText(ok)).toBe(true);
+  });
+  it('refuses trailing junk, impossible dates and times, and missing zones', () => {
+    for (const bad of ['2026-12-14T09:00<script>', '9999-99-99T99:99', '2026-02-30T09:00:00Z', '2025-02-29T00:00:00Z', '2026-12-14T25:00:00Z', '2026-12-14T09:60Z', '2026-12-14T09:00:00', '2026-12-14T09:00:00.000Zjunk', '']) expect(isStampText(bad)).toBe(false);
+    expect(patchError({ lastSeenAt: '2026-12-14T09:00<script>' })).toBe('Unknown time.');
   });
 });
