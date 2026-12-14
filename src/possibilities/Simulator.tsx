@@ -3,7 +3,7 @@
 // says which come from the coach's records and which are assumptions (7.07), and always shows the "illustrative" label and
 // the footer (never income or profit). Saved scenarios go through the scenario service (7.08, owner-only table); without a
 // signed-in client nothing pretends to save. Behind the personalisedSpace flag (`enabled`); off renders nothing.
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import type { CoachTheme } from '../identity';
 import { Text } from '../ui/Typography';
@@ -25,6 +25,10 @@ const RANGE: Record<SimKey, string> = {
   feePerMonth: `monthly fee ${formatINR(SIM_LIMITS.feePerMonth[0])}–${formatINR(SIM_LIMITS.feePerMonth[1])}`,
   weeklyMinutesPerBatch: `weekly minutes per batch ${SIM_LIMITS.weeklyMinutesPerBatch.join('–')}`,
 };
+// QA #475 (b): only plain decimal digits are numbers (Number() would read "0x10" as 16 and "1e3" as 1000); anything else is NaN,
+// which the engine clamps to the lower limit and names as adjusted.
+const DIGITS = /^[0-9]{1,9}$/;
+const num = (v: string) => (DIGITS.test(v) ? Number(v) : Number.NaN);
 const feeDefaults = (fee: number) => [fee, fee + 500, Math.max(0, fee - 500)].map(String);
 type List = { status: 'loading' | 'ok' | 'error'; scenarios: SavedScenario[]; error?: string };
 
@@ -37,10 +41,12 @@ export function Simulator({ enabled, setup, theme, client }: SimulatorProps) {
   const [name, setName] = useState('');
   const [message, setMessage] = useState('');
   const [list, setList] = useState<List>({ status: 'loading', scenarios: [] });
+  const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false); // QA #475 (a): a second tap while a save is running does nothing
 
-  const input = useMemo(() => ({ batches: Number(raw.batches), studentsPerBatch: Number(raw.studentsPerBatch), feePerMonth: Number(raw.feePerMonth), weeklyMinutesPerBatch: weekly }), [raw, weekly]);
+  const input = useMemo(() => ({ batches: num(raw.batches), studentsPerBatch: num(raw.studentsPerBatch), feePerMonth: num(raw.feePerMonth), weeklyMinutesPerBatch: weekly }), [raw, weekly]);
   const r = useMemo(() => simulate(input), [input]);
-  const feeRows = useMemo(() => compareFees(input, fees.map(Number)).rows, [input, fees]);
+  const feeRows = useMemo(() => compareFees(input, fees.map(num)).rows, [input, fees]);
 
   const reload = useCallback(async () => {
     if (!client) return;
@@ -54,10 +60,13 @@ export function Simulator({ enabled, setup, theme, client }: SimulatorProps) {
   const step = (key: Key, by: number) => set(key, String(r[key] + by));
   const source = (key: Key) => changed.includes(key) ? 'Changed by you' : setup.source[key] === 'your data' ? 'From your data' : 'Assumption';
   const save = async () => {
-    if (!client) return;
-    const res = await saveScenario(client, { name, batches: r.batches, studentsPerBatch: r.studentsPerBatch, feePerMonth: r.feePerMonth, weeklyMinutesPerBatch: weekly }, fees.map(Number));
+    if (!client || inFlight.current) return;
+    inFlight.current = true; setSaving(true);
+    try {
+    const res = await saveScenario(client, { name, batches: r.batches, studentsPerBatch: r.studentsPerBatch, feePerMonth: r.feePerMonth, weeklyMinutesPerBatch: weekly }, fees.map(num));
     setMessage(res.ok ? 'Scenario saved.' : res.error ?? 'This scenario could not be saved. Please try again.');
     if (res.ok) { setName(''); await reload(); }
+    } finally { inFlight.current = false; setSaving(false); }
   };
   const use = (s: SavedScenario) => {
     setRaw({ batches: String(s.input.batches), studentsPerBatch: String(s.input.studentsPerBatch), feePerMonth: String(s.input.feePerMonth) });
@@ -94,6 +103,7 @@ export function Simulator({ enabled, setup, theme, client }: SimulatorProps) {
           <Button theme={theme} quiet label={i.more} text="+" disabled={r[i.key] >= SIM_LIMITS[i.key][1]} onPress={() => step(i.key, i.step)} />
         </View>
       </View>)}
+      {INPUTS.some(i => !DIGITS.test(raw[i.key])) ? <Body theme={theme}>Use whole numbers (digits only).</Body> : null}
       {r.adjusted.length ? <Body theme={theme}>{`Adjusted to the allowed range: ${r.adjusted.map(k => RANGE[k]).join('; ')}.`}</Body> : null}
     </Card>
 
@@ -110,10 +120,13 @@ export function Simulator({ enabled, setup, theme, client }: SimulatorProps) {
       {client ? <>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <View style={{ flex: 1 }}><Field theme={theme} label="Scenario name" value={name} onChange={setName} /></View>
-          <Button theme={theme} label="Save this scenario" onPress={() => void save()} />
+          <Button theme={theme} label="Save this scenario" text={saving ? 'Saving…' : undefined} disabled={saving} onPress={() => void save()} />
         </View>
         {list.status === 'loading' ? <Body theme={theme}>Loading saved scenarios…</Body>
-          : list.status === 'error' ? <Body theme={theme}>{list.error}</Body>
+          : list.status === 'error' ? <View style={{ gap: 6 }}>
+              <Body theme={theme}>{list.error}</Body>
+              <View style={{ alignSelf: 'flex-start' }}><Button theme={theme} quiet label="Try loading saved scenarios again" text="Try again" onPress={() => { setList({ status: 'loading', scenarios: [] }); void reload(); }} /></View>
+            </View>
           : !list.scenarios.length ? <Body theme={theme}>No saved scenarios yet.</Body>
           : list.scenarios.map(s => <View key={s.id} style={{ gap: 6, marginTop: 6 }}>
               <Body theme={theme} strong>{`${s.name} · ${s.input.batches} batches · ${s.input.studentsPerBatch} learners · ${formatINR(s.input.feePerMonth)}`}</Body>
