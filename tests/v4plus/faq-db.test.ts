@@ -159,7 +159,6 @@ describe('transport safety (P125, 14 Dec): candidate 1840 is ASCII, small and se
     const sql = readFileSync(FILE, 'utf8');
     expect(/[^\x00-\x7f]/.test(sql)).toBe(false);
     expect(Buffer.byteLength(sql)).toBeLessThanOrEqual(19 * 1024);
-    // @ts-expect-error plain .mjs module without types
     const { seal } = await import('../../src/coachpage/sqlSeal.mjs');
     expect(seal(sql, '202612141840_coach_faq')).toBe(sql);
   });
