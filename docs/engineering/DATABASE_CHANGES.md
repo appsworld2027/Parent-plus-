@@ -254,3 +254,9 @@ New owner-only table `public.growth_scenarios` (scenario numbers only: name, bat
 
 ## 14 Dec 2026 (P125): V4+ batch 1 APPLIED on parentplus-dev — 1800, 1810, 1820, 1850
 Founder approved applying V4+ candidates to the test database (chat, 14 Dec ~06:10 UTC). Checkpoint first: docs/p125-dbapply-1 @ 6bc1e080. Applied (comments stripped; source of record = the candidates): `coach_persona_202612131800` (20261214061636; includes coach_private.persona_stamp_ok from #455), `coach_saved_items_202612141810` (20261214061652), `session_plans_202612141820` (20261214061703), `growth_scenarios_202612141850` (20261214061720). Read-back: all four tables have RLS on with one owner policy each (coach_persona_owner, coach_saved_items_owner, session_plans_owner, growth_scenarios_owner); anon has no SELECT on any of them and no EXECUTE on coach_persona_save, persona_stamp_ok, coach_saved_item_mark, save_session_plan. Rollback: each candidate's ROLLBACK line (new objects only; nothing existing altered).
+
+## 14 Dec 2026 (P125): founder test-accounts seed RUN on parentplus-dev (data only, no schema change)
+- What: `testing/v4plus/seed/founder-accounts.sql` from PR #472 @ a6a998c0 (P126 QA: safe to run), executed once as postgres in one transaction after checkpoint d85d01aa. Fictional data only; app write paths under each coach's identity.
+- Pre-check: the 7 `test_ankit_*@test.com` accounts had 0 academies and 0 persona rows, so nothing the founder set was overwritten.
+- Read-back (one row per coach, all `space = true`): dance 3 batches/9 students/70 classes/60 marked/3 notes/3 invoices; drawing 3/8/61/50/3/3; gymnastic 2/8/28/19/2/3; karate 3/12/56/44/2/3; music 2/6/33/24/2/3; phonetics 2/7/31/20/2/3; skates 3/10/25/11/2/3.
+- Rollback: do NOT use the README rollback at a6a998c0 (it deletes every row in the academies). Use the seed-id-scoped rollback once P143 lands it in #472.
