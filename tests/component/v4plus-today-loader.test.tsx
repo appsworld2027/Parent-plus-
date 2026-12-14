@@ -152,3 +152,24 @@ describe('wired to L3 (persona, behaviour, first class taught, saves)', () => {
     expect(await bad.dismiss!('tryThis', NOW, { opened: [], dismissed: [], ideas: [] })).toBe(false);
   });
 });
+
+describe('QA round 2 (#454): fail closed on a persona read error; no academy-wide history for an academy coach', () => {
+  it('a persona read error (or a throw) never brings back the celebration', async () => {
+    for (const persona of [async () => ({ persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' }), async () => { throw new Error('500'); }]) {
+      const i = await load({ persona: persona as never }, { now: NOW });
+      expect(composeFeed(buildContext(i)).sections.map(c => c.type)).not.toContain('celebration');
+    }
+    const { client } = fakeClient({ personaError: true });
+    const wired = await loadPersonalInput({ academy, coachName: 'Ananya Rao', now: NOW, heldUpdates: 0, overdueFees: 0 }, { ...deps(), ...personalDepsFor(client as never, 'user-1') });
+    expect(composeFeed(buildContext(wired)).sections.map(c => c.type)).not.toContain('celebration');
+  });
+  it('no persona source at all (tests, signed out) keeps the first-batch celebration', async () => {
+    expect(composeFeed(buildContext(await load({}, { now: NOW }))).sections[0].type).toBe('celebration');
+  });
+  it('an academy coach never becomes established from colleagues\' history (first class taught is not read)', async () => {
+    const first = vi.fn(async () => '2026-06-01T10:00:00.000Z');
+    const i = await load({ firstTaughtAt: first }, { now: NOW, academy: { id: 'a', timezone: 'Asia/Kolkata', role: 'coach' } });
+    expect(first).not.toHaveBeenCalled();
+    expect(buildContext(i).lifecycle).toBe('new');
+  });
+});

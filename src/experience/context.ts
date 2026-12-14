@@ -25,8 +25,8 @@ export type BatchSafety = { ageBand?: AgeBand; equipment?: string[] };
 
 // G+1 safety (P12; same fail-closed rule as the studios, L2 src/space/studio.ts isGated/fitsSafety; L7 gateActivity will
 // replace both). A physical pack is gated until BOTH an age band and at least one equipment item are known. Gated: only
-// items within the smallest template kit; age: the batch band when known, else only items made for every band the pack
-// serves. Ideas must also be coach-supervised. Non-physical packs are unchanged. Nothing falls back to an unsafe item.
+// items within the smallest template kit made for every band the pack
+// serves (even when the age band alone is known). Ideas must also be coach-supervised. Non-physical packs are unchanged. Nothing falls back to an unsafe item.
 const GROUND_LEVEL = ['open floor space', 'mats'];
 export function todaySafePack(pack: ExpertisePack, safety: BatchSafety = {}): ExpertisePack {
   if (!pack.physical) return pack;
@@ -36,8 +36,9 @@ export function todaySafePack(pack: ExpertisePack, safety: BatchSafety = {}): Ex
   const base = ([...pack.sessionTemplates].sort((a, b) => a.equipment.length - b.equipment.length)[0]?.equipment ?? []).filter(e => GROUND_LEVEL.includes(e));
   const kit = gated ? base : safety.equipment!;
   const bands = [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+  // QA #454 (P12, agreed in #452): while gated, ALL-AGES content only even when the age band alone is known.
   const fits = (x: { ageBands: AgeBand[]; equipment: string[] }) =>
-    (safety.ageBand ? x.ageBands.includes(safety.ageBand) : bands.every(b => x.ageBands.includes(b))) && x.equipment.every(e => kit.includes(e));
+    (gated ? bands.every(b => x.ageBands.includes(b)) : x.ageBands.includes(safety.ageBand!)) && x.equipment.every(e => kit.includes(e));
   return { ...pack, sessionTemplates: pack.sessionTemplates.filter(fits), activities: pack.activities.filter(a => a.supervised && fits(a)) };
 }
 // Try This is one idea for the coach, not one batch: it uses a batch's safety only when every active batch of that pack

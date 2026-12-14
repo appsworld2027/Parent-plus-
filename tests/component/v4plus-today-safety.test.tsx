@@ -43,6 +43,18 @@ describe('gated (age or equipment unknown): only ground-level, all-ages items', 
     expect(p.activities.every(a => a.equipment.every(e => FLOOR.includes(e)))).toBe(true);
     expect(p.activities.map(a => a.title)).not.toContain('Crab football');
   });
+  it('QA #454: a known 6–8 or 9–12 band with unknown equipment still gets ALL-AGES ground-level content only (P12, #452)', () => {
+    for (const ageBand of ['6-8', '9-12'] as const) {
+      const p = todaySafePack(gym, { ageBand });
+      const names = [...p.activities.map(a => a.title), ...p.sessionTemplates.map(t => t.title)];
+      for (const g of [...GATED, 'Little strength circuit']) expect(names, `${ageBand}: ${g}`).not.toContain(g);
+      expect(p.activities.every(safeGated) && p.sessionTemplates.every(safeGated)).toBe(true);
+      for (let d = 0; d < 30; d++) {
+        const f = composeFeed(buildContext(input({ batchSafety: { t1: { ageBand } }, now: new Date(NOW.getTime() + d * 86_400_000) })));
+        for (const g of [...GATED, 'Little strength circuit']) expect(JSON.stringify(f.sections)).not.toContain(g);
+      }
+    }
+  });
   it('equipment alone is not enough (age unknown): only items for every age band', () => {
     const p = todaySafePack(gym, { equipment: [...FLOOR, 'soft ball', 'cones'] });
     for (const g of GATED) expect(p.activities.map(a => a.title)).not.toContain(g);

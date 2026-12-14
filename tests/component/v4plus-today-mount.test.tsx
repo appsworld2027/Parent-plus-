@@ -113,6 +113,42 @@ describe('"Make it yours" (W2.5 entry on Today)', () => {
   });
 });
 
+describe('QA round 2 (#454): one visit, one lifecycle; the celebration is shown once', () => {
+  const returning = (lastSeenAt: string) => input({ behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: '2026-12-01T00:00:00.000Z', lastSeenAt } });
+  it('"Welcome back" stays for the whole visit when Today reloads (e.g. voice drafts arrive late); seen is recorded once', async () => {
+    let calls = 0;
+    const load = vi.fn(async () => (calls++ === 0 ? returning('2026-11-24T10:00:00.000Z') : returning(NOW.toISOString())));
+    const seen = vi.fn(async () => {});
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ seen }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('Welcome back, Ananya.');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ seen }} reloadKey="b" />); }); await tick();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('Welcome back, Ananya.');
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+  it('the celebration is stored as shown the first time it appears (no tap needed), once per visit', async () => {
+    const celebrated = vi.fn(async () => true);
+    const load = vi.fn(async () => input());
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    expect(celebrated).toHaveBeenCalledTimes(1);
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="b" />); }); await tick();
+    expect(celebrated).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
+  it('App passes the L3 sources, the stores and the settings screen to PersonalSpaceTop', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync('App.tsx', 'utf8');
+    const mount = app.slice(app.indexOf('<PersonalSpaceTop'), app.indexOf('/>', app.indexOf('<PersonaSettings')) + 2);
+    expect(mount).toContain('personalDepsFor(supabase');
+    expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');
+    expect(mount).toContain('<PersonaSettings client={supabase');
+    expect(mount).toMatch(/enabled=\{personalisedSpaceEnabled\(/);
+  });
+});
+
 describe('personalArt (2.03, 2.06)', () => {
   const p = derivePersona({ profileName: ananya.name, batches: ananya.batches });
   it('hero key → the avatar with the persona prop; other keys → the pack activity illustration', () => {

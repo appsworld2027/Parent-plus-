@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { ClassSession } from '../classes/model';
 import { missingAttendance } from '../classes/scheduleView';
@@ -63,7 +63,7 @@ export function personalArt(persona: Pick<Persona, 'avatar' | 'primary'>, accent
 // roster and schedule are required (a failure fails the load, and the caller shows the error card); the stored persona
 // (L3 loadPersona), behaviour from prefs (celebrated, last seen, dismissals) and the first class taught are optional and
 // each degrades alone. Role follows appRole (missing or unknown → Coach), so the two can never disagree.
-export type LoadedPersonaLike = { persona: Persona | null; declaredCoachType: unknown; prefs: Record<string, unknown> };
+export type LoadedPersonaLike = { persona: Persona | null; declaredCoachType: unknown; prefs: Record<string, unknown>; error?: string };
 export type PersonalDeps = {
   roster: (academyId: string) => Promise<{ batches: Batch[]; students: { archived_at: string | null }[] }>;
   sessions: (academyId: string, nowIso: string) => Promise<ClassSession[]>;
@@ -82,11 +82,18 @@ export async function loadPersonalInput({ academy, coachName, now, heldUpdates, 
   const timezone = academy.timezone || 'Asia/Kolkata';
   const [roster, sessions] = await Promise.all([deps.roster(academy.id), deps.sessions(academy.id, now.toISOString())]);
   const base = { profileName: coachName, batches: roster.batches, role: ROLE[appRole(academy)] };
+  // QA #454: class_sessions has no coach column and an academy coach cannot read their batch assignment, so the first
+  // class taught would be academy-wide; for an academy coach it is not read (never "established" from colleagues' history).
+  const employed = base.role !== 'owner';
   const [stored, firstTaughtAt] = await Promise.all([
     quiet<LoadedPersonaLike | null>(deps.persona && (() => deps.persona!(base)), null),
-    quiet<string | null>(deps.firstTaughtAt && (() => deps.firstTaughtAt!(academy.id, now.toISOString())), null),
+    employed ? Promise.resolve(null) : quiet<string | null>(deps.firstTaughtAt && (() => deps.firstTaughtAt!(academy.id, now.toISOString())), null),
   ]);
   const extra = await quiet<Partial<Behaviour>>(deps.behaviour && stored ? () => deps.behaviour!(stored.prefs ?? {}, now) : undefined, {});
+  // QA #454 (fails open otherwise): when the stored persona could not be read we cannot know whether the first-batch
+  // celebration was already shown, so it is not shown (treated as celebrated now). No persona source at all keeps it.
+  const unreadable = !!deps.persona && (!stored || !!stored.error);
+  if (unreadable) extra.celebratedAt = now.toISOString();
   return {
     coachId: academy.id, now, timezone, batches: roster.batches, sessions, holidays: [],
     studentCount: roster.students.filter(x => !x.archived_at).length, page: 'none',
@@ -111,7 +118,7 @@ export type PersonalPersist = {
 // After #447: the real L3 functions behind the injected sources and stores (one client, the signed-in coach).
 export function personalDepsFor(client: PersonaClient, userId: string): Pick<PersonalDeps, 'persona' | 'behaviour' | 'firstTaughtAt'> {
   return {
-    persona: async base => { const r = await loadPersona(client, userId, base); return { persona: r.persona, declaredCoachType: r.declaredCoachType, prefs: r.prefs }; },
+    persona: async base => { const r = await loadPersona(client, userId, base); return { persona: r.persona, declaredCoachType: r.declaredCoachType, prefs: r.prefs, error: r.error }; },
     behaviour: (prefs, now) => behaviourFromPrefs(prefs, now),
     firstTaughtAt: async (academyId, nowIso) => { const r = await loadFirstTaughtAt(client, academyId, new Date(nowIso)); return r.ok ? r.firstTaughtAt : null; },
   };
@@ -140,13 +147,24 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   const [note, setNote] = useState<string | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
+  // QA #454: one visit = one lifecycle. The last visit is read once (before "seen" is stored) and kept for every reload
+  // in this visit; "seen" is stored once; the celebration is stored as shown the first time it appears.
+  const visit = useRef<{ lastSeenAt?: string; read: boolean; seen: boolean; celebrated: boolean }>({ read: false, seen: false, celebrated: false });
   useEffect(() => {
     let live = true;
     setStatus('loading');
-    load().then(i => {
+    load().then(raw => {
       if (!live) return;
+      const v = visit.current;
+      if (!v.read) { v.read = true; v.lastSeenAt = raw.behaviour.lastSeenAt; }
+      const i: ContextInput = { ...raw, behaviour: { ...raw.behaviour, lastSeenAt: v.lastSeenAt } };
       setInput(i); setBehaviour(i.behaviour); setStatus('ready');
-      persist?.seen?.(i.now).catch(() => {});
+      if (!v.seen && persist?.seen) { v.seen = true; persist.seen(i.now).catch(() => {}); }
+      if (!v.celebrated && persist?.celebrated) {
+        try {
+          if (composeFeed(buildContext(i)).sections.some(c => c.type === 'celebration')) { v.celebrated = true; persist.celebrated(i.now).catch(() => false); }
+        } catch { /* the feed error card shows below */ }
+      }
     }, () => { if (live) { setInput(null); setStatus('error'); } });
     return () => { live = false; };
   }, [reloadKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps

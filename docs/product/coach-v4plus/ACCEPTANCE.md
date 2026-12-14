@@ -99,6 +99,7 @@ Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separate
 | V4P-W2-L1-16 | an academy membership with no or an unknown role | Today loads | the persona is an academy coach (same rule as the app shell), never an owner | v4plus-today-loader.test.tsx |
 | V4P-W2-L1-17 | a 3–5 gymnastics batch or a no-equipment football batch, age or equipment unknown | Today composed over 60 days | the plan title and Try This name only ground-level items made for every age band, within open floor space and mats; never plank, bridge or crab football; with a known band and kit, the studios' rule; no safe item → no title, never an unsafe fallback (G+1 safety, P12) | v4plus-today-safety.test.tsx |
 | V4P-W2-L1-18 | the signed-in coach with a stored look, declared coach type, celebration, last visit, dismissals and an old first class | Today loads (flag on) | L3's loadPersona, behaviourFromPrefs and loadFirstTaughtAt feed the context; seen, "Got it" and "Not now" save through coach_persona_save (dismissals merged with the stored list); "Make it yours" (44 px) opens L3's persona settings in place and Back reloads Today; no entry when settings cannot open | v4plus-today-loader.test.tsx, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-19 | last seen 20 days ago; Today reloads mid-visit; persona read fails; academy coach; a 6–8 or 9–12 batch with no equipment | Today composed | "Welcome back" stays the whole visit and the visit is stored once; no celebration on a read error; celebration stored the first time it shows; no academy-wide first class for an academy coach; still all-ages ground-level content only (no plank, bridge, crab football, strength circuit) | v4plus-today-mount, v4plus-today-loader, v4plus-today-safety tests |
 
 ## Acceptance criteria (W2, lane L4: contracts and integrity; W2.11, W2.13, W2.16)
 Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separately approved**. Engines and tests only; nothing visible to coaches.
@@ -129,7 +130,7 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-08.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-10.
 
 # Wave W2 — lane L3: persona store, settings, saved ideas, session plans (W2.5, W2.6, W2.14)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w2-persona-data`. Screen ships behind the `personalisedSpace` flag (default off). Database candidates 1800 (edited), 1810, 1820 are NOT APPLIED to `parentplus-dev`.
