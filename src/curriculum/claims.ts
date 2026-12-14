@@ -32,7 +32,11 @@ export const CLAIMS = new RegExp([
   // love, praise, trust, ratings, awards, results
   `${ANY_PEOPLE}\\s+(?:love|loves|adore|adores|rave|raves|recommend\\w*)`, 'loved by', 'trusted by', 'award[- ]winning', '\\bcertified\\b',
   'best[- ]?sell\\w*', 'top[- ]rated', 'highly rated', '\\brated\\b', 'five[- ]star', '\\b\\d[- ]star', '★', 'best (?:coach|tutor|teacher|class|classes|academy)\\b',
-  '\\bbest in\\b', 'proven', 'guarantee\\w*', 'trending', '\\bviral\\b', '#1', 'number one',
+  '\\bbest in\\b', 'proven',
+  // ranking and favourites (QA round 2 on #460): word-bounded so "top of the mat", "tabletop", "your favourite animal" stay honest
+  '\\btop\\s+(?:\\d+\\s+)?(?:coach(?:es)?|tutors?|teachers?|class(?:es)?|academ(?:y|ies)|choice|pick|programmes?|programs?|courses?|schools?)\\b', '\\bin the top\\b',
+  `(?:${ANY_PEOPLE}|everyone|local)['’]?s?\\s+favou?rite`, 'favou?rite (?:of|among|with)\\b', '\\bfavou?rite (?:coach|tutor|teacher|class|academy)\\b',
+  'most[- ]loved', 'loved locally', 'locally loved', 'guarantee\\w*', 'trending', '\\bviral\\b', '#1', 'number one',
   // scarcity and urgency
   'limited (?:seats|spots|places|time|offer)', 'last (?:few )?(?:seats|spots|places)', 'only (?:\\w+ )?(?:seats|spots|places)', 'only a few', '\\bfew left\\b',
   'seats? (?:left|filling)', 'fill(?:s|ing)? (?:up )?fast', 'selling fast', 'book now', 'enrol+ now', 'sign up now', 'last chance', '\\bhurry\\b', 'act now',

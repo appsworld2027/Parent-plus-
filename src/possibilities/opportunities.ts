@@ -1,6 +1,6 @@
 // Requirements 6.02–6.10: ideas "to consider" from the coach's expertise pack. Never demand, never local market claims;
 // every idea names its evidence from the coach's own data (the subject they teach, a free block in their schedule).
-import { claimError, type ExpertisePack } from '../curriculum';
+import { claimError, PACKS, type ExpertisePack } from '../curriculum';
 import { buildPlan } from '../teaching';
 import type { BatchDraft, FreeWindow, Opportunity, OpportunityKind, OpportunityOptions, TrialConcept, TrialStage } from './types';
 
@@ -17,7 +17,7 @@ const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
 // and units ("45-minute", "42 sounds", "3 sets of 10"), pencil grades and paper sizes ("2B", "A4"), 2D/3D, times and ratios.
 const UNITS = 'd|b|h|minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|sounds?|letters?|words?|jumps?|rolls?|reps?|sets?|rounds?|times?|steps?|cones?|pencils?|sheets?|pages?|colou?rs?|shapes?|lines?|balls?|mats?|cards?|beads?|blocks?|pieces?|metres?|meters?|cm|kg';
 const DESCRIPTIVE = new RegExp([
-  String.raw`\b\d+\s+sets?\s+of\s+\d+\b`,
+  String.raw`\b\d+\s+sets?\s+of\s+\d+\b`, String.raw`\b\d+\+\s*(?:years?|yrs?)\b`, // "6+ years" is an age form, like "Ages 5+"
   String.raw`\b(?:ages?|grades?|class|std\.?|standard|level|step|week|unit|term|chapter|lesson|module|book|stage|part|sets?\s+of)\s*\d+(?:\s*[-–]\s*\d+)?\+?`,
   String.raw`\b\d+(?:\.\d+)?\s*-?\s*(?:${UNITS})\b`,
   String.raw`\bA[0-6]\b`, String.raw`\b\d{1,2}:\d{2}\b`, String.raw`\b\d+:\d+\b`,
@@ -47,6 +47,12 @@ export function packCopyErrors(pack: ExpertisePack): string[] {
   o.seasonal.forEach((t, i) => check(`opportunities.seasonal[${i}].idea`, t.idea));
   check('opportunities.advanced', o.advanced);
   o.complementary.forEach((t, i) => check(`opportunities.complementary[${i}]`, t));
+  return out;
+}
+// Lint over every key of the packs given (default: all of PACKS, later packs included). Only packs with errors appear.
+export function allPackCopyErrors(packs: Record<string, ExpertisePack> = PACKS): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [code, pack] of Object.entries(packs)) { const e = packCopyErrors(pack); if (e.length) out[code] = e; }
   return out;
 }
 
