@@ -30,7 +30,10 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
   const [module, ...rest] = rel.split('/');
   return { module, rest: rest.join('/').replace(/\.tsx?$/, '') };
 }
-const publicPath = (rest: string) => rest === '' || rest === 'index' || rest === 'types';
+// UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars', 'avatars/index'] };
+const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).includes(rest);
+const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };
 const moduleOf = (file: string) => { const parts = relative(SRC, file).split(/[\\/]/); return parts.length > 1 ? parts[0] : ''; };
 const imports = (file: string) => importSpecs(readFileSync(file, 'utf8'));
 
@@ -50,14 +53,14 @@ describe('V4+ module boundaries', () => {
     for (const f of files('src')) for (const spec of imports(f)) {
       const t = target(f, spec);
       if (!t || !V4PLUS.includes(t.module) || t.module === moduleOf(f)) continue;
-      if (!publicPath(t.rest)) bad.push(`${relative('.', f)} → ${spec}`);
+      if (!publicPath(t.rest, t.module)) bad.push(`${relative('.', f)} → ${spec}`);
     }
     expect(bad).toEqual([]);
   });
   it('engines (non-UI, non-service files) import no Supabase or React and read no clock or randomness', () => {
     const bad: string[] = [];
     for (const m of present) for (const f of files(`src/${m}`)) {
-      if (f.endsWith('.tsx') || /service\.ts$/.test(f)) continue;
+      if (f.endsWith('.tsx') || /service\.ts$/.test(f) || isUiEntry(f)) continue;
       const text = readFileSync(f, 'utf8');
       if (/supabase|from ['"]react['"]|Date\.now\(|new Date\(\)|Math\.random\(/.test(text)) bad.push(f);
     }
@@ -85,8 +88,20 @@ describe('boundary scanner self-check (the rules catch what they claim)', () => 
   it('resolves a V4 file importing a V4+ private file, and allows index/types/folder', () => {
     const from = join(SRC, 'today', 'TodayTop.tsx');
     expect(target(from, '../experience/compose')).toEqual({ module: 'experience', rest: 'compose' });
-    for (const ok of ['../experience', '../experience/index', '../experience/types']) expect(publicPath(target(from, ok)!.rest)).toBe(true);
+    for (const ok of ['../experience', '../experience/index', '../experience/types']) expect(publicPath(target(from, ok)!.rest, 'experience')).toBe(true);
+    expect(publicPath(target(from, '../experience/compose')!.rest, 'experience')).toBe(false);
     expect(target(from, 'react')).toBeNull();
     expect(target(join(SRC, 'App.tsx'), './experience/decide')).toEqual({ module: 'experience', rest: 'decide' });
+  });
+  it('UI public entries (React) are allowed for their own module only: experience/ui.ts, identity/avatars/index.tsx', () => {
+    const from = join(SRC, 'today', 'TodayTop.tsx');
+    const ok = (spec: string) => { const t = target(from, spec)!; return publicPath(t.rest, t.module); };
+    expect(ok('../experience/ui')).toBe(true);
+    expect(ok('../identity/avatars')).toBe(true);
+    expect(ok('../identity/avatars/index')).toBe(true);
+    expect(ok('../identity/avatars/Fox')).toBe(false);
+    expect(ok('../teaching/ui')).toBe(false);
+    expect(isUiEntry(join(SRC, 'experience', 'ui.ts'))).toBe(true);
+    expect(isUiEntry(join(SRC, 'experience', 'compose.ts'))).toBe(false);
   });
 });
