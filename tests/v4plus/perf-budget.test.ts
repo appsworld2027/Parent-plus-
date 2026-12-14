@@ -16,7 +16,7 @@ import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curricu
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
-import { ASSET_KINDS, qrMatrix, qrPng, renderAsset } from '../../src/creative';
+import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
@@ -92,6 +92,9 @@ const cases: [string, () => unknown][] = [
   ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME))],
   ['creative: QR matrix', () => qrMatrix('https://coachplus.in/c/k7Qp2xVb9')],
   ['creative: QR PNG (scale 8)', () => qrPng('https://coachplus.in/c/k7Qp2xVb9', 'branded', V4_THEME, 8)],
+  // W3.6 (lane L9): brochure PDF (2 pages, 12 themes, QR drawn as rectangles) and the welcome kit PDF.
+  ['creative: brochure PDF (2 pages)', () => brochurePdf(publishedSnap({ roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME)],
+  ['creative: welcome kit PDF', () => welcomeKitPdf(publishedSnap({ bring: 'A sketchbook', howClassesRun: ['Warm-up', 'Practice'] }), V4_THEME)],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

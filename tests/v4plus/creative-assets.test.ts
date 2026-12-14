@@ -5,7 +5,7 @@
 // Contract test: imports only src/creative/index.ts. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
-import { ASSET_KINDS, isStale, renderAsset, TEMPLATES, type AssetKind, type RenderedAsset } from '../../src/creative';
+import { ASSET_KINDS, IMAGE_TEMPLATES as TEMPLATES, isStale, renderAsset, type AssetKind, type RenderedAsset } from '../../src/creative';
 import { publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
@@ -17,7 +17,7 @@ const ok = (kind: AssetKind, snap = publishedSnap(), theme = V4_THEME, ctx = {})
 const allText = (a: RenderedAsset) => a.texts.map(t => t.text).join(' ');
 
 describe('16.05 template library and 16.06 asset engine', () => {
-  it('16.05 lists every asset template with its size, label and requirement ID', () => {
+  it('16.05 lists every image (SVG) template with its size, label and requirement ID', () => {
     expect(TEMPLATES.map(t => t.kind)).toEqual(ASSET_KINDS);
     expect(TEMPLATES.find(t => t.kind === 'card')).toMatchObject({ width: 1050, height: 600, id: '9.01' });
     expect(TEMPLATES.find(t => t.kind === 'dp')).toMatchObject({ width: 640, height: 640, id: '9.02' });

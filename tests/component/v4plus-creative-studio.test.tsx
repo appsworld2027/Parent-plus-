@@ -32,7 +32,7 @@ describe('AssetStudio (module 22 UI)', () => {
       const b = button(`Download ${l}`);
       expect(b?.getAttribute('role')).toBe('button');
     }
-    expect(host.querySelectorAll('svg[data-icon]').length).toBe(7);
+    expect(host.querySelectorAll('svg[data-icon]').length).toBe(7); // six images + QR; the PDFs have no inline preview
     expect(text()).toContain('A personal WhatsApp account is enough.');
   });
   it('9.09 before publish: no assets and no QR, the prototype empty state with a publish action', async () => {
@@ -82,5 +82,36 @@ describe('AssetStudio (module 22 UI)', () => {
   });
   it('16.06 exportPng fails closed with a reason (never throws) where the device has no canvas', async () => {
     await expect(exportPng('<svg xmlns="http://www.w3.org/2000/svg"/>', { w: 10, h: 10 })).resolves.toMatchObject({ ok: false });
+  });
+  it('9.05 / 9.06 brochure and welcome kit tiles download PDFs made on the device', async () => {
+    const onDownload = vi.fn();
+    mount(<AssetStudio enabled snapshot={publishedSnap({ roadmapThemes: ['Shading'] })} theme={V4_THEME} onDownload={onDownload} />);
+    expect(text()).toContain('Programme brochure');
+    expect(text()).toContain('Parent welcome kit');
+    await press(button('Download Programme brochure'));
+    await press(button('Download Parent welcome kit'));
+    const names = onDownload.mock.calls.map(c => (c[0] as { name: string; blob: Blob }).name);
+    expect(names).toEqual(['programme-brochure.pdf', 'parent-welcome-kit.pdf']);
+    expect((onDownload.mock.calls[0][0] as { blob: Blob }).blob.type).toBe('application/pdf');
+  });
+  it('9.05 brochure headline and intro are editable before export, and an unsafe edit is refused on its field', async () => {
+    const onDownload = vi.fn();
+    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} learnerTokens={['Riya']} onDownload={onDownload} />);
+    const intro = host.querySelector('[aria-label="Brochure introduction"]') as HTMLTextAreaElement;
+    expect(host.querySelector('[aria-label="Brochure headline"]')).not.toBeNull();
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(intro), 'value')!.set!;
+      setter.call(intro, 'Riya won a prize'); intro.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await press(button('Download Programme brochure'));
+    expect(onDownload).not.toHaveBeenCalled();
+    expect(text()).toContain('This text names a child or shows contact details. Change it to download.');
+  });
+  it('9.10 the QR tile offers Plain and Branded styles (chips with aria-pressed)', async () => {
+    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} />);
+    expect(button('QR style Branded')?.getAttribute('aria-pressed')).toBe('true');
+    await press(button('QR style Plain'));
+    expect(button('QR style Plain')?.getAttribute('aria-pressed')).toBe('true');
+    expect(button('QR style Branded')?.getAttribute('aria-pressed')).toBe('false');
   });
 });

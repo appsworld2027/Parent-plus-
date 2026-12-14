@@ -398,7 +398,7 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 3. **Interface**
 ```ts
 // Built (W3.4/W3.5, lane L9, src/creative/index.ts, React-free). AssetSnapshot = the published snapshot fields an asset may print
-// (status, version, url, coachName, activity, area, ageGroup, about, timings[], groupName?, feeText?); module 21 maps onto it.
+// (status, version, url, coachName, activity, area, ageGroup, about, timings[], groupName?, feeText?, roadmapThemes? (approved only), bring?, howClassesRun?); module 21 maps onto it.
 renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx?: { learnerTokens?: string[] }): RenderResult
 //   { ok: true; asset: { kind, svg, width, height, sourceVersion, hasQr, texts } } | { ok: false; reason: 'not_published' | 'missing_name' | 'unsafe_text'; field? }
 isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean    // 9.14 "Update available"; unpublished = stale
@@ -406,11 +406,13 @@ TEMPLATES, templateFor(kind), ASSET_KINDS                                       
 qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
 encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
 // UI entry src/creative/ui.ts (React): AssetStudio (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
-// Next (W3.6): exportBrochurePdf / welcome kit (9.05, 9.06).
+// Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
+//   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").
+// TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related V4: `src/coachpage/page.ts` `shareMessage`, `looksLikeContact` (reused by the guard).
-6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related V4: `src/coachpage/page.ts` `shareMessage`, `looksLikeContact` (reused by the guard).
+6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/v4plus/creative-pdf.test.ts` (PDF structure and xref, A4, page count, text, guard on edits), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 
 #### 23. Sharing Engine

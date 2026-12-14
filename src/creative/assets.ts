@@ -5,17 +5,21 @@ import type { CoachTheme } from '../identity';
 import { unsafeField } from './guard';
 import { line, wrap, type TextSpec } from './layout';
 import { qrMatrix, qrSvg } from './qr';
-import { ASSET_KINDS, type AssetKind, type AssetSnapshot, type AssetTemplate, type PlacedText, type RenderContext, type RenderResult } from './types';
+import { ASSET_KINDS, type AssetKind, type TemplateKind, type AssetSnapshot, type AssetTemplate, type PlacedText, type RenderContext, type RenderResult } from './types';
 
 export const TEMPLATES: readonly AssetTemplate[] = [
-  { kind: 'card', id: '9.01', label: 'Visiting card', width: 1050, height: 600, includesQr: true },
-  { kind: 'dp', id: '9.02', label: 'WhatsApp picture', width: 640, height: 640, includesQr: false },
-  { kind: 'group', id: '9.03', label: 'Group icon', width: 640, height: 640, includesQr: false },
-  { kind: 'welcome', id: '9.04', label: 'Group welcome', width: 1080, height: 1080, includesQr: false },
-  { kind: 'poster', id: '9.07', label: 'Class announcement', width: 1080, height: 1350, includesQr: true },
-  { kind: 'status', id: '9.08', label: 'WhatsApp Status', width: 1080, height: 1920, includesQr: true },
+  { kind: 'card', id: '9.01', label: 'Visiting card', width: 1050, height: 600, includesQr: true, format: 'svg', pages: 1 },
+  { kind: 'dp', id: '9.02', label: 'WhatsApp picture', width: 640, height: 640, includesQr: false, format: 'svg', pages: 1 },
+  { kind: 'group', id: '9.03', label: 'Group icon', width: 640, height: 640, includesQr: false, format: 'svg', pages: 1 },
+  { kind: 'welcome', id: '9.04', label: 'Group welcome', width: 1080, height: 1080, includesQr: false, format: 'svg', pages: 1 },
+  { kind: 'poster', id: '9.07', label: 'Class announcement', width: 1080, height: 1350, includesQr: true, format: 'svg', pages: 1 },
+  { kind: 'status', id: '9.08', label: 'WhatsApp Status', width: 1080, height: 1920, includesQr: true, format: 'svg', pages: 1 },
+  { kind: 'brochure', id: '9.05', label: 'Programme brochure', width: 595.28, height: 841.89, includesQr: true, format: 'pdf', pages: 2 },
+  { kind: 'kit', id: '9.06', label: 'Parent welcome kit', width: 595.28, height: 841.89, includesQr: false, format: 'pdf', pages: 1 },
 ];
-export const templateFor = (kind: AssetKind) => TEMPLATES.find(t => t.kind === kind)!;
+// Image (SVG) templates, in ASSET_KINDS order.
+export const IMAGE_TEMPLATES = TEMPLATES.filter((t): t is AssetTemplate & { kind: AssetKind } => t.format === 'svg');
+export const templateFor = (kind: TemplateKind) => TEMPLATES.find(t => t.kind === kind)!;
 
 class Doc {
   parts: string[] = []; texts: PlacedText[] = []; hasQr = false;

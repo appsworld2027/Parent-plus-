@@ -5,9 +5,9 @@
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
-import { Text } from '../ui/Typography';
+import { Text, TextInput } from '../ui/Typography';
 import type { CoachTheme } from '../identity';
-import { isStale, pageQr, qrPng, renderAsset, TEMPLATES, type AssetSnapshot, type RenderedAsset } from './index';
+import { brochurePdf, IMAGE_TEMPLATES, isStale, pageQr, qrPng, renderAsset, templateFor, welcomeKitPdf, type AssetSnapshot, type BrochureEdits, type PdfResult, type QrStyle, type RenderedAsset } from './index';
 
 export type ExportResult = { ok: true; blob: Blob } | { ok: false; reason: 'unsupported' | 'failed' };
 export type Exporter = (svg: string, size: { w: number; h: number }) => Promise<ExportResult>;
@@ -19,15 +19,17 @@ export type AssetStudioProps = {
 type Generated = { ok: true; assets: RenderedAsset[] } | { ok: false; reason: string };
 function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens?: string[]): Generated {
   const assets: RenderedAsset[] = [];
-  for (const t of TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
+  for (const t of IMAGE_TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
   return { ok: true, assets };
 }
-const fileName = (label: string) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
+const fileName = (label: string, ext = 'png') => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${ext}`;
+const UNSAFE_EDIT = 'This text names a child or shows contact details. Change it to download.';
 
-const Btn = ({ label, text, onPress, theme, primary }: { label: string; text: string; onPress: () => void; theme: CoachTheme; primary?: boolean }) => (
-  <Pressable accessibilityRole="button" accessibilityLabel={label} aria-label={label} onPress={onPress}
-    style={[s.btn, primary ? { backgroundColor: theme.accent } : { borderColor: theme.accent, borderWidth: 1 }]}>
-    <Text style={[s.btnText, { color: primary ? theme.onAccent : theme.text }]}>{text}</Text>
+const Btn = ({ label, text, onPress, theme, primary, on }: { label: string; text: string; onPress: () => void; theme: CoachTheme; primary?: boolean; on?: boolean }) => (
+  // react-native-web 0.21 ignores accessibilityState, so chip selection is also given as aria-pressed.
+  <Pressable accessibilityRole="button" accessibilityLabel={label} aria-label={label} aria-pressed={on} accessibilityState={on === undefined ? undefined : { selected: on }} onPress={onPress}
+    style={[s.btn, primary || on ? { backgroundColor: theme.accent } : { borderColor: theme.accent, borderWidth: 1 }]}>
+    <Text style={[s.btnText, { color: primary || on ? theme.onAccent : theme.text }]}>{text}</Text>
   </Pressable>
 );
 
@@ -35,6 +37,8 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
   const current = renderAll(snapshot, theme, learnerTokens);
   const [made, setMade] = useState<RenderedAsset[] | null>(() => (current.ok ? current.assets : null));
   const [note, setNote] = useState<string | null>(null);
+  const [qrStyle, setQrStyle] = useState<QrStyle>('branded');
+  const [edits, setEdits] = useState<BrochureEdits>({});
   // First publish after opening the studio: make the assets once; later edits only flag them (9.14).
   useEffect(() => { if (!made && current.ok) setMade(current.assets); }, [made, current.ok]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!enabled) return null;
@@ -62,16 +66,25 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
 
   const assets = made ?? current.assets;
   const stale = assets.some(a => isStale(a, snapshot));
-  const qr = pageQr(snapshot, 'branded', theme, 220);
+  const qr = pageQr(snapshot, qrStyle, theme, 220);
   const download = async (label: string, run: () => Promise<ExportResult>) => {
     setNote(null);
     const r = await run();
     if (r.ok) onDownload?.({ name: fileName(label), blob: r.blob }); else setNote('Download is not available on this device yet.');
   };
-  const tiles = TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
+  const downloadPdf = (label: string, r: PdfResult) => {
+    setNote(null);
+    if (r.ok) onDownload?.({ name: fileName(label, 'pdf'), blob: new Blob([r.pdf as BlobPart], { type: 'application/pdf' }) });
+    else setNote(r.reason === 'unsafe_text' ? UNSAFE_EDIT : 'Download is not available on this device yet.');
+  };
+  const tiles = IMAGE_TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
     run: () => (exporter ? exporter(assets[i].svg, { w: t.width, h: t.height }) : Promise.resolve<ExportResult>({ ok: false, reason: 'unsupported' })) }));
   if (qr.ok && snapshot) tiles.push({ label: 'QR code', svg: qr.svg, w: 220, h: 220,
-    run: async () => ({ ok: true, blob: new Blob([qrPng(snapshot.url.trim(), 'branded', theme, 8) as BlobPart], { type: 'image/png' }) }) });
+    run: async () => ({ ok: true, blob: new Blob([qrPng(snapshot.url.trim(), qrStyle, theme, 8) as BlobPart], { type: 'image/png' }) }) });
+  const field = (key: keyof BrochureEdits, label: string, placeholder: string, multiline?: boolean) => (
+    <TextInput accessibilityLabel={label} aria-label={label} placeholder={placeholder} multiline={multiline} value={edits[key] ?? ''}
+      onChangeText={v => setEdits(e => ({ ...e, [key]: v }))} style={[s.input, { color: theme.text, borderColor: theme.muted }]} />
+  );
 
   return (
     <View style={[s.wrap, { backgroundColor: theme.base }]}>
@@ -88,9 +101,27 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
           <View key={t.label} style={[s.tile, { backgroundColor: theme.surface }]}>
             <Text style={[s.h3, c]}>{t.label}</Text>
             <SvgXml xml={t.svg} width={140} height={Math.round((140 * t.h) / t.w)} accessibilityLabel={`${t.label} preview`} />
+            {t.label === 'QR code' && (
+              <View style={s.chips}>
+                {(['plain', 'branded'] as const).map(st => <Btn key={st} label={`QR style ${st === 'plain' ? 'Plain' : 'Branded'}`} text={st === 'plain' ? 'Plain' : 'Branded'} on={qrStyle === st} onPress={() => setQrStyle(st)} theme={theme} />)}
+              </View>
+            )}
             <Btn label={`Download ${t.label}`} text="Download" onPress={() => { void download(t.label, t.run); }} theme={theme} />
           </View>
         ))}
+      </View>
+      <View style={[s.card, { backgroundColor: theme.surface }]}>
+        <Text style={[s.h2, c]}>{templateFor('brochure').label}</Text>
+        <Text style={m}>Two A4 pages from your published page and approved plan. You can change these lines before you download.</Text>
+        {field('headline', 'Brochure headline', `${snapshot?.activity ?? ''} with ${snapshot?.coachName ?? ''}`)}
+        {field('intro', 'Brochure introduction', 'Uses your page’s About text', true)}
+        {field('closing', 'Brochure closing line', 'Optional')}
+        <Btn label="Download Programme brochure" text="Download PDF" onPress={() => downloadPdf('Programme brochure', brochurePdf(snapshot, theme, { learnerTokens }, edits))} theme={theme} />
+      </View>
+      <View style={[s.card, { backgroundColor: theme.surface }]}>
+        <Text style={[s.h2, c]}>{templateFor('kit').label}</Text>
+        <Text style={m}>One A4 page for a family that just joined: class times, what to bring, how classes run and how updates arrive.</Text>
+        <Btn label="Download Parent welcome kit" text="Download PDF" onPress={() => downloadPdf('Parent welcome kit', welcomeKitPdf(snapshot, theme, { learnerTokens }))} theme={theme} />
       </View>
       {note && <Text accessibilityRole="alert" style={[s.note, c]}>{note}</Text>}
       <Text style={[s.note, m]}>A personal WhatsApp account is enough. You set pictures and pin messages yourself.</Text>
@@ -109,4 +140,6 @@ const s = StyleSheet.create({
   btn: { minHeight: 44, minWidth: 44, borderRadius: 12, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   btnText: { fontSize: 15, fontWeight: '600' },
   note: { fontSize: 14 },
+  chips: { flexDirection: 'row', gap: 6 },
+  input: { minHeight: 44, borderWidth: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
 });

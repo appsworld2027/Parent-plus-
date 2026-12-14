@@ -3,7 +3,7 @@
 import { looksLikeContact } from '../coachpage/page';
 import type { AssetSnapshot } from './types';
 
-const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText'];
+const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText', 'roadmapThemes', 'bring', 'howClassesRun'];
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function namesLearner(text: string, tokens: string[]): boolean {
@@ -19,6 +19,12 @@ export function unsafeField(snap: AssetSnapshot, learnerTokens: string[] = []): 
     const texts = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
     if (texts.some(t => looksLikeContact(t) || namesLearner(t, learnerTokens))) return f;
   }
+  return null;
+}
+
+// The same check for any named set of extra texts (brochure edits).
+export function unsafeText<K extends string>(texts: Partial<Record<K, string>>, learnerTokens: string[] = []): K | null {
+  for (const [k, v] of Object.entries(texts) as [K, string | undefined][]) if (v && (looksLikeContact(v) || namesLearner(v, learnerTokens))) return k;
   return null;
 }
 

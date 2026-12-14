@@ -16,20 +16,30 @@ export type AssetSnapshot = {
   about: string;
   timings: string[];         // structured published timings, e.g. 'Mon, Wed, Fri · 4:00 PM'
   groupName?: string;        // batch or academy name for the group icon (never a member count)
-  feeText?: string;          // only when the coach typed fees publicly (poster)
+  feeText?: string;          // only when the coach typed fees publicly (poster, brochure)
+  roadmapThemes?: string[];  // APPROVED roadmap themes only (brochure 9.05); absent until the coach approves
+  bring?: string;            // what to bring, as published (welcome kit 9.06)
+  howClassesRun?: string[];  // published class stages, e.g. ['Warm-up', 'Demo', 'Practice'] (welcome kit 9.06)
 };
 
 export const ASSET_KINDS = ['card', 'dp', 'group', 'welcome', 'poster', 'status'] as const;
 export type AssetKind = (typeof ASSET_KINDS)[number];
 
-export type AssetTemplate = { kind: AssetKind; id: string; label: string; width: number; height: number; includesQr: boolean };
+export const DOC_KINDS = ['brochure', 'kit'] as const;
+export type DocKind = (typeof DOC_KINDS)[number];
+export type TemplateKind = AssetKind | DocKind;
+// Image templates are SVG (width × height in px); document templates are A4 PDFs (width × height in points).
+export type AssetTemplate = { kind: TemplateKind; id: string; label: string; width: number; height: number; includesQr: boolean; format: 'svg' | 'pdf'; pages: number };
 
 // Laid-out text, kept so tests (and the studio) can check contrast and placement (circle-safe DP).
 export type PlacedText = { text: string; x: number; y: number; w: number; h: number; size: number; fill: string; bg: string };
 
 export type RenderedAsset = { kind: AssetKind; svg: string; width: number; height: number; sourceVersion: number; hasQr: boolean; texts: PlacedText[] };
 
-export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot };
+// Brochure fields the coach may edit before export (9.05). They pass the same guard as published text.
+export type BrochureEdits = { headline?: string; intro?: string; closing?: string };
+export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot | keyof BrochureEdits };
+export type PdfResult = { ok: true; pdf: Uint8Array; pages: number; texts: PlacedText[] } | RenderFailure;
 export type RenderResult = { ok: true; asset: RenderedAsset } | RenderFailure;
 
 export type RenderContext = { learnerTokens?: string[] };
