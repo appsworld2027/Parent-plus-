@@ -9,8 +9,8 @@ const ctx = { learnerTokens: learnerTokens(ROSTER), coachIdentity: 'Fictional Co
 describe('8.12 / 16.09 validatePublic (one validator, every public field)', () => {
   for (const [text, kind] of BLOCKED) it(`blocks ${kind}: ${JSON.stringify(text)}`, () => { expect(validatePublic(text, ctx)?.kind).toBe(kind); });
   for (const text of ALLOWED) it(`allows ${JSON.stringify(text)}`, () => { expect(validatePublic(text, ctx)).toBeNull(); });
-  it('roster tokens: every name part of 3+ letters (folded, lower case), split on spaces, hyphens and apostrophes', () => {
-    expect(learnerTokens(ROSTER).sort()).toEqual(['aarav', 'kabir', 'meera', 'riya', 'sharma', 'souza']);
+  it('roster tokens: every name part of 2+ letters (folded, lower case), split on spaces, hyphens and apostrophes', () => {
+    expect(learnerTokens(ROSTER).sort()).toEqual(['aarav', 'jo', 'kabir', 'meera', 'riya', 'sharma', 'souza']);
   });
   it('empty text and an empty roster never fail', () => { expect(validatePublic('', ctx)).toBeNull(); expect(validatePublic('Aarav', { learnerTokens: [], coachIdentity: '' })).toBeNull(); });
   it('each kind carries the prototype copy for the field error', () => {
@@ -27,3 +27,10 @@ describe('validatePage (the coach\'s form) uses the same rules', () => {
   });
 });
 
+describe('two-letter names (V4 CP-05 wins over the provisional D-V4P-L5-05, superseded): matched in the form AND on the server', () => {
+  it('"Om is doing great" with a learner Om Rao is refused in the form (V4 CP-05) and by validatePublic', () => {
+    expect(validatePage({ ...SPLIT_ACROSS_FIELDS, about: 'Om is doing great in my weekend clay class this term.', price_note: '' }, ['Om Rao']).about).toBe('Do not name children on this page.');
+    expect(validatePublic('Om is doing great in my weekend clay class.', { learnerTokens: learnerTokens(['Om Rao']), coachIdentity: '' })?.kind).toBe('child');
+  });
+  it('one-letter parts are still ignored', () => { expect(learnerTokens(['A Rao'])).toEqual(['rao']); });
+});

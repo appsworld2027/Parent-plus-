@@ -118,7 +118,7 @@ AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS 
 | V4P-W3.0-15 | fields removed by the roster re-check | coach opens the page card | "Removed from your page" lists each field label with its reason; absent when none | tests/component/coachpage-removed.test.tsx |
 | V4P-W3.0-16 | a shared row whose published snapshot is missing | guest reads the page's batches | none are served | coach-page-snapshot-db.test.ts |
 | V4P-W3.0-17 | a coach with a published page joins another academy's staff | the staff row is added | the page is re-checked against that roster; a field naming one of its learners is removed and listed | coach-page-snapshot-db.test.ts |
-| V4P-W3.0-18 | learners "Jo" and "Eva" | publish text naming each | "Eva" refused; "Jo" (two letters) not matched (D-V4P-L5-05, residual risk) | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-18 | learners "Jo", "Eva" and "Q" | publish text naming each | "Jo" and "Eva" refused (V4 CP-05: two-letter names are caught); a one-letter part is not matched | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
 | V4P-W3.0-19 | a learner name with any invisible character (Default_Ignorable_Code_Point), any combining mark, or any UTS #39 confusable letter (Cherokee Ꮶ, small capitals ᴋᴀʙɪʀ) | publish | refused; server and client reduce every variant to the same name key (corpora generated from the Unicode properties and confusables.txt) | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
 | V4P-W3.0-20 | ordinary phrases: "Discord-free practice", "Phase 1 is warm-up", "Swim lane 3", "Sales of artwork", "Main Road classes are closed", "1/2 hour warm-up", "Count one two … seven" | validate | all pass on both sides | coachpage-parity-db.test.ts |
 

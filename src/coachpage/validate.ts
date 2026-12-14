@@ -86,14 +86,14 @@ const ADDRESS: RegExp[] = [new RegExp(`\\b(near|behind|beside|besides|opposite|o
 // A capitalised name before a place word (Park Road, Sunrise Apartments); case-sensitive, on the folded text, so "and cross-training" passes.
 const NAMED_PLACE = /\b(?!(?:Main|The|Our|My|This|That|Every|Each|One|Old|New|Swim|Swimming|Bowling)\s)[A-Z][A-Za-z.]*\s+([Rr]oad|[Rr]d|[Cc]ross|[Ss]treet|[Ll]ane|[Ll]ayout|[Aa]partments?|[Tt]owers?|[Ss]ociety|[Hh]eights|[Rr]esidency|[Ee]nclave)\b/;
 
-// 3. Children: name parts of 3+ characters, whole word, optional possessive "s"; dotted or spaced single letters joined.
+// 3. Children: name parts of 2+ characters (V4 CP-05: a two-letter first name is caught; D-V4P-L5-05 superseded), whole word, optional possessive "s"; dotted or spaced single letters joined.
 // Word boundaries use ONE explicit separator list (same code points in the SQL), not the engine's letter classes: Postgres counts the
 // Devanagari virama as punctuation and JavaScript counts it as a mark, so "letter" would differ between the two sides.
 export const SEPARATOR_RANGES: [number, number][] = [[0x09, 0x0d], [0x20, 0x40], [0x5b, 0x60], [0x7b, 0x7e], [0xa0, 0xbf], [0x964, 0x965], [0x2000, 0x206f], [0x20a0, 0x20cf], [0x2100, 0x214f], [0x2190, 0x2bff], [0x3000, 0x303f], [0x1f000, 0x1faff]];
 const SEP = SEPARATOR_RANGES.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join('');
 const SPLIT = new RegExp(`[${SEP}]+`, 'u');
 export function learnerTokens(roster: string[]): string[] {
-  const out = new Set<string>(); for (const name of roster) for (const part of nameKey(String(name ?? '')).split(SPLIT)) if ([...part].length >= 3) out.add(part); return [...out];
+  const out = new Set<string>(); for (const name of roster) for (const part of nameKey(String(name ?? '')).split(SPLIT)) if ([...part].length >= 2) out.add(part); return [...out];
 }
 const SINGLES = new RegExp(`(?<![^${SEP}])[^${SEP}](?:[-._\u00b7\\s]+[^${SEP}](?![^${SEP}])){2,}`, 'gu');
 const joinSingleLetters = (key: string) => key.replace(SINGLES, m => m.replace(/[-._\u00b7\s]+/g, ''));

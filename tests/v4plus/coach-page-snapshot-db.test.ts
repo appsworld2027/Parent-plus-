@@ -203,10 +203,10 @@ describe('16.09 staff coaches: the roster of an academy they work in counts too'
     await db.exec('reset role'); await db.query('insert into public.academy_staff(academy_id,user_id) values ($1,$2)', [rivalAcademy, staff]);
     expect((await guest(token)).about).toBe(''); await as(staff); expect((await mine()).removed.map((r: any) => r.field)).toContain('about');
   });
-  it('P126 DB follow-up 3 (D-V4P-L5-05, documented residual risk): a learner name of two letters is not matched; three letters is', async () => {
-    await db.exec('reset role'); await db.query(`insert into public.students(academy_id,name) values ($1,'Jo'),($1,'Eva')`, [academy]);
-    const toks = (await one('select coach_private.learner_tokens($1) t', [coach])).t as string[]; expect(toks).toContain('eva'); expect(toks).not.toContain('jo');
-    await as(coach); expect((await save([good[0], 'Weekend clay classes, Jo style: slow and playful.', good[2], good[3], good[4]])).error).toBe(''); expect((await publish()).published).toBe(true);
+  it('P126 DB follow-up 3: a learner name of two letters IS matched (V4 CP-05 wins; D-V4P-L5-05 superseded); one letter is not', async () => {
+    await db.exec('reset role'); await db.query(`insert into public.students(academy_id,name) values ($1,'Jo'),($1,'Eva'),($1,'Q')`, [academy]);
+    const toks = (await one('select coach_private.learner_tokens($1) t', [coach])).t as string[]; expect(toks).toContain('eva'); expect(toks).toContain('jo'); expect(toks).not.toContain('q');
+    await as(coach); expect((await save([good[0], 'Weekend clay classes, Jo style: slow and playful.', good[2], good[3], good[4]])).error).toBe(''); expect((await publish()).field_errors).toHaveProperty('about');
     await as(coach); await save([good[0], 'Weekend clay classes, Eva style: slow and playful.', good[2], good[3], good[4]]); expect((await publish()).field_errors).toHaveProperty('about');
     await as(coach); await save(); expect((await publish()).published).toBe(true);
   });

@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 // Generator (W3.0, P126 review round 3 of #450): ONE Unicode data set for the public-text validator, written for both sides.
 // Usage: node src/coachpage/unicodeData.generate.mjs <path to UTS #39 confusables.txt>
-//   (download https://www.unicode.org/Public/security/latest/confusables.txt; not committed: Unicode terms of use)
+//   PINNED: download https://www.unicode.org/Public/security/18.0.0/confusables.txt (not committed: Unicode terms of use).
+//   The generator refuses any other version; to move to a new version, change PINNED_VERSION and regenerate both files together.
+// Note: properties come from this Node's Unicode tables (17.0 when generated); hosted Postgres normalize()/lower() may be on an older
+// Unicode version, so a character new to Unicode can fold differently on the server (residual risk in PR #450).
 // Writes:
 //   src/coachpage/unicodeData.ts                                  (client: DIGIT_ZEROS, STRIP_RANGES, CONFUSABLES)
 //   supabase/candidates/202612141825_unicode_name_data.sql         (server: digits, strip class and confusables as SQL functions)
@@ -11,7 +14,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const src = process.argv[2];
 if (!src) { console.error('usage: node src/coachpage/unicodeData.generate.mjs <confusables.txt>'); process.exit(1); }
 const text = readFileSync(src, 'utf8');
+const PINNED_VERSION = '18.0.0';
 const version = (/# Version: ([0-9.]+)/.exec(text) ?? [])[1] ?? 'unknown';
+if (version !== PINNED_VERSION) { console.error(`confusables.txt is ${version}; this generator is pinned to ${PINNED_VERSION}`); process.exit(1); }
 const uni = process.versions.unicode;
 const ch = (c) => String.fromCodePoint(c);
 // Name-word separators: must equal SEPARATOR_RANGES in validate.ts (a confusable that IS a separator is never remapped).
@@ -66,7 +71,7 @@ writeFileSync('supabase/candidates/202612141825_unicode_name_data.sql', `-- CAND
 --  coach_private.unicode_digits_from() / unicode_digits_to(): every non-ASCII decimal-digit set → 0-9 (translate pair).
 --  coach_private.unicode_strip_class(): a regex bracket of Default_Ignorable_Code_Point ∪ Mark (removed after NFKD).
 --  coach_private.confusable_skeleton(t): UTS #39 confusables, one-to-one rows by translate(), multi-character rows by a jsonb lookup.
--- Additive: functions only. Rollback: drop the five functions (after 202612141826 and 202612141827 are rolled back).
+-- Additive: functions only. Rollback: drop the four functions (after 202612141826 and 202612141827 are rolled back).
 begin;
 create function coach_private.unicode_digits_from() returns text language sql immutable set search_path = '' as $f$ select ${lit(digitFrom)}::text $f$;
 create function coach_private.unicode_digits_to() returns text language sql immutable set search_path = '' as $f$ select '${'0123456789'.repeat(zeros.length)}'::text $f$;

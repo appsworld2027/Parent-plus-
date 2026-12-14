@@ -80,12 +80,12 @@ create function coach_private.digit_runs(n text) returns setof text[] language s
 $$;
 
 -- 3. Word separators for names: ONE explicit code-point list (SEPARATOR_RANGES in validate.ts), not [[:alpha:]] (Postgres counts the
---    Devanagari virama as punctuation; JavaScript counts it as a mark). Roster name parts: folded, lower case, split on it, 3+ characters.
+--    Devanagari virama as punctuation; JavaScript counts it as a mark). Roster name parts: folded, lower case, split on it, 2+ characters (V4 CP-05).
 create function coach_private.name_separators() returns text language sql immutable set search_path = '' as $$
   select U&'\0009-\000D\0020-\0040\005B-\0060\007B-\007E\00A0-\00BF\0964-\0965\2000-\206F\20A0-\20CF\2100-\214F\2190-\2BFF\3000-\303F\+01F000-\+01FAFF'::text
 $$;
 create function coach_private.roster_tokens(names text[]) returns text[] language sql immutable set search_path = '' as $$
-  select coalesce(array_agg(distinct p), '{}') from unnest(coalesce(names, '{}')) nm, regexp_split_to_table(coach_private.name_key(nm), '[' || coach_private.name_separators() || ']+') p where char_length(p) >= 3
+  select coalesce(array_agg(distinct p), '{}') from unnest(coalesce(names, '{}')) nm, regexp_split_to_table(coach_private.name_key(nm), '[' || coach_private.name_separators() || ']+') p where char_length(p) >= 2
 $$;
 
 -- 4. The validator: {kind} or null. Checks in order: contact, claim, address, learner names.
