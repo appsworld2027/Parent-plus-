@@ -1,9 +1,9 @@
 // 10.06 Answer composer and 10.07 missing information. Pure templates filled ONLY from the published facts it is given
 // (MODULE-CONTRACTS 5.2): no draft, no live profile, no invented value. Contact always routes to the in-app "Express interest".
-// Defence in depth (QA #461 H1): every fact is re-checked with the page's public-text validator (src/coachpage/validate.ts, W3.0)
+// Defence in depth (QA #461 H1): every fact is re-checked with THE shared public-text validator (checkPublicText, src/coachpage/index.ts)
 // before it is said; a fact that trips it is treated as missing, whatever path built the facts. Child names need the roster, which
 // a guest does not have: the server validator removed them from the published snapshot already (W3.0 publish and roster re-check).
-import { validatePublic } from '../coachpage/validate';
+import { checkPublicText } from '../coachpage';
 import { matchIntent } from './match';
 import { EDITABLE_INTENTS, type EditableIntent, type FaqAnswer, type FaqChip, type FaqFacts, type Intent, type SharedPageRow } from './types';
 
@@ -16,9 +16,8 @@ export const DEFAULT_CHIPS: readonly FaqChip[] = [
   { intent: 'age', label: 'What age group?' }, { intent: 'seats', label: 'Seats available?' }, { intent: 'join', label: 'How do I join?' },
 ];
 
-const NO_ROSTER = { learnerTokens: [] as string[], coachIdentity: '' };
 // A published text fact, trimmed, or '' when blank or when it fails the public-text validator.
-export const safeFact = (s: string | undefined | null) => { const t = typeof s === 'string' ? s.trim() : ''; return t && !validatePublic(t, NO_ROSTER) ? t : ''; };
+export const safeFact = (s: string | undefined | null) => { const t = typeof s === 'string' ? s.trim() : ''; return t && !checkPublicText(t, []) ? t : ''; };
 const facts = (a: string[] | undefined) => (a ?? []).map(safeFact).filter(Boolean);
 const list = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 const custom = (f: FaqFacts, k: EditableIntent) => safeFact(f.answers?.[k]);

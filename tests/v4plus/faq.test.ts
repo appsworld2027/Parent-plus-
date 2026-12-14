@@ -265,3 +265,11 @@ describe('QA #461 LOW findings', () => {
     expect(answer('duration', { ...full, durationMinutes: 300 }).text).toBe('Each class is 300 minutes.');
   });
 });
+
+describe('P125 (14 Dec, #450 merged): the FAQ uses THE shared validator only through src/coachpage/index.ts', () => {
+  it('no src/faq file imports a private coachpage file (validate.ts, unicodeData.ts) or keeps a local copy', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const bad = readdirSync('src/faq').filter(f => /\.tsx?$/.test(f)).filter(f => /coachpage\/(validate|unicodeData|page)['"]/.test(readFileSync(`src/faq/${f}`, 'utf8')));
+    expect(bad).toEqual([]);
+  });
+});

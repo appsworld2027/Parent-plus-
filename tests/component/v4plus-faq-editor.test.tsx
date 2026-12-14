@@ -81,7 +81,7 @@ describe('FaqEditor (10.08)', () => {
     expect(alerts).toContain(CHILD);
     expect(host.textContent).toContain('Nothing was published.');
   });
-  it('the same validator as the page (src/coachpage/validate) blocks a phone number before anything is sent', async () => {
+  it('the shared validator (checkPublicText, src/coachpage/index.ts) blocks a phone number before anything is sent', async () => {
     const f = fakeClient({ page_published: true });
     await mount(<FaqEditor client={f.client} enabled />);
     await typeInto('Fees', 'Call 98765 43210 for fees');
