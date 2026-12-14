@@ -14,6 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { getPack, classifyExpertise } from '../../src/curriculum';
 import { buildContext, composeFeed } from '../../src/experience';
+import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
@@ -69,6 +70,18 @@ const cases: [string, () => unknown][] = [
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'draft',
   }))],
+  // L1 (W2.12/W2.14): the heaviest new composer paths (stage hero during class, urgent work, travel; owner team card), one
+  // feed per timed call; W2.1 avatar and activity art for every launch pack prop × style. Measured 14 Dec: 15.3, 13.3, 0.05 ms.
+  ['context + Today feed: home tutor, class time, urgent work', () => composeFeed(buildContext({
+    coachId: 'coach-perf', persona, now: new Date('2026-12-14T03:45:00Z'), timezone: TZ, batches, sessions, holidays, studentCount: 400, declaredCoachType: 'home_tutor',
+    behaviour: { opened: [], dismissed: [], ideas: history }, operational: [{ kind: 'attendance_unmarked', count: 3 }], page: 'shared',
+  }))],
+  ['context + Today feed: academy owner with staff', () => composeFeed(buildContext({
+    coachId: 'coach-perf', persona: derivePersona({ profileName: 'Ananya Rao', batches, role: 'owner', hasStaff: true }), now: NOW, timezone: TZ, batches, sessions,
+    holidays, studentCount: 400, behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'draft',
+  }))],
+  ['avatar + activity art (4 packs × 3 styles × props)', () => ['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(code =>
+    getPack(code as 'drawing').avatarProps.flatMap(prop => [activityArt({ prop, accent: '#F5C6A2' }), ...AVATAR_STYLES.map(style => avatarArt({ style, prop, accent: '#F5C6A2' }))]))],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
