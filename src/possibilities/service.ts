@@ -22,8 +22,8 @@ export async function saveScenario(client: ScenarioClient, scenario: SimInput & 
   const r = simulate(scenario);
   const { error } = await client.from(TABLE).insert({
     name, batches: r.batches, students_per_batch: r.studentsPerBatch, fee_per_month: r.feePerMonth,
-    compare_fees: compareFees(scenario, fees).map(x => x.fee),
-    weekly_minutes_per_batch: Math.min(10080, Math.max(0, Math.round(scenario.weeklyMinutesPerBatch ?? 0))),
+    compare_fees: compareFees(scenario, fees).rows.map(x => x.fee),
+    weekly_minutes_per_batch: Number.isFinite(scenario.weeklyMinutesPerBatch) ? Math.min(10080, Math.max(0, Math.round(scenario.weeklyMinutesPerBatch!))) : 0,
   });
   if (!error) return { ok: true };
   return { ok: false, error: error.code === 'P0001' ? `You can keep up to ${SCENARIO_LIMIT} scenarios. Delete one to save another.` : 'This scenario could not be saved. Please try again.' };

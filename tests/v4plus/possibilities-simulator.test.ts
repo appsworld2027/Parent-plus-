@@ -6,7 +6,7 @@ import { ananya, batch, neha, NOW, TZ } from './fixtures';
 
 describe('7.01 inputs and recomputation', () => {
   it('accepts batches 1–20, learners 1–40, fee ₹0–₹50,000 and clamps anything outside, saying which', () => {
-    expect(SIM_LIMITS).toEqual({ batches: [1, 20], studentsPerBatch: [1, 40], feePerMonth: [0, 50000] });
+    expect(SIM_LIMITS).toEqual({ batches: [1, 20], studentsPerBatch: [1, 40], feePerMonth: [0, 50000], weeklyMinutesPerBatch: [0, 10080] });
     const r = simulate({ batches: 25, studentsPerBatch: 0, feePerMonth: 60000 });
     expect([r.batches, r.studentsPerBatch, r.feePerMonth]).toEqual([20, 1, 50000]);
     expect(r.adjusted).toEqual(['batches', 'studentsPerBatch', 'feePerMonth']);
@@ -38,18 +38,28 @@ describe('7.02 and 7.04 enrolments and gross', () => {
     expect(formatINR(12345678)).toBe('₹1,23,45,678');
     expect(formatINR(-1500)).toBe('-₹1,500');
   });
+  it('7.04 rounds to the nearest rupee and never prints NaN or Infinity (QA #448)', () => {
+    expect(formatINR(1499.6)).toBe('₹1,500');
+    expect(formatINR(Number.NaN)).toBe('₹—');
+    expect(formatINR(Number.POSITIVE_INFINITY)).toBe('₹—');
+  });
 });
 
 describe('7.03 fee scenarios', () => {
   it('up to three fees side by side for the same batches and learners', () => {
     const base = { batches: 3, studentsPerBatch: 10, feePerMonth: 1500 };
-    expect(compareFees(base, [1500, 2000, 1200])).toEqual([
-      { fee: 1500, monthly: 45000, annual: 540000 },
-      { fee: 2000, monthly: 60000, annual: 720000 },
-      { fee: 1200, monthly: 36000, annual: 432000 },
-    ]);
-    expect(compareFees(base, [1, 2, 3, 4])).toHaveLength(3);
-    expect(compareFees(base, [99999])[0].fee).toBe(50000);
+    expect(compareFees(base, [1500, 2000, 1200])).toEqual({ ignored: 0, rows: [
+      { fee: 1500, monthly: 45000, annual: 540000, adjusted: false },
+      { fee: 2000, monthly: 60000, annual: 720000, adjusted: false },
+      { fee: 1200, monthly: 36000, annual: 432000, adjusted: false },
+    ] });
+  });
+  it('7.03 names what it changed: fees beyond three are counted as ignored, out-of-range fees are marked adjusted (QA #448)', () => {
+    const base = { batches: 3, studentsPerBatch: 10, feePerMonth: 1500 };
+    const four = compareFees(base, [1, 2, 3, 4]);
+    expect(four.rows).toHaveLength(3);
+    expect(four.ignored).toBe(1);
+    expect(compareFees(base, [99999]).rows[0]).toMatchObject({ fee: 50000, adjusted: true });
   });
 });
 
@@ -59,6 +69,17 @@ describe('7.05 gross per scheduled hour', () => {
     const r = simulate({ batches: 3, studentsPerBatch: 10, feePerMonth: 1500, weeklyMinutesPerBatch: 180 });
     expect(r.monthlyHours).toBe(39);
     expect(r.perHour).toBe(1154);
+  });
+  it('monthly hours are rounded to one decimal (QA #448)', () => {
+    // 1 batch × 50 min a week = 3.611… h a month → 3.6; ₹15,000 ÷ 3.6 = ₹4,167.
+    const r = simulate({ batches: 1, studentsPerBatch: 10, feePerMonth: 1500, weeklyMinutesPerBatch: 50 });
+    expect(r.monthlyHours).toBe(3.6);
+    expect(r.perHour).toBe(4167);
+  });
+  it('weekly minutes per batch are capped at one week (10,080) and named when clamped (QA #448)', () => {
+    const r = simulate({ batches: 1, studentsPerBatch: 1, feePerMonth: 100, weeklyMinutesPerBatch: 1e12 });
+    expect(r.monthlyHours).toBe(728);
+    expect(r.adjusted).toEqual(['weeklyMinutesPerBatch']);
   });
   it('is hidden (null) when hours are 0 or unknown', () => {
     expect(simulate({ batches: 3, studentsPerBatch: 10, feePerMonth: 1500 }).perHour).toBeNull();

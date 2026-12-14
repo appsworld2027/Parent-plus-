@@ -2,7 +2,7 @@
 // idea names its evidence from the coach's own data (PRD P3, P4). Fictional fixtures only.
 import { describe, expect, it } from 'vitest';
 import { getPack, LAUNCH_PACKS, PACKS, textGuardError } from '../../src/curriculum';
-import { freeWindows, onlineNotSuggested, opportunities, toBatchDraft, trialConcept, type Opportunity } from '../../src/possibilities';
+import { freeWindows, onlineNotSuggested, opportunities, toBatchDraft, trialConcept, unbackedNumbers, type Opportunity } from '../../src/possibilities';
 import { ananya, batch, NOW, TZ, weekly } from './fixtures';
 
 const drawing = getPack('drawing'), gym = getPack('gymnastics'), phonics = getPack('phonetics');
@@ -109,6 +109,12 @@ describe('6.10 turn into a batch', () => {
     const d = kinds(opportunities(drawing, windows, { month: 12 }), 'advanced')[0];
     expect(toBatchDraft(d)).toEqual({ name: 'Advanced sketching course', minutes: 60, programmeWeeks: null, saved: false });
   });
+  it('keeps a typical class length inside 10–240 minutes, the planner limits (QA #448)', () => {
+    const d = kinds(opportunities(drawing, windows, { month: 12 }), 'advanced')[0];
+    expect(toBatchDraft(d, { typicalMinutes: 1e9 }).minutes).toBe(240);
+    expect(toBatchDraft(d, { typicalMinutes: 3 }).minutes).toBe(10);
+    expect(toBatchDraft(d, { typicalMinutes: Number.NaN }).minutes).toBe(60);
+  });
   it('the trial concept cannot be turned into a batch', () => {
     expect(kinds(opportunities(drawing, windows, { month: 12 }), 'trial')[0].draft).toBeNull();
   });
@@ -123,6 +129,16 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
         for (const text of [o.title, o.note, o.evidence]) expect(textGuardError(text), text).toBeNull();
         expect(`${o.title} ${o.note} ${o.evidence}`.toLowerCase()).not.toMatch(/\b(demand|availab\w*|popular|earn\w*|income|seats?|ratings?)\b/);
       }
+    }
+  });
+  it('a number in copy must come from the coach\'s own data or the pack (QA #448: no invented counts)', () => {
+    expect(unbackedNumbers('One-to-one · 12 families asked', ['Individual portfolio guidance', 'You teach drawing.'])).toEqual(['12']);
+    expect(unbackedNumbers('30 minutes · Warm-up', ['30'])).toEqual([]);
+    expect(unbackedNumbers('Saturday 07:00–20:00', ['07:00', '20:00'])).toEqual([]);
+    for (const code of [...LAUNCH_PACKS, 'general' as const]) for (const o of opportunities(PACKS[code], windows, { month: 4 })) {
+      const backing = [o.evidence, JSON.stringify(PACKS[code].opportunities), String(trialConcept(PACKS[code]).minutes), String(o.draft?.programmeWeeks ?? '')];
+      expect(unbackedNumbers(`${o.title} ${o.note}`, backing), `${o.title} / ${o.note}`).toEqual([]);
+      expect(`${o.title} ${o.note}`.toLowerCase()).not.toMatch(/\b(asked|enquir\w*|requests?|families want|waiting list)\b/);
     }
   });
   it('is deterministic: same input, same output', () => {

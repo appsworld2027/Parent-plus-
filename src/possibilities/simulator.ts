@@ -1,12 +1,13 @@
 // Requirements 7.01–7.07: an illustrative scenario calculator. Hypothetical gross only; no demand forecast, never
 // "income" or "profit" (footer always shown). Pure: same input → same output.
 import { coachingGlance, type ScheduleInput } from '../insights';
-import type { CurrentSetup, FeeRow, SimInput, SimKey, SimResult } from './types';
+import type { CurrentSetup, FeeComparison, SimInput, SimKey, SimResult } from './types';
 
-export const SIM_LIMITS: Record<SimKey, [number, number]> = { batches: [1, 20], studentsPerBatch: [1, 40], feePerMonth: [0, 50000] };
+// Weekly minutes per batch are capped at one week (QA #448: 1e12 minutes once gave 216 billion hours).
+export const SIM_LIMITS: Record<SimKey, [number, number]> = { batches: [1, 20], studentsPerBatch: [1, 40], feePerMonth: [0, 50000], weeklyMinutesPerBatch: [0, 10080] };
 export const SIM_FOOTER = 'Scenario calculation only. Not actual enrolments, income or profit.';
 export const SIM_DEFAULTS = { studentsPerBatch: 10, feePerMonth: 1500 } as const; // prototype defaults, labelled assumptions
-const KEYS: SimKey[] = ['batches', 'studentsPerBatch', 'feePerMonth'];
+const KEYS: ('batches' | 'studentsPerBatch' | 'feePerMonth')[] = ['batches', 'studentsPerBatch', 'feePerMonth'];  // required inputs; weekly minutes is optional (absent = 0 h)
 const MAX_FEES = 3;
 
 // 7.01: whole numbers inside the limits; anything else is clamped and named in `adjusted` (fail closed to the lower limit).
@@ -20,7 +21,8 @@ export function simulate(input: SimInput): SimResult {
   const [batches, studentsPerBatch, feePerMonth] = KEYS.map(k => { const v = clamp(k, input[k]); if (v !== input[k]) adjusted.push(k); return v; });
   const enrolments = batches * studentsPerBatch;                                       // 7.02
   const monthly = enrolments * feePerMonth, annual = monthly * 12;                      // 7.04
-  const weekly = Math.max(0, Number.isFinite(input.weeklyMinutesPerBatch) ? input.weeklyMinutesPerBatch! : 0);
+  let weekly = 0;
+  if (input.weeklyMinutesPerBatch !== undefined) { weekly = clamp('weeklyMinutesPerBatch', input.weeklyMinutesPerBatch); if (weekly !== input.weeklyMinutesPerBatch) adjusted.push('weeklyMinutesPerBatch'); }
   const monthlyHours = Math.round(((batches * weekly) / 60) * 52 / 12 * 10) / 10;      // 7.05
   return {
     batches, studentsPerBatch, feePerMonth, adjusted, enrolments, monthly, annual, monthlyHours,
@@ -30,13 +32,20 @@ export function simulate(input: SimInput): SimResult {
   };
 }
 
-// 7.03: up to three fee values side by side (extra values are ignored).
-export function compareFees(input: SimInput, fees: number[]): FeeRow[] {
-  return fees.slice(0, MAX_FEES).map(fee => { const r = simulate({ ...input, feePerMonth: fee }); return { fee: r.feePerMonth, monthly: r.monthly, annual: r.annual }; });
+// 7.03: up to three fee values side by side. Says what it changed: `ignored` counts fees beyond three, `adjusted` marks a
+// fee clamped to the 7.01 limits (QA #448).
+export function compareFees(input: SimInput, fees: number[]): FeeComparison {
+  const rows = fees.slice(0, MAX_FEES).map(fee => {
+    const r = simulate({ ...input, feePerMonth: fee });
+    return { fee: r.feePerMonth, monthly: r.monthly, annual: r.annual, adjusted: r.adjusted.includes('feePerMonth') };
+  });
+  return { rows, ignored: Math.max(0, fees.length - MAX_FEES) };
 }
 
 // 7.04: Indian digit grouping (₹45,000; ₹5,40,000), whole rupees.
+// A value that is not a finite number shows a dash, never "NaN" or "Infinity" (QA #448).
 export function formatINR(n: number): string {
+  if (!Number.isFinite(n)) return '₹—';
   const sign = n < 0 ? '-' : '', digits = String(Math.round(Math.abs(n)));
   const last3 = digits.slice(-3), rest = digits.slice(0, -3);
   return `${sign}₹${rest ? `${rest.replace(/\B(?=(\d{2})+$)/g, ',')},${last3}` : last3}`;

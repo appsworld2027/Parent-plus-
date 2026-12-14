@@ -9,7 +9,7 @@ create table if not exists public.growth_scenarios (
   batches int not null check (batches between 1 and 20),
   students_per_batch int not null check (students_per_batch between 1 and 40),
   fee_per_month int not null check (fee_per_month between 0 and 50000),
-  compare_fees int[] not null default '{}' check (cardinality(compare_fees) <= 3 and 0 <= all(compare_fees) and 50000 >= all(compare_fees)),
+  compare_fees int[] not null default '{}' check (cardinality(compare_fees) <= 3 and coalesce(array_ndims(compare_fees), 1) = 1 and array_position(compare_fees, null) is null and 0 <= all(compare_fees) and 50000 >= all(compare_fees)),
   weekly_minutes_per_batch int not null default 0 check (weekly_minutes_per_batch between 0 and 10080),
   created_at timestamptz not null default now()
 );

@@ -24,14 +24,15 @@ export type TrialConcept = {
 export type BatchDraft = { name: string; minutes: number; programmeWeeks: number | null; saved: false };
 
 export type SimInput = { batches: number; studentsPerBatch: number; feePerMonth: number; weeklyMinutesPerBatch?: number };
-export type SimKey = 'batches' | 'studentsPerBatch' | 'feePerMonth';
+export type SimKey = 'batches' | 'studentsPerBatch' | 'feePerMonth' | 'weeklyMinutesPerBatch';
 export type SimResult = {
   batches: number; studentsPerBatch: number; feePerMonth: number; adjusted: SimKey[];
   enrolments: number; monthly: number; annual: number;
   monthlyHours: number; perHour: number | null; plusOneBatch: number | null;
   label: 'illustrative'; footer: string;
 };
-export type FeeRow = { fee: number; monthly: number; annual: number };
+export type FeeRow = { fee: number; monthly: number; annual: number; adjusted: boolean };
+export type FeeComparison = { rows: FeeRow[]; ignored: number };
 export type Source = 'your data' | 'assumption';
 export type CurrentSetup = {
   assumptions: Required<SimInput>;

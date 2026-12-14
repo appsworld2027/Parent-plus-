@@ -7,6 +7,14 @@ import type { BatchDraft, FreeWindow, Opportunity, OpportunityKind, OpportunityO
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, six: 6, eight: 8 };
 export const SAFETY_NOTE = 'Supervise closely';
+const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
+
+// Honest copy (PRD P4, QA #448): every number in shown text must appear in its backing sources (the pack's own text, the
+// coach's evidence, a computed length). Returns the numbers that are not backed; an idea with any is never shown.
+export function unbackedNumbers(text: string, sources: string[]): string[] {
+  const backed = new Set(sources.join(' ').match(/\d+/g) ?? []);
+  return (text.match(/\d+/g) ?? []).filter(n => !backed.has(n));
+}
 
 const subject = (pack: ExpertisePack) => pack.code === 'general' ? 'your classes' : pack.label.toLowerCase();
 const because = (pack: ExpertisePack) => pack.code === 'general' ? 'From general ideas for your classes' : `You teach ${subject(pack)}`;
@@ -36,16 +44,19 @@ export function onlineNotSuggested(pack: ExpertisePack): string | null {
 
 export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: OpportunityOptions = {}): Opportunity[] {
   const o = pack.opportunities, base = because(pack), out: Opportunity[] = [];
-  const add = (kind: OpportunityKind, title: string, note: string, evidence: string, convertible = true) =>
+  const packText = JSON.stringify(o);
+  const add = (kind: OpportunityKind, title: string, note: string, evidence: string, convertible = true, backing: string[] = []) => {
+    if (unbackedNumbers(`${title} ${note}`, [packText, evidence, ...backing]).length) return; // fail closed: never invent a count
     out.push({ id: `${pack.code}:${kind}:${slug(title)}`, kind, title, note, evidence, label: 'to consider', draft: convertible ? { name: title, programmeWeeks: weeksIn(title), minutes: pack.physical ? 45 : 60 } : null });
+  };
 
   // 6.02 only when a weekend block is free in Coach Plus (the evidence for suggesting a weekend).
   const weekend = windows.find(w => w.weekend);
   if (weekend) for (const t of o.weekend) add('weekend', t, 'Weekend programme', `${base}, and ${weekend.day} ${weekend.from}–${weekend.to} is free in Coach Plus.`);
   add('one_to_one', o.oneToOne, 'One-to-one', `${base}.`);                                                          // 6.03
-  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`); } // 6.04
+  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, [String(w ?? '')]); } // 6.04
   const trial = trialConcept(pack, opts);                                                                             // 6.05
-  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false);
+  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [String(trial.minutes)]);
   if (opts.month && opts.month >= 1 && opts.month <= 12)                                                              // 6.06
     for (const s of o.seasonal) if (s.months.includes(opts.month)) add('seasonal', s.idea, 'Seasonal', `${base}; shown in ${listMonths(s.months)}.`);
   add('advanced', o.advanced, 'Advanced programme', `${base}.`);                                                     // 6.07
@@ -58,6 +69,7 @@ export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: 
 // Class length: the coach's typical length when known, else 45 min for a physical pack and 60 otherwise.
 export function toBatchDraft(opportunity: Opportunity, opts: { typicalMinutes?: number } = {}): BatchDraft {
   if (!opportunity.draft) throw new Error('This idea cannot be turned into a batch.');
-  const minutes = opts.typicalMinutes && opts.typicalMinutes > 0 ? Math.round(opts.typicalMinutes) : opportunity.draft.minutes;
+  const t = opts.typicalMinutes;
+  const minutes = t !== undefined && Number.isFinite(t) && t > 0 ? Math.min(PLAN_MAX, Math.max(PLAN_MIN, Math.round(t))) : opportunity.draft.minutes;
   return { name: opportunity.draft.name, minutes, programmeWeeks: opportunity.draft.programmeWeeks, saved: false };
 }
