@@ -44,3 +44,10 @@ Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the re
 | D-V4P-L6-06 | 14 Dec 2026 | Honest-copy guard rules (QA on #448) | **A: a number shows only when a fact with the same unit from the coach's data or the engine backs it, or it is descriptive (ages, grades, 2D/3D, 5+); counts of people in words, misspellings or Roman numerals and demand or sales claims (waitlist, sold out, fully booked, parents love, bestseller, top rated, limited seats, fills fast, most popular, parents want) are blocked; plain verbs about learners ("Children want to move", "Keen learners club", "Popular games like tag") are allowed; one shared list in `src/curriculum/claims.ts`; a build-time pack lint names any pack string the guard would drop** · B: block every number and every "want"/"popular" (drops honest copy silently) | PROVISIONAL (P131, L6) |
 
 Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP contract, A8) until the founder decides.
+
+## Founder decisions, 14 Dec 2026 (chat, to P125)
+- **D-V4P-03 decided:** the coach's public page gets a readable web address and may be indexed by search engines (published snapshot only; drafts never indexed). Supersedes the "unlisted + noindex" safe default.
+- **D-V4P-13 decided:** coaches may use their own real photos on public posters and cards; children's photos are never allowed on public assets (the coach confirms "no children in this photo" on upload; illustrations remain the default).
+- **Sessions:** open more parallel AI sessions, beyond 15 if useful (supersedes the 10-session limit for the V4+ build).
+- **CI:** founder authorised a small PR to `.github/workflows/**` to fix the `lab` check on v4plus PRs and run `testing/v4plus/e2e` in CI.
+- **Test DB:** apply V4+ candidates to parentplus-dev after checkpoint and read-back (fictional data only).
