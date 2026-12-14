@@ -18,7 +18,7 @@ import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatar
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
-import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
+import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
@@ -83,6 +83,9 @@ const cases: [string, () => unknown][] = [
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  // L4b (W4 UI): everything the Growth studio and simulator screens compute per render (6.01–6.10, 7.01–7.07).
+  ['growth studio + simulator screen data (6.01–7.07)', () => { const ws = freeWindows(schedule); const a = currentSetup({ schedule }).assumptions;
+    return [opportunities(drawing, ws, { month: 4 }), trialConcept(drawing), onlineNotSuggested(drawing), simulate(a), compareFees(a, [a.feePerMonth, a.feePerMonth + 500, a.feePerMonth - 500])]; }],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
 ];
