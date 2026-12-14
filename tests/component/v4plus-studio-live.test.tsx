@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPack } from '../../src/curriculum';
-import { studioIdea } from '../../src/space';
+import { packEquipment, studioIdea, studioPlan } from '../../src/space';
 import { PlanStudioLive, SavedIdeasScreen, TryThisLive } from '../../src/space/ui';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -24,11 +24,13 @@ type Res = { data: unknown; error: { message?: string } | null };
 // A fake client: rpc answers per function name; from(table) answers every read chain with the table's rows.
 function fakeClient(rpc: Record<string, (args: Record<string, unknown>) => Res>, tables: Record<string, Res | ((filters: unknown[][]) => Res)> = {}) {
   const calls: { name: string; args: Record<string, unknown> }[] = [];
+  const reads: { table: string; filters: unknown[][] }[] = [];
   const client = {
-    calls,
+    calls, reads,
     rpc: vi.fn(async (name: string, args: Record<string, unknown> = {}) => { calls.push({ name, args }); return (rpc[name] ?? (() => ({ data: null, error: { message: 'missing' } })))(args); }),
     from: (table: string) => {
       const filters: unknown[][] = [];
+      reads.push({ table, filters });
       const answer = () => { const t = tables[table] ?? { data: [], error: null }; return Promise.resolve(typeof t === 'function' ? t(filters) : t); };
       const b: Record<string, unknown> = {};
       for (const m of ['select', 'eq', 'not', 'order']) b[m] = (...a: unknown[]) => { filters.push([m, ...a]); return b; };
@@ -78,7 +80,7 @@ describe('11.10 Use this plan saves the plan to that class', () => {
 describe('11.11 reuse for my other batches', () => {
   it('copies the saved plan as a draft to each other batch that has a class, and reports how many', async () => {
     const c = fakeClient({ save_session_plan: () => ({ data: 1, error: null }) },
-      { session_plans: { data: { id: 'p1', status: 'approved', version: 1, plan: { pack: 'drawing', curriculumVersion: 1, templateId: 'dr-shapes', title: 't', objective: 'o', minutes: 60, stages: [], materials: [], observe: [], batchId: 'a1', sessionId: 's-a1' }, source_plan_id: null }, error: null } });
+      { session_plans: { data: { id: 'p1', status: 'approved', version: 1, plan: { ...studioPlan({ pack: drawing, minutes: 60 }).plan!, batchId: 'a1', sessionId: 's-a1' } /* a real drawing plan: the stored plan is re-checked (QA-482) */, source_plan_id: null }, error: null } });
     await render(<PlanStudioLive client={c} pack={drawing} batches={batches} minutes={60} />);
     await click('Use this plan');
     await click('Reuse for my other batches');
@@ -170,3 +172,60 @@ describe('13.08 / 13.10 roadmap approval is stored, shared and announced', () =>
     expect(btn('Approve my roadmap')).toBeNull();
   });
 });
+
+// QA P137 on #482 (FIX FIRST): safety, failure feedback, owner filter.
+describe('QA-482 HIGH 1: reuse re-checks the STORED plan against every target batch', () => {
+  it('a stored 6–8 strength plan is never copied to a 3–5 batch, even when the plan on screen is an all-ages one', async () => {
+    const gym = getPack('gymnastics'); const all = packEquipment(gym);
+    const strength = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: all, another: [...Array(12).keys()].find(k => studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: all, another: k }).plan?.templateId === 'gy-strength')! }).plan!;
+    expect(strength.templateId).toBe('gy-strength');
+    const c = fakeClient({ save_session_plan: () => ({ data: 1, error: null }) },
+      { session_plans: { data: { id: 'p-strength', status: 'approved', version: 1, plan: { ...strength, batchId: 'g1', sessionId: 's-g1' }, source_plan_id: null }, error: null } });
+    const gb = [{ id: 'g1', name: 'Big Movers', ageBand: '6-8' as const, equipment: all, sessionId: 's-g1' },
+      { id: 'g2', name: 'Tiny Tumblers', ageBand: '3-5' as const, equipment: all, sessionId: 's-g2' },
+      { id: 'g3', name: 'Other Movers', ageBand: '6-8' as const, equipment: all, sessionId: 's-g3' }];
+    await render(<PlanStudioLive client={c} pack={gym} batches={gb} minutes={45} />);
+    // Move the screen to an all-ages plan, so the screen offers every batch; the STORED plan is still the strength circuit.
+    for (let k = 0; k < 12 && gym.sessionTemplates.find(t => t.title === host.querySelector('[role=heading][aria-level="2"]')!.textContent)!.ageBands.length < 3; k++) await click('Another idea');
+    await click('Reuse for my other batches');
+    const drafts = c.calls.filter(x => x.name === 'save_session_plan' && x.args.plan_status === 'draft');
+    expect(drafts.map(d => d.args.session)).toEqual(['s-g3']);
+    expect(text()).toContain('Not copied to 1 other batch: the saved plan does not fit its age group or equipment.');
+  });
+});
+
+describe('QA-482 MEDIUM: load failures are reported with a way to retry', () => {
+  it('PlanStudioLive says when the saved plan for the class could not be checked', async () => {
+    const c = fakeClient({}, { session_plans: { data: null, error: { message: 'x' } } });
+    await render(<PlanStudioLive client={c} pack={drawing} batches={batches} minutes={60} />);
+    expect(text()).toContain('Could not check for a plan already saved for this class.');
+  });
+  it('TryThisLive offers Try again after a failed load, and a second load can succeed', async () => {
+    let fail = true;
+    const c = fakeClient({}, { coach_saved_items: () => fail ? { data: null, error: { message: 'x' } } : { data: [], error: null } });
+    await render(<TryThisLive client={c} userId="u1" pack={drawing} coachId="u1" date="2026-12-14" onAddToNextClass={vi.fn()} />);
+    expect(text()).toContain('Could not load your ideas.');
+    fail = false;
+    await click('Try again');
+    expect(text()).not.toContain('Could not load your ideas.');
+  });
+  it('SavedIdeasScreen offers Try again after a failed load', async () => {
+    let fail = true;
+    const c = fakeClient({}, { coach_saved_items: () => fail ? { data: null, error: { message: 'x' } } : { data: [{ item_id: drawing.activities[0].id, saved_on: '2026-12-14' }], error: null } });
+    await render(<SavedIdeasScreen client={c} userId="u1" packs={[drawing]} />);
+    expect(text()).toContain('Could not load your ideas.');
+    fail = false;
+    await click('Try again');
+    expect(text()).toContain(drawing.activities[0].title);
+  });
+});
+
+describe('QA-482 LOW: saved ideas are read for the signed-in coach only', () => {
+  it("loadSavedIdeas filters coach_saved_items by user_id", async () => {
+    const c = fakeClient({}, { coach_saved_items: { data: [], error: null } });
+    await render(<SavedIdeasScreen client={c} userId="u1" packs={[drawing]} />);
+    const read = c.reads.find(r => r.table === 'coach_saved_items')!;
+    expect(read.filters).toContainEqual(['eq', 'user_id', 'u1']);
+  });
+});
+

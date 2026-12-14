@@ -12,6 +12,7 @@ import { markShared, parentView, type TeachingPath } from '../teachingpath/path'
 import { loadPath, savePathLocal, type KV } from '../teachingpath/store';
 import type { MonthRoadmap } from '../teaching';
 import { PlanStudio, type PlanStudioProps } from './PlanStudio';
+import { reuseTargets } from './studio';
 import { RoadmapStudio, type RoadmapStudioProps } from './RoadmapStudio';
 import { TryThisScreen, type TryThisScreenProps } from './TryThisScreen';
 import { Btn, Card, H3, P, Screen, Small, Alert } from './StudioParts';
@@ -30,7 +31,9 @@ export function PlanStudioLive({ client, ...props }: Omit<PlanStudioProps, 'onUs
   useEffect(() => {
     let on = true;
     if (firstSession) void loadSessionPlan(client, firstSession).then(r => {
-      if (on && r.ok && r.saved?.status === 'approved') setMessage(`A plan is already saved for this class (version ${r.saved.version}).`);
+      if (!on) return;
+      if (!r.ok) setMessage('Could not check for a plan already saved for this class.');
+      else if (r.saved?.status === 'approved') setMessage(`A plan is already saved for this class (version ${r.saved.version}).`);
     });
     return () => { on = false; };
   }, [client, firstSession]);
@@ -48,15 +51,20 @@ export function PlanStudioLive({ client, ...props }: Omit<PlanStudioProps, 'onUs
     setBusy(true); setError('');
     const src = await loadSessionPlan(client, plan.sessionId);
     if (!src.ok || src.saved?.status !== 'approved') { setBusy(false); setError('Use this plan first, then reuse it.'); return; }
-    let done = 0, failed = 0, skipped = 0;
+    // QA-482 HIGH 1: the plan copied is the STORED approved plan, which can differ from the plan on screen. Re-run the safety
+    // gate on that exact plan for every target batch; a target it does not fit is never given a draft.
+    const stored = src.saved.plan;
+    const safe = new Set(reuseTargets(stored, props.pack, props.batches.filter(b => batchIds.includes(b.id))));
+    let done = 0, failed = 0, skipped = 0, unsafe = 0;
     for (const id of batchIds) {
       const b = props.batches.find(x => x.id === id);
+      if (!safe.has(id)) { unsafe++; continue; }
       if (!b?.sessionId) { skipped++; continue; }
       const r = await reuseSavedPlan(client, src.saved.id, { batchId: b.id, sessionId: b.sessionId, pack: plan.pack });
       if (r.ok) done++; else failed++;
     }
     setBusy(false);
-    setMessage(`Saved as a draft for ${plural(done)}.${skipped ? ' Batches without an upcoming class were skipped.' : ''}`);
+    setMessage(`Saved as a draft for ${plural(done)}.${skipped ? ' Batches without an upcoming class were skipped.' : ''}${unsafe ? ` Not copied to ${plural(unsafe)}: the saved plan does not fit its age group or equipment.` : ''}`);
     if (failed) setError(`${plural(failed)} could not be saved. Try again.`);
   }
   return <PlanStudio {...props} saved={saved} message={message} error={error} busy={busy} onUse={p => { void use(p); }} onReuse={(p, ids) => { void reuse(p, ids); }} />;
@@ -65,17 +73,23 @@ export function PlanStudioLive({ client, ...props }: Omit<PlanStudioProps, 'onUs
 export function TryThisLive({ client, userId, ...props }: Omit<TryThisScreenProps, 'history' | 'onMark' | 'notice'> & { client: StudioClient; userId: string; onMarked?: (id: string, state: IdeaState) => void }) {
   const [history, setHistory] = useState<IdeaHistory | null>(null);
   const [notice, setNotice] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
-    void loadIdeaHistory(client, userId).then(r => { if (!on) return; setHistory(r.ok ? r.history : []); if (!r.ok) setNotice(r.error ?? 'Could not load your ideas.'); });
+    void loadIdeaHistory(client, userId).then(r => { if (!on) return; setHistory(r.ok ? r.history : []); setLoadFailed(!r.ok); setNotice(r.ok ? '' : r.error ?? 'Could not load your ideas.'); });
     return () => { on = false; };
-  }, [client, userId]);
+  }, [client, userId, attempt]);
   if (!history) return <Screen title="Try this out" onBack={props.onBack}><P muted>Loading your ideas…</P></Screen>;
   const mark = async (id: string, state: IdeaState) => {
     const r = await saveIdeaState(client, id, state, props.date);
     if (r.ok) { setNotice(''); props.onMarked?.(id, state); } else setNotice(r.error);
   };
-  return <TryThisScreen {...props} history={history} notice={notice} onMark={(id, state) => { void mark(id, state); }} />;
+  // Remount on a fresh load so the screen picks from the history it was given.
+  return <>
+    <TryThisScreen key={attempt} {...props} history={history} notice={notice} onMark={(id, state) => { void mark(id, state); }} />
+    {loadFailed && <Btn kind="secondary" label="Try again" onPress={() => { setHistory(null); setAttempt(a => a + 1); }} />}
+  </>;
 }
 
 // 12.06 "My ideas": saved ideas newest first, 25 a page. An id no longer in any pack is left out.
@@ -84,6 +98,7 @@ export function SavedIdeasScreen({ client, userId, packs, onOpen, onBack }: { cl
   const [page, setPage] = useState(0);
   const [more, setMore] = useState(false);
   const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let on = true;
     void loadSavedIdeas(client, userId, page).then(r => {
@@ -92,11 +107,11 @@ export function SavedIdeasScreen({ client, userId, packs, onOpen, onBack }: { cl
       setError(''); setIds(x => [...(page ? x ?? [] : []), ...r.ids]); setMore(r.more);
     });
     return () => { on = false; };
-  }, [client, userId, page]);
+  }, [client, userId, page, attempt]);
   const byId = new Map(packs.flatMap(p => p.activities.map(a => [a.id, a] as const)));
   const ideas = (ids ?? []).map(id => byId.get(id)).filter((a): a is Activity => !!a);
   return <Screen title="Your saved ideas" onBack={onBack}>
-    {!!error && <Alert>{error}</Alert>}
+    {!!error && <><Alert>{error}</Alert><Btn kind="secondary" label="Try again" onPress={() => setAttempt(a => a + 1)} /></>}
     {!ids ? <P muted>Loading your ideas…</P> : ideas.length ? ideas.map((a, i) => <Card key={`${a.id}-${i}`}>
       <H3>{a.title}</H3><Small>Saved for your next class · {a.minutes} minutes</Small>
       {onOpen && <Btn kind="quiet" label="Open idea" a11y={`Open ${a.title}`} onPress={() => onOpen(a)} />}
