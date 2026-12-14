@@ -10,6 +10,8 @@ import { behaviourFromPrefs, buildContext, composeFeed, dismissCard, loadFirstTa
 import { TodayFeed, TodayFeedError, TodayFeedLoading, type ArtRenderer } from '../experience/ui';
 import { V4_THEME } from '../identity';
 import { ActivityArt, Avatar, avatarPropFor } from '../identity/avatars';
+import { getPack } from '../curriculum';
+import { buildRoadmap } from '../teaching';
 import { derivePersona, loadPersona, type Persona, type PersonaClient, type PersonaInput } from '../persona';
 import { loadRoster } from '../roster/service';
 import { Text } from '../ui/Typography';
@@ -136,13 +138,52 @@ export type PersonalSpaceTopProps = {
   settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
   // QA #454 r2: a load (e.g. a persona read) that never resolves shows the error card after this long.
   loadTimeoutMs?: number;
+  // D2: L2's studios (src/space/ui.ts), passed in by the app (V4 files import only public module entries). A studio
+  // action opens its studio in place; Back returns to Today. Without studios the action goes to onAction as before.
+  studios?: PersonalStudios;
 };
+// Typed loosely on purpose: TodayTop may not import src/space (boundary rule); App.tsx passes the real components.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type PersonalStudios = { PlanStudio: React.ComponentType<any>; TryThisScreen: React.ComponentType<any>; RoadmapStudio: React.ComponentType<any>; InsightsScreen: React.ComponentType<any> };
+type StudioAction = Extract<ApprovedAction, { type: 'open:plan' | 'open:tryThis' | 'open:roadmap' | 'open:insights' }>;
+const isStudioAction = (a: ApprovedAction): a is StudioAction => a.type === 'open:plan' || a.type === 'open:tryThis' || a.type === 'open:roadmap' || a.type === 'open:insights';
+
+// D2: one studio, built from the same context as Today (pack per batch, batch safety, idea history, glance). null = nothing
+// to open (e.g. no glance yet), so the caller falls back to onAction.
+function studioFor(a: StudioAction, input: ContextInput, studios: PersonalStudios, onBack: () => void, open: (a: StudioAction) => void): React.ReactNode | null {
+  const ctx = buildContext(input);
+  const active = input.batches.filter(b => !b.archived_at);
+  const packOf = (batchId: string) => getPack(input.persona.batchExpertise[batchId] ?? input.persona.primary);
+  const safety = (id: string) => input.batchSafety?.[id] ?? {};
+  if (a.type === 'open:plan') {
+    const s = input.sessions.find(x => x.id === a.sessionId);
+    const batchId = s?.batch_id ?? ctx.nextSession?.batchId ?? active[0]?.id;
+    if (!batchId) return null;
+    const minutes = s ? Math.round((Date.parse(s.ends_at) - Date.parse(s.starts_at)) / 60_000) : ctx.nextSession?.minutes;
+    return <studios.PlanStudio pack={packOf(batchId)} batchId={batchId} minutes={minutes} {...safety(batchId)}
+      batches={active.map(b => ({ id: b.id, name: b.name, pack: packOf(b.id), ...safety(b.id) }))} onUse={onBack} onBack={onBack} />;
+  }
+  if (a.type === 'open:tryThis') {
+    // TODO(L3 saved items, W2.6): persist marks; in-session until then.
+    return <studios.TryThisScreen pack={getPack(input.persona.primary)} coachId={input.coachId} date={ctx.today} history={input.behaviour.ideas}
+      onMark={() => {}} onAddToNextClass={onBack} onBack={onBack} />;
+  }
+  if (a.type === 'open:roadmap') {
+    const batch = active.find(b => b.id === a.batchId);
+    if (!batch) return null;
+    const roadmap = buildRoadmap({ pack: packOf(batch.id), batchId: batch.id, sessions: input.sessions, now: input.now, timezone: input.timezone, ageBand: safety(batch.id).ageBand });
+    return <studios.RoadmapStudio pack={packOf(batch.id)} roadmap={roadmap} batchName={batch.name} {...safety(batch.id)}
+      onApprove={onBack} onOpenPlan={() => { const next = ctx.nextSession?.batchId === batch.id ? ctx.nextSession : null; if (next) open({ type: 'open:plan', sessionId: next.sessionId }); else onBack(); }} onBack={onBack} />;
+  }
+  return ctx.glance ? <studios.InsightsScreen glance={ctx.glance} onBack={onBack} /> : null;
+}
 const LOAD_TIMEOUT_MS = 15_000;
 export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
 const SAVE_FAILED = 'Could not save. The card stays for now.';
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS }: PersonalSpaceTopProps) {
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS, studios }: PersonalSpaceTopProps) {
+  const [studio, setStudio] = useState<StudioAction | null>(null);
   const [editing, setEditing] = useState(false);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
@@ -175,6 +216,11 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
     return () => { live = false; };
   }, [reloadKey, attempt]); // eslint-disable-line react-hooks/exhaustive-deps
   const retry = () => setAttempt(n => n + 1);
+  if (studio && studios && input && behaviour) {
+    let view: React.ReactNode | null = null;
+    try { view = studioFor(studio, { ...input, behaviour }, studios, () => setStudio(null), setStudio); } catch { view = null; }
+    if (view) return <>{view}</>;
+  }
   if (editing && settings && input) {
     const role = input.persona.coachType === 'academy_employed' ? 'coach' : 'owner';
     return <>{settings(() => { setEditing(false); retry(); }, { profileName: input.persona.displayName, batches: input.batches, role, hasStaff: input.persona.coachType === 'academy_owner' })}</>;
@@ -197,7 +243,14 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   };
   return <View>
     {note ? <Text accessibilityRole="alert" style={s.body}>{note}</Text> : null}
-    <TodayFeed feed={feed} onAction={onAction} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)}
+    <TodayFeed feed={feed} onAction={a => {
+      if (studios && isStudioAction(a)) {
+        let ok = false;
+        try { ok = studioFor(a, { ...input, behaviour }, studios, () => {}, () => {}) !== null; } catch { ok = false; }
+        if (ok) { setStudio(a); return; }
+      }
+      onAction(a);
+    }} onUrgent={onUrgent} onRetry={retry} onDismiss={t => { void dismiss(t); }} art={personalArt(input.persona, feed.theme.accent)}
       onMakeItYours={settings ? () => setEditing(true) : undefined} />
   </View>;
 }
