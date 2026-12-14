@@ -15,7 +15,9 @@ import { describe, expect, it } from 'vitest';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
-import { coachingGlance, scheduleObservations } from '../../src/insights';
+import { coachingGlance, dataInsights, milestones, scheduleObservations, timeSavedEstimate } from '../../src/insights';
+import { previewChange } from '../../src/classes/previewChange';
+import { replacementSlots } from '../../src/classes/replacementSlots';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
@@ -85,6 +87,12 @@ const cases: [string, () => unknown][] = [
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
+  // L6 (W4, engines 2): scheduling previews and insights from real data.
+  ['replacement slots (4.07)', () => replacementSlots(schedule, sessions[40].id)],
+  ['schedule preview (4.10)', () => previewChange({ ...schedule, holidays }, { kind: 'add_day', batchId: 'b1', weekday: 2 })],
+  ['milestones (5.07, 15.09)', () => milestones({ sessions: sessions.map(s => ({ ...s, status: 'completed' as const })), parentConnections: [], now: new Date('2027-02-01T00:00:00Z') })],
+  ['data insights (5.08)', () => dataInsights({ now: NOW, attendance: sessions.map(s => ({ date: s.starts_at.slice(0, 10), present: 18, marked: 20 })), enrolments: [], fees: [] })],
+  ['time-saving estimate (5.09)', () => timeSavedEstimate({ minutesPerClass: 10, weeklyClasses: coachingGlance(schedule).weeklySessions })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

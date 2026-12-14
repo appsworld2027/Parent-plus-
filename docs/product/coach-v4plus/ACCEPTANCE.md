@@ -122,6 +122,16 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
+## Acceptance criteria (W4, lane L6 engines 2: scheduling previews and insights from real data, engines only)
+AI-drafted 14 Dec 2026 (P131), not separately approved. Pure engines, no screen yet (rows stay Partial). Decisions D-V4P-L6-07 and 08.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L6-09 (4.07) | a class being cancelled | replacements suggested | up to 3 free slots in the same week at the same time and length, nearest first, "for your approval"; no overlap, holiday or past time; nothing created | replacement-slots.test.ts |
+| V4P-W4-L6-10 (4.10) | a proposed move, added day or removed day | previewed | weekly classes and hours before and after, overlaps by batch pair (new ones named), "Preview only. Nothing changes until you save."; plain error for an unknown batch, day or time | scenario-preview.test.ts |
+| V4P-W4-L6-11 (5.07, 15.09) | taught classes and parent connections | milestones listed | only reached milestones with their real dates; no scheduled, cancelled or future class counted; no score | progressive-dashboard.test.ts |
+| V4P-W4-L6-12 (5.08) | attendance, enrolment and fee records | insights built | each kind only after 28 days of its data, else a waiting note; counts and percentages only, no names | progressive-dashboard.test.ts |
+| V4P-W4-L6-13 (5.09) | minutes saved per class and weekly classes | estimated | hours a week and a month, labelled "your estimate" with the inputs; 0 minutes asks for input | progressive-dashboard.test.ts |
+
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
