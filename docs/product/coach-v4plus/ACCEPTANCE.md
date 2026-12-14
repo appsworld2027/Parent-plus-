@@ -125,6 +125,18 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
+## Acceptance criteria (W4, lane L4b: Growth UI, screens for 6.01–6.10 and 7.01–7.08)
+AI-drafted 14 Dec 2026 (P138), not separately approved. Screens `GrowthStudio`, `OpportunityCard`, `FreeWindows`, `Simulator` (UI entry `src/possibilities/ui.ts`), behind `personalisedSpace`; data only from the L6 engines and the scenario service. Compared with prototype routes `growth` and `simulator`. Not reachable in the app until the `open:possibilities` route mounts them (D-V4P-L4b-01), so the register rows stay Partial. Decisions D-V4P-L4b-01 to 04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L4b-01 (flag) | flag off | either screen rendered | nothing renders (V4 unchanged) | v4plus-growth-studio, v4plus-growth-simulator |
+| V4P-W4-L4b-02 (6.01) | Ananya's week; a fully booked week | Growth studio opens | every free block "Day HH:MM–HH:MM" under "Free in Coach Plus (you may be busy)" and "we only see your Coach Plus schedule"; empty state says no free block of an hour; never "availability" | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-03 (6.02–6.09) | drawing pack, April | Growth studio opens | every engine idea shown with "to consider" and "Why this idea: <evidence>"; weekend ideas only with a free weekend block; seasonal by month (none in July); trial with each stage and minutes; gymnastics: general trial, "Supervise closely", the not-online reason instead of the online idea | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-04 (6.10) | a convertible idea | "Turn into a batch draft" tapped | the pre-filled draft (name, typical class length, programme weeks, saved: false) goes to the caller; the trial has no such button | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-05 (7.01–7.07) | current setup from the schedule | simulator opens and inputs change | "ILLUSTRATIVE MONTHLY REVENUE" ₹45,000; "30 potential enrolments · ₹5,40,000 a year"; each input shows its value and "From your data", "Assumption" or "Changed by you"; ± steppers and typed values recompute; out-of-range values clamped and named; three fee options side by side; per hour hidden at 0 h; "+1 batch" or the 20-batch limit; footer always | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-06 (7.08) | a signed-in client; none | save, list, use, delete | name required; shown values and fees saved through the service; list, use and delete; load and limit failures in plain words; no save control without a client | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-07 (honest copy, a11y) | all packs and months | screens rendered | no demand, interest, availability, income or profit claim (copyClaimError clean); every control labelled, ≥ 44 px, headings marked, results aria-live | both component tests |
+
 ## Acceptance criteria (W4, lane L6 engines 2: scheduling previews and insights from real data, engines only)
 AI-drafted 14 Dec 2026 (P131), not separately approved. Pure engines, no screen yet (rows stay Partial). Decisions D-V4P-L6-07 and 08.
 | ID | Given | When | Then | Test |
@@ -136,7 +148,7 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Pure engines, no screen 
 | V4P-W4-L6-13 (5.09) | minutes saved per class and weekly classes | estimated | hours a week and a month, labelled "your estimate" with the inputs; 0 minutes asks for input | progressive-dashboard.test.ts |
 
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-06 and D-V4P-L4b-01 to D-V4P-L4b-04.
 
 # Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
 AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
