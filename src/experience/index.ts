@@ -13,3 +13,4 @@ export { runFirstValue } from './pipelines';
 export type { FirstValueInput, FirstValueResult, FirstValueStages, PageDraftOutcome } from './pipelines';
 // W2.6 experience service (L3): stored behaviour and saves; takes the client as a parameter (no Supabase import here).
 export { behaviourFromPrefs, dismissalsFromPrefs, loadDismissals, loadFirstTaughtAt, markCelebrated, markSeen, saveDismissal } from './service';
+export { preferenceScore, rankByPreference } from './preferences';
