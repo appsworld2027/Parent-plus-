@@ -132,7 +132,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
     }
   });
   it('copyClaimError: numbers only from the coach\'s own data or computed values; no counts or claims without data (QA #448)', () => {
-    expect(copyClaimError('One-to-one · 12 families asked', [])).toMatch(/12/);
+    expect(copyClaimError('One-to-one · 12 families asked', [])).toBe('states a count of people we cannot know');
     expect(copyClaimError('30 minutes · Warm-up', ['30 minutes'])).toBeNull();
     expect(copyClaimError('Saturday 07:00–20:00 is free in Coach Plus.', ['07:00', '20:00'])).toBeNull();
     expect(copyClaimError('₹1,500 a month', ['₹1500'])).toBeNull();               // grouping normalised first

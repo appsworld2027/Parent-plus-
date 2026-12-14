@@ -9,21 +9,30 @@ const WEEKS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, six: 
 export const SAFETY_NOTE = 'Supervise closely';
 const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
 
-// Honest copy (PRD P3, P4; QA on #448). Every shown string (title, note, evidence) is checked against `facts` only: phrases
-// from the coach's own data or computed by the engine, each with its unit ("07:00", "30 minutes", "2-week", "₹1500"), so
-// a window time never backs a count of children. Descriptive numbers (ages, grades, 2D/3D, "5+") are allowed. Blocks:
-// non-Latin digits, any other number, and the shared claim list (src/curriculum/claims.ts). Returns why, or null.
-const DESCRIPTIVE = /\b(?:ages?\s+\d+(?:\s*[-–]\s*\d+)?\+?|grades?\s+\d+(?:\s*[-–]\s*\d+)?|class\s+\d+|std\.?\s*\d+|\d+\s*D)\b|\b\d+\+/gi;
+// Honest copy (PRD P3, P4; QA on #448 and #460). Every shown string (title, note, evidence) is checked: non-Latin digits
+// and the shared claim list first (src/curriculum/claims.ts: any count of people, whatever its form, and demand, praise,
+// rating or urgency claims); then every remaining number must be backed by a same-unit fact from the coach's own data or
+// the engine ("₹1500") or be descriptive (DESCRIPTIVE above). Returns why, or null.
+// Descriptive numbers (never counts of people; claimError catches those first): age/grade/level/step-style labels, lengths
+// and units ("45-minute", "42 sounds", "3 sets of 10"), pencil grades and paper sizes ("2B", "A4"), 2D/3D, times and ratios.
+const UNITS = 'd|b|h|minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|sounds?|letters?|words?|jumps?|rolls?|reps?|sets?|rounds?|times?|steps?|cones?|pencils?|sheets?|pages?|colou?rs?|shapes?|lines?|balls?|mats?|cards?|beads?|blocks?|pieces?|metres?|meters?|cm|kg';
+const DESCRIPTIVE = new RegExp([
+  String.raw`\b\d+\s+sets?\s+of\s+\d+\b`,
+  String.raw`\b(?:ages?|grades?|class|std\.?|standard|level|step|week|unit|term|chapter|lesson|module|book|stage|part|sets?\s+of)\s*\d+(?:\s*[-–]\s*\d+)?\+?`,
+  String.raw`\b\d+(?:\.\d+)?\s*-?\s*(?:${UNITS})\b`,
+  String.raw`\bA[0-6]\b`, String.raw`\b\d{1,2}:\d{2}\b`, String.raw`\b\d+:\d+\b`,
+].join('|'), 'gi');
 const ungroup = (t: string) => t.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function copyClaimError(text: string, facts: string[]): string | null {
   if (/[^\P{Nd}0-9]/u.test(text)) return 'uses digits we cannot check';
+  const claim = claimError(text);
+  if (claim) return claim;
   let rest = ungroup(text);
   for (const f of facts.map(ungroup).filter(f => /\d/.test(f))) rest = rest.replace(new RegExp(`(?<!\\d)${escape(f)}(?!\\d)`, 'g'), ' ');
   rest = rest.replace(DESCRIPTIVE, ' ');
   const unbacked = rest.match(/\d+/g);
-  if (unbacked) return `states a number not from your data (${unbacked.join(', ')})`;
-  return claimError(text);
+  return unbacked ? `states a number not from your data (${unbacked.join(', ')})` : null;
 }
 
 // Build-time pack lint (QA on #448): names every pack string the runtime guard would silently drop, so honest wording is
