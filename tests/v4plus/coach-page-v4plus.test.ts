@@ -15,7 +15,11 @@ describe('D-V4P-03 / 8.02 readable slug', () => {
   it('refuses bad shapes: capitals, spaces, edge or double hyphens, too short or long, a 64-character token look', () => {
     for (const s of ['Fictional', 'fictional clay', '-clay', 'clay-', 'clay--art', 'ab', 'a'.repeat(41), 'a'.repeat(64), 'clay_art', 'cláy']) expect(slugError(s, ROSTER)).toMatch(/letters/);
   });
-  it('refuses reserved words', () => { for (const s of ['admin', 'api', 'login', 'parent', 'settings']) expect(slugError(s, ROSTER)).toMatch(/taken/); });
+  it('refuses reserved words', () => { for (const s of ['admin', 'api', 'login', 'parent', 'settings', 'draft-preview', 'preview']) expect(slugError(s, ROSTER)).toMatch(/taken/); });
+  it('P137 M2: fused, possessive and look-alike child names are refused (hyphens and apostrophes removed, 1/4/0/3/5/7 read as letters)', () => {
+    for (const s of ['meerajo-art', 'dsouza-art', 'meera-jo', 'kab1r', 'aar4v-clay', 'kabirs-pots', 'r1ya', 'k4b1r-art', 'meerajodsouza']) expect(slugError(s, ROSTER), s).toMatch(/children/);
+  });
+  it('P137 M2: a longer word that only contains a name passes', () => { for (const s of ['kabirdas-poems', 'riyaz-art', 'clay-for-kids', 'art-2026']) expect(slugError(s, ROSTER), s).toBeNull(); });
   it('refuses a child name, contact details and claims, read as words', () => {
     expect(slugError('kabir-clay', ROSTER)).toMatch(/children/);
     expect(slugError('riya-s-class', ROSTER)).toMatch(/children/);
@@ -82,5 +86,16 @@ describe('D-V4P-03 / 8.14 link path and search engines', () => {
   it('the unlisted token link, an unpublished page and a failed load are never indexed', () => {
     expect(pageHead(page, 'token').robots).toBe('noindex,nofollow');
     expect(pageHead(null, 'slug').robots).toBe('noindex,nofollow');
+  });
+});
+
+describe('P137 LOW: server-side noindex for the unlisted token link', () => {
+  it('vercel.json sends X-Robots-Tag noindex for /c/<64-character token>, and its pattern matches a token but not a slug', async () => {
+    const { readFileSync } = await import('node:fs');
+    const cfg = JSON.parse(readFileSync('vercel.json', 'utf8')) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+    const rule = cfg.headers.find(h => h.headers.some(x => x.key === 'X-Robots-Tag'));
+    expect(rule?.headers.find(x => x.key === 'X-Robots-Tag')?.value).toMatch(/noindex/);
+    const re = new RegExp(`^${rule!.source.replace(/:token\((.*)\)/, '($1)')}$`);
+    expect(re.test('/c/' + 'ab'.repeat(32))).toBe(true); expect(re.test('/c/fictional-clay')).toBe(false);
   });
 });

@@ -1,7 +1,36 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V4+ W3.1 (P146, lane L5b, 14 Dec 2026): coaching page v2, part b of 2 (publish, roster re-check, live
--- timings, guest read public_coach_page_v2, coach-photos storage). Apply AFTER 202612141829_coach_page_v2_a.sql. Full description and rollback:
+-- timings, guest read public_coach_page_v2, slug name check). Then part c (request by ref, private coach-photos storage). Apply AFTER 202612141829_coach_page_v2_a.sql. Full description and rollback:
 -- header of part a. ASCII only, sealed (src/coachpage/sqlSeal.mjs).
 begin;
+-- P137 M2: slug against fused or look-alike learner names (client: slugNamesLearner in src/coachpage/pageV2.ts, same keys and order).
+create or replace function coach_private.learner_names(owner uuid) returns text[] language plpgsql stable security definer set search_path = '' as $$
+declare names text[]; more text[] := '{}';
+begin
+  select coalesce(array_agg(s.name), '{}') into names from public.students s join public.academies a on a.id = s.academy_id where a.owner_id = owner;
+  if to_regclass('public.academy_staff') is not null then
+    execute 'select coalesce(array_agg(s.name), ''{}'') from public.students s join public.academy_staff st on st.academy_id = s.academy_id where st.user_id = $1' into strict more using owner;
+  end if;
+  return names || more;
+end $$;
+create or replace function coach_private.slug_names_learner(slug text, names text[]) returns boolean language plpgsql immutable set search_path = '' as $$
+declare keys text[]; segs text[]; w text;
+begin
+  if slug is null or slug = '' then return false; end if;
+  select coalesce(array_agg(distinct x), '{}') into keys from (
+    select regexp_replace(w0, '[^a-z0-9]', '', 'g') x from unnest(coalesce(names, '{}')) n, regexp_split_to_table(coach_private.name_key(n), '\s+') w0
+    union all select p0 from unnest(coalesce(names, '{}')) n, regexp_split_to_table(coach_private.name_key(n), '[^a-z0-9]+') p0
+    union all select regexp_replace(coach_private.name_key(n), '[^a-z0-9]', '', 'g') from unnest(coalesce(names, '{}')) n) y where length(x) >= 2;
+  segs := string_to_array(translate(slug, '013457', 'oieast'), '-');
+  for i in 1..cardinality(segs) loop
+    w := '';
+    for j in i..cardinality(segs) loop
+      w := w || segs[j];
+      if w = any (keys) or (w like '%s' and left(w, -1) = any (keys)) then return true; end if;
+    end loop;
+  end loop;
+  return false;
+end $$;
+
 -- The only writer of a published record. All-or-nothing over V4 and v2 fields; theme and pack come from the persona at publish time.
 create or replace function public.publish_coach_page() returns jsonb language plpgsql security definer set search_path = '' as $$
 declare p public.coach_pages; errs jsonb; ver integer; th text; pk text;
@@ -11,6 +40,8 @@ begin
   if not found then raise exception 'Save a page first' using errcode = '22023'; end if;
   errs := coach_private.page_field_errors(jsonb_build_object('activity', p.activity, 'about', p.about, 'age_group', p.age_group, 'area', p.area, 'price_note', p.price_note)
     || coach_private.flatten_v2(p.experience, p.qualifications, p.philosophy, p.slug, p.programmes), coach_private.learner_tokens(auth.uid()));
+  if p.slug is not null and not errs ? 'slug' and coach_private.slug_names_learner(p.slug, coach_private.learner_names(auth.uid())) then
+    errs := errs || jsonb_build_object('slug', coach_private.page_field_message('child')); end if;
   if errs <> '{}'::jsonb then return public.get_my_coach_page() || jsonb_build_object('published', false, 'field_errors', errs); end if;
   if to_regclass('public.coach_persona') is not null then
     execute 'select theme_key, expertise[1] from public.coach_persona where user_id = $1' into th, pk using auth.uid();
@@ -39,6 +70,8 @@ begin
   if not found then return 0; end if;
   errs := coach_private.page_field_errors(jsonb_build_object('activity', s.activity, 'about', s.about, 'age_group', s.age_group, 'area', s.area, 'price_note', s.price_note)
     || coach_private.flatten_v2(s.experience, s.qualifications, s.philosophy, s.slug, s.programmes), tokens);
+  if s.slug is not null and not errs ? 'slug' and coach_private.slug_names_learner(s.slug, coach_private.learner_names(owner)) then
+    errs := errs || jsonb_build_object('slug', coach_private.page_field_message('child')); end if;
   if errs = '{}'::jsonb then return 0; end if;
   for k in select jsonb_object_keys(errs) loop
     insert into public.coach_page_removals (user_id, field, reason) values (owner, k, errs->>k) on conflict (user_id, field) do update set reason = excluded.reason, removed_at = now();
@@ -57,7 +90,7 @@ end $$;
 
 -- 8.07 / 8.13: live timings. Upcoming (next 14 days) scheduled classes of the owner's batches ticked "show on page", as day, time and length in the
 -- academy's time zone. The label passes the public validator or reads "Class group". Seats only when entered. No enrolment or child count.
-create function coach_private.page_timings(owner uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+create or replace function coach_private.page_timings(owner uuid) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare toks text[] := coach_private.learner_tokens(owner);
 begin
   return coalesce((select jsonb_agg(jsonb_build_object('label', x.label, 'day', x.day, 'time', x.tm, 'minutes', x.mins, 'seats', x.seats) order by x.dow, x.tm, x.label)
@@ -70,7 +103,7 @@ begin
 end $$;
 
 -- Guests: by 64-character token (unlisted) or by slug (D-V4P-03). Snapshot only; unknown, unpublished, unverified-owner and draft-only refs -> null.
-create function public.public_coach_page_v2(p_ref text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
+create or replace function public.public_coach_page_v2(p_ref text) returns jsonb language plpgsql stable security definer set search_path = '' as $$
 declare owner uuid; s public.coach_page_snapshots; nm text;
 begin
   if p_ref is null or char_length(p_ref) not between 3 and 64 then return null; end if;
@@ -87,39 +120,33 @@ begin
   return jsonb_build_object('coach_name', nm, 'activity', s.activity, 'about', s.about, 'age_group', s.age_group, 'area', s.area, 'price_note', s.price_note,
     'experience', s.experience, 'qualifications', s.qualifications, 'philosophy', s.philosophy, 'teaching_modes', to_jsonb(s.teaching_modes), 'programmes', s.programmes,
     'contact_channels', to_jsonb(s.contact_channels), 'photo_path', s.photo_path, 'theme_key', s.theme_key, 'pack', s.pack, 'slug', s.slug,
-    'timings', coach_private.page_timings(owner),
-    -- The visitor request form (V4 visitor_v4) is keyed by the page token; a slug page carries it so guests can still send a request.
-    'request_ref', (select token from public.coach_pages where user_id = owner));
+    'timings', coach_private.page_timings(owner));
 end $$;
 
--- D-V4P-13 storage: a public-read bucket (guests see a published photo), writes only into the coach's own folder; images up to 2 MB.
-do $$ begin
-  if to_regclass('storage.buckets') is not null then
-    execute $q$insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values ('coach-photos', 'coach-photos', true, 2097152, array['image/jpeg','image/png','image/webp'])
-      on conflict (id) do nothing$q$;
-    execute 'drop policy if exists coach_photos_own_write on storage.objects';
-    execute $q$create policy coach_photos_own_write on storage.objects for insert to authenticated with check (bucket_id = 'coach-photos' and split_part(name, '/', 1) = auth.uid()::text)$q$;
-    execute 'drop policy if exists coach_photos_own_delete on storage.objects';
-    execute $q$create policy coach_photos_own_delete on storage.objects for delete to authenticated using (bucket_id = 'coach-photos' and split_part(name, '/', 1) = auth.uid()::text)$q$;
-  end if;
-end $$;
 
-revoke all on function coach_private.recheck_published_page(uuid, text[]), coach_private.page_timings(uuid) from public, anon, authenticated;
+
+revoke all on function coach_private.recheck_published_page(uuid, text[]), coach_private.page_timings(uuid), coach_private.learner_names(uuid), coach_private.slug_names_learner(text, text[]) from public, anon, authenticated;
 revoke all on function public.publish_coach_page(), public.public_coach_page_v2(text) from public, anon, authenticated;
 grant execute on function public.publish_coach_page() to authenticated;
 grant execute on function public.public_coach_page_v2(text) to anon, authenticated;
 -- SELF-CHECK (generated by src/coachpage/sqlSeal.mjs; re-run it after any edit of this file)
 do $chk$ begin
-  if (select md5(prosrc) from pg_proc where oid = 'public.publish_coach_page()'::regprocedure) is distinct from '182472aa3f7fef62745fff6b14b160f8' then
+  if (select md5(prosrc) from pg_proc where oid = 'coach_private.learner_names(uuid)'::regprocedure) is distinct from '567d30168e8ee1a79706a39eba9660b7' then
+    raise exception '202612141829_coach_page_v2_b: body of coach_private.learner_names differs from the reviewed file (transcription error); nothing applied';
+  end if;
+  if (select md5(prosrc) from pg_proc where oid = 'coach_private.slug_names_learner(text, text[])'::regprocedure) is distinct from '1fcbe6b567e3d4de19f4075f9e4b9d80' then
+    raise exception '202612141829_coach_page_v2_b: body of coach_private.slug_names_learner differs from the reviewed file (transcription error); nothing applied';
+  end if;
+  if (select md5(prosrc) from pg_proc where oid = 'public.publish_coach_page()'::regprocedure) is distinct from 'f6cbcb4455fdaf39193f19f35c3d8457' then
     raise exception '202612141829_coach_page_v2_b: body of public.publish_coach_page differs from the reviewed file (transcription error); nothing applied';
   end if;
-  if (select md5(prosrc) from pg_proc where oid = 'coach_private.recheck_published_page(uuid, text[])'::regprocedure) is distinct from '92d48d3ebd11e17b989cc8e0388e3fe3' then
+  if (select md5(prosrc) from pg_proc where oid = 'coach_private.recheck_published_page(uuid, text[])'::regprocedure) is distinct from '618a8f9a2a800c60f4f92690a765795e' then
     raise exception '202612141829_coach_page_v2_b: body of coach_private.recheck_published_page differs from the reviewed file (transcription error); nothing applied';
   end if;
   if (select md5(prosrc) from pg_proc where oid = 'coach_private.page_timings(uuid)'::regprocedure) is distinct from '94670fa0ea7add335481a0558526e64d' then
     raise exception '202612141829_coach_page_v2_b: body of coach_private.page_timings differs from the reviewed file (transcription error); nothing applied';
   end if;
-  if (select md5(prosrc) from pg_proc where oid = 'public.public_coach_page_v2(text)'::regprocedure) is distinct from '59b190670c4483e9e3affd0bc3fa34ab' then
+  if (select md5(prosrc) from pg_proc where oid = 'public.public_coach_page_v2(text)'::regprocedure) is distinct from '79e1fb57026f302eef190025ea97b830' then
     raise exception '202612141829_coach_page_v2_b: body of public.public_coach_page_v2 differs from the reviewed file (transcription error); nothing applied';
   end if;
 end $chk$;

@@ -70,7 +70,7 @@ const phoneLike = (n: string) => digitRuns(n).some(g => { const j = g.join(''); 
 const CONTACT: RegExp[] = [/@/, /\b(ig|insta|instagram|fb|facebook|youtube|yt|telegram|telegrm|whatsapp|whats app|whatsap|watsapp|snapchat|gmail|yahoo|outlook|hotmail|rediff|rediffmail|zoho|proton|protonmail|icloud|the gram)\b/,
   /\b(on|via)\s+signal\b|\bsignal\s+(app|me|id)\b/, /\bdiscord\b(?!-)/, /\bsnap\s+\S*[_.0-9]/, /\b[a-z]+_[a-z0-9]/, /www\.|https?:|\b(wa|t)\.me\b|\.(com|in|org|net|co|io|me)\b/, /\b[a-z]\s+[a-z]\s+[a-z]\s+[a-z]\b/, /\bdot\s+(com|in|org|net|co|io|me)\b/];
 // Must equal the count alternative in coach_private.public_text_error (supabase/candidates/202612141828_count_claims.sql).
-export const COUNT_CLAIM = '(?<!\\b(to|of|upto|max|maximum|under|below|than|or|and)\\s+)(?<![-–/]\\s*)\\b[0-9][0-9,]*\\s+(students|parents|families|kids|children|learners)\\b(?!\\s+(per|in each|in a|in one|a batch|each))';
+export const COUNT_CLAIM = '(?<!\\b(to|of|upto|max|maximum|under|below|or|and|no more than|not more than|fewer than|less than|at most)\\s+)(?<![-–/]\\s*)\\b[0-9][0-9,]*\\s+(students|parents|families|kids|children|learners)\\b(?!\\s+(per|each|in each|(in )?(a|one) (batch|class|group|session)))';
 // L5b claim gaps (P137, L9): "best in <place>" (not "do your best in class"), awards, "leading"/"renowned" teacher.
 // Must equal the praise alternatives in coach_private.public_text_error (supabase/candidates/202612141828_count_claims.sql).
 export const PRAISE_CLAIMS = ['(?<!\\b(do|does|did|doing|try|tries|trying|give|gives|giving)\\s+(your|their|our|my|his|her|its)\\s+)\\bbest in\\b', '\\baward[- ]?winning\\b',

@@ -2,7 +2,7 @@
 // Client mirror of coach_private.page_field_errors over flatten_v2 and the coach_pages slug check (supabase/candidates/202612141829_coach_page_v2_a.sql). The server decides.
 import type { AccentKey } from '../curriculum';
 import type { PageValues, PublicPage } from './page';
-import { PUBLIC_TEXT_MESSAGES, crossFieldContact, learnerTokens, validatePublic } from './validate';
+import { PUBLIC_TEXT_MESSAGES, crossFieldContact, learnerTokens, nameKey, validatePublic } from './validate';
 
 export type TeachingMode = 'online' | 'offline' | 'home';
 export type ContactChannel = 'whatsapp' | 'call';
@@ -21,13 +21,35 @@ export const emptyV2 = (): PageV2Values => ({ slug: '', experience: '', qualific
 
 // D-V4P-03: lower-case letters and digits in words joined by single hyphens, 3 to 40 characters. A 64-character token can never be a slug.
 export const SLUG_SHAPE = /^(?=.{3,40}$)[a-z0-9]+(?:-[a-z0-9]+)*$/;
-export const RESERVED_SLUGS = ['admin', 'api', 'app', 'auth', 'c', 'coach', 'coaches', 'help', 'login', 'logout', 'new', 'page', 'parent', 'parents', 'settings', 'signup', 'support', 'www'];
+export const RESERVED_SLUGS = ['admin', 'api', 'app', 'auth', 'c', 'coach', 'coaches', 'draft', 'draft-preview', 'help', 'login', 'logout', 'new', 'page', 'parent', 'parents', 'preview', 'settings', 'signup', 'support', 'www'];
 export const SLUG_MESSAGES = { shape: 'Use 3 to 40 lower-case letters or digits, with single hyphens between words.', taken: 'That link name is taken. Try another.' };
 const words = (slug: string) => slug.replace(/-/g, ' ');
+// P137 M2: a slug can fuse a child's name ("meerajo", "dsouza") or spell it with digits ("kab1r", "aar4v"). Keys per roster name: each name
+// part, each word with its hyphens and apostrophes removed, and the whole name joined (ASCII letters and digits only; a slug has nothing else).
+// Every run of consecutive slug segments, with 0 1 3 4 5 7 read as o i e a s t and an optional possessive "s", is compared with the keys.
+// Mirror: coach_private.slug_names_learner (supabase/candidates/202612141829_coach_page_v2_a.sql).
+const LEET: Record<string, string> = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't' };
+export function slugNameKeys(roster: string[]): Set<string> {
+  const keys = new Set<string>();
+  for (const name of roster) {
+    const k = nameKey(String(name ?? ''));
+    for (const w of k.split(/\s+/)) keys.add(w.replace(/[^a-z0-9]/g, ''));
+    for (const p of k.split(/[^a-z0-9]+/)) keys.add(p);
+    keys.add(k.replace(/[^a-z0-9]/g, ''));
+  }
+  return new Set([...keys].filter(x => x.length >= 2));
+}
+export function slugNamesLearner(slug: string, roster: string[]): boolean {
+  if (!slug) return false;
+  const keys = slugNameKeys(roster), segs = slug.replace(/[013457]/g, d => LEET[d]).split('-');
+  for (let i = 0; i < segs.length; i++) { let w = ''; for (let j = i; j < segs.length; j++) { w += segs[j]; if (keys.has(w) || (w.endsWith('s') && keys.has(w.slice(0, -1)))) return true; } }
+  return false;
+}
 export function slugError(slug: string, roster: string[]): string | null {
   if (!slug) return null;
   if (!SLUG_SHAPE.test(slug)) return SLUG_MESSAGES.shape;
   if (RESERVED_SLUGS.includes(slug)) return SLUG_MESSAGES.taken;
+  if (slugNamesLearner(slug, roster)) return PUBLIC_TEXT_MESSAGES.child;
   return validatePublic(words(slug), { learnerTokens: learnerTokens(roster), coachIdentity: '' })?.message ?? null;
 }
 

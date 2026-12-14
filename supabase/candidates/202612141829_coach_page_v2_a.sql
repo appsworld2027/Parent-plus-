@@ -8,7 +8,7 @@
 -- Slug (D-V4P-03): 3-40 lower-case letters/digits with single hyphens, not reserved, unique across drafts and snapshots, validated as words by
 --  the public validator at publish (no child names, contact details or claims). Served only while the page is shared (snapshot row exists).
 -- Contact channels (10.12): only flags ("whatsapp", "call"); no phone number or handle leaves the server; the in-app request is always offered.
--- Photo (D-V4P-13): a path in the coach's own folder of storage bucket coach-photos, set only with the explicit "no children in this photo"
+-- Photo (D-V4P-13): a path in the coach's own opaque folder (coach_pages.photo_key, not the auth id) of storage bucket coach-photos, set only with the explicit "no children in this photo"
 --  confirmation; published only through the snapshot. Bucket and storage policies are created only where storage.buckets exists.
 -- Additive: new columns, functions and an index. One constraint is widened: coach_page_removals.field also accepts the new field keys.
 -- Depends on 202612131800_coach_persona (read when present, for theme and pack), 202612141825..1828. Validated on PGlite only
@@ -19,7 +19,7 @@
 -- coach_private.programmes_ok(jsonb), then the new columns. Draft text is never deleted by this candidate.
 begin;
 
-create function coach_private.programmes_ok(p jsonb) returns boolean language plpgsql immutable set search_path = '' as $$
+create or replace function coach_private.programmes_ok(p jsonb) returns boolean language plpgsql immutable set search_path = '' as $$
 declare e jsonb; o jsonb;
 begin
   if p is null or jsonb_typeof(p) <> 'array' or jsonb_array_length(p) > 6 then return false; end if;
@@ -34,32 +34,34 @@ begin
 end $$;
 
 alter table public.coach_pages
-  add column slug text check (slug is null or (char_length(slug) between 3 and 40 and slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
-    and slug <> all (array['admin','api','app','auth','c','coach','coaches','help','login','logout','new','page','parent','parents','settings','signup','support','www']))),
-  add column experience text not null default '' check (char_length(experience) <= 300),
-  add column qualifications text not null default '' check (char_length(qualifications) <= 300),
-  add column philosophy text not null default '' check (char_length(philosophy) <= 400),
-  add column teaching_modes text[] not null default '{}' check (teaching_modes <@ array['online','offline','home']::text[]),
-  add column programmes jsonb not null default '[]'::jsonb check (coach_private.programmes_ok(programmes)),
-  add column contact_channels text[] not null default '{}' check (contact_channels <@ array['whatsapp','call']::text[]),
-  add column photo_path text check (photo_path is null or photo_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{1,60}\.(jpg|jpeg|png|webp)$'),
-  add column photo_confirmed_at timestamptz;
-create unique index coach_pages_slug_key on public.coach_pages (slug) where slug is not null;
+  add column if not exists slug text check (slug is null or (char_length(slug) between 3 and 40 and slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'
+    and slug <> all (array['admin','api','app','auth','c','coach','coaches','draft','draft-preview','help','login','logout','new','page','parent','parents','preview','settings','signup','support','www']))),
+  add column if not exists experience text not null default '' check (char_length(experience) <= 300),
+  add column if not exists qualifications text not null default '' check (char_length(qualifications) <= 300),
+  add column if not exists philosophy text not null default '' check (char_length(philosophy) <= 400),
+  add column if not exists teaching_modes text[] not null default '{}' check (teaching_modes <@ array['online','offline','home']::text[]),
+  add column if not exists programmes jsonb not null default '[]'::jsonb check (coach_private.programmes_ok(programmes)),
+  add column if not exists contact_channels text[] not null default '{}' check (contact_channels <@ array['whatsapp','call']::text[]),
+  add column if not exists photo_path text check (photo_path is null or photo_path ~ '^[0-9a-f-]{36}/[A-Za-z0-9_-]{1,60}\.(jpg|jpeg|png|webp)$'),
+  add column if not exists photo_confirmed_at timestamptz,
+  -- P137 M1: the storage folder is this opaque id, never the auth user id.
+  add column if not exists photo_key uuid not null default gen_random_uuid();
+create unique index if not exists coach_pages_slug_key on public.coach_pages (slug) where slug is not null;
 
 alter table public.coach_page_snapshots
-  add column slug text, add column experience text not null default '', add column qualifications text not null default '', add column philosophy text not null default '',
-  add column teaching_modes text[] not null default '{}', add column programmes jsonb not null default '[]'::jsonb, add column contact_channels text[] not null default '{}',
-  add column photo_path text, add column theme_key text, add column pack text not null default 'general';
-create unique index coach_page_snapshots_slug_key on public.coach_page_snapshots (slug) where slug is not null;
+  add column if not exists slug text, add column if not exists experience text not null default '', add column if not exists qualifications text not null default '', add column if not exists philosophy text not null default '',
+  add column if not exists teaching_modes text[] not null default '{}', add column if not exists programmes jsonb not null default '[]'::jsonb, add column if not exists contact_channels text[] not null default '{}',
+  add column if not exists photo_path text, add column if not exists theme_key text, add column if not exists pack text not null default 'general';
+create unique index if not exists coach_page_snapshots_slug_key on public.coach_page_snapshots (slug) where slug is not null;
 
-alter table public.coach_page_removals drop constraint coach_page_removals_field_check,
+alter table public.coach_page_removals drop constraint if exists coach_page_removals_field_check,
   add constraint coach_page_removals_field_check check (field ~ '^(activity|about|age_group|area|price_note|experience|qualifications|philosophy|slug|programmes\.[0-5]\.(name|outcomes\.[0-4]))$');
 
 -- 8.07: the coach ticks which batches appear on the page; seats only if entered.
-alter table public.batches add column show_on_page boolean not null default false, add column page_seats integer check (page_seats is null or page_seats between 0 and 99);
+alter table public.batches add column if not exists show_on_page boolean not null default false, add column if not exists page_seats integer check (page_seats is null or page_seats between 0 and 99);
 
 -- Every v2 public text as one key per field (client: flattenV2 in src/coachpage/pageV2.ts). The slug is read as words.
-create function coach_private.flatten_v2(experience text, qualifications text, philosophy text, slug text, programmes jsonb) returns jsonb language sql immutable set search_path = '' as $$
+create or replace function coach_private.flatten_v2(experience text, qualifications text, philosophy text, slug text, programmes jsonb) returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_strip_nulls(jsonb_build_object('experience', nullif(btrim(experience), ''), 'qualifications', nullif(btrim(qualifications), ''), 'philosophy', nullif(btrim(philosophy), ''),
       'slug', replace(nullif(slug, ''), '-', ' ')))
     || coalesce((select jsonb_object_agg(k, v) from (
@@ -99,6 +101,7 @@ begin
   s2 := jsonb_build_object('slug', coalesce(s.slug, ''), 'experience', s.experience, 'qualifications', s.qualifications, 'philosophy', s.philosophy,
     'teaching_modes', to_jsonb(s.teaching_modes), 'programmes', s.programmes, 'contact_channels', to_jsonb(s.contact_channels), 'photo_path', s.photo_path);
   return jsonb_build_object('eligible', exists (select 1 from public.provider_profiles where user_id = auth.uid() and status = 'verified'),
+    'photo_folder', p.photo_key,
     'status', coalesce(p.status, 'off'), 'token', p.token, 'shared_at', p.shared_at, 'values', vals, 'v2', d2,
     'published', case when s.user_id is null then null else snap || s2 || jsonb_build_object('version', s.version, 'published_at', s.published_at, 'theme_key', s.theme_key, 'pack', s.pack) end,
     'unpublished_changes', s.user_id is not null and (vals is distinct from snap or d2 is distinct from s2),
@@ -106,7 +109,7 @@ begin
 end $$;
 
 -- Draft only. Structure is enforced by the column checks (22023); text content is checked at publish (field errors).
-create function public.save_coach_page_v2(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+create or replace function public.save_coach_page_v2(p jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
 declare new_slug text;
 begin
   if not coach_private.caller_email_verified() then raise exception 'Verify your email first' using errcode = '42501'; end if;
@@ -139,7 +142,7 @@ begin
 end $$;
 
 -- 8.07: tick a batch for the page, with optional seats. Owner of the batch's academy only.
-create function public.set_batch_on_page(p_batch uuid, p_show boolean, p_seats integer) returns void language plpgsql security definer set search_path = '' as $$
+create or replace function public.set_batch_on_page(p_batch uuid, p_show boolean, p_seats integer) returns void language plpgsql security definer set search_path = '' as $$
 begin
   if not coach_private.caller_email_verified() or not exists (select 1 from public.batches b join public.academies a on a.id = b.academy_id where b.id = p_batch and a.owner_id = auth.uid()) then
     raise exception 'Not allowed' using errcode = '42501'; end if;
@@ -150,14 +153,14 @@ begin
 end $$;
 
 -- D-V4P-13: the coach's own photo, only with the explicit "no children in this photo" confirmation; draft only (publish copies it).
-create function public.set_coach_page_photo(p_path text, p_no_children boolean) returns jsonb language plpgsql security definer set search_path = '' as $$
+create or replace function public.set_coach_page_photo(p_path text, p_no_children boolean) returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
   if not coach_private.caller_email_verified() then raise exception 'Verify your email first' using errcode = '42501'; end if;
   if p_path is null then
     update public.coach_pages set photo_path = null, photo_confirmed_at = null, updated_at = now() where user_id = auth.uid();
   else
     if not coalesce(p_no_children, false) then raise exception 'Confirm there are no children in this photo' using errcode = '22023'; end if;
-    if p_path !~ ('^' || auth.uid()::text || '/[A-Za-z0-9_-]{1,60}\.(jpg|jpeg|png|webp)$') then raise exception 'Invalid photo' using errcode = '22023'; end if;
+    if p_path !~ ('^' || coalesce((select photo_key::text from public.coach_pages where user_id = auth.uid()), '-') || '/[A-Za-z0-9_-]{1,60}\.(jpg|jpeg|png|webp)$') then raise exception 'Invalid photo' using errcode = '22023'; end if;
     update public.coach_pages set photo_path = p_path, photo_confirmed_at = now(), updated_at = now() where user_id = auth.uid();
   end if;
   if not found then raise exception 'Save a page first' using errcode = '22023'; end if;
@@ -178,7 +181,7 @@ do $chk$ begin
   if (select md5(prosrc) from pg_proc where oid = 'coach_private.page_field_errors(jsonb, text[])'::regprocedure) is distinct from '430db8be51d508c013e39e86336b51cb' then
     raise exception '202612141829_coach_page_v2_a: body of coach_private.page_field_errors differs from the reviewed file (transcription error); nothing applied';
   end if;
-  if (select md5(prosrc) from pg_proc where oid = 'public.get_my_coach_page()'::regprocedure) is distinct from '024ace5d9f029b5ed82cade83c66aeca' then
+  if (select md5(prosrc) from pg_proc where oid = 'public.get_my_coach_page()'::regprocedure) is distinct from 'cd7e54bf51981523a34ad7c9d1a98537' then
     raise exception '202612141829_coach_page_v2_a: body of public.get_my_coach_page differs from the reviewed file (transcription error); nothing applied';
   end if;
   if (select md5(prosrc) from pg_proc where oid = 'public.save_coach_page_v2(jsonb)'::regprocedure) is distinct from '100c6b85896dd91fc473001bc3cc2649' then
@@ -187,7 +190,7 @@ do $chk$ begin
   if (select md5(prosrc) from pg_proc where oid = 'public.set_batch_on_page(uuid, boolean, integer)'::regprocedure) is distinct from '95fba19b9c02915ef97bd2959cef2533' then
     raise exception '202612141829_coach_page_v2_a: body of public.set_batch_on_page differs from the reviewed file (transcription error); nothing applied';
   end if;
-  if (select md5(prosrc) from pg_proc where oid = 'public.set_coach_page_photo(text, boolean)'::regprocedure) is distinct from '1e3b13bc65dcba2f92be0cbb312fa75b' then
+  if (select md5(prosrc) from pg_proc where oid = 'public.set_coach_page_photo(text, boolean)'::regprocedure) is distinct from '2b748fdabc6fb94c3e181012cff30907' then
     raise exception '202612141829_coach_page_v2_a: body of public.set_coach_page_photo differs from the reviewed file (transcription error); nothing applied';
   end if;
 end $chk$;

@@ -405,8 +405,10 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 // New (W3.0): publish(client): Promise<{ ok: true; version: number } | { ok: false; fieldErrors: Record<string, string> }>  // all-or-nothing
 // New (W3.0): validatePublic(text: string, ctx: { learnerTokens: string[]; coachIdentity: string }): string | null  // one validator, every public field
 // W3.1 (src/coachpage/pageV2.ts): slugError(slug, roster), validatePageV2(v2, roster, v1?) → { field: message }, flattenV2, pageSections, refFromPath, pageHead
-// W3.1 (src/coachpage/service.ts): savePageV2, setBatchOnPage(batch, show, seats), setPagePhoto(path, noChildren), loadPublicPageV2(ref)
-// W3.1 (RPC): save_coach_page_v2(jsonb), set_batch_on_page(uuid, boolean, int), set_coach_page_photo(text, boolean); anon: public_coach_page_v2(token or slug)
+// W3.1 (src/coachpage/service.ts): savePageV2, setBatchOnPage(batch, show, seats), setPagePhoto(path, noChildren), uploadPagePhoto(stripped, noChildren), photoUrl(path) (signed), loadPublicPageV2(ref)
+// W3.1 (src/coachpage/pageV2.ts): slugNamesLearner(slug, roster) (fused and look-alike names; server coach_private.slug_names_learner)
+// W3.1 (RPC): save_coach_page_v2(jsonb), set_batch_on_page(uuid, boolean, int), set_coach_page_photo(text, boolean); anon: public_coach_page_v2(token or slug) (no token in the payload),
+//   get_page_batches_by_ref, submit_visitor_request_by_ref, submit_visitor_request_v2_by_ref, coach_photo_published
 ```
 4. **Consumers**: guests (public page), Content & Knowledge (31, FAQ answers from published fields), Creative (22), Sharing (23), Trial & Admissions (8).
 5. **Code**: `src/coachpage/*`, `src/provider/listing.ts`, `src/provider/ListingScreen.tsx`.

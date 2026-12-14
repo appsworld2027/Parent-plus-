@@ -3,7 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../src/auth/client', () => ({ supabase: null }));
-import { PublicViewV2, publicRefFromPath } from '../../../src/coachpage/PublicCoachPage';
+import { PublicViewV2, publicRefFromPath, refClient } from '../../../src/coachpage/PublicCoachPage';
 import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
 import { ACCENTS } from '../../../src/identity';
 // react-native-web writes colours as rgba(r,g,b,1.00).
@@ -15,7 +15,7 @@ const base: PublicPageV2 = { coach_name: 'Fictional Coach', activity: 'Clay mode
 const full: PublicPageV2 = { ...base, theme_key: 'mint', experience: 'Teaching clay since 2019', qualifications: 'BFA in sculpture', philosophy: 'Play first, skills follow.',
   teaching_modes: ['offline', 'home'], programmes: [{ name: 'Clay basics', outcomes: ['Pinch pots', 'Coil shapes'] }], contact_channels: ['whatsapp'],
   timings: [{ label: 'Fictional Pots', day: 'Sat', time: '10:00', minutes: 60, seats: null }, { label: 'Class group', day: 'Sun', time: '17:30', minutes: 45, seats: 2 }] };
-const render = (p: PublicPageV2 | null) => renderToStaticMarkup(<PublicViewV2 state={{ page: p }} requestRef={"a".repeat(64)} />);
+const render = (p: PublicPageV2 | null) => renderToStaticMarkup(<PublicViewV2 state={{ page: p }} pageRef={{ kind: "slug", ref: "fictional-clay" }} />);
 
 describe('W3.2 public page v2', () => {
   it('10.01 / 8.05 a minimal page shows the coach, activity, about and the request; empty sections are hidden', () => {
@@ -48,5 +48,14 @@ describe('W3.2 public page v2', () => {
     expect(publicRefFromPath('/c/fictional-clay', 'off')).toBeNull();
     expect(publicRefFromPath('/c/fictional-clay', 'on')).toEqual({ kind: 'slug', ref: 'fictional-clay' });
     expect(publicRefFromPath('/parent', 'on')).toBeNull();
+  });
+  it('P137 LOW: the request form calls the by-ref functions with the slug, never a token', async () => {
+    const calls: [string, unknown][] = [];
+    const c = refClient({ rpc: async (name: string, args?: Record<string, unknown>) => { calls.push([name, args]); return { data: [], error: null }; } });
+    await c.rpc('get_shared_page_batches', { p_token: 'fictional-clay' });
+    await c.rpc('submit_visitor_request', { p_token: 'fictional-clay', child_in: 'Fictional Child', phone_in: '9876543210', note_in: '' });
+    await c.rpc('submit_visitor_request_v2', { p_token: 'fictional-clay', batch_in: 'b', kind_in: 'trial', child_in: 'c', age_in: 6, parent_in: 'p', phone_in: '9876543210', note_in: '' });
+    expect(calls.map(x => x[0])).toEqual(['get_page_batches_by_ref', 'submit_visitor_request_by_ref', 'submit_visitor_request_v2_by_ref']);
+    for (const [, a] of calls) { expect(a).toHaveProperty('p_ref', 'fictional-clay'); expect(a).not.toHaveProperty('p_token'); }
   });
 });

@@ -9,6 +9,8 @@ import type { PublicPage } from './page';
 import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
 import { loadPublicPageV2, loadSharedPage } from './service';
 import { VisitorForm } from '../visitors/VisitorForm';
+import type { RpcLike } from '../visitors/rules';
+import { supabase } from '../auth/client';
 // Opened from a coach's link (/c/<token>, or /c/<slug> with V4+ on). No sign-in. Unknown, switched-off and failed loads show the same plain message.
 export const tokenFromPath = (path: string) => /^\/c\/([A-Za-z0-9]{64})\/?$/.exec(path)?.[1] ?? null;
 // D-V4P-03: a token link always works (V4); a readable slug is served only with the V4+ flag on (personalisedSpace, env), so V4 stays unchanged.
@@ -45,19 +47,25 @@ function applyHead(h: PageHead) {
   meta('name', 'robots', h.robots); meta('name', 'description', h.description);
   for (const [k, v] of Object.entries(h.og)) meta('property', k, v);
 }
+// P137 LOW: the V4+ page never receives the unlisted token. The V4 visitor form is reused with a client that sends the page ref
+// (slug or token) to the by-ref functions (supabase/candidates/202612141829_coach_page_v2_c.sql).
+const BY_REF: Record<string, string> = { get_shared_page_batches: 'get_page_batches_by_ref', submit_visitor_request: 'submit_visitor_request_by_ref', submit_visitor_request_v2: 'submit_visitor_request_v2_by_ref' };
+export function refClient(base: RpcLike): RpcLike {
+  return { rpc: (name, args) => { const to = BY_REF[name]; if (!to) return base.rpc(name, args); const { p_token, ...rest } = args ?? {}; return base.rpc(to, { p_ref: p_token, ...rest }); } };
+}
 function PublicCoachPageV2({ pageRef }: { pageRef: PageRef }) {
-  const [state, setState] = useState<{ page: PublicPageV2 | null; requestRef?: string } | 'loading' | 'error'>('loading');
+  const [state, setState] = useState<{ page: PublicPageV2 | null } | 'loading' | 'error'>('loading');
   useEffect(() => {
     let alive = true;
-    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState(r ? { page: r.page, requestRef: r.requestRef } : { page: null }); applyHead(pageHead(r?.page ?? null, pageRef.kind)); })
+    loadPublicPageV2(pageRef).then(r => { if (!alive) return; setState({ page: r }); applyHead(pageHead(r, pageRef.kind)); })
       .catch(() => { if (alive) { setState('error'); applyHead(pageHead(null, pageRef.kind)); } });
     return () => { alive = false; };
   }, [pageRef.kind, pageRef.ref]);
-  return <PublicViewV2 state={state} requestRef={state !== 'loading' && state !== 'error' ? state.requestRef : undefined} />;
+  return <PublicViewV2 state={state} pageRef={pageRef} />;
 }
 // W3.2 V4+ public page: coach theme (2.09: one source, the persona theme copied into the snapshot), illustration or the coach's own photo,
 // about, optional experience (hidden when empty), programmes, live class times, teaching mode, the in-app request and optional channels.
-export function PublicViewV2({ state, requestRef }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; requestRef?: string }) {
+export function PublicViewV2({ state, pageRef }: { state: { page: PublicPageV2 | null } | 'loading' | 'error'; pageRef?: PageRef }) {
   if (state === 'loading' || state === 'error' || !state.page) return <PublicView state={state === 'loading' || state === 'error' ? state : { page: null }} />;
   const p = state.page, theme = themeFor(p.theme_key ? { themeKey: p.theme_key } : null), sections = pageSections(p);
   const accent = { color: theme.accent }, rule = { borderColor: theme.accent };
@@ -72,7 +80,7 @@ export function PublicViewV2({ state, requestRef }: { state: { page: PublicPageV
     {sections.includes('timings') && <Section title="Class times" color={theme.accent}>{p.timings.map((t, i) => <View key={i} style={s.item}><Text style={s.itemTitle}>{t.label}</Text>
       <Text style={s.hint}>{t.day} {t.time} · {t.minutes} min</Text>{t.seats !== null && <Text style={s.hint}>{t.seats} seats open</Text>}</View>)}</Section>}
     {sections.includes('mode') && <Section title="How I teach" color={theme.accent}><Text style={s.body}>{p.teaching_modes.map(m => MODE_LABELS[m]).join(' · ')}</Text></Section>}
-    {!!requestRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={requestRef} /></Section>}
+    {!!pageRef && <Section title="Express interest" color={theme.accent}><VisitorForm token={pageRef.ref} client={supabase ? refClient(supabase as unknown as RpcLike) : null} /></Section>}
     {sections.includes('channels') && <Text style={s.hint}>Also reachable by: {p.contact_channels.map(ch => CHANNEL_LABELS[ch]).join(', ')}. Send a request above and say which you prefer.</Text>}
   </View></ScrollView>;
 }

@@ -59,6 +59,8 @@ export const BLOCKED: [string, Kind][] = [
   // L5b claim gaps (P137, L9): "best in <place>", awards, "leading"/"renowned" tutor, counts taught.
   ['Best in city for clay', 'claim'], ['The best in Bengaluru', 'claim'], ['Award-winning coach', 'claim'], ['award winning art classes', 'claim'],
   ["India's leading tutor", 'claim'], ['India’s leading tutor', 'claim'], ['A renowned drawing teacher', 'claim'], ['500 students taught', 'claim'], ['Taught five hundred kids', 'claim'],
+  // P137 review of #488 (M3): counts with "more than", "so far", "in a year".
+  ['more than 500 students', 'claim'], ['300 students so far', 'claim'], ['500 children in a year', 'claim'], ['Over 200 kids every year', 'claim'],
   // P126 round 3 (HIGH): invisible characters, marks, Cherokee and small capitals inside a name.
   ['Kab\ufe0fir made a pot', 'child'], ['Kab\u{e0020}ir made a pot', 'child'], ['Kab\u180bir made a pot', 'child'], ['Kab\u3164ir made a pot', 'child'],
   ['Kab\u093cir made a pot', 'child'], ['Kab\u064bir made a pot', 'child'], ['\u13e6abir made a pot', 'child'], ['\u1d0b\u1d00\u0299\u026a\u0280 made a pot', 'child'],
@@ -96,6 +98,8 @@ export function mixedCorpus(): string[] {
   return out;
 }
 export const ALLOWED: string[] = [
+  // P137 (M3): limits on group size stay honest.
+  'No more than 6 children per batch', 'Not more than 8 kids in a class', 'At most 5 learners in a group',
   // L5b claim gaps: honest wording that must still pass.
   'Do your best in every class', 'Children try their best in each game', 'Leading the warm-up together', 'Learners take turns leading the song', 'We draw what we win at the fair', 'Rewards for effort, not prizes',
   // L5b: group sizes and age ranges are not counts of learners.

@@ -36,15 +36,33 @@ export async function loadChildNames(): Promise<string[]> {
 }
 export const sharedUrl = (token: string) => `${globalThis.location?.origin ?? ''}/c/${token}`;
 // W3.1 page v2 (supabase/candidates/202612141829_coach_page_v2_a.sql and _b.sql). Draft only; publish() above validates and copies every field.
-export type PublicPageV2Payload = Omit<PublicPageV2, 'photo_url'> & { photo_path: string | null; request_ref: string };
+export type PublicPageV2Payload = Omit<PublicPageV2, 'photo_url'> & { photo_path: string | null };
 export const savePageV2 = async (v: PageV2Values) => rpc<Mine & { v2: PageV2Values }>('save_coach_page_v2', { p: v });
 export const setBatchOnPage = (batch: string, show: boolean, seats: number | null) => rpc<void>('set_batch_on_page', { p_batch: batch, p_show: show, p_seats: seats });
-// D-V4P-13: the coach's own photo; the server refuses it without the "no children in this photo" confirmation. L9 owns the upload UI.
+// D-V4P-13: the coach's own photo; the server refuses it without the "no children in this photo" confirmation or outside the coach's opaque
+// folder (get_my_coach_page.photo_folder, never the auth id). L9 owns the picker and strips EXIF/GPS (#489 preparePhoto) before calling
+// uploadPagePhoto; the server cannot read image metadata, so that strip is the control (residual risk in #488).
 export const setPagePhoto = (path: string | null, noChildren: boolean) => rpc<Mine>('set_coach_page_photo', { p_path: path, p_no_children: noChildren });
-export const photoUrl = (path: string | null) => (path && supabase ? supabase.storage.from('coach-photos').getPublicUrl(path).data.publicUrl : null);
-export async function loadPublicPageV2(ref: PageRef): Promise<{ page: PublicPageV2; requestRef: string } | null> {
+export type StrippedPhoto = { bytes: Uint8Array; mime: 'image/jpeg' | 'image/png' | 'image/webp'; ext: 'jpg' | 'png' | 'webp' };
+export async function uploadPagePhoto(photo: StrippedPhoto, noChildren: boolean): Promise<Mine> {
+  if (!supabase) throw new Error('Client unavailable');
+  if (!noChildren) throw new Error('Confirm there are no children in this photo');
+  const folder = (await rpc<{ photo_folder?: string }>('get_my_coach_page')).photo_folder;
+  if (!folder) throw new Error('Save a page first');
+  const path = `${folder}/${(globalThis.crypto?.randomUUID?.() ?? `${Date.now()}`).replace(/[^A-Za-z0-9_-]/g, '')}.${photo.ext}`;
+  const up = await supabase.storage.from('coach-photos').upload(path, photo.bytes, { contentType: photo.mime, upsert: false });
+  if (up.error) throw up.error;
+  return setPagePhoto(path, true);
+}
+// P137 M1: the bucket is private; a guest gets a short-lived signed URL, which storage grants only for the published photo of a shared page.
+export async function photoUrl(path: string | null): Promise<string | null> {
+  if (!path || !supabase) return null;
+  const r = await supabase.storage.from('coach-photos').createSignedUrl(path, 3600);
+  return r.error ? null : r.data?.signedUrl ?? null;
+}
+export async function loadPublicPageV2(ref: PageRef): Promise<PublicPageV2 | null> {
   const p = await rpc<PublicPageV2Payload | null>('public_coach_page_v2', { p_ref: ref.ref });
   if (!p) return null;
-  const { photo_path, request_ref, ...rest } = p;
-  return { page: { ...rest, photo_url: photoUrl(photo_path) }, requestRef: request_ref };
+  const { photo_path, ...rest } = p;
+  return { ...rest, photo_url: await photoUrl(photo_path) };
 }
