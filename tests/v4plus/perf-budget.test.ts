@@ -13,7 +13,7 @@
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
-import { ask as faqAsk, FAQ_INTENTS } from '../../src/faq';
+import { ask as faqAsk, draftErrors as faqDraftErrors, FAQ_INTENTS } from '../../src/faq';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
@@ -90,6 +90,8 @@ const cases: [string, () => unknown][] = [
   // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
   // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
   ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
+  // W3.3 slice 2 (lane L8): editor pre-check, the page validator over three answers at the 300-character limit.
+  ['FAQ editor draftErrors (3 answers × 300 chars)', () => faqDraftErrors({ fees: 'Fictional 1500 per month, paid at the start. '.repeat(8).slice(0, 300), seats: 'Ask about seats in the evening batch. '.repeat(9).slice(0, 300), bring: 'A pencil, an eraser and an apron. '.repeat(10).slice(0, 300) })],
   // L6 (W4): Growth Engine and teaching continuity.
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],

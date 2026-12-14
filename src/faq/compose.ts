@@ -1,7 +1,7 @@
 // 10.06 Answer composer and 10.07 missing information. Pure templates filled ONLY from the published facts it is given
 // (MODULE-CONTRACTS 5.2): no draft, no live profile, no invented value. Contact always routes to the in-app "Express interest".
 import { matchIntent } from './match';
-import type { EditableIntent, FaqAnswer, FaqChip, FaqFacts, Intent, SharedPageRow } from './types';
+import { EDITABLE_INTENTS, type EditableIntent, type FaqAnswer, type FaqChip, type FaqFacts, type Intent, type SharedPageRow } from './types';
 
 export const UNKNOWN_TEXT = 'I don’t have that information – ask the coach using “Ask the coach” below.';
 export const NOT_PUBLISHED_TEXT = 'This page is not published right now. Please check again later.';
@@ -51,13 +51,15 @@ export function answer(intent: Intent | null, f: FaqFacts): FaqAnswer {
 
 export const ask = (question: string, facts: FaqFacts): FaqAnswer => answer(matchIntent(question), facts);
 
-// Facts from the guest RPC row (whitelisted published fields only). Unknown keys are ignored; null = not published.
-export function fromSharedPage(row: SharedPageRow): FaqFacts {
+// Facts from the guest RPC rows (whitelisted published fields only): get_shared_coach_page and, optionally, get_shared_coach_faq
+// (published custom answers, 10.08). Unknown keys and non-editable intents are ignored; null row = not published.
+export function fromSharedPage(row: SharedPageRow, publishedAnswers?: Partial<Record<string, string>> | null): FaqFacts {
   if (!row) return { published: false, coachName: '', subjects: [] };
   const f: FaqFacts = { published: true, coachName: val(row.coach_name), subjects: [val(row.activity)].filter(Boolean) };
   if (val(row.age_group)) f.ageGroup = val(row.age_group);
   if (val(row.area)) f.area = val(row.area);
   if (val(row.price_note)) f.feeNote = val(row.price_note);
   f.answers = {};
+  for (const k of EDITABLE_INTENTS) { const v = val(publishedAnswers?.[k]); if (v) f.answers[k] = v; }
   return f;
 }

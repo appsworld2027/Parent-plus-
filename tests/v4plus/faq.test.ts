@@ -208,6 +208,13 @@ describe('fromSharedPage: facts from the guest RPC (get_shared_coach_page) only'
     expect(f).toEqual({ published: true, coachName: 'Ananya', subjects: ['Drawing'], ageGroup: '5-9', area: 'Indiranagar', feeNote: '₹1,500 a month', answers: {} });
     expect(fromSharedPage(null).published).toBe(false);
   });
+  it('10.08: takes the published custom answers from get_shared_coach_faq (editable intents only, blanks dropped)', () => {
+    const row = { coach_name: 'Ananya', activity: 'Drawing', about: '', age_group: '', area: '', price_note: '₹1,500 a month' };
+    const f = fromSharedPage(row, { fees: 'Fees after a short call.', seats: '  ', contact: 'Call 98450 12345' } as never);
+    expect(f.answers).toEqual({ fees: 'Fees after a short call.' });
+    expect(answer('fees', f).text).toBe('Fees after a short call.');
+    expect(fromSharedPage(row, null).answers).toEqual({});
+  });
   it('ignores any field the guest RPC does not whitelist', () => {
     const f = fromSharedPage({ coach_name: 'Ananya', activity: 'Drawing', about: '', age_group: '', area: '', price_note: '', phone: '9845012345', draft_about: 'x' } as never);
     expect(JSON.stringify(f)).not.toContain('9845012345');
