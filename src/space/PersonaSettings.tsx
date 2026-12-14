@@ -6,7 +6,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
-import { getPack, type AccentKey, type PackCode } from '../curriculum';
+import { getPack, PACK_MANIFESTS, type AccentKey, type PackCode } from '../curriculum';
 import { themeFor, themePreview } from '../identity';
 import {
   COACH_TYPE_LABELS, COACH_TYPE_NOTES, DECLARED_COACH_TYPES, loadPersona, prefersOriginalLook, resetAllPersona, resetPersona,
@@ -20,7 +20,8 @@ const THEME_NAMES: Record<AccentKey, string> = { peach: 'Peach', lavender: 'Lave
 const THEME_ORDER: AccentKey[] = ['peach', 'lavender', 'mint', 'gold', 'rose', 'sky'];
 const STYLE_LABEL: Record<AvatarStyle, string> = { female: 'Female', male: 'Male', neutral: 'Neutral' };
 const STYLE_ORDER: AvatarStyle[] = ['female', 'male', 'neutral'];
-const SUBJECT: Record<PackCode, string> = { drawing: 'Drawing', phonetics: 'Phonetics', gymnastics: 'Gymnastics', general: 'General coaching' };
+// Subject labels come from the pack manifests (W5 wiring, lane L7): every PackCode has one; general keeps its V4+ wording.
+const SUBJECT = Object.fromEntries(Object.values(PACK_MANIFESTS).map(m => [m.code, m.code === 'general' ? 'General coaching' : m.label])) as Record<PackCode, string>;
 const themeName = (k: AccentKey) => THEME_NAMES[k].replace(' (V4 default)', '');
 
 type Props = { client: PersonaClient; userId: string; base: Omit<PersonaInput, 'overrides'>; onBack?: () => void };

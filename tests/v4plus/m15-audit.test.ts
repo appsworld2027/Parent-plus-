@@ -103,6 +103,13 @@ describe('15.02 Attendance-ready sessions: attendance is prepared for upcoming c
   it('a roster change after opening the class asks for review instead of silently saving', () => {
     expect(rosterReview(['k1', 'k2'], ['k1', 'k2', 'k4'])).toEqual({ added: ['k4'], removed: [], needsReview: true });
   });
+  it('Today’s classes arrive in start-time order: every class_sessions read in loadClasses orders by starts_at (P126 follow-up)', () => {
+    const service = src('src/classes/service.ts');
+    const body = service.slice(service.indexOf('export async function loadClasses'), service.indexOf('\n}\n', service.indexOf('export async function loadClasses')));
+    const reads = body.split('\n').filter(line => line.includes("from('class_sessions')"));
+    expect(reads.length).toBeGreaterThanOrEqual(3);
+    for (const read of reads) expect(read).toContain(".order('starts_at')");
+  });
   it('Today lists each active class with a Start class / Open attendance button (TodayClasses source)', () => {
     const card = src('src/classes/TodayClasses.tsx');
     expect(card).toContain("session.attendance_revision>0?'Open attendance':'Start class'");
@@ -149,6 +156,11 @@ describe('15.06 Monthly reporting workspace: reports organise themselves as real
     { status: 'present', starts_at: '2026-12-02T10:30:00Z' }, { status: 'late', starts_at: '2026-12-09T10:30:00Z' },
     { status: 'absent', starts_at: '2026-12-16T10:30:00Z' }, { status: 'present', starts_at: '2026-11-25T10:30:00Z' },
   ];
+  it('reachable: Students → an active child’s profile shows the monthly report card, which builds on monthlyReport (P126 follow-up)', () => {
+    expect(src('src/roster/RosterScreen.tsx')).toMatch(/\{!profile\.archived_at && <MonthlyReportCard [^>]*student=\{profile\.id\}/);
+    expect(src('src/reports/MonthlyReportCard.tsx')).toMatch(/\bmonthlyReport\(/);
+    expect(src('App.tsx')).toMatch(/navigate\('Students'\)/);
+  });
   it('an empty month says nothing was recorded; it never invents progress', () => {
     const r = monthlyReport('Fictional Art Studio', 'Fictional Ria', '2027-01', tz, marks, []);
     expect(r.empty).toBe(true); expect(r.text).toContain('Nothing was recorded this month.');
