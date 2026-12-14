@@ -94,4 +94,9 @@ AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS 
 | V4P-W3.0-08 | a batch named after a learner | guest opens the page | the batch shows as "Class group" | coach-page-snapshot-db.test.ts |
 | V4P-W3.0-09 | one group note for two children, approved for child A only | each parent reads the feed | A's parent sees it on A; B's parent sees nothing | coach-page-snapshot-db.test.ts |
 | V4P-W3.0-10 | a shared page | coach taps "Save changes" | draft saved, then the validated publish; if refused, draft kept, parents keep the last version, field errors shown | coachpage-service.test.ts |
+| V4P-W3.0-11 | a phone number in any of the 75 non-ASCII decimal-digit scripts (Gujarati, Malayalam, Gurmukhi, Odia…) | publish | refused on the server and in the form; the same verdict on both sides | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-12 | a learner name as a possessive without apostrophe, with accents, lookalike letters, or dotted letters (Kabirs, Kábir, Kɑbir, A.a.r.a.v); a Devanagari name | publish | refused; a longer word that only starts with the name passes | coachpage-parity-db.test.ts |
+| V4P-W3.0-13 | the prototype's full must-block and must-pass lists, the fixed table and 400 generated mixes | validate on both sides | same verdict (kind) on server and client | coachpage-parity-db.test.ts |
+| V4P-W3.0-14 | a mobile number cut across two fields (98765 in About, 43210 in the price note) | publish or save in the form | both fields refused as contact | coachpage-parity-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-15 | fields removed by the roster re-check | coach opens the page card | "Removed from your page" lists each field label with its reason; absent when none | tests/component/coachpage-removed.test.tsx |
 

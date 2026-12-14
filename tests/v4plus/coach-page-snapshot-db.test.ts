@@ -89,6 +89,15 @@ describe('8.12 / 16.09 publish runs the server validator, all-or-nothing, with f
     expect((await bad(1, 'Weekend clay classes for young children, near Sharma Sweets.')).field_errors).toHaveProperty('about');
     expect((await bad(0, 'Clay near Lotus Mall')).field_errors).toEqual({ activity: 'Keep it to your area or city: no house or flat number, street, road, landmark or PIN code.' });
   });
+  it('P126 HIGH 1 repro: a phone number in Gujarati digits (About) or Malayalam digits (price note) is refused at publish', async () => {
+    const token = await tokenOf(coach); const before = await guest(token);
+    expect((await bad(1, 'Weekend clay classes. Call \u0aef\u0aee\u0aed\u0aec\u0aeb\u0aea\u0ae9\u0ae8\u0ae7\u0ae6 for details')).field_errors).toHaveProperty('about');
+    expect((await bad(4, 'ask on \u0d6f\u0d6e\u0d6d\u0d6c\u0d6b\u0d6a\u0d69\u0d68\u0d67\u0d66')).field_errors).toHaveProperty('price_note');
+    expect(await guest(token)).toEqual(before);
+  });
+  it('P126 HIGH 2 repro: "Kabirs first painting" (possessive, no apostrophe) is refused at publish', async () => {
+    expect((await bad(1, 'Weekend clay classes: Kabirs first painting is on the wall.')).field_errors).toEqual({ about: 'Do not name children on anything parents or the public see.' });
+  });
   it('several failing fields are all reported at once', async () => {
     await as(coach); expect((await save(['Best clay teacher', 'Weekend classes, Kabir loves them, guaranteed results.', good[2], good[3], good[4]])).error).toBe('');
     expect(Object.keys((await publish()).field_errors).sort()).toEqual(['about', 'activity']);
