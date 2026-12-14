@@ -19,7 +19,8 @@ import { V4_THEME } from '../../src/identity';
 import { ASSET_KINDS, qrMatrix, qrPng, renderAsset } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
-import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import { publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
@@ -41,6 +42,7 @@ const history: IdeaHistory = Array.from({ length: 60 }, (_, i) => ({ id: `idea-$
 const drawing = getPack('drawing');
 const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
+const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
   for (let i = 0; i < 2; i++) fn();
@@ -80,6 +82,12 @@ const cases: [string, () => unknown][] = [
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
+  // L6 (W4): Growth Engine and teaching continuity.
+  ['free windows (6.01)', () => freeWindows(schedule)],
+  ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
+  ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
+  ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
   // W3.4/W3.5 (lane L9): Creative & Asset Engine. All six templates (three carry the page QR), the QR matrix, and a QR PNG.
   ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME))],
   ['creative: QR matrix', () => qrMatrix('https://coachplus.in/c/k7Qp2xVb9')],
