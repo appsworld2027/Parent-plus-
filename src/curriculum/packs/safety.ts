@@ -9,6 +9,8 @@ export type SafetyRule = { match: RegExp; label: string; minAge: number; require
 const r = (match: RegExp, label: string, minAge: number, requires: string[], alternative: string): SafetyRule => ({ match, label, minAge, requires, alternative });
 const INVERTED = r(/cartwheel|headstand|handstand|somersault|backflip|\bflips?\b|vault|\brings\b/i, 'Inverted and flight skills (cartwheels, handstands, flips, vaults, rings)', 8, ['mats', 'spotter (second adult)'], 'Floor-level shape practice');
 
+const SKATE_KIT = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
+
 // Keys: 'pack:<code>' for a subject's own content; otherwise a specialisation label from the pack manifest (lower case).
 export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'pack:gymnastics': [INVERTED, r(/\broll|\blanding/i, 'Rolls and landings', 5, ['mats'], 'Rocking shapes on the floor'), r(/station/i, 'Practice stations', 5, ['mats'], 'Floor-level shape practice')],
@@ -20,6 +22,19 @@ export const SAFETY_RULES: Record<string, SafetyRule[]> = {
   'grassroots football': [r(/small-sided/i, 'Small-sided games', 5, ['soft ball', 'small goal'], 'Passing in pairs')],
   'goalkeeping': [r(/\bdiv/i, 'Diving', 8, ['mats', 'goalkeeper gloves'], 'Ready stance and side steps'), r(/catch|collection/i, 'Catching', 5, ['soft ball'], 'Ready stance and footwork')],
   'futsal': [r(/small spaces|mini game/i, 'Mini games', 6, ['soft ball', 'small goal'], 'Passing in a square')],
+  // W5 packs 2 (high-risk). Skating: any skating needs age 5+, skates and the full protective kit; falling practice needs mats too.
+  'pack:skating': [r(/\bskat|\bglid|wheels|rollerblad/i, 'Skating', 5, SKATE_KIT, 'Balance and posture practice in shoes'),
+    r(/\bfall/i, 'Falling safely', 5, ['mats', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'], 'Bend the knees and touch the floor in shoes'),
+    r(/backward/i, 'Skating backwards', 7, SKATE_KIT, 'Forward glides on flat ground'),
+    r(/speed|\brac(e|ing)\b|downhill|slope/i, 'Speed and slopes', 8, SKATE_KIT, 'Slow glides on flat ground'),
+    r(/\bjump|ramp|trick|\bspin|stairs?\b|kerb|curb/i, 'Jumps, ramps, tricks and spins', 10, [...SKATE_KIT, 'spotter (second adult)'], 'Glide and stop on flat ground')],
+  // Martial arts: techniques into the air 6+ on mats; throws 12+ with a spotter; sparring or contact 12+ with pads and a mouth
+  // guard; head contact is never offered to children (minimum age above every age band).
+  'pack:martial_arts': [r(/\bkick|\bpunch|\bstrike|\bblock(s|ing)?\b|\bchop/i, 'Kicks, punches and strikes', 6, ['mats'], 'Stance and balance shapes'),
+    r(/break ?fall|ukemi|\bfall|\broll/i, 'Breakfalls and rolls', 6, ['mats'], 'Stance and balance shapes'),
+    r(/\bthrow|takedown|\bsweep|grappl|wrestl/i, 'Throws and takedowns', 12, ['mats', 'spotter (second adult)'], 'Balance and stance pairs without contact'),
+    r(/\bspar|kumite|contact|free fight|\bfight/i, 'Sparring and contact', 12, ['mats', 'protective pads', 'mouth guard'], 'Shadow techniques in the air'),
+    r(/(kick|strike|punch|contact)\w* (to|at) the (head|face)|head contact|head kick/i, 'Head contact', 99, ['mats', 'protective pads', 'mouth guard', 'headguard'], 'Body-level target pads')],
   'pack:dance': [INVERTED, r(/routine/i, 'Routine', 6, ['music player'], 'Two-step pattern on the spot')],
   'bharatanatyam': [r(/araimandi/i, 'Araimandi holds', 6, ['music player'], 'Standing tall posture')],
   'kathak': [r(/chakkar|spin/i, 'Chakkars (spins)', 7, ['music player'], 'Slow turns on the spot')],

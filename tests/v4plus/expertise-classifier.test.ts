@@ -60,7 +60,7 @@ describe('classifyExpertise on the labelled set', () => {
   });
   it.each(['Martial arts', 'Language arts', 'Art of Living yoga', 'Brain gym'])('"%s" is not drawing or gymnastics (review defect 2)', text => {
     // Since the W5 wiring (lane L7) yoga is a subject of its own, so "Art of Living yoga" is yoga; the others stay general.
-    expect(classifyExpertise(text).code).toBe(text.endsWith('yoga') ? 'yoga' : 'general');
+    expect(classifyExpertise(text).code).toBe(text.endsWith('yoga') ? 'yoga' : text === 'Martial arts' ? 'martial_arts' : 'general'); // W5 packs 2: martial arts is a subject
   });
   it('the stronger signal wins when two subjects appear', () => {
     expect(classifyExpertise('Phonics and drawing combo, phonics focus, letter sounds').code).toBe('phonetics');
