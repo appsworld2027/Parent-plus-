@@ -180,3 +180,30 @@ describe('QA #463 M1 (part): the roster is required', () => {
     expect(renderAsset('card', publishedSnap(), V4_THEME, CTX).ok).toBe(true);
   });
 });
+
+describe('QA #463 M1: one shared validator (src/coachpage, #450) on every printed string', () => {
+  const card = (over: Parameters<typeof publishedSnap>[0], roster: string[] = ['Aarav Sharma']) => renderAsset('card', publishedSnap(over), V4_THEME, { ...CTX, learnerTokens: roster });
+  it('16.06 lookalike, accented, zero-width and full-width spellings of a learner name are caught', () => {
+    for (const about of ['Аarav drew a tiger', 'Áarav drew a tiger', 'Aa​rav drew a tiger', 'Ａａｒａｖ drew a tiger', 'A.A.R.A.V drew a tiger', 'Sharma’s sketch'])
+      expect(card({ about }), about).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
+  });
+  it('16.06 street addresses, flat names and PIN codes in the area fail closed', () => {
+    for (const area of ['Sector 21', 'Lotus Apartments', '5th Cross, HSR', 'Indiranagar 560038'])
+      expect(card({ area }), area).toEqual({ ok: false, reason: 'unsafe_text', field: 'area' });
+  });
+  it('16.06 claims and counts of students fail closed (about, group name)', () => {
+    expect(card({ about: 'Top rated drawing coach' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
+    expect(card({ about: 'Trusted by 200+ happy students' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
+    expect(card({ groupName: 'Little Strokes · 25 students' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'groupName' });
+    expect(card({ groupName: 'Little Strokes, five kids' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'groupName' });
+    expect(card({ groupName: 'Little Strokes 4 PM' }).ok).toBe(true);
+  });
+  it('16.06 a phone number split across two fields is caught', () => {
+    const r = card({ area: 'Indiranagar 98450', about: 'Ring 12345 for details' });
+    expect(r.ok).toBe(false);
+  });
+  it('16.06 ordinary published text still renders (no false alarm on timings, ages, fees)', () => {
+    expect(card({}).ok).toBe(true);
+    expect(renderAsset('poster', publishedSnap({ feeText: '₹1,500 a month' }), V4_THEME, { ...CTX, learnerTokens: ['Aarav Sharma'] }).ok).toBe(true);
+  });
+});

@@ -19,6 +19,10 @@ import { V4_THEME } from '../../src/identity';
 import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
+import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
+import { rankByPreference } from '../../src/experience/preferences';
+import { feedbackWorkspace } from '../../src/observations/chips';
+import { homePractice, weeklySuggestions } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
@@ -42,6 +46,9 @@ const history: IdeaHistory = Array.from({ length: 60 }, (_, i) => ({ id: `idea-$
 const drawing = getPack('drawing');
 const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
+// W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
+const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
+const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
@@ -53,6 +60,7 @@ function median(fn: () => unknown): number {
 }
 
 const cases: [string, () => unknown][] = [
+  ['public page validator (5 fields, 500 learners)', () => { const ctx = { learnerTokens: learnerTokens(roster500), coachIdentity: '' }; return pageFields.map(t => validatePublic(t, ctx)); }],
   ['persona (derivePersona)', () => derivePersona({ profileName: 'Ananya Rao', batches })],
   ['classifier ×20 batch names', () => batches.map(b => classifyExpertise(b.name))],
   ['schedule observations', () => scheduleObservations({ ...schedule, holidays })],
@@ -77,6 +85,10 @@ const cases: [string, () => unknown][] = [
   }))],
   ['avatar + activity art (4 packs × 3 styles × props)', () => ['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(code =>
     getPack(code as 'drawing').avatarProps.flatMap(prop => [activityArt({ prop, accent: '#F5C6A2' }), ...AVATAR_STYLES.map(style => avatarArt({ style, prop, accent: '#F5C6A2' }))]))],
+  // L3 (W4, P129): preference ranking, feedback workspace, home practice and weekly plan, once per batch (20 batches).
+  ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
+  ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
+    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {

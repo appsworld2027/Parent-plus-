@@ -6,7 +6,7 @@ on:
     - cron: '30 20 * * *'   # nightly, 02:00 IST
   workflow_dispatch:
   pull_request:
-    paths: ['src/**', 'App.tsx', 'supabase/**', 'qa/**', 'e2e/support/**', 'scripts/**', 'package.json', 'package-lock.json', 'playwright.config.ts']
+    paths: ['src/**', 'App.tsx', 'supabase/**', 'qa/**', 'e2e/support/**', 'scripts/**', 'package.json', 'package-lock.json', 'playwright.config.ts', '.github/workflows/qa-lab.yml']
 permissions:
   contents: read
   statuses: read
@@ -25,8 +25,15 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # v4plus/development gets no Vercel deployment by design, so this hosted-preview preflight cannot apply there.
+      # Every other base (MM/development, main, ...) keeps the full preflight unchanged.
+      - name: Hosted-preview preflight NOT RUN (base v4plus/development has no Vercel deployment by design)
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'v4plus/development'
+        run: |
+          echo "::notice title=Vercel preflight NOT RUN::Base v4plus/development has no Vercel deployment by design; only the local (browserless + local browser) lab checks run."
+          echo "Vercel preflight: **NOT RUN** (base v4plus/development has no Vercel deployment by design). Local lab checks below still run." >> "$GITHUB_STEP_SUMMARY"
       - name: Verify Vercel commit status for the exact base commit
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.base.ref != 'v4plus/development'
         env:
           GH_TOKEN: ${{ github.token }}
           QA_TARGET_SHA: ${{ github.event.pull_request.base.sha }}

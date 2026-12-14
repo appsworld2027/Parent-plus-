@@ -116,7 +116,7 @@ describe('QA #467 M1: text stays inside the A4 margins (real Helvetica widths)',
     expect(textWidthPt('AAAA', 24, true)).toBeCloseTo(4 * 722 * 24 / 1000, 2);
   });
   it('9.05 a 500-letter headline and a 60-letter closing never run past the right margin', () => {
-    const r = okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX, { headline: 'A'.repeat(500), closing: 'B'.repeat(60), intro: 'A '.repeat(300) }));
+    const r = okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX, { headline: 'A'.repeat(500), closing: 'B'.repeat(60), intro: 'AAAAAAAAAA '.repeat(60) }));
     const s = latin1(r.pdf);
     for (const l of lines(s)) if (/^[AB …\x85]+$/.test(l.text)) {
       const w = [...l.text].reduce((t, ch) => t + (AFM[ch]?.[l.bold ? 1 : 0] ?? 1000) * l.size / 1000, 0);

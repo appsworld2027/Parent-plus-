@@ -411,7 +411,7 @@ encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style,
 // TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related V4: `src/coachpage/page.ts` `shareMessage`, `looksLikeContact` (reused by the guard).
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `helvetica.ts`, `theme.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related: `src/coachpage/validate.ts` (`validatePublic`, `learnerTokens`, `crossFieldContact`, the shared W3.0 validator, reused by `guard.ts`), `src/coachpage/page.ts` `shareMessage`.
 6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/v4plus/creative-pdf.test.ts` (PDF structure and xref, A4, page count, text, guard on edits), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 
@@ -689,7 +689,7 @@ The same schedule is never stored twice: Today, the page, insights and assets al
 6. **Approval is the publish step for roadmap content**; a later subject or specialisation change needs approval again before parents see new themes.
 7. **Server-side checks are required in the build.** The prototype validator is pattern-based; its known bypasses are listed in [prototype README "Validator limits"](../../product/coach-v4plus/prototype/README.md) and become database or Edge Function checks in W3 (on save, before anything reaches a parent).
 
-Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). There is no separate published snapshot yet. BUILD-PLAN W3.0 adds it (section 7, item 1). Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
+Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). BUILD-PLAN W3.0 adds the published snapshot (candidates 202612141825 to 202612141827, NOT APPLIED until the orchestrator applies them): guests read `coach_page_snapshots` only, `publish_coach_page` runs `coach_private.public_text_error` over every field (client mirror `src/coachpage/validate.ts`, one case table `tests/v4plus/coachpage-cases.ts`), roster changes re-check the published copy, and `public_coach_page_v2` (W3.1) must read the snapshot too. Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
 
 ---
 
