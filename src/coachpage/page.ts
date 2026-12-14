@@ -1,4 +1,5 @@
 // Coach-shared page rules (contract docs/product/coach-plus-coach-page/ACCEPTANCE.md, CP-01..14).
+import { learnerTokens, validatePublic } from './validate';
 // Separate from the private C1.3 listing. Off by default, unlisted token link, area only, no children. The database enforces the same limits.
 export type PageValues = { activity: string; about: string; age_group: string; area: string; price_note: string };
 export type PageStatus = 'off' | 'shared';
@@ -36,6 +37,7 @@ export function validatePage(v: PageValues, childNames: string[]): Partial<Recor
     else if (f.key === 'area' && ADDRESS.test(text)) errors.area = 'Use your area or city only, not a street address.';
     else if (f.key !== 'area' && looksLikeContact(text)) errors[f.key] = 'Do not put an address, phone number or email on this page. Web links are not allowed either. Write ages and times in words, for example "ages 3 to 5".';
     else if (namesChild(text, childNames)) errors[f.key] = 'Do not name children on this page.';
+    else { const e = validatePublic(text, { learnerTokens: learnerTokens(childNames), coachIdentity: '' }); if (e) errors[f.key] = e.message; } // W3.0: same rules as the server publish check
   }
   return errors;
 }

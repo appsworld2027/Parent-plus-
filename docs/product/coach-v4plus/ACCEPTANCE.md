@@ -79,3 +79,19 @@ In: W0 review follow-ups; planner (11.02–11.09, 11.11), Try This (12.01, 12.03
 
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.
+
+# Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
+AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W3.0-01 | a shared page | the coach saves new text (save_coach_page) | guests still see the published version; the coach sees "unpublished changes" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-02 | a saved draft | publish | the server validator checks every field; all pass → snapshot version + 1, same link if already shared, new link if it was off | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-03 | a draft with a roster child's name, a phone number (digits or words), an email, a handle, a street address, a landmark, a PIN or a claim | publish | refused, nothing changes for guests, each failing field gets its error (all at once) | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-04 | the prototype README "Validator limits" strings | validate | each is refused (number-word misspellings, "snap" handle, spaced handle, landmark without place word, praise off the list, lookalike letters) | coachpage-cases.ts (both tests) |
+| V4P-W3.0-05 | a published page | a learner is added or renamed so published text names them | that field is removed from the guest view and listed for the coach under "Removed from your page"; a failing Activity takes the page down | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-06 | a shared page | unpublish or losing Verified | the snapshot is dropped; the link serves nothing; a shared row without a snapshot never falls back to the draft | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-07 | anon, another coach | read or write the snapshot or removal tables | refused or empty; guests get only the six whitelist keys; anon may execute only the two guest reads | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-08 | a batch named after a learner | guest opens the page | the batch shows as "Class group" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-09 | one group note for two children, approved for child A only | each parent reads the feed | A's parent sees it on A; B's parent sees nothing | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-10 | a shared page | coach taps "Save changes" | draft saved, then the validated publish; if refused, draft kept, parents keep the last version, field errors shown | coachpage-service.test.ts |
+
