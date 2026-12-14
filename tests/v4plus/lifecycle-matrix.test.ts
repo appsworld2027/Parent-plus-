@@ -46,6 +46,14 @@ describe('lifecycle × card matrix (MODULE-CONTRACTS section 6), Ananya', () => 
     expect(f.sections[0]).toMatchObject({ type: 'celebration', title: "Look what you've set up.", description: '9 classes a week. Your next-class plan, a new idea and a private page draft are waiting.' });
     expect(order(f)).toEqual(['nextClass', 'tryThis', 'roadmap', 'addStudents', 'page', 'glance', 'insight', 'insight']);
   });
+  it('QA-E2E D4: a batch with no class days yet shows the empty-schedule copy, never "ready" or "0 classes a week… plan waiting"', () => {
+    const f = feed({ sessions: [] });
+    expect(f.stage.eyebrow).not.toBe('YOUR CLASSES ARE READY');
+    expect(f.stage).toMatchObject({ kind: 'default', eyebrow: 'ADD YOUR CLASS DAYS', sub: 'Hi Ananya. Add your class days to see your next plan.' });
+    const c = f.sections.find(x => x.type === 'celebration');
+    if (c) { expect(c.description).not.toMatch(/0 classes a week|plan[^.]*waiting/); expect(c.description).toBe('Add your class days and your first plan appears here.'); }
+    expect(JSON.stringify(f)).not.toMatch(/Your classes are ready|0 classes a week/);
+  });
   it('row 4 Students only: "4 little journeys." and student starter cards', () => {
     const f = feed({ batches: [], sessions: [], persona: persona({ batches: [] }), studentCount: 4 });
     expect(f.stage).toMatchObject({ kind: 'studentsOnly', eyebrow: 'YOUR PEOPLE', title: ['4 little journeys.'], sub: 'Your students, in one place.' });
