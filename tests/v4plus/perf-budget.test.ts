@@ -22,7 +22,7 @@ import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
-import { publishedSnap } from './creative-fixtures';
+import { CTX, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -89,7 +89,7 @@ const cases: [string, () => unknown][] = [
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
   // W3.4/W3.5 (lane L9): Creative & Asset Engine. All six templates (three carry the page QR), the QR matrix, and a QR PNG.
-  ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME))],
+  ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME, CTX))],
   ['creative: QR matrix', () => qrMatrix('https://coachplus.in/c/k7Qp2xVb9')],
   ['creative: QR PNG (scale 8)', () => qrPng('https://coachplus.in/c/k7Qp2xVb9', 'branded', V4_THEME, 8)],
 ];

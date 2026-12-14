@@ -6,10 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
 import { ASSET_KINDS, isStale, renderAsset, TEMPLATES, type AssetKind, type RenderedAsset } from '../../src/creative';
-import { publishedSnap } from './creative-fixtures';
+import { CTX, publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
-const ok = (kind: AssetKind, snap = publishedSnap(), theme = V4_THEME, ctx = {}): RenderedAsset => {
+const ok = (kind: AssetKind, snap = publishedSnap(), theme = V4_THEME, ctx = CTX): RenderedAsset => {
   const r = renderAsset(kind, snap, theme, ctx);
   if (!r.ok) throw new Error(`render failed: ${JSON.stringify(r)}`);
   return r.asset;
@@ -59,23 +59,23 @@ describe('16.05 template library and 16.06 asset engine', () => {
 describe('Privacy: the published snapshot only, no child data (MODULE-CONTRACTS 5.2, AGENTS.md A8)', () => {
   it('16.06 a draft, switched-off or missing page renders nothing (not_published) for every kind', () => {
     for (const k of ASSET_KINDS) {
-      expect(renderAsset(k, publishedSnap({ status: 'draft' }), V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
-      expect(renderAsset(k, publishedSnap({ status: 'off' }), V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
-      expect(renderAsset(k, null, V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
+      expect(renderAsset(k, publishedSnap({ status: 'draft' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
+      expect(renderAsset(k, publishedSnap({ status: 'off' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
+      expect(renderAsset(k, null, V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
     }
   });
   it('16.06 fails closed when any public field names a learner on the roster (whole word, any case)', () => {
-    const r = renderAsset('card', publishedSnap({ about: 'Ask Riya’s mother how much RIYA improved' }), V4_THEME, { learnerTokens: ['Riya'] });
+    const r = renderAsset('card', publishedSnap({ about: 'Ask Riya’s mother how much RIYA improved' }), V4_THEME, { ...CTX, learnerTokens: ['Riya'] });
     expect(r).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
     // "Riyaz" is a different word: not blocked.
-    expect(renderAsset('card', publishedSnap({ area: 'Riyaz Nagar' }), V4_THEME, { learnerTokens: ['Riya'] }).ok).toBe(true);
+    expect(renderAsset('card', publishedSnap({ area: 'Riyaz Nagar' }), V4_THEME, { ...CTX, learnerTokens: ['Riya'] }).ok).toBe(true);
   });
   it('16.06 fails closed when a public field carries a phone number or contact detail', () => {
-    expect(renderAsset('dp', publishedSnap({ about: 'Call 98450 12345 to join' }), V4_THEME)).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
-    expect(renderAsset('poster', publishedSnap({ feeText: 'ananya@example.com' }), V4_THEME)).toEqual({ ok: false, reason: 'unsafe_text', field: 'feeText' });
+    expect(renderAsset('dp', publishedSnap({ about: 'Call 98450 12345 to join' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'about' });
+    expect(renderAsset('poster', publishedSnap({ feeText: 'ananya@example.com' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'feeText' });
   });
   it('16.06 an empty coach name fails closed (nothing safe to show)', () => {
-    expect(renderAsset('card', publishedSnap({ coachName: '  ' }), V4_THEME)).toEqual({ ok: false, reason: 'missing_name' });
+    expect(renderAsset('card', publishedSnap({ coachName: '  ' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'missing_name' });
   });
 });
 
@@ -158,5 +158,25 @@ describe('9.14 regeneration and 16.08 sync', () => {
     const a = ok('card', publishedSnap({ version: 4, timings: ['Sat · 10:00 AM'] }));
     expect(allText(a)).toContain('Sat · 10:00 AM');
     expect(allText(a)).not.toContain('4:00 PM');
+  });
+});
+
+describe('QA #463 M2: the QR and assets only carry the published page address', () => {
+  it('9.09 a URL that is not https://<app origin>/c/<token> renders nothing (fail closed) for every kind', () => {
+    const bad = ['https://evil.example/c/k7Qp2xVb9', 'https://coachplus.in/c/draft-preview?x=1', 'javascript:alert(1)', 'tel:9845012345',
+      'https://coachplus.in/c/k7Qp2xVb9?ref=9845012345', 'https://coachplus.in/c/k7Qp2xVb9#x', 'http://coachplus.in/c/k7Qp2xVb9',
+      'https://user:pw@coachplus.in/c/k7Qp2xVb9', 'https://coachplus.in/admin/k7Qp2xVb9', 'https://coachplus.in/c/', 'https://coachplus.in/c/a/b', 'https://coachplus.in.evil.example/c/k7Qp2xVb9'];
+    for (const url of bad) for (const k of ASSET_KINDS) expect(renderAsset(k, publishedSnap({ url }), V4_THEME, CTX), url).toEqual({ ok: false, reason: 'unsafe_link' });
+  });
+  it('9.09 without the app origin nothing renders (fail closed)', () => {
+    expect(renderAsset('card', publishedSnap(), V4_THEME, { ...CTX, pageOrigin: '' })).toEqual({ ok: false, reason: 'unsafe_link' });
+  });
+});
+
+describe('QA #463 M1 (part): the roster is required', () => {
+  it('16.06 missing learner list fails closed (no_roster), an empty list means a coach without learners', () => {
+    expect(renderAsset('card', publishedSnap(), V4_THEME, { pageOrigin: CTX.pageOrigin } as never)).toEqual({ ok: false, reason: 'no_roster' });
+    expect(renderAsset('card', publishedSnap(), V4_THEME, undefined as never)).toEqual({ ok: false, reason: 'no_roster' });
+    expect(renderAsset('card', publishedSnap(), V4_THEME, CTX).ok).toBe(true);
   });
 });

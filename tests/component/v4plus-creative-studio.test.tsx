@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { V4_THEME } from '../../src/identity';
 import { AssetStudio, exportPng } from '../../src/creative/ui';
-import { publishedSnap } from '../v4plus/creative-fixtures';
+import { ORIGIN, publishedSnap } from '../v4plus/creative-fixtures';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -21,11 +21,11 @@ const press = async (el: HTMLElement | null) => { expect(el).not.toBeNull(); awa
 
 describe('AssetStudio (module 22 UI)', () => {
   it('renders nothing when the personalisedSpace flag is off (V4 unchanged)', () => {
-    mount(<AssetStudio enabled={false} snapshot={publishedSnap()} theme={V4_THEME} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled={false} snapshot={publishedSnap()} theme={V4_THEME} />);
     expect(host.innerHTML).toBe('');
   });
   it('16.05 shows one tile per template plus the QR, each with a 44 px download button', () => {
-    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap()} theme={V4_THEME} />);
     expect(text()).toContain('Made for you to share');
     for (const l of ['Visiting card', 'WhatsApp picture', 'Group icon', 'Group welcome', 'Class announcement', 'WhatsApp Status', 'QR code']) {
       expect(text()).toContain(l);
@@ -37,7 +37,7 @@ describe('AssetStudio (module 22 UI)', () => {
   });
   it('9.09 before publish: no assets and no QR, the prototype empty state with a publish action', async () => {
     const onPublish = vi.fn();
-    mount(<AssetStudio enabled snapshot={publishedSnap({ status: 'draft' })} theme={V4_THEME} onPublish={onPublish} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ status: 'draft' })} theme={V4_THEME} onPublish={onPublish} />);
     expect(text()).toContain('Appears after you publish');
     expect(text()).toContain('A QR always points to your live page.');
     expect(host.querySelectorAll('svg[data-icon]').length).toBe(0);
@@ -45,30 +45,30 @@ describe('AssetStudio (module 22 UI)', () => {
     expect(onPublish).toHaveBeenCalledTimes(1);
   });
   it('9.14 / 16.08 after a profile edit the studio shows "Update available"; Regenerate all refreshes and clears it', async () => {
-    mount(<AssetStudio enabled snapshot={publishedSnap({ version: 3 })} theme={V4_THEME} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ version: 3 })} theme={V4_THEME} />);
     expect(text()).not.toContain('Update available');
-    mount(<AssetStudio enabled snapshot={publishedSnap({ version: 4 })} theme={V4_THEME} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ version: 4 })} theme={V4_THEME} />);
     expect(text()).toContain('Update available');
     expect(text()).toContain('Images you already shared will not change; your page link always shows the latest.');
     await press(button('Regenerate all'));
     expect(text()).not.toContain('Update available');
   });
   it('a public field that fails the guard shows a fix message instead of any asset (fail closed)', () => {
-    mount(<AssetStudio enabled snapshot={publishedSnap({ about: 'Riya joined last week' })} theme={V4_THEME} learnerTokens={['Riya']} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} enabled snapshot={publishedSnap({ about: 'Riya joined last week' })} theme={V4_THEME} learnerTokens={['Riya']} />);
     expect(text()).toContain('Your page needs a change before images can be made');
     expect(host.querySelectorAll('svg[data-icon]').length).toBe(0);
   });
   it('16.06 download hands a PNG to onDownload with a clear file name', async () => {
     const onDownload = vi.fn();
     const exporter = vi.fn(async () => ({ ok: true as const, blob: new Blob(['png'], { type: 'image/png' }) }));
-    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} exporter={exporter} onDownload={onDownload} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap()} theme={V4_THEME} exporter={exporter} onDownload={onDownload} />);
     await press(button('Download Visiting card'));
     expect(exporter).toHaveBeenCalledWith(expect.stringContaining('data-kind="card"'), { w: 1050, h: 600 });
     expect(onDownload).toHaveBeenCalledWith({ name: 'visiting-card.png', blob: expect.any(Blob) });
   });
   it('9.09 the QR downloads as a PNG made on the device (no exporter needed)', async () => {
     const onDownload = vi.fn();
-    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} onDownload={onDownload} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap()} theme={V4_THEME} onDownload={onDownload} />);
     await press(button('Download QR code'));
     const file = onDownload.mock.calls[0][0] as { name: string; blob: Blob };
     expect(file.name).toBe('qr-code.png');
@@ -76,11 +76,31 @@ describe('AssetStudio (module 22 UI)', () => {
   });
   it('when the device cannot export, the coach sees a plain message (no silent failure)', async () => {
     const exporter = vi.fn(async () => ({ ok: false as const, reason: 'unsupported' as const }));
-    mount(<AssetStudio enabled snapshot={publishedSnap()} theme={V4_THEME} exporter={exporter} onDownload={vi.fn()} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap()} theme={V4_THEME} exporter={exporter} onDownload={vi.fn()} />);
     await press(button('Download WhatsApp picture'));
     expect(text()).toContain('Download is not available on this device yet.');
   });
   it('16.06 exportPng fails closed with a reason (never throws) where the device has no canvas', async () => {
     await expect(exportPng('<svg xmlns="http://www.w3.org/2000/svg"/>', { w: 10, h: 10 })).resolves.toMatchObject({ ok: false });
+  });
+  it('QA #463 M3: after a republish the old images are gone (no preview, no download) until Regenerate all', async () => {
+    const onDownload = vi.fn();
+    const exporter = vi.fn(async () => ({ ok: true as const, blob: new Blob(['png'], { type: 'image/png' }) }));
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ version: 3, area: 'Old Area Name' })} theme={V4_THEME} exporter={exporter} onDownload={onDownload} />);
+    expect(button('Download Visiting card')).not.toBeNull();
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ version: 4, area: 'Koramangala, Bengaluru' })} theme={V4_THEME} exporter={exporter} onDownload={onDownload} />);
+    expect(text()).toContain('Update available');
+    expect(button('Download Visiting card')).toBeNull();
+    expect(host.querySelectorAll('svg[data-icon]').length).toBe(1); // only the QR, which always reads the live page
+    await press(button('Regenerate all'));
+    await press(button('Download Visiting card'));
+    const svg = (exporter.mock.calls[0] as unknown as [string])[0];
+    expect(svg).toContain('Koramangala, Bengaluru');
+    expect(svg).not.toContain('Old Area Name');
+  });
+  it('QA #463 M2: a snapshot whose link is not the page address shows a fix message and no QR or images', () => {
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ url: 'https://evil.example/c/k7Qp2xVb9' })} theme={V4_THEME} />);
+    expect(text()).toContain('Your page link could not be checked');
+    expect(host.querySelectorAll('svg[data-icon]').length).toBe(0);
   });
 });

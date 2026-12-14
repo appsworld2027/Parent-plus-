@@ -49,11 +49,26 @@ export function qrSvg(matrix: boolean[][], style: QrStyle, theme: CoachTheme, si
   return { svg, quietModules: QUIET_MODULES, colours: c };
 }
 
-export type PageQr = { ok: true; matrix: boolean[][]; svg: string } | { ok: false; reason: 'not_published' };
+// 9.09 (QA #463 M2): the only address a QR or asset may carry is the published page: https, the app's own origin, path /c/<id>
+// where <id> is the page token or a readable slug (D-V4P-03, once L5 adds it). No query, fragment, credentials or port tricks.
+const PAGE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
+export function safePageUrl(url: string, pageOrigin: string): string | null {
+  try {
+    const origin = new URL(pageOrigin), u = new URL(url.trim());
+    if (origin.protocol !== 'https:' || u.protocol !== 'https:' || u.origin !== origin.origin) return null;
+    if (u.username || u.password || u.search || u.hash || url.includes('?') || url.includes('#')) return null;
+    const m = u.pathname.match(/^\/c\/([^/]+)$/);
+    return m && PAGE_ID.test(m[1]) ? `${u.origin}/c/${m[1]}` : null;
+  } catch { return null; }
+}
 
-// 9.09: no QR before publish. Reads only the published snapshot's URL.
-export function pageQr(snap: AssetSnapshot | null, style: QrStyle, theme: CoachTheme, size = 320): PageQr {
+export type PageQr = { ok: true; matrix: boolean[][]; svg: string } | { ok: false; reason: 'not_published' | 'unsafe_link' };
+
+// 9.09: no QR before publish. Reads only the published snapshot's URL, and only if it is the page address.
+export function pageQr(snap: AssetSnapshot | null, style: QrStyle, theme: CoachTheme, pageOrigin: string, size = 320): PageQr {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { ok: false, reason: 'not_published' };
-  const matrix = qrMatrix(snap.url.trim());
+  const url = safePageUrl(snap.url, pageOrigin);
+  if (!url) return { ok: false, reason: 'unsafe_link' };
+  const matrix = qrMatrix(url);
   return { ok: true, matrix, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${qrSvg(matrix, style, theme, size).svg}</svg>` };
 }

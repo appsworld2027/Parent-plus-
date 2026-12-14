@@ -7,21 +7,29 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Text } from '../ui/Typography';
 import type { CoachTheme } from '../identity';
-import { isStale, pageQr, qrPng, renderAsset, TEMPLATES, type AssetSnapshot, type RenderedAsset } from './index';
+import { isStale, pageQr, qrPng, renderAsset, safePageUrl, TEMPLATES, type AssetSnapshot, type RenderedAsset } from './index';
 
 export type ExportResult = { ok: true; blob: Blob } | { ok: false; reason: 'unsupported' | 'failed' };
 export type Exporter = (svg: string, size: { w: number; h: number }) => Promise<ExportResult>;
 export type AssetStudioProps = {
-  enabled: boolean; snapshot: AssetSnapshot | null; theme: CoachTheme; learnerTokens?: string[];
+  enabled: boolean; snapshot: AssetSnapshot | null; theme: CoachTheme;
+  // Required (QA #463): the roster's learner names (empty when there are none) and the app's own origin for the page link.
+  learnerTokens: string[]; pageOrigin: string;
   onPublish?: () => void; exporter?: Exporter; onDownload?: (file: { name: string; blob: Blob }) => void;
 };
 
 type Generated = { ok: true; assets: RenderedAsset[] } | { ok: false; reason: string };
-function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens?: string[]): Generated {
+function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens: string[], pageOrigin: string): Generated {
   const assets: RenderedAsset[] = [];
-  for (const t of TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
+  for (const t of TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens, pageOrigin }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
   return { ok: true, assets };
 }
+const FIX: Record<string, string> = {
+  missing_name: 'Add the name parents should see, then publish again.',
+  unsafe_text: 'A public field names a child or shows contact details. Edit your page and publish again.',
+  unsafe_link: 'Images and the QR can only point to your published page. Publish your page again from this app.',
+  no_roster: 'Your learner list could not be loaded, so nothing was made. Try again in a moment.',
+};
 const fileName = (label: string) => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
 
 const Btn = ({ label, text, onPress, theme, primary }: { label: string; text: string; onPress: () => void; theme: CoachTheme; primary?: boolean }) => (
@@ -31,8 +39,8 @@ const Btn = ({ label, text, onPress, theme, primary }: { label: string; text: st
   </Pressable>
 );
 
-export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish, exporter, onDownload }: AssetStudioProps) {
-  const current = renderAll(snapshot, theme, learnerTokens);
+export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigin, onPublish, exporter, onDownload }: AssetStudioProps) {
+  const current = renderAll(snapshot, theme, learnerTokens, pageOrigin);
   const [made, setMade] = useState<RenderedAsset[] | null>(() => (current.ok ? current.assets : null));
   const [note, setNote] = useState<string | null>(null);
   // First publish after opening the studio: make the assets once; later edits only flag them (9.14).
@@ -54,24 +62,26 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
     <View style={[s.wrap, { backgroundColor: theme.base }]}>
       <Text accessibilityRole="header" style={[s.h1, c]}>Made for you to share</Text>
       <View style={[s.card, { backgroundColor: theme.surface }]} accessibilityRole="alert">
-        <Text style={[s.h2, c]}>Your page needs a change before images can be made</Text>
-        <Text style={m}>{current.reason === 'missing_name' ? 'Add the name parents should see, then publish again.' : 'A public field names a child or shows contact details. Edit your page and publish again.'}</Text>
+        <Text style={[s.h2, c]}>{current.reason === 'unsafe_link' ? 'Your page link could not be checked' : 'Your page needs a change before images can be made'}</Text>
+        <Text style={m}>{FIX[current.reason] ?? FIX.unsafe_text}</Text>
       </View>
     </View>
   );
 
   const assets = made ?? current.assets;
   const stale = assets.some(a => isStale(a, snapshot));
-  const qr = pageQr(snapshot, 'branded', theme, 220);
+  const qr = pageQr(snapshot, 'branded', theme, pageOrigin, 220);
+  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin) : null;
   const download = async (label: string, run: () => Promise<ExportResult>) => {
     setNote(null);
     const r = await run();
     if (r.ok) onDownload?.({ name: fileName(label), blob: r.blob }); else setNote('Download is not available on this device yet.');
   };
-  const tiles = TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
+  // QA #463 M3: images made from an older published version are never shown or downloadable; only Regenerate brings them back.
+  const tiles = stale ? [] : TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
     run: () => (exporter ? exporter(assets[i].svg, { w: t.width, h: t.height }) : Promise.resolve<ExportResult>({ ok: false, reason: 'unsupported' })) }));
-  if (qr.ok && snapshot) tiles.push({ label: 'QR code', svg: qr.svg, w: 220, h: 220,
-    run: async () => ({ ok: true, blob: new Blob([qrPng(snapshot.url.trim(), 'branded', theme, 8) as BlobPart], { type: 'image/png' }) }) });
+  if (qr.ok && pageUrl) tiles.push({ label: 'QR code', svg: qr.svg, w: 220, h: 220,
+    run: async () => ({ ok: true, blob: new Blob([qrPng(pageUrl, 'branded', theme, 8) as BlobPart], { type: 'image/png' }) }) });
 
   return (
     <View style={[s.wrap, { backgroundColor: theme.base }]}>

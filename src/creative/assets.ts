@@ -4,7 +4,7 @@
 import type { CoachTheme } from '../identity';
 import { unsafeField } from './guard';
 import { line, wrap, type TextSpec } from './layout';
-import { qrMatrix, qrSvg } from './qr';
+import { qrMatrix, qrSvg, safePageUrl } from './qr';
 import { ASSET_KINDS, type AssetKind, type AssetSnapshot, type AssetTemplate, type PlacedText, type RenderContext, type RenderResult } from './types';
 
 export const TEMPLATES: readonly AssetTemplate[] = [
@@ -106,13 +106,16 @@ function draw(kind: AssetKind, s: AssetSnapshot, t: CoachTheme): Doc {
 }
 
 // 16.06: render one asset from the published snapshot. Fails closed for anything not published or not safe.
-export function renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext = {}): RenderResult {
+export function renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext): RenderResult {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { ok: false, reason: 'not_published' };
+  if (!ctx || !Array.isArray(ctx.learnerTokens)) return { ok: false, reason: 'no_roster' };
+  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '');
+  if (!url) return { ok: false, reason: 'unsafe_link' };
   if (!snap.coachName.trim()) return { ok: false, reason: 'missing_name' };
   const bad = unsafeField(snap, ctx.learnerTokens);
   if (bad) return { ok: false, reason: 'unsafe_text', field: bad };
   const { width, height } = templateFor(kind);
-  const d = draw(kind, snap, theme);
+  const d = draw(kind, { ...snap, url }, theme);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-kind="${kind}" data-source-version="${snap.version}">${d.parts.join('')}</svg>`;
   return { ok: true, asset: { kind, svg, width, height, sourceVersion: snap.version, hasQr: d.hasQr, texts: d.texts } };
 }

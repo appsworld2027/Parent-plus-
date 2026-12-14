@@ -5,8 +5,8 @@
 import jsQR from 'jsqr';
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
-import { matrixToRgba, pageQr, qrColours, qrMatrix, qrSvg } from '../../src/creative';
-import { publishedSnap } from './creative-fixtures';
+import { matrixToRgba, pageQr, qrColours, qrMatrix, qrSvg, renderAsset, safePageUrl } from '../../src/creative';
+import { CTX, ORIGIN, publishedSnap } from './creative-fixtures';
 
 const URL = 'https://coachplus.in/c/k7Qp2xVb9';
 const decode = (m: boolean[][], colours?: { dark: string; light: string }) => {
@@ -23,19 +23,19 @@ describe('9.09 personalised QR', () => {
     expect(decode(m)).toBe(URL);
   });
   it('9.09 pageQr encodes the published page URL from the snapshot', () => {
-    const r = pageQr(publishedSnap(), 'plain', V4_THEME);
+    const r = pageQr(publishedSnap(), 'plain', V4_THEME, ORIGIN);
     expect(r.ok).toBe(true);
     if (r.ok) expect(decode(r.matrix)).toBe(publishedSnap().url);
   });
   it('9.09 no QR before publish: a draft or switched-off page gives not_published, never a matrix', () => {
     for (const status of ['draft', 'off'] as const) {
-      const r = pageQr(publishedSnap({ status }), 'plain', V4_THEME);
+      const r = pageQr(publishedSnap({ status }), 'plain', V4_THEME, ORIGIN);
       expect(r).toEqual({ ok: false, reason: 'not_published' });
     }
-    expect(pageQr(null, 'plain', V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
+    expect(pageQr(null, 'plain', V4_THEME, ORIGIN)).toEqual({ ok: false, reason: 'not_published' });
   });
   it('9.09 a published snapshot without a URL fails closed', () => {
-    expect(pageQr(publishedSnap({ url: ' ' }), 'plain', V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
+    expect(pageQr(publishedSnap({ url: ' ' }), 'plain', V4_THEME, ORIGIN)).toEqual({ ok: false, reason: 'not_published' });
   });
   it('9.09 the same URL always gives the same matrix (deterministic, idempotent)', () => {
     expect(qrMatrix(URL)).toEqual(qrMatrix(URL));
@@ -65,5 +65,37 @@ describe('9.10 branded QR', () => {
     const t = themeFor({ themeKey: 'peach' });
     expect(qrSvg(qrMatrix(URL), 'branded', t, 200).svg).toContain(t.accent);
     expect(qrSvg(qrMatrix(URL), 'plain', t, 200).svg).not.toContain(t.accent);
+  });
+});
+
+// Rebuilds the module grid from the QR path actually drawn inside an asset SVG, then scans it.
+function decodeFromAsset(svg: string): string | null {
+  const g = svg.match(/<g data-qr="page"[^>]*>.*?<\/g>/)![0];
+  const side = Number(g.match(/<rect width="([\d.]+)"/)![1]);
+  const d = g.match(/<path d="([^"]+)"/)![1];
+  const runs = [...d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)/g)].map(m => m.slice(1).map(Number));
+  const cell = runs[0][3], n = Math.round(side / cell) - 8;
+  const m = Array.from({ length: n }, () => Array<boolean>(n).fill(false));
+  for (const [x, y, w] of runs) { const r = Math.round(y / cell) - 4, c0 = Math.round(x / cell) - 4; for (let c = c0; c < c0 + Math.round(w / cell); c++) m[r][c] = true; }
+  return decode(m);
+}
+
+describe('QA #463 M2: QR address allowlist', () => {
+  it('9.09 safePageUrl accepts only https://<app origin>/c/<token or readable slug>', () => {
+    expect(safePageUrl('https://coachplus.in/c/k7Qp2xVb9', ORIGIN)).toBe('https://coachplus.in/c/k7Qp2xVb9');
+    expect(safePageUrl('https://coachplus.in/c/ananya-rao-drawing', ORIGIN)).toBe('https://coachplus.in/c/ananya-rao-drawing');
+    for (const bad of ['https://evil.example/c/k7Qp2xVb9', 'javascript:alert(1)', 'tel:9845012345', 'https://coachplus.in/c/k7Qp2xVb9?ref=98450', 'https://coachplus.in/c/draft-preview/x', ' ', 'not a url'])
+      expect(safePageUrl(bad, ORIGIN), bad).toBeNull();
+    expect(safePageUrl('https://coachplus.in/c/k7Qp2xVb9', '')).toBeNull();
+  });
+  it('9.09 pageQr refuses any other address', () => {
+    expect(pageQr(publishedSnap({ url: 'https://evil.example/c/k7Qp2xVb9' }), 'plain', V4_THEME, ORIGIN)).toEqual({ ok: false, reason: 'unsafe_link' });
+  });
+  it('9.09 the QR drawn inside the card, poster and Status scans back to the page URL', () => {
+    for (const k of ['card', 'poster', 'status'] as const) {
+      const r = renderAsset(k, publishedSnap(), V4_THEME, CTX);
+      expect(r.ok).toBe(true);
+      if (r.ok) expect(decodeFromAsset(r.asset.svg)).toBe(publishedSnap().url);
+    }
   });
 });
