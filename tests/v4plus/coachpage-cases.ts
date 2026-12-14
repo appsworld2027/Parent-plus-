@@ -57,7 +57,7 @@ export const BLOCKED: [string, Kind][] = [
   // L5b (W3.1): bare counts of learners or parents (L9 gap): a number, in digits or words, before students/kids/children/parents/families/learners.
   ['25 students learn with me', 'claim'], ['five kids in every class so far', 'claim'], ['Over 40 children taught clay', 'claim'], ['1,200 parents chose us', 'claim'],
   // L5b claim gaps (P137, L9): "best in <place>", awards, "leading"/"renowned" tutor, counts taught.
-  ['Best in city for clay', 'claim'], ['The best in Bengaluru', 'claim'], ['Award-winning coach', 'claim'], ['award winning art classes', 'claim'],
+  ['Best in city', 'claim'], ['Best in city for clay', 'claim'], ['The best in Bengaluru', 'claim'], ['Award-winning coach', 'claim'], ['award winning art classes', 'claim'],
   ["India's leading tutor", 'claim'], ['India’s leading tutor', 'claim'], ['A renowned drawing teacher', 'claim'], ['500 students taught', 'claim'], ['Taught five hundred kids', 'claim'],
   // P137 review of #488 (M3): counts with "more than", "so far", "in a year".
   ['more than 500 students', 'claim'], ['300 students so far', 'claim'], ['500 children in a year', 'claim'], ['Over 200 kids every year', 'claim'],
