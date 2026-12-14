@@ -135,10 +135,10 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
     }
   });
   it('copyClaimError: numbers only from the coach\'s own data or computed values; no counts or claims without data (QA #448)', () => {
-    expect(copyClaimError('One-to-one · 12 families asked', [])).toMatch(/12/);
-    expect(copyClaimError('30 minutes · Warm-up', ['30'])).toBeNull();
+    expect(copyClaimError('One-to-one · 12 families asked', [])).toBe('states a count of people we cannot know');
+    expect(copyClaimError('30 minutes · Warm-up', ['30 minutes'])).toBeNull();
     expect(copyClaimError('Saturday 07:00–20:00 is free in Coach Plus.', ['07:00', '20:00'])).toBeNull();
-    expect(copyClaimError('₹1,500 a month', ['1500'])).toBeNull();               // grouping normalised first
+    expect(copyClaimError('₹1,500 a month', ['₹1500'])).toBeNull();               // grouping normalised first
     expect(copyClaimError('Twelve parents keen on this', [])).not.toBeNull();     // number word + people
     expect(copyClaimError('१२ families', [])).not.toBeNull();                     // non-Latin digits
     expect(copyClaimError('Most parents want this', [])).not.toBeNull();           // claim without data
@@ -147,7 +147,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('an idea whose pack text invents a count or claim is never shown (guard is wired into every idea, QA #448)', () => {
     const fake = (oneToOne: string) => ({ ...drawing, opportunities: { ...drawing.opportunities, oneToOne } });
-    for (const bad of ['Coaching for 12 families who asked', 'Twelve parents are keen', '१२ families', 'Most parents want this', 'Popular one-to-one'])
+    for (const bad of ['Coaching for 12 families who asked', 'Twelve parents are keen', '१२ families', 'Most parents want this', 'Most popular one-to-one'])
       expect(kinds(opportunities(fake(bad), windows, { month: 12 }), 'one_to_one'), bad).toEqual([]);
     expect(kinds(opportunities(fake('Individual portfolio guidance'), windows, { month: 12 }), 'one_to_one')).toHaveLength(1);
     const short = { ...drawing, opportunities: { ...drawing.opportunities, short: ['4-week sprint for 40 learners'] } };
@@ -155,7 +155,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('every shown idea passes the guard on title, note and evidence against the coach\'s own data only', () => {
     for (const code of [...LAUNCH_PACKS, 'general' as const]) for (const o of opportunities(PACKS[code], windows, { month: 4 })) {
-      const facts = [...windows.flatMap(w => [w.from, w.to]), String(trialOk(PACKS[code]).minutes), String(o.draft?.programmeWeeks ?? '')];
+      const facts = [...windows.flatMap(w => [w.from, w.to]), `${trialOk(PACKS[code]).minutes} minutes`, `${o.draft?.programmeWeeks ?? ''}-week`];
       for (const text of [o.title, o.note, o.evidence]) expect(copyClaimError(text, facts), text).toBeNull();
     }
   });
