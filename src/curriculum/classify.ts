@@ -13,7 +13,8 @@ function hits(norm: string, phrase: string): number {
 
 const KEYWORD = 2, SPECIALISATION = 3;
 // Phrases that contain a subject keyword but mean something else (review of PR #438): removed before matching.
-const NOT_A_SUBJECT = ['martial arts', 'language arts', 'liberal arts', 'art of living', 'brain gym', 'gym membership', 'state of the art'];
+// 'martial arts' is a subject since W5 packs 2 (martial_arts pack), so it is no longer excluded here.
+const NOT_A_SUBJECT = ['language arts', 'liberal arts', 'art of living', 'brain gym', 'gym membership', 'state of the art'];
 
 // Reads only code, keywords and specialisations, so it runs on the always-loaded manifests (W5.1) without fetching pack content.
 export function classifyWith(packs: Pick<ExpertisePack, 'code' | 'keywords' | 'specialisations'>[], text: string): Classification {
