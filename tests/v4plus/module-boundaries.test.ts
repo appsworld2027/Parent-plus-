@@ -31,9 +31,13 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
   return { module, rest: rest.join('/').replace(/\.tsx?$/, '') };
 }
 // UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
-const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars', 'avatars/index'] };
-const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).includes(rest);
+// Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'] };
+const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };
+// Rule 6: presentation files (*.tsx and UI entries of any extension) never import the Supabase client.
+const rule6Applies = (file: string) => file.endsWith('.tsx') || isUiEntry(file);
+const rule6Violations = (file: string, text: string) => importSpecs(text).filter(spec => { const t = target(file, spec); return /supabase/i.test(spec) || (t?.module === 'auth' && t.rest === 'client'); });
 const moduleOf = (file: string) => { const parts = relative(SRC, file).split(/[\\/]/); return parts.length > 1 ? parts[0] : ''; };
 const imports = (file: string) => importSpecs(readFileSync(file, 'utf8'));
 
@@ -66,12 +70,9 @@ describe('V4+ module boundaries', () => {
     }
     expect(bad).toEqual([]);
   });
-  it('V4+ components (*.tsx) import no Supabase client; they call a service through a hook (rule 6)', () => {
+  it('V4+ components (*.tsx) and UI entries (any extension) import no Supabase client; they call a service through a hook (rule 6)', () => {
     const bad: string[] = [];
-    for (const m of present) for (const f of files(`src/${m}`).filter(x => x.endsWith('.tsx'))) for (const spec of imports(f)) {
-      const t = target(f, spec);
-      if (/supabase/i.test(spec) || (t?.module === 'auth' && t.rest === 'client')) bad.push(`${relative('.', f)} → ${spec}`);
-    }
+    for (const m of present) for (const f of files(`src/${m}`).filter(rule6Applies)) for (const spec of rule6Violations(f, readFileSync(f, 'utf8'))) bad.push(`${relative('.', f)} → ${spec}`);
     expect(bad).toEqual([]);
   });
   it('curriculum imports no other V4+ module', () => {
@@ -81,6 +82,15 @@ describe('V4+ module boundaries', () => {
 });
 
 describe('boundary scanner self-check (the rules catch what they claim)', () => {
+  it('rule 6 covers UI entries of any extension: experience/ui.ts importing the Supabase client is caught', () => {
+    const ui = join(SRC, 'experience', 'ui.ts');
+    expect(rule6Applies(ui)).toBe(true);
+    expect(rule6Applies(join(SRC, 'experience', 'TodayFeed.tsx'))).toBe(true);
+    expect(rule6Applies(join(SRC, 'experience', 'compose.ts'))).toBe(false);   // engines: the purity scan covers them
+    expect(rule6Violations(ui, `import { createClient } from '@supabase/supabase-js';`)).toEqual(['@supabase/supabase-js']);
+    expect(rule6Violations(ui, `export { supabase } from "../auth/client";`)).toEqual(['../auth/client']);
+    expect(rule6Violations(ui, `export { TodayFeed } from './TodayFeed';`)).toEqual([]);
+  });
   it('parses single and double quotes, export-from, side-effect and dynamic imports', () => {
     const text = `import a from '../a';\nimport { b } from "../b/x";\nexport * from '../c';\nimport '../d';\nconst e = await import("../e/private");\nconst f = import( '../f' );`;
     expect(importSpecs(text)).toEqual(['../a', '../b/x', '../c', '../d', '../e/private', '../f']);
@@ -102,6 +112,8 @@ describe('boundary scanner self-check (the rules catch what they claim)', () => 
     expect(ok('../identity/avatars/Fox')).toBe(false);
     expect(ok('../teaching/ui')).toBe(false);
     expect(isUiEntry(join(SRC, 'experience', 'ui.ts'))).toBe(true);
+    expect(isUiEntry(join(SRC, 'identity', 'avatars', 'index.tsx'))).toBe(true);
+    expect(isUiEntry(join(SRC, 'identity', 'avatars.ts'))).toBe(false);      // a sibling file is not the entry (QA #3 re-review)
     expect(isUiEntry(join(SRC, 'experience', 'compose.ts'))).toBe(false);
   });
 });

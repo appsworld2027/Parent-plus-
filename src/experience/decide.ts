@@ -5,7 +5,6 @@ import type { CardDefinition, CardType, CoachContext, DismissMode, Behaviour, Ex
 
 const DAY = 86_400_000;
 const COOLDOWN_PENALTY = 150;   // freshness: a card opened inside its cooldown sinks below unopened discovery cards
-const PACK_BONUS = 10;          // pack: content tailored to the coach's discipline (artwork from a non-general pack)
 const HIDE_DAYS: Record<DismissMode, number> = { not_now: 7, fewer: 30 };
 
 export type Decision = { cards: ExperienceCard[]; skipped: { type: CardType; error: string }[] };
@@ -26,9 +25,9 @@ export function decide(ctx: CoachContext, registry: CardDefinition[]): Decision 
       const built = def.build(ctx);
       const list = (Array.isArray(built) ? built : built ? [built] : []).slice(0, def.limit ?? Infinity);
       for (const card of list) {
-        // 16.03 score = card priority + relevance (next class, lifecycle, daily rotation) + pack fit - freshness penalty.
-        const packFit = ctx.primary !== 'general' && card.artworkKey?.startsWith(`${ctx.primary}/`) ? PACK_BONUS : 0;
-        const score = card.priority + relevance + packFit - (cooling ? COOLDOWN_PENALTY : 0);
+        // 16.03 score = card priority + relevance (next class, lifecycle, daily rotation) - freshness penalty. A pack signal
+        // waits for per-card packs in the registry: a uniform bonus broke the lifecycle matrix order (D-V4P-L4-03, QA #3).
+        const score = card.priority + relevance - (cooling ? COOLDOWN_PENALTY : 0);
         scored.push({ card: { ...card, priority: score }, score, order });
       }
     } catch (e) {

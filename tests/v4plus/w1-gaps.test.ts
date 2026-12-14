@@ -5,7 +5,7 @@ import { buildContext, composeFeed, decide, type CardDefinition, type CoachConte
 import { scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, chooseTemplates } from '../../src/teaching';
-import { ananya, arjun, batch, NOW, session, TZ } from './fixtures';
+import { ananya, batch, NOW, session, TZ } from './fixtures';
 
 const holidays = (input: Partial<Parameters<typeof scheduleObservations>[0]> = {}) =>
   scheduleObservations({ batches: ananya.batches, sessions: ananya.sessions, holidays: [], now: NOW, timezone: TZ, ...input }).filter(o => o.kind === 'holiday_conflict');
@@ -62,9 +62,9 @@ describe('11.08 group size refines the template choice', () => {
   });
 });
 
-// QA P126 (review #3): today every registry card uses `${ctx.primary}/…` artwork, so the pack bonus lifts all cards equally and
-// changes no order on the live feed; per-card pack needs L1's registry. 16.03 stays Partial (D-V4P-L4-03). Freshness does reorder.
-describe('16.03 pack and freshness in the recommendation score (pack: score only; freshness: score and live order)', () => {
+// 16.03 (Partial, D-V4P-L4-03): freshness changes the score and the live order. A pack signal waits for per-card packs in L1's
+// registry: a uniform +10 for own-pack artwork lifted "page" above "students" and broke the lifecycle matrix (QA review #3).
+describe('16.03 freshness in the recommendation score (pack signal deferred)', () => {
   const ctxFor = (who: typeof ananya, name: string, over: Partial<CoachContext['behaviour']> = {}) => buildContext({
     coachId: `coach-${name}`, persona: derivePersona({ profileName: who.name, batches: who.batches }), now: NOW, timezone: TZ,
     batches: who.batches, sessions: who.sessions, holidays: [], studentCount: 5,
@@ -76,15 +76,11 @@ describe('16.03 pack and freshness in the recommendation score (pack: score only
     build: c => ({ id: 'p', type: 'tryThis', version: 1, priority: 500, title: 'probe', artworkKey: artworkKey(c) }) });
   const score = (c: CoachContext, def: CardDefinition) => decide(c, [def]).cards[0].priority;
 
-  it('pack: content tailored to the coach\'s discipline scores higher than generic content (same card, same context)', () => {
+  it('no uniform pack bonus: own-pack, generic and missing artwork score the same (the lifecycle matrix order stands)', () => {
     const ctx = ctxFor(ananya, 'ananya');
-    expect(ctx.primary).toBe('drawing');
-    expect(score(ctx, probe(c => `${c.primary}/activity`))).toBeGreaterThan(score(ctx, probe(() => 'general/activity')));
-    expect(score(ctx, probe(() => undefined))).toBe(score(ctx, probe(() => 'general/activity')));
-  });
-  it('pack: a coach on the general pack gets no tailoring bonus', () => {
-    const generic = { ...ctxFor(arjun, 'arjun'), primary: 'general' as const };
-    expect(score(generic, probe(c => `${c.primary}/activity`))).toBe(score(generic, probe(() => undefined)));
+    const own = score(ctx, probe(c => `${c.primary}/activity`));
+    expect(score(ctx, probe(() => 'general/activity'))).toBe(own);
+    expect(score(ctx, probe(() => undefined))).toBe(own);
   });
   it('freshness: a card opened inside its cooldown scores lower; outside the cooldown it recovers', () => {
     const fresh = ctxFor(ananya, 'ananya');
@@ -102,15 +98,10 @@ describe('16.03 pack and freshness in the recommendation score (pack: score only
     expect(fresh.indexOf('tryThis')).toBeLessThan(fresh.indexOf('roadmap'));
     expect(opened.indexOf('tryThis')).toBeGreaterThan(opened.indexOf('roadmap'));
   });
-  it('known limit (Partial): with the current registry the pack bonus is uniform, so the live order is the same as without it', () => {
-    const ctx = ctxFor(ananya, 'ananya');
-    const feed = composeFeed(ctx).sections;
-    expect(feed.filter(c => c.artworkKey).every(c => c.artworkKey!.startsWith(`${ctx.primary}/`))).toBe(true);
-  });
   it('the score is deterministic and stays within a class-work-safe range (discovery never outranks nextClass)', () => {
     const ctx = ctxFor(ananya, 'ananya');
     const def = probe(c => `${c.primary}/activity`);
     expect(score(ctx, def)).toBe(score(ctx, def));
-    expect(score(ctx, def)).toBe(500 + 20 + 10);
+    expect(score(ctx, def)).toBe(500 + 20);
   });
 });

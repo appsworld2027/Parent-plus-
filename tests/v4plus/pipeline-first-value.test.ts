@@ -15,7 +15,7 @@ const input = (over: Partial<ContextInput> = {}): ContextInput => ({
 describe('Pipeline A: first meaningful value (3.01, 3.02)', () => {
   it('3.01: the first saved batch gives the one-time celebration first, and returns the celebratedAt to store', async () => {
     const r = await runFirstValue({ batchId: 'a1', context: input(), stages: { ensurePageDraft: async () => 'created' } });
-    expect(r.feed?.sections[0]).toMatchObject({ type: 'celebration', title: 'Your classes are ready' });
+    expect(r.feed?.sections[0].type).toBe('celebration');   // copy is L1's (registry); the pipeline only orders and stores it
     expect(r.celebratedAt).toBe(NOW.toISOString());
   });
   it('3.01: once celebratedAt is stored, a later run shows no celebration (shown once per coach)', async () => {

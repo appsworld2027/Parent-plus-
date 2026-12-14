@@ -5,15 +5,18 @@ import { localParts } from '../classes/model';
 import { getPack } from '../curriculum';
 import { heroCopy, themeFor } from '../identity';
 import { coachingGlance, scheduleObservations, type Glance, type Observation } from '../insights';
-import type { Persona } from '../persona';
+import type { CoachType, Persona } from '../persona';
 import type { Batch } from '../roster/model';
 import { buildPlan, nextSession, pickTryThis } from '../teaching';
-import type { Behaviour, CoachContext, Lifecycle, NextSessionView, OperationalItem } from './types';
+import type { Behaviour, CoachContext, CoachVariant, Lifecycle, NextSessionView, OperationalItem } from './types';
 
 export type ContextInput = {
   coachId: string; persona: Persona; now: Date; timezone: string;
   batches: Batch[]; sessions: ClassSession[]; holidays: { on_date: string; name: string }[]; studentCount: number;
   behaviour: Behaviour; operational: OperationalItem[]; page: 'none' | 'draft' | 'shared';
+  // W2.14 declared coach type (coach_persona.prefs.coachType). TODO(L3 P129, W2.6/W2.14): read it from the persona once
+  // src/persona stores the declared type; until then the loader passes the raw prefs value here.
+  declaredCoachType?: unknown;
 };
 
 const DAY = 86_400_000;
@@ -37,6 +40,14 @@ export function lifecycleOf({ sessions, now, lastSeenAt }: { sessions: Pick<Clas
   const taught = sessions.filter(s => s.status !== 'cancelled' && Date.parse(s.ends_at) <= now.getTime()).map(s => Date.parse(s.ends_at));
   if (!taught.length) return 'new';
   return now.getTime() - Math.min(...taught) >= 56 * DAY ? 'established' : 'active';
+}
+
+// W2.14 adapter: the five coach types. Academy roles come from the membership; home tutor and part-time are declared
+// variants of independent. Anything else falls back to the derived type (never a guess).
+const VARIANT_OF: Record<CoachType, CoachVariant> = { independent: 'independent', academy_owner: 'academy_owner', academy_employed: 'academy_coach' };
+export function coachVariantOf(persona: Pick<Persona, 'coachType'>, declared: unknown): CoachVariant {
+  const base = VARIANT_OF[persona.coachType] ?? 'independent';
+  return base === 'independent' && (declared === 'home_tutor' || declared === 'part_time') ? declared : base;
 }
 
 function attempt<T>(name: string, degraded: string[], fallback: T, fn: () => T): T {
@@ -64,11 +75,19 @@ export function buildContext(input: ContextInput): CoachContext {
   const glance = attempt<Glance | null>('glance', degraded, null, () => coachingGlance({ batches: input.batches, sessions: input.sessions, now, timezone }));
   const observations = attempt<Observation[]>('observations', degraded, [], () => scheduleObservations({ batches: input.batches, sessions: input.sessions, holidays: input.holidays, now, timezone, batchExpertise: persona.batchExpertise }));
   const lifecycle = attempt<Lifecycle>('lifecycle', degraded, 'new', () => lifecycleOf({ sessions: own, now, lastSeenAt: input.behaviour.lastSeenAt }));
+  const nowMs = now.getTime();
+  const classNow = attempt<CoachContext['classNow']>('classNow', degraded, null, () => {
+    const s = own.find(x => x.status !== 'cancelled' && Date.parse(x.starts_at) <= nowMs && nowMs < Date.parse(x.ends_at));
+    return s ? { sessionId: s.id, batchName: active.find(b => b.id === s.batch_id)?.name ?? '' } : null;
+  });
+  const endedToday = attempt('endedToday', degraded, false, () =>
+    own.some(x => x.status !== 'cancelled' && Date.parse(x.ends_at) <= nowMs && localParts(x.ends_at, timezone).date === today));
   const declaredLook = persona.provenance.themeKey === 'declared' || persona.provenance.avatar === 'declared';
 
   return {
     coachId: input.coachId, now, timezone, today,
-    profession: persona.expertise, primary: persona.primary, coachModel: persona.coachType, lifecycle, persona,
+    profession: persona.expertise, primary: persona.primary, coachModel: persona.coachType,
+    coachVariant: coachVariantOf(persona, input.declaredCoachType), lifecycle, persona,
     nextSession: next,
     teaching: { batches: active.length, studentCount: input.studentCount },
     behaviour: input.behaviour,
@@ -84,6 +103,6 @@ export function buildContext(input: ContextInput): CoachContext {
       : heroCopy({ persona, pack, coachId: input.coachId, date: today, hasClasses: active.length > 0 && next !== null }),
     tryThis: idea ? { id: idea.id, title: idea.title, minutes: idea.minutes } : null,
     roadmapBatchId: next?.batchId ?? active[0]?.id ?? null,
-    glance, observations, degraded,
+    glance, observations, classNow, endedToday, degraded,
   };
 }
