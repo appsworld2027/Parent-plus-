@@ -1,0 +1,52 @@
+// W3.2 (8.03, 8.05, 8.08, 8.14, 10.01, 10.02, 10.03, 10.12, 2.09): the V4+ public coaching page, rendered browserless. Fictional data only.
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+vi.mock('../../../src/auth/client', () => ({ supabase: null }));
+import { PublicViewV2, publicRefFromPath } from '../../../src/coachpage/PublicCoachPage';
+import type { PublicPageV2 } from '../../../src/coachpage/pageV2';
+import { ACCENTS } from '../../../src/identity';
+// react-native-web writes colours as rgba(r,g,b,1.00).
+const rgb = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
+
+const text = (h: string) => h.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|');
+const base: PublicPageV2 = { coach_name: 'Fictional Coach', activity: 'Clay modelling', about: 'Weekend clay classes for young children, taught my way.', age_group: '4 to 7', area: 'Fictional Area', price_note: '',
+  experience: '', qualifications: '', philosophy: '', teaching_modes: [], programmes: [], contact_channels: [], photo_url: null, theme_key: null, pack: 'drawing', slug: null, timings: [] };
+const full: PublicPageV2 = { ...base, theme_key: 'mint', experience: 'Teaching clay since 2019', qualifications: 'BFA in sculpture', philosophy: 'Play first, skills follow.',
+  teaching_modes: ['offline', 'home'], programmes: [{ name: 'Clay basics', outcomes: ['Pinch pots', 'Coil shapes'] }], contact_channels: ['whatsapp'],
+  timings: [{ label: 'Fictional Pots', day: 'Sat', time: '10:00', minutes: 60, seats: null }, { label: 'Class group', day: 'Sun', time: '17:30', minutes: 45, seats: 2 }] };
+const render = (p: PublicPageV2 | null) => renderToStaticMarkup(<PublicViewV2 state={{ page: p }} requestRef={"a".repeat(64)} />);
+
+describe('W3.2 public page v2', () => {
+  it('10.01 / 8.05 a minimal page shows the coach, activity, about and the request; empty sections are hidden', () => {
+    const t = text(render(base));
+    for (const x of ['Fictional Coach', 'Clay modelling', 'Weekend clay classes', 'Age group: 4 to 7', 'Area: Fictional Area', 'Express interest']) expect(t).toContain(x);
+    for (const x of ['About the coach', 'Programmes', 'Class times', 'How I teach', 'Also reachable by']) expect(t).not.toContain(x);
+  });
+  it('8.05 / 10.02 / 10.03 / 8.09 a full page shows experience, programmes with outcomes, live class times and teaching mode', () => {
+    const t = text(render(full));
+    for (const x of ['About the coach', 'Teaching clay since 2019', 'BFA in sculpture', 'Play first, skills follow.', 'Programmes', 'Clay basics', 'Pinch pots', 'Coil shapes',
+      'Class times', 'Fictional Pots', 'Sat 10:00 · 60 min', 'Sun 17:30 · 45 min', 'How I teach', 'Classes at my place', 'Home tutoring']) expect(t).toContain(x);
+  });
+  it('8.07 seats appear only when the coach entered them; never a child count', () => {
+    const t = text(render(full)); expect(t).toContain('2 seats open'); expect((t.match(/seats open/g) ?? []).length).toBe(1); expect(t).not.toMatch(/students|enrolled|children in/i);
+  });
+  it('10.12 extra contact channels show only when enabled, and never a number or handle', () => {
+    expect(text(render(full))).toContain('Also reachable by: WhatsApp'); expect(text(render(base))).not.toContain('WhatsApp');
+    expect(render(full)).not.toMatch(/wa\.me|tel:|\d{10}/);
+  });
+  it('8.03 / 2.09 the page uses the coach theme accent (one source: persona theme); no theme → the V4 look', () => {
+    expect(render(full)).toContain(rgb(ACCENTS.mint)); expect(render(base)).not.toContain(rgb(ACCENTS.mint));
+  });
+  it('8.08 illustration by default; the coach photo only when published (D-V4P-13)', () => {
+    expect(render(base)).toContain('data-testid="page-illustration"'); expect(render(base)).not.toContain('data-testid="coach-photo"');
+    const h = render({ ...base, photo_url: 'https://example.test/coach-photos/x.jpg' }); expect(h).toContain('data-testid="coach-photo"'); expect(h).not.toContain('data-testid="page-illustration"');
+  });
+  it('an unavailable page gives one plain message', () => expect(text(render(null))).toContain('This page is not available'));
+  it('D-V4P-03 the route serves a token always and a slug only with the flag on', () => {
+    expect(publicRefFromPath('/c/' + 'b'.repeat(64), 'off')).toEqual({ kind: 'token', ref: 'b'.repeat(64) });
+    expect(publicRefFromPath('/c/fictional-clay', 'off')).toBeNull();
+    expect(publicRefFromPath('/c/fictional-clay', 'on')).toEqual({ kind: 'slug', ref: 'fictional-clay' });
+    expect(publicRefFromPath('/parent', 'on')).toBeNull();
+  });
+});

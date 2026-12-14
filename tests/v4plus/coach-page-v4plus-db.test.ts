@@ -60,7 +60,7 @@ describe('8.05 / 8.06 / 8.09 / 10.12 v2 fields: draft only until publish', () =>
     const g = await guest('fictional-clay');
     expect(g).toMatchObject({ coach_name: 'Fictional Coach', activity: v1[0], experience: V2.experience, qualifications: V2.qualifications, philosophy: V2.philosophy,
       teaching_modes: V2.teaching_modes, programmes: V2.programmes, contact_channels: ['whatsapp'], slug: 'fictional-clay', theme_key: 'mint', pack: 'drawing', photo_path: null });
-    expect(await guest(r.token)).toEqual(g);
+    expect(await guest(r.token)).toEqual(g); expect(g.request_ref).toBe(r.token);
     expect(await guest('FICTIONAL-CLAY')).toEqual(g);
   });
   it('a later save does not reach guests until the next publish (8.13: text changes only on publish)', async () => {

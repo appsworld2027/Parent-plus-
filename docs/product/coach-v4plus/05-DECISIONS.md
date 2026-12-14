@@ -70,3 +70,13 @@ Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP c
 - **Sessions:** open more parallel AI sessions, beyond 15 if useful (supersedes the 10-session limit for the V4+ build).
 - **CI:** founder authorised a small PR to `.github/workflows/**` to fix the `lab` check on v4plus PRs and run `testing/v4plus/e2e` in CI.
 - **Test DB:** apply V4+ candidates to parentplus-dev after checkpoint and read-back (fictional data only).
+
+## Lane L5b provisional decisions, 14 Dec 2026 (P146, W3.1/W3.2; reversible, not separately approved)
+- **Slug indexing (D-V4P-03 applied):** a published page reached by its slug may be indexed (`robots index,follow`); the 64-character token link stays unlisted (`noindex`), and an unpublished, unknown or failed page is `noindex`. Options: index both / slug only (Recommended: the token link was promised as unlisted) / neither.
+- **Slug served only with the V4+ flag on** (env `EXPO_PUBLIC_PERSONALISED_SPACE`); token links keep the V4 page when the flag is off, so V4 is unchanged.
+- **Contact channels (10.12):** flags only (WhatsApp, phone call); no number or handle is ever sent to guests; the guest sends the in-app request and says which channel they prefer. Options: show the coach's number / flags only (Recommended: keeps contact details off the public page, A8) / remove channels.
+- **Programmes (8.06):** the coach types programme names and outcomes (validated); deriving outcomes from approved roadmap themes is left to the roadmap lane (8.06 Partial).
+- **Timings (8.07/8.13):** the next 14 days of scheduled classes of batches ticked "show on page"; seats only when the coach typed them.
+- **Slug page carries the request token** (`request_ref`), because the V4 visitor request form is keyed by the page token. Unpublish still ends both.
+- **Count claims:** "25 students" and "five kids" are claims; "up to 6 children", "4 to 7 kids", "groups of 6 children" and "6 children per batch" are not.
+

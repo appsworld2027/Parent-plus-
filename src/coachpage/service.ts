@@ -1,5 +1,6 @@
 import { supabase } from '../auth/client';
 import { PAGE_FIELDS, type PageState, type PageValues, type PublicPage } from './page';
+import type { PageRef, PageV2Values, PublicPageV2 } from './pageV2';
 // W3.0 (8.12): guests read only the published snapshot. removed = fields the roster re-check cut from the public copy.
 export type RemovedField = { field: keyof PageValues | string; reason: string };
 type Mine = { eligible: boolean; status: 'off' | 'shared'; token: string | null; shared_at: string | null; values: PageValues; removed?: RemovedField[];
@@ -34,3 +35,16 @@ export async function loadChildNames(): Promise<string[]> {
   }
 }
 export const sharedUrl = (token: string) => `${globalThis.location?.origin ?? ''}/c/${token}`;
+// W3.1 page v2 (supabase/candidates/202612141829_coach_page_v2.sql). Draft only; publish() above validates and copies every field.
+export type PublicPageV2Payload = Omit<PublicPageV2, 'photo_url'> & { photo_path: string | null; request_ref: string };
+export const savePageV2 = async (v: PageV2Values) => rpc<Mine & { v2: PageV2Values }>('save_coach_page_v2', { p: v });
+export const setBatchOnPage = (batch: string, show: boolean, seats: number | null) => rpc<void>('set_batch_on_page', { p_batch: batch, p_show: show, p_seats: seats });
+// D-V4P-13: the coach's own photo; the server refuses it without the "no children in this photo" confirmation. L9 owns the upload UI.
+export const setPagePhoto = (path: string | null, noChildren: boolean) => rpc<Mine>('set_coach_page_photo', { p_path: path, p_no_children: noChildren });
+export const photoUrl = (path: string | null) => (path && supabase ? supabase.storage.from('coach-photos').getPublicUrl(path).data.publicUrl : null);
+export async function loadPublicPageV2(ref: PageRef): Promise<{ page: PublicPageV2; requestRef: string } | null> {
+  const p = await rpc<PublicPageV2Payload | null>('public_coach_page_v2', { p_ref: ref.ref });
+  if (!p) return null;
+  const { photo_path, request_ref, ...rest } = p;
+  return { page: { ...rest, photo_url: photoUrl(photo_path) }, requestRef: request_ref };
+}

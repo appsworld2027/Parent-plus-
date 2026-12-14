@@ -9,3 +9,6 @@ export { PAGE_FIELDS, publicView, publishBlockers, validatePage, type PageValues
 export function checkPublicText(text: string, roster: string[]): PublicTextError | null {
   return validatePublic(text ?? '', { learnerTokens: learnerTokens(roster ?? []), coachIdentity: '' });
 }
+// W3.1 page v2 (D-V4P-03 slug; 8.05-8.09, 8.13, 10.12): pure rules shared by the editor, the public page and L9's link check.
+export { CHANNEL_LABELS, CONTACT_CHANNELS, MODE_LABELS, RESERVED_SLUGS, SLUG_SHAPE, TEACHING_MODES, emptyV2, flattenV2, pageHead, pageSections, refFromPath, slugError, validatePageV2,
+  type ContactChannel, type PageRef, type PageTiming, type PageV2Values, type Programme, type PublicPageV2, type TeachingMode } from './pageV2';
