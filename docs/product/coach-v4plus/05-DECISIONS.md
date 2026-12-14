@@ -45,3 +45,10 @@ Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the re
 | D-V4P-L7-06 | 14 Dec 2026 | Physical safety, "strictest rule wins" (defined in prototype README review 5 M2 and review 3 C; ported 14 Dec) | **A: port the prototype SAFETY table to `src/curriculum/packs/safety.ts`: every matching rule applies (highest minimum age, all required equipment, the strictest rule's safe alternative with a "Supervise" reason); a pack is physical if its manifest or content says so; at load a physical pack's own content must meet its rules and list only materials inside each template's equipment, else it falls back to `general`. Gymnastics v2 moves rolls, landings and stations to 6+ and adds a 3–5 floor-play month** · B: trust the pack file's own flag and wording | PROVISIONAL (P132, lane L7; definition confirmed by P125) |
 
 Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP contract, A8) until the founder decides.
+
+## Founder decisions, 14 Dec 2026 (chat, to P125)
+- **D-V4P-03 decided:** the coach's public page gets a readable web address and may be indexed by search engines (published snapshot only; drafts never indexed). Supersedes the "unlisted + noindex" safe default.
+- **D-V4P-13 decided:** coaches may use their own real photos on public posters and cards; children's photos are never allowed on public assets (the coach confirms "no children in this photo" on upload; illustrations remain the default).
+- **Sessions:** open more parallel AI sessions, beyond 15 if useful (supersedes the 10-session limit for the V4+ build).
+- **CI:** founder authorised a small PR to `.github/workflows/**` to fix the `lab` check on v4plus PRs and run `testing/v4plus/e2e` in CI.
+- **Test DB:** apply V4+ candidates to parentplus-dev after checkpoint and read-back (fictional data only).
