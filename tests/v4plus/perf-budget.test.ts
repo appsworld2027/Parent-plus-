@@ -19,6 +19,7 @@ import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
+import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
@@ -85,6 +86,9 @@ const cases: [string, () => unknown][] = [
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
+  // W3.7 (lane L10): every share message (7 formats × 2 languages) guarded against 400 learner names.
+  ['share messages (7 formats × 2 languages, 400 learners)', () => SHARE_FORMATS.flatMap(f => (['en', 'hi'] as const).map(l => shareText(
+    { published: true, url: 'https://coachplus.in/c/perf', coachName: 'Ananya Rao', subject: 'Drawing' }, f, l, Array.from({ length: 400 }, (_, i) => `Learner${i}`))))],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

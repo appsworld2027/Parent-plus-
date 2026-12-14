@@ -137,6 +137,8 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 // Exists (src/visitors/rules.ts): checkVisitorV4, submitVisitorV4, loadPageBatches, markSeen, moveToTrials
 // Exists (src/trials/rules.ts, seats.ts): decideTrial, offerTrialSeat, proposeTrialTime, enrolTrialChild, seatsFree, sweepTrials
 // Exists (RPC, anon): submit_visitor_request_v2(token, batch, ...) · get_shared_page_batches(token)
+// New (W3.8, lane L10, src/visitors/rules.ts, additive): checkEnquiryConsent(consented, coachName) · preferredPick(batches, id) · pageRequests(rows, page) (25 per page) · inboxSummary(rows, unanswered)
+// UI (flag personalisedSpace): VisitorForm props v4plus, coachName, preferredBatch (consent line 10.09, preselected batch 10.10); VisitorRequestsCard props v4plus, unansweredQuestions (10.11)
 ```
 4. **Consumers**: Public Profile (21, express interest), Content & Knowledge (31, contact questions route here), Context (16, new-enquiry urgent item, New).
 5. **Code**: `src/visitors/*`, `src/trials/*`.
@@ -413,12 +415,16 @@ exportPng(svg: string, size: { w: number; h: number }): Promise<Blob>; exportBro
 3. **Interface**
 ```ts
 // Exists: src/outbound/familyWhatsapp.ts whatsappLink, whatsappNumber; src/privacy/childContentChannels.ts childContentOutsideAppAllowed
-// New (W3.4, W3.7): qrMatrix(url: string): boolean[][]; shareText(snap: PublishedPage, format: ShareFormat, lang: 'en' | 'hi'): string
+// New (W3.4, lane L9): qrMatrix(url: string): boolean[][]
+// Built (W3.7, lane L10, src/sharing/index.ts, React-free): SHARE_FORMATS, FORMAT_LABELS; shareText(snap: ShareSnapshot, format, lang, learnerNames): { ok: true; text } | { ok: false; reason }
+//   shareGuard(text, url, learnerNames): string | null · shareAllowed(kind: 'public' | 'child-report'): boolean (child-report always false, A8; no wa.me builder outside src/outbound, V4 R-G2 allow-list)
+//   runShare(caps, payload): share sheet → download → { ok: false, retry: true, copyLink } · copyLink(caps, url) · sharingEntitlements(role) (16.10) · sharingTeaser(ent, published) (3.08) · assetFor(format) (adapter to module 22, TODO L9)
+// UI entry src/sharing/ui.ts: SharingStudio({ prefs, role, snapshot, learnerNames, caps? }) behind personalisedSpace
 ```
 4. **Consumers**: Creative (22), Public Profile (21).
-5. **Code**: `src/outbound/*`, `src/privacy/childContentChannels.ts`.
-6. **Test alone**: V4 `tests/child-content-channels.test.ts`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`).
-7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13 · W3.
+5. **Code**: `src/sharing/*` (W3.7, lane L10), `src/outbound/*`, `src/privacy/childContentChannels.ts`.
+6. **Test alone**: V4 `tests/child-content-channels.test.ts`; contract `tests/v4plus/sharing-contract.test.ts`; `tests/v4plus/sharing-messages.test.ts`, `sharing-actions.test.ts`, `sharing-entitlements.test.ts`, `tests/component/v4plus-sharing-studio.test.tsx`; New `tests/v4plus/qr.test.ts` (decode round trip with `jsqr`, lane L9).
+7. **Requirements · wave**: 9.09, 9.10, 9.12, 9.13; 3.08, 9.11, 16.10 (contributes; owners 19, 22, 29) · W3.
 
 #### 24. Insights Engine
 1. **Purpose and scope**: facts from the real schedule: weekly pattern, observations (back to back, monthly variation, holiday conflicts), coaching at a glance. Never calls free time "availability" or invents demand (P4).
