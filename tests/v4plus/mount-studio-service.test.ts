@@ -45,3 +45,16 @@ describe('studioDepsFor', () => {
     expect(await d.approveRoadmap(roadmap(), drawing)).toEqual({ ok: false, error: 'Could not approve. Try again.' });
   });
 });
+
+import { activeLearnersByBatch } from '../../src/space/mount/service';
+describe('activeLearnersByBatch (simulator current setup, 7.01)', () => {
+  const st = (id: string, archived_at: string | null = null) => ({ id, name: id, age_years: 7, archived_at });
+  const en = (student_id: string, batch_id: string, starts_on: string, ends_on: string | null = null) => ({ student_id, batch_id, starts_on, ends_on });
+  it('counts learners enrolled today in each batch; skips archived learners, ended and future enrolments', () => {
+    const roster = {
+      students: [st('k1'), st('k2'), st('k3', '2026-12-01T00:00:00Z'), st('k4'), st('k5')],
+      enrolments: [en('k1', 'a1', '2026-11-01'), en('k2', 'a1', '2026-12-14'), en('k3', 'a1', '2026-11-01'), en('k4', 'a2', '2026-11-01', '2026-12-13'), en('k5', 'a2', '2026-12-15'), en('k1', 'a2', '2026-11-01', '2026-12-14')],
+    };
+    expect(activeLearnersByBatch(roster, '2026-12-14')).toEqual({ a1: 2, a2: 1 });
+  });
+});

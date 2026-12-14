@@ -2,6 +2,8 @@
 // idea history. Writes: save_session_plan (approved), the idea mark, and the roadmap approval on the device teaching path,
 // then shared with families through the existing teaching-path publish (13.08, 13.10). Fictional data only before launch.
 import { getPack } from '../../curriculum';
+import { themeFor } from '../../identity';
+import type { ScenarioClient } from '../../possibilities';
 import { loadScheduleOverview } from '../../classes/service';
 import { derivePersona, loadPersona, type PersonaClient, type PersonaInput } from '../../persona';
 import { loadRoster } from '../../roster/service';
@@ -10,6 +12,14 @@ import { approveRoadmapPath, shareRoadmapPath } from '../../teachingpath/bridge'
 import { markShared } from '../../teachingpath/path';
 import { loadPath, savePathLocal, type KV } from '../../teachingpath/store';
 import type { StudioDeps } from './StudioMount';
+
+// Active learners per batch on `day` (YYYY-MM-DD): enrolment open that day, learner not archived (simulator setup, 7.01).
+export function activeLearnersByBatch(roster: { students: { id: string; archived_at: string | null }[]; enrolments: { student_id: string; batch_id: string; starts_on: string; ends_on: string | null }[] }, day: string): Record<string, number> {
+  const active = new Set(roster.students.filter(x => !x.archived_at).map(x => x.id));
+  const out: Record<string, number> = {};
+  for (const e of roster.enrolments) if (active.has(e.student_id) && e.starts_on <= day && (!e.ends_on || e.ends_on >= day)) out[e.batch_id] = (out[e.batch_id] ?? 0) + 1;
+  return out;
+}
 
 export function studioDepsFor({ client, userId, academy, coachName, role, kv, now = () => new Date() }: {
   client: PersonaClient; userId: string; academy: { id: string; timezone?: string | null }; coachName: string;
@@ -22,8 +32,11 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const base = { profileName: coachName, batches: roster.batches, role };
       const [persona, ideas] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId)]);
       const primary = (persona.persona ?? derivePersona(base)).primary;
-      return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata' };
+      const learnersByBatch = activeLearnersByBatch(roster, new Intl.DateTimeFormat('en-CA', { timeZone: academy.timezone || 'Asia/Kolkata' }).format(at));
+      return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
+        theme: themeFor(persona.persona), learnersByBatch };
     },
+    scenarios: client as unknown as ScenarioClient,
     savePlan: plan => savePlan(client, plan, 'approved'),
     markIdea: (id, state, date) => saveIdeaState(client, id, state, date),
     async approveRoadmap(roadmap, pack) {

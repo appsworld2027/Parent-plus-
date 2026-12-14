@@ -39,13 +39,13 @@ beforeEach(() => { delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; document.b
 afterEach(async () => { await act(async () => { root.unmount(); }); });
 
 describe('studioRouteFor: which Today actions open a studio', () => {
-  it('maps plan, try this, roadmap and insights; leaves the V4 screens to the app', () => {
+  it('maps plan, try this, roadmap and insights; leaves the V4 screens (page, students) to the app', () => {
     expect(studioRouteFor({ type: 'open:plan', sessionId: 's1' })).toEqual({ kind: 'plan', sessionId: 's1' });
     expect(studioRouteFor({ type: 'open:tryThis', activityId: 'x' })).toEqual({ kind: 'tryThis' });
     expect(studioRouteFor({ type: 'open:roadmap', batchId: 'a1' })).toEqual({ kind: 'roadmap', batchId: 'a1' });
     expect(studioRouteFor({ type: 'open:insights' })).toEqual({ kind: 'insights' });
     expect(studioRouteFor({ type: 'open:page' })).toBeNull();
-    expect(studioRouteFor({ type: 'open:possibilities' })).toBeNull();
+    expect(studioRouteFor({ type: 'open:students' })).toBeNull(); // open:possibilities opens growth since mount 3
   });
 });
 
