@@ -24,12 +24,13 @@ export { BAND_MIN_AGE, gateActivity, packSafetyErrors, preGateActivities, preGat
 export type { Gate, GateInput, SafetyRule } from './packs/safety';
 
 // The packs in the first bundle (D-V4P-L7-05): the launch packs and the fallback. The nine later packs load lazily (loadPack).
-export const PACKS: Partial<Record<PackCode, ExpertisePack>> = { drawing, phonetics, gymnastics, general };
-export const LAUNCH_PACKS: PackCode[] = ['drawing', 'phonetics', 'gymnastics'];
+export type BundledPackCode = 'drawing' | 'phonetics' | 'gymnastics' | 'general';
+export const PACKS: Record<BundledPackCode, ExpertisePack> = { drawing, phonetics, gymnastics, general };
+export const LAUNCH_PACKS: Exclude<BundledPackCode, 'general'>[] = ['drawing', 'phonetics', 'gymnastics'];
 
 // Synchronous: a bundled pack, else a later pack already loaded this session (await loadPack(code) first), else general.
 export function getPack(code: PackCode): ExpertisePack {
-  return PACKS[code] ?? peekPack(code) ?? general;
+  return (PACKS as Partial<Record<PackCode, ExpertisePack>>)[code] ?? peekPack(code) ?? general;
 }
 // Classifies over every subject's manifest (order matters only for ties: earlier wins, launch packs first).
 export function classifyExpertise(text: string): Classification {
