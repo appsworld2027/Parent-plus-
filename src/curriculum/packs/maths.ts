@@ -73,7 +73,7 @@ export const maths: AnyPack = {
       { theme: 'Seeing numbers', templateIds: ['ma-visual-number', 'ma-patterns'] },
       { theme: 'Shapes and patterns', templateIds: ['ma-shapes', 'ma-patterns'] },
       { theme: 'Adding and taking away', templateIds: ['ma-add-take', 'ma-visual-number'] },
-      { theme: 'Measure and think', templateIds: ['ma-measure', 'ma-mental'] }] },
+      { theme: 'Measure and think', templateIds: ['ma-measure', 'ma-mental', 'ma-shapes'] }] },
   ],
   observationDimensions: ['number sense', 'reasoning', 'pattern spotting', 'explaining thinking', 'calculation', 'confidence'],
   faqDefaults: { learn: 'Number sense, patterns, shapes, measuring and mental calculation through hands-on play, at each child\'s own pace.', bring: 'A notebook, a pencil and an eraser.' },

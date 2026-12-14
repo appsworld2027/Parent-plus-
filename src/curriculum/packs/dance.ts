@@ -80,7 +80,7 @@ export const dance: AnyPack = {
       { theme: 'Feel the beat', templateIds: ['da-rhythm-counts', 'da-movement-expression'] },
       { theme: 'Space and levels', templateIds: ['da-space-levels', 'da-freestyle-shapes'] },
       { theme: 'Moving together', templateIds: ['da-folk-steps', 'da-rhythm-counts'] },
-      { theme: 'Our mini routine', templateIds: ['da-mini-routine'] }] },
+      { theme: 'Our mini routine', templateIds: ['da-mini-routine', 'da-freestyle-shapes'] }] },
   ],
   observationDimensions: ['rhythm', 'expression', 'body control', 'coordination', 'confidence', 'listening'],
   faqDefaults: { learn: 'Rhythm, expression, body control and simple step patterns, at each child\'s own pace and range, under supervision.', bring: 'Comfortable clothes, a water bottle and bare feet or non-slip socks.' },

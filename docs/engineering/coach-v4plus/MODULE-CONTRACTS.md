@@ -180,10 +180,13 @@ type CurriculumResult = {
   missing: ('ageBand' | 'level' | 'minutes' | 'perWeek')[];  // what would refine it; never forces a form
 };
 resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input → same output
-// New (W5.1, src/curriculum/registry.ts, loader.ts; lane L7): lazy packs. Only `general` and the manifests are in the first bundle.
+// New (W5.1, src/curriculum/registry.ts, loader.ts; lane L7): the nine later packs load lazily. The launch packs, `general`, the
+// manifests and the safety rules stay in the first bundle (D-V4P-L7-05). No app path calls loadPack yet (preload: L1/L3 follow-up).
 PACK_MANIFESTS: Record<AnyPackCode, PackManifest>           // code, label, physical, keywords, specialisations (classifier input)
 PACK_LOADERS: Record<AnyPackCode, () => Promise<AnyPack>>   // code → dynamic import('./packs/<code>')
-loadPack(code: string): Promise<AnyPack>                    // fetched once per session; unknown, failed fetch, wrong code or a guard failure → general
+loadPack(code: unknown): Promise<AnyPack>                   // fetched once per session, frozen; unknown or non-string code, failed or timed-out fetch,
+                                                            // wrong code, malformed or too-small pack, or a guard failure → general
+packStructureErrors(pack): string[]                         // structure, minimum content, every roadmap week serves each of its age bands
 loadPackResult(code: string): Promise<{ pack; fellBack: 'unknown'|'load-failed'|'code-mismatch'|'guard-failed'|null; errors: string[] }>
 peekPack(code: string): AnyPack | undefined                 // already loaded this session (sync)
 // Strictest rule wins: physical if the manifest or the pack says so; the supervision, age-band and equipment guard then applies.

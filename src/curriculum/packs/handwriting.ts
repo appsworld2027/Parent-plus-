@@ -72,9 +72,9 @@ export const handwriting: AnyPack = {
       { theme: 'Grip, posture and patterns', templateIds: ['hw-grip-posture', 'hw-patterns'] },
       { theme: 'Forming letters', templateIds: ['hw-letter-formation'] },
       { theme: 'Size and spacing', templateIds: ['hw-spacing-size', 'hw-letter-formation'] },
-      { theme: 'Copy and write my own', templateIds: ['hw-copy-compose'] }] },
+      { theme: 'Copy and write my own', templateIds: ['hw-copy-compose', 'hw-letter-formation'] }] },
     { id: 'hw-month-2', title: 'Joined writing steps', ageBands: SCHOOL, levels: ['intermediate'], weeks: [
-      { theme: 'Loops and flowing patterns', templateIds: ['hw-patterns'] },
+      { theme: 'Loops and flowing patterns', templateIds: ['hw-patterns', 'hw-grip-posture'] },
       { theme: 'First joins', templateIds: ['hw-joining'] },
       { theme: 'Joined words with even spacing', templateIds: ['hw-joining', 'hw-spacing-size'] },
       { theme: 'Joined sentences', templateIds: ['hw-copy-compose'] }] },
