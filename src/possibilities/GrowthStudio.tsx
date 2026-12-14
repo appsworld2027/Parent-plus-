@@ -42,7 +42,7 @@ export function GrowthStudio({ enabled, pack, schedule, theme, month, ageBand, e
     {data.ideas.map(o => <OpportunityCard key={o.id} opportunity={o} theme={theme} trial={o.kind === 'trial' ? data.trial : null} typicalMinutes={typicalMinutes} onTurnIntoBatch={onTurnIntoBatch} />)}
     {data.notOnline ? <Card theme={theme}><Body theme={theme}>{data.notOnline}</Body></Card> : null}
     <View style={{ borderRadius: v4.radius.card, marginTop: 10, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.raised }}>
-      <Pressable accessibilityRole="button" aria-label={`${sim} Explore a simple scenario`} onPress={onOpenSimulator} style={{ minHeight: TAP, padding: 14, gap: 4 }}>
+      <Pressable accessibilityRole="button" aria-label={`${sim} Explore a simple scenario`} onPress={onOpenSimulator} style={{ minHeight: TAP, padding: 14, gap: 4, backgroundColor: 'transparent' }}>
         <Text style={{ color: theme.text, fontSize: 15, fontWeight: '800' }}>{sim}</Text>
         <Text style={{ color: theme.muted, fontSize: 13 }}>Explore a simple scenario</Text>
       </Pressable>
