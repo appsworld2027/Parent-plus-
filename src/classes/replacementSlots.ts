@@ -20,6 +20,7 @@ export function replacementSlots(input: ReplacementInput, cancelledSessionId: st
   if (!c) return [];
   const { date, time } = localParts(c.starts_at, input.timezone);
   const minutes = Math.round((Date.parse(c.ends_at) - Date.parse(c.starts_at)) / 60_000);
+  if (!(minutes > 0)) return []; // a class with no length has nothing to replace (P147 LOW)
   const monday = addDays(date, -((weekdayOf(date) + 6) % 7));
   const active = new Set(input.batches.filter(b => !b.archived_at).map(b => b.id));
   const live = input.sessions.filter(s => s.id !== c.id && s.status !== 'cancelled' && active.has(s.batch_id));

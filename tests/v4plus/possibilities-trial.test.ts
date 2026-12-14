@@ -1,7 +1,7 @@
 // Requirement 6.05 trial class concept under the safety gate (P12, D-V4P-06; L4 finding on #465): never throws, never falls
 // back to a template the coach's age group or kit rules out; when nothing fits it says so honestly. Fictional data only.
 import { describe, expect, it } from 'vitest';
-import { getPack, type AgeBand } from '../../src/curriculum';
+import { BAND_MIN_AGE, gateActivity, getPack, loadPack, preGateTemplates, type AgeBand, type ExpertisePack } from '../../src/curriculum';
 import { freeWindows, NO_SAFE_TRIAL, opportunities, trialConcept } from '../../src/possibilities';
 import { ananya, NOW, TZ } from './fixtures';
 
@@ -16,21 +16,53 @@ describe('6.05 trial concept under the safety gate', () => {
     expect(opportunities(gym, windows, { month: 12, ageBand: '13+', equipment: ['open floor space', 'mats'] }).filter(o => o.kind === 'trial')).toEqual([]);
   });
   it('kit that rules out the first template: picks the first template that fits, never the unsafe one', () => {
-    const t = trialConcept(gym, { ageBand: '6-8', equipment: ['open floor space'] });
-    expect(t).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // every gymnastics template needs mats
+    expect(trialConcept(gym, { ageBand: '6-8', equipment: ['open floor space'] })).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // every template needs mats
     const withMats = trialConcept(gym, { ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     expect(withMats.available && withMats.templateId).toBe('gy-body-awareness');
   });
-  it('every age band × kit combination: an offered trial always fits the coach\'s age and kit', () => {
+  it('stated kit is trimmed and case-folded before matching (P147 mutation)', () => {
+    const t = trialConcept(gym, { ageBand: '6-8', equipment: [' Open Floor Space ', 'MATS'] });
+    expect(t.available && t.templateId).toBe('gy-body-awareness');
+  });
+  it('every age band × kit combination: an offered trial passes the shared curriculum gate (P147 HIGH)', () => {
     const kits = [[], ['open floor space'], ['open floor space', 'mats'], ['open floor space', 'mats', 'cones']];
+    const pre = new Set(preGateTemplates(gym).map(t => t.id));
     for (const ageBand of [undefined, '3-5', '6-8', '9-12', '13+'] as (AgeBand | undefined)[]) for (const equipment of kits) {
       const t = trialConcept(gym, { ageBand, equipment });
       if (!t.available) continue;
       const used = tpl(t.templateId);
       if (ageBand) expect(used.ageBands).toContain(ageBand);
-      const kit = ageBand && equipment.length ? equipment : ['open floor space', 'mats'].filter(e => !equipment.length || equipment.includes(e));
-      expect(used.equipment.every(e => kit.includes(e)), `${ageBand} ${equipment}`).toBe(true);
+      if (ageBand && equipment.length) {
+        const text = [used.title, used.objective, ...used.stages.flatMap(x => [x.title, ...x.steps])].join(' \n ');
+        expect(gateActivity('gymnastics', text, { youngestAge: BAND_MIN_AGE[ageBand], equipment }).allowed, `${ageBand} ${equipment}`).toBe(true);
+        expect(used.equipment.every(e => equipment.includes(e))).toBe(true);
+      } else expect(pre.has(t.templateId), `${ageBand} ${equipment}`).toBe(true);
     }
+  });
+  it('gated gymnastics never gets a jumping template: only the shared pre-gate template (P147 HIGH)', () => {
+    const t = trialConcept(gym);
+    expect(t.available && t.templateId).toBe('gy-animal-play');
+    expect(preGateTemplates(gym).map(x => x.id)).toEqual(['gy-animal-play']);
+    expect(trialConcept(gym, { ageBand: '6-8' })).toEqual({ available: false, reason: NO_SAFE_TRIAL }); // no pre-gate template serves 6-8
+  });
+  it('yoga (lazy pack): the trial follows the shared gate exactly: the first pre-gate template in roadmap order', async () => {
+    const yoga = await loadPack('yoga' as never) as ExpertisePack;
+    const pre = new Set(preGateTemplates(yoga).map(x => x.id));
+    const order = [...new Set([...yoga.roadmaps[0].weeks.flatMap(w => w.templateIds), ...yoga.sessionTemplates.map(x => x.id)])];
+    const t = trialConcept(yoga);
+    expect(t.available && t.templateId).toBe(order.find(id => pre.has(id)));
+    // once age and kit are known, the shared gate decides for that age (a 3-5 group never gets an OLDER-only template)
+    const young = trialConcept(yoga, { ageBand: '3-5', equipment: ['yoga mat'] });
+    if (young.available) expect(yoga.sessionTemplates.find(x => x.id === young.templateId)!.ageBands).toContain('3-5');
+  });
+  it('a template the planner refuses is skipped, never thrown (P147 mutation on catch)', () => {
+    const drawing = getPack('drawing');
+    const firstId = drawing.roadmaps[0].weeks[0].templateIds[0], first = drawing.sessionTemplates.find(x => x.id === firstId)!;
+    expect(trialConcept(drawing).available && (trialConcept(drawing) as { templateId: string }).templateId).toBe(firstId);
+    const broken = { ...drawing, sessionTemplates: drawing.sessionTemplates.map(x => x.id === firstId ? { ...x, stages: [] } : x) }; // empty stages make buildPlan throw
+    const t = trialConcept(broken);
+    expect(t.available && t.templateId).not.toBe(first.id);
+    expect(t.available).toBe(true);
   });
   it('gated (age or kit unknown): warm-up and observation only, from a template safe for every age band', () => {
     const t = trialConcept(gym);

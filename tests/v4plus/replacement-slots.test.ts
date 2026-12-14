@@ -33,6 +33,14 @@ describe('4.07 replacement suggestions', () => {
     expect(replacementSlots({ ...input, batches: b, sessions: s }, wed.id)[0].date).toBe('2026-12-15');
     expect(replacementSlots({ ...input, batches: b, sessions: s }, wed.id)[1].date).toBe('2026-12-17');
   });
+  it('a slot starting exactly now is not offered (P147 mutation <= vs <)', () => {
+    const r = replacementSlots({ ...input, now: new Date('2026-12-15T10:30:00.000Z') }, wed.id); // Tue 15 Dec 16:00 IST
+    expect(r[0].date).toBe('2026-12-17');
+  });
+  it('a class with no length gets no slots (P147 LOW)', () => {
+    const zero = { ...wed, id: 'zero', ends_at: wed.starts_at };
+    expect(replacementSlots({ ...input, sessions: [...ananya.sessions, zero] }, 'zero')).toEqual([]);
+  });
   it('unknown session: no suggestions; input untouched', () => {
     const before = JSON.stringify(input.sessions);
     expect(replacementSlots(input, 'missing')).toEqual([]);

@@ -2,7 +2,7 @@
 // Pure; fictional fixtures only.
 import { describe, expect, it } from 'vitest';
 import { previewChange as preview, type ScheduleChange } from '../../src/classes/previewChange';
-import { ananya, NOW, TZ } from './fixtures';
+import { ananya, MWF, NOW, session, TZ, weekly } from './fixtures';
 
 // Narrow to the success shape (a failure fails the test with its message).
 const previewChange = (i: typeof input, c: ScheduleChange) => { const p = preview(i, c); if (!p.ok) throw new Error(p.error); return p; };
@@ -35,6 +35,18 @@ describe('4.10 schedule scenario preview', () => {
     expect(preview(input, { kind: 'move_batch', batchId: 'a1', toTime: '25:00' })).toMatchObject({ ok: false, error: 'Choose a time between 00:00 and 23:59.' });
     expect(preview(input, { kind: 'add_day', batchId: 'a1', weekday: 9 })).toMatchObject({ ok: false, error: 'Choose a day of the week.' });
     expect(JSON.stringify(input.sessions)).toBe(before);
+  });
+  it('an overlap that already exists is not new; past and same-batch overlaps never count (P147 mutations)', () => {
+    const clash = { ...input, sessions: [...ananya.sessions.filter(x => x.batch_id !== 'a2'), ...weekly('a2', MWF, '16:00')] };
+    const p = previewChange(clash, { kind: 'remove_day', batchId: 'a3', weekday: 5 });
+    expect(p.conflictsAfter.map(c => c.batchIds)).toEqual([['a1', 'a2']]);
+    expect(p.newConflicts).toEqual([]);
+    const past = [session('a1', '2026-12-07', '16:00'), session('a3', '2026-12-07', '16:00')];
+    const same = [session('a1', '2026-12-15', '16:00'), session('a1', '2026-12-15', '16:30')];
+    expect(previewChange({ ...input, sessions: [...ananya.sessions, ...past, ...same] }, { kind: 'remove_day', batchId: 'a3', weekday: 5 }).conflictsBefore).toEqual([]);
+  });
+  it('adding a day the batch already has says so (P147 LOW)', () => {
+    expect(preview(input, { kind: 'add_day', batchId: 'a1', weekday: 3 })).toEqual({ ok: false, error: 'That batch already has classes on this day.' });
   });
   it('refuses a bad class length, an unknown change and an empty move (QA on #465)', () => {
     for (const minutes of [-60, 0, Number.NaN, 9, 241, 45.5])

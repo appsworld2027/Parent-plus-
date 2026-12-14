@@ -1,6 +1,6 @@
 // Requirements 6.02–6.10: ideas "to consider" from the coach's expertise pack. Never demand, never local market claims;
 // every idea names its evidence from the coach's own data (the subject they teach, a free block in their schedule).
-import type { ExpertisePack } from '../curriculum';
+import { BAND_MIN_AGE, gateActivity, preGateTemplates, type ExpertisePack } from '../curriculum';
 import { buildPlan } from '../teaching';
 import type { BatchDraft, FreeWindow, Opportunity, OpportunityKind, OpportunityOptions, TrialConcept, TrialStage } from './types';
 
@@ -32,29 +32,35 @@ const weeksIn = (title: string): number | null => { const m = title.toLowerCase(
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const listMonths = (ms: number[]) => { const n = ms.map(m => MONTHS[m - 1]); return n.length <= 1 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
 
-// 6.05: a 30-minute trial (45 for a physical pack) from the first template, in roadmap order, that the safety gate allows
-// (P12, D-V4P-06; L4 finding on #465). Physical packs: a stated age band must be served; unknown age needs a template made
-// for every band the pack serves; kit is the stated kit once age and kit are known, else ground-level kit only. A template
-// the planner refuses is skipped. Never throws and never falls back to an unsafe template: nothing fits = NO_SAFE_TRIAL.
+// 6.05: a 30-minute trial (45 for a physical pack) from the first template, in roadmap order, that the shared curriculum
+// safety gate allows (P12, D-V4P-06; src/curriculum/packs/safety.ts, never a local copy; P147 on #465). While age or kit is
+// unknown: only preGateTemplates (fixed pre-gate kit, no gated skill), narrowed by any stated age band and kit. Once both are
+// known: the template serves that band, needs only the stated kit, and gateActivity allows its text for that age and kit.
+// A template the planner refuses is skipped. Never throws, never an unsafe template: nothing fits = NO_SAFE_TRIAL.
 export const NO_SAFE_TRIAL = 'No safe trial idea for this age group and equipment yet. Choose the equipment you have or another age group.';
-const PRE_KIT = ['open floor space', 'mats'];
+type Template = ExpertisePack['sessionTemplates'][number];
+const templateText = (t: Template) => [t.title, t.objective, ...t.stages.flatMap(x => [x.title, ...x.steps])].join(' \n ');
 export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): TrialConcept {
   const minutes = pack.physical ? 45 : 30;
   const stated = opts.equipment?.length ? opts.equipment.map(e => e.trim().toLowerCase()) : null;
   const specific = !pack.physical || (!!opts.ageBand && !!stated);
-  const kit = new Set(specific ? stated ?? [] : PRE_KIT.filter(e => !stated || stated.includes(e)));
-  const bands = [...new Set(pack.sessionTemplates.flatMap(t => t.ageBands))];
-  const fits = (t: ExpertisePack['sessionTemplates'][number]) => !pack.physical || (
-    (opts.ageBand ? t.ageBands.includes(opts.ageBand) : bands.every(b => t.ageBands.includes(b))) && t.equipment.every(e => kit.has(e.toLowerCase())));
+  const pre = new Set(preGateTemplates(pack).map(t => t.id));
+  const fits = (t: Template) => {
+    if (!pack.physical) return true;
+    if (opts.ageBand && !t.ageBands.includes(opts.ageBand)) return false;
+    if (stated && !t.equipment.every(e => stated.includes(e.trim().toLowerCase()))) return false;
+    if (!specific) return pre.has(t.id);
+    return gateActivity(pack.code, templateText(t), { youngestAge: BAND_MIN_AGE[opts.ageBand!], equipment: stated! }).allowed;
+  };
   const order = [...new Set([...(pack.roadmaps[0]?.weeks ?? []).flatMap(w => w.templateIds), ...pack.sessionTemplates.map(t => t.id)])];
   for (const id of order) {
     const t = pack.sessionTemplates.find(x => x.id === id);
     if (!t || !fits(t)) continue;
     let plan;
     try { plan = buildPlan({ pack, minutes, templateId: id, ageBand: opts.ageBand, equipment: opts.equipment }); } catch { continue; } // the planner's own gate refused it
-    let stages: TrialStage[] = plan.stages.map(s => ({ kind: s.kind, title: s.title, minutes: s.minutes, steps: [...s.steps] }));
+    let stages: TrialStage[] = plan.stages.map(x => ({ kind: x.kind, title: x.title, minutes: x.minutes, steps: [...x.steps] }));
     if (!specific) {
-      const warm = stages.find(s => s.kind === 'warmup') ?? stages[0];
+      const warm = stages.find(x => x.kind === 'warmup') ?? stages[0];
       stages = [{ ...warm }, { kind: 'observe', title: 'Observe and note', minutes: minutes - warm.minutes, steps: plan.observe.map(o => `Notice ${o}`) }];
     }
     return { available: true, templateId: plan.templateId, title: plan.title, objective: plan.objective, minutes, stages, specific, safetyNote: pack.physical ? SAFETY_NOTE : null };
