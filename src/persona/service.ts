@@ -1,0 +1,68 @@
+// Persona service (W2.6; requirements 16.01, 1.05, 1.10, 2.08, 2.10). The only file in src/persona that talks to the
+// database: reads coach_persona (owner-only RLS) and writes through the coach_persona_save RPC. Mapping only; the rules
+// live in derive.ts and declared.ts. Candidate SQL: supabase/candidates/202612131800_coach_persona.sql (not applied yet).
+import { derivePersona, type Persona, type PersonaInput, type PersonaOverrides } from './derive';
+import { declaredCoachType, patchError, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
+
+type Res = { data: unknown; error: { message?: string } | null };
+export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<Res> };
+type Builder = { select(c: string): Builder; eq(c: string, v: unknown): Builder; maybeSingle(): PromiseLike<Res> };
+export type ReadClient = { from: (table: string) => unknown };
+export type PersonaClient = RpcLike & ReadClient;
+export type SaveResult = { ok: true } | { ok: false; error: string };
+export type LoadedPersona = { persona: Persona | null; declaredCoachType: DeclaredCoachType | null; prefs: PersonaPrefs; error?: string };
+
+export const PERSONA_COLUMNS = 'display_name,avatar,theme_key,coach_type,prefs';
+
+// Contract (MODULE-CONTRACTS module 1): loadPersona(client, userId). `base` is what derivePersona needs (batches, role,
+// profile name); without it the persona is derived from nothing (general). One read also returns prefs for the
+// personalisedSpace flag and card dismissals. A failed read returns persona null so the app keeps the V4 look.
+export async function loadPersona(client: ReadClient, userId: string, base: Omit<PersonaInput, 'overrides'> = { batches: [] }): Promise<LoadedPersona> {
+  try {
+    const r = await (client.from('coach_persona') as Builder).select(PERSONA_COLUMNS).eq('user_id', userId).maybeSingle();
+    if (r.error) return { persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' };
+    const row = (r.data ?? null) as StoredPersona | null;
+    const prefs = prefsOf(row);
+    return { persona: derivePersona({ ...base, overrides: storedToOverrides(row) }), declaredCoachType: declaredCoachType(prefs), prefs };
+  } catch {
+    return { persona: null, declaredCoachType: null, prefs: {}, error: 'Could not load your look.' };
+  }
+}
+
+export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch): Promise<SaveResult> {
+  const bad = patchError(patch);
+  if (bad) return { ok: false, error: bad };
+  const clean: PersonaPatch = { ...patch };
+  if (typeof clean.displayName === 'string') clean.displayName = clean.displayName.trim();
+  try {
+    const r = await client.rpc('coach_persona_save', { patch: clean });
+    return r.error ? { ok: false, error: 'Could not save. Try again.' } : { ok: true };
+  } catch {
+    return { ok: false, error: 'Could not save. Try again.' };
+  }
+}
+
+// Contract: savePersona(client, overrides). Stores only the fields given.
+export function savePersona(client: RpcLike, overrides: PersonaOverrides): Promise<SaveResult> {
+  return savePersonaPatch(client, { ...overrides });
+}
+
+// Contract: resetPersona(client, field). "Reset to suggested" for one field (1.10).
+export async function resetPersona(client: RpcLike, field: keyof PersonaOverrides): Promise<{ ok: boolean; error?: string }> {
+  return savePersonaPatch(client, { [field]: null });
+}
+
+// W2.14: store the declared coach type (null clears it). Never inferred.
+export function saveDeclaredCoachType(client: RpcLike, type: DeclaredCoachType | null): Promise<SaveResult> {
+  return savePersonaPatch(client, { declaredCoachType: type });
+}
+
+// "Reset everything to suggested": every stored look value and the declared coach type. Other prefs (flag) stay.
+export const RESET_ALL: PersonaPatch = { displayName: null, avatar: null, themeKey: null, coachType: null, primary: null, declaredCoachType: null, originalLook: null };
+export function resetAllPersona(client: RpcLike): Promise<SaveResult> {
+  return savePersonaPatch(client, RESET_ALL);
+}
+
+export function setOriginalLook(client: RpcLike, on: boolean): Promise<SaveResult> {
+  return savePersonaPatch(client, { originalLook: on ? true : null });
+}
