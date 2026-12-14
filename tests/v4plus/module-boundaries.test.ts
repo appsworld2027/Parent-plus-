@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space',
   // W4 (lane L3, P129): moved from V4 so the new engines (homePractice.ts, weeklySuggestions.ts) get the purity and index
   // rules. No src file imports src/learning; the V4 builder feedbackContext.ts already meets the engine rules.
-  'learning'];
+  'learning',
+  // W5 (lane L4, P128): product analytics (16.11).
+  'analytics'];
 V4PLUS.push('sharing'); // lane L10 (W3.7): module 23 Sharing Engine; UI entry src/sharing/ui.ts registered below
 // V4 folders (working V4 code; not reshuffled, ARCHITECTURE section 11). Adding a src/ folder means adding it to one list.
 const V4 = [
@@ -36,7 +38,7 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 }
 // UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
-const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'] };
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], possibilities: ['ui'] };
 UI_ENTRIES.sharing = ['ui']; // lane L10
 const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };
