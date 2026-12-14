@@ -7,6 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPack } from '../../src/curriculum';
+import type { SessionPlan } from '../../src/teaching';
 import { PlanStudio, SpaceGate } from '../../src/space/ui';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -60,7 +61,8 @@ describe('11.09 edit and regenerate', () => {
     await click('Another idea');
     const h2 = host.querySelector('[role=heading][aria-level="2"]')!.textContent;
     expect(h2).not.toBe(h);
-    expect(h2).toBe(drawing.sessionTemplates.find(t => t.title === h2)!.title);
+    const known = drawing.sessionTemplates.map(t => t.title);
+    expect(known).toContain(h2);
   });
   it('an empty stage title or a blocked word shows a message and is not saved', async () => {
     const onUse = vi.fn();
@@ -71,7 +73,8 @@ describe('11.09 edit and regenerate', () => {
     expect(onUse.mock.calls[0][0].stages[0].title.trim().length).toBeGreaterThan(0);
   });
   it('a saved plan says so', () => {
-    expect(renderToStaticMarkup(<PlanStudio pack={drawing} batches={batches} minutes={60} saved onUse={vi.fn()} />)).toContain('Saved to your next class ✓');
+    const html = renderToStaticMarkup(<PlanStudio pack={drawing} batches={batches} minutes={60} saved onUse={vi.fn()} />);
+    expect(html).toContain('Saved to your next class ✓');
   });
 });
 
@@ -103,7 +106,9 @@ describe('12.07 an idea from Try This joins the explore stage', () => {
     await render(<PlanStudio pack={drawing} batches={batches} minutes={60} idea={idea} onUse={onUse} />);
     expect(text()).toContain(`Try this: ${idea.title}`);
     await click('Use this plan');
-    expect(onUse.mock.calls[0][0].stages.reduce((n: number, s: { minutes: number }) => n + s.minutes, 0)).toBe(60);
+    const used: SessionPlan = onUse.mock.calls[0][0];
+    const total = used.stages.reduce((n, st) => n + st.minutes, 0);
+    expect(total).toBe(60);
   });
   it('an idea from another pack shows a message and the plan stays usable', async () => {
     await render(<PlanStudio pack={drawing} batches={batches} minutes={60} idea={gym.activities[0]} onUse={vi.fn()} />);
@@ -113,7 +118,9 @@ describe('12.07 an idea from Try This joins the explore stage', () => {
 
 describe('flag: V4+ studios ship only behind personalisedSpace', () => {
   it('SpaceGate renders nothing when the flag is off and its child when on', () => {
-    expect(renderToStaticMarkup(<SpaceGate enabled={false}><PlanStudio pack={drawing} batches={batches} minutes={60} onUse={vi.fn()} /></SpaceGate>)).toBe('');
-    expect(renderToStaticMarkup(<SpaceGate enabled><PlanStudio pack={drawing} batches={batches} minutes={60} onUse={vi.fn()} /></SpaceGate>)).toContain('Your suggested session');
+    const off = renderToStaticMarkup(<SpaceGate enabled={false}><PlanStudio pack={drawing} batches={batches} minutes={60} onUse={vi.fn()} /></SpaceGate>);
+    const on = renderToStaticMarkup(<SpaceGate enabled><PlanStudio pack={drawing} batches={batches} minutes={60} onUse={vi.fn()} /></SpaceGate>);
+    expect(off).toBe('');
+    expect(on).toContain('Your suggested session');
   });
 });
