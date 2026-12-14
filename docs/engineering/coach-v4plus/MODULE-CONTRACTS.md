@@ -481,11 +481,15 @@ copyClaimError(text, facts): string | null                    // honest-copy gua
 currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
 SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 // Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)
+// UI entry (src/possibilities/ui.ts, lane L4b; React, behind personalisedSpace via `enabled`; no rules, no IO except the scenario service)
+GrowthStudio({ enabled, pack, schedule, theme, month?, ageBand?, equipment?, typicalMinutes?, onTurnIntoBatch(draft), onOpenSimulator() })   // 6.01–6.10
+OpportunityCard({ opportunity, theme, trial?, typicalMinutes?, onTurnIntoBatch })   FreeWindows({ windows, theme })
+Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null })   // 7.01–7.08; no client → no save control
 ```
 4. **Consumers**: Experience (19, possibilities teaser), studios; Batch Management (3) receives the 6.10 draft through the existing add-batch form. Reads Insights (24, `weeklySlots`, `coachingGlance`), Curriculum (10, packs) and Session Planning (11, `buildPlan` for the trial).
-5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
-6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`.
-7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines and service; UI pending).
+5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; UI `src/possibilities/{ui.ts,GrowthStudio,OpportunityCard,FreeWindows,Simulator,Parts}.tsx` (L4b); candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
+6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`. UI: `tests/component/v4plus-growth-studio.test.tsx`, `v4plus-growth-simulator.test.tsx`.
+7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines, service and UI built; reachable once the `open:possibilities` route mounts the screens, D-V4P-L4b-01).
 
 ### E. Parent-facing
 
@@ -553,13 +557,18 @@ SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
 3. **Interface**
 ```ts
-// New (W3.3, src/faq/)
-matchIntent(question: string): Intent | null              // whole words; typo distance 1 on words of 5+ letters; Hinglish
-answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'expressInterest' | 'askCoach' }
+// Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
+matchIntent(question: string): Intent | null              // whole words; typo distance 1 on unknown words of 5+ letters; Hinglish
+answer(intent: Intent | null, facts: FaqFacts): FaqAnswer // { text; route?: 'expressInterest' | 'askCoach'; missing } from published facts only
+ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then answer
+fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
+DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
+// Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
+// New (W3.3 slice 2): coach_faq table (migration 1840), editor screen, published custom answers for fees, seats, what to bring
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
-5. **Code**: none yet (`src/faq` New; listed in the boundary test).
-6. **Test alone**: New `faq.test.ts` (30 phrasings per intent, 10.05), `faq-db.test.ts`.
+5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; New `faq-db.test.ts` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics

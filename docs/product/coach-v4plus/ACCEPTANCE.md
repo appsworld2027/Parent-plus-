@@ -125,8 +125,20 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
+## Acceptance criteria (W4, lane L4b: Growth UI, screens for 6.01–6.10 and 7.01–7.08)
+AI-drafted 14 Dec 2026 (P138), not separately approved. Screens `GrowthStudio`, `OpportunityCard`, `FreeWindows`, `Simulator` (UI entry `src/possibilities/ui.ts`), behind `personalisedSpace`; data only from the L6 engines and the scenario service. Compared with prototype routes `growth` and `simulator`. Not reachable in the app until the `open:possibilities` route mounts them (D-V4P-L4b-01), so the register rows stay Partial. Decisions D-V4P-L4b-01 to 04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L4b-01 (flag) | flag off | either screen rendered | nothing renders (V4 unchanged) | v4plus-growth-studio, v4plus-growth-simulator |
+| V4P-W4-L4b-02 (6.01) | Ananya's week; a fully booked week | Growth studio opens | every free block "Day HH:MM–HH:MM" under "Free in Coach Plus (you may be busy)" and "we only see your Coach Plus schedule"; empty state says no free block of an hour; never "availability" | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-03 (6.02–6.09) | drawing pack, April | Growth studio opens | every engine idea shown with "to consider" and "Why this idea: <evidence>"; weekend ideas only with a free weekend block; seasonal by month (none in July); trial with each stage and minutes; gymnastics: general trial, "Supervise closely", the not-online reason instead of the online idea | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-04 (6.10) | a convertible idea | "Turn into a batch draft" tapped | the pre-filled draft (name, typical class length, programme weeks, saved: false) goes to the caller; the trial has no such button | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-05 (7.01–7.07) | current setup from the schedule | simulator opens and inputs change | "ILLUSTRATIVE MONTHLY REVENUE" ₹45,000; "30 potential enrolments · ₹5,40,000 a year"; each input shows its value and "From your data", "Assumption" or "Changed by you"; ± steppers and typed values recompute; out-of-range values clamped and named; three fee options side by side; per hour hidden at 0 h; "+1 batch" or the 20-batch limit; footer always | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-06 (7.08) | a signed-in client; none | save, list, use, delete | name required; shown values and fees saved through the service; list, use and delete; load and limit failures in plain words; no save control without a client | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-07 (honest copy, a11y) | all packs and months | screens rendered | no demand, interest, availability, income or profit claim (copyClaimError clean); every control labelled, ≥ 44 px, headings marked, results aria-live | both component tests |
+
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-06 and D-V4P-L4b-01 to D-V4P-L4b-04.
 
 # Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
 AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
@@ -185,6 +197,17 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-06 | marks and notes arriving over a month | the monthly report is built | empty says nothing recorded, thin says short update, counts only that month, drops notes naming another child | m15-audit.test.ts (15.06) |
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
+
+# Wave W3 — lane L8: FAQ engine and public chips (W3.3, first slice: 10.04–10.07)
+Status: AI-drafted 14 Dec 2026 (P134, lane L8), not separately approved. Module 31 Content & Knowledge (`src/faq`). The editor and `coach_faq` (10.08, migration 1840) follow in a second PR.
+## Acceptance criteria (W3.3 slice 1)
+- **FAQ-1 (10.05)** `matchIntent(question)` recognises 16 intents (time, fees, learn, age, seats, join, where, bring, duration, contact, experience, qualification, safety, mode, change, size) with at least 30 English, Hinglish and typo phrasings each; whole words after a stop-list; typo tolerance only for unknown words of 5+ letters at edit distance 1 ("change" never reads as "charge"); off-topic questions and questions about the coach as a person return null. Test: `tests/v4plus/faq.test.ts`.
+- **FAQ-2 (10.04)** six default chips, in order: when, fees, what is taught, age, seats, how to join; each chip label matches its own intent. The public component `FaqChips` (`src/faq/ui.ts`) renders them as 44 px buttons with `aria-pressed` set explicitly, behind the personalisedSpace flag. Mounting on the public page is W3.2 (lane L5). Test: `tests/component/v4plus-faq-chips.test.tsx`.
+- **FAQ-3 (10.06)** `answer(intent, facts)` fills fixed templates only from the published facts it is given (`FaqFacts`, built from the published snapshot, for example `fromSharedPage` over `get_shared_coach_page`); a published custom answer replaces the template for fees, seats and what to bring only; contact, join and batch change always route to the in-app "Express interest" and never show a contact detail.
+- **FAQ-4 (10.07)** an empty or blank published field returns "<name> hasn’t added <thing> yet. You can ask <name> using “Ask the coach”." with route askCoach; an unknown question returns "I don’t have that information – ask the coach using “Ask the coach” below."; an unpublished page returns only "This page is not published right now. Please check again later." (fail closed).
+- **FAQ-3a (QA #461 H1)** defence in depth: every fact (name, subject, fee note, seats, area, mode, experience, qualifications, learn, themes, days, times, what to bring, custom answers) is re-checked with the shared validator `checkPublicText` (`src/coachpage/index.ts`) before it is said; a fact that trips it (phone in any script, email, link, handle, address, claim) is treated as missing and the reply offers "Ask the coach". `fromSharedPage` drops such fields too. Child names: the server removed them from the published snapshot (W3.0); a guest has no roster.
+- **FAQ-4a (QA #461 LOW)** questions are cut to 300 characters before matching (question box `maxLength` 300); a blank coach name reads "The coach … ask the coach"; timings read "Days: … Times: …"; class length counts only as a whole number from 5 to 300 minutes.
+- **FAQ-5 (performance)** match plus answer for 64 long, typo-heavy questions runs in one timed call under the shared engine limit (measured 7.07 ms on 14 Dec). Test: `tests/v4plus/perf-budget.test.ts`.
 
 # Wave W4 — lane L3: feedback and family engines (engine only)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
