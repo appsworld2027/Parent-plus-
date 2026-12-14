@@ -25,6 +25,19 @@ describe('FaqChips (public page, guest)', () => {
   it('renders nothing while the personalisedSpace flag is off (V4 unchanged)', () => {
     expect(renderToStaticMarkup(<FaqChips facts={facts} enabled={false} />)).toBe('');
   });
+  it('QA #461: with no enabled prop it follows EXPO_PUBLIC_PERSONALISED_SPACE, default off (unset or unexpected = off)', () => {
+    const old = process.env.EXPO_PUBLIC_PERSONALISED_SPACE;
+    try {
+      for (const v of [undefined, '', 'yes', 'OFF']) { if (v === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = v;
+        expect([v, renderToStaticMarkup(<FaqChips facts={facts} />)]).toEqual([v, '']); }
+      process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+      expect(renderToStaticMarkup(<FaqChips facts={facts} />)).toContain('What are the fees?');
+    } finally { if (old === undefined) delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; else process.env.EXPO_PUBLIC_PERSONALISED_SPACE = old; }
+  });
+  it('QA #461: the question box accepts at most 300 characters', async () => {
+    await mount(<FaqChips facts={facts} enabled showQuestionBox />);
+    expect(q('Your question')!.getAttribute('maxlength')).toBe('300');
+  });
   it('shows the six default chips as 44 px buttons with aria-pressed set explicitly', async () => {
     await mount(<FaqChips facts={facts} enabled />);
     for (const c of DEFAULT_CHIPS) {
@@ -65,7 +78,7 @@ describe('FaqChips (public page, guest)', () => {
     expect(host.querySelector('[aria-live="polite"]')).toBeNull();
     await typeInto('Your question', 'Class kab hai?');
     await press('Ask');
-    expect(host.textContent).toContain('Mon, Wed · 4:00 PM.');
+    expect(host.textContent).toContain('Days: Mon, Wed. Times: 4:00 PM.');
   });
   it('an unpublished page shows only the not-published line (no chips)', async () => {
     await mount(<FaqChips facts={{ ...facts, published: false }} enabled />);
