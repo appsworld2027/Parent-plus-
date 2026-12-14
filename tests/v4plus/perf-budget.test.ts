@@ -25,6 +25,9 @@ import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/lea
 import type { PreviewItem } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
+import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
+import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
+import { emptyPath } from '../../src/teachingpath/path';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
@@ -71,6 +74,13 @@ const cases: [string, () => unknown][] = [
   ['planner (90 min)', () => buildPlan({ pack: drawing, minutes: 90 })],
   ['Try This (60-day history)', () => pickTryThis({ pack: drawing, coachId: 'coach-perf', date: '2026-12-14', history })],
   ['roadmap (28 days)', () => buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ })],
+  // W2.4 / W2.7 / W2.8 (lane L2): studio rules, teaching path bridge, page draft prefill.
+  ['studio plan (gymnastics, gated, 90 min)', () => studioPlan({ pack: getPack('gymnastics'), minutes: 90, another: 3 })],
+  ['studio Try This (gated, 60-day history)', () => studioIdea({ pack: getPack('gymnastics'), coachId: 'coach-perf', date: '2026-12-14', history })],
+  ['roadmap row → plan (every session)', () => { const r = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ }); return r.weeks.flatMap(w => w.sessions).map(x => roadmapRowPlan(r, x.sessionId, drawing)); }],
+  ['insights rows (bars + comparison, 20 batches)', () => { const g = coachingGlance(schedule); return [weekdayBars(g), batchComparison(g)]; }],
+  ['roadmap approval → teaching path + summary', () => { const r = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ }); return programmeSummary(approveRoadmapPath(emptyPath('b1'), r, drawing, NOW).path); }],
+  ['page draft prefill', () => draftFromPersona(persona, drawing, { ageBand: '6-8', ownWords: 'Small calm classes.' })],
   ['context + Today feed', () => composeFeed(buildContext({
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'draft',
