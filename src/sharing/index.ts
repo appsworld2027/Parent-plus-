@@ -7,3 +7,4 @@ export { copyLink, runShare, type ShareCaps, type ShareOutcome } from './actions
 export { sharingEntitlements } from './entitlements';
 export { sharingTeaser, type SharingTeaser } from './teaser';
 export { assetFor, type ShareAsset } from './assets';
+export { shareSnapshotFrom } from './snapshot';

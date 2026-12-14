@@ -13,7 +13,7 @@ describe('Sharing Engine contract', () => {
     expect(sharing.sharingTeaser({ identityAssets: false, teachingStudio: true }, true)).toBeNull();
   });
   it('the public surface is pure: index exports no React component', () => {
-    expect(Object.keys(sharing).sort()).toEqual(['FORMAT_LABELS', 'SHARE_FORMATS', 'assetFor', 'copyLink', 'runShare', 'shareAllowed', 'shareGuard', 'shareText', 'sharingEntitlements', 'sharingTeaser']);
+    expect(Object.keys(sharing).sort()).toEqual(['FORMAT_LABELS', 'SHARE_FORMATS', 'assetFor', 'copyLink', 'runShare', 'shareAllowed', 'shareGuard', 'shareSnapshotFrom', 'shareText', 'sharingEntitlements', 'sharingTeaser']);
   });
   it('9.11 assets come through the L9 adapter; until L9 merges a format with no asset says so', () => {
     expect(sharing.assetFor('page')).toEqual({ kind: 'link' });
