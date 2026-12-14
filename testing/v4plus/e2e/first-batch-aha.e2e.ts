@@ -9,6 +9,8 @@ import { ANANYA, ARJUN, NEHA, seedCoach, signIn, storedPersona, v4plusCalls, typ
 
 // V4PLUS_E2E_STRICT=1 runs the defect cases unmarked, to show their real failure (evidence for the defect report).
 export const OPEN_DEFECT = process.env.V4PLUS_E2E_STRICT !== '1';
+// A first visit with three viewport screenshots takes about 27 s locally; leave room on slower CI runners.
+test.describe.configure({ timeout: 90_000 });
 const PEACH = 'rgb(245, 198, 162)'; // #F5C6A2 drawing (2.01, 2.05)
 const LAVENDER = 'rgb(205, 187, 235)'; // #CDBBEB phonetics
 const MINT = 'rgb(174, 223, 200)'; // #AEDFC8 gymnastics
@@ -24,7 +26,7 @@ const feed = (page: Page) => ({
   gotIt: page.getByRole('button', { name: 'Got it', exact: true }).or(page.getByText('Got it', { exact: true })).first(),
   makeItYours: page.getByRole('button', { name: 'Make it yours', exact: true }),
   nextClass: page.getByText('Your next class', { exact: true }),
-  peek: page.getByText(/^Peek at your plan: .+/),
+  peek: page.getByText(/^Peek at your plan\b/), // 3.04 wording; the plan title follows on the same line
   tryThis: page.getByText(/^TRY THIS TODAY · \d+ MIN$/),
   roadmap: page.getByText(/^A month of .+ awaits$/),
   pageTeaser: page.getByText('Your own page', { exact: true }),
@@ -33,7 +35,9 @@ const feed = (page: Page) => ({
   oneMinute: page.getByText('Run one-minute class', { exact: true }).first(),
 });
 const top = async (l: Locator) => (await l.first().boundingBox())!.y;
-async function shoot(page: Page, info: { attach: (n: string, o: { body: Buffer; contentType: string }) => Promise<void> }, name: string) {
+// Evidence names follow qa/ai-qa/templates/QA_AGENT_PROMPT.md: <test_id>--<step>.png (plus the viewport width).
+async function shoot(page: Page, info: { attach: (n: string, o: { body: Buffer; contentType: string }) => Promise<void> }, testId: string, step: string) {
+  const name = `${testId}--${step}`;
   for (const width of [390, 1024, 1500]) {
     await page.setViewportSize({ width, height: 900 });
     await page.waitForTimeout(300);
@@ -84,7 +88,7 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     await expect(page.getByText('Fictional Watercolour 4 PM, Fictional Sketching 5 PM and Fictional Drawing 6 PM run back to back on Monday, Wednesday and Friday. Explore a short transition between classes.', { exact: true })).toBeVisible();
     // Nothing in the feed says "available" for unscheduled time (M4 rule).
     expect(await page.getByText(/\bavailable\b/i).count()).toBe(0);
-    await shoot(page, info, 'ananya-first-visit');
+    await shoot(page, info, 'V4P-W2-E2E-01', 'first-visit');
 
     // 3.01 the celebration is stored once and not shown on the next visit.
     await feed(page).gotIt.click();
@@ -111,6 +115,24 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
     await page.reload();
     await expect(feed(page).nextClass).toBeVisible({ timeout: 20_000 });
     await expect(card).toHaveCount(0);
+  });
+
+  test('V4P-W2-E2E-08 Ananya "Not now" lasts 7 days: hidden on day 6, back on day 8 (3.13)', async ({ page }) => {
+    const T = Date.parse('2026-12-14T06:30:00Z'); // Monday 12:00 Asia/Kolkata
+    await page.clock.install({ time: new Date(T) });
+    await openToday(page, ANANYA);
+    const card = page.getByText('A month of creativity awaits', { exact: true });
+    const roadmapCard = page.locator('div').filter({ has: card }).filter({ has: page.getByText('Not now', { exact: true }) }).last();
+    await roadmapCard.getByText('Not now', { exact: true }).click();
+    await expect(card).toHaveCount(0);
+    await page.clock.setSystemTime(new Date(T + 6 * 86_400_000));
+    await page.reload();
+    await expect(feed(page).nextClass).toBeVisible({ timeout: 20_000 });
+    await expect(card, 'still hidden on day 6').toHaveCount(0);
+    await page.clock.setSystemTime(new Date(T + 8 * 86_400_000));
+    await page.reload();
+    await expect(feed(page).nextClass).toBeVisible({ timeout: 20_000 });
+    await expect(card, 'back on day 8').toBeVisible();
   });
 
   test('V4P-W2-E2E-03 [DEFECT P141-D1] the hero greets Ananya by first name (2.04, 3.03)', async ({ page }) => {
@@ -148,7 +170,7 @@ test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () 
     await expect(page.getByText(/^Prepare once\./)).toHaveCount(0);
     // Content never borrows another pack's words (drawing, gymnastics).
     expect(await page.getByText(/creativity|movement awaits|brush|balance/i).count()).toBe(0);
-    await shoot(page, info, 'neha-first-visit');
+    await shoot(page, info, 'V4P-W2-E2E-10', 'first-visit');
   });
 
   test('V4P-W2-E2E-11 Neha with a batch but no class days: "Add your class days to see your next plan" (3.04 empty state)', async ({ page }) => {
@@ -179,7 +201,7 @@ const SAFE_IDEAS = gymnastics.activities.filter(safe).map(a => a.title);
 const UNSAFE = [...gymnastics.sessionTemplates, ...gymnastics.activities].filter(x => !safe(x)).map(x => x.title);
 
 async function planAndIdea(page: Page) {
-  const peek = (await feed(page).peek.first().innerText()).replace(/^Peek at your plan: /, '');
+  const peek = (await feed(page).peek.first().innerText()).replace(/^Peek at your plan\W*/, '').trim();
   const label = feed(page).tryThis.first();
   const card = page.locator('div').filter({ has: label }).filter({ has: page.getByText('Something new for your next class.', { exact: true }) }).last();
   const lines = (await card.innerText()).split('\n').map(x => x.trim()).filter(Boolean);
@@ -194,7 +216,7 @@ test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, sa
     await expect(page.getByText('A month of movement awaits', { exact: true })).toBeVisible();
     await expect(page.getByText('Fictional Gymnastics Juniors and Fictional Gymnastics Seniors run back to back on Tuesday and Thursday. Explore a short transition between classes.', { exact: true })).toBeVisible();
     await expect(page.getByText('Prepare once. Adapt twice.', { exact: true })).toBeVisible(); // two batches (not "Adapt twice times.")
-    await shoot(page, info, 'arjun-first-visit');
+    await shoot(page, info, 'V4P-W2-E2E-20', 'first-visit');
   });
 
   test('V4P-W2-E2E-21 Arjun safety gate: over 60 days, the plan and Try This are only ground-level, all-ages items (P12, G+1)', async ({ browser }) => {

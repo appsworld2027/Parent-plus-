@@ -60,6 +60,7 @@ async function service(page: Page) {
     };
   }, { seed: DRAFT, batches: BATCHES, token: TOKEN });
 }
+test.describe.configure({ timeout: 90_000 });
 const calls = (page: Page) => page.evaluate(() => JSON.parse(sessionStorage.getItem('__calls') ?? '[]') as string[]);
 
 async function coachOnClassPage(page: Page) {
@@ -79,7 +80,7 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   await expect(page.getByTestId('coach-page-status')).toHaveText('Shared by link');
   await expect(page.getByTestId('coach-page-link')).toContainText(`/c/${TOKEN}`);
   expect(await calls(page)).toContain('publish_coach_page');
-  await info.attach('coach-published', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await info.attach('V4P-W3-E2E-01--coach-published', { body: await page.screenshot({ fullPage: true, ...(process.env.V4PLUS_E2E_SHOTS ? { path: `${process.env.V4PLUS_E2E_SHOTS}/V4P-W3-E2E-01--coach-published-412.png` } : {}) }), contentType: 'image/png' });
 
   // 2. A guest opens the link and sees the published page and its batch.
   const guest = await context.newPage();
@@ -88,7 +89,7 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   await expect(guest.getByRole('heading', { name: 'Fictional Drawing', exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(guest.getByText(DRAFT.about, { exact: true })).toBeVisible();
 
-  // 3. Ask an FAQ: BLOCKED until W3.2 mounts FaqChips on the public page (see the fixme test below).
+  // 3. Ask an FAQ: BLOCKED until W3.2 mounts FaqChips on the public page (recorded as V4P-W3-E2E-03 BLOCKED in results/RESULTS.csv).
 
   // 4. Send a request; consent is required first (10.09).
   await guest.getByRole('button', { name: 'Ask for a trial in Fictional Watercolour 4 PM', exact: true }).click();
@@ -104,7 +105,7 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   const guestCalls = await calls(guest);
   expect(guestCalls).not.toContain('get_my_coach_page'); // a guest never reads the coach's own (draft) page
   expect(guestCalls).not.toContain('GET visitor_requests'); // a guest can only insert
-  await info.attach('guest-request-sent', { body: await guest.screenshot({ fullPage: true }), contentType: 'image/png' });
+  await info.attach('V4P-W3-E2E-01--guest-request-sent', { body: await guest.screenshot({ fullPage: true, ...(process.env.V4PLUS_E2E_SHOTS ? { path: `${process.env.V4PLUS_E2E_SHOTS}/V4P-W3-E2E-01--guest-request-sent-412.png` } : {}) }), contentType: 'image/png' });
   await guest.close();
 
   // 5. The coach sees the request in the inbox (10.11, 10.13).
@@ -117,7 +118,7 @@ test('V4P-W3-E2E-01 publish → guest opens the link → sends a request → coa
   for (const width of [390, 1024, 1500]) {
     await page.setViewportSize({ width, height: 900 });
     const dir = process.env.V4PLUS_E2E_SHOTS;
-    await info.attach(`coach-inbox-${width}`, { body: await page.screenshot({ fullPage: true, ...(dir ? { path: `${dir}/w39-coach-inbox-${width}.png` } : {}) }), contentType: 'image/png' });
+    await info.attach(`V4P-W3-E2E-01--coach-inbox-${width}`, { body: await page.screenshot({ fullPage: true, ...(dir ? { path: `${dir}/V4P-W3-E2E-01--coach-inbox-${width}.png` } : {}) }), contentType: 'image/png' });
   }
 });
 
@@ -138,7 +139,5 @@ test('V4P-W3-E2E-02 a refused publish keeps guests on the last shared version (W
   await expect(guest.getByText(DRAFT.about, { exact: true })).toBeVisible({ timeout: 20_000 });
   await expect(guest.getByText(/98765 43210/)).toHaveCount(0);
 });
-
-test('V4P-W3-E2E-03 [BLOCKED W3.2] the guest asks a question with an FAQ chip (10.04–10.07)', async () => {
-  test.fixme(true, 'BLOCKED: FaqChips (src/faq, #461) is not mounted on the public page; mounting is W3.2 (lane L5). Write the chip step here when it lands.');
-});
+// V4P-W3-E2E-03 (guest asks with an FAQ chip, 10.04–10.07) is BLOCKED until W3.2 mounts FaqChips on the public page; it is
+// recorded as BLOCKED in results/RESULTS.csv rather than as a skipped test (contract-lock refuses skipped or focused tests).
