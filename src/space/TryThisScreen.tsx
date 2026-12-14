@@ -5,11 +5,12 @@ import { View } from 'react-native';
 import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
 import { markIdea, type IdeaHistory, type IdeaState } from '../teaching';
 import { studioIdea } from './studio';
-import { Btn, Card, Chip, Chips, H3, P, Screen, Small, Tag, Title } from './StudioParts';
+import { Alert, Btn, Card, Chip, Chips, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
 export type TryThisScreenProps = {
   pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; ageBand?: AgeBand; equipment?: string[];
   onMark: (id: string, state: IdeaState) => void; onAddToNextClass: (idea: Activity) => void; onReset?: () => void; onBack?: () => void;
+  notice?: string; // a storage message from the host (load or save failed)
 };
 const TIMES = [5, 10, 20, 30] as const;
 const MARKS: [string, IdeaState][] = [['Useful', 'useful'], ['Tried it', 'tried'], ['Not relevant', 'not_relevant']];
@@ -30,11 +31,13 @@ export function TryThisScreen(props: TryThisScreenProps) {
   const times = <Chips label="Time you have">{TIMES.map(m => <Chip key={m} label={`≤${m} min`} a11y={`Up to ${m} minutes`} on={time === m} onPress={() => setTime(m)} />)}</Chips>;
 
   if (!idea) return <Screen title="Try this out" onBack={props.onBack}>
+    {!!props.notice && <Alert>{props.notice}</Alert>}
     {times}
     <Card><H3>No ideas match.</H3><P muted>Choose more time or reset your choices to see ideas again.</P></Card>
     <Btn label="Reset discovery preferences" onPress={() => { setHistory([]); setBase([]); setDismissed([]); setTime(30); props.onReset?.(); }} />
   </Screen>;
   return <Screen title="Try this out" onBack={props.onBack}>
+    {!!props.notice && <Alert>{props.notice}</Alert>}
     {times}
     <Tag>{props.pack.label} · {idea.minutes} minutes</Tag>
     <Title>{idea.title}</Title>
