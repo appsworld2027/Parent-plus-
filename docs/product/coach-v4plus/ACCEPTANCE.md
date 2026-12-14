@@ -97,6 +97,26 @@ Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separate
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
+# Wave W2 — lane L3: persona store, settings, saved ideas, session plans (W2.5, W2.6, W2.14)
+Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w2-persona-data`. Screen ships behind the `personalisedSpace` flag (default off). Database candidates 1800 (edited), 1810, 1820 are NOT APPLIED to `parentplus-dev`.
+
+| ID | Criterion | Requirement | Test |
+|---|---|---|---|
+| V4P-W2-L3-01 | `coach_persona` stores only what the coach edited; derived values are recomputed; a null resets to suggested; other prefs keys survive | 16.01, 1.10 | coach-persona-db.test.ts, persona-service.test.ts |
+| V4P-W2-L3-02 | The five coach types are stored as declared `prefs.coachType`, read by `declaredCoachType()`; unknown values refused by the database and ignored by the reader; never inferred | 1.05 (W2.14) | persona.test.ts, coach-persona-db.test.ts |
+| V4P-W2-L3-03 | Settings "Make it yours" lists name, subject, coach type, avatar, theme and language with where each came from; "Change" for the name; "Reset to suggested" only on changed values | 1.10 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-04 | Avatar presentation (female, male, neutral; never inferred) and prop are previewed before saving; avatar never changes the theme | 2.08 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-05 | A theme preview changes only what is shown until "Save my look"; Cancel restores; "Return to original V4 look" is stored and undoable | 2.10 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-06 | "Not now" 7 days, "Show fewer like this" 30 days survive a reload; class work cannot be hidden; a failed save keeps the card | 3.13 | experience-dismissals-db.test.ts |
+| V4P-W2-L3-07 | Approving saves the plan to that class session, versioned; only a class the coach can see, in the same batch | 11.10 | session-plans-db.test.ts |
+| V4P-W2-L3-08 | Only an approved plan of the same pack is reused on another batch; the copy is a draft with its source recorded | 11.11 | session-plans-db.test.ts |
+| V4P-W2-L3-09 | "My ideas" lists saved ideas newest first, 25 a page; useful and tried keep an idea saved, not relevant removes it | 12.06, 12.08 | saved-items-db.test.ts |
+| V4P-W2-L3-10 | Owner-only: another coach cannot read or write any of these rows; anon has no access; failures return a message, never a crash | 16.01, A8 | all four `*-db` tests |
+| V4P-W2-L3-11 | Flag off: the settings screen renders nothing (V4 unchanged); labelled controls of at least 44 px; chip selection exposed as `aria-pressed`; "Loading your look…" while reading when the env flag is on | W2.5 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
+
+Not in this lane: the screens that call the saved-ideas, session-plan and dismissal services (Try This, plan studio, Today cards: lanes L1 and L2); the `coachModel` mapping and Today differences per coach type (L1); the entry link to "Make it yours" from Profile or Today. Decisions D-V4P-L3-01 to 04 in [05-DECISIONS.md](05-DECISIONS.md).
+
 ## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.
 | ID | Given | When | Then | Test |
