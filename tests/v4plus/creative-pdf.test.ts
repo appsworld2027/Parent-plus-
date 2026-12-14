@@ -192,3 +192,14 @@ describe('D-V4P-13 the coach photo in the brochure (9.05)', () => {
     expect(kit).not.toMatch(/\/Subtype \/Image/);
   });
 });
+
+describe('QA #467 LOW follow-up: more fee formats, fewer false alarms in the welcome kit', () => {
+  it('9.06 "500 rs", "500/महीना", "500 for a month", "500 bucks per class" fail closed', () => {
+    for (const fee of ['500 rs', '500/महीना', '500 for a month', '500 bucks per class', '500 rs/month'])
+      expect(welcomeKitPdf(publishedSnap({ bring: `Sketchbook · ${fee}` }), V4_THEME, CTX), fee).toEqual({ ok: false, reason: 'unsafe_text', field: 'bring' });
+  });
+  it('9.06 ordinary words are not fees: "Pay attention to safety", "Charge your tablet", "Monthly recital"', () => {
+    const r = welcomeKitPdf(publishedSnap({ bring: 'Charge your tablet the night before', howClassesRun: ['Pay attention to safety', 'Practice', 'Monthly recital'] }), V4_THEME, CTX);
+    expect(r.ok).toBe(true);
+  });
+});

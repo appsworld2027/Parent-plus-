@@ -129,8 +129,9 @@ function writePdf(pages: Page[]): Uint8Array {
 
 // QA #467 M2: the welcome kit never carries fees. One check over EVERY printed field, on the raw text (Devanagari words) and on
 // the shared fold (src/coachpage foldText: any script's digits → 0-9, lookalikes, zero-width removed).
-const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पैसे|शुल्क|फीस/;
-const FEE_FOLD = /\brs\.?\s*[0-9]|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able|s)?\b|\bcharges?\b|\bmonthly\b|[0-9]\s*\/\s*-?\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(a|per|each|every)\s+(month|class|session|week|hour|lesson)\b/;
+const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पैसे|शुल्क|फीस|[०-९0-9]\s*\/\s*-?\s*(महीना|महीने|माह|क्लास)/;
+// Money only when an amount sits next to a money word or a period ("pay attention", "charge your tablet", "monthly recital" pass).
+const FEE_FOLD = /\brs\.?\s*[0-9]|[0-9]\s*(rs|rupees?|bucks|inr)\b|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able)?s?\s+(of\s+)?(rs|inr|[0-9])|[0-9]\s*(\/|-)?\s*(charges?|payment)\b|\bcharges?\s+(of\s+)?(rs|inr|[0-9])|\bmonthly\s+(rs|inr|[0-9])|[0-9]\s*(\/|-)\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(for|a|per|each|every)\s+(a\s+|one\s+|each\s+)?(month|class|session|week|hour|lesson)\b/;
 export const hasFee = (t: string) => FEE_RAW.test(t) || FEE_FOLD.test(foldText(t).toLowerCase());
 const KIT_FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
 type Fail = Exclude<PdfResult, { ok: true }>;
