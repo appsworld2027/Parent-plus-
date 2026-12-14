@@ -260,3 +260,10 @@ Founder approved applying V4+ candidates to the test database (chat, 14 Dec ~06:
 - Pre-check: the 7 `test_ankit_*@test.com` accounts had 0 academies and 0 persona rows, so nothing the founder set was overwritten.
 - Read-back (one row per coach, all `space = true`): dance 3 batches/9 students/70 classes/60 marked/3 notes/3 invoices; drawing 3/8/61/50/3/3; gymnastic 2/8/28/19/2/3; karate 3/12/56/44/2/3; music 2/6/33/24/2/3; phonetics 2/7/31/20/2/3; skates 3/10/25/11/2/3.
 - Rollback: do NOT use the README rollback at a6a998c0 (it deletes every row in the academies). Use the seed-id-scoped rollback once P143 lands it in #472.
+- 14 Dec (P125): seed rollback marker set on dev: `prefs.seededSpace = true` for the same 7 coaches (owner-scoped UPDATE, 7 rows read back), so the seed-id-scoped rollback in #472 @2312a744 can remove `space` safely.
+
+## 14 Dec 2026 (P125): L5 privacy core 1825/1826/1827 — NOT APPLIED (BLOCKED on transport)
+- Pre-check PASS (read-only): none applied; all dependencies present by name or object; no name collisions; 1826 would backfill 2 shared pages.
+- Blocked: 1825 is 81 K characters with 5,862 raw non-ASCII code points, and the only channel (Supabase MCP apply_migration) carries typed text, so a silent one-character corruption is possible. Nothing was applied.
+- Fix in progress (P127): regenerate as ASCII-only `U&` escapes in chunks of at most ~20 KB, each ending in an md5 self-check that RAISEs on any difference. Expected prosrc md5 at b723e3eb: confusable_skeleton ce63b0e0910e518be3cb4d1780cd1a8e, unicode_digits_from 984b8bac93e731ece38daf43ae492fab, unicode_strip_class d000a38c54b7fbc7e300432991fbd972, unicode_digits_to bdd4795410a17d3c2905a558f789a6a3, public_text_error 83ef1649e50a31c233558df2147ea809, get_shared_page_batches b9e81715664e52b47cfb6b83b4ffd1ba.
+- Consequence: do not redeploy the founder preview from a root that includes #450 until 1826 is applied, unless the client is shown to tolerate the old get_my_coach_page shape.
