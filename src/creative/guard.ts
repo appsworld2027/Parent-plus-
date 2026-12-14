@@ -1,25 +1,23 @@
 // One guard over every string an asset may print (MODULE-CONTRACTS 5.2; AGENTS.md A8). The snapshot is already validated
-// at publish; this is defence in depth: if any field names a learner or carries a contact detail, nothing is rendered.
-import { looksLikeContact } from '../coachpage/page';
+// at publish; this is defence in depth with the SAME shared validator as the page (src/coachpage/validate.ts, W3.0 #450, QA #463
+// M1): lookalike, accented, zero-width and full-width learner names; contact details; street addresses and PIN codes; claims and
+// counts of students; a phone number split across two fields. If anything fails, nothing is rendered.
+import { crossFieldContact, foldText, learnerTokens as tokensFor, normalisePublicText, validatePublic } from '../coachpage/validate';
 import type { AssetSnapshot } from './types';
 
 const FIELDS: (keyof AssetSnapshot)[] = ['coachName', 'activity', 'area', 'ageGroup', 'about', 'timings', 'groupName', 'feeText'];
-const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// 9.03 (assets only): no member counts. The shared validator catches "200+ happy students" but not a bare "25 students"; this
+// one extra rule runs on the shared fold/normalise (lookalike digits and number words included), not on a separate copy.
+const MEMBER_COUNT = /\b[0-9]+\s*(members?|students?|children|kids|learners?|families|parents|joined)\b/;
+const countsMembers = (t: string) => MEMBER_COUNT.test(normalisePublicText(foldText(t).toLowerCase()));
+const textsOf = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' ? [v] : []);
 
-function namesLearner(text: string, tokens: string[]): boolean {
-  const t = text.toLowerCase();
-  return tokens.flatMap(full => [full.trim(), ...full.trim().split(/\s+/).filter(p => p.length >= 2)]).filter(Boolean)
-    .some(n => new RegExp(`(^|[^\\p{L}\\p{N}])${esc(n.toLowerCase())}($|[^\\p{L}\\p{N}])`, 'u').test(t));
-}
-
-// The first unsafe field, or null when every public field is safe to print.
-export function unsafeField(snap: AssetSnapshot, learnerTokens: string[] = []): keyof AssetSnapshot | null {
-  for (const f of FIELDS) {
-    const v = snap[f];
-    const texts = Array.isArray(v) ? v : typeof v === 'string' ? [v] : [];
-    if (texts.some(t => looksLikeContact(t) || namesLearner(t, learnerTokens))) return f;
-  }
-  return null;
+// The first unsafe field, or null when every public field is safe to print. `roster` = the coach's learner names.
+export function unsafeField(snap: AssetSnapshot, roster: string[]): keyof AssetSnapshot | null {
+  const ctx = { learnerTokens: tokensFor(roster), coachIdentity: snap.coachName };
+  for (const f of FIELDS) if (textsOf(snap[f]).some(t => validatePublic(t, ctx) || countsMembers(t))) return f;
+  const split = crossFieldContact(Object.fromEntries(FIELDS.map(f => [f, textsOf(snap[f]).join(' · ')])));
+  return split.length ? FIELDS.find(f => split.includes(f)) ?? null : null;
 }
 
 export const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
