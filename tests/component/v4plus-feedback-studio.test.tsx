@@ -65,6 +65,20 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
     expect(r.message).toBe(NAMES_OTHER_CHILD);
     expect(prepareFeedback({ chips, chosen: [], words: 'Ria shared colours', student: ria, others: [kabir] }).canSave).toBe(true);
   });
+  it('P126 HIGH/MEDIUM: another child named by a 2-letter part, a plural, a hidden character or an accent blocks the save', () => {
+    const om = { id: 's-om', name: 'Om Rao' };
+    for (const words of ['Om helped today', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir']) {
+      const r = prepareFeedback({ chips, chosen: [], words, student: ria, others: [kabir, om] });
+      expect(r.canSave, words).toBe(false);
+      expect(r.message).toBe(NAMES_OTHER_CHILD);
+    }
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria helped Omar today', student: ria, others: [kabir, { id: 's-om', name: 'Om Rao' }] }).canSave).toBe(true);
+  });
+  it('a name part this child shares with another child does not block their own note (Ria Sharma, Ria Kapoor)', () => {
+    const riaK = { id: 's-riak', name: 'Ria Kapoor' };
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew a calm spiral', student: ria, others: [riaK] }).canSave).toBe(true);
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew with Kapoor', student: ria, others: [riaK] }).canSave).toBe(false);
+  });
   it('the saved draft goes to the V4 observation path: one student, status draft, revision 0', () => {
     expect(toObservationDraft({ id: 'obs-1', batch: 'b-4pm', session: 'sess-14', studentId: 's-ria', note: 'Hello.' }))
       .toEqual({ id: 'obs-1', batch: 'b-4pm', session: 'sess-14', audience: 'student', recipients: ['s-ria'], note: 'Hello.', revision: 0, status: 'draft' });
