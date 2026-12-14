@@ -12,6 +12,7 @@
 // timings are printed so a PR can quote them.
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
+import { createTracker, pageStats } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
@@ -22,12 +23,11 @@ import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
-import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
+import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
-import { pageStats } from '../../src/analytics';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -99,6 +99,8 @@ const cases: [string, () => unknown][] = [
   ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
     return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  // W5 (lane L4): product analytics, 1,000 events through validation, sampling and batching.
+  ['analytics tracker (1,000 events)', () => { const t = createTracker({ send: () => {}, batchSize: 50, sampleRate: 0.5 }); for (let i = 0; i < 1000; i++) t.track({ event: 'card_opened', coachId: `00000000-0000-4000-8000-${String(i % 40).padStart(12, '0')}`, pack: 'drawing', card: 'tryThis' }); t.flush(); return t.stats(); }],
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
@@ -107,6 +109,9 @@ const cases: [string, () => unknown][] = [
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  // L4b (W4 UI): everything the Growth studio and simulator screens compute per render (6.01–6.10, 7.01–7.07).
+  ['growth studio + simulator screen data (6.01–7.07)', () => { const ws = freeWindows(schedule); const a = currentSetup({ schedule }).assumptions;
+    return [opportunities(drawing, ws, { month: 4 }), trialConcept(drawing), onlineNotSuggested(drawing), simulate(a), compareFees(a, [a.feePerMonth, a.feePerMonth + 500, a.feePerMonth - 500])]; }],
   // L4b (10.14): page aggregates over a year of daily rows with 12 question keys each (more than the 28-day window reads).
   ['page aggregates (10.14, 365 daily rows)', () => pageStats(pageRows, { today: '2026-12-14' })],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
