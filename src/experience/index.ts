@@ -11,3 +11,5 @@ export { createEventBus, EVENT_TYPES } from './events';
 export type { EventBus, ExperienceEvent } from './events';
 export { runFirstValue } from './pipelines';
 export type { FirstValueInput, FirstValueResult, FirstValueStages, PageDraftOutcome } from './pipelines';
+// W2.6 experience service (L3): stored behaviour and saves; takes the client as a parameter (no Supabase import here).
+export { behaviourFromPrefs, dismissalsFromPrefs, loadDismissals, loadFirstTaughtAt, markCelebrated, markSeen, saveDismissal } from './service';
