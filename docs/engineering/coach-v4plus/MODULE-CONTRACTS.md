@@ -528,8 +528,9 @@ answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'exp
 3. **Interface**
 ```ts
 // Exists: src/diagnostics.ts createDiagnostics, diagnostics
-// Exists (W5, src/analytics/index.ts, lane L4): payload exactly { event, coachId, pack?, card? }; closed values; id-shaped coachId
-toPayload(e): ProductPayload | null; createTracker({ send, batchSize?, sampleRate?, maxQueue? }): { track(e): void; flush(): void; stats() }
+// Exists (W5, src/analytics/index.ts, lane L4): payload exactly { event, coachId, pack?, card? }, primitives read once; closed
+// own-key values; coachId is personal data (UUID only); track never throws; at most maxInFlight (4) sends pending
+toPayload(e): ProductPayload | null; createTracker({ send, batchSize?, sampleRate?, maxQueue?, maxInFlight? }): { track(e): void; flush(): void; stats() }
 countEvents(events): Partial<Record<ProductEvent, number>>   // counts only, for founders' metrics
 // New (W5, 10.14): page aggregates from published snapshots (after W3.0)
 ```
