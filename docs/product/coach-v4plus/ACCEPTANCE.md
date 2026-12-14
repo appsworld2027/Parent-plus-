@@ -125,6 +125,31 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
+# Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
+AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W3.0-01 | a shared page | the coach saves new text (save_coach_page) | guests still see the published version; the coach sees "unpublished changes" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-02 | a saved draft | publish | the server validator checks every field; all pass → snapshot version + 1, same link if already shared, new link if it was off | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-03 | a draft with a roster child's name, a phone number (digits or words), an email, a handle, a street address, a landmark, a PIN or a claim | publish | refused, nothing changes for guests, each failing field gets its error (all at once) | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-04 | the prototype README "Validator limits" strings | validate | each is refused (number-word misspellings, "snap" handle, spaced handle, landmark without place word, praise off the list, lookalike letters) | coachpage-cases.ts (both tests) |
+| V4P-W3.0-05 | a published page | a learner is added or renamed so published text names them | that field is removed from the guest view and listed for the coach under "Removed from your page"; a failing Activity takes the page down | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-06 | a shared page | unpublish or losing Verified | the snapshot is dropped; the link serves nothing; a shared row without a snapshot never falls back to the draft | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-07 | anon, another coach | read or write the snapshot or removal tables | refused or empty; guests get only the six whitelist keys; anon may execute only the two guest reads | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-08 | a batch named after a learner | guest opens the page | the batch shows as "Class group" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-09 | one group note for two children, approved for child A only | each parent reads the feed | A's parent sees it on A; B's parent sees nothing | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-10 | a shared page | coach taps "Save changes" | draft saved, then the validated publish; if refused, draft kept, parents keep the last version, field errors shown | coachpage-service.test.ts |
+| V4P-W3.0-11 | a phone number in any of the 75 non-ASCII decimal-digit scripts (Gujarati, Malayalam, Gurmukhi, Odia…) | publish | refused on the server and in the form; the same verdict on both sides | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-12 | a learner name as a possessive without apostrophe, with accents, lookalike letters, or dotted letters (Kabirs, Kábir, Kɑbir, A.a.r.a.v); a Devanagari name | publish | refused; a longer word that only starts with the name passes | coachpage-parity-db.test.ts |
+| V4P-W3.0-13 | the prototype's full must-block and must-pass lists, the fixed table and 400 generated mixes | validate on both sides | same verdict (kind) on server and client | coachpage-parity-db.test.ts |
+| V4P-W3.0-14 | a mobile number cut across two fields (98765 in About, 43210 in the price note) | publish or save in the form | both fields refused as contact | coachpage-parity-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-15 | fields removed by the roster re-check | coach opens the page card | "Removed from your page" lists each field label with its reason; absent when none | tests/component/coachpage-removed.test.tsx |
+| V4P-W3.0-16 | a shared row whose published snapshot is missing | guest reads the page's batches | none are served | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-17 | a coach with a published page joins another academy's staff | the staff row is added | the page is re-checked against that roster; a field naming one of its learners is removed and listed | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-18 | learners "Jo", "Eva" and "Q" | publish text naming each | "Jo" and "Eva" refused (V4 CP-05: two-letter names are caught); a one-letter part is not matched | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-19 | a learner name with any invisible character (Default_Ignorable_Code_Point), any combining mark, or any UTS #39 confusable letter (Cherokee Ꮶ, small capitals ᴋᴀʙɪʀ) | publish | refused; server and client reduce every variant to the same name key (corpora generated from the Unicode properties and confusables.txt) | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-20 | ordinary phrases: "Discord-free practice", "Phase 1 is warm-up", "Swim lane 3", "Sales of artwork", "Main Road classes are closed", "1/2 hour warm-up", "Count one two … seven" | validate | all pass on both sides | coachpage-parity-db.test.ts |
+
 # Wave W2 — lane L3: persona store, settings, saved ideas, session plans (W2.5, W2.6, W2.14)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w2-persona-data`. Screen ships behind the `personalisedSpace` flag (default off). Database candidates 1800 (edited), 1810, 1820 are NOT APPLIED to `parentplus-dev`.
 
