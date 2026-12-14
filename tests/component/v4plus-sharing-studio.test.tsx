@@ -3,7 +3,9 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SharingStudio } from '../../src/sharing/ui';
+import { SHARE_ERROR_COLOR, SharingStudio } from '../../src/sharing/ui';
+import { contrastRatio } from '../../src/identity';
+import { coachColors } from '../../src/ui/coachTheme';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -26,14 +28,14 @@ describe('SharingStudio', () => {
     await render(<SharingStudio prefs={on} role="owner" snapshot={snap} learnerNames={[]} />);
     expect(text()).toContain('Made for you to share');
     for (const l of ['Page link', 'Visiting card', 'WhatsApp picture', 'Group icon', 'Brochure', 'QR code', 'WhatsApp Status']) expect(el(`Format: ${l}`), l).not.toBeNull();
-    expect(el('Format: Page link')!.getAttribute('aria-selected')).toBe('true');
+    expect(el('Format: Page link')!.getAttribute('aria-checked')).toBe('true');
     expect(text()).toContain('Drawing classes with Fictional Ananya: details for parents are here: https://coachplus.in/c/tok123');
     expect(text()).toContain('No child names, no phone numbers. The link is your only contact.');
   });
   it('9.12 choosing a format and Hindi changes the message', async () => {
     await render(<SharingStudio prefs={on} role="owner" snapshot={snap} learnerNames={[]} />);
     await click('Format: QR code'); expect(text()).toContain('Scan to see my drawing classes: https://coachplus.in/c/tok123');
-    expect(el('Format: QR code')!.getAttribute('aria-selected')).toBe('true');
+    expect(el('Format: QR code')!.getAttribute('aria-checked')).toBe('true');
     await click('Language: हिन्दी'); expect(text()).toContain('मेरी क्लास देखने के लिए स्कैन करें');
     expect(text()).toContain('Image coming soon');
   });
@@ -65,8 +67,24 @@ describe('SharingStudio', () => {
   });
   it('accessibility: every control is a labelled button at least 44 px tall', async () => {
     await render(<SharingStudio prefs={on} role="owner" snapshot={snap} learnerNames={[]} />);
-    const buttons = [...host.querySelectorAll('[role="button"],[role="tab"]')];
+    const buttons = [...host.querySelectorAll('[role="button"],[role="radio"]')];
     expect(buttons.length).toBeGreaterThan(8);
     for (const b of buttons) { expect(b.getAttribute('aria-label')).toBeTruthy(); expect(parseFloat(getComputedStyle(b as HTMLElement).minHeight)).toBeGreaterThanOrEqual(44); }
+  });
+  // QA P145 on #462 (FIX FIRST 4): one choice among several is a radio group, not tabs (no tab panels here).
+  it('Format and Language pickers are radio groups; the chosen option has aria-checked=true and the others false', async () => {
+    await render(<SharingStudio prefs={on} role="owner" snapshot={snap} learnerNames={[]} />);
+    const groups = [...host.querySelectorAll('[role="radiogroup"]')];
+    expect(groups.map(g => g.getAttribute('aria-label'))).toEqual(['Format', 'Language']);
+    expect(host.querySelector('[role="tab"]')).toBeNull();
+    expect(el('Format: Page link')!.getAttribute('role')).toBe('radio');
+    expect(el('Format: Page link')!.getAttribute('aria-checked')).toBe('true');
+    expect(el('Language: English')!.getAttribute('aria-checked')).toBe('true');
+    await click('Language: हिन्दी');
+    expect(el('Language: हिन्दी')!.getAttribute('aria-checked')).toBe('true');
+    expect(el('Language: English')!.getAttribute('aria-checked')).toBe('false');
+  });
+  it('the error text colour has at least 4.5:1 contrast on the card surface', () => {
+    expect(contrastRatio(SHARE_ERROR_COLOR, coachColors.surface)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -79,6 +79,12 @@ test('QA-NY-KBD the feedback item is reachable and operable with the keyboard', 
   await item(page).focus();
   await expect(item(page)).toBeFocused();
   await page.keyboard.press('Enter');
+  // QA-DEF-1912 (27d8b2c2): Enter opens the list of children who need feedback; a child is reachable and opens Post update.
+  await expect(page.getByRole('heading', { name: 'Children who need feedback', exact: true })).toBeVisible();
+  const child = page.getByText('Write an update', { exact: true }).first().locator('xpath=ancestor::*[@role="button"][1]');
+  await child.focus();
+  await expect(child).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Post update', exact: true })).toBeVisible();
 });
 
