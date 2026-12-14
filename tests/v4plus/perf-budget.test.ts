@@ -17,7 +17,7 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
-import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { buildPlan, buildRoadmap, nextSession, pickTryThis, safePlan, safeTryThis, type IdeaHistory } from '../../src/teaching';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
@@ -73,6 +73,10 @@ const cases: [string, () => unknown][] = [
   ['avatar + activity art (4 packs × 3 styles × props)', () => ['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(code =>
     getPack(code as 'drawing').avatarProps.flatMap(prop => [activityArt({ prop, accent: '#F5C6A2' }), ...AVATAR_STYLES.map(style => avatarArt({ style, prop, accent: '#F5C6A2' }))]))],
   // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  // G+1 safety gate (lane L4): gated and known-kit paths on the physical pack.
+  ['safety gate: plan + Try This, gymnastics gated and 6-8 with kit', () => { const gym = getPack('gymnastics'); return [
+    safePlan({ pack: gym, minutes: 60 }), safePlan({ pack: gym, minutes: 60, ageBand: '6-8', equipment: ['open floor space', 'mats'] }),
+    safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history }), safeTryThis({ pack: gym, coachId: 'coach-perf', date: '2026-12-14', history, ageBand: '6-8', equipment: ['open floor space', 'mats'] })]; }],
   ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,

@@ -20,15 +20,41 @@ const MIN_MINUTES = 10, MAX_MINUTES = 240;
 const NEEDS_GROUP = /\b(pairs?|partners?|teams?|each other|small groups?)\b/i;
 const refine = <T>(list: T[], keep: (t: T) => boolean) => { const r = list.filter(keep); return r.length ? r : list; };
 
+// G+1 safety gate (P12, D-V4P-06, 16.12; lane L4). On a physical pack, age band and equipment NEVER fall back: content the
+// coach's age group or kit rules out is never offered. Before both are known (gated), only ground-level content made for
+// every age band the pack serves, within the pre-gate kit. When nothing fits: no plan or idea, a safe alternative and a
+// "Supervise" reason. Interim: L7's gateActivity / SAFE_PRE_EQUIPMENT / preGateTemplates (src/curriculum, PR pending) replace
+// SAFE_PRE_KIT and the per-item check when they merge.
+export const SAFE_PRE_KIT: readonly string[] = Object.freeze(['open floor space', 'mats']);
+export const SAFE_ALTERNATIVE = 'Warm-up and observation only';
+export const SUPERVISE_GATED = 'Supervise closely: choose the age group and the equipment you have to see every exercise.';
+export const superviseNoFit = (ageBand: AgeBand, equipment: string[]) =>
+  `Supervise closely: nothing here fits ages ${ageBand} with ${equipment.length ? equipment.join(', ') : 'no equipment'}. Add the equipment you have or choose another age group.`;
+export type SafetyInput = { ageBand?: AgeBand; equipment?: string[] };
+export type GateItem = { ageBands: AgeBand[]; equipment: string[] };
+const norm = (e: string) => e.trim().toLowerCase();
+export const isGated = (pack: ExpertisePack, s: SafetyInput) => pack.physical && !(s.ageBand && s.equipment && s.equipment.length);
+const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+// True when a physical-pack item is safe for this coach's age group and kit (non-physical packs: always true).
+export function fitsGate(pack: ExpertisePack, s: SafetyInput, item: GateItem): boolean {
+  if (!pack.physical) return true;
+  const kit = new Set((isGated(pack, s) ? SAFE_PRE_KIT : s.equipment!).map(norm));
+  const age = isGated(pack, s) ? packBands(pack).every(b => item.ageBands.includes(b)) : item.ageBands.includes(s.ageBand!);
+  return age && item.equipment.every(e => kit.has(norm(e)));
+}
+const gateReason = (pack: ExpertisePack, s: SafetyInput) => isGated(pack, s) ? SUPERVISE_GATED : superviseNoFit(s.ageBand!, s.equipment!);
+
 export function chooseTemplates(input: Omit<PlanInput, 'minutes'>): SessionTemplate[] {
   const { pack } = input;
   if (!pack.sessionTemplates.length) throw new Error(`The ${pack.label} pack has no session templates.`);
-  let list = pack.sessionTemplates;
-  if (input.ageBand) list = refine(list, t => t.ageBands.includes(input.ageBand!));
+  // Physical packs: the gate is a hard filter (may return []); other packs keep the never-empty refinements.
+  let list = pack.physical ? pack.sessionTemplates.filter(t => fitsGate(pack, input, t)) : pack.sessionTemplates;
+  if (!list.length) return [];
+  if (input.ageBand && !pack.physical) list = refine(list, t => t.ageBands.includes(input.ageBand!));
   if (input.level) list = refine(list, t => t.levels.includes(input.level!));
   // 11.08: one-to-one (group size 1) skips templates that need a partner, a team or a group.
   if (input.groupSize === 1) list = refine(list, t => !NEEDS_GROUP.test(t.stages.flatMap(s => [s.title, ...s.steps]).join(' ')));
-  if (input.equipment) { const have = new Set(input.equipment); list = refine(list, t => t.equipment.every(e => have.has(e))); }
+  if (input.equipment && !pack.physical) { const have = new Set(input.equipment); list = refine(list, t => t.equipment.every(e => have.has(e))); }
   if (input.roadmapWeek) {
     const week = pack.roadmaps[0]?.weeks[input.roadmapWeek - 1];
     if (week) { const order = week.templateIds; const inWeek = list.filter(t => order.includes(t.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)); if (inWeek.length) list = [...inWeek, ...list.filter(t => !order.includes(t.id))]; }
@@ -55,7 +81,9 @@ export function buildPlan(input: PlanInput): SessionPlan {
   const { pack } = input;
   const forced = input.templateId ? pack.sessionTemplates.find(t => t.id === input.templateId) : undefined;
   if (input.templateId && !forced) throw new Error(`The ${pack.label} pack has no template "${input.templateId}".`);
+  if (forced && !fitsGate(pack, input, forced)) throw new Error(gateReason(pack, input));
   const list = forced ? [forced] : chooseTemplates(input);
+  if (!list.length) throw new Error(gateReason(pack, input));
   const n = Math.trunc(input.another ?? 0) || 0;
   const t = list[((n % list.length) + list.length) % list.length];
   const stages = [...t.stages].sort((a, b) => STAGE_ORDER.indexOf(a.kind) - STAGE_ORDER.indexOf(b.kind));
@@ -68,6 +96,15 @@ export function buildPlan(input: PlanInput): SessionPlan {
     materials: [...t.materials], observe: observe.slice(0, 3),
     ...(input.batchId ? { batchId: input.batchId } : {}), ...(input.sessionId ? { sessionId: input.sessionId } : {}),
   };
+}
+
+// The gate made visible: { plan: null, alternative, reason } instead of an unsafe fallback. gated = age or equipment unknown.
+export type SafePlan = { plan: SessionPlan | null; gated: boolean; alternative?: string; reason?: string };
+export function safePlan(input: PlanInput): SafePlan {
+  const gated = isGated(input.pack, input);
+  const reason = input.pack.physical && gated ? { reason: SUPERVISE_GATED } : {};
+  if (input.pack.physical && !chooseTemplates(input).length) return { plan: null, gated, alternative: SAFE_ALTERNATIVE, reason: gateReason(input.pack, input) };
+  return { plan: buildPlan(input), gated, ...reason };
 }
 
 const total = (stages: PlanStage[]) => stages.reduce((n, s) => n + s.minutes, 0);
