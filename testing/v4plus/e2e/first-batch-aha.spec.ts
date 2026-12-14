@@ -4,11 +4,14 @@
 // builders' tests. Known product defects are separate `test.fail` cases named after the defect, so the suite stays
 // green while the defect is open and turns red ("unexpectedly passed") the moment it is fixed, telling us to drop the mark.
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { ANANYA, seedCoach, signIn, storedPersona, v4plusCalls, type Coach } from './fixtures/coaches';
+import { gymnastics } from '../../../src/curriculum/packs/gymnastics';
+import { ANANYA, ARJUN, NEHA, seedCoach, signIn, storedPersona, v4plusCalls, type Coach } from './fixtures/coaches';
 
 // V4PLUS_E2E_STRICT=1 runs the defect cases unmarked, to show their real failure (evidence for the defect report).
 export const OPEN_DEFECT = process.env.V4PLUS_E2E_STRICT !== '1';
 const PEACH = 'rgb(245, 198, 162)'; // #F5C6A2 drawing (2.01, 2.05)
+const LAVENDER = 'rgb(205, 187, 235)'; // #CDBBEB phonetics
+const MINT = 'rgb(174, 223, 200)'; // #AEDFC8 gymnastics
 const HEADLINES: Record<string, string[][]> = {
   ananya: [['Little strokes.', 'Big imagination.'], ['One line at a time.', 'A world of colour.'], ['Small hands.', 'Bold ideas.']],
   neha: [['Little sounds.', 'Big discoveries.'], ['One sound at a time.', 'A world of words.'], ['Listen. Discover.', 'Say it proud.']],
@@ -49,7 +52,7 @@ async function firstVisit(page: Page, coach: Coach, accent: string, classesAWeek
   const f = feed(page);
   // 3.01 one-time celebration, 3.02 everything exists without further input.
   await expect(f.celebration).toBeVisible();
-  await expect(page.getByText(`${classesAWeek} classes a week. Your next-class plan, a new idea and a private page draft are waiting.`, { exact: true })).toBeVisible();
+  await expect(page.getByText(`${classesAWeek} ${classesAWeek === 1 ? 'class' : 'classes'} a week. Your next-class plan, a new idea and a private page draft are waiting.`, { exact: true })).toBeVisible();
   // 2.04 / 3.03 pack headline (two lines) from the coach's own pack.
   const body = await page.locator('body').innerText();
   expect(HEADLINES[coach.key].some(([a, b]) => body.includes(`${a}\n${b}`)), `one of the ${coach.key} pack headlines is shown`).toBe(true);
@@ -133,3 +136,95 @@ test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4
   }
 });
 
+
+test.describe('W2.9 first-batch aha — Neha (phonetics, 1 batch Mon 4 PM)', () => {
+  test('V4P-W2-E2E-10 Neha first visit: phonetics theme and copy, singular "1 class a week", no multi-batch observations', async ({ page }, info) => {
+    await openToday(page, NEHA);
+    await firstVisit(page, NEHA, LAVENDER, 1);
+    await expect(page.getByText(/^Monday, \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Jolly Phonics$/)).toBeVisible();
+    await expect(page.getByText('A month of sound adventures awaits', { exact: true })).toBeVisible();
+    // 4.01 and the prep-reuse observation need two or more classes or batches: never for a single Monday batch.
+    await expect(page.getByText('A little breathing room?', { exact: true })).toHaveCount(0);
+    await expect(page.getByText(/^Prepare once\./)).toHaveCount(0);
+    // Content never borrows another pack's words (drawing, gymnastics).
+    expect(await page.getByText(/creativity|movement awaits|brush|balance/i).count()).toBe(0);
+    await shoot(page, info, 'neha-first-visit');
+  });
+
+  test('V4P-W2-E2E-11 Neha with a batch but no class days: "Add your class days to see your next plan" (3.04 empty state)', async ({ page }) => {
+    await seedCoach(page, NEHA, { noClasses: true });
+    await signIn(page);
+    await expect(page.getByText('Add your class days to see your next plan', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(feed(page).peek).toHaveCount(0);
+    await expect(page.getByText(/· 16:00 · Fictional Jolly Phonics$/)).toHaveCount(0);
+  });
+
+  test('V4P-W2-E2E-12 [DEFECT P141-D4] with no class days the celebration does not promise a next-class plan (3.01, 3.04)', async ({ page }) => {
+    test.fail(OPEN_DEFECT, 'P141-D4: "YOUR CLASSES ARE READY" and "0 classes a week. Your next-class plan ... are waiting." with no class scheduled');
+    await seedCoach(page, NEHA, { noClasses: true });
+    await signIn(page);
+    await expect(page.getByText('Add your class days to see your next plan', { exact: true })).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/^0 classes a week\./)).toHaveCount(0, { timeout: 2_000 });
+    await expect(page.getByText('YOUR CLASSES ARE READY', { exact: true })).toHaveCount(0, { timeout: 2_000 });
+  });
+});
+
+// P12 / G+1 safety gate (03-MODULE-SPECS P12; ACCEPTANCE V4P-W2-L1-17, V4P-W2-L4-12): with the age band and equipment
+// unknown, a physical pack shows only ground-level content made for every age band, within open floor space and mats.
+const ALL_BANDS = ['3-5', '6-8', '9-12'];
+const GROUND = ['open floor space', 'mats'];
+const safe = (x: { ageBands: string[]; equipment: string[] }) => ALL_BANDS.every(b => x.ageBands.includes(b)) && x.equipment.every(e => GROUND.includes(e));
+const SAFE_PLANS = gymnastics.sessionTemplates.filter(safe).map(t => t.title);
+const SAFE_IDEAS = gymnastics.activities.filter(safe).map(a => a.title);
+const UNSAFE = [...gymnastics.sessionTemplates, ...gymnastics.activities].filter(x => !safe(x)).map(x => x.title);
+
+async function planAndIdea(page: Page) {
+  const peek = (await feed(page).peek.first().innerText()).replace(/^Peek at your plan: /, '');
+  const label = feed(page).tryThis.first();
+  const card = page.locator('div').filter({ has: label }).filter({ has: page.getByText('Something new for your next class.', { exact: true }) }).last();
+  const lines = (await card.innerText()).split('\n').map(x => x.trim()).filter(Boolean);
+  return { plan: peek, idea: lines[lines.findIndex(l => /^TRY THIS TODAY/.test(l)) + 1] };
+}
+
+test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, safety gated)', () => {
+  test('V4P-W2-E2E-20 Arjun first visit: gymnastics theme and copy, back-to-back and prep-reuse observations', async ({ page }, info) => {
+    await openToday(page, ARJUN);
+    await firstVisit(page, ARJUN, MINT, 4);
+    await expect(page.getByText(/^(Tuesday|Thursday), \d{1,2} [A-Z][a-z]{2} · 17:00 · Fictional Gymnastics Juniors$/)).toBeVisible();
+    await expect(page.getByText('A month of movement awaits', { exact: true })).toBeVisible();
+    await expect(page.getByText('Fictional Gymnastics Juniors and Fictional Gymnastics Seniors run back to back on Tuesday and Thursday. Explore a short transition between classes.', { exact: true })).toBeVisible();
+    await expect(page.getByText('Prepare once. Adapt twice.', { exact: true })).toBeVisible(); // two batches (not "Adapt twice times.")
+    await shoot(page, info, 'arjun-first-visit');
+  });
+
+  test('V4P-W2-E2E-21 Arjun safety gate: over 60 days, the plan and Try This are only ground-level, all-ages items (P12, G+1)', async ({ browser }) => {
+    expect(SAFE_PLANS.length).toBeGreaterThan(0);
+    expect(SAFE_IDEAS.length).toBeGreaterThan(0);
+    const seen: { plan: string; idea: string }[] = [];
+    for (let day = 0; day <= 60; day += 10) {
+      const context = await browser.newContext({ viewport: { width: 412, height: 915 } });
+      const page = await context.newPage();
+      await page.clock.install({ time: new Date(Date.parse('2026-12-14T06:30:00Z') + day * 86_400_000) });
+      await openToday(page, ARJUN);
+      const got = await planAndIdea(page);
+      seen.push(got);
+      expect(SAFE_PLANS, `day +${day}: plan "${got.plan}" is ground-level for every age`).toContain(got.plan);
+      expect(SAFE_IDEAS, `day +${day}: Try This "${got.idea}" is ground-level for every age`).toContain(got.idea);
+      const text = await page.locator('body').innerText();
+      for (const title of UNSAFE) expect(text.includes(title), `day +${day}: gated item "${title}" not on Today`).toBe(false);
+      expect(text).not.toMatch(/\b(plank|bridge|crab|cartwheel|handstand|somersault)\b/i);
+      await context.close();
+    }
+    test.info().annotations.push({ type: 'sampled', description: JSON.stringify(seen) });
+  });
+
+  test('V4P-W2-E2E-22 Arjun after his classes ended unmarked: the urgent item renders above the hero (3.14)', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-12-15T14:00:00Z') }); // Tuesday 19:30 Asia/Kolkata
+    await seedCoach(page, ARJUN, { fromDay: 0 });
+    await signIn(page);
+    const urgent = page.getByText('Mark attendance for 2 classes', { exact: true });
+    await expect(urgent).toBeVisible({ timeout: 20_000 });
+    const hero = page.getByText('coachplus.', { exact: true });
+    expect(await top(urgent)).toBeLessThan(await top(hero));
+  });
+});

@@ -30,15 +30,17 @@ export const ARJUN: Coach = { key: 'arjun', displayName: 'Arjun Mehta', batches:
 
 // Scheduled classes for the next 21 days on each batch's weekdays (60 minutes). Computed in the browser so "today" is
 // the browser's today, as in the V4 fixture.
-export async function seedCoach(page: Page, coach: Coach, opts: { persona?: Record<string, unknown> | null } = {}) {
-  await page.addInitScript(({ coach, persona }) => {
+// `fromDay` 0 also seeds today's classes (used with a fixed clock for the "attendance unmarked" urgent item, 3.14);
+// `noClasses` keeps the batches but schedules nothing (3.04 empty state).
+export async function seedCoach(page: Page, coach: Coach, opts: { persona?: Record<string, unknown> | null; fromDay?: number; noClasses?: boolean } = {}) {
+  await page.addInitScript(({ coach, persona, fromDay, noClasses }) => {
     if (!sessionStorage.getItem('__fictional_roster')) {
       const batches = coach.batches.map(b => ({ id: b.id, name: b.name, room: 'Fictional Studio', monthly_fee_paise: 150000, archived_at: null }));
       sessionStorage.setItem('__fictional_roster', JSON.stringify({ students: [], contacts: [], batches, enrolments: [] }));
       const istDate = (ms: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
       const classes: unknown[] = [];
       let n = 0;
-      for (let d = 1; d <= 21; d++) {
+      for (let d = fromDay; d <= (noClasses ? -1 : 21); d++) {
         const date = istDate(Date.now() + d * 86_400_000);
         const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
         for (const b of coach.batches) for (const s of b.slots) if (s.weekday === weekday) {
@@ -51,7 +53,7 @@ export async function seedCoach(page: Page, coach: Coach, opts: { persona?: Reco
       sessionStorage.setItem('__fictional_classes', JSON.stringify({ classes, attendance: {} }));
       if (persona !== undefined) sessionStorage.setItem('__coach_persona', JSON.stringify(persona));
     }
-  }, { coach, persona: opts.persona });
+  }, { coach, persona: opts.persona, fromDay: opts.fromDay ?? 1, noClasses: !!opts.noClasses });
   await backend(page, { academy: true });
   // Registered after backend(), so this wrapper sees requests first and passes everything else through.
   await page.addInitScript(({ name }) => {
