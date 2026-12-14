@@ -33,11 +33,14 @@ export const parentCardText = (c: ChildCard, current: CardFacts): string | null 
 // labelled "Sample". It takes no child or record input, can never be approved and parentCardText never returns it.
 export const SAMPLE_LABEL = 'Sample';
 export type SamplePreview = { label: typeof SAMPLE_LABEL; card: ChildCard; facts: CardFacts };
-export function sampleCardPreview(input: { month: string; academy: string; areas: string[]; timezone?: string }): SamplePreview {
+// areas: only those in `known` (the pack's observation vocabulary) are used, so no free text reaches the sample.
+export function sampleCardPreview(input: { month: string; academy: string; areas: string[]; known?: string[]; timezone?: string }): SamplePreview {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(input.month ?? '')) throw new Error('Choose a month (YYYY-MM) for the sample.');
   const tz = input.timezone ?? 'Asia/Kolkata';
   const day = (d: number) => `${input.month}-${String(d).padStart(2, '0')}T11:00:00.000Z`;
   const marks: ReportMark[] = [1, 3, 8, 10, 15, 17, 22, 24].map((d, i) => ({ starts_at: day(d), status: i === 5 ? 'absent' : i === 2 ? 'late' : 'present' }));
-  const areas = input.areas.slice(0, 2);
+  const known = new Set((input.known ?? []).map(k => k.trim().toLowerCase()));
+  const areas = input.areas.map(a => a.trim()).filter(a => known.has(a.toLowerCase())).slice(0, 2);
   const notes: ReportNote[] = [{ recorded_at: day(17), note: areas.length ? `Sample note: practised ${areas.join(' and ')} with care.` : 'Sample note: practised this week\'s skill with care.' }];
   const facts: CardFacts = { marks, notes, others: [] };
   const report = monthlyReport(input.academy, 'Sample child', input.month, tz, marks, notes);
