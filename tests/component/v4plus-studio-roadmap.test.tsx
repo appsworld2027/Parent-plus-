@@ -59,6 +59,8 @@ describe('13.05 a session opens its plan', () => {
     await click(`Open plan for ${first.label}`);
     expect(onOpenPlan).not.toHaveBeenCalled();
     expect(host.querySelector('[role=alert]')!.textContent).toBe('This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.');
+    // Shown next to the tapped row, not at the bottom of the page.
+    expect(btn(`Open plan for ${first.label}`)!.parentElement!.querySelector('[role=alert]')).toBeTruthy();
   });
 });
 
@@ -123,10 +125,16 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
     const row = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-strength')!;
     const onOpenPlan = vi.fn();
     await render(<RoadmapStudio pack={gym} roadmap={gr} batchName="Tumble Tots" ageBand="3-5" equipment={['open floor space', 'mats']} onApprove={vi.fn()} onOpenPlan={onOpenPlan} />);
-    await click(`Open plan for ${row.label}`);
+    // Greyed before any tap, with the reason right under that row (QA-452 LOW), and it cannot be opened.
+    const b = btn(`Open plan for ${row.label}`)!;
+    expect(b.getAttribute('aria-disabled')).toBe('true');
+    expect(b.parentElement!.textContent).toContain('Not for this group’s age or equipment yet');
+    await act(async () => { b.click(); }); await tick();
     expect(onOpenPlan).not.toHaveBeenCalled();
-    const alert = host.querySelector('[role=alert]')!.textContent;
-    expect(alert).toBe('This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.');
+    // A safe row in the same roadmap still opens.
+    const safe = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-body-awareness')!;
+    await click(`Open plan for ${safe.label}`);
+    expect(onOpenPlan).toHaveBeenCalledTimes(1);
   });
 });
 

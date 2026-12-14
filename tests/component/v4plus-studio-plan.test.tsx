@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPack } from '../../src/curriculum';
 import type { SessionPlan } from '../../src/teaching';
 import { PlanStudio, SpaceGate } from '../../src/space/ui';
+import { studioPlan } from '../../src/space';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const drawing = getPack('drawing'), gym = getPack('gymnastics');
@@ -153,14 +154,20 @@ describe('QA-452 round 2 (LOW): batch switch and reuse', () => {
     await click('Little Movers');
     expect(text()).toContain('Specific exercises after two details');
   });
-  it('Reuse for my other batches hands only the batches the plan is safe for', async () => {
+  it('Reuse for my other batches hands exactly the batches a 6–8 strength plan is safe for (QA-452 M)', async () => {
+    const all = ['open floor space', 'mats', 'cones', 'floor tape', 'beanbags', 'soft ball'];
+    const n = [...Array(12).keys()].find(k => studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: all, another: k }).plan?.templateId === 'gy-strength')!;
+    expect(n).toBeDefined();
     const onReuse = vi.fn();
-    const three = [{ id: 'g1', name: 'Tumble Tots', ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] }, { id: 'g2', name: 'Little Movers' }, { id: 'g3', name: 'Big Movers', ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] }];
-    await render(<PlanStudio pack={gym} batches={three} minutes={45} onUse={vi.fn()} onReuse={onReuse} />);
+    const four = [{ id: 'g1', name: 'Tumble Tots', ageBand: '6-8' as const, equipment: all }, { id: 'g2', name: 'Tiny Tumblers', ageBand: '3-5' as const, equipment: all },
+      { id: 'g3', name: 'Little Movers' }, { id: 'g4', name: 'Big Movers', ageBand: '6-8' as const, equipment: all }];
+    await render(<PlanStudio pack={gym} batches={four} minutes={45} onUse={vi.fn()} onReuse={onReuse} />);
+    for (let k = 0; k < n; k++) await click('Another idea');
+    expect(host.querySelector('[role=heading][aria-level="2"]')!.textContent).toBe('Little strength circuit');
     await click('Reuse for my other batches');
     const [, targets] = onReuse.mock.calls[0];
-    expect(targets).toContain('g3');
-    expect(targets).not.toContain('g1');
+    expect(targets).toEqual(['g4']);
   });
+
 });
 
