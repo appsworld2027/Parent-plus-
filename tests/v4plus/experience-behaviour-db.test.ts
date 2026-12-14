@@ -44,6 +44,17 @@ describe('behaviourFromPrefs', () => {
   });
 });
 
+describe('behaviourFromPrefs drops stamps that do not parse (P126 follow-up)', () => {
+  it('an unreadable lastSeenAt or celebratedAt is left out, so "returning" still works from a fresh markSeen', () => {
+    expect(behaviourFromPrefs({ celebratedAt: '2026-12-14T09:00<script>', lastSeenAt: '9999-99-99T99:99' }, NOW)).toEqual({ dismissed: [] });
+    expect(behaviourFromPrefs({ lastSeenAt: '2026-02-30T09:00:00Z' }, NOW)).toEqual({ dismissed: [] });
+  });
+  it('dismissals with an impossible until are dropped (the card shows)', () => {
+    expect(behaviourFromPrefs({ dismissed: [{ card: 'tryThis', until: '2027-02-30T09:00:00Z' }, { card: 'page', until: '2026-12-20T09:00:00.000Z' }] }, NOW))
+      .toEqual({ dismissed: [{ card: 'page', until: '2026-12-20T09:00:00.000Z' }] });
+  });
+});
+
 describe('markCelebrated and markSeen', () => {
   it('store the time, keep the other prefs, and read back through loadPersona', async () => {
     await actAs(db, owner);
