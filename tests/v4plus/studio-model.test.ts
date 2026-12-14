@@ -230,6 +230,7 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
       { id: 'young', ageBand: '3-5', equipment: packEquipment(gym) },
       { id: 'none' },
       { id: 'same', ageBand: '6-8', equipment: packEquipment(gym) },
+      { id: 'nomats', ageBand: '6-8', equipment: ['open floor space', 'cones'] }, // right age, but no mats: excluded
     ]);
     expect(targets).toEqual(['same']);
   });

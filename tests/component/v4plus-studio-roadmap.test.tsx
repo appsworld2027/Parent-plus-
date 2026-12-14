@@ -129,6 +129,8 @@ describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () =
     const b = btn(`Open plan for ${row.label}`)!;
     expect(b.getAttribute('aria-disabled')).toBe('true');
     expect(b.parentElement!.textContent).toContain('Not for this group’s age or equipment yet');
+    const reason = document.getElementById(b.getAttribute('aria-describedby') ?? '');
+    expect(reason?.textContent).toContain('Not for this group’s age or equipment yet'); // the reason is linked to the button
     await act(async () => { b.click(); }); await tick();
     expect(onOpenPlan).not.toHaveBeenCalled();
     // A safe row in the same roadmap still opens.

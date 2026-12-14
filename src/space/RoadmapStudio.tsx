@@ -57,8 +57,8 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
         {suggested && (typed[i] ?? w.theme) !== suggested.theme && <Btn kind="quiet" label={`Use the suggested theme for week ${i + 1}`} onPress={() => apply({ kind: 'replace', week: i, withWeek: Math.min(i, variant!.weeks.length - 1) })} />}
         {w.sessions.length ? w.sessions.map(x => <View key={x.sessionId}>
           <Small>{x.label}</Small>
-          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} onPress={() => open(x.sessionId)} />
-          {unsafe.has(x.sessionId) && <P muted>{UNSAFE_ROW}</P>}
+          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} describedBy={unsafe.has(x.sessionId) ? `unsafe-${x.sessionId}` : undefined} onPress={() => open(x.sessionId)} />
+          {unsafe.has(x.sessionId) && <P muted id={`unsafe-${x.sessionId}`}>{UNSAFE_ROW}</P>}
           {notice?.sessionId === x.sessionId && <Alert>{notice.text}</Alert>}
         </View>) : <P muted>No class this week</P>}
       </Card>;

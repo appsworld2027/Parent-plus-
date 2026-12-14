@@ -160,7 +160,8 @@ describe('QA-452 round 2 (LOW): batch switch and reuse', () => {
     expect(n).toBeDefined();
     const onReuse = vi.fn();
     const four = [{ id: 'g1', name: 'Tumble Tots', ageBand: '6-8' as const, equipment: all }, { id: 'g2', name: 'Tiny Tumblers', ageBand: '3-5' as const, equipment: all },
-      { id: 'g3', name: 'Little Movers' }, { id: 'g4', name: 'Big Movers', ageBand: '6-8' as const, equipment: all }];
+      { id: 'g3', name: 'Little Movers' }, { id: 'g4', name: 'Big Movers', ageBand: '6-8' as const, equipment: all },
+      { id: 'g5', name: 'No Mats Club', ageBand: '6-8' as const, equipment: ['open floor space', 'cones'] }];
     await render(<PlanStudio pack={gym} batches={four} minutes={45} onUse={vi.fn()} onReuse={onReuse} />);
     for (let k = 0; k < n; k++) await click('Another idea');
     expect(host.querySelector('[role=heading][aria-level="2"]')!.textContent).toBe('Little strength circuit');
