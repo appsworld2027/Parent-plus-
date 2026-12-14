@@ -65,6 +65,9 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
     expect(r.message).toBe(NAMES_OTHER_CHILD);
     expect(prepareFeedback({ chips, chosen: [], words: 'Ria shared colours', student: ria, others: [kabir] }).canSave).toBe(true);
   });
+  it('P147 L3: two different children with the same name: the other one (filtered by id) does not block the note', () => {
+    expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew a calm spiral', student: ria, others: [ria, { id: 's-ria2', name: 'Ria Sharma' }] }).canSave).toBe(true);
+  });
   it('P126 HIGH/MEDIUM: another child named by a 2-letter part, a plural, a hidden character or an accent blocks the save', () => {
     const om = { id: 's-om', name: 'Om Rao' };
     for (const words of ['Om helped today', 'OM helped', 'Kabir Mehta helped', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir']) {
@@ -176,6 +179,44 @@ describe('FeedbackStudio (14.02, 14.03, 15.03, 14.04)', () => {
     expect(text()).toContain(NO_WORDS);
     expect(q('Review before sharing: Ria Sharma')).toBeNull();
   });
+  it('P147 M2: toggling an area after Prepare clears the draft, so stale areas are never saved', async () => {
+    const s = studio(); await s.mount();
+    await press('Area: line control');
+    await typeInto('Feedback draft', 'drew a calm spiral');
+    await press('Prepare from my note');
+    await press('Area: confidence');
+    expect(q('Review before sharing: Ria Sharma')).toBeNull();
+    await press('Prepare from my note');
+    await press('Review before sharing: Ria Sharma');
+    expect((s.saved[0] as ObservationDraft).note).toBe('Drew a calm spiral.\nWe worked on: line control, confidence.');
+  });
+  it('P147 L3: the note field is capped at 1,000 characters', async () => {
+    await studio().mount();
+    expect(q('Feedback draft')!.getAttribute('maxlength')).toBe('1000');
+  });
+  it('P147 L3: a draft prepared for one child is never offered for another, even with the same name (guard by id)', async () => {
+    const twin = { id: 's-ria2', name: 'Ria Sharma' };
+    const s = studio({ students: [ria, twin] }); await s.mount();
+    await typeInto('Feedback draft', 'drew a calm spiral');
+    await press('Prepare from my note');
+    const before = host.querySelectorAll('[aria-label="Review before sharing: Ria Sharma"]').length;
+    expect(before).toBe(1);
+    await act(async () => { (host.querySelectorAll('[aria-label="For Ria Sharma"]')[1] as HTMLElement).click(); }); await tick();
+    expect(q('Review before sharing: Ria Sharma')).toBeNull();
+    expect(s.saved).toEqual([]);
+  });
+  it('P147 L5: "Saved as a draft" is announced (polite live region); repeated note lines render without key clashes', async () => {
+    const errors: unknown[] = []; const orig = console.error; console.error = (...a: unknown[]) => { errors.push(a); };
+    try {
+      await studio().mount();
+      await typeInto('Feedback draft', 'same line');
+      await press('Prepare from my note');
+      await press('Review before sharing: Ria Sharma');
+      const saved = [...host.querySelectorAll('[aria-live="polite"]')].find(e => e.textContent?.startsWith('Saved as a draft'));
+      expect(saved).toBeTruthy();
+    } finally { console.error = orig; }
+    expect(errors.filter(e => String(e).includes('same key'))).toEqual([]);
+  });
   it('save failure: an alert and the same button to try again; nothing reported as saved', async () => {
     let fail = true; const saved: ObservationDraft[] = [];
     await studio({ onSaveDraft: async d => { if (fail) throw new Error('offline'); saved.push(d); } }).mount();
@@ -214,6 +255,13 @@ describe('ReportPreviewStudio (14.07)', () => {
   it('renders nothing while the flag is off', async () => {
     await act(async () => { root.render(<ReportPreviewStudio {...props} flag={OFF} />); });
     expect(text()).toBe('');
+  });
+  it('P147 L4: only known areas reach the sample note; a malformed month shows an error, not a crash', async () => {
+    await act(async () => { root.render(<ReportPreviewStudio {...props} areas={['line control', 'talent']} known={['line control', 'confidence']} />); }); await tick();
+    expect(text()).toContain('Sample note: practised line control with care.');
+    expect(text()).not.toContain('talent');
+    await act(async () => { root.render(<ReportPreviewStudio {...props} month="2026-13" known={['line control']} />); }); await tick();
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe('Choose a month (YYYY-MM) for the sample.');
   });
   it('14.07: shows a "Sample" card built from made-up records, says it can never be sent, and offers no approve or send', async () => {
     await act(async () => { root.render(<ReportPreviewStudio {...props} />); }); await tick();

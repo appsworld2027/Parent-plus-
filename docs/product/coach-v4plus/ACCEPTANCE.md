@@ -280,3 +280,20 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and 
 | V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
 Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
 
+
+## Acceptance criteria (W4, lane L11: feedback and home-practice screens)
+AI-drafted 14 Dec 2026 (P139), not separately approved. Coach screens over the L3 and L4 engines, behind the personalisedSpace flag (flag off: nothing renders and the V4 screens are unchanged). Decisions D-V4P-L11-01..08 in `05-DECISIONS.md`.
+
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L11-01 (14.02, 15.03) | drawing pack, no approved plan | Feedback studio opens | "Make progress visible.", For (one button per child), prompts, Feedback draft (max 1,000 characters), quick areas = pack observation dimensions (at most 8) | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-02 (14.03) | an approved plan for this pack | studio opens | the plan's observation areas come first; "From your approved plan"; prompts name the plan | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-03 (14.04) | coach words and chosen areas for one child | Prepare from my note, then Review before sharing | the coach's words plus a neutral "We worked on" line (only known areas), no judgement, no child name; saved once as a V4 observation draft for that child (status draft); "Saved as a draft…" announced; no send control | tests/component/v4plus-feedback-studio.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-04 (14.04, A8) | a prepared draft | the coach changes the child, the words or an area | the draft is cleared; nothing is saved for any child; a new Prepare uses the current areas | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-05 (14.04, A8) | words naming another child (2-letter parts, plurals, hidden characters, accents, look-alike letters) | Prepare | "This note seems to name another child…", no save; the child's own name parts (shared first name or surname) stay allowed (D-V4P-L11-08) | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/feedback-assistant.test.ts |
+| V4P-W4-L11-06 (14.04) | no coach words (empty, spaces, zero-width, emoji) | Prepare | "Write what you saw first. Nothing is written for you."; no save | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-07 (14.06) | a week and the pack (roadmap optional) | weekly card renders | "This week’s family updates (suggestions)": Mon welcome (new families only), Wed what we explored, Fri one observation per child; suggestions only; a theme failing the shared public-text check is held with a message; a non-Monday shows an alert | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-08 (14.05) | a plan with a Try This idea; a movement pack | home practice card | the easier version, "Sent in the app only, after you approve it", saved as an unapproved in-app draft for that child; movement packs explain why there is none | tests/component/v4plus-feedback-family.test.tsx |
+| V4P-W4-L11-09 (14.08, A8) | items for several children, drafts, WhatsApp, empty text, text naming another child | coach-side parent preview for one child | only that child's approved in-app items; held items counted; not connected → the V4 message only; loading and error with Try again | tests/component/v4plus-feedback-family.test.tsx; tests/component/v4plus-feedback-mount.test.tsx |
+| V4P-W4-L11-10 (14.07) | a month and the academy name | report preview renders | a "Sample" card from made-up records (only known areas), "can never be approved or sent", no buttons; a malformed month shows an alert | tests/component/v4plus-feedback-studio.test.tsx |
+| V4P-W4-L11-11 (a11y, perf) | studio and cards | rendered; 400 children and 2,000 items | buttons ≥ 44 px, labels and aria-pressed, text contrast ≥ 4.5:1; view-models under 50 ms | tests/component/v4plus-feedback-studio.test.tsx; tests/v4plus/perf-budget.test.ts |
