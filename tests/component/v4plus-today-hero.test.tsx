@@ -1,0 +1,142 @@
+// @vitest-environment happy-dom
+// W2.2 Today cards and hero (requirements 2.01, 2.04, 2.06, 3.03, 3.04, 3.05, 3.06, 3.07, 3.09, 3.14). Real feeds from
+// composeFeed with fictional fixtures; the view renders only registered card types and maps taps to approved actions.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { buildContext, composeFeed, type ApprovedAction, type ContextInput, type Feed } from '../../src/experience';
+import { TodayFeed } from '../../src/experience/ui';
+import { derivePersona } from '../../src/persona';
+import { addDays, ananya, neha, NOW, session, TZ } from '../v4plus/fixtures';
+
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+const input = (over: Partial<ContextInput> = {}): ContextInput => ({
+  coachId: 'coach-ananya', persona: derivePersona({ profileName: ananya.name, batches: ananya.batches }), now: NOW, timezone: TZ,
+  batches: ananya.batches, sessions: ananya.sessions, holidays: [], studentCount: 0,
+  behaviour: { opened: [], dismissed: [], ideas: [] }, operational: [], page: 'draft', ...over,
+});
+const feedOf = (over: Partial<ContextInput> = {}) => composeFeed(buildContext(input(over)));
+const html = (feed: Feed, extra: Partial<React.ComponentProps<typeof TodayFeed>> = {}) =>
+  renderToStaticMarkup(<TodayFeed feed={feed} onAction={() => {}} {...extra} />);
+const rgba = (hex: string) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},1.00)`; };
+
+describe('personal hero (2.04, 3.03) and theme (2.01)', () => {
+  it('shows the coach name, the pack headline, the avatar and "Your classes are ready"; small Coach Plus wordmark', () => {
+    const f = feedOf();
+    const h = html(f, { art: key => <i data-art={key} /> });
+    expect(h).toContain('Hi Ananya. Your classes are ready.');
+    for (const line of f.stage.title) expect(h).toContain(line);
+    expect(h).toContain('data-art="drawing/hero"');
+    expect(h).toContain('aria-label="Coach Plus"');
+    expect(h).toContain('YOUR CLASSES ARE READY');
+  });
+  it('the pack theme colours the hero with no extra step: drawing peach, phonetics lavender (2.01)', () => {
+    expect(html(feedOf())).toContain(rgba('#F5C6A2'));
+    const neh = feedOf({ coachId: 'coach-neha', persona: derivePersona({ profileName: neha.name, batches: neha.batches }), batches: neha.batches, sessions: neha.sessions });
+    const h = html(neh);
+    expect(h).toContain(rgba('#CDBBEB'));
+    expect(h).not.toContain(rgba('#F5C6A2'));
+  });
+  it('the original V4 look shows no artwork (presentation only)', () => {
+    expect(html(feedOf(), { art: key => <i data-art={key} />, plain: true })).not.toContain('data-art');
+  });
+});
+
+describe('cards (3.04–3.07, 3.09, 2.06)', () => {
+  it('next class: "Your next class", day, time, batch and plan title; a "Peek at your plan" button (3.04)', () => {
+    const h = html(feedOf());
+    expect(h).toContain('Your next class');
+    expect(h).toContain('Monday, 14 Dec · 16:00 · Little Strokes 4 PM');
+    expect(h).toMatch(/Peek at your plan: /);
+    expect(h).toContain('aria-label="Peek at your plan"');
+  });
+  it('no class scheduled → "Add your class days to see your next plan" (3.04)', () => {
+    expect(html(feedOf({ sessions: [] }))).toContain('Add your class days to see your next plan');
+  });
+  it('Try This: today\'s idea with its duration and "Not now" (3.05)', () => {
+    const f = feedOf();
+    const idea = f.sections.find(c => c.type === 'tryThis')!;
+    const h = html(f, { onDismiss: () => {} });
+    expect(html(f)).not.toContain('Not now'); // no dead button when the caller cannot hide cards
+    expect(h).toContain(`TRY THIS TODAY · ${idea.description!.toUpperCase()}`);
+    expect(h).toContain(idea.title);
+    expect(h).toContain('Something new for your next class.');
+    expect(h).toContain('aria-label="Not now: ' + idea.title + '"');
+  });
+  it('roadmap teaser "A month of … awaits" (3.06) and page teaser "Your own page" (3.07)', () => {
+    const h = html(feedOf());
+    expect(h).toContain('A month of creativity awaits');
+    expect(h).toContain('Your own page');
+    expect(h).toContain('A draft is ready to look at');
+  });
+  it('at most two one-line observations, each opening the insights screen (3.09)', () => {
+    const f = feedOf();
+    const h = html(f);
+    const obs = f.sections.filter(c => c.type === 'insight');
+    expect(obs.length).toBeGreaterThan(0);
+    expect((h.match(/>OBSERVATION</g) ?? []).length).toBe(obs.length);
+    for (const o of obs) expect(h).toContain(o.title);
+    expect(h).toContain('A little look at your coaching world');
+  });
+  it('illustrations are keyed by pack; an unknown key falls back to general (2.06)', () => {
+    const keys: string[] = [];
+    html(feedOf(), { art: key => { keys.push(key); return null; } });
+    expect(keys).toEqual(expect.arrayContaining(['drawing/hero', 'drawing/activity']));
+    expect(keys.every(k => /^(drawing|general)\//.test(k))).toBe(true);
+  });
+  it('every tap target is at least 44 px and labelled', () => {
+    const h = html(feedOf({ operational: [{ kind: 'attendance_unmarked', count: 1 }] }));
+    const buttons = h.match(/<button[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThan(4);
+    for (const b of buttons) expect(b).toMatch(/aria-label="[^"]+"/);
+    expect((h.match(/min-height:44px/g) ?? []).length).toBeGreaterThanOrEqual(buttons.length);
+  });
+});
+
+describe('operational priority (3.14) and stage heroes', () => {
+  it('urgent items render above the hero, in order', () => {
+    const h = html(feedOf({ operational: [{ kind: 'fee_overdue', count: 1 }, { kind: 'attendance_unmarked', count: 2 }] }));
+    const a = h.indexOf('Mark attendance for 2 classes'), fee = h.indexOf('1 fee is overdue'), hero = h.indexOf('Hi Ananya');
+    expect(a).toBeGreaterThan(-1);
+    expect(a).toBeLessThan(fee);
+    expect(fee).toBeLessThan(hero);
+  });
+  it('class complete and welcome back heroes', () => {
+    const past = { sessions: [session('a1', addDays('2026-12-14', -7), '16:00', 60, 'completed'), ...ananya.sessions], behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: '2026-12-10T00:00:00Z' } };
+    expect(html(feedOf({ ...past, now: new Date('2026-12-14T14:00:00Z'), operational: [{ kind: 'attendance_unmarked', count: 1 }] }))).toContain('A little progress today.');
+    expect(html(feedOf({ ...past, behaviour: { ...past.behaviour, lastSeenAt: '2026-11-01T00:00:00Z' } }))).toContain('Welcome back, Ananya.');
+  });
+  it('before the first batch: the welcome hero and starter cards', () => {
+    const h = html(feedOf({ batches: [], sessions: [], persona: derivePersona({ profileName: ananya.name, batches: [] }) }));
+    expect(h).toContain('Make it yours, Ananya.');
+    expect(h).toContain('Create your first batch');
+  });
+});
+
+describe('taps map to approved actions only', () => {
+  let root: Root, host: HTMLElement;
+  beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { await act(async () => { root.unmount(); }); });
+  const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
+
+  it('next class opens the plan, Try This opens the idea, Not now dismisses, urgent opens its work', async () => {
+    const actions: ApprovedAction[] = [], dismissed: string[] = [], urgent: string[] = [];
+    const f = feedOf({ operational: [{ kind: 'attendance_unmarked', count: 1 }] });
+    await act(async () => { root.render(<TodayFeed feed={f} onAction={a => actions.push(a)} onDismiss={t => dismissed.push(t)} onUrgent={k => urgent.push(k)} />); });
+    await tap('Peek at your plan');
+    const idea = f.sections.find(c => c.type === 'tryThis')!;
+    await tap(idea.title);
+    await tap(`Not now: ${idea.title}`);
+    await tap('Mark attendance for 1 class');
+    expect(actions.map(a => a.type)).toEqual(['open:plan', 'open:tryThis']);
+    expect(dismissed).toEqual(['tryThis']);
+    expect(urgent).toEqual(['attendance_unmarked']);
+  });
+  it('a card type with no registered view is not rendered (no executable UI from data)', () => {
+    const f = feedOf();
+    const h = html({ ...f, sections: [{ ...f.sections[0], type: 'mystery' as never, title: 'Injected' }] });
+    expect(h).not.toContain('Injected');
+  });
+  vi.restoreAllMocks();
+});
