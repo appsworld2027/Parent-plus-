@@ -8,3 +8,6 @@ export type { TryThisScreenProps } from './TryThisScreen';
 export { NO_ROADMAP_FOR_AGE, RoadmapStudio, REMOVED_PLAN, UNSAFE_PLAN } from './RoadmapStudio';
 export type { RoadmapStudioProps } from './RoadmapStudio';
 export { InsightsScreen } from './InsightsScreen';
+// W2.6 wiring: the same screens with storage through lane L3's services (injected client).
+export { PlanStudioLive, RoadmapStudioLive, SavedIdeasScreen, TryThisLive } from './StudioLive';
+export type { StudioClient } from './StudioLive';

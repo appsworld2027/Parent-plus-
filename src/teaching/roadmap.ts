@@ -1,7 +1,7 @@
 // Module M13 monthly roadmap (requirements 13.01–13.07). Real sessions in the next 28 days, grouped into four pack themes.
 import { localParts, type ClassSession } from '../classes/model';
 import { textGuardError, type AgeBand, type ExpertisePack, type Level, type PackCode, type Roadmap } from '../curriculum';
-import { buildPlan, type SessionPlan } from './planner';
+import { buildPlan, type SafetyInput, type SessionPlan } from './planner';
 
 export type RoadmapSession = { sessionId: string; date: string; time: string; label: string; minutes: number; templateId: string };
 export type RoadmapPlanWeek = { theme: string; templateIds: string[]; sessions: RoadmapSession[] };
@@ -53,11 +53,12 @@ export function buildRoadmap(input: RoadmapInput): MonthRoadmap {
   return { batchId: input.batchId, pack: input.pack.code, variantId: variant.id, curriculumVersion: input.pack.version, title: input.pack.copy.roadmapTitle, weeks: assign(weeks) };
 }
 
-// 13.05: a roadmap row opens its plan.
-export function planForRoadmapSession(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack): SessionPlan | null {
+// 13.05: a roadmap row opens its plan. On a physical pack the G+1 gate applies (lane L4): pass the coach's age group and
+// kit; a row they rule out (or any apparatus row while they are unknown) throws "Supervise closely: …", never an unsafe plan.
+export function planForRoadmapSession(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack, safety: SafetyInput = {}): SessionPlan | null {
   const row = roadmap.weeks.flatMap(w => w.sessions).find(s => s.sessionId === sessionId);
   if (!row) return null;
-  return buildPlan({ pack, minutes: Math.min(240, Math.max(10, row.minutes)), templateId: row.templateId, batchId: roadmap.batchId, sessionId });
+  return buildPlan({ pack, minutes: Math.min(240, Math.max(10, row.minutes)), templateId: row.templateId, batchId: roadmap.batchId, sessionId, ageBand: safety.ageBand, equipment: safety.equipment });
 }
 
 export function editRoadmap(roadmap: MonthRoadmap, edit: RoadmapEdit, pack?: ExpertisePack): MonthRoadmap {

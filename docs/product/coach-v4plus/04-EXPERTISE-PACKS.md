@@ -46,6 +46,8 @@ Think of the app as a theatre and each pack as a play's script and costume box. 
 | yoga | Calm, mint | Mindful movement | Breathing and awareness | Mindful foundations | yes | P4 |
 | handwriting | Focused, sky | Pattern play | Letter formation | Writing development | no | P4 |
 | tuition | Professional, sky | Concept challenge | Subject revision | Progressive learning | no | P4 |
+| skating | Free, sky | Statue balance | Balance and gliding | Rolling foundations | yes (high-risk) | W5 packs 2 (founder's Skates test coach) |
+| martial_arts | Focused, gold | Ready stance challenge | Stance and control | Respect and technique | yes (high-risk) | W5 packs 2 (founder's Karate test coach) |
 | general | Warm, gold | One-minute warm-up | Explore and practise | Steady progress | no | P0 (fallback) |
 Football's concept colour "green" and chess's "navy" map to the nearest V4 accent (mint, sky) so all themes stay inside the V4 palette (P9).
 
@@ -67,4 +69,6 @@ Added 14 Dec 2026 (lane L7, BUILD-PLAN W5), AI-drafted, not separately approved.
 | 8 | Subject accuracy read by a subject expert (music, chess, maths, storytelling, handwriting, tuition, drawing, phonetics) | as above | human, before launch |
 | 9 | A content change raises `version`; approved roadmaps and plans keep their version (MODULE-CONTRACTS curriculum versioning rule) | code review | reviewer |
 
-Status 14 Dec 2026: all thirteen packs pass items 1–6. Items 7–8 are pending for every pack (`review.reviewer` says "pending qualified-coach review" or "pending subject-expert review"). Packs are fictional-data teaching content, not child data, so building is not blocked (AGENTS.md section 8, 29 Nov 2026).
+High-risk packs (skating, martial_arts, added 14 Dec): skating needs skates, helmet and knee, elbow and wrist guards for anything on wheels (5+), mats for falling practice, and has no jumps, ramps, tricks, spins, speed or slopes; martial arts is solo technique into the air or a coach-held pad on mats (6+), with no sparring, throws or head contact in the pack and rules that gate them (sparring and throws 12+ with pads, mouth guard or spotter; head contact never). Both say "needs qualified human coach review before G+1" in `review.reviewer`; like gymnastics, item 7 must be signed before real coaches use them.
+
+Status 14 Dec 2026: all fifteen packs pass items 1–6. Items 7–8 are pending for every pack (`review.reviewer` says "pending qualified-coach review" or "pending subject-expert review"). Packs are fictional-data teaching content, not child data, so building is not blocked (AGENTS.md section 8, 29 Nov 2026).
