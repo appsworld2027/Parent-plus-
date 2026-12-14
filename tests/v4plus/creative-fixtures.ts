@@ -14,3 +14,7 @@ export const publishedSnap = (over: Partial<AssetSnapshot> = {}): AssetSnapshot 
   groupName: 'Little Strokes',
   ...over,
 });
+
+// The render context every caller must pass: the roster's learner names (may be empty) and the app's own page origin.
+export const ORIGIN = 'https://coachplus.in';
+export const CTX = { learnerTokens: [] as string[], pageOrigin: ORIGIN };

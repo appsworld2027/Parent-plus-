@@ -4,8 +4,9 @@
 // Pure: no clock (no CreationDate), no randomness, so the same input gives byte-identical files.
 import type { CoachTheme } from '../identity';
 import { unsafeField, unsafeText } from './guard';
-import { wrap } from './layout';
-import { qrMatrix } from './qr';
+import { glyphWidth } from './helvetica';
+import { qrMatrix, safePageUrl } from './qr';
+import { themeOk } from './theme';
 import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, RenderContext } from './types';
 
 export const A4 = { w: 595.28, h: 841.89 } as const;
@@ -26,6 +27,27 @@ export function winAnsi(s: string): string {
   }
   return out.replace(/Rs {2,}/g, 'Rs ');
 }
+// QA #467 M1: real Helvetica widths (points) of the WinAnsi-encoded text.
+export function textWidthPt(text: string, size: number, bold: boolean): number {
+  let w = 0; for (const ch of winAnsi(text)) w += glyphWidth(ch.charCodeAt(0), bold); return (w * size) / 1000;
+}
+// Word wrap by real widths; a word longer than the line is broken by letters; the last kept line ends with "…" when text is cut.
+function wrapPt(text: string, size: number, bold: boolean, maxW: number, maxLines: number): string[] {
+  const fits = (s: string) => textWidthPt(s, size, bold) <= maxW;
+  const pieces: string[] = [];
+  for (const word of text.trim().split(/\s+/).filter(Boolean)) {
+    if (fits(word)) { pieces.push(word); continue; }
+    let cur = ''; for (const ch of word) { if (cur && !fits(cur + ch)) { pieces.push(cur); cur = ''; } cur += ch; } if (cur) pieces.push(cur);
+  }
+  const lines: string[] = []; let cur = '';
+  for (const p of pieces) { const next = cur ? `${cur} ${p}` : p; if (fits(next)) cur = next; else { if (cur) lines.push(cur); cur = p; } }
+  if (cur) lines.push(cur);
+  if (lines.length <= maxLines) return lines;
+  const kept = lines.slice(0, maxLines); let last = kept[maxLines - 1];
+  while (last.length > 1 && !fits(`${last.trimEnd()}…`)) last = last.slice(0, -1);
+  kept[maxLines - 1] = `${last.trimEnd()}…`;
+  return kept;
+}
 const pdfString = (s: string) => s.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
 const rgb = (hex: string) => { const v = parseInt(hex.replace('#', ''), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255].map(c => (c / 255).toFixed(3)).join(' '); };
 const n = (v: number) => Number(v.toFixed(2));
@@ -37,12 +59,12 @@ class Page {
   text(t: string, x: number, baseline: number, size: number, fill: string, bg: string, bold = false) {
     const enc = winAnsi(t);
     this.ops.push(`BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(fill)} rg ${n(x)} ${n(A4.h - baseline)} Td (${pdfString(enc)}) Tj ET`);
-    this.texts.push({ text: enc, x, y: baseline - size * 0.8, w: [...t].length * size * 0.6, h: size * 1.1, size, fill, bg });
+    this.texts.push({ text: enc, x, y: baseline - size * 0.8, w: textWidthPt(t, size, bold), h: size * 1.1, size, fill, bg });
   }
   // A wrapped paragraph on paper; returns nothing, moves the cursor.
   para(t: string, size: number, fill: string, opts: { bold?: boolean; maxLines?: number; gapAfter?: number; bg?: string; x?: number; w?: number } = {}) {
     const x = opts.x ?? M;
-    for (const line of wrap(t, size, opts.w ?? TEXT_W, opts.maxLines ?? 6)) { this.y += size * 1.35; this.text(line, x, this.y, size, fill, opts.bg ?? PAPER, opts.bold); }
+    for (const line of wrapPt(t, size, !!opts.bold, opts.w ?? TEXT_W, opts.maxLines ?? 6)) { this.y += size * 1.35; this.text(line, x, this.y, size, fill, opts.bg ?? PAPER, opts.bold); }
     this.y += opts.gapAfter ?? 6;
   }
   heading(t: string, theme: CoachTheme) { this.y += 10; this.para(t, 14, theme.base, { bold: true, maxLines: 1, gapAfter: 2 }); }
@@ -82,20 +104,27 @@ function writePdf(pages: Page[]): Uint8Array {
   return Uint8Array.from(out, c => c.charCodeAt(0) & 255);
 }
 
-function gate(snap: AssetSnapshot | null, ctx: RenderContext, edits: BrochureEdits = {}): Exclude<PdfResult, { ok: true }> | null {
-  if (!snap || snap.status !== 'published' || !snap.url.trim()) return { ok: false, reason: 'not_published' };
-  if (!snap.coachName.trim()) return { ok: false, reason: 'missing_name' };
+// QA #467 M2: the welcome kit never carries fees, so fee wording in what-to-bring or class stages fails closed.
+const FEE_WORDS = /₹|\brs\.?\s*[0-9]|\binr\b|\bfees?\b|\bpay(ment|able|s)?\b|\bper (month|class|session)\b|\bmonthly\b|\bcharges?\b/i;
+type Fail = Exclude<PdfResult, { ok: true }>;
+function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): { fail: Fail } | { url: string } {
+  if (!snap || snap.status !== 'published' || !snap.url.trim()) return { fail: { ok: false, reason: 'not_published' } };
+  if (!ctx || !Array.isArray(ctx.learnerTokens)) return { fail: { ok: false, reason: 'no_roster' } };
+  if (!themeOk(theme)) return { fail: { ok: false, reason: 'bad_theme' } };
+  const url = safePageUrl(snap.url, ctx.pageOrigin ?? '');
+  if (!url) return { fail: { ok: false, reason: 'unsafe_link' } };
+  if (!snap.coachName.trim()) return { fail: { ok: false, reason: 'missing_name' } };
   const bad = unsafeField(snap, ctx.learnerTokens) ?? unsafeText(edits, ctx.learnerTokens);
-  return bad ? { ok: false, reason: 'unsafe_text', field: bad } : null;
+  return bad ? { fail: { ok: false, reason: 'unsafe_text', field: bad } } : { url };
 }
 const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
 const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pages: pages.length, texts: pages.flatMap(p => p.texts) });
 
 // 9.05: two A4 pages from the published page fields and the APPROVED roadmap themes; headline, intro and closing are
 // editable before export and pass the same guard.
-export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext = {}, edits: BrochureEdits = {}): PdfResult {
-  const stop = gate(snap, ctx, edits);
-  if (stop || !snap) return stop!;
+export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): PdfResult {
+  const g = gate(snap, theme, ctx, edits);
+  if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'Classes';
   const p1 = new Page();
   p1.band(theme, `${act} programme`, edits.headline?.trim() || `${act} with ${name}`);
@@ -118,7 +147,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
   p2.para(`Updates arrive privately in Parent Plus after ${name} reviews them.`, 12, theme.base, { maxLines: 2 });
   p2.heading('See the page', theme);
   const qrTop = p2.y + 12;
-  p2.qr(snap.url.trim(), M, qrTop, 150, theme.base);
+  p2.qr(g.url, M, qrTop, 150, theme.base);
   p2.y = qrTop + 150;
   p2.para('Scan to see the page', 11, INK_MUTED, { maxLines: 1 });
   if (edits.closing?.trim()) p2.para(edits.closing.trim(), 13, theme.base, { bold: true, maxLines: 3 });
@@ -126,9 +155,11 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
 }
 
 // 9.06: one A4 page for a family that just joined. No fees, no promotion.
-export function welcomeKitPdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext = {}): PdfResult {
-  const stop = gate(snap, ctx);
-  if (stop || !snap) return stop!;
+export function welcomeKitPdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext): PdfResult {
+  const g = gate(snap, theme, ctx);
+  if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
+  if (snap.bring && FEE_WORDS.test(snap.bring)) return { ok: false, reason: 'unsafe_text', field: 'bring' };
+  if ((snap.howClassesRun ?? []).some(x => FEE_WORDS.test(x))) return { ok: false, reason: 'unsafe_text', field: 'howClassesRun' };
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'classes';
   const p = new Page();
   p.band(theme, 'Parent welcome kit', `Welcome to ${act} with ${name}`);

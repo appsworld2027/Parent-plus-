@@ -7,21 +7,30 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { Text, TextInput } from '../ui/Typography';
 import type { CoachTheme } from '../identity';
-import { brochurePdf, IMAGE_TEMPLATES, isStale, pageQr, qrPng, renderAsset, templateFor, welcomeKitPdf, type AssetSnapshot, type BrochureEdits, type PdfResult, type QrStyle, type RenderedAsset } from './index';
+import { brochurePdf, IMAGE_TEMPLATES, isStale, pageQr, qrPng, renderAsset, safePageUrl, templateFor, welcomeKitPdf, type AssetSnapshot, type BrochureEdits, type PdfResult, type QrStyle, type RenderedAsset } from './index';
 
 export type ExportResult = { ok: true; blob: Blob } | { ok: false; reason: 'unsupported' | 'failed' };
 export type Exporter = (svg: string, size: { w: number; h: number }) => Promise<ExportResult>;
 export type AssetStudioProps = {
-  enabled: boolean; snapshot: AssetSnapshot | null; theme: CoachTheme; learnerTokens?: string[];
+  enabled: boolean; snapshot: AssetSnapshot | null; theme: CoachTheme;
+  // Required (QA #463): the roster's learner names (empty when there are none) and the app's own origin for the page link.
+  learnerTokens: string[]; pageOrigin: string;
   onPublish?: () => void; exporter?: Exporter; onDownload?: (file: { name: string; blob: Blob }) => void;
 };
 
 type Generated = { ok: true; assets: RenderedAsset[] } | { ok: false; reason: string };
-function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens?: string[]): Generated {
+function renderAll(snap: AssetSnapshot | null, theme: CoachTheme, learnerTokens: string[], pageOrigin: string): Generated {
   const assets: RenderedAsset[] = [];
-  for (const t of IMAGE_TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
+  for (const t of IMAGE_TEMPLATES) { const r = renderAsset(t.kind, snap, theme, { learnerTokens, pageOrigin }); if (!r.ok) return { ok: false, reason: r.reason }; assets.push(r.asset); }
   return { ok: true, assets };
 }
+const FIX: Record<string, string> = {
+  missing_name: 'Add the name parents should see, then publish again.',
+  unsafe_text: 'A public field names a child or shows contact details. Edit your page and publish again.',
+  unsafe_link: 'Images and the QR can only point to your published page. Publish your page again from this app.',
+  no_roster: 'Your learner list could not be loaded, so nothing was made. Try again in a moment.',
+  bad_theme: 'Your colours could not be read. Choose a theme in “Make it yours” and try again.',
+};
 const fileName = (label: string, ext = 'png') => `${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${ext}`;
 const UNSAFE_EDIT = 'This text names a child or shows contact details. Change it to download.';
 
@@ -33,8 +42,8 @@ const Btn = ({ label, text, onPress, theme, primary, on }: { label: string; text
   </Pressable>
 );
 
-export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish, exporter, onDownload }: AssetStudioProps) {
-  const current = renderAll(snapshot, theme, learnerTokens);
+export function AssetStudio({ enabled, snapshot, theme, learnerTokens, pageOrigin, onPublish, exporter, onDownload }: AssetStudioProps) {
+  const current = renderAll(snapshot, theme, learnerTokens, pageOrigin);
   const [made, setMade] = useState<RenderedAsset[] | null>(() => (current.ok ? current.assets : null));
   const [note, setNote] = useState<string | null>(null);
   const [qrStyle, setQrStyle] = useState<QrStyle>('branded');
@@ -58,15 +67,16 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
     <View style={[s.wrap, { backgroundColor: theme.base }]}>
       <Text accessibilityRole="header" style={[s.h1, c]}>Made for you to share</Text>
       <View style={[s.card, { backgroundColor: theme.surface }]} accessibilityRole="alert">
-        <Text style={[s.h2, c]}>Your page needs a change before images can be made</Text>
-        <Text style={m}>{current.reason === 'missing_name' ? 'Add the name parents should see, then publish again.' : 'A public field names a child or shows contact details. Edit your page and publish again.'}</Text>
+        <Text style={[s.h2, c]}>{current.reason === 'unsafe_link' ? 'Your page link could not be checked' : 'Your page needs a change before images can be made'}</Text>
+        <Text style={m}>{FIX[current.reason] ?? FIX.unsafe_text}</Text>
       </View>
     </View>
   );
 
   const assets = made ?? current.assets;
   const stale = assets.some(a => isStale(a, snapshot));
-  const qr = pageQr(snapshot, qrStyle, theme, 220);
+  const qr = pageQr(snapshot, qrStyle, theme, pageOrigin, 220);
+  const pageUrl = snapshot ? safePageUrl(snapshot.url, pageOrigin) : null;
   const download = async (label: string, run: () => Promise<ExportResult>) => {
     setNote(null);
     const r = await run();
@@ -75,12 +85,13 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
   const downloadPdf = (label: string, r: PdfResult) => {
     setNote(null);
     if (r.ok) onDownload?.({ name: fileName(label, 'pdf'), blob: new Blob([r.pdf as BlobPart], { type: 'application/pdf' }) });
-    else setNote(r.reason === 'unsafe_text' ? UNSAFE_EDIT : 'Download is not available on this device yet.');
+    else setNote(r.reason === 'unsafe_text' ? UNSAFE_EDIT : FIX[r.reason] ?? 'Download is not available on this device yet.');
   };
-  const tiles = IMAGE_TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
+  // QA #463 M3: images made from an older published version are never shown or downloadable; only Regenerate brings them back.
+  const tiles = stale ? [] : IMAGE_TEMPLATES.map((t, i) => ({ label: t.label, svg: assets[i].svg, w: t.width, h: t.height,
     run: () => (exporter ? exporter(assets[i].svg, { w: t.width, h: t.height }) : Promise.resolve<ExportResult>({ ok: false, reason: 'unsupported' })) }));
-  if (qr.ok && snapshot) tiles.push({ label: 'QR code', svg: qr.svg, w: 220, h: 220,
-    run: async () => ({ ok: true, blob: new Blob([qrPng(snapshot.url.trim(), qrStyle, theme, 8) as BlobPart], { type: 'image/png' }) }) });
+  if (qr.ok && pageUrl) tiles.push({ label: 'QR code', svg: qr.svg, w: 220, h: 220,
+    run: async () => ({ ok: true, blob: new Blob([qrPng(pageUrl, qrStyle, theme, 8) as BlobPart], { type: 'image/png' }) }) });
   const field = (key: keyof BrochureEdits, label: string, placeholder: string, multiline?: boolean) => (
     <TextInput accessibilityLabel={label} aria-label={label} placeholder={placeholder} multiline={multiline} value={edits[key] ?? ''}
       onChangeText={v => setEdits(e => ({ ...e, [key]: v }))} style={[s.input, { color: theme.text, borderColor: theme.muted }]} />
@@ -116,12 +127,12 @@ export function AssetStudio({ enabled, snapshot, theme, learnerTokens, onPublish
         {field('headline', 'Brochure headline', `${snapshot?.activity ?? ''} with ${snapshot?.coachName ?? ''}`)}
         {field('intro', 'Brochure introduction', 'Uses your page’s About text', true)}
         {field('closing', 'Brochure closing line', 'Optional')}
-        <Btn label="Download Programme brochure" text="Download PDF" onPress={() => downloadPdf('Programme brochure', brochurePdf(snapshot, theme, { learnerTokens }, edits))} theme={theme} />
+        <Btn label="Download Programme brochure" text="Download PDF" onPress={() => downloadPdf('Programme brochure', brochurePdf(snapshot, theme, { learnerTokens, pageOrigin }, edits))} theme={theme} />
       </View>
       <View style={[s.card, { backgroundColor: theme.surface }]}>
         <Text style={[s.h2, c]}>{templateFor('kit').label}</Text>
         <Text style={m}>One A4 page for a family that just joined: class times, what to bring, how classes run and how updates arrive.</Text>
-        <Btn label="Download Parent welcome kit" text="Download PDF" onPress={() => downloadPdf('Parent welcome kit', welcomeKitPdf(snapshot, theme, { learnerTokens }))} theme={theme} />
+        <Btn label="Download Parent welcome kit" text="Download PDF" onPress={() => downloadPdf('Parent welcome kit', welcomeKitPdf(snapshot, theme, { learnerTokens, pageOrigin }))} theme={theme} />
       </View>
       {note && <Text accessibilityRole="alert" style={[s.note, c]}>{note}</Text>}
       <Text style={[s.note, m]}>A personal WhatsApp account is enough. You set pictures and pin messages yourself.</Text>

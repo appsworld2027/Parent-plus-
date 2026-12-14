@@ -38,11 +38,13 @@ export type RenderedAsset = { kind: AssetKind; svg: string; width: number; heigh
 
 // Brochure fields the coach may edit before export (9.05). They pass the same guard as published text.
 export type BrochureEdits = { headline?: string; intro?: string; closing?: string };
-export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot | keyof BrochureEdits };
+export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_link' } | { ok: false; reason: 'no_roster' } | { ok: false; reason: 'bad_theme' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot | keyof BrochureEdits };
 export type PdfResult = { ok: true; pdf: Uint8Array; pages: number; texts: PlacedText[] } | RenderFailure;
 export type RenderResult = { ok: true; asset: RenderedAsset } | RenderFailure;
 
-export type RenderContext = { learnerTokens?: string[] };
+// Required on every render (QA #463): the roster's learner names (an empty list = no learners yet; missing = fail closed) and the
+// app's own page origin (the QR and links may only carry https://<pageOrigin>/c/<token or readable slug>).
+export type RenderContext = { learnerTokens: string[]; pageOrigin: string };
 
 export type QrStyle = 'plain' | 'branded';
 export type QrColours = { dark: string; light: string };

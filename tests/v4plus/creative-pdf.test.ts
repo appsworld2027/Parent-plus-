@@ -4,8 +4,8 @@
 // Contract test: imports only src/creative/index.ts. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
-import { brochurePdf, TEMPLATES, welcomeKitPdf, type PdfResult } from '../../src/creative';
-import { publishedSnap } from './creative-fixtures';
+import { brochurePdf, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, type PdfResult } from '../../src/creative';
+import { CTX, publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
 const latin1 = (b: Uint8Array) => Array.from(b, c => String.fromCharCode(c)).join('');
@@ -33,41 +33,41 @@ function checkStructure(bytes: Uint8Array, pages: number) {
 
 describe('9.05 programme brochure PDF', () => {
   it('9.05 is a valid A4 PDF of exactly 2 pages with name, activity, area, ages, timings and the approved weekly themes', () => {
-    const r = okPdf(brochurePdf(publishedSnap({ roadmapThemes: ['Lines and shapes', 'Shading', 'Colour mixing', 'Still life'] }), V4_THEME));
+    const r = okPdf(brochurePdf(publishedSnap({ roadmapThemes: ['Lines and shapes', 'Shading', 'Colour mixing', 'Still life'] }), V4_THEME, CTX));
     const s = checkStructure(r.pdf, 2);
     const text = shown(s);
     for (const t of ['Ananya Rao', 'Drawing', 'Indiranagar, Bengaluru', 'Ages 6\x9610', 'Mon, Wed, Fri \xB7 4:00 PM', 'Week 1 \xB7 Lines and shapes', 'Week 4 \xB7 Still life']) expect(text).toContain(t);
     expect(r.pages).toBe(2);
   });
   it('9.05 without approved roadmap themes it says the plan is shared after approval (never invents themes)', () => {
-    const text = shown(latin1(okPdf(brochurePdf(publishedSnap({ roadmapThemes: undefined }), V4_THEME)).pdf));
+    const text = shown(latin1(okPdf(brochurePdf(publishedSnap({ roadmapThemes: undefined }), V4_THEME, CTX)).pdf));
     expect(text).toContain('Weekly themes are shared once the coach approves the plan.');
     expect(text).not.toMatch(/Week 1/);
   });
   it('9.05 fees appear only when the coach typed them; otherwise "Fees: ask the coach"; the rupee sign is written as Rs', () => {
-    expect(shown(latin1(okPdf(brochurePdf(publishedSnap({ feeText: '₹1,500 a month' }), V4_THEME)).pdf))).toContain('Rs 1,500 a month');
-    expect(shown(latin1(okPdf(brochurePdf(publishedSnap({ feeText: undefined }), V4_THEME)).pdf))).toContain('Fees: ask the coach');
+    expect(shown(latin1(okPdf(brochurePdf(publishedSnap({ feeText: '₹1,500 a month' }), V4_THEME, CTX)).pdf))).toContain('Rs 1,500 a month');
+    expect(shown(latin1(okPdf(brochurePdf(publishedSnap({ feeText: undefined }), V4_THEME, CTX)).pdf))).toContain('Fees: ask the coach');
   });
   it('9.05 editable fields (headline, intro, closing) are used when given and pass the same guard', () => {
-    const r = okPdf(brochurePdf(publishedSnap(), V4_THEME, { learnerTokens: ['Riya'] }, { headline: 'Drawing that builds confidence', intro: 'Two terms of guided practice.', closing: 'See you in class.' }));
+    const r = okPdf(brochurePdf(publishedSnap(), V4_THEME, { ...CTX, learnerTokens: ['Riya'] }, { headline: 'Drawing that builds confidence', intro: 'Two terms of guided practice.', closing: 'See you in class.' }));
     const text = shown(latin1(r.pdf));
     for (const t of ['Drawing that builds confidence', 'Two terms of guided practice.', 'See you in class.']) expect(text).toContain(t);
-    expect(brochurePdf(publishedSnap(), V4_THEME, { learnerTokens: ['Riya'] }, { intro: 'Riya won a prize' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'intro' });
-    expect(brochurePdf(publishedSnap(), V4_THEME, {}, { closing: 'WhatsApp 98450 12345' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'closing' });
+    expect(brochurePdf(publishedSnap(), V4_THEME, { ...CTX, learnerTokens: ['Riya'] }, { intro: 'Riya won a prize' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'intro' });
+    expect(brochurePdf(publishedSnap(), V4_THEME, CTX, { closing: 'WhatsApp 98450 12345' })).toEqual({ ok: false, reason: 'unsafe_text', field: 'closing' });
   });
   it('9.05 a draft or switched-off page gives not_published; a roadmap theme naming a learner fails closed', () => {
-    expect(brochurePdf(publishedSnap({ status: 'draft' }), V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
-    expect(brochurePdf(null, V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
-    expect(brochurePdf(publishedSnap({ roadmapThemes: ['Riya’s portrait'] }), V4_THEME, { learnerTokens: ['Riya'] })).toEqual({ ok: false, reason: 'unsafe_text', field: 'roadmapThemes' });
+    expect(brochurePdf(publishedSnap({ status: 'draft' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
+    expect(brochurePdf(null, V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
+    expect(brochurePdf(publishedSnap({ roadmapThemes: ['Riya’s portrait'] }), V4_THEME, { ...CTX, learnerTokens: ['Riya'] })).toEqual({ ok: false, reason: 'unsafe_text', field: 'roadmapThemes' });
   });
   it('9.05 text escapes PDF syntax so published text cannot break the file', () => {
-    const r = okPdf(brochurePdf(publishedSnap({ about: 'Fun (and calm) \\ practice' }), V4_THEME));
+    const r = okPdf(brochurePdf(publishedSnap({ about: 'Fun (and calm) \\ practice' }), V4_THEME, CTX));
     const s = checkStructure(r.pdf, 2);
     expect(shown(s)).toContain('Fun (and calm) \\ practice');
   });
   it('9.05 long text wraps inside the page margins and never runs past page 2', () => {
     const long = 'Small friendly batches where children learn to observe. '.repeat(40);
-    const r = okPdf(brochurePdf(publishedSnap({ about: long, roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME));
+    const r = okPdf(brochurePdf(publishedSnap({ about: long, roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME, CTX));
     checkStructure(r.pdf, 2);
     for (const t of r.texts) { expect(t.x).toBeGreaterThanOrEqual(40); expect(t.x + t.w).toBeLessThanOrEqual(595.28 - 40); expect(t.y).toBeGreaterThan(30); }
   });
@@ -75,17 +75,17 @@ describe('9.05 programme brochure PDF', () => {
 
 describe('9.06 parent welcome kit', () => {
   it('9.06 one A4 page: class times, what to bring, how classes run, and that updates arrive privately in Parent Plus', () => {
-    const r = okPdf(welcomeKitPdf(publishedSnap({ bring: 'A sketchbook, two pencils and an eraser', howClassesRun: ['Warm-up', 'Demo', 'Practice', 'Share'] }), V4_THEME));
+    const r = okPdf(welcomeKitPdf(publishedSnap({ bring: 'A sketchbook, two pencils and an eraser', howClassesRun: ['Warm-up', 'Demo', 'Practice', 'Share'] }), V4_THEME, CTX));
     const text = shown(checkStructure(r.pdf, 1));
     for (const t of ['Welcome to Drawing with Ananya Rao', 'Class times', 'Mon, Wed, Fri \xB7 4:00 PM', 'What to bring', 'A sketchbook, two pencils and an eraser', 'How classes run', 'Warm-up \x97 Demo \x97 Practice \x97 Share', 'How you hear about your child', 'Updates arrive privately in Parent Plus after Ananya Rao reviews them.']) expect(text).toContain(t);
     expect(text).not.toMatch(/Rs |fee/i);
   });
   it('9.06 missing "what to bring" says the coach will share it (never invented)', () => {
-    expect(shown(latin1(okPdf(welcomeKitPdf(publishedSnap({ bring: undefined }), V4_THEME)).pdf))).toContain('Your coach will tell you before the first class.');
+    expect(shown(latin1(okPdf(welcomeKitPdf(publishedSnap({ bring: undefined }), V4_THEME, CTX)).pdf))).toContain('Your coach will tell you before the first class.');
   });
   it('9.06 unpublished page or unsafe text renders nothing', () => {
-    expect(welcomeKitPdf(publishedSnap({ status: 'off' }), V4_THEME)).toEqual({ ok: false, reason: 'not_published' });
-    expect(welcomeKitPdf(publishedSnap({ bring: 'call 98450 12345' }), V4_THEME)).toEqual({ ok: false, reason: 'unsafe_text', field: 'bring' });
+    expect(welcomeKitPdf(publishedSnap({ status: 'off' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'not_published' });
+    expect(welcomeKitPdf(publishedSnap({ bring: 'call 98450 12345' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'bring' });
   });
 });
 
@@ -95,10 +95,64 @@ describe('16.05 / 16.06 PDF templates', () => {
     expect(TEMPLATES.find(t => t.kind === 'kit')).toMatchObject({ id: '9.06', format: 'pdf', pages: 1 });
   });
   it('16.06 PDF text keeps >= 4.5:1 contrast for every coach theme, and output is deterministic', () => {
-    for (const theme of themes) for (const r of [brochurePdf(publishedSnap({ roadmapThemes: ['Shading'] }), theme), welcomeKitPdf(publishedSnap(), theme)]) {
+    for (const theme of themes) for (const r of [brochurePdf(publishedSnap({ roadmapThemes: ['Shading'] }), theme, CTX), welcomeKitPdf(publishedSnap(), theme, CTX)]) {
       const ok = okPdf(r);
       for (const t of ok.texts) expect(contrastRatio(t.fill, t.bg), `${theme.key} "${t.text}"`).toBeGreaterThanOrEqual(4.5);
     }
-    expect(latin1(okPdf(brochurePdf(publishedSnap(), V4_THEME)).pdf)).toBe(latin1(okPdf(brochurePdf(publishedSnap(), V4_THEME)).pdf));
+    expect(latin1(okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX)).pdf)).toBe(latin1(okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX)).pdf));
+  });
+});
+
+// Published Helvetica AFM advance widths (1/1000 em) for the glyphs the overflow tests use.
+const AFM: Record<string, [number, number]> = { A: [667, 722], B: [667, 722], ' ': [278, 278], H: [722, 722], e: [556, 556], l: [222, 278], o: [556, 611] };
+// Every Tj line: x from Td, font size and boldness from Tf, text from the string.
+const lines = (pdf: string) => [...pdf.matchAll(/BT \/F(1|2) ([\d.]+) Tf [\d. ]+ rg ([\d.]+) [\d.]+ Td \(((?:\\.|[^\\)])*)\) Tj ET/g)]
+  .map(m => ({ bold: m[1] === '2', size: Number(m[2]), x: Number(m[3]), text: m[4].replace(/\\([\\()])/g, '$1') }));
+
+describe('QA #467 M1: text stays inside the A4 margins (real Helvetica widths)', () => {
+  it('16.06 textWidthPt uses the Helvetica AFM widths (regular and bold)', () => {
+    expect(textWidthPt('Hello', 10, false)).toBeCloseTo(22.78, 2); // H722 e556 l222 l222 o556
+    expect(textWidthPt('Hello', 10, true)).toBeCloseTo(24.45, 2);  // H722 e556 l278 l278 o611
+    expect(textWidthPt('AAAA', 24, true)).toBeCloseTo(4 * 722 * 24 / 1000, 2);
+  });
+  it('9.05 a 500-letter headline and a 60-letter closing never run past the right margin', () => {
+    const r = okPdf(brochurePdf(publishedSnap(), V4_THEME, CTX, { headline: 'A'.repeat(500), closing: 'B'.repeat(60), intro: 'A '.repeat(300) }));
+    const s = latin1(r.pdf);
+    for (const l of lines(s)) if (/^[AB …\x85]+$/.test(l.text)) {
+      const w = [...l.text].reduce((t, ch) => t + (AFM[ch]?.[l.bold ? 1 : 0] ?? 1000) * l.size / 1000, 0);
+      expect(l.x + w, `"${l.text.slice(0, 20)}…" at ${l.size}pt`).toBeLessThanOrEqual(595.28 - 40 + 0.01);
+    }
+  });
+});
+
+describe('QA #467 M2: the welcome kit never shows fees', () => {
+  it('9.06 a published fee is not printed in the kit', () => {
+    const text = shown(latin1(okPdf(welcomeKitPdf(publishedSnap({ feeText: '₹1,500 a month' }), V4_THEME, CTX)).pdf));
+    expect(text).not.toMatch(/Rs |1,500|fee/i);
+  });
+  it('9.06 fee wording typed into what-to-bring or class stages fails closed on that field', () => {
+    expect(welcomeKitPdf(publishedSnap({ bring: 'Sketchbook and ₹1500 for the month' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'bring' });
+    expect(welcomeKitPdf(publishedSnap({ bring: 'Fees due on the 5th' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'bring' });
+    expect(welcomeKitPdf(publishedSnap({ howClassesRun: ['Warm-up', 'Pay monthly fees', 'Practice'] }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'howClassesRun' });
+  });
+});
+
+describe('QA #467 LOW', () => {
+  it('16.06 text outside WinAnsi (Hindi) prints as "?" and never as raw bytes', () => {
+    const s = latin1(okPdf(welcomeKitPdf(publishedSnap({ bring: 'स्केचबुक' }), V4_THEME, CTX)).pdf);
+    expect(shown(s)).toMatch(/\?{3,}/);
+    expect([...s].every(c => c.charCodeAt(0) < 256)).toBe(true);
+  });
+  it('9.09 the brochure QR refuses any address but the page (javascript:, other hosts)', () => {
+    for (const url of ['javascript:alert(1)', 'https://evil.example/c/k7Qp2xVb9'])
+      expect(brochurePdf(publishedSnap({ url }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_link' });
+  });
+  it('16.06 an unknown or malformed theme fails closed for images and PDFs', () => {
+    const bad = [{ ...V4_THEME, accent: 'red' }, { ...V4_THEME, base: '#12' }, { key: 'v4' } as unknown as CoachTheme, null as unknown as CoachTheme];
+    for (const t of bad) {
+      expect(renderAsset('card', publishedSnap(), t, CTX)).toEqual({ ok: false, reason: 'bad_theme' });
+      expect(brochurePdf(publishedSnap(), t, CTX)).toEqual({ ok: false, reason: 'bad_theme' });
+      expect(welcomeKitPdf(publishedSnap(), t, CTX)).toEqual({ ok: false, reason: 'bad_theme' });
+    }
   });
 });
