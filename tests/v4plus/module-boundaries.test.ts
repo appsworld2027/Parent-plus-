@@ -7,7 +7,7 @@ import { dirname, join, posix, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // V4+ capability modules (MODULE-CONTRACTS.md section 2). `possibilities` (lane L6) and `faq` (W3) may not exist yet.
-const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space'];
+const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space', 'analytics'];
 // V4 folders (working V4 code; not reshuffled, ARCHITECTURE section 11). Adding a src/ folder means adding it to one list.
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
