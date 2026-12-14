@@ -112,6 +112,19 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-12 | gymnastics with age band or equipment unknown | plan or Try This chosen | only ground-level content (open floor space, mats) made for every age band, marked gated with the "Supervise closely" reason; a pack with only apparatus gives none | safety-gate.test.ts |
 | V4P-W2-L4-13 | two or three batches of one subject | prep reuse observation | "Prepare once. Adapt twice." / "Adapt three times." (was "Adapt twice times.") | safety-gate.test.ts |
 
+## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
+AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L6-01 (6.01) | a coach's typical week | free windows computed | blocks of 60+ min between 07:00 and 20:00 with no class, Monday first, labelled "Free in Coach Plus (you may be busy)" | possibilities-free-windows.test.ts |
+| V4P-W4-L6-02 (6.02–6.09) | a pack, free windows and a month | opportunities listed | pack ideas only, each "to consider" with evidence from the coach's own data; weekend ideas only with a free weekend block; seasonal by month; online only where the pack allows; no demand, earnings, seats or ratings words | possibilities-opportunities.test.ts |
+| V4P-W4-L6-03 (6.05) | a physical pack without age band or equipment | trial concept built | 45 min warm-up + observation, "Supervise closely"; full plan once both are set | possibilities-opportunities.test.ts |
+| V4P-W4-L6-04 (6.10) | an idea | "Turn into a batch" | name and class length pre-filled; nothing saved | possibilities-opportunities.test.ts |
+| V4P-W4-L6-05 (7.01–7.07) | batches, learners, fee, weekly minutes | simulated | enrolments, monthly, annual (Indian grouping), per hour (hidden at 0 h), +1 batch, up to 3 fees; inputs clamped and named; current setup from real data, else labelled assumptions; footer always | possibilities-simulator.test.ts |
+| V4P-W4-L6-06 (7.08) | two coaches and anon | scenarios saved | owner-only, no update, limits as 7.01, max 20 per coach with a plain message | possibilities-scenarios-db.test.ts, possibilities-scenarios-service.test.ts |
+| V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
+| V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
+
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
@@ -131,7 +144,7 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W2-L3-09 | "My ideas" lists saved ideas newest first, 25 a page; useful and tried keep an idea saved, not relevant removes it | 12.06, 12.08 | saved-items-db.test.ts |
 | V4P-W2-L3-10 | Owner-only: another coach cannot read or write any of these rows; anon has no access; failures return a message, never a crash | 16.01, A8 | all four `*-db` tests |
 | V4P-W2-L3-11 | Flag off: the settings screen renders nothing (V4 unchanged); labelled controls of at least 44 px; chip selection exposed as `aria-pressed`; "Loading your look…" while reading when the env flag is on | W2.5 | v4plus-persona-settings.test.tsx |
-| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
+| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; a stored time must be a full ISO instant that parses (trailing text, 30 Feb, 25:00 refused by the database and dropped by the readers, so an unreadable `lastSeenAt` never disables "returning"); `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
 
 Not in this lane: the screens that call the saved-ideas, session-plan and dismissal services (Try This, plan studio, Today cards: lanes L1 and L2); the `coachModel` mapping and Today differences per coach type (L1); the entry link to "Make it yours" from Profile or Today. Decisions D-V4P-L3-01 to 04 in [05-DECISIONS.md](05-DECISIONS.md).
 

@@ -10,3 +10,5 @@ export type { MonthRoadmap, RoadmapEdit, RoadmapInput, RoadmapPlanWeek, RoadmapS
 export { loadIdeaHistory, loadSavedIdeas, SAVED_PAGE_SIZE, saveIdeaState } from './savedItemsService';
 export { loadSessionPlan, reuseSavedPlan, savePlan } from './sessionPlansService';
 export type { PlanStatus, SavedPlan } from './sessionPlansService';
+export { continueRoadmap, nextSuggestion } from './continuity';
+export type { ContinuedRoadmap, ContinueRoadmapInput, NextSuggestion, NextSuggestionInput } from './continuity';
