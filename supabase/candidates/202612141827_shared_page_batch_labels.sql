@@ -2,7 +2,7 @@
 -- Batches stay live (8.13: structured timings and seats need no republish), but a batch name is free text typed by the coach. A name that fails
 -- coach_private.public_text_error (contact, address, claim, or a roster child's name) is shown to guests as "Class group"; the coach's batch is unchanged.
 -- Also: no snapshot, no batches (a shared row without a published copy serves nothing, like get_shared_coach_page).
--- Depends on 202612061530_visitor_v4 and 202612141825_coach_page_snapshot. Validated on PGlite only (tests/v4plus/coach-page-snapshot-db.test.ts).
+-- Depends on 202612061530_visitor_v4 and 202612141826_coach_page_snapshot. Validated on PGlite only (tests/v4plus/coach-page-snapshot-db.test.ts).
 -- Rollback: re-create get_shared_page_batches from 202612061530_visitor_v4.
 begin;
 create or replace function public.get_shared_page_batches(p_token text)

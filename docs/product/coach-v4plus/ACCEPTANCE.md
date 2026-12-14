@@ -119,6 +119,8 @@ AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS 
 | V4P-W3.0-16 | a shared row whose published snapshot is missing | guest reads the page's batches | none are served | coach-page-snapshot-db.test.ts |
 | V4P-W3.0-17 | a coach with a published page joins another academy's staff | the staff row is added | the page is re-checked against that roster; a field naming one of its learners is removed and listed | coach-page-snapshot-db.test.ts |
 | V4P-W3.0-18 | learners "Jo" and "Eva" | publish text naming each | "Eva" refused; "Jo" (two letters) not matched (D-V4P-L5-05, residual risk) | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-19 | a learner name with any invisible character (Default_Ignorable_Code_Point), any combining mark, or any UTS #39 confusable letter (Cherokee Ꮶ, small capitals ᴋᴀʙɪʀ) | publish | refused; server and client reduce every variant to the same name key (corpora generated from the Unicode properties and confusables.txt) | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-20 | ordinary phrases: "Discord-free practice", "Phase 1 is warm-up", "Swim lane 3", "Sales of artwork", "Main Road classes are closed", "1/2 hour warm-up", "Count one two … seven" | validate | all pass on both sides | coachpage-parity-db.test.ts |
 
 ## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.

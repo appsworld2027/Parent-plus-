@@ -1,5 +1,5 @@
 // W3.0 (8.12, 16.09; MODULE-CONTRACTS 5.2): the published snapshot of the coach page, on a DISPOSABLE in-memory database (PGlite) only.
-// Validates supabase/candidates/202612141825_coach_page_snapshot.sql and 202612141826_shared_page_batch_labels.sql. NOT APPLIED to any hosted project.
+// Validates supabase/candidates/202612141826_coach_page_snapshot.sql and 202612141827_shared_page_batch_labels.sql. NOT APPLIED to any hosted project.
 // Fictional data only. Covers: save never reaches guests until publish; publish runs the server validator (contact, address, landmark,
 // claims, roster child names) and refuses with field errors, all-or-nothing; a roster change removes published fields that now name a
 // learner; unpublish and losing Verified drop the snapshot; legacy shared pages are backfilled (and re-checked); anon reads only the
@@ -16,7 +16,7 @@ const [academy, rivalAcademy, legacyAcademy, batch, kidBatch] = [11, 12, 13, 31,
 const BASE = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
   '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe', '202611290035_trial_requests',
   '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4'];
-const MINE = ['202612141825_coach_page_snapshot', '202612141826_shared_page_batch_labels'];
+const MINE = ['202612141825_unicode_name_data', '202612141826_coach_page_snapshot', '202612141827_shared_page_batch_labels'];
 const good = ['Clay modelling', 'Weekend clay classes for young children, taught my way.', '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 let db: PGlite;
 const as = (u: string | null) => db.exec(`reset role; ${u ? `set request.jwt.claim.sub = '${u}'; set role authenticated;` : `reset request.jwt.claim.sub; set role anon;`}`);
@@ -94,6 +94,9 @@ describe('8.12 / 16.09 publish runs the server validator, all-or-nothing, with f
     expect((await bad(1, 'Weekend clay classes. Call \u0aef\u0aee\u0aed\u0aec\u0aeb\u0aea\u0ae9\u0ae8\u0ae7\u0ae6 for details')).field_errors).toHaveProperty('about');
     expect((await bad(4, 'ask on \u0d6f\u0d6e\u0d6d\u0d6c\u0d6b\u0d6a\u0d69\u0d68\u0d67\u0d66')).field_errors).toHaveProperty('price_note');
     expect(await guest(token)).toEqual(before);
+  });
+  it('P126 round 3 HIGH repro: "Kab<U+FE0F>ir made a pot" (an invisible variation selector inside the name) is refused at publish', async () => {
+    expect((await bad(1, 'Weekend clay classes: Kab\ufe0fir made a pot today.')).field_errors).toEqual({ about: 'Do not name children on anything parents or the public see.' });
   });
   it('P126 HIGH 2 repro: "Kabirs first painting" (possessive, no apostrophe) is refused at publish', async () => {
     expect((await bad(1, 'Weekend clay classes: Kabirs first painting is on the wall.')).field_errors).toEqual({ about: 'Do not name children on anything parents or the public see.' });

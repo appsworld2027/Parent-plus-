@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../support/supabaseDatabase';
-import { crossFieldContact, learnerTokens, validatePublic } from '../../src/coachpage/validate';
-import { ALLOWED, BLOCKED, PROTOTYPE_ALLOW, PROTOTYPE_BLOCK, ROSTER, SPLIT_ACROSS_FIELDS, digitScriptCorpus, mixedCorpus } from './coachpage-cases';
+import { crossFieldContact, learnerTokens, nameKey, validatePublic } from '../../src/coachpage/validate';
+import { ALLOWED, BLOCKED, PROTOTYPE_ALLOW, PROTOTYPE_BLOCK, ROSTER, SPLIT_ACROSS_FIELDS, confusableNameCorpus, digitScriptCorpus, ignorableAndMarkCorpus, mixedCorpus } from './coachpage-cases';
 
 let db: PGlite;
 const FILES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
-  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202612141825_coach_page_snapshot'];
+  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202612141825_unicode_name_data', '202612141826_coach_page_snapshot'];
 const ctx = { learnerTokens: learnerTokens(ROSTER), coachIdentity: '' };
 beforeAll(async () => {
   db = await supabaseDatabase();
@@ -85,6 +85,29 @@ describe('names in other scripts tokenise the same way on both sides', () => {
     const srv = (await db.query<{ k: string | null }>(`select coach_private.public_text_error(t, $2::text[])->>'kind' k from unnest($1::text[]) with ordinality u(t, i) order by i`, [texts, tokens])).rows.map(r => r.k);
     const cli = texts.map(t => validatePublic(t, { learnerTokens: learnerTokens(roster), coachIdentity: '' })?.kind ?? null);
     expect(srv).toEqual(['child', null]); expect(cli).toEqual(['child', null]);
+  });
+});
+
+// P126 round 3 (HIGH): the principled fold. Corpora generated from Unicode properties and UTS #39, not hand-picked.
+// The name key is what learner names are matched on: if both sides reduce every variant to "kabir made a pot", both refuse it.
+async function keyMisses(texts: string[]) {
+  const srv = (await db.query<{ k: string }>('select coach_private.name_key(t) k from unnest($1::text[]) with ordinality u(t, i) order by i', [texts])).rows.map(r => r.k);
+  return texts.map((t, i) => ({ t, server: srv[i], client: nameKey(t) })).filter(r => r.server !== 'kabir made a pot' || r.client !== 'kabir made a pot');
+}
+describe('P126 round 3: every invisible character, mark and confusable letter inside a learner name', () => {
+  it('every Default_Ignorable_Code_Point and every Mark inserted in "Kabir" folds to the same name key "kabir" on server AND client', async () => {
+    const corpus = ignorableAndMarkCorpus(); expect(corpus.length).toBeGreaterThan(5000);
+    const miss = await keyMisses(corpus);
+    expect(miss.slice(0, 20).map(r => `${JSON.stringify(r.t)} server=${r.server} client=${r.client}`)).toEqual([]);
+  });
+  it('every UTS #39 confusable of k, a, b, i or r substituted into "Kabir" folds to "kabir" on both sides', async () => {
+    const corpus = confusableNameCorpus(); expect(corpus.length).toBeGreaterThan(100);
+    const miss = await keyMisses(corpus);
+    expect(miss.slice(0, 20).map(r => `${JSON.stringify(r.t)} server=${r.server} client=${r.client}`)).toEqual([]);
+  });
+  it('the reviewer repros: U+FE0F, U+E0020, U+180B, U+3164, U+093C, U+064B, Cherokee \u13e6abir, small caps \u1d0b\u1d00\u0299\u026a\u0280', async () => {
+    const r = await parity(['Kab\ufe0fir made a pot', 'Kab\u{e0020}ir made a pot', 'Kab\u180bir made a pot', 'Kab\u3164ir made a pot', 'Kab\u093cir made a pot', 'Kab\u064bir made a pot', '\u13e6abir made a pot', '\u1d0b\u1d00\u0299\u026a\u0280 made a pot']);
+    expect(r.map(x => [x.server, x.client])).toEqual(Array(8).fill(['child', 'child']));
   });
 });
 

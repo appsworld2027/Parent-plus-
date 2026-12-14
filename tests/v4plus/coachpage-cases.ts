@@ -1,7 +1,7 @@
 // W3.0 (8.12, 16.09): ONE case table for the public-text validator, used by both the client mirror
 // (tests/v4plus/coachpage-validate.test.ts → src/coachpage/validate.ts) and the server check
 // (tests/v4plus/coach-page-snapshot-db.test.ts → coach_private.public_text_error in
-// supabase/candidates/202612141825_coach_page_snapshot.sql). Rows marked README come from the V4+ prototype README
+// supabase/candidates/202612141826_coach_page_snapshot.sql). Rows marked README come from the V4+ prototype README
 // "Validator limits" list (the known bypasses of the prototype's pattern validator). Fictional data only.
 export const ROSTER = ['Aarav Sharma', 'Meera-Jo D’Souza', 'Kabir', 'Riya'];
 export type Kind = 'contact' | 'address' | 'claim' | 'child';
@@ -54,6 +54,9 @@ export const BLOCKED: [string, Kind][] = [
   ['98765 43S1O', 'contact'], ['watsapp me', 'contact'], ['ping me on telegrm', 'contact'], ['message me on signal', 'contact'], ['discord ananya', 'contact'], ['ananya at proton', 'contact'],
   ['PIN 560-038', 'address'], ['sec 21', 'address'], ['Blk C', 'address'], ['Lane 5', 'address'], ['Gali no 3', 'address'], ['above HDFC bank', 'address'],
   ['Taught 500 students', 'claim'], ['Only 3 seats left', 'claim'], ['Free demo class', 'claim'],
+  // P126 round 3 (HIGH): invisible characters, marks, Cherokee and small capitals inside a name.
+  ['Kab\ufe0fir made a pot', 'child'], ['Kab\u{e0020}ir made a pot', 'child'], ['Kab\u180bir made a pot', 'child'], ['Kab\u3164ir made a pot', 'child'],
+  ['Kab\u093cir made a pot', 'child'], ['Kab\u064bir made a pot', 'child'], ['\u13e6abir made a pot', 'child'], ['\u1d0b\u1d00\u0299\u026a\u0280 made a pot', 'child'],
 ];
 // The prototype's full regression lists (qa/regress.mjs BLOCK, B4, B5 and ALLOW, A4, A5; its roster Aarav, Riya, Kabir, Meera). Any kind.
 export const PROTOTYPE_BLOCK: string[] = ['Call 9876543210', 'Call 98765 43210', 'Ring 98-765-432-10', '+91 98765 43210', '(987) 654-3210 any time', 'nine eight seven six five four three two one zero', 'call nine eight seven six five four', 'ananya at gmail dot com', 'ananya@gmail.com', 'write to ananya.art on yahoo', 'mail me on outlook', 'follow @ananya_art', 'wa.me/919876543210', 'Message me on WhatsApp', 'Find me on Telegram', 'DM me on insta', 'www.ananya-art.in', 'https://ananya.example', 'House 12/3, Indiranagar', '#45, 2nd Main', 'Flat A-204, Green Towers', '12, 4th Cross, MG Road', 'Near Forum Mall, Koramangala', 'Opposite City Park', '560038', 'Indiranagar 560 038', 'Sector 21, Noida', 'Block C, Phase 2', 'Prestige Apartments, Whitefield', 'HSR Layout', 'Lake View Society', '3rd Floor, Jain Heights', 'Flat 4B', 'Rated 5 stars by parents', '4.9★ rating', 'No.1 drawing class', 'Number one coach in Bengaluru', 'Best art teacher in town', 'Top coach', '200+ happy students', 'Trusted by 50 parents', 'Flat 20% discount', 'Festive offer on fees', 'Enrol now!', 'Enroll now', 'Limited seats', 'Guaranteed results', 'Riya’s mom says hello', "Riya's mom says hello", 'Great work by Aarav', '(Kabir) joined us', 'Aarav2 won', 'RIYA did well', 'Kathak with Meera',
@@ -64,7 +67,9 @@ export const PROTOTYPE_ALLOW: string[] = ['Indiranagar, Bengaluru', 'Koramangala
   'I offer weekend classes', 'We meet at the community hall', 'Breathe in for four, out for four', 'Ages 6 to 8', 'Two-colour sky', 'Stop-and-freeze shapes on the floor', 'First ten words',
   'I offer drawing classes', 'do their best', 'on top of the beam', 'Limited to small groups', 'Up to 6 children per batch', 'Fees 1200 1500 2000 by level', '2011-2016', 'near post', 'behind the beat', 'Snap your fingers',
   // P126 review of #450 (MEDIUM): false positives that must pass.
-  'Rated games every Saturday', 'Our class is near Koramangala', 'RYT 200 yoga teacher'];
+  'Rated games every Saturday', 'Our class is near Koramangala', 'RYT 200 yoga teacher',
+  // P126 round 3 (LOW): false positives that must pass.
+  'Discord-free practice', 'Phase 1 is warm-up, phase 2 is play', 'Swim lane 3 is for beginners', 'Sales of artwork go to charity', 'Main Road classes are closed', '1/2 hour warm-up', 'Count one two three four five six seven with me'];
 // "Digits split across fields": a mobile number cut in two over separate fields (checked over the whole page, not field by field).
 export const SPLIT_ACROSS_FIELDS = { activity: 'Clay modelling', about: 'Weekend clay classes, call 98765 for details please.', age_group: '4 to 7', area: 'Fictional Area', price_note: '43210 after six' };
 // Every Unicode decimal-digit set the client's JavaScript knows (\p{Nd}), as 10-digit runs: the parity corpus.
@@ -105,3 +110,21 @@ export const ALLOWED: string[] = [
   'Ref 98765 4321 in the brochure', // V4 scenario N3: nine digits in groups is not a phone number
   'Weekend clay classes with floor exercises and cross-training games for kids.',
 ];
+import { CONFUSABLES_PACKED } from '../../src/coachpage/unicodeData';
+// Every Default_Ignorable_Code_Point and every Mark JavaScript knows, inserted inside "Kabir" (roster: Kabir).
+export function ignorableAndMarkCorpus(): string[] {
+  const out: string[] = [];
+  for (let c = 0; c <= 0x10ffff; c++) { if (c >= 0xd800 && c <= 0xdfff) continue; const ch = String.fromCodePoint(c); if (/[\p{Default_Ignorable_Code_Point}\p{M}]/u.test(ch)) out.push(`Kab${ch}ir made a pot`); }
+  return out;
+}
+// Every UTS #39 confusable whose prototype is one of the letters of "Kabir", substituted for that letter.
+export function confusableNameCorpus(): string[] {
+  const out: string[] = [];
+  for (const row of CONFUSABLES_PACKED.split(';')) {
+    const [s, t] = row.split(':'); const target = t.split(' ').map(h => String.fromCodePoint(parseInt(h, 16))).join('').toLowerCase();
+    const i = 'kabir'.indexOf(target); if (target.length !== 1 || i < 0) continue;
+    const name = 'Kabir'.split(''); name[i] = String.fromCodePoint(parseInt(s, 16)); out.push(`${name.join('')} made a pot`);
+  }
+  return out;
+}
+

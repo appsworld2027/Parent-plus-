@@ -12,7 +12,7 @@
 --  7. Roster re-check: after a learner is added or renamed, published fields naming them are blanked and listed; a failing Activity takes the page down.
 --  8. Status off (unpublish, losing Verified) drops the snapshot. save_coach_page and unpublish_coach_page are unchanged: save writes the draft only.
 --  9. Backfill: every page shared today gets a snapshot of its current public text, then the roster re-check runs over it.
--- Depends on 202611270022, 202611270023, 202611290040, 202611290060..0063. Validated on PGlite only (tests/v4plus/coach-page-snapshot-db.test.ts).
+-- Depends on 202611270022, 202611270023, 202611290040, 202611290060..0063 and 202612141825_unicode_name_data (Unicode tables). Validated on PGlite only (tests/v4plus/coach-page-snapshot-db.test.ts).
 -- Rollback: re-create get_shared_coach_page, get_my_coach_page and publish_coach_page from 202611290040 FIRST (they read the new tables),
 -- then drop the triggers recheck_on_roster_change on public.students and recheck_on_staff_change on public.academy_staff (if present), the trigger drop_snapshot_when_off on public.coach_pages, the functions
 -- below and the two tables. Draft rows in coach_pages are never touched.
@@ -33,14 +33,25 @@ create policy own_only on public.coach_page_snapshots for select to authenticate
 create policy own_only on public.coach_page_removals for select to authenticated using (coach_private.caller_email_verified() and user_id = auth.uid());
 
 -- One pipeline, the same steps in the same order as the client mirror src/coachpage/validate.ts (parity test: tests/v4plus/coachpage-parity-db.test.ts).
--- 1. Fold: invisible characters out, odd spaces to spaces, accents stripped (NFKD minus combining marks, then NFKC: full-width, circled,
---    maths digits), lookalike letters to Latin (CONFUSABLES_FROM/TO in validate.ts), every Unicode decimal-digit set to 0-9 (src/coachpage/digits.ts).
+-- 1. Fold (same steps as foldText in src/coachpage/validate.ts): odd spaces → space; NFKD; every Default_Ignorable_Code_Point and every
+--    Mark removed (unicode_strip_class, 202612141825); NFKC; a small lookalike supplement (CONFUSABLES_FROM/TO in validate.ts); every
+--    non-ASCII decimal digit → 0-9 (unicode_digits_from/to, 202612141825).
+create function coach_private.lookalike_supplement(t text) returns text language sql immutable set search_path = '' as $$
+  select translate(coalesce(t, ''), U&'\0430\0435\043E\0440\0441\0443\0445\0456\0458\043A\043C\043D\0442\0432\0455\0501\04BB\04CF\051B\051D\0410\0415\041E\0420\0421\0423\0425\0406\041A\041C\041D\0422\0412\0405\03BF\03B1\03B5\03B9\03B9\03BA\03BD\03C1\03C4\03C5\0391\0392\0395\0399\039A\039C\039D\039F\03A1\03A4\03A7\0251\0250\0131\0269\0261\028F\0299\1D04\1D05\1D07\026A\1D0B\029F\1D0D\0274\1D0F\1D18\0280\A731\1D1B\1D1C\1D20\1D21\1D22\1D00\0138', 'aeopcyxijkmhtbsdhlqwAEOPCYXIKMHTBSoaeiikvptuABEIKMNOPTXaaiigybcdeiklmnoprstuvwzak')
+$$;
+create function coach_private.strip_marks(t text) returns text language sql immutable set search_path = '' as $$
+  select regexp_replace(normalize(coalesce(t, ''), NFKD), coach_private.unicode_strip_class(), '', 'g')
+$$;
 create function coach_private.fold_text(t text) returns text language sql immutable set search_path = '' as $$
-  select translate(translate(normalize(regexp_replace(normalize(
-      regexp_replace(regexp_replace(coalesce(t, ''), U&'[\00AD\061C\180E\200B-\200F\202A-\202E\2060-\2064\FEFF]', '', 'g'), U&'[\00A0\1680\2000-\200A\202F\205F\3000]', ' ', 'g'),
-      NFKD), U&'[\0300-\036F\1AB0-\1AFF\1DC0-\1DFF\20D0-\20FF\FE20-\FE2F]', '', 'g'), NFKC),
-    U&'\0430\0435\043E\0440\0441\0443\0445\0456\0458\043A\043C\043D\0442\0432\0455\0501\04BB\04CF\051B\051D\0410\0415\041E\0420\0421\0423\0425\0406\041A\041C\041D\0422\0412\0405\03BF\03B1\03B5\03B9\03B9\03BA\03BD\03C1\03C4\03C5\0391\0392\0395\0399\039A\039C\039D\039F\03A1\03A4\03A7\0251\0250\0131\0269\0261\028F\0299\1D04\1D05\1D07\026A\1D0B\029F\1D0D\0274\1D0F\1D18\0280\A731\1D1B\1D1C\1D20\1D21\1D22', 'aeopcyxijkmhtbsdhlqwAEOPCYXIKMHTBSoaeiikvptuABEIKMNOPTXaaiigybcdeiklmnoprstuvwz'),
-    U&'\0660\0661\0662\0663\0664\0665\0666\0667\0668\0669\06F0\06F1\06F2\06F3\06F4\06F5\06F6\06F7\06F8\06F9\07C0\07C1\07C2\07C3\07C4\07C5\07C6\07C7\07C8\07C9\0966\0967\0968\0969\096A\096B\096C\096D\096E\096F\09E6\09E7\09E8\09E9\09EA\09EB\09EC\09ED\09EE\09EF\0A66\0A67\0A68\0A69\0A6A\0A6B\0A6C\0A6D\0A6E\0A6F\0AE6\0AE7\0AE8\0AE9\0AEA\0AEB\0AEC\0AED\0AEE\0AEF\0B66\0B67\0B68\0B69\0B6A\0B6B\0B6C\0B6D\0B6E\0B6F\0BE6\0BE7\0BE8\0BE9\0BEA\0BEB\0BEC\0BED\0BEE\0BEF\0C66\0C67\0C68\0C69\0C6A\0C6B\0C6C\0C6D\0C6E\0C6F\0CE6\0CE7\0CE8\0CE9\0CEA\0CEB\0CEC\0CED\0CEE\0CEF\0D66\0D67\0D68\0D69\0D6A\0D6B\0D6C\0D6D\0D6E\0D6F\0DE6\0DE7\0DE8\0DE9\0DEA\0DEB\0DEC\0DED\0DEE\0DEF\0E50\0E51\0E52\0E53\0E54\0E55\0E56\0E57\0E58\0E59\0ED0\0ED1\0ED2\0ED3\0ED4\0ED5\0ED6\0ED7\0ED8\0ED9\0F20\0F21\0F22\0F23\0F24\0F25\0F26\0F27\0F28\0F29\1040\1041\1042\1043\1044\1045\1046\1047\1048\1049\1090\1091\1092\1093\1094\1095\1096\1097\1098\1099\17E0\17E1\17E2\17E3\17E4\17E5\17E6\17E7\17E8\17E9\1810\1811\1812\1813\1814\1815\1816\1817\1818\1819\1946\1947\1948\1949\194A\194B\194C\194D\194E\194F\19D0\19D1\19D2\19D3\19D4\19D5\19D6\19D7\19D8\19D9\1A80\1A81\1A82\1A83\1A84\1A85\1A86\1A87\1A88\1A89\1A90\1A91\1A92\1A93\1A94\1A95\1A96\1A97\1A98\1A99\1B50\1B51\1B52\1B53\1B54\1B55\1B56\1B57\1B58\1B59\1BB0\1BB1\1BB2\1BB3\1BB4\1BB5\1BB6\1BB7\1BB8\1BB9\1C40\1C41\1C42\1C43\1C44\1C45\1C46\1C47\1C48\1C49\1C50\1C51\1C52\1C53\1C54\1C55\1C56\1C57\1C58\1C59\A620\A621\A622\A623\A624\A625\A626\A627\A628\A629\A8D0\A8D1\A8D2\A8D3\A8D4\A8D5\A8D6\A8D7\A8D8\A8D9\A900\A901\A902\A903\A904\A905\A906\A907\A908\A909\A9D0\A9D1\A9D2\A9D3\A9D4\A9D5\A9D6\A9D7\A9D8\A9D9\A9F0\A9F1\A9F2\A9F3\A9F4\A9F5\A9F6\A9F7\A9F8\A9F9\AA50\AA51\AA52\AA53\AA54\AA55\AA56\AA57\AA58\AA59\ABF0\ABF1\ABF2\ABF3\ABF4\ABF5\ABF6\ABF7\ABF8\ABF9\FF10\FF11\FF12\FF13\FF14\FF15\FF16\FF17\FF18\FF19\+0104A0\+0104A1\+0104A2\+0104A3\+0104A4\+0104A5\+0104A6\+0104A7\+0104A8\+0104A9\+010D30\+010D31\+010D32\+010D33\+010D34\+010D35\+010D36\+010D37\+010D38\+010D39\+010D40\+010D41\+010D42\+010D43\+010D44\+010D45\+010D46\+010D47\+010D48\+010D49\+011066\+011067\+011068\+011069\+01106A\+01106B\+01106C\+01106D\+01106E\+01106F\+0110F0\+0110F1\+0110F2\+0110F3\+0110F4\+0110F5\+0110F6\+0110F7\+0110F8\+0110F9\+011136\+011137\+011138\+011139\+01113A\+01113B\+01113C\+01113D\+01113E\+01113F\+0111D0\+0111D1\+0111D2\+0111D3\+0111D4\+0111D5\+0111D6\+0111D7\+0111D8\+0111D9\+0112F0\+0112F1\+0112F2\+0112F3\+0112F4\+0112F5\+0112F6\+0112F7\+0112F8\+0112F9\+011450\+011451\+011452\+011453\+011454\+011455\+011456\+011457\+011458\+011459\+0114D0\+0114D1\+0114D2\+0114D3\+0114D4\+0114D5\+0114D6\+0114D7\+0114D8\+0114D9\+011650\+011651\+011652\+011653\+011654\+011655\+011656\+011657\+011658\+011659\+0116C0\+0116C1\+0116C2\+0116C3\+0116C4\+0116C5\+0116C6\+0116C7\+0116C8\+0116C9\+0116D0\+0116D1\+0116D2\+0116D3\+0116D4\+0116D5\+0116D6\+0116D7\+0116D8\+0116D9\+0116DA\+0116DB\+0116DC\+0116DD\+0116DE\+0116DF\+0116E0\+0116E1\+0116E2\+0116E3\+011730\+011731\+011732\+011733\+011734\+011735\+011736\+011737\+011738\+011739\+0118E0\+0118E1\+0118E2\+0118E3\+0118E4\+0118E5\+0118E6\+0118E7\+0118E8\+0118E9\+011950\+011951\+011952\+011953\+011954\+011955\+011956\+011957\+011958\+011959\+011BF0\+011BF1\+011BF2\+011BF3\+011BF4\+011BF5\+011BF6\+011BF7\+011BF8\+011BF9\+011C50\+011C51\+011C52\+011C53\+011C54\+011C55\+011C56\+011C57\+011C58\+011C59\+011D50\+011D51\+011D52\+011D53\+011D54\+011D55\+011D56\+011D57\+011D58\+011D59\+011DA0\+011DA1\+011DA2\+011DA3\+011DA4\+011DA5\+011DA6\+011DA7\+011DA8\+011DA9\+011DE0\+011DE1\+011DE2\+011DE3\+011DE4\+011DE5\+011DE6\+011DE7\+011DE8\+011DE9\+011F50\+011F51\+011F52\+011F53\+011F54\+011F55\+011F56\+011F57\+011F58\+011F59\+016130\+016131\+016132\+016133\+016134\+016135\+016136\+016137\+016138\+016139\+016A60\+016A61\+016A62\+016A63\+016A64\+016A65\+016A66\+016A67\+016A68\+016A69\+016AC0\+016AC1\+016AC2\+016AC3\+016AC4\+016AC5\+016AC6\+016AC7\+016AC8\+016AC9\+016B50\+016B51\+016B52\+016B53\+016B54\+016B55\+016B56\+016B57\+016B58\+016B59\+016D70\+016D71\+016D72\+016D73\+016D74\+016D75\+016D76\+016D77\+016D78\+016D79\+01CCF0\+01CCF1\+01CCF2\+01CCF3\+01CCF4\+01CCF5\+01CCF6\+01CCF7\+01CCF8\+01CCF9\+01D7CE\+01D7CF\+01D7D0\+01D7D1\+01D7D2\+01D7D3\+01D7D4\+01D7D5\+01D7D6\+01D7D7\+01D7D8\+01D7D9\+01D7DA\+01D7DB\+01D7DC\+01D7DD\+01D7DE\+01D7DF\+01D7E0\+01D7E1\+01D7E2\+01D7E3\+01D7E4\+01D7E5\+01D7E6\+01D7E7\+01D7E8\+01D7E9\+01D7EA\+01D7EB\+01D7EC\+01D7ED\+01D7EE\+01D7EF\+01D7F0\+01D7F1\+01D7F2\+01D7F3\+01D7F4\+01D7F5\+01D7F6\+01D7F7\+01D7F8\+01D7F9\+01D7FA\+01D7FB\+01D7FC\+01D7FD\+01D7FE\+01D7FF\+01E140\+01E141\+01E142\+01E143\+01E144\+01E145\+01E146\+01E147\+01E148\+01E149\+01E2F0\+01E2F1\+01E2F2\+01E2F3\+01E2F4\+01E2F5\+01E2F6\+01E2F7\+01E2F8\+01E2F9\+01E4F0\+01E4F1\+01E4F2\+01E4F3\+01E4F4\+01E4F5\+01E4F6\+01E4F7\+01E4F8\+01E4F9\+01E5F1\+01E5F2\+01E5F3\+01E5F4\+01E5F5\+01E5F6\+01E5F7\+01E5F8\+01E5F9\+01E5FA\+01E950\+01E951\+01E952\+01E953\+01E954\+01E955\+01E956\+01E957\+01E958\+01E959\+01FBF0\+01FBF1\+01FBF2\+01FBF3\+01FBF4\+01FBF5\+01FBF6\+01FBF7\+01FBF8\+01FBF9', '0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789')
+  select translate(coach_private.lookalike_supplement(normalize(coach_private.strip_marks(regexp_replace(coalesce(t, ''), U&'[\00A0\1680\2000-\200A\202F\205F\3000]', ' ', 'g')), NFKC)),
+    coach_private.unicode_digits_from(), coach_private.unicode_digits_to())
+$$;
+-- UTS #39 skeleton for name matching (nameKey in validate.ts): confusables, supplement, NFKD, strip; twice, lower-casing between.
+create function coach_private.conf_round(t text) returns text language sql immutable set search_path = '' as $$
+  select coach_private.strip_marks(coach_private.lookalike_supplement(coach_private.confusable_skeleton(t)))
+$$;
+create function coach_private.name_key(t text) returns text language sql immutable set search_path = '' as $$
+  select lower(coach_private.conf_round(lower(coach_private.conf_round(coach_private.fold_text(t)))))
 $$;
 
 -- 2. Normalise (input: lower-case folded text): letters standing in for digits inside a 3+-digit token (o→0, s→5, i/l→1), "[at]", "(dot)",
@@ -74,13 +85,13 @@ create function coach_private.name_separators() returns text language sql immuta
   select U&'\0009-\000D\0020-\0040\005B-\0060\007B-\007E\00A0-\00BF\0964-\0965\2000-\206F\20A0-\20CF\2100-\214F\2190-\2BFF\3000-\303F\+01F000-\+01FAFF'::text
 $$;
 create function coach_private.roster_tokens(names text[]) returns text[] language sql immutable set search_path = '' as $$
-  select coalesce(array_agg(distinct p), '{}') from unnest(coalesce(names, '{}')) nm, regexp_split_to_table(lower(coach_private.fold_text(nm)), '[' || coach_private.name_separators() || ']+') p where char_length(p) >= 3
+  select coalesce(array_agg(distinct p), '{}') from unnest(coalesce(names, '{}')) nm, regexp_split_to_table(coach_private.name_key(nm), '[' || coach_private.name_separators() || ']+') p where char_length(p) >= 3
 $$;
 
 -- 4. The validator: {kind} or null. Checks in order: contact, claim, address, learner names.
 create function coach_private.public_text_error(t text, tokens text[]) returns jsonb language plpgsql immutable set search_path = '' as $$
 declare
-  f text := coach_private.fold_text(t); low text; n text; c text; w text; m text; g text[]; run int := 0; best int := 0; tok text; sep text;
+  f text := coach_private.fold_text(t); low text; n text; c text; w text; m text; g text[]; run int := 0; best int := 0; tok text; sep text; vals int[] := '{}'; k text;
   words text[] := array['zero','oh','one','two','three','four','five','six','seven','eight','nine','shunya','ek','teen','char','paanch','chhe','saat','aath','nau','zeero','won','tu','too','fore','fiv','siks','sevn','sevan','ate','nein','nain'];
 begin
   if btrim(f) = '' then return null; end if;
@@ -88,23 +99,29 @@ begin
 
   -- Contact. A run of six or more number words is a spelled-out phone number. Phone runs: an Indian mobile, or 10+ digits that are not a list
   -- of 3-4 digit prices or years (V4 scenario N3: nine digits in groups is allowed). Emails, handles, platforms, links, spaced letters.
-  foreach w in array regexp_split_to_array(low, '[^a-z]+') loop
-    run := case when w in ('double','triple') or w = any (words) then run + 1 else 0 end; best := greatest(best, run);
+  -- A run of six or more number words is a spelled-out phone number, unless it just counts up (one two three …).
+  foreach w in array regexp_split_to_array(low, '[^a-z]+') || array['']::text[] loop
+    if w = any (words) then vals := vals || (array['0','0','1','2','3','4','5','6','7','8','9','0','1','3','4','5','6','7','8','9','0','1','2','2','4','5','6','7','7','8','9','9'])[array_position(words, w)]::int;
+    elsif w in ('double','triple') then vals := vals || null::int;
+    else
+      if cardinality(vals) > 0 and exists (select 1 from generate_subscripts(vals, 1) i where i > 1 and (vals[i] is null or vals[i - 1] is null or vals[i] <> vals[i - 1] + 1)) then best := greatest(best, cardinality(vals)); end if;
+      vals := '{}';
+    end if;
   end loop;
   if best >= 6 or n ~ '[0-9]{10,}' then return jsonb_build_object('kind', 'contact'); end if;
   for g in select coach_private.digit_runs(n) loop
     if array_to_string(g, '') ~ '^(91|0)?[6-9][0-9]{9}$' or (length(array_to_string(g, '')) >= 10 and not (cardinality(g) > 1 and not exists (select 1 from unnest(g) x where length(x) not between 3 and 4))) then
       return jsonb_build_object('kind', 'contact'); end if;
   end loop;
-  if n ~ '@' or n ~ '\y(ig|insta|instagram|fb|facebook|youtube|yt|telegram|telegrm|whatsapp|whats app|whatsap|watsapp|snapchat|discord|gmail|yahoo|outlook|hotmail|rediff|rediffmail|zoho|proton|protonmail|icloud|the gram)\y'
-    or n ~ '\y(on|via)\s+signal\y|\ysignal\s+(app|me|id)\y' or n ~ '\ysnap\s+\S*[_.0-9]' or n ~ '\y[a-z]+_[a-z0-9]' or n ~ 'www\.|https?:|\y(wa|t)\.me\y|\.(com|in|org|net|co|io|me)\y'
+  if n ~ '@' or n ~ '\y(ig|insta|instagram|fb|facebook|youtube|yt|telegram|telegrm|whatsapp|whats app|whatsap|watsapp|snapchat|gmail|yahoo|outlook|hotmail|rediff|rediffmail|zoho|proton|protonmail|icloud|the gram)\y'
+    or n ~ '\y(on|via)\s+signal\y|\ysignal\s+(app|me|id)\y' or n ~ '\ydiscord\y(?!-)' or n ~ '\ysnap\s+\S*[_.0-9]' or n ~ '\y[a-z]+_[a-z0-9]' or n ~ 'www\.|https?:|\y(wa|t)\.me\y|\.(com|in|org|net|co|io|me)\y'
     or n ~ '\y[a-z]\s+[a-z]\s+[a-z]\s+[a-z]\y' or n ~ '\ydot\s+(com|in|org|net|co|io|me)\y' then return jsonb_build_object('kind', 'contact'); end if;
 
   -- Claims: ratings, rankings, toppers, counts of students, discounts, offers, free trials or demos, guarantees, seats left, "favourite", "certified".
   if n ~ ('\y(number|no\.?)\s*1\y|#\s*1\y|\y[0-9]+\s*-?\s*stars?\y|\ystar[- ]rated\y|\y(top|highly|best|well|five|four|5|4|4\.[0-9])[- ]rated\y|\yrated\s+([0-9]|number|no\.?)|\yratings?\y|[★⭐]|\ytoppers?\y'
     || '|\ymost (popular|loved|trusted|preferred)\y|\yranked\y|\yguarantee[ds]?\y|\ypercent off\y|%\s*off\y|\y[0-9]+\s*%\s*(results?|success|pass)\y|\ydiscounts?\y|\yfree\s+(trial|trials|demo|demos|class|classes|session|sessions|lesson|lessons)\y'
     || '|\y(special|festive|limited|launch|diwali|exclusive|early[- ]bird|best)\s+offers?\y|\yoffers?\s+(valid|ends|till|until)\y|\ylimited\s+(seats|slots|period|time|batch|batches|offer)\y'
-    || '|\yenrol+(ment)?\s+now\y|\yjoin now\y|\ybook now\y|\yhurry\y|\yin-demand\y|\yhigh demand\y|\ymarketing\y|\ysales\y|\yfunnel\y|\ystudents love\y|\ytrusted by\y'
+    || '|\yenrol+(ment)?\s+now\y|\yjoin now\y|\ybook now\y|\yhurry\y|\yin-demand\y|\yhigh demand\y|\ymarketing\y|\yfunnel\y|\ystudents love\y|\ytrusted by\y'
     || '|\y[0-9][0-9,]*\s*\+\s*(happy |satisfied )?(students|parents|families|kids|children|learners)\y|\y[0-9][0-9,]*\s+(happy|satisfied|trusted)\s+(students|parents|families|kids|children|learners)\y'
     || '|\y(taught|trained|coached|mentored)\s+(over\s+|more than\s+|about\s+)?[0-9]|\yonly\s+[0-9]+\s+(seats?|slots?|places?|spots?)\y|\y(seats?|slots?|spots?)\s+left\y'
     || '|\y(best|top)\s+(\w+\s+)?(coach|teacher|tutor|academy|trainer|institute)\y|\y(best|top)\s+(class|classes)\y|\yfavou?rites?\y|\y(first|top|number one|no\.? 1)\s+choice\y|\ycertified\y')
@@ -113,22 +130,23 @@ begin
   -- Address: a landmark word after near/behind/opposite/above…, Hindi landmarks, house numbers, sectors, blocks, lanes and galis,
   -- crosses and mains, named roads and buildings (capitalised, case-sensitive), PIN codes.
   if n ~ '\y(near|behind|beside|besides|opposite|opp\.?|next to|close to|in front of|above|below|across from)\s+((the|a|an)\s+)?(\S+\s+){0,3}(mall|temple|mandir|school|station|metro|market|park|church|masjid|mosque|gurudwara|road|chowk|circle|signal|hospital|clinic|bank|atm|college|lake|gate|tower|complex|bus stop|bus stand|petrol pump|cafe|restaurant|hotel|dhaba|shop|store|stores|sweets|bakery|medical|chemist|pharmacy|showroom|building|apartments?|theatre|cinema|hall|tree|statue|ground|garden|bridge|flyover|junction|post office|water tank|gym|salon|office)\y'
-    or n ~ '\y[a-z]+\s+(ke|ki)\s+(paas|samne|saamne|peeche|pichhe|bagal)\y' or n ~ '\y[0-9]+\s*/\s*[0-9]+\y' or n ~ '#\s*[0-9]+' or n ~ '\y[a-z]-[0-9]{1,4}\y'
-    or n ~ '\y[0-9]+\s*(st|nd|rd|th)?\s*,?\s*(cross|main|road|street|lane|layout|sector|block|phase|floor|stage)\y'
-    or n ~ '\y(sector|sec|block|blk|phase|floor|flat|house|plot|door|apt|apartment|lane|gali|street|cross|main|road|wing|no\.)\s*(no\.?\s*)?[#:]?\s*[0-9]+[a-z]?\y'
-    or n ~ '\y(blk|block|sector|sec|phase|wing)\s+[a-z]\y' or n ~ '\y[0-9]+[a-z]?,?\s+([^[:space:][:digit:],]+\s+){0,3}(roads?|rd|streets?|st|lanes?|avenues?|marg)\y'
+    or n ~ '\y[a-z]+\s+(ke|ki)\s+(paas|samne|saamne|peeche|pichhe|bagal)\y' or n ~ '\y([0-9]{2,}\s*/\s*[0-9]+|[0-9]+\s*/\s*[0-9]{2,})\y' or n ~ '#\s*[0-9]+' or n ~ '\y[a-z]-[0-9]{1,4}\y'
+    or n ~ '\y[0-9]+\s*(st|nd|rd|th)?\s*,?\s*(cross|main|road|street|lane|layout|sector|block|floor|stage)\y'
+    or n ~ '\y(sector|sec|block|blk|floor|flat|house|plot|door|apt|apartment|gali|street|cross|main|road|wing|no\.)\s*(no\.?\s*)?[#:]?\s*[0-9]+[a-z]?\y'
+    or n ~ '(?<!swim )(?<!swimming )(?<!bowling )\ylane\s*(no\.?\s*)?[0-9]+[a-z]?\y'
+    or n ~ '\y(blk|block|sector|sec|wing)\s+[a-z]\y' or n ~ '\y[0-9]+[a-z]?,?\s+([^[:space:][:digit:],]+\s+){0,3}(roads?|rd|streets?|st|lanes?|avenues?|marg)\y'
     or n ~ '(^|[^0-9])[1-9][0-9]{5}([^0-9]|$)' or n ~ '\y[1-9][0-9]{2}[[:space:]-]0[0-9]{2}\y'
-    or f ~ '\y[A-Z][A-Za-z.]*\s+([Rr]oad|[Rr]d|[Cc]ross|[Ss]treet|[Ll]ane|[Ll]ayout|[Aa]partments?|[Tt]owers?|[Ss]ociety|[Hh]eights|[Rr]esidency|[Ee]nclave)\y'
+    or f ~ '\y(?!(?:Main|The|Our|My|This|That|Every|Each|One|Old|New|Swim|Swimming|Bowling)\s)[A-Z][A-Za-z.]*\s+([Rr]oad|[Rr]d|[Cc]ross|[Ss]treet|[Ll]ane|[Ll]ayout|[Aa]partments?|[Tt]owers?|[Ss]ociety|[Hh]eights|[Rr]esidency|[Ee]nclave)\y'
     then return jsonb_build_object('kind', 'address'); end if;
 
   -- Learner names: whole word, optional possessive "s"; also with dotted or spaced single letters joined (A.a.r.a.v).
-  sep := coach_private.name_separators(); c := low;
-  for m in select x[1] from regexp_matches(low, '((?<![^' || sep || '])[^' || sep || '](?:[-._·[:space:]]+[^' || sep || '](?![^' || sep || '])){2,})', 'g') x loop
+  sep := coach_private.name_separators(); k := coach_private.name_key(t); c := k;
+  for m in select x[1] from regexp_matches(k, '((?<![^' || sep || '])[^' || sep || '](?:[-._·[:space:]]+[^' || sep || '](?![^' || sep || '])){2,})', 'g') x loop
     c := replace(c, m, regexp_replace(m, '[-._·[:space:]]+', '', 'g'));
   end loop;
   foreach tok in array coalesce(tokens, '{}'::text[]) loop
-    tok := regexp_replace(lower(tok), '([.*+?^${}()|\[\]\\])', '\\\1', 'g');
-    if low ~ ('(^|[' || sep || '])' || tok || 's?($|[' || sep || '])') or c ~ ('(^|[' || sep || '])' || tok || 's?($|[' || sep || '])') then return jsonb_build_object('kind', 'child'); end if;
+    tok := regexp_replace(tok, '([.*+?^${}()|\[\]\\])', '\\\1', 'g');
+    if k ~ ('(^|[' || sep || '])' || tok || 's?($|[' || sep || '])') or c ~ ('(^|[' || sep || '])' || tok || 's?($|[' || sep || '])') then return jsonb_build_object('kind', 'child'); end if;
   end loop;
   return null;
 end $$;
@@ -276,7 +294,7 @@ insert into public.coach_page_snapshots (user_id, activity, about, age_group, ar
 select c.user_id, c.activity, c.about, c.age_group, c.area, c.price_note, coalesce(c.shared_at, now()) from public.coach_pages c where c.status = 'shared' on conflict (user_id) do nothing;
 select coach_private.recheck_published_page(s.user_id, coach_private.learner_tokens(s.user_id)) from public.coach_page_snapshots s;
 
-revoke all on function coach_private.fold_text(text), coach_private.normalise_public_text(text), coach_private.digit_runs(text), coach_private.name_separators(), coach_private.roster_tokens(text[]),
+revoke all on function coach_private.lookalike_supplement(text), coach_private.strip_marks(text), coach_private.conf_round(text), coach_private.name_key(text), coach_private.fold_text(text), coach_private.normalise_public_text(text), coach_private.digit_runs(text), coach_private.name_separators(), coach_private.roster_tokens(text[]),
   coach_private.public_text_error(text, text[]), coach_private.learner_tokens(uuid), coach_private.page_field_message(text),
   coach_private.page_field_errors(jsonb, text[]), coach_private.recheck_published_page(uuid, text[]), coach_private.recheck_on_roster_change(), coach_private.recheck_on_staff_change(), coach_private.drop_snapshot_when_off() from public, anon, authenticated;
 revoke all on function public.get_my_coach_page(), public.publish_coach_page(), public.get_shared_coach_page(text) from public, anon, authenticated;
