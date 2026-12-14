@@ -4,7 +4,7 @@ import { coachingGlance } from '../../src/insights';
 import { ananya, arjun, batch, NOW, session, TZ, weekly } from './fixtures';
 
 describe('coachingGlance', () => {
-  it('reproduces the concept numbers for Ananya', () => {
+  it('reproduces the concept numbers for Ananya (5.01, 5.02, 5.03, 5.04)', () => {
     const g = coachingGlance({ batches: ananya.batches, sessions: ananya.sessions, now: NOW, timezone: TZ });
     expect(g).toMatchObject({ batches: 3, weeklySessions: 9, weeklyHours: 9, monthlyAverageSessions: 39, annualHours: 468 });
     expect(g.perDay).toEqual([0, 3, 0, 3, 0, 3, 0]);

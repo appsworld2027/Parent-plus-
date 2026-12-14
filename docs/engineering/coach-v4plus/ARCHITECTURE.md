@@ -82,6 +82,7 @@ Guards in `src/curriculum/guards.ts` and `src/identity/guards.ts`: banned sales 
 
 ## 9. Performance budget
 Engines run in < 50 ms for 20 batches × 28 days; Today feed composition < 300 ms total including service reads cached per session; packs lazy-loaded by code (one pack ≈ 20–40 KB).
+Full targets, limits, indexes, jobs and the enforcing test: [section 17](#17-scalability-and-performance).
 
 ## 10. Failure behaviour
 | Failure | Behaviour |
@@ -152,6 +153,54 @@ L1 deterministic (calculations, conflicts, next class) and L2 curated content ar
 
 ## 16. Curriculum Engine (`src/curriculum/`)
 The founder's example module. Inputs: discipline, age band, level, duration, frequency (all optional except discipline). Outputs: curriculum (versioned), learning objectives, skill progression, recommended sequence (roadmap), observation vocabulary, programme description, `missing: ['ageBand', ...]` naming what would refine it. Consumers: planner, roadmap, Try This, feedback chips, page programmes, brochure, Parent Plus "what my child could learn". Improving a pack improves every consumer; coach-approved assignments keep their `curriculumVersion` until the coach accepts the update.
+
+## 17. Scalability and performance
+Status: AI-drafted 13 Dec 2026 (engineering lead), not separately approved. Enforced by `tests/v4plus/perf-budget.test.ts` (BUILD-PLAN W2.15) and by the register check (`npm run check:v4plus-register`); per-requirement notes are in the `perf_or_scale_note` column of [REQUIREMENTS-REGISTER.csv](../../product/coach-v4plus/REQUIREMENTS-REGISTER.csv).
+
+**17.1 Targets** (measured on the device or a CI runner; the test asserts budget × 2 as the CI margin, see 17.8)
+| Surface | Target | How it is met |
+|---|---|---|
+| Each engine (persona, classifier, schedule observations, glance, next session, planner, Try This, roadmap, context + feed) | < 50 ms for 20 batches × 28 days | pure functions over in-memory arrays; no network, clock or randomness; linear or n log n in sessions |
+| Today feed (first render of the V4+ cards) | < 300 ms including service reads | reads cached per session (17.4); engines < 50 ms; cards render independently, a slow card never blocks the others |
+| Public coach page | first contentful paint < 1.5 s on a mid-range Android over 4G; HTML + data < 150 KB before images; images lazy | one published-snapshot row read (17.5); no auth bundle on the guest route; Open Graph tags served with the page |
+| Expertise packs | one pack ≈ 20–40 KB, loaded lazily by code (dynamic `import()` per pack); `general` is the only pack in the first bundle. **Target, not built (BUILD-PLAN W5.1)**: today `src/curriculum/index.ts` imports every pack eagerly | planned: a registry maps code → loader; the coach's packs are fetched on first use and kept for the session |
+| Asset generation (card, DP, brochure) | never blocks the UI; a PNG < 2 s, the brochure PDF < 5 s on a mid-range phone | background job (17.6) |
+| Lists (students, enquiries, feedback, saved ideas, plans) | first page < 300 ms | keyset pagination, 25 rows per page, ordered by `(created_at desc, id)`; counts come from a summary query, never by loading every row |
+
+**17.2 Limits** (enforced in services and forms with a plain message; the engines are tested at the batch limit)
+| Item | Limit per coach |
+|---|---|
+| Active batches | 20 (the perf fixture size); archived batches do not count |
+| Students | 400 active (20 × 20); lists paginate beyond 25 |
+| Sessions read by an engine | next 28 days (holiday check 90 days) |
+| Generated assets | 7 formats × 3 kept versions; older versions deleted by the job |
+| Saved ideas and plans | 500 each; oldest `not_relevant` and `dismissed` rows expire with `until` |
+| FAQ answers | 30 custom answers |
+| Growth scenarios | 20 saved |
+
+**17.3 Indexes for new tables** (each added in the same migration as its table, with an RLS test; C2 additive only)
+| Table | Indexes |
+|---|---|
+| `coach_persona` | primary key `user_id` (one row per coach) |
+| `coach_saved_items` | `(user_id, kind, state)`; `(user_id, until)` partial where `until is not null` |
+| `session_plans` | `(session_id)` unique where `status = 'approved'`; `(academy_id, batch_id, created_at desc)` |
+| `coach_faq` | `(user_id, intent)` unique |
+| published page snapshot (W3.0) | primary key `page_id`; `(token)` unique |
+| `growth_scenarios` | `(user_id, created_at desc)` |
+| asset jobs (17.6) | `(user_id, format, input_hash)` unique |
+
+**17.4 Caching per session**: persona, packs in use, the 28-day session window and the NeedsYou counts are read once per app session and kept in memory; the typed event bus (`BatchCreated`, `SessionTaught`, `PagePublished`, `PersonaChanged`, and the W2.11 events) invalidates only the affected entry. Engines are pure, so a cached input gives the same output; nothing is cached across coaches or accounts.
+
+**17.5 Public read path**: a guest page is one read of the published snapshot row through `public_coach_page_v2(token)` (SECURITY DEFINER, whitelisted fields); live batch timings (8.13) are joined inside the same function, so a guest never makes a second request. Drafts, roster and child data are never on this path (MODULE-CONTRACTS section 5.2). The page is cacheable at the edge for 60 s by token; unpublish or a roster change bumps the snapshot version and the cache key.
+
+**17.6 Background jobs for asset generation**: runs on the device (D-V4P-08: no server rendering, no paid service) in an idle-time queue. Each job key is `(coach, format, input_hash)`, where `input_hash` hashes the persona version, the published snapshot version and the template version. Idempotency: a job whose key already has a finished file returns that file; a re-run after a crash overwrites the same key, never creates a duplicate; "Update available" (9.14) appears when the current `input_hash` differs from the stored one. Failures retry with backoff three times, then show "Try again" and "Copy link".
+
+**17.7 Adding an expertise pack by configuration only**: (1) add `src/curriculum/packs/<code>.ts` (typed data: keywords, templates, activities, roadmaps, observation dimensions, copy, safety flags, version); (2) register it in the pack registry (today a static import in `src/curriculum/index.ts`; the code → loader registry with lazy `import()` is a target, not built, BUILD-PLAN W5.1); (3) add artwork keys (fallback: `general` artwork); (4) add its classifier cases and it runs through the existing guard and minimum-content tests in `tests/v4plus/expertise-packs.test.ts`. No other file changes; a change elsewhere is a design smell recorded in the PR (MODULE-MAP boundary rule 5). W5 measures "files changed outside `src/curriculum/packs` and artwork" for the nine later packs.
+
+**17.8 How it is enforced**
+- `tests/v4plus/perf-budget.test.ts` generates 20 batches × 28 days (mixed lengths, overlaps, tight gaps, 10 holidays, a 60-day Try This history), takes the median of 7 runs after 2 warm-ups and asserts < 50 ms × 2 (CI margin for slower, noisy runners; an engine at 3× the budget, or an accidental quadratic change, still fails). Every new engine adds its case in the same PR.
+- Measured 13 Dec 2026 on the cloud sandbox: schedule observations ≈ 140–155 ms and context + feed ≈ 157–166 ms exceeded the 50 ms budget, and CI `browserless-report` failed one test on 7c956977 (the log does not name it; this test is the likely one, as it passes locally). Cause: `localParts` (`src/classes/model.ts`) built a new `Intl.DateTimeFormat` on every call. **Fixed 14 Dec (W2.15)**: one formatter per time zone (`tests/v4plus/local-parts-cache.test.ts` proves the output is unchanged); now schedule observations ≈ 10 ms, context + feed ≈ 12 ms, glance ≈ 1 ms, every other engine < 1 ms. The CI margin is ×2 (limit 100 ms): stable on a runner 2× slower, and it still fails an engine that regresses to 3× the budget (the old 150 ms).
+- The register check fails a requirement that is marked Done without real code and a test; list and table requirements carry their pagination or index note in `perf_or_scale_note`.
 
 ## Technical appendix
 - **Pure function** — what: output depends only on inputs. Why: same answer every time, so tests prove behaviour. PM model: a recipe card, not a cook's mood. Example: `coachingGlance(sessions)` always says 468 h for the 3-batch fixture.

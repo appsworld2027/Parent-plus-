@@ -12,6 +12,8 @@ Every interface below is written in TypeScript-like form. "Exists" signatures ar
 ## 1. How to read a module section
 Each module has the same seven fields, as the founder asked: (1) purpose and scope; (2) information owned (authoritative data and tables); (3) interface: inputs accepted and outputs returned; (4) consumers; (5) existing V4 and V4+ code that belongs to it (real paths); (6) how it is developed and tested on its own (test folder, fixtures, contract tests); (7) V4+ requirement IDs and build wave.
 
+**Owner of a requirement** (14 Dec 2026): field 7 may list an ID under more than one module (the owner and contributors, for example a module that supplies data). The owner is the module in the `module_no` column of [REQUIREMENTS-REGISTER.csv](../../product/coach-v4plus/REQUIREMENTS-REGISTER.csv); that module's field 7 must list the ID, and a contributor marks its listing "contributes; owner N". `npm run check:v4plus-register` fails when the register's module does not list the ID here.
+
 Shared fixtures for V4+ tests: `tests/v4plus/fixtures.ts` (Ananya drawing, Neha phonetics, Arjun gymnastics, Blank). Shared fakes: `tests/support/fakeSupabase.ts` (service tests without a network) and `tests/support/supabaseDatabase.ts` (PGlite database tests). V4 module tests sit flat in `tests/*.test.ts` and `tests/component/*.test.tsx`.
 
 A **contract test** is a test that imports only the module's `index.ts` and checks the documented inputs, outputs, defaults and failure results. It must not import any private file of the module. It is the test a consuming module's builder relies on. New contract tests live in `tests/v4plus/contracts/<module>.contract.test.ts` (folder New, W2; see BUILD-PLAN W2.11).
@@ -79,9 +81,9 @@ bus.emit({ type: 'BatchCreated', batchId })            // ExperienceEvent, src/e
 //         src/holidays/rules.ts loadHolidays, addHoliday, checkHoliday; src/classes/model.ts types Batch, ClassSession
 // Exists (V4+ read helper, src/teaching/index.ts)
 nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[], now: Date): T | null
-// New (W4, 4.07, 4.10): replacementSlots(input: ScheduleInput, cancelled: string): Slot[]; previewChange(input: ScheduleInput, change: Change): Observation[]
+// New (W4, 4.07, 4.10; owner of both, planned in src/classes/): replacementSlots(input: ScheduleInput, cancelled: string): Slot[]; previewChange(input: ScheduleInput, change: Change): Observation[]
 ```
-4. **Consumers**: Insights (24), Session Planning (11), Context (16), Public Profile (21, live structured timings 8.13), Attendance (6).
+4. **Consumers**: Insights (24), Session Planning (11), Context (16), Public Profile (21, supplies the live structured timings for 8.13; owner Public Profile 21), Attendance (6).
 5. **Code**: `src/classes/*`, `src/holidays/*`, `src/today/myWeek.ts`.
 6. **Test alone**: V4 `tests/classes*.test.ts`, `tests/classes-database.test.ts`, `tests/class-reminders.test.ts`; V4+ `tests/v4plus/next-session.test.ts`.
 7. **Requirements · wave**: 4.07, 4.10, 11.01 (next session), 15.05, 15.07 · V4 built; 11.01 W0; 4.07/4.10 W4.
@@ -125,7 +127,7 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 4. **Consumers**: Context (16, urgent), Insights (5.08 later), Parent Plus.
 5. **Code**: `src/fees/*`, `src/today/overdueFees.ts`.
 6. **Test alone**: V4 fee tests in `tests/`.
-7. **Requirements · wave**: 3.14 (fee overdue urgent), 5.08 · V4 built; V4+ reads counts only (W2).
+7. **Requirements · wave**: 3.14 (fee overdue urgent), 5.08 (contributes overdue counts; owner Insights 24) · V4 built; V4+ reads counts only (W2).
 
 #### 8. Trial & Admissions
 1. **Purpose and scope**: enquiries from the public page, trial classes, seat offers, waitlist, admission into a batch. V4+ reuses it for enquiries (D-V4P-09).
@@ -153,7 +155,7 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 4. **Consumers**: Feedback (14, delivery only to a connected child), Parent Engagement (28), Progress (15).
 5. **Code**: `src/roster/families.ts`, `src/roster/familiesService.ts`, `src/roster/ParentLinkCard.tsx`, `src/parent/*`.
 6. **Test alone**: V4 parent link and connection tests in `tests/`.
-7. **Requirements · wave**: 10.13, 14.04, 14.08 · V4 built.
+7. **Requirements · wave**: 10.13, 14.04 (contributes per-child delivery; owner Feedback 14), 14.08 · V4 built.
 
 ### B. Learning and teaching
 
@@ -261,7 +263,7 @@ feedbackChips(pack: ExpertisePack, approvedPlan?: SessionPlan): string[]   // pl
 4. **Consumers**: Parent Relationships (9, delivery), Progress (15), Parent Engagement (28), Context (16, "feedback to review" urgent).
 5. **Code**: `src/observations/*`, `src/voice/*`, `src/learning/feedbackContext.ts`, `src/parent/ChildFeedbackList.tsx`.
 6. **Test alone**: V4 voice and observation tests (`tests/`), Edge Function tests; New `feedback-chips.test.ts` (W4).
-7. **Requirements · wave**: 14.01–14.08 · V4 built; chips and home practice W4.
+7. **Requirements · wave**: 14.01–14.08, 15.03 · V4 built; chips and home practice W4.
 
 #### 15. Progress & Development Engine
 1. **Purpose and scope**: what was learnt over time: monthly reports, child cards, portfolio, milestones from real events only (no completion scores).
@@ -374,7 +376,7 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 4. **Consumers**: guests (public page), Content & Knowledge (31, FAQ answers from published fields), Creative (22), Sharing (23), Trial & Admissions (8).
 5. **Code**: `src/coachpage/*`, `src/provider/listing.ts`, `src/provider/ListingScreen.tsx`.
 6. **Test alone**: V4 `tests/coach-page.test.ts`, `tests/coach-page-database.test.ts`, `tests/coach-page-text-screening-candidate.test.ts`; New `coach-page-v4plus.test.ts`, `coach-page-v4plus-db.test.ts` (exact returned key set for anon).
-7. **Requirements · wave**: 8.01–8.14, 10.01–10.03, 16.07–16.09 · draft prefill W2.8; publish snapshot and v2 page W3.
+7. **Requirements · wave**: 8.01–8.14, 10.01–10.03, 10.12, 16.07–16.09 · draft prefill W2.8; publish snapshot and v2 page W3.
 
 #### 22. Creative & Asset Engine
 1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts.
@@ -417,7 +419,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25, free windows).
 5. **Code**: `src/insights/{pattern,schedule,glance}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
 6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`.
-7. **Requirements · wave**: 4.01–4.11, 5.01–5.09 · W0 (done), UI W2, 5.07–5.09 W4.
+7. **Requirements · wave**: 4.01–4.06, 4.08, 4.09, 4.11, 5.01–5.09 · W0 (done), UI W2, 5.07–5.09 W4. 4.07 and 4.10 are shown here but owned by Scheduling (4), which provides `replacementSlots` and `previewChange`.
 
 #### 25. Growth Engine
 1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10).

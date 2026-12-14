@@ -8,7 +8,7 @@ describe('launch packs pass every guard (V4P-W0-01)', () => {
   it.each(LAUNCH_PACKS)('%s has no guard errors', code => {
     expect(packGuardErrors(getPack(code))).toEqual([]);
   });
-  it.each(LAUNCH_PACKS)('%s meets the launch minimum (6 templates, 15 activities, 1 roadmap)', code => {
+  it.each(LAUNCH_PACKS)('%s meets the launch minimum (6 templates, 15 activities, 1 roadmap, 4–6 observation dimensions: 12.02, 14.01)', code => {
     const p = getPack(code);
     expect(p.sessionTemplates.length).toBeGreaterThanOrEqual(6);
     expect(p.activities.length).toBeGreaterThanOrEqual(15);

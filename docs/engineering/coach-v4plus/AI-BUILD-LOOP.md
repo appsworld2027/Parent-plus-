@@ -31,14 +31,15 @@ How to fill "Dependent" and "Unrelated": take field 4 (Consumers) of the module 
 ## 3. The loop (each step names its evidence)
 | Step | What the agent does | Evidence |
 |---|---|---|
+| 0 Pick | pick the next task from [REQUIREMENTS-REGISTER.csv](../../product/coach-v4plus/REQUIREMENTS-REGISTER.csv) where `status` is `To do` (or `Partial`) and `wave` is the current wave; the row gives module, BUILD-PLAN task, planned code and test paths (`new:`), acceptance row and performance note. The orchestrator puts those IDs in the brief | the IDs, quoted from the register |
 | 1 Start | `git fetch`; branch from the named parent; record repo, branch, short SHA and assignment in one line; add the branch row to `docs/product/coach-build/BRANCH_REGISTER.md` (the orchestrator may do this) | the one-line record |
 | 2 Read | this file's reading order (section 5), only the rows the task needs; the module's section in MODULE-CONTRACTS.md; every file it will edit, in full (AGENTS.md A10) | "Read:" list in the PR |
 | 3 Plan | wave files are approved plans; do not re-plan. For a task not in BUILD-PLAN, write the plan with `superpowers:writing-plans` and record it in the PR | plan link or "BUILD-PLAN W*n*" |
 | 4 Test first | write the failing tests: unit tests for rules, a **contract test** that imports only `index.ts`, DB tests (PGlite) for any table or function, component tests for UI. Run them and see them fail for the right reason (`superpowers:test-driven-development`) | failing output, quoted |
 | 5 Build | smallest change inside the owned files; reuse existing code; no business rule in a hook or component; no clock or randomness in domain files | diff |
 | 6 Compatibility | run the dependent modules' tests (`npx vitest run tests/v4plus` at least) and the boundary test; if a consumer breaks, change your module, not the consumer (unless the brief owns both) | pass counts |
-| 7 Verify | `npm run check` (typecheck, unit, component, docs, v4 register); the Playwright spec named by the task (flag on, `testing/v4plus/e2e/`, from W2); `npm run check:docs` when docs changed (0 problems) | outputs read, statuses PASS/FAIL/BLOCKED/NOT APPLICABLE/NOT RUN with reasons |
-| 8 Docs | update the one authoritative doc for what changed (module contract, ACCEPTANCE, SCENARIOS.csv and the workbook via `python3 scripts/scenario-workbook.py coach-v4plus`, founder test row) | doc diff |
+| 7 Verify | `npm run check` (typecheck, unit, component, docs, v4 register, V4+ requirements register); a new engine adds its case to `tests/v4plus/perf-budget.test.ts` (ARCHITECTURE section 17); the Playwright spec named by the task (flag on, `testing/v4plus/e2e/`, from W2); `npm run check:docs` when docs changed (0 problems) | outputs read, statuses PASS/FAIL/BLOCKED/NOT APPLICABLE/NOT RUN with reasons |
+| 8 Docs | update the register rows of the IDs in the brief **in the same PR as the code** (status, real paths replacing `new:`; `Done` only with an existing `src/` file and a passing test; `npm run check:v4plus-register` fails otherwise, and also fails a Done row when no named test file mentions the ID, or when the row's module does not list the ID in MODULE-CONTRACTS field 7. Limit: a mentioned ID is not proof of coverage, so the reviewer checks that the test really proves the acceptance criterion, as in section 4 item 2a); update the one authoritative doc for what changed (module contract, ACCEPTANCE, SCENARIOS.csv and the workbook via `python3 scripts/scenario-workbook.py coach-v4plus`, founder test row) | doc diff |
 | 9 PR | push; open a PR into the parent (`gh api repos/appsworld2027/Parent-plus-/pulls ...`); body lists requirement IDs, tests, statuses, NOT RUN items, any prototype difference | PR number |
 | 10 Review | a **fresh** agent that did not write the code reviews the whole diff against the acceptance rows and the brief's owned-file list; reports PASS/FAIL per item (AGENTS.md C6) | review result |
 | 11 Fix | fix every FAIL test-first (regression test shown failing, then passing); second review if anything High was found | fix commits |
@@ -52,6 +53,7 @@ How to fill "Dependent" and "Unrelated": take field 4 (Consumers) of the module 
 ## 4. What a reviewer checks (copy into the review brief)
 1. Only owned files changed; no unrelated module touched.
 2. Every requirement ID in the brief has a test that fails without the change.
+2a. The register rows for those IDs changed in this PR and are honest (Done only with real code and a passing test).
 3. The contract test imports only `index.ts` and covers inputs, outputs, defaults and failure results.
 4. Boundary test passes; no domain file reads Supabase, React, the clock or randomness.
 5. Privacy: no child name, contact or count on any public or shared text; parent surfaces read only published or approved records (MODULE-CONTRACTS section 5.2).
@@ -75,6 +77,7 @@ Read top to bottom; stop when you have what the task needs.
 | 11 | Module map | [MODULE-MAP.md](MODULE-MAP.md) | 32 modules in one table each: owner, code, status | architecture |
 | 12 | Module contracts | [MODULE-CONTRACTS.md](MODULE-CONTRACTS.md) | per module: scope, data, typed interface, consumers, code, tests, IDs, wave; events, RPCs, pipelines; lifecycle × card matrix | architecture |
 | 13 | Build plan | [BUILD-PLAN.md](BUILD-PLAN.md) | waves W0–W6, tasks, owned files, tests | plan |
+| 13a | Requirements register | [REQUIREMENTS-REGISTER.csv](../../product/coach-v4plus/REQUIREMENTS-REGISTER.csv) | the to-do list: status, module, wave, task and paths per requirement ID; pick tasks here | plan |
 | 14 | This file | [AI-BUILD-LOOP.md](AI-BUILD-LOOP.md) | brief template, loop, review checklist, reading order | process |
 | 15 | Prototype guide | [prototype/README.md](../../product/coach-v4plus/prototype/README.md) | how to open and check the V4+ prototype; publish-snapshot and validator rules; review history | prototype |
 | 16 | Prototype | [coach-plus-prototype-v4plus.html](../../product/coach-v4plus/prototype/coach-plus-prototype-v4plus.html) | the W2/W3 UI and journey reference (Architecture lens per screen) | prototype |
