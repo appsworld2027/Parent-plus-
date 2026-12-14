@@ -1,6 +1,6 @@
 // Requirements 6.02–6.10: ideas "to consider" from the coach's expertise pack. Never demand, never local market claims;
 // every idea names its evidence from the coach's own data (the subject they teach, a free block in their schedule).
-import type { ExpertisePack } from '../curriculum';
+import { claimError, PACKS, type ExpertisePack } from '../curriculum';
 import { buildPlan } from '../teaching';
 import type { BatchDraft, FreeWindow, Opportunity, OpportunityKind, OpportunityOptions, TrialConcept, TrialStage } from './types';
 
@@ -9,21 +9,53 @@ const WEEKS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, six: 
 export const SAFETY_NOTE = 'Supervise closely';
 const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
 
-// Honest copy (PRD P4, QA #448). Every shown string (title, note, evidence) is checked against `facts` only: values from
-// the coach's own data (free-window times) and values the engine computed (trial minutes, programme weeks). Never against
-// the pack text or the idea's own evidence. Blocks: an unbacked number (grouping like 1,500 normalised first), non-Latin
-// digits, a number word or vague quantity before people, and demand-style claims. Returns why, or null when honest.
-const NUMBER_WORD = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|dozens?|several|many|most|all|lots of|plenty of)\s+(of\s+)?(the\s+)?(local\s+)?(parents|families|students|learners|children|kids|people|coaches|enquiries|requests)\b/i;
-const CLAIM = /\b(asked|asking|enquir\w*|requests?|requested|wants?|wanted|keen|interested|waiting list|demand\w*|popular|bestselling|trending|sought[- ]after)\b/i;
+// Honest copy (PRD P3, P4; QA on #448 and #460). Every shown string (title, note, evidence) is checked: non-Latin digits
+// and the shared claim list first (src/curriculum/claims.ts: any count of people, whatever its form, and demand, praise,
+// rating or urgency claims); then every remaining number must be backed by a same-unit fact from the coach's own data or
+// the engine ("₹1500") or be descriptive (DESCRIPTIVE above). Returns why, or null.
+// Descriptive numbers (never counts of people; claimError catches those first): age/grade/level/step-style labels, lengths
+// and units ("45-minute", "42 sounds", "3 sets of 10"), pencil grades and paper sizes ("2B", "A4"), 2D/3D, times and ratios.
+const UNITS = 'd|b|h|minutes?|mins?|hours?|hrs?|seconds?|secs?|days?|weeks?|months?|sounds?|letters?|words?|jumps?|rolls?|reps?|sets?|rounds?|times?|steps?|cones?|pencils?|sheets?|pages?|colou?rs?|shapes?|lines?|balls?|mats?|cards?|beads?|blocks?|pieces?|metres?|meters?|cm|kg';
+const DESCRIPTIVE = new RegExp([
+  String.raw`\b\d+\s+sets?\s+of\s+\d+\b`, String.raw`\b\d+\+\s*(?:years?|yrs?)\b`, // "6+ years" is an age form, like "Ages 5+"
+  String.raw`\b(?:ages?|grades?|class|std\.?|standard|level|step|week|unit|term|chapter|lesson|module|book|stage|part|sets?\s+of)\s*\d+(?:\s*[-–]\s*\d+)?\+?`,
+  String.raw`\b\d+(?:\.\d+)?\s*-?\s*(?:${UNITS})\b`,
+  String.raw`\bA[0-6]\b`, String.raw`\b\d{1,2}:\d{2}\b`, String.raw`\b\d+:\d+\b`,
+].join('|'), 'gi');
+const ungroup = (t: string) => t.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function copyClaimError(text: string, facts: string[]): string | null {
   if (/[^\P{Nd}0-9]/u.test(text)) return 'uses digits we cannot check';
-  const nums = (t: string) => (t.replace(/(\d),(?=\d)/g, '$1').match(/\d+/g) ?? []);
-  const backed = new Set(facts.flatMap(nums));
-  const unbacked = nums(text).filter(n => !backed.has(n));
-  if (unbacked.length) return `states a number not from your data (${unbacked.join(', ')})`;
-  if (NUMBER_WORD.test(text)) return 'states a count of people we cannot know';
-  if (CLAIM.test(text)) return 'claims interest or demand we cannot know';
-  return null;
+  // Facts first (P147 round 3): a backed value ("₹400" from the coach's own data) is not a promise, so it is removed
+  // before the claim list runs; "Earn ₹400 per class you teach" is honest when ₹400 is the coach's fee.
+  let rest = ungroup(text);
+  for (const f of facts.map(ungroup).filter(f => /\d/.test(f))) rest = rest.replace(new RegExp(`(?<!\\d)${escape(f)}(?!\\d)`, 'g'), ' ');
+  const claim = claimError(rest);
+  if (claim) return claim;
+  rest = rest.replace(DESCRIPTIVE, ' ');
+  const unbacked = rest.match(/\d+/g);
+  return unbacked ? `states a number not from your data (${unbacked.join(', ')})` : null;
+}
+
+// Build-time pack lint (QA on #448 and #460): walks every string in the shown sections of a pack (its label, copy,
+// opportunities, welcome kit and FAQ defaults), so a new field is covered without being listed. Names each string the
+// runtime guard would drop. Teaching steps are checked by the curriculum pack guard (packGuardErrors), not here.
+export const LINTED_SECTIONS = ['label', 'copy', 'opportunities', 'welcomeKit', 'faqDefaults'] as const;
+export function packCopyErrors(pack: ExpertisePack): string[] {
+  const out: string[] = [];
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === 'string') { const e = copyClaimError(value, []); if (e) out.push(`${path} "${value}": ${e}`); return; }
+    if (Array.isArray(value)) { value.forEach((v, i) => walk(v, `${path}[${i}]`)); return; }
+    if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, `${path}.${k}`);
+  };
+  for (const section of LINTED_SECTIONS) walk(pack[section], section);
+  return out;
+}
+// Lint over every key of the packs given (default: all of PACKS, later packs included). Only packs with errors appear.
+export function allPackCopyErrors(packs: Record<string, ExpertisePack> = PACKS): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const [code, pack] of Object.entries(packs)) { const e = packCopyErrors(pack); if (e.length) out[code] = e; }
+  return out;
 }
 
 const subject = (pack: ExpertisePack) => pack.code === 'general' ? 'your classes' : pack.label.toLowerCase();
@@ -63,9 +95,9 @@ export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: 
   const weekend = windows.find(w => w.weekend);
   if (weekend) for (const t of o.weekend) add('weekend', t, 'Weekend programme', `${base}, and ${weekend.day} ${weekend.from}–${weekend.to} is free in Coach Plus.`, true, [weekend.from, weekend.to]);
   add('one_to_one', o.oneToOne, 'One-to-one', `${base}.`);                                                          // 6.03
-  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, [String(w ?? '')]); } // 6.04
+  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, w ? [`${w}-week`] : []); } // 6.04
   const trial = trialConcept(pack, opts);                                                                             // 6.05
-  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [String(trial.minutes)]);
+  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [`${trial.minutes} minutes`]);
   if (opts.month && opts.month >= 1 && opts.month <= 12)                                                              // 6.06
     for (const s of o.seasonal) if (s.months.includes(opts.month)) add('seasonal', s.idea, 'Seasonal', `${base}; shown in ${listMonths(s.months)}.`);
   add('advanced', o.advanced, 'Advanced programme', `${base}.`);                                                     // 6.07
