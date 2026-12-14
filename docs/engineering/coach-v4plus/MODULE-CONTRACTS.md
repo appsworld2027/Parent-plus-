@@ -168,6 +168,7 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 getPack(code: PackCode): ExpertisePack                      // unknown → general
 classifyExpertise(text: string): Classification             // { code, specialisation?, score }
 packGuardErrors(pack: ExpertisePack): string[]; textGuardError(text: string): string | null
+claimError(text: string): string | null; CLAIMS: RegExp          // shared honest-copy claim list (src/curriculum/claims.ts, owner lane L6, 14 Dec): any count of people (digits, words, Roman numerals, quantifiers; ages excepted) and demand, praise, rating, urgency or result claims
 PACKS: Record<PackCode, ExpertisePack>; LAUNCH_PACKS: PackCode[]
 // Exists (W2.11, src/curriculum/resolve.ts, exported from index.ts): the founder's input/output contract
 type CurriculumRequest = { discipline: PackCode; specialisation?: string; ageBand?: AgeBand; level?: Level; minutes?: number; perWeek?: number };
@@ -477,7 +478,8 @@ simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch?
   // { batches, studentsPerBatch, feePerMonth (clamped), adjusted, enrolments, monthly, annual, monthlyHours, perHour | null, plusOneBatch | null, label: 'illustrative', footer } (7.01–7.06)
 compareFees(input, fees: number[]): { rows: { fee; monthly; annual; adjusted }[]; ignored: number }   // first three fees, clamps named (7.03)
 formatINR(n: number): string                                  // ₹5,40,000; non-finite → ₹—; never '-₹0' (7.04)
-copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: numbers only from the coach's own data or computed values; no number words, non-Latin digits or demand claims; an idea that fails is never shown
+copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: a number only when a fact with the same unit backs it ("07:00", "30 minutes", "2-week", "₹1500") or it is descriptive (ages, grades, 2D/3D, 5+); no non-Latin digits; shared claim list (module 10 `claimError`); an idea that fails is never shown
+packCopyErrors(pack): string[]                                // build-time pack lint: names each pack string the guard would drop (run over every pack in tests)
 currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
 SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 // Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)
@@ -488,7 +490,7 @@ Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null 
 ```
 4. **Consumers**: Experience (19, possibilities teaser), studios; Batch Management (3) receives the 6.10 draft through the existing add-batch form. Reads Insights (24, `weeklySlots`, `coachingGlance`), Curriculum (10, packs) and Session Planning (11, `buildPlan` for the trial).
 5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; UI `src/possibilities/{ui.ts,GrowthStudio,OpportunityCard,FreeWindows,Simulator,Parts}.tsx` (L4b); candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
-6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`. UI: `tests/component/v4plus-growth-studio.test.tsx`, `v4plus-growth-simulator.test.tsx`.
+6. **Test alone**: `tests/v4plus/possibilities-claims.test.ts` (guard, claim list, pack lint), `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`. UI: `tests/component/v4plus-growth-studio.test.tsx`, `v4plus-growth-simulator.test.tsx`.
 7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines, service and UI built; reachable once the `open:possibilities` route mounts the screens, D-V4P-L4b-01).
 
 ### E. Parent-facing
