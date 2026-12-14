@@ -293,7 +293,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
-          {auth.academy && <PersonalSpaceTop key={`space-${auth.academy.id}`} enabled={personalisedSpaceEnabled({ env: spaceEnv() })} reloadKey={`${weekKey}:${voiceDrafts.length}`}
+          {auth.academy && <PersonalSpaceTop key={`space-${auth.academy.id}`} enabled={personalisedSpaceEnabled({ env: spaceEnv() })} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}

@@ -134,12 +134,15 @@ export type PersonalSpaceTopProps = {
   onDismissed?: (type: CardType) => void; reloadKey?: unknown; persist?: PersonalPersist;
   // W2.5 "Make it yours": the persona settings screen (L3 PersonaSettings), shown in place of the feed until Back.
   settings?: (onBack: () => void, base: Omit<PersonaInput, 'overrides'>) => React.ReactNode;
+  // QA #454 r2: a load (e.g. a persona read) that never resolves shows the error card after this long.
+  loadTimeoutMs?: number;
 };
+const LOAD_TIMEOUT_MS = 15_000;
 export function PersonalSpaceTop(props: PersonalSpaceTopProps) {
   return props.enabled ? <PersonalSpaceLive {...props} /> : null;
 }
 const SAVE_FAILED = 'Could not save. The card stays for now.';
-function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings }: PersonalSpaceTopProps) {
+function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, persist, settings, loadTimeoutMs = LOAD_TIMEOUT_MS }: PersonalSpaceTopProps) {
   const [editing, setEditing] = useState(false);
   const [input, setInput] = useState<ContextInput | null>(null);
   const [behaviour, setBehaviour] = useState<Behaviour | null>(null);
@@ -148,15 +151,19 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   const [attempt, setAttempt] = useState(0);
   // QA #454: one visit = one lifecycle. The last visit is read once (before "seen" is stored) and kept for every reload
   // in this visit; "seen" is stored once; the celebration is stored as shown the first time it appears.
-  const visit = useRef<{ lastSeenAt?: string; read: boolean; seen: boolean; celebrated: boolean }>({ read: false, seen: false, celebrated: false });
+  // QA #454 r2: celebratedAt is kept for the visit too (else the card vanishes on a reload after it was stored as shown);
+  // "Got it" in this visit still hides it.
+  const visit = useRef<{ lastSeenAt?: string; celebratedAt?: string; gotIt?: string; read: boolean; seen: boolean; celebrated: boolean }>({ read: false, seen: false, celebrated: false });
   useEffect(() => {
     let live = true;
     setStatus('loading');
-    load().then(raw => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), loadTimeoutMs); });
+    Promise.race([load(), timeout]).finally(() => clearTimeout(timer)).then(raw => {
       if (!live) return;
       const v = visit.current;
-      if (!v.read) { v.read = true; v.lastSeenAt = raw.behaviour.lastSeenAt; }
-      const i: ContextInput = { ...raw, behaviour: { ...raw.behaviour, lastSeenAt: v.lastSeenAt } };
+      if (!v.read) { v.read = true; v.lastSeenAt = raw.behaviour.lastSeenAt; v.celebratedAt = raw.behaviour.celebratedAt; }
+      const i: ContextInput = { ...raw, behaviour: { ...raw.behaviour, lastSeenAt: v.lastSeenAt, celebratedAt: v.gotIt ?? v.celebratedAt } };
       setInput(i); setBehaviour(i.behaviour); setStatus('ready');
       if (!v.seen && persist?.seen) { v.seen = true; persist.seen(i.now).catch(() => {}); }
       if (!v.celebrated && persist?.celebrated) {
@@ -184,6 +191,7 @@ function PersonalSpaceLive({ load, onAction, onUrgent, onDismissed, reloadKey, p
   const dismiss = async (type: CardType) => {
     if (!(await store(type))) { setNote(SAVE_FAILED); return; }
     setNote(null);
+    if (type === 'celebration') visit.current.gotIt = input.now.toISOString();
     setBehaviour(b => (type === 'celebration' ? { ...b!, celebratedAt: input.now.toISOString() } : dismissCard(b!, type, 'not_now', input.now)));
     onDismissed?.(type);
   };

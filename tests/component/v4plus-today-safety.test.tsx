@@ -55,6 +55,24 @@ describe('gated (age or equipment unknown): only ground-level, all-ages items', 
       }
     }
   });
+  it('QA #454 r2: a known band the pack does not serve (13+) gets nothing while gated, with or without a kit', () => {
+    for (const equipment of [undefined, [], ['open floor space']]) {
+      const p = todaySafePack(gym, { ageBand: '13+', equipment });
+      expect(p.activities, JSON.stringify(equipment)).toEqual([]);
+      expect(p.sessionTemplates, JSON.stringify(equipment)).toEqual([]);
+    }
+    const f = composeFeed(buildContext(input({ batchSafety: { t1: { ageBand: '13+' } } })));
+    expect(buildContext(input({ batchSafety: { t1: { ageBand: '13+' } } })).nextSession?.planTitle).toBeNull();
+    expect(f.sections.find(c => c.type === 'nextClass')!.description).not.toMatch(/Peek at your plan: /);
+  });
+  it('QA #454 r2: a stated kit narrows the gated set (ground level ∩ stated): open floor only → no mat items', () => {
+    const p = todaySafePack(gym, { equipment: ['open floor space'] });
+    const names = p.activities.map(a => a.title);
+    for (const mat of ['Log roll lanes', 'Tuck and stretch', 'Balance explorer']) expect(names).not.toContain(mat);
+    expect(p.activities.every(a => a.equipment.every(e => e === 'open floor space'))).toBe(true);
+    expect(p.activities.length).toBeGreaterThan(0);
+    expect(p.sessionTemplates.every(t => t.equipment.every(e => e === 'open floor space'))).toBe(true);
+  });
   it('equipment alone is not enough (age unknown): only items for every age band', () => {
     const p = todaySafePack(gym, { equipment: [...FLOOR, 'soft ball', 'cones'] });
     for (const g of GATED) expect(p.activities.map(a => a.title)).not.toContain(g);

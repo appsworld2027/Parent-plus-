@@ -34,8 +34,12 @@ export function todaySafePack(pack: ExpertisePack, safety: BatchSafety = {}): Ex
   // The smallest template kit, limited to ground-level items: if a pack's smallest kit were apparatus (a trampoline, a
   // beam), nothing would pass while gated. Fail closed.
   const base = ([...pack.sessionTemplates].sort((a, b) => a.equipment.length - b.equipment.length)[0]?.equipment ?? []).filter(e => GROUND_LEVEL.includes(e));
-  const kit = gated ? base : safety.equipment!;
+  // QA #454 r2: a stated kit narrows the gated set (ground level ∩ stated; same rule as L4's #457); empty = unknown.
+  const stated = safety.equipment && safety.equipment.length ? safety.equipment : null;
+  const kit = gated ? (stated ? base.filter(e => stated.includes(e)) : base) : safety.equipment!;
   const bands = [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+  // QA #454 r2: a known band the pack does not serve (e.g. 13+ for a 3–12 pack) gets nothing, gated or not.
+  if (safety.ageBand && !bands.includes(safety.ageBand)) return { ...pack, sessionTemplates: [], activities: [] };
   // QA #454 (P12, agreed in #452): while gated, ALL-AGES content only even when the age band alone is known.
   const fits = (x: { ageBands: AgeBand[]; equipment: string[] }) =>
     (gated ? bands.every(b => x.ageBands.includes(b)) : x.ageBands.includes(safety.ageBand!)) && x.equipment.every(e => kit.includes(e));

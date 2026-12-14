@@ -137,6 +137,33 @@ describe('QA round 2 (#454): one visit, one lifecycle; the celebration is shown 
   });
 });
 
+describe('QA #454 r2: the celebration stays for the visit; a read that never resolves times out', () => {
+  it('the first-batch celebration stays when Today reloads mid-visit (it was stored as shown); "Got it" still hides it', async () => {
+    let calls = 0;
+    const load = vi.fn(async () => (calls++ === 0 ? input() : input({ behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: NOW.toISOString() } })));
+    const celebrated = vi.fn(async () => true);
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="b" />); }); await tick();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    await act(async () => { el('Got it')!.click(); }); await tick();
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="c" />); }); await tick();
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+  });
+  it('a load that never resolves shows the error card with "Try again" after the timeout', async () => {
+    vi.useFakeTimers();
+    try {
+      await act(async () => { root.render(<PersonalSpaceTop enabled load={() => new Promise(() => {})} onAction={() => {}} onUrgent={() => {}} loadTimeoutMs={5000} />); });
+      expect(host.textContent).not.toContain('could not load');
+      await act(async () => { vi.advanceTimersByTime(5001); });
+      await act(async () => { await Promise.resolve(); });
+      expect(host.textContent).toContain('Your personal Today could not load. Your classes below still work.');
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
   it('App passes the L3 sources, the stores and the settings screen to PersonalSpaceTop', async () => {
     const { readFileSync } = await import('node:fs');
@@ -146,6 +173,8 @@ describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.
     expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');
     expect(mount).toContain('<PersonaSettings client={supabase');
     expect(mount).toMatch(/enabled=\{personalisedSpaceEnabled\(/);
+    // QA-E2E D1: the coach name loads after the academy; Today reloads when it arrives (no "Hi there").
+    expect(mount).toMatch(/reloadKey=\{`[^`]*\$\{coachName\}/);
   });
 });
 
