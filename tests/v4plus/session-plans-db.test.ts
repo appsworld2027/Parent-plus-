@@ -7,7 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { supabaseDatabase } from '../support/supabaseDatabase';
 import { getPack } from '../../src/curriculum';
 import { buildPlan, type SessionPlan } from '../../src/teaching';
-import { loadSessionPlan, reuseSavedPlan, savePlan } from '../../src/teaching/sessionPlansService';
+import { loadSessionPlan, reuseSavedPlan, savePlan } from '../../src/teaching';
 import { actAs, pgliteClient, uid } from './persona-pglite';
 
 const [owner, other] = [1, 2].map(uid);

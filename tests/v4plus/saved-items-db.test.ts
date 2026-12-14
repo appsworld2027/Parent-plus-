@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../support/supabaseDatabase';
-import { loadIdeaHistory, loadSavedIdeas, saveIdeaState, SAVED_PAGE_SIZE } from '../../src/teaching/savedItemsService';
+import { loadIdeaHistory, loadSavedIdeas, saveIdeaState, SAVED_PAGE_SIZE } from '../../src/teaching';
 import { markIdea } from '../../src/teaching';
 import { actAs, pgliteClient, uid } from './persona-pglite';
 
