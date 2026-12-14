@@ -513,13 +513,18 @@ simulate(assumptions: { feePerMonth: number; batches: number; studentsPerBatch: 
 2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
 3. **Interface**
 ```ts
-// New (W3.3, src/faq/)
-matchIntent(question: string): Intent | null              // whole words; typo distance 1 on words of 5+ letters; Hinglish
-answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'expressInterest' | 'askCoach' }
+// Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
+matchIntent(question: string): Intent | null              // whole words; typo distance 1 on unknown words of 5+ letters; Hinglish
+answer(intent: Intent | null, facts: FaqFacts): FaqAnswer // { text; route?: 'expressInterest' | 'askCoach'; missing } from published facts only
+ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then answer
+fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
+DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
+// Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
+// New (W3.3 slice 2): coach_faq table (migration 1840), editor screen, published custom answers for fees, seats, what to bring
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
-5. **Code**: none yet (`src/faq` New; listed in the boundary test).
-6. **Test alone**: New `faq.test.ts` (30 phrasings per intent, 10.05), `faq-db.test.ts`.
+5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; New `faq-db.test.ts` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics
