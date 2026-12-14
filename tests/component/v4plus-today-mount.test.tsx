@@ -67,8 +67,10 @@ describe('personalArt (2.03, 2.06)', () => {
   const p = derivePersona({ profileName: ananya.name, batches: ananya.batches });
   it('hero key → the avatar with the persona prop; other keys → the pack activity illustration', () => {
     const art = personalArt(p, '#F5C6A2');
-    expect(renderToStaticMarkup(<>{art('drawing/hero', 100)}</>)).toContain('Illustrated coach avatar with a brush');
-    expect(renderToStaticMarkup(<>{art('phonetics/activity', 60)}</>)).toContain('Illustrated teaching activity with a letter card');
-    expect(renderToStaticMarkup(<>{art('chess/activity', 60)}</>)).toContain('Illustrated teaching activity with a star');
+    // Built with createElement (no JSX fragment inside expect) so the contract-lock assertion scanner can parse it.
+    const drawn = (key: string, size: number) => renderToStaticMarkup(React.createElement(React.Fragment, null, art(key, size)));
+    expect(drawn('drawing/hero', 100)).toContain('Illustrated coach avatar with a brush');
+    expect(drawn('phonetics/activity', 60)).toContain('Illustrated teaching activity with a letter card');
+    expect(drawn('chess/activity', 60)).toContain('Illustrated teaching activity with a star');
   });
 });
