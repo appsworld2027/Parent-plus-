@@ -226,3 +226,21 @@ Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not
 Known gap (QA-452 M2): the strictest-rule safety table and the "Supervise: check age and equipment" alternative for coach-written stage and roadmap text are not built here (L7 `gateActivity`, then L4 engine wiring). Rows 11.09, 12.07, 13.05 and 13.07 stay Partial until then.
 
 Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
+## W5 later packs and lazy loading (lane L7, BUILD-PLAN W5, W5.1)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and engine only; no screen changes.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-01 | the nine later packs (football, dance, music, chess, maths, storytelling, yoga, handwriting, tuition) | guards run | no errors; ≥ 4 templates, ≥ 8 activities, ≥ 1 four-week roadmap, 4–6 observation dimensions; concept theme, Try This, plan and roadmap present (12.02) | expertise-packs-later.test.ts |
+| V4P-W5-02 | football, dance, yoga | reviewed | every activity supervised, age-banded and equipped; templates list equipment; never online; safety checked (16.02, P12) | expertise-packs-later.test.ts |
+| V4P-W5-03 | the registry | a pack is asked for | the nine later packs are fetched once by dynamic import() and kept (frozen) for the session; the launch packs and `general` stay in the first bundle (D-V4P-L7-05); no app screen calls `loadPack` yet, so a later subject shows `general` content until the Today/persona lanes preload it | pack-loader.test.ts, pack-wiring.test.ts |
+| V4P-W5-04 | an unknown code, a failed fetch, a wrong code, a pack failing a guard | loaded | `general` is returned with the reason; a failed fetch is retried on the next call (16.02 validated at load) | pack-loader.test.ts |
+| V4P-W5-05 | a physical-manifest pack whose file says physical: false | loaded | treated as physical; an unsupervised activity makes it fall back to `general` (strictest rule wins, D-V4P-L7-06) | pack-loader.test.ts |
+| V4P-W5-07 | any physical pack | loaded | each template's materials are inside its own equipment (a mats-only coach never sees cones); a leak falls back to `general` | pack-safety.test.ts |
+| V4P-W5-08 | text naming a gated skill (roll, beam, handstand, heading, diving, spin) | gated | every matching rule applies: highest minimum age, all required equipment; before age and equipment are known it is blocked with the strictest rule's safe alternative and a "Supervise" line | pack-safety.test.ts |
+| V4P-W5-11 | QA P137 findings on #458 | each re-run | strictest rule gives the alternative; gate passes only with known age and kit; case/space-insensitive, unknown subject denied; month plans keep only templates for the requested age band and every roadmap week serves each of its bands; one-leg balances 6+ and sun sequences 8+ by wording; empty, malformed, timed-out or non-string loads fall back to `general`; cached packs frozen; pre-gate lists apply every specialisation rule | pack-review-fixes.test.ts |
+| V4P-W5-10 | age and equipment not yet known | content is offered | only the fixed kit (open floor space, mats) and no gated skill; a pack whose smallest kit is apparatus offers nothing pre-gate (fail closed); every physical pack still has pre-gate plans and activities | pack-safety.test.ts |
+| V4P-W5-09 | the thirteen packs | loaded | their own content already meets every pack-level safety rule (gymnastics v2: rolls, landings, stations 6+; 3–5 floor-play month) | pack-safety.test.ts |
+| V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
+Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
