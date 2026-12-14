@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { personalisedSpaceEnabled, spaceEnv, type SpaceFlagInput } from '../space';
 import type { FamilyStatus } from '../roster/families';
 import type { PreviewItem } from './homePractice';
-import { safeParentPreview, type FamilyStudent } from './ui';
+import { safeParentPreview, type FamilyStudent } from './familyView';
 import { Body, Card, Small } from './familyParts';
 
 type Props = { flag?: SpaceFlagInput; child: FamilyStudent; items: readonly PreviewItem[]; status: FamilyStatus; students: FamilyStudent[] };

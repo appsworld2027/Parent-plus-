@@ -16,7 +16,9 @@ import { prepareFeedback, SAVE_FAILED, toObservationDraft, type StudioStudent } 
 
 export type FeedbackStudioProps = {
   flag?: SpaceFlagInput; pack: ExpertisePack; approvedPlan?: SessionPlan | null; students: StudioStudent[];
-  batchId: string; sessionId?: string; makeId: () => string; onSaveDraft: (draft: ObservationDraft) => Promise<void>; children?: ReactNode;
+  batchId: string; sessionId?: string; makeId: () => string; onSaveDraft: (draft: ObservationDraft) => Promise<void>;
+  /** Family cards below the draft; a function receives the chosen child (the parent preview follows the For choice). */
+  children?: ReactNode | ((student: StudioStudent) => ReactNode);
 };
 type Prepared = ReturnType<typeof prepareFeedback> & { studentId: string };
 
@@ -77,7 +79,7 @@ export function FeedbackStudio({ flag, pack, approvedPlan, students, batchId, se
         : <Btn label={`Review before sharing: ${student.name}`} text={state === 'saving' ? 'Saving…' : 'Review before sharing'} primary disabled={state === 'saving'} onPress={() => { void save(); }} />}
       {state === 'failed' ? <Text accessibilityRole="alert" style={s.body}>{SAVE_FAILED}</Text> : null}
     </View> : null}
-    {children}
+    {typeof children === 'function' ? children(student) : children}
   </View>;
 }
 

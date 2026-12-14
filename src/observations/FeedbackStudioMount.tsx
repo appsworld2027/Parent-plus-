@@ -2,8 +2,10 @@
 // ObservationsScreen.tsx). Flag off → renders nothing, so the V4 screen is unchanged. Picks the class (active classes only),
 // the pack from the class name (curriculum classifier), and that class's eligible children. A studio draft is saved with the
 // existing saveObservation(…, 'draft') for one child; approval stays in the V4 flow. Changing class remounts the studio, so a
-// prepared draft never moves to another class's child. No approved-plan source here yet: chips come from the pack.
-import React, { useState } from 'react';
+// prepared draft never moves to another class's child. No approved-plan source here yet: chips come from the pack, and the
+// home practice card (which needs the plan's Try This idea) is not shown. Family cards (src/learning UI entry): this week's
+// updates for the class, and what the chosen child's parent sees (delivered updates only, via the V4 families service).
+import React, { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Crypto from 'expo-crypto';
 import { classifyExpertise, getPack } from '../curriculum';
@@ -14,6 +16,40 @@ import { FeedbackStudio } from './FeedbackStudio';
 import { ReportPreviewStudio } from './ReportPreviewStudio';
 import { eligibleRecipients, type ObservationContext } from './model';
 import { saveObservation } from './service';
+import { ParentPreviewCard, WeeklyPlanCard } from '../learning/ui';
+import type { PreviewItem } from '../learning';
+import type { FamilyStatus } from '../roster/families';
+import { familiesFailure, loadDeliveredUpdates, loadFamilies } from '../roster/familiesService';
+
+type Kid = { id: string; name: string };
+// Monday of this week in the academy's time zone (YYYY-MM-DD).
+function mondayOf(now: Date, timeZone: string): string {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+  const t = Date.parse(`${day}T00:00:00Z`); const dow = new Date(t).getUTCDay();
+  return new Date(t - ((dow + 6) % 7) * 86_400_000).toISOString().slice(0, 10);
+}
+
+// What one parent would see: the V4 delivered updates for this child (available to the parent, in the app).
+function FamilyPreview({ academyId, child, students }: { academyId: string; child: Kid; students: Kid[] }) {
+  const [state, setState] = useState<{ status: FamilyStatus; items: PreviewItem[] } | 'loading' | { error: string }>('loading');
+  const load = useCallback(async () => {
+    setState('loading');
+    try {
+      const rows = await loadFamilies(academyId);
+      const status = rows.find(r => r.student_id === child.id)?.status ?? 'not_invited';
+      const items: PreviewItem[] = status === 'connected'
+        ? (await loadDeliveredUpdates(academyId, child.id)).map(u => ({ childId: child.id, kind: 'feedback', channel: 'in_app', approved: true, text: u.text })) : [];
+      setState({ status, items });
+    } catch (e) { setState({ error: familiesFailure(e) }); }
+  }, [academyId, child.id]);
+  useEffect(() => { void load(); }, [load]);
+  if (state === 'loading') return <Text style={s.small}>Loading what this family sees…</Text>;
+  if ('error' in state) return <View style={s.wrap}>
+    <Text accessibilityRole="alert" style={s.small}>{state.error}</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Try again: what this family sees" onPress={() => { void load(); }} style={s.btn}><Text style={s.btnText}>Try again</Text></Pressable>
+  </View>;
+  return <ParentPreviewCard child={child} items={state.items} status={state.status} students={students} />;
+}
 
 type Props = { academy: { id: string; name?: string; timezone: string }; context: ObservationContext; onSaved: () => void };
 
@@ -32,7 +68,13 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
         onPress={() => setBatchId(b.id)} style={[s.btn, on && s.on]}><Text style={on ? s.onText : s.btnText}>{b.name}</Text></Pressable>;
     })}</View> : null}
     <FeedbackStudio key={batch.id} pack={pack} students={students} batchId={batch.id} makeId={() => Crypto.randomUUID()}
-      onSaveDraft={async d => { await saveObservation(academy.id, d, 'draft'); onSaved(); }} />
+      onSaveDraft={async d => { await saveObservation(academy.id, d, 'draft'); onSaved(); }}>
+      {child => <>
+        <WeeklyPlanCard input={{ weekStart: mondayOf(new Date(), academy.timezone), pack, roadmap: null, newFamilies: false, hasChildren: students.length > 0 }}
+          childNames={context.students.map(x => x.name)} />
+        <FamilyPreview key={child.id} academyId={academy.id} child={child} students={context.students.map(x => ({ id: x.id, name: x.name }))} />
+      </>}
+    </FeedbackStudio>
     <ReportPreviewStudio month={month} academy={academy.name ?? 'Your academy'} areas={pack.observationDimensions.slice(0, 2)} timezone={academy.timezone} />
   </View>;
 }
@@ -40,5 +82,5 @@ export function FeedbackStudioMount({ academy, context, onSaved }: Props) {
 const s = StyleSheet.create({
   wrap: { gap: 12 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   btn: { minHeight: 44, paddingVertical: 11, paddingHorizontal: 14, borderRadius: 14, backgroundColor: c.raised, borderWidth: 1, borderColor: c.outline, justifyContent: 'center' },
-  on: { backgroundColor: c.sun, borderColor: c.sun }, btnText: { fontSize: 13.5, fontWeight: '800', color: c.text }, onText: { fontSize: 13.5, fontWeight: '800', color: '#102030' },
+  on: { backgroundColor: c.sun, borderColor: c.sun }, small: { fontSize: 12.5, lineHeight: 18, color: c.muted }, btnText: { fontSize: 13.5, fontWeight: '800', color: c.text }, onText: { fontSize: 13.5, fontWeight: '800', color: '#102030' },
 });

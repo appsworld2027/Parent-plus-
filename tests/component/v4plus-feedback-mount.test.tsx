@@ -24,7 +24,16 @@ vi.mock('../../src/observations/service', () => ({
   saveObservation: async (academy: string, draft: { id: string }, status: string) => { saved.push({ academy, draft, status }); return { ...draft, status }; },
   observationFailure: (_: unknown, f: string) => f,
 }));
+const fam = vi.hoisted(() => ({ fail: 0 }));
+vi.mock('../../src/roster/familiesService', () => ({
+  loadFamilies: async () => [{ student_id: 's1', student_name: 'Ria Sharma', status: 'connected', link_id: 'l1', request_id: null, held_count: 0, oldest_held_expires_at: null },
+    { student_id: 's2', student_name: 'Kabir Mehta', status: 'invited', link_id: null, request_id: null, held_count: 0, oldest_held_expires_at: null }],
+  loadDeliveredUpdates: async (_a: string, student: string) => { if (fam.fail > 0) { fam.fail--; throw new Error('offline'); }
+    return student === 's1' ? [{ id: 'u1', kind: 'feedback', date: '12 Dec', text: 'Drew a calm spiral.' }, { id: 'u2', kind: 'feedback', date: '11 Dec', text: 'Shared paints with Meera.' }] : []; },
+  familiesFailure: () => 'Could not load what this family sees. Check your connection and try again.',
+}));
 import { ObservationsScreen } from '../../src/observations/ObservationsScreen';
+import { NOT_CONNECTED, PREVIEW_LABEL } from '../../src/learning';
 import { FeedbackProvider } from '../../src/ui/ActionFeedback';
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 let root: Root, host: HTMLElement;
@@ -36,7 +45,7 @@ async function mount() {
   await act(async () => { root.render(<FeedbackProvider><ObservationsScreen academy={{ id: 'a1', name: 'Fictional', timezone: 'Asia/Kolkata' } as any} owner="o1" onDirtyChange={() => {}} onBusyChange={() => {}} onViewChange={() => {}} /></FeedbackProvider>); });
   await tick();
 }
-beforeEach(() => { saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+beforeEach(() => { fam.fail = 0; saved.length = 0; lists.n = 0; document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(async () => { await act(async () => { root.unmount(); }); delete process.env.EXPO_PUBLIC_PERSONALISED_SPACE; });
 
 describe('Feedback studio mount in Post update', () => {
@@ -93,5 +102,31 @@ describe('Feedback studio mount in Post update', () => {
     expect(saved).toEqual([{ academy: 'a1', status: 'draft', draft: { id: 'uuid-new', batch: 'b1', session: '', audience: 'student', recipients: ['s1'],
       note: 'Drew a calm spiral.\nWe worked on: line control.', revision: 0, status: 'draft' } }]);
     expect(lists.n).toBeGreaterThan(before);
+  });
+  it('14.06: flag on shows this week\'s family updates (suggestions only, no send) for the chosen class', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    expect(host.textContent).toContain('This week’s family updates (suggestions)');
+    expect(host.textContent).toContain('Fri: One observation per child');
+    expect(host.querySelector('[aria-label*="Send"]')).toBeNull();
+  });
+  it('14.08: the parent preview follows the chosen child: Ria (connected) sees only her approved update; Kabir (invited) sees nothing', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    await mount();
+    expect(host.textContent).toContain(PREVIEW_LABEL);
+    expect(host.textContent).toContain('Drew a calm spiral.');
+    expect(host.textContent).not.toContain('Shared paints with Meera.');
+    expect(host.textContent).toContain('1 item held back because it seems to name another child.');
+    await press('For Kabir Mehta');
+    expect(host.textContent).toContain(NOT_CONNECTED);
+    expect(host.textContent).not.toContain('Drew a calm spiral.');
+  });
+  it('14.08: a failed load says so with Try again, then shows the preview', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'on';
+    fam.fail = 1;
+    await mount();
+    expect(host.textContent).toContain('Could not load what this family sees.');
+    await press('Try again: what this family sees');
+    expect(host.textContent).toContain('Drew a calm spiral.');
   });
 });

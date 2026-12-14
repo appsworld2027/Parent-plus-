@@ -21,7 +21,7 @@ import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
-import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/ui';
+import { groupTextError, safeParentPreview, weeklyPlanView } from '../../src/learning/familyView';
 import type { PreviewItem } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
