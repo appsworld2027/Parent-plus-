@@ -131,7 +131,7 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-10.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-11.
 
 # Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
 AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
