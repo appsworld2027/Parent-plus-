@@ -242,3 +242,22 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
     for (const m of open.plan!.materials) expect(!packEquipment(gym).includes(m) || ['open floor space', 'mats'].includes(m)).toBe(true);
   });
 });
+
+// QA-452 (from L1): before the gate the kit is the fixed ground-level list, never the smallest template's kit.
+describe('QA-452: pre-gate kit is fixed to open floor space and mats (fail closed)', () => {
+  const apparatus: ExpertisePack = {
+    ...gym,
+    sessionTemplates: gym.sessionTemplates.map(t => ({ ...t, equipment: [...t.equipment, 'trampoline'] })),
+    activities: gym.activities.map(a => ({ ...a, equipment: [...a.equipment, 'trampoline'] })),
+  };
+  it('the base kit is exactly open floor space and mats for any physical pack', () => {
+    expect(baseEquipment(gym)).toEqual(['open floor space', 'mats']);
+    expect(baseEquipment(apparatus)).toEqual(['open floor space', 'mats']);
+  });
+  it('a pack whose smallest kit is apparatus offers no plan and no idea before the gate', () => {
+    const r = studioPlan({ pack: apparatus, minutes: 45 });
+    expect(r.plan).toBeNull();
+    expect(r.usable).toBe(false);
+    expect(tryThisPack(apparatus, {}).activities).toEqual([]);
+  });
+});

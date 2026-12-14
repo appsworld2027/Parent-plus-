@@ -14,12 +14,10 @@ export type Safety = { ageBand?: AgeBand; equipment?: string[] };
 export function packEquipment(pack: ExpertisePack): string[] {
   return [...new Set([...pack.sessionTemplates.flatMap(t => t.equipment), ...pack.activities.flatMap(a => a.equipment)])];
 }
-// The smallest equipment set any template needs (first wins on a tie): the ground-level baseline while a physical class is
-// gated. Nothing that needs more than this is offered until the coach gives age and equipment (P12).
-export function baseEquipment(pack: ExpertisePack): string[] {
-  const t = [...pack.sessionTemplates].sort((a, b) => a.equipment.length - b.equipment.length)[0];
-  return t ? [...t.equipment] : [];
-}
+// The ground-level kit allowed before the gate (QA-452, fail closed): a fixed list, never derived from the pack, so a pack
+// whose smallest kit is apparatus cannot leak it. L7 will export the canonical constant next to gateActivity; switch then.
+export const GROUND_LEVEL: readonly string[] = ['open floor space', 'mats'];
+export function baseEquipment(_pack: ExpertisePack): string[] { return [...GROUND_LEVEL]; }
 // A physical pack is gated until BOTH an age band and at least one equipment item are known.
 export const isGated = (pack: ExpertisePack, s: Safety) => pack.physical && !(s.ageBand && s.equipment && s.equipment.length);
 
