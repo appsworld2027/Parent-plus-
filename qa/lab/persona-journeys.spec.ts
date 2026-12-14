@@ -87,10 +87,16 @@ test.describe('QA-LAB-UI coach onboarding journeys (persona-driven)', () => {
         await expect(page.getByRole('button', { name: label })).toBeVisible({ timeout: 15000 });
         await shot(page, '07-today-needs-you');
       });
-      await test.step('8. Tap the item → Feedback for parents (AC-09) and the screen explains its purpose', async () => {
+      // AC-09 as changed on 6 Dec (QA-DEF-1912, 27d8b2c2): the item opens the list of children who need feedback;
+      // tapping a child opens Post update preset to that child.
+      await test.step('8. Tap the item → "Children who need feedback" lists each child; tap one → Post update (AC-09)', async () => {
         await page.getByRole('button', { name: /needs? feedback/ }).click();
+        await screenMatchesDocs(page, { heading: 'Children who need feedback', must: ['No update for over a week. Tap a child to write one.'] });
+        for (const s of active) await expect(page.getByRole('button', { name: s.name.slice(0, 100), exact: true })).toBeVisible();
+        await shot(page, '08a-needs-feedback-list');
+        await page.getByRole('button', { name: active[0].name.slice(0, 100), exact: true }).click();
         await screenMatchesDocs(page, { heading: 'Post update', must: [/review and share it to the Parent app/] });
-        await shot(page, '08-feedback');
+        await shot(page, '08b-feedback');
       });
       await test.step('9. Everything the coach entered reached the backend exactly once (no duplicates, no losses)', async () => {
         const saved = await page.evaluate(() => ({ students: window.__coachFixture.roster.students.length, batches: window.__coachFixture.roster.batches.length }));

@@ -1,5 +1,5 @@
 // W3.1 (8.02, 8.05, 8.06, 8.07, 8.09, 8.13, 10.12, 16.07; D-V4P-03 slug, D-V4P-13 coach photo): page v2 on a DISPOSABLE in-memory database
-// (PGlite) only. Validates supabase/candidates/202612141829_coach_page_v2.sql on top of W3.0 (1825-1827) and the count rule (1828).
+// (PGlite) only. Validates supabase/candidates/202612141829_coach_page_v2_a.sql and _b.sql on top of W3.0 (1825-1827) and the count rule (1828).
 // NOT APPLIED to any hosted project. Fictional data only. Every new public field: saved to the draft, validated by publish (all-or-nothing,
 // field errors), copied to the snapshot, re-checked on a roster change, read by public_coach_page_v2 from the snapshot only.
 import { readFileSync } from 'node:fs';
@@ -7,6 +7,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../support/supabaseDatabase';
 import { ROSTER } from './coachpage-cases';
+import { l5Candidates } from './coachpage-candidates';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [coach, rival, other] = [1, 2, 3].map(id);
@@ -14,7 +15,8 @@ const [academy, rivalAcademy, shown, hidden, rivalBatch] = [11, 12, 31, 32, 33].
 const CHAIN = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
   '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe', '202611290035_trial_requests',
   '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4',
-  '202612131800_coach_persona', '202612141825_unicode_name_data', '202612141826_coach_page_snapshot', '202612141827_shared_page_batch_labels', '202612141828_count_claims', '202612141829_coach_page_v2'];
+  '202612131800_coach_persona', ...l5Candidates(), '202612141828_count_claims', '202612141829_coach_page_v2_a', '202612141829_coach_page_v2_b'];
+const BASE_COUNT = 17; // the V4 chain plus the persona; the rest are W3.0 (sealed parts) and this lane's candidates
 const v1 = ['Clay modelling', 'Weekend clay classes for young children, taught my way.', '4 to 7', 'Fictional Area', ''];
 const V2 = { slug: 'fictional-clay', experience: 'Teaching clay since 2019', qualifications: 'BFA in sculpture', philosophy: 'Play first, skills follow.',
   teaching_modes: ['offline', 'home'], programmes: [{ name: 'Clay basics', outcomes: ['Pinch pots', 'Coil shapes'] }], contact_channels: ['whatsapp'] };
@@ -33,7 +35,7 @@ const soon = (days: number, hhmm: string) => { const d = new Date(Date.now() + d
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  for (const f of CHAIN.slice(0, 17)) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of CHAIN.slice(0, BASE_COUNT)) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   for (const [u, e] of [[coach, 'c'], [rival, 'r'], [other, 'o']] as const) await db.query(`insert into auth.users(id,email,email_confirmed_at) values ($1,$2,now())`, [u, `${e}@example.test`]);
   for (const u of [coach, rival, other]) await db.query(`insert into public.provider_profiles(user_id,name,phone,bio,sports,experience_years,status) values ($1,'Fictional Coach','9876543210','Fictional bio of a coach with real experience.','{Clay}',3,'verified')`, [u]);
@@ -42,7 +44,7 @@ beforeAll(async () => {
   await db.query(`insert into public.batches(id,academy_id,name,capacity) values ($1,$4,'Fictional Pots',4),($2,$4,'Fictional Hidden',4),($3,$5,'Rival Pots',4)`, [shown, hidden, rivalBatch, academy, rivalAcademy]);
   for (const s of ROSTER.slice(0, 3).map((_, i) => id(100 + i))) await db.query(`insert into public.enrolments(academy_id,student_id,batch_id) values ($1,$2,$3)`, [academy, s, shown]).catch(() => undefined);
   await db.query(`insert into public.coach_persona(user_id,theme_key,expertise) values ($1,'mint','{drawing}')`, [coach]);
-  for (const f of CHAIN.slice(17)) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
+  for (const f of CHAIN.slice(BASE_COUNT)) await db.exec(readFileSync(`supabase/candidates/${f}.sql`, 'utf8'));
   await db.exec('reset role');
   await as(coach); await db.query('select public.save_coach_page($1,$2,$3,$4,$5)', v1);
   await as(rival); await db.query('select public.save_coach_page($1,$2,$3,$4,$5)', v1);

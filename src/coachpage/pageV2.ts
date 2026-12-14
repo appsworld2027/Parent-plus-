@@ -1,5 +1,5 @@
 // W3.1 page v2 (8.02, 8.05, 8.06, 8.07, 8.09, 8.13, 8.14, 10.12; D-V4P-03 readable slug, D-V4P-13 coach photo). Pure rules, no Supabase.
-// Client mirror of coach_private.page_v2_errors / slug_error (supabase/candidates/202612141829_coach_page_v2.sql). The server decides.
+// Client mirror of coach_private.page_field_errors over flatten_v2 and the coach_pages slug check (supabase/candidates/202612141829_coach_page_v2_a.sql). The server decides.
 import type { AccentKey } from '../curriculum';
 import type { PageValues, PublicPage } from './page';
 import { PUBLIC_TEXT_MESSAGES, crossFieldContact, learnerTokens, validatePublic } from './validate';

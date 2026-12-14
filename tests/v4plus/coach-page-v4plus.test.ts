@@ -1,5 +1,5 @@
 // W3.1 (8.02, 8.05, 8.06, 8.07, 8.09, 8.13, 10.12; D-V4P-03 slug, D-V4P-13 coach photo): page v2 rules on the client (src/coachpage/pageV2.ts).
-// The server (supabase/candidates/202612141829_coach_page_v2.sql) decides; this mirror shows the coach the same field errors earlier.
+// The server (supabase/candidates/202612141829_coach_page_v2_a.sql and _b.sql) decides; this mirror shows the coach the same field errors earlier.
 // Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { emptyV2, flattenV2, pageHead, pageSections, refFromPath, slugError, validatePageV2, type PublicPageV2 } from '../../src/coachpage/pageV2';

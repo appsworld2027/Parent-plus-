@@ -5,12 +5,13 @@ import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { supabaseDatabase } from '../support/supabaseDatabase';
+import { l5Candidates } from './coachpage-candidates';
 import { crossFieldContact, learnerTokens, nameKey, validatePublic } from '../../src/coachpage/validate';
 import { ALLOWED, BLOCKED, PROTOTYPE_ALLOW, PROTOTYPE_BLOCK, ROSTER, SPLIT_ACROSS_FIELDS, confusableNameCorpus, digitScriptCorpus, ignorableAndMarkCorpus, mixedCorpus } from './coachpage-cases';
 
 let db: PGlite;
 const FILES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
-  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202612141825_unicode_name_data', '202612141826_coach_page_snapshot', '202612141828_count_claims'];
+  '202611290062_area_text_screening', '202611290063_page_text_wide_separators', ...l5Candidates().filter(f => !f.startsWith('202612141827_')), '202612141828_count_claims'];
 const ctx = { learnerTokens: learnerTokens(ROSTER), coachIdentity: '' };
 beforeAll(async () => {
   db = await supabaseDatabase();

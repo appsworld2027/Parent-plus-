@@ -35,7 +35,7 @@ export async function loadChildNames(): Promise<string[]> {
   }
 }
 export const sharedUrl = (token: string) => `${globalThis.location?.origin ?? ''}/c/${token}`;
-// W3.1 page v2 (supabase/candidates/202612141829_coach_page_v2.sql). Draft only; publish() above validates and copies every field.
+// W3.1 page v2 (supabase/candidates/202612141829_coach_page_v2_a.sql and _b.sql). Draft only; publish() above validates and copies every field.
 export type PublicPageV2Payload = Omit<PublicPageV2, 'photo_url'> & { photo_path: string | null; request_ref: string };
 export const savePageV2 = async (v: PageV2Values) => rpc<Mine & { v2: PageV2Values }>('save_coach_page_v2', { p: v });
 export const setBatchOnPage = (batch: string, show: boolean, seats: number | null) => rpc<void>('set_batch_on_page', { p_batch: batch, p_show: show, p_seats: seats });

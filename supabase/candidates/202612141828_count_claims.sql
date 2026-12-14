@@ -1,8 +1,9 @@
 -- CANDIDATE, NOT APPLIED. Coach Plus V4+ W3.1 (P146, lane L5b, 14 Dec 2026): the shared public-text validator also refuses a bare count of
 -- learners or parents ("25 students", "five kids"; L9 gap). Group sizes and age ranges pass ("up to 6 children", "4 to 7 kids", "6 children
 -- per batch"). Client mirror: COUNT_CLAIM in src/coachpage/validate.ts; parity: tests/v4plus/coachpage-parity-db.test.ts.
--- Replaces coach_private.public_text_error only (same signature, same steps; one claim alternative added). Applies AFTER 1825-1827.
--- Rollback: re-create coach_private.public_text_error from 202612141826_coach_page_snapshot.sql.
+-- Replaces coach_private.public_text_error only (body of 202612141826_coach_page_snapshot_b.sql plus one claim alternative). Applies AFTER
+-- 1825 (parts 01-10), 1826 (a-c) and 1827. ASCII only, sealed (src/coachpage/sqlSeal.mjs).
+-- Rollback: re-create coach_private.public_text_error from 202612141826_coach_page_snapshot_b.sql.
 begin;
 create or replace function coach_private.public_text_error(t text, tokens text[]) returns jsonb language plpgsql immutable set search_path = '' as $$
 declare
@@ -14,7 +15,7 @@ begin
 
   -- Contact. A run of six or more number words is a spelled-out phone number. Phone runs: an Indian mobile, or 10+ digits that are not a list
   -- of 3-4 digit prices or years (V4 scenario N3: nine digits in groups is allowed). Emails, handles, platforms, links, spaced letters.
-  -- A run of six or more number words is a spelled-out phone number, unless it just counts up (one two three …).
+  -- A run of six or more number words is a spelled-out phone number, unless it just counts up (one two three ...).
   foreach w in array regexp_split_to_array(low, '[^a-z]+') || array['']::text[] loop
     if w = any (words) then vals := vals || (array['0','0','1','2','3','4','5','6','7','8','9','0','1','3','4','5','6','7','8','9','0','1','2','2','4','5','6','7','7','8','9','9'])[array_position(words, w)]::int;
     elsif w in ('double','triple') then vals := vals || null::int;
@@ -33,18 +34,18 @@ begin
     or n ~ '\y[a-z]\s+[a-z]\s+[a-z]\s+[a-z]\y' or n ~ '\ydot\s+(com|in|org|net|co|io|me)\y' then return jsonb_build_object('kind', 'contact'); end if;
 
   -- Claims: ratings, rankings, toppers, counts of students, discounts, offers, free trials or demos, guarantees, seats left, "favourite", "certified".
-  if n ~ ('\y(number|no\.?)\s*1\y|#\s*1\y|\y[0-9]+\s*-?\s*stars?\y|\ystar[- ]rated\y|\y(top|highly|best|well|five|four|5|4|4\.[0-9])[- ]rated\y|\yrated\s+([0-9]|number|no\.?)|\yratings?\y|[★⭐]|\ytoppers?\y'
+  if n ~ ('\y(number|no\.?)\s*1\y|#\s*1\y|\y[0-9]+\s*-?\s*stars?\y|\ystar[- ]rated\y|\y(top|highly|best|well|five|four|5|4|4\.[0-9])[- ]rated\y|\yrated\s+([0-9]|number|no\.?)|\yratings?\y|' || U&'[\2605\2B50]' || '|\ytoppers?\y'
     || '|\ymost (popular|loved|trusted|preferred)\y|\yranked\y|\yguarantee[ds]?\y|\ypercent off\y|%\s*off\y|\y[0-9]+\s*%\s*(results?|success|pass)\y|\ydiscounts?\y|\yfree\s+(trial|trials|demo|demos|class|classes|session|sessions|lesson|lessons)\y'
     || '|\y(special|festive|limited|launch|diwali|exclusive|early[- ]bird|best)\s+offers?\y|\yoffers?\s+(valid|ends|till|until)\y|\ylimited\s+(seats|slots|period|time|batch|batches|offer)\y'
     || '|\yenrol+(ment)?\s+now\y|\yjoin now\y|\ybook now\y|\yhurry\y|\yin-demand\y|\yhigh demand\y|\ymarketing\y|\yfunnel\y|\ystudents love\y|\ytrusted by\y'
     || '|\y[0-9][0-9,]*\s*\+\s*(happy |satisfied )?(students|parents|families|kids|children|learners)\y|\y[0-9][0-9,]*\s+(happy|satisfied|trusted)\s+(students|parents|families|kids|children|learners)\y'
-    -- L5b: a bare count of learners or parents (client COUNT_CLAIM in src/coachpage/validate.ts, same alternative).
-    || '|(?<!\y(to|of|upto|max|maximum|under|below|than|or|and)\s+)(?<![-–/]\s*)\y[0-9][0-9,]*\s+(students|parents|families|kids|children|learners)\y(?!\s+(per|in each|in a|in one|a batch|each))'
+    -- L5b: a bare count of learners or parents (client COUNT_CLAIM in src/coachpage/validate.ts; U&'\2013' is the en dash).
+    || '|(?<!\y(to|of|upto|max|maximum|under|below|than|or|and)\s+)(?<![-' || U&'\2013' || '/]\s*)\y[0-9][0-9,]*\s+(students|parents|families|kids|children|learners)\y(?!\s+(per|in each|in a|in one|a batch|each))'
     || '|\y(taught|trained|coached|mentored)\s+(over\s+|more than\s+|about\s+)?[0-9]|\yonly\s+[0-9]+\s+(seats?|slots?|places?|spots?)\y|\y(seats?|slots?|spots?)\s+left\y'
     || '|\y(best|top)\s+(\w+\s+)?(coach|teacher|tutor|academy|trainer|institute)\y|\y(best|top)\s+(class|classes)\y|\yfavou?rites?\y|\y(first|top|number one|no\.? 1)\s+choice\y|\ycertified\y')
     then return jsonb_build_object('kind', 'claim'); end if;
 
-  -- Address: a landmark word after near/behind/opposite/above…, Hindi landmarks, house numbers, sectors, blocks, lanes and galis,
+  -- Address: a landmark word after near/behind/opposite/above..., Hindi landmarks, house numbers, sectors, blocks, lanes and galis,
   -- crosses and mains, named roads and buildings (capitalised, case-sensitive), PIN codes.
   if n ~ '\y(near|behind|beside|besides|opposite|opp\.?|next to|close to|in front of|above|below|across from)\s+((the|a|an)\s+)?(\S+\s+){0,3}(mall|temple|mandir|school|station|metro|market|park|church|masjid|mosque|gurudwara|road|chowk|circle|signal|hospital|clinic|bank|atm|college|lake|gate|tower|complex|bus stop|bus stand|petrol pump|cafe|restaurant|hotel|dhaba|shop|store|stores|sweets|bakery|medical|chemist|pharmacy|showroom|building|apartments?|theatre|cinema|hall|tree|statue|ground|garden|bridge|flyover|junction|post office|water tank|gym|salon|office)\y'
     or n ~ '\y[a-z]+\s+(ke|ki)\s+(paas|samne|saamne|peeche|pichhe|bagal)\y' or n ~ '\y([0-9]{2,}\s*/\s*[0-9]+|[0-9]+\s*/\s*[0-9]{2,})\y' or n ~ '#\s*[0-9]+' or n ~ '\y[a-z]-[0-9]{1,4}\y'
@@ -58,8 +59,8 @@ begin
 
   -- Learner names: whole word, optional possessive "s"; also with dotted or spaced single letters joined (A.a.r.a.v).
   sep := coach_private.name_separators(); k := coach_private.name_key(t); c := k;
-  for m in select x[1] from regexp_matches(k, '((?<![^' || sep || '])[^' || sep || '](?:[-._·[:space:]]+[^' || sep || '](?![^' || sep || '])){2,})', 'g') x loop
-    c := replace(c, m, regexp_replace(m, '[-._·[:space:]]+', '', 'g'));
+  for m in select x[1] from regexp_matches(k, '((?<![^' || sep || '])[^' || sep || '](?:[-._' || U&'\00B7' || '[:space:]]+[^' || sep || '](?![^' || sep || '])){2,})', 'g') x loop
+    c := replace(c, m, regexp_replace(m, '[-._' || U&'\00B7' || '[:space:]]+', '', 'g'));
   end loop;
   foreach tok in array coalesce(tokens, '{}'::text[]) loop
     tok := regexp_replace(tok, '([.*+?^${}()|\[\]\\])', '\\\1', 'g');
@@ -67,6 +68,11 @@ begin
   end loop;
   return null;
 end $$;
-
 revoke all on function coach_private.public_text_error(text, text[]) from public, anon, authenticated;
+-- SELF-CHECK (generated by src/coachpage/sqlSeal.mjs; re-run it after any edit of this file)
+do $chk$ begin
+  if (select md5(prosrc) from pg_proc where oid = 'coach_private.public_text_error(text, text[])'::regprocedure) is distinct from 'bbf6d3b799318a794802fa4e8839c08c' then
+    raise exception '202612141828_count_claims: body of coach_private.public_text_error differs from the reviewed file (transcription error); nothing applied';
+  end if;
+end $chk$;
 commit;
