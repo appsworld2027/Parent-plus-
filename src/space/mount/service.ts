@@ -21,8 +21,10 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const [roster, sessions] = await Promise.all([loadRoster(academy.id), loadScheduleOverview(academy.id, at.toISOString())]);
       const base = { profileName: coachName, batches: roster.batches, role };
       const [persona, ideas] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId)]);
-      const primary = (persona.persona ?? derivePersona(base)).primary;
-      return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata' };
+      const derived = persona.persona ?? derivePersona(base);
+      const primary = derived.primary;
+      return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
+        packOf: derived.batchExpertise };
     },
     savePlan: plan => savePlan(client, plan, 'approved'),
     markIdea: (id, state, date) => saveIdeaState(client, id, state, date),
