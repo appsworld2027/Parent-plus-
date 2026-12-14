@@ -83,3 +83,22 @@ export function packSafetyErrors(pack: AnyPack): string[] {
   pack.activities.forEach((a, i) => check(`activities[${i}] (${a.id})`, [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n '), a.ageBands, a.equipment));
   return errors;
 }
+
+// Pre-gate kit (age and equipment not yet known): fixed and fail closed. It is never derived from a pack's smallest template kit,
+// so apparatus (trampoline, beam, spotter, balls, cones) can never appear before the coach confirms age and equipment.
+// The one rule for Today, the studios, the planner and Try This (P125, via L1).
+export const SAFE_PRE_EQUIPMENT: readonly string[] = Object.freeze(['open floor space', 'mats']);
+const SAFE_PRE_WORDS = new Set(['open floor space', ...SATISFIES.mats]);
+export const withinSafePre = (equipment: string[]) => equipment.every(e => SAFE_PRE_WORDS.has(e.trim().toLowerCase()));
+const templateText = (t: AnyPack['sessionTemplates'][number]) => [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' \n ');
+const activityText = (a: AnyPack['activities'][number]) => [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n ');
+// What a coach may be shown before the gate: non-physical packs show everything; physical packs only content that needs no more
+// than the pre-gate kit and names no gated skill.
+export function preGateTemplates(pack: AnyPack): AnyPack['sessionTemplates'] {
+  if (!pack.physical) return pack.sessionTemplates;
+  return pack.sessionTemplates.filter(t => withinSafePre(t.equipment) && withinSafePre(t.materials) && gateActivity(pack.code, templateText(t), {}).allowed);
+}
+export function preGateActivities(pack: AnyPack): AnyPack['activities'] {
+  if (!pack.physical) return pack.activities;
+  return pack.activities.filter(a => withinSafePre(a.equipment) && gateActivity(pack.code, activityText(a), {}).allowed);
+}

@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPackCache } from '../../src/curriculum/loader';
 import { ALL_PACK_CODES, PACK_LOADERS, type AnyPack } from '../../src/curriculum/registry';
-import { gateActivity, packSafetyErrors, SAFETY_RULES } from '../../src/curriculum/packs/safety';
+import { gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from '../../src/curriculum/packs/safety';
 import { gymnastics } from '../../src/curriculum/packs/gymnastics';
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
@@ -69,5 +69,30 @@ describe('every physical pack’s own content already meets its strictest rules 
     const bad = clone(gymnastics) as AnyPack;
     const roll = bad.activities.find(a => /roll/i.test(a.title))!; roll.ageBands = ['3-5', '6-8'];
     expect(packSafetyErrors(bad).join(' ')).toMatch(/Rolls and landings.*age 5/);
+  });
+});
+
+describe('pre-gate kit is fixed and fails closed (P125 via L1: one rule for Today, studios, planner and Try This)', () => {
+  it('SAFE_PRE_EQUIPMENT is exactly open floor space and mats, whatever a pack’s smallest kit is', () => {
+    expect([...SAFE_PRE_EQUIPMENT]).toEqual(['open floor space', 'mats']);
+    expect(Object.isFrozen(SAFE_PRE_EQUIPMENT)).toBe(true);
+  });
+  it('apparatus is never inside the pre-gate kit; mat words count as mats', () => {
+    expect(withinSafePre(['open floor space', 'yoga mat'])).toBe(true);
+    for (const item of ['trampoline', 'low beam', 'spotter (second adult)', 'cones', 'soft ball']) expect(withinSafePre(['mats', item])).toBe(false);
+  });
+  it('a pack whose smallest template kit is apparatus offers no pre-gate template (fail closed)', () => {
+    const p = clone(gymnastics) as AnyPack;
+    p.sessionTemplates = p.sessionTemplates.map(t => ({ ...t, equipment: ['trampoline', 'spotter (second adult)'], materials: [] }));
+    expect(preGateTemplates(p)).toEqual([]);
+  });
+  it('in every physical pack the pre-gate set is not empty, uses only the fixed kit and names no gated skill', async () => {
+    for (const [code, p] of await all()) {
+      if (!p.physical) { expect(preGateTemplates(p)).toEqual(p.sessionTemplates); continue; }
+      const ts = preGateTemplates(p), as = preGateActivities(p);
+      expect(ts.length, `${code} templates`).toBeGreaterThan(0); expect(as.length, `${code} activities`).toBeGreaterThan(0);
+      for (const t of ts) { expect(withinSafePre(t.equipment)).toBe(true); expect(gateActivity(code, [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' '), {}).allowed).toBe(true); }
+      for (const a of as) { expect(withinSafePre(a.equipment)).toBe(true); expect(gateActivity(code, [a.title, a.objective, ...a.steps, a.easier, a.harder].join(' '), {}).allowed).toBe(true); }
+    }
   });
 });

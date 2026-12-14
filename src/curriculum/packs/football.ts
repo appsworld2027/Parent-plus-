@@ -18,6 +18,12 @@ export const football: AnyPack = {
     roadmapTitle: 'A month of football awaits.', monthTheme: 'teamwork',
   },
   sessionTemplates: [
+    template({ id: 'fb-ready-moves', title: 'Ready, steady, move', objective: 'Build quick feet, balance and awareness of space before any ball work.', ageBands: A, equipment: ['open floor space'],
+      stages: [stage('warmup', 'Moving warm-up', 1, 'Walk, then skip and side-step around the space, coach watching each child.'),
+        stage('main', 'Quick feet', 3, 'Toe taps on the spot, side steps left and right, and small quick steps in place.'),
+        stage('explore', 'Find the space', 2, 'Children walk or jog and stop in an empty space when the coach calls.'),
+        stage('close', 'Cool down and team talk', 1, 'Slow walk, gentle stretches and one thing each child enjoyed.')],
+      materials: ['open floor space'], observe: ['coordination', 'balance', 'listening to instructions'] }),
     template({ id: 'fb-ball-control', title: 'Ball control', objective: 'Keep the ball close using gentle touches with both feet.', ageBands: A, equipment: KIT,
       stages: [stage('warmup', 'Jog and stretch', 1, 'Easy jogging around the space, then leg swings and ankle circles.'),
         stage('main', 'Little touches', 3, 'Each child taps the ball forward with the inside of the foot, keeping it within a step.', 'Coach walks beside each child and points out soft touches.'),
@@ -56,6 +62,8 @@ export const football: AnyPack = {
       materials: ['flat markers', 'cones', 'soft ball'], observe: ['coordination', 'balance', 'effort'] }),
   ],
   activities: [
+    activity('fb-a-find-space', 'Find the space', 5, 'Move with care and spot an empty space.', ['Clear the floor.'], ['Children walk around the space.', 'On the call, everyone stops in an empty spot with arms out.'], 'Walk slowly.', 'Jog, then stop on one foot.', A, ['open floor space'], true),
+    activity('fb-a-ready-stance', 'Ready stance', 5, 'Hold a balanced ready position and move on a signal.', ['Clear the floor.'], ['Children stand with knees soft and weight on the balls of the feet.', 'Coach points left or right; children side-step that way and return.'], 'Coach calls the direction slowly.', 'Coach points faster.', A, ['open floor space'], true),
     activity('fb-a-dribble', 'Dribbling challenge', 10, 'Dribble around cones while keeping the ball close.', ['Set a line of wide-spaced cones.', 'One soft ball per child.'], ['Children dribble in and out of the cones at their own pace.', 'Coach counts how many cones each child passes with the ball close.'], 'Walk the ball through with wider gaps.', 'Use only the weaker foot, or add a turn at the last cone.', A, KIT, true),
     activity('fb-a-treasure', 'Treasure guards', 10, 'Protect the ball by keeping the body between ball and partner.', ['Mark a small square with cones.'], ['Each child keeps a foot on the ball and turns slowly to shield it while the coach walks around.'], 'Shield a still ball.', 'Shield while slowly moving the ball.', OLDER, KIT, true),
     activity('fb-a-red-light', 'Red light, green light', 5, 'Start and stop the ball on a signal.', ['Clear space and one ball each.'], ['Green: dribble. Amber: slow dribble. Red: stop the ball under the sole.'], 'Only green and red.', 'Add blue: turn and dribble the other way.', A, KIT, true),

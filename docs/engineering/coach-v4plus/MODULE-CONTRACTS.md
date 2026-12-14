@@ -189,7 +189,9 @@ peekPack(code: string): AnyPack | undefined                 // already loaded th
 // Strictest rule wins: physical if the manifest or the pack says so; the supervision, age-band and equipment guard then applies.
 // New (W5, src/curriculum/packs/safety.ts): prototype SAFETY table; at load packSafetyErrors(pack) must be empty.
 gateActivity(code, text, { specialisation?, youngestAge?, equipment? }): { allowed; minAge; requires; rules; alternative?; reason? }
-// Consumers to wire (module 11 planner, module 12 Try This): gate coach-facing activities and plans before age and equipment are known.
+SAFE_PRE_EQUIPMENT = ['open floor space', 'mats']                // fixed pre-gate kit, fail closed; never a pack's smallest kit
+withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pack)   // what may show before age and equipment are known
+// Consumers to wire (L1 Today, L2 studios, L4 planner and Try This, after this PR): use these exports, not local copies.
 // AnyPackCode = PackCode + the nine later codes until the wiring step widens PackCode (types.ts); then AnyPack is ExpertisePack.
 ```
 4. **Consumers ("Who can use this engine", founder table)**

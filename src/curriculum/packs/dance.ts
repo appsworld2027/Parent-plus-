@@ -17,6 +17,12 @@ export const dance: AnyPack = {
     roadmapTitle: 'A month of rhythm awaits.', monthTheme: 'rhythm',
   },
   sessionTemplates: [
+    template({ id: 'da-beat-clap', title: 'Clap the beat', objective: 'Feel a steady beat with claps and small steps, no music needed.', ageBands: A, equipment: ['open floor space'],
+      stages: [stage('warmup', 'Name and clap', 1, 'Each child says their name with a clap; the group claps it back.'),
+        stage('main', 'Clap and step', 3, 'Coach claps a steady count of eight; children clap, then step on the spot in time.'),
+        stage('explore', 'Copy the leader', 2, 'A child claps a short pattern and the group copies it.'),
+        stage('close', 'Calm breathing', 1, 'Stand still, breathe in for four counts and out for four.')],
+      materials: ['open floor space'], observe: ['rhythm', 'listening', 'coordination'] }),
     template({ id: 'da-movement-expression', title: 'Movement and expression', objective: 'Show a feeling through face, arms and steps.', ageBands: A, equipment: [...FLOOR, 'feeling picture cards'],
       stages: [stage('warmup', 'Wake up the body', 1, 'March on the spot, roll shoulders, circle wrists and ankles slowly.', 'Coach checks every child has space around them.'),
         stage('main', 'Feelings in motion', 3, 'Coach calls a feeling (happy, sleepy, brave); children show it with arms and face.', 'Add simple steps that match each feeling.'),
