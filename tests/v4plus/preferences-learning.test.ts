@@ -3,7 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { getPack } from '../../src/curriculum';
 import { markIdea, type IdeaHistory } from '../../src/teaching';
-import { preferenceScore, rankByPreference, PREFERENCE_WEIGHTS, DISMISS_HIDE_DAYS } from '../../src/experience/preferences';
+import { preferenceScore, rankByPreference } from '../../src/experience';
+import { PREFERENCE_WEIGHTS, DISMISS_HIDE_DAYS } from '../../src/experience/preferences';
 
 const drawing = getPack('drawing');
 const ids = drawing.activities.slice(0, 5).map(a => a.id);
