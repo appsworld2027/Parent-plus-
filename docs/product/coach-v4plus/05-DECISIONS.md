@@ -48,3 +48,10 @@ Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the re
 | D-V4P-L6-05 | 14 Dec 2026 | Trial class concept (6.05) | **A: 30 min (45 for a physical pack) from roadmap week 1's first template; a physical pack without age band and equipment shows only warm-up, observation and "Supervise closely" (D-V4P-06)** · B: full plan for every pack | PROVISIONAL (P131, L6) |
 
 Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP contract, A8) until the founder decides.
+
+## Founder decisions, 14 Dec 2026 (chat, to P125)
+- **D-V4P-03 decided:** the coach's public page gets a readable web address and may be indexed by search engines (published snapshot only; drafts never indexed). Supersedes the "unlisted + noindex" safe default.
+- **D-V4P-13 decided:** coaches may use their own real photos on public posters and cards; children's photos are never allowed on public assets (the coach confirms "no children in this photo" on upload; illustrations remain the default).
+- **Sessions:** open more parallel AI sessions, beyond 15 if useful (supersedes the 10-session limit for the V4+ build).
+- **CI:** founder authorised a small PR to `.github/workflows/**` to fix the `lab` check on v4plus PRs and run `testing/v4plus/e2e` in CI.
+- **Test DB:** apply V4+ candidates to parentplus-dev after checkpoint and read-back (fictional data only).
