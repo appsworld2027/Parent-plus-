@@ -1,10 +1,18 @@
 // In-app typed event bus (ARCHITECTURE.md section 14). Invalidates cached context; no new infrastructure.
-export const EVENT_TYPES = ['BatchCreated', 'SessionTaught', 'PagePublished', 'PersonaChanged'] as const;
+// Payloads carry ids and version numbers only, never names or text (MODULE-CONTRACTS.md section 3.2).
+export const EVENT_TYPES = ['BatchCreated', 'SessionTaught', 'PagePublished', 'PersonaChanged',
+  'RosterChanged', 'RoadmapApproved', 'PlanApproved', 'FeedbackApproved', 'CurriculumUpdateAccepted'] as const;
 export type ExperienceEvent =
   | { type: 'BatchCreated'; batchId: string }
   | { type: 'SessionTaught'; sessionId: string; batchId: string }
   | { type: 'PagePublished' }
-  | { type: 'PersonaChanged' };
+  | { type: 'PersonaChanged' }
+  // W2.11 contract types (producers: 5 Student Management, 11 Session Planning, 14 Feedback).
+  | { type: 'RosterChanged'; batchId?: string }
+  | { type: 'RoadmapApproved'; batchId: string; curriculumVersion: number; pathVersion: number }
+  | { type: 'PlanApproved'; sessionId: string; version: number }
+  | { type: 'FeedbackApproved'; observationId: string; studentId: string }
+  | { type: 'CurriculumUpdateAccepted'; batchId: string; from: number; to: number };
 type Of<T extends ExperienceEvent['type']> = Extract<ExperienceEvent, { type: T }>;
 
 export function createEventBus() {
