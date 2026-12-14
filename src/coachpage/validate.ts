@@ -69,11 +69,15 @@ const phoneLike = (n: string) => digitRuns(n).some(g => { const j = g.join(''); 
 
 const CONTACT: RegExp[] = [/@/, /\b(ig|insta|instagram|fb|facebook|youtube|yt|telegram|telegrm|whatsapp|whats app|whatsap|watsapp|snapchat|gmail|yahoo|outlook|hotmail|rediff|rediffmail|zoho|proton|protonmail|icloud|the gram)\b/,
   /\b(on|via)\s+signal\b|\bsignal\s+(app|me|id)\b/, /\bdiscord\b(?!-)/, /\bsnap\s+\S*[_.0-9]/, /\b[a-z]+_[a-z0-9]/, /www\.|https?:|\b(wa|t)\.me\b|\.(com|in|org|net|co|io|me)\b/, /\b[a-z]\s+[a-z]\s+[a-z]\s+[a-z]\b/, /\bdot\s+(com|in|org|net|co|io|me)\b/];
+// Must equal the count alternative in coach_private.public_text_error (supabase/candidates/202612141828_count_claims.sql).
+export const COUNT_CLAIM = '(?<!\\b(to|of|upto|max|maximum|under|below|than|or|and)\\s+)(?<![-–/]\\s*)\\b[0-9][0-9,]*\\s+(students|parents|families|kids|children|learners)\\b(?!\\s+(per|in each|in a|in one|a batch|each))';
 const CLAIM = new RegExp(['\\b(number|no\\.?)\\s*1\\b', '#\\s*1\\b', '\\b[0-9]+\\s*-?\\s*stars?\\b', '\\bstar[- ]rated\\b', '\\b(top|highly|best|well|five|four|5|4|4\\.[0-9])[- ]rated\\b', '\\brated\\s+([0-9]|number|no\\.?)', '\\bratings?\\b', '[★⭐]', '\\btoppers?\\b',
   '\\bmost (popular|loved|trusted|preferred)\\b', '\\branked\\b', '\\bguarantee[ds]?\\b', '\\bpercent off\\b', '%\\s*off\\b', '\\b[0-9]+\\s*%\\s*(results?|success|pass)\\b', '\\bdiscounts?\\b', '\\bfree\\s+(trial|trials|demo|demos|class|classes|session|sessions|lesson|lessons)\\b',
   '\\b(special|festive|limited|launch|diwali|exclusive|early[- ]bird|best)\\s+offers?\\b', '\\boffers?\\s+(valid|ends|till|until)\\b', '\\blimited\\s+(seats|slots|period|time|batch|batches|offer)\\b',
   '\\benrol+(ment)?\\s+now\\b', '\\bjoin now\\b', '\\bbook now\\b', '\\bhurry\\b', '\\bin-demand\\b', '\\bhigh demand\\b', '\\bmarketing\\b', '\\bfunnel\\b', '\\bstudents love\\b', '\\btrusted by\\b',
   '\\b[0-9][0-9,]*\\s*\\+\\s*(happy |satisfied )?(students|parents|families|kids|children|learners)\\b', '\\b[0-9][0-9,]*\\s+(happy|satisfied|trusted)\\s+(students|parents|families|kids|children|learners)\\b',
+  // L5b (W3.1): a bare count of learners or parents ("25 students", "five kids"); group sizes and age ranges ("up to 6 children", "4 to 7 kids", "6 children per batch") pass.
+  COUNT_CLAIM,
   '\\b(taught|trained|coached|mentored)\\s+(over\\s+|more than\\s+|about\\s+)?[0-9]', '\\bonly\\s+[0-9]+\\s+(seats?|slots?|places?|spots?)\\b', '\\b(seats?|slots?|spots?)\\s+left\\b',
   '\\b(best|top)\\s+(\\w+\\s+)?(coach|teacher|tutor|academy|trainer|institute)\\b', '\\b(best|top)\\s+(class|classes)\\b', '\\bfavou?rites?\\b', '\\b(first|top|number one|no\\.? 1)\\s+choice\\b', '\\bcertified\\b'].join('|'));
 const PLACES = 'mall|temple|mandir|school|station|metro|market|park|church|masjid|mosque|gurudwara|road|chowk|circle|signal|hospital|clinic|bank|atm|college|lake|gate|tower|complex|bus stop|bus stand|petrol pump|cafe|restaurant|hotel|dhaba|shop|store|stores|sweets|bakery|medical|chemist|pharmacy|showroom|building|apartments?|theatre|cinema|hall|tree|statue|ground|garden|bridge|flyover|junction|post office|water tank|gym|salon|office';

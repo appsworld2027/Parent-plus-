@@ -54,6 +54,8 @@ export const BLOCKED: [string, Kind][] = [
   ['98765 43S1O', 'contact'], ['watsapp me', 'contact'], ['ping me on telegrm', 'contact'], ['message me on signal', 'contact'], ['discord ananya', 'contact'], ['ananya at proton', 'contact'],
   ['PIN 560-038', 'address'], ['sec 21', 'address'], ['Blk C', 'address'], ['Lane 5', 'address'], ['Gali no 3', 'address'], ['above HDFC bank', 'address'],
   ['Taught 500 students', 'claim'], ['Only 3 seats left', 'claim'], ['Free demo class', 'claim'],
+  // L5b (W3.1): bare counts of learners or parents (L9 gap): a number, in digits or words, before students/kids/children/parents/families/learners.
+  ['25 students learn with me', 'claim'], ['five kids in every class so far', 'claim'], ['Over 40 children taught clay', 'claim'], ['1,200 parents chose us', 'claim'],
   // P126 round 3 (HIGH): invisible characters, marks, Cherokee and small capitals inside a name.
   ['Kab\ufe0fir made a pot', 'child'], ['Kab\u{e0020}ir made a pot', 'child'], ['Kab\u180bir made a pot', 'child'], ['Kab\u3164ir made a pot', 'child'],
   ['Kab\u093cir made a pot', 'child'], ['Kab\u064bir made a pot', 'child'], ['\u13e6abir made a pot', 'child'], ['\u1d0b\u1d00\u0299\u026a\u0280 made a pot', 'child'],
@@ -91,6 +93,8 @@ export function mixedCorpus(): string[] {
   return out;
 }
 export const ALLOWED: string[] = [
+  // L5b: group sizes and age ranges are not counts of learners.
+  'Groups of 6 children', '6 children per batch', 'Ages 4 to 7 kids', 'For 5-7 children, small batches', 'Up to 8 students in a batch',
   'Weekend clay classes for young children, taught my way.',
   'Ages 4 to 7, 2 classes a week',
   'Fee from 1,500 a month',
