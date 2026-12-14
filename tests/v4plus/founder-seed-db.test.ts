@@ -3,6 +3,8 @@
 // Proves: the seed runs end to end through the app's own write paths; it is idempotent (a second run adds no rows); every row is
 // owned by the right coach; no cross-academy rows; no phone, e-mail or address text in seeded free text; prefs.space is true for
 // exactly the 7 founder accounts; a missing account stops the whole seed; the README rollback removes the seeded rows only.
+// P126 review of #472 (P125, 14 Dec): data the founder made before the seed (an academy with its own batch, child, enrolment and
+// class; a persona with their own look and space choice) survives the seed and the rollback, and keeps its name and look.
 import { readFileSync, readdirSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +17,8 @@ const ROLLBACK = README.split('```sql')[1]?.split('```')[0] ?? '';
 const EMAILS = ['drawing_1', 'gymnastic', 'skates', 'music', 'dance', 'phonetics', 'karate'].map(k => `test_ankit_${k}@test.com`);
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const BYSTANDER = id(99);
+const [OWN_ACADEMY, OWN_BATCH, OWN_KID, OWN_CLASS] = [91, 92, 93, 94].map(id);
+const DRAWING = id(1), PHONETICS = id(6), KARATE = id(7);
 // Applied on parentplus-dev (same list as tests/attendance-rls-set-form-chain-db.test.ts) plus the money and cleanup candidates
 // the seed's fee calls and the rollback rely on, and the V4+ persona candidate (prerequisite named in the seed header).
 const CANDIDATES = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611270026_class_announcements', '202611280030_web_push',
@@ -48,15 +52,26 @@ beforeAll(async () => {
   await db.query(`insert into auth.users(id,email,email_confirmed_at,is_anonymous) values ($1,'bystander@example.test',now(),false)`, [BYSTANDER]);
   await db.query(`insert into public.academies(owner_id,name) values ($1,'Fictional Bystander')`, [BYSTANDER]);
   await db.query(`insert into public.coach_persona(user_id,prefs) values ($1,'{"space":false}')`, [BYSTANDER]);
+  // Founder data from before the seed: the drawing coach already has an academy with a batch, a child, an enrolment and a class;
+  // the phonetics coach already chose a look and switched the space on; the karate coach has a persona row without the space.
+  await db.query(`insert into public.academies(id,owner_id,name) values ($1,$2,'Founder Own Studio')`, [OWN_ACADEMY, DRAWING]);
+  await db.query(`insert into public.batches(id,academy_id,name,room) values ($1,$2,'Founder Sketch Club','Home studio')`, [OWN_BATCH, OWN_ACADEMY]);
+  await db.query(`insert into public.students(id,academy_id,name) values ($1,$2,'Founderkid')`, [OWN_KID, OWN_ACADEMY]);
+  await db.query(`insert into public.enrolments(academy_id,student_id,batch_id,starts_on) values ($1,$2,$3,'2026-11-01')`, [OWN_ACADEMY, OWN_KID, OWN_BATCH]);
+  await db.query(`insert into public.class_sessions(id,academy_id,batch_id,starts_at,ends_at) values ($1,$2,$3,now()+interval '3 days',now()+interval '3 days 1 hour')`, [OWN_CLASS, OWN_ACADEMY, OWN_BATCH]);
+  await db.query(`insert into public.coach_persona(user_id,display_name,theme_key,prefs) values ($1,'Own look','mint','{"space":true,"primary":"phonetics"}')`, [PHONETICS]);
+  await db.query(`insert into public.coach_persona(user_id,display_name,prefs) values ($1,'Karate own','{"primary":"general"}')`, [KARATE]);
 }, 180_000);
 afterAll(async () => { await db?.close(); });
 
 describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)', () => {
   let first: Record<string, number>;
+  let baseline: Record<string, number>;
 
   it('stops and writes nothing when one of the 7 accounts is missing', async () => {
     await db.exec(`update auth.users set email='renamed@example.test' where id='${id(7)}'`);
     const before = await counts();
+    baseline = before;
     await expect(db.exec(SEED)).rejects.toThrow(/test_ankit_karate@test.com/);
     await db.exec('rollback; reset role');
     expect(await counts()).toEqual(before);
@@ -68,8 +83,8 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     first = await counts();
     const rows = await q<{ email: string; batches: number; students: number; past: number; future: number; marked: number; obs: number; inv: number; paid: number; overdue: number }>(`
       select u.email,
-        (select count(*)::int from public.batches b where b.academy_id=a.id) batches,
-        (select count(*)::int from public.students s where s.academy_id=a.id) students,
+        (select count(*)::int from public.batches b where b.academy_id=a.id and b.id<>$2) batches,
+        (select count(*)::int from public.students s where s.academy_id=a.id and s.id<>$3) students,
         (select count(*)::int from public.class_sessions c where c.academy_id=a.id and c.ends_at<=now()) past,
         (select count(*)::int from public.class_sessions c where c.academy_id=a.id and c.starts_at>now()) future,
         (select count(*)::int from public.class_sessions c where c.academy_id=a.id and c.attendance_revision>0) marked,
@@ -77,7 +92,7 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
         (select count(*)::int from public.fee_invoices f where f.academy_id=a.id) inv,
         (select count(*)::int from public.fee_invoice_balances f where f.academy_id=a.id and f.balance_paise=0) paid,
         (select count(*)::int from public.fee_invoice_balances f join public.fee_invoices i on i.id=f.id where i.academy_id=a.id and f.balance_paise>0 and i.due_on<current_date) overdue
-      from auth.users u join public.academies a on a.owner_id=u.id where u.id<>$1 order by u.email`, [BYSTANDER]);
+      from auth.users u join public.academies a on a.owner_id=u.id where u.id<>$1 order by u.email`, [BYSTANDER, OWN_BATCH, OWN_KID]);
     expect(rows).toHaveLength(7);
     for (const r of rows) {
       expect(r.batches, r.email).toBeGreaterThanOrEqual(2);
@@ -122,11 +137,21 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     expect(by['test_ankit_gymnastic@test.com']).toMatchObject({ style: 'male', type: 'independent', primary: 'gymnastics' });
     expect(by['test_ankit_skates@test.com']).toMatchObject({ style: 'male', type: 'academy_owner', primary: 'general' });
     expect(by['test_ankit_music@test.com']).toMatchObject({ style: 'female', type: 'home_tutor', primary: 'music' });
-    expect(by['test_ankit_phonetics@test.com']).toMatchObject({ style: 'female', type: 'home_tutor', primary: 'phonetics' });
-    expect(by['test_ankit_karate@test.com']).toMatchObject({ style: 'male', type: 'academy_owner', primary: 'general' });
+    // A coach who already had a persona keeps their own look; only the space switch is added (when it was not set).
+    expect(by['test_ankit_phonetics@test.com']).toMatchObject({ style: null, theme: 'mint', primary: 'phonetics' });
+    expect(by['test_ankit_karate@test.com']).toMatchObject({ style: null, primary: 'general' });
+    expect((await q(`select display_name, prefs from public.coach_persona where user_id=$1`, [PHONETICS]))[0]).toEqual({ display_name: 'Own look', prefs: { space: true, primary: 'phonetics' } });
+    expect((await q(`select display_name, prefs from public.coach_persona where user_id=$1`, [KARATE]))[0]).toEqual({ display_name: 'Karate own', prefs: { primary: 'general', space: true, seededSpace: true } });
     expect(by['test_ankit_drawing_1@test.com']).toMatchObject({ style: 'female', type: 'independent', primary: 'drawing' });
     expect(by['test_ankit_dance@test.com']).toMatchObject({ style: 'female', type: 'independent', primary: 'dance' });
     expect((await q(`select prefs from public.coach_persona where user_id=$1`, [BYSTANDER]))[0]).toEqual({ prefs: { space: false } });
+  });
+
+  it('keeps an existing academy, its name and its own batch, child, enrolment and class', async () => {
+    expect(await q(`select id, name from public.academies where owner_id=$1`, [DRAWING])).toEqual([{ id: OWN_ACADEMY, name: 'Founder Own Studio' }]);
+    expect(await n(`select count(*)::int n from public.batches where id=$1 and name='Founder Sketch Club'`, [OWN_BATCH])).toBe(1);
+    expect(await n(`select count(*)::int n from public.enrolments where student_id=$1 and starts_on='2026-11-01'`, [OWN_KID])).toBe(1);
+    expect(await n(`select count(*)::int n from public.class_sessions where id=$1`, [OWN_CLASS])).toBe(1);
   });
 
   it('owns every row by the right coach and leaves no cross-academy rows', async () => {
@@ -142,7 +167,7 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     expect(await n(`select count(*)::int n from public.fee_payments f join public.academies a on a.id=f.academy_id where f.recorded_by is distinct from a.owner_id`)).toBe(0);
     // Ids are derived from the owning coach, so each seeded batch id is reproducible from its academy owner.
     expect(await n(`select count(*)::int n from public.batches b join public.academies a on a.id=b.academy_id where a.owner_id<>$1
-      and b.id not in (select md5(a.owner_id::text||':batch:'||k)::uuid from unnest(array['art','maths','english','floor','tumble','begin','speed','weekend','keys','vocal','bolly','yoga','contemp','start','read','white','yellow','self']) k)`, [BYSTANDER])).toBe(0);
+      and b.id<>$2 and b.id not in (select md5(a.owner_id::text||':batch:'||k)::uuid from unnest(array['art','maths','english','floor','tumble','begin','speed','weekend','keys','vocal','bolly','yoga','contemp','start','read','white','yellow','self']) k)`, [BYSTANDER, OWN_BATCH])).toBe(0);
   });
 
   it('stores no phone, e-mail or address text in seeded free text, and no guardian contact', async () => {
@@ -157,12 +182,25 @@ describe('founder test accounts seed (testing/v4plus/seed/founder-accounts.sql)'
     expect(await n(`select count(*)::int n from public.student_contacts`)).toBe(0);
   });
 
-  it('the README rollback removes the seeded rows of the 7 coaches only', async () => {
+  it('the README rollback removes only the rows the seed made, and only the space switch the seed set', async () => {
     expect(ROLLBACK).toContain('delete from public.fee_payments');
     await db.exec(ROLLBACK);
     await db.exec('reset role');
-    for (const t of SEEDED_TABLES) expect(await n(`select count(*)::int n from public.${t}`), t).toBe(0);
-    expect(await n(`select count(*)::int n from public.coach_persona where prefs ? 'space' and user_id<>$1`, [BYSTANDER])).toBe(0);
+    // Back to exactly the pre-seed rows (the founder's own batch, child, enrolment and class survive). Academies and
+    // coach_persona rows stay (only the seed's space switch is removed), so those are checked separately below.
+    const after = await counts();
+    for (const t of SEEDED_TABLES) expect(after[t], t).toBe(baseline[t]);
+    // Academies (and the profile name) are kept: the coach may have made theirs before or after the seed.
+    expect(after.academies).toBe(first.academies);
+    expect(await n(`select count(*)::int n from public.batches where id=$1`, [OWN_BATCH])).toBe(1);
+    expect(await n(`select count(*)::int n from public.students where id=$1`, [OWN_KID])).toBe(1);
+    expect(await n(`select count(*)::int n from public.enrolments where student_id=$1`, [OWN_KID])).toBe(1);
+    expect(await n(`select count(*)::int n from public.class_sessions where id=$1`, [OWN_CLASS])).toBe(1);
+    expect(await n(`select count(*)::int n from public.academies where id=$1 and name='Founder Own Studio'`, [OWN_ACADEMY])).toBe(1);
+    // The founder's own space choice stays; the seed's is gone, marker included.
+    expect((await q(`select prefs from public.coach_persona where user_id=$1`, [PHONETICS]))[0]).toEqual({ prefs: { space: true, primary: 'phonetics' } });
+    expect((await q(`select prefs from public.coach_persona where user_id=$1`, [KARATE]))[0]).toEqual({ prefs: { primary: 'general' } });
+    expect(await n(`select count(*)::int n from public.coach_persona where (prefs ? 'space' or prefs ? 'seededSpace') and user_id not in ($1,$2)`, [BYSTANDER, PHONETICS])).toBe(0);
     expect(await n(`select count(*)::int n from public.academies where owner_id=$1`, [BYSTANDER])).toBe(1);
     expect((await q(`select prefs from public.coach_persona where user_id=$1`, [BYSTANDER]))[0]).toEqual({ prefs: { space: false } });
   });

@@ -23,31 +23,55 @@ Every account has: 2 or 3 classes with a weekly timetable, ages in the class nam
 
 What it writes directly (not through an app function), each limited to the seeded coach: the start date of the seeded children's enrolments is moved back before the first seeded class (the app enrols a child "today"), and `coach_persona.prefs.space = true` (the app's save function does not allow that key on purpose).
 
-## Rollback (removes the seeded rows of these 7 coaches' academies only)
-Keeps the 7 accounts, their academies and profiles. Invoices cannot normally be deleted, so this uses the dev-only cleanup gate (service-role claim plus the transaction-local `parentplus.qa_cleanup` flag, candidate 202612070100, applied on parentplus-dev). Run as the postgres role, as one batch:
+## What the seed leaves alone
+- **An academy the founder already made keeps its own name** (the seed adds its classes to that academy; the "academy" names in the table are used only for a new academy).
+- **A look the founder already chose is kept**: the seeded persona (name, avatar, colour, subject, coach type) is applied only to a coach who has no persona yet. Such a coach's look, coach type and "returning" setting come from their own choices, not from the table above.
+- **The founder's own space choice is kept**: the space switch is set only when the coach has not set it; the seed marks what it set (`prefs.seededSpace`).
+- Batches, children, enrolments, classes, notes and fees the founder made are never changed.
+
+## Rollback (removes only the rows the seed made, and only the space switch the seed set)
+Every seeded row has an id made from its coach's user id (`md5(user_id || ':' || key)`), so the rollback finds exactly those rows: the 18 seeded batches (and everything inside them: classes, attendance and its history, enrolments, notes and invoices on those enrolments, payments on those invoices), the seeded children (whose id matches their own name), the seeded notes and invoices. The founder's own rows, the accounts, academies, profiles and persona looks stay. Invoices cannot normally be deleted, so this uses the dev-only cleanup gate (service-role claim plus the transaction-local `parentplus.qa_cleanup` flag, candidate 202612070100, applied on parentplus-dev). Run as the postgres role, as one batch:
 
 ```sql
 begin;
 select set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.jwt.claim.role', 'service_role', true),
        set_config('parentplus.qa_cleanup', 'on', true);
-create temp table seed_academies on commit drop as
-  select a.id from public.academies a join auth.users u on u.id = a.owner_id
+create temp table seed_owner on commit drop as
+  select u.id as user_id, a.id as academy_id from auth.users u join public.academies a on a.owner_id = u.id
   where lower(u.email) in ('test_ankit_drawing_1@test.com','test_ankit_gymnastic@test.com','test_ankit_skates@test.com','test_ankit_music@test.com',
     'test_ankit_dance@test.com','test_ankit_phonetics@test.com','test_ankit_karate@test.com');
-delete from public.fee_payments where academy_id in (select id from seed_academies);
-delete from public.fee_invoices where academy_id in (select id from seed_academies);
-delete from public.observation_recipients where academy_id in (select id from seed_academies);
-delete from public.observation_versions where academy_id in (select id from seed_academies);
-delete from public.observations where academy_id in (select id from seed_academies);
-delete from public.attendance_history where academy_id in (select id from seed_academies);
-delete from public.attendance where academy_id in (select id from seed_academies);
-delete from public.class_sessions where academy_id in (select id from seed_academies);
-delete from public.enrolments where academy_id in (select id from seed_academies);
-delete from public.student_contacts where academy_id in (select id from seed_academies);
-delete from public.students where academy_id in (select id from seed_academies);
-delete from public.batches where academy_id in (select id from seed_academies);
-update public.coach_persona set prefs = prefs - 'space' where user_id in (select owner_id from public.academies where id in (select id from seed_academies));
+create temp table seed_batch on commit drop as
+  select b.id from public.batches b join seed_owner o on o.academy_id = b.academy_id
+  where b.id in (select md5(o.user_id::text || ':batch:' || k)::uuid from unnest(array['art','maths','english','floor','tumble','begin','speed','weekend',
+    'keys','vocal','bolly','yoga','contemp','start','read','white','yellow','self']) k);
+create temp table seed_student on commit drop as
+  select s.id from public.students s join seed_owner o on o.academy_id = s.academy_id where s.id = md5(o.user_id::text || ':student:' || s.name)::uuid;
+create temp table seed_enrolment on commit drop as
+  select e.id from public.enrolments e where e.batch_id in (select id from seed_batch) or e.student_id in (select id from seed_student);
+create temp table seed_session on commit drop as select cs.id from public.class_sessions cs where cs.batch_id in (select id from seed_batch);
+create temp table seed_invoice on commit drop as
+  select f.id from public.fee_invoices f join seed_owner o on o.academy_id = f.academy_id
+  where f.enrolment_id in (select id from seed_enrolment) or f.id in (select md5(o.user_id::text || ':invoice:' || i)::uuid from generate_series(1, 3) i);
+create temp table seed_note on commit drop as
+  select ob.id from public.observations ob join seed_owner o on o.academy_id = ob.academy_id
+  where ob.batch_id in (select id from seed_batch) or ob.session_id in (select id from seed_session)
+     or ob.id in (select md5(o.user_id::text || ':obs:' || i)::uuid from generate_series(1, 3) i)
+     or ob.id in (select r.observation_id from public.observation_recipients r where r.student_id in (select id from seed_student));
+delete from public.fee_payments where invoice_id in (select id from seed_invoice);
+delete from public.fee_invoices where id in (select id from seed_invoice);
+delete from public.observation_recipients where observation_id in (select id from seed_note);
+delete from public.observation_versions where observation_id in (select id from seed_note);
+delete from public.observations where id in (select id from seed_note);
+delete from public.attendance_history where session_id in (select id from seed_session) or student_id in (select id from seed_student);
+delete from public.attendance where session_id in (select id from seed_session) or student_id in (select id from seed_student);
+delete from public.class_sessions where id in (select id from seed_session);
+delete from public.enrolments where id in (select id from seed_enrolment);
+delete from public.student_contacts where student_id in (select id from seed_student);
+delete from public.students where id in (select id from seed_student);
+delete from public.batches where id in (select id from seed_batch);
+update public.coach_persona set prefs = prefs - 'space' - 'seededSpace'
+  where user_id in (select user_id from seed_owner) and prefs->'seededSpace' = 'true'::jsonb;
 commit;
 ```
 
-If a delete fails because another table points at these rows (for example a parent link made while testing), the whole rollback is undone; remove that row first or ask the orchestrator.
+If a delete fails because another table points at these rows (for example a parent link made while testing), the whole rollback is undone and nothing changes; remove that row first or ask the orchestrator.

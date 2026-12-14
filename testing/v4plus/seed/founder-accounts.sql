@@ -9,13 +9,16 @@
 -- Three direct writes as the postgres role, each scoped to the seeded coach's own academy or row (no app write path exists):
 --   (1) enrolments.starts_on / created_at are moved back to before the first seeded class (save_student enrols "today", so past
 --       attendance would otherwise be refused); only the seeded students' enrolments in the seeded batches;
---   (2) coach_persona.prefs.space = true (coach_persona_save refuses the 'space' key by design), these 7 users only;
+--   (2) coach_persona.prefs.space = true plus the marker seededSpace = true (coach_persona_save refuses both keys by design),
+--       these 7 users only, and only when the coach has not set 'space' themself;
 --   (3) none other.
 -- Not seeded (no app write path yet, or out of scope): equipment per venue (not stored anywhere yet; the venue text says it),
 --   UPI settings (a UPI id looks like an e-mail address), parent links and families, staff.
 -- Packs: skating and karate have no pack yet, so those coaches use 'general' (lane L7 is adding skating and martial-arts packs).
 --
 -- Prerequisite: the V4+ candidate supabase/candidates/202612131800_coach_persona.sql is applied (coach_persona, coach_persona_save).
+-- Existing founder data is kept: an existing academy keeps its own name; a coach who already has a persona keeps their look
+-- (the seeded persona is applied only to coaches with no persona row yet); founder-made batches, children and classes are untouched.
 -- All 7 accounts must exist in auth.users; if any is missing the whole seed stops and changes nothing.
 -- Run as the postgres role (Supabase SQL editor or execute_sql), as ONE statement batch. Rollback: testing/v4plus/seed/README.md.
 
@@ -281,14 +284,18 @@ begin
       end if;
     end loop;
 
-    -- 9. Persona through its own write path, then the V4+ space switch (postgres, this coach's row only).
-    p := (c->'persona') - 'lastSeenDaysAgo';
-    if c->'persona' ? 'lastSeenDaysAgo' then
-      p := p || jsonb_build_object('lastSeenAt', to_char((now() - make_interval(days => (c->'persona'->>'lastSeenDaysAgo')::int)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+    -- 9. Persona through its own write path, ONLY for a coach with no persona yet (a look the founder already chose is kept;
+    --    on a re-run the row exists, so nothing is rewritten). Then the V4+ space switch (postgres, this coach's row only):
+    --    set only when the coach has not chosen it; the marker seededSpace lets the rollback remove only what the seed set.
+    if not exists (select 1 from public.coach_persona cp where cp.user_id = me) then
+      p := (c->'persona') - 'lastSeenDaysAgo';
+      if c->'persona' ? 'lastSeenDaysAgo' then
+        p := p || jsonb_build_object('lastSeenAt', to_char((now() - make_interval(days => (c->'persona'->>'lastSeenDaysAgo')::int)) at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'));
+      end if;
+      perform public.coach_persona_save(p);
     end if;
-    perform public.coach_persona_save(p);
     execute 'reset role';
-    update public.coach_persona set prefs = prefs || '{"space": true}'::jsonb where user_id = me;
+    update public.coach_persona set prefs = prefs || '{"space": true, "seededSpace": true}'::jsonb where user_id = me and not (prefs ? 'space');
   end loop;
 
   execute 'reset role';
