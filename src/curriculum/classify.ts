@@ -13,17 +13,19 @@ function hits(norm: string, phrase: string): number {
 
 const KEYWORD = 2, SPECIALISATION = 3;
 // Phrases that contain a subject keyword but mean something else (review of PR #438): removed before matching.
-// 'martial arts' is a subject since W5 packs 2 (martial_arts pack), so it is no longer excluded here.
-const NOT_A_SUBJECT = ['language arts', 'liberal arts', 'art of living', 'brain gym', 'gym membership', 'state of the art'];
+const NOT_A_SUBJECT = ['martial arts', 'language arts', 'liberal arts', 'art of living', 'brain gym', 'gym membership', 'state of the art'];
 
 // Reads only code, keywords and specialisations, so it runs on the always-loaded manifests (W5.1) without fetching pack content.
 export function classifyWith(packs: Pick<ExpertisePack, 'code' | 'keywords' | 'specialisations'>[], text: string): Classification {
-  let norm = normaliseText(text ?? '');
-  for (const phrase of NOT_A_SUBJECT) norm = norm.split(normaliseText(phrase)).join(' ');
+  const raw = normaliseText(text ?? '');
+  // A phrase is removed for every subject except one that lists it as its own keyword (e.g. 'martial arts' counts for
+  // martial_arts but never as 'arts' for drawing).
+  const without = (keep: string[]) => NOT_A_SUBJECT.filter(p => !keep.includes(p)).reduce((n, p) => n.split(normaliseText(p)).join(' '), raw);
   let best: Classification = { code: 'general', score: 0 };
   for (const pack of packs) {
     if (pack.code === 'general') continue;
     let score = 0, specialisation: string | undefined, specialLength = 0;
+    const norm = without(pack.keywords);
     for (const k of pack.keywords) score += KEYWORD * hits(norm, k);
     for (const [label, synonyms] of Object.entries(pack.specialisations)) {
       for (const phrase of [label, ...synonyms]) {

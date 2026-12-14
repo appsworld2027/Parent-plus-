@@ -245,3 +245,14 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and 
 | V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
 Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
 
+## W5 packs 2: skating and martial arts (lane L7, 14 Dec 2026)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. The founder's Skates and Karate test coaches get their own subjects instead of `general`. Content, safety rules, classifier and an additive database candidate (1870, NOT APPLIED); no screen changes.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-12 | batch names such as "Roller skating juniors", "Inline skates", "Karate kids", "Taekwondo beginners", "Martial arts" | classified | skating or martial_arts; "martial arts" never counts as drawing's "arts" | pack-skating-martial.test.ts |
+| V4P-W5-13 | anything on skates | gated | age 5+ and skates, helmet, knee, elbow and wrist guards; falling practice also mats; backwards 7+, speed and slopes 8+, jumps, ramps, tricks and spins 10+ with a spotter | pack-skating-martial.test.ts |
+| V4P-W5-14 | martial arts technique | gated | kicks, punches, blocks 6+ on mats; breakfalls 6+ on mats; throws 12+ with a spotter; sparring or contact 12+ with pads and a mouth guard; head contact never | pack-skating-martial.test.ts |
+| V4P-W5-15 | age and kit not yet known | content is offered | only in-shoes balance (skating) and stance, bow and focus (martial arts) on open floor; no skating, kicks, punches, falls, throws or sparring named | pack-skating-martial.test.ts |
+| V4P-W5-16 | the database | coach_persona.expertise, session_plans.pack and coach_persona_save get the new codes | accepted; unknown codes still refused; candidate re-applies cleanly | pack-codes-db.test.ts |
+Decisions D-V4P-L7-09 to D-V4P-L7-11 in [05-DECISIONS.md](05-DECISIONS.md).
+

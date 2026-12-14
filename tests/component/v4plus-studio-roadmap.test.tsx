@@ -121,7 +121,8 @@ describe('13.08 approve and 13.10 what parents see', () => {
 describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () => {
   it('a 3–5 group does not get the 6+ strength circuit from a roadmap row; the reason is shown', async () => {
     const gym = getPack('gymnastics');
-    const gr = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '3-5' });
+    // Gymnastics v2 (W5, lane L7) keeps the strength circuit out of the 3-5 month, so the month comes from the 6+ plan and is shown to a 3-5 group.
+    const gr = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '6-8' });
     const row = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-strength')!;
     const onOpenPlan = vi.fn();
     await render(<RoadmapStudio pack={gym} roadmap={gr} batchName="Tumble Tots" ageBand="3-5" equipment={['open floor space', 'mats']} onApprove={vi.fn()} onOpenPlan={onOpenPlan} />);
