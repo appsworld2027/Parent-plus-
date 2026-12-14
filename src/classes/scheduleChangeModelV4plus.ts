@@ -1,0 +1,56 @@
+// V4+ W4 lane L12: view model for "Need a different time?" (requirements 4.07 replacement suggestions, 4.10 scenario
+// preview). Pure: composes replacementSlots and previewChange (lane L6) and formats their output; nothing is created or
+// saved here. Every figure is an engine result from the coach's own schedule. `now` is passed in.
+import { localParts, type ClassSession } from './model';
+import { previewChange } from './previewChange';
+import { replacementSlots, type ReplacementSlot } from './replacementSlots';
+import type { Batch } from '../roster/model';
+
+export type ScheduleChangeInput = {
+  now: Date; timezone: string; batches: Batch[]; sessions: ClassSession[]; holidays: { on_date: string; name: string }[]; sessionId: string;
+};
+export type PreviewChoice = { toWeekday: number; toTime?: string };
+export type PreviewView = { ok: true; lines: string[]; clashes: string[]; noClash: string | null } | { ok: false; error: string };
+export type ScheduleChangeModel = {
+  title: string; missing: string | null; classLine: string | null; weekday: number | null; time: string | null;
+  slotsTitle: string; slots: ReplacementSlot[]; slotsEmpty: string | null; slotsNote: string;
+  previewTitle: string; previewPrompt: string; previewNote: string; preview: PreviewView | null;
+};
+
+export const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dayMonth = (date: string) => { const [, m, d] = date.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; };
+const weekdayOf = (date: string) => new Date(`${date}T12:00:00Z`).getUTCDay();
+
+export function scheduleChangeModel(input: ScheduleChangeInput, choice: PreviewChoice | null): ScheduleChangeModel {
+  const s = input.sessions.find(x => x.id === input.sessionId);
+  const names = new Map(input.batches.map(b => [b.id, b.name]));
+  const common = {
+    title: 'Need a different time?', slotsTitle: 'Suggested for your approval', slotsNote: 'Nothing is created until you choose and save.',
+    previewTitle: 'Preview a change', previewPrompt: 'Pick a day to preview moving this batch.', previewNote: 'Preview only. Nothing changes until you save.',
+  };
+  if (!s) return { ...common, missing: 'This class is no longer on your schedule.', classLine: null, weekday: null, time: null, slots: [], slotsEmpty: null, preview: null };
+  const { date, time } = localParts(s.starts_at, input.timezone);
+  const weekday = weekdayOf(date);
+  const slots = replacementSlots(input, s.id);
+  let preview: PreviewView | null = null;
+  if (choice) {
+    const p = previewChange(input, { kind: 'move_batch', batchId: s.batch_id, fromWeekday: weekday, toWeekday: choice.toWeekday, toTime: choice.toTime ?? time });
+    if (!p.ok) preview = { ok: false, error: p.error };
+    else {
+      const clashes = p.newConflicts.map(c => {
+        const others = c.batchIds.filter(id => id !== s.batch_id).map(id => names.get(id) ?? 'another batch');
+        return `Clashes with ${(others.length ? others : ['another batch']).join(' and ')} on ${c.dates.map(dayMonth).join(', ')}`;
+      });
+      preview = {
+        ok: true, lines: [`Classes a week: ${p.before.weeklySessions} → ${p.after.weeklySessions}`, `Hours a week: ${p.before.weeklyHours} → ${p.after.weeklyHours}`],
+        clashes, noClash: clashes.length ? null : 'No new clashes.',
+      };
+    }
+  }
+  return {
+    ...common, missing: null, weekday, time,
+    classLine: `${names.get(s.batch_id) ?? 'Class'} · ${WEEKDAYS[weekday]}, ${dayMonth(date)} · ${time}`,
+    slots, slotsEmpty: slots.length ? null : 'No free slot at this time this week. Try a change below.', preview,
+  };
+}

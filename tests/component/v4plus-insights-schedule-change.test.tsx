@@ -1,0 +1,106 @@
+// @vitest-environment happy-dom
+// V4+ W4 lane L12: "Need a different time?" (requirements 4.07 replacement-session suggestions and 4.10 schedule scenario
+// preview). Real engines (src/classes/replacementSlots, previewChange) with fictional fixtures. Nothing is created or
+// saved by this screen: suggestions are "for your approval" and the preview never saves.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ScheduleChangeV4plus } from '../../src/classes/ScheduleChangeV4plus';
+import { scheduleChangeModel, type ScheduleChangeInput } from '../../src/classes/scheduleChangeModelV4plus';
+import type { ReplacementSlot } from '../../src/classes/replacementSlots';
+import { V4_THEME } from '../../src/identity';
+import { copyClaimError } from '../../src/possibilities';
+import { ananya, batch, NOW, session, TZ } from '../v4plus/fixtures';
+
+(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
+// Cancel Little Strokes 4 PM on Wednesday 16 Dec.
+const cancelled = ananya.sessions.find(s => s.batch_id === 'a1' && s.starts_at === '2026-12-16T10:30:00.000Z')!;
+const base = (over: Partial<ScheduleChangeInput> = {}): ScheduleChangeInput => ({
+  now: NOW, timezone: TZ, batches: ananya.batches, sessions: ananya.sessions, holidays: [], sessionId: cancelled.id, ...over,
+});
+const html = (input: ScheduleChangeInput, enabled = true) =>
+  renderToStaticMarkup(<ScheduleChangeV4plus enabled={enabled} theme={V4_THEME} input={input} onChoose={() => {}} />);
+const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+
+describe('flag', () => {
+  it('renders nothing when the personalised space is off', () => { expect(html(base(), false)).toBe(''); });
+  it('shows the screen title and the class being changed', () => {
+    const t = text(html(base()));
+    expect(t).toContain('Need a different time?');
+    expect(t).toContain('Little Strokes 4 PM · Wednesday, 16 Dec · 16:00');
+  });
+});
+
+describe('replacement suggestions (4.07)', () => {
+  it('up to 3 free slots this week at the same time, nearest first, each "for your approval"', () => {
+    const m = scheduleChangeModel(base(), null);
+    expect(m.slots.map(s => s.label)).toEqual(['Tuesday, 15 Dec · 16:00–17:00', 'Thursday, 17 Dec · 16:00–17:00', 'Saturday, 19 Dec · 16:00–17:00']);
+    const t = text(html(base()));
+    expect(t).toContain('Suggested for your approval');
+    expect(t).toContain('Nothing is created until you choose and save.');
+  });
+  it('choosing a slot only hands it back to the caller; rendering never chooses', async () => {
+    const chosen: ReplacementSlot[] = [];
+    const host = document.createElement('div'); document.body.appendChild(host); const root = createRoot(host);
+    await act(async () => { root.render(<ScheduleChangeV4plus enabled theme={V4_THEME} input={base()} onChoose={s => chosen.push(s)} />); });
+    expect(chosen).toEqual([]);
+    await act(async () => { (host.querySelector('[aria-label="Choose Thursday, 17 Dec · 16:00–17:00 (for your approval)"]') as HTMLElement).click(); });
+    expect(chosen.map(s => s.date)).toEqual(['2026-12-17']);
+    await act(async () => { root.unmount(); });
+  });
+  it('a holiday or a busy day is never suggested; none free → says so', () => {
+    const m = scheduleChangeModel(base({ holidays: [{ on_date: '2026-12-15', name: 'Fictional holiday' }] }), null);
+    expect(m.slots.map(s => s.date)).not.toContain('2026-12-15');
+    const busy = ['2026-12-14', '2026-12-15', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'].map(d => session('z1', d, '16:00'));
+    const full = base({ batches: [...ananya.batches, batch('z1', 'Fictional other batch')], sessions: [...ananya.sessions, ...busy] });
+    expect(scheduleChangeModel(full, null).slots).toEqual([]);
+    expect(text(html(full))).toContain('No free slot at this time this week. Try a change below.');
+  });
+  it('an unknown class shows nothing to change', () => {
+    expect(text(html(base({ sessionId: 'missing' })))).toContain('This class is no longer on your schedule.');
+  });
+});
+
+describe('scenario preview (4.10)', () => {
+  let host: HTMLDivElement; let root: Root;
+  beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { await act(async () => { root.unmount(); }); });
+  const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
+
+  it('before a choice: asks for a day; says the preview never saves', () => {
+    const t = text(html(base()));
+    expect(t).toContain('Pick a day to preview moving this batch.');
+    expect(t).toContain('Preview only. Nothing changes until you save.');
+  });
+  it('moving Wednesday to Tuesday: same load, no new clashes', () => {
+    const m = scheduleChangeModel(base(), { toWeekday: 2 });
+    expect(m.preview).toEqual({ ok: true, lines: ['Classes a week: 9 → 9', 'Hours a week: 9 → 9'], clashes: [], noClash: 'No new clashes.' });
+  });
+  it('moving to 17:00 on Monday names the clashing batch and dates', () => {
+    const m = scheduleChangeModel(base(), { toWeekday: 1, toTime: '17:00' });
+    expect(m.preview?.ok ? m.preview.clashes : null).toEqual(['Clashes with Sketching Juniors 5 PM on 21 Dec, 28 Dec, 4 Jan']);
+  });
+  it('a bad time is refused with the engine message', () => {
+    const m = scheduleChangeModel(base(), { toWeekday: 1, toTime: '25:00' });
+    expect(m.preview).toEqual({ ok: false, error: 'Choose a time between 00:00 and 23:59.' });
+  });
+  it('day chips are labelled, 44 px and report the selected day', async () => {
+    await act(async () => { root.render(<ScheduleChangeV4plus enabled theme={V4_THEME} input={base()} onChoose={() => {}} />); });
+    await tap('Preview on Tuesday');
+    const chip = host.querySelector('[aria-label="Preview on Tuesday"]') as HTMLElement;
+    expect(chip.getAttribute('aria-selected')).toBe('true');
+    expect(chip.style.minHeight).toBe('44px');
+    expect(host.textContent).toContain('Classes a week: 9 → 9');
+    expect(host.textContent).toContain('No new clashes.');
+    expect(host.querySelector('[aria-label="Time for the preview"]')).not.toBeNull();
+  });
+});
+
+describe('honest copy and privacy', () => {
+  it('no number on the screen is invented (copyClaimError against schedule facts)', () => {
+    const t = text(html(base()));
+    expect(copyClaimError(t, ['Little Strokes 4 PM', '16:00', '17:00', '15 16 17 19 Dec', '3'])).toBeNull();
+  });
+  it('no child name or contact on the screen', () => { expect(text(html(base()))).not.toMatch(/@|\+91/); });
+});
