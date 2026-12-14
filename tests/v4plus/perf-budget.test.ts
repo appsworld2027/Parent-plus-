@@ -17,6 +17,7 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
+import { SHARE_FORMATS, shareText } from '../../src/sharing';
 import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
@@ -77,6 +78,9 @@ const cases: [string, () => unknown][] = [
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
+  // W3.7 (lane L10): every share message (7 formats × 2 languages) guarded against 400 learner names.
+  ['share messages (7 formats × 2 languages, 400 learners)', () => SHARE_FORMATS.flatMap(f => (['en', 'hi'] as const).map(l => shareText(
+    { published: true, url: 'https://coachplus.in/c/perf', coachName: 'Ananya Rao', subject: 'Drawing' }, f, l, Array.from({ length: 400 }, (_, i) => `Learner${i}`))))],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

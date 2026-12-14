@@ -144,3 +144,17 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-06 | marks and notes arriving over a month | the monthly report is built | empty says nothing recorded, thin says short update, counts only that month, drops notes naming another child | m15-audit.test.ts (15.06) |
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
+
+## W3.7 and W3.8, lane L10: sharing studio and enquiry wiring (AI-drafted 14 Dec 2026, not separately approved)
+| ID | Acceptance | Test |
+|---|---|---|
+| 3.08 | Teaser "Made for you to share" opens the sharing studio; hidden for coaches without identity assets; "Publish your page to unlock sharing" before publish. Partial: the Today/identity registry card is wired by lanes L1/L2. | sharing-contract, v4plus-sharing-studio |
+| 9.11 | Seven formats as a selector (page link, card, DP, group icon, brochure, QR, status), one selected (aria-selected); image formats say the image is coming until lane L9 merges. | sharing-contract, v4plus-sharing-studio |
+| 9.12 | One message per format in English or Hindi from the published snapshot only; a learner name or a contact other than the page link blocks the message with a reason; only public text may leave the app (share sheet, WhatsApp included); child reports never. | sharing-messages, v4plus-sharing-studio |
+| 9.13 | Share sheet where supported, download on the web otherwise; a failure shows "Try again" and "Copy link"; a cancelled sheet is not an error; unpublished page shows no share controls. | sharing-actions, v4plus-sharing-studio |
+| 16.10 | Owner and admin manage identity assets; coach and assistant see the teaching studio only and an "academy manages the page" note; unknown role sees nothing (D-V4P-L10-01). | sharing-entitlements, v4plus-sharing-studio |
+| 10.09 | Express interest uses the V4 visitor form; with the flag on a consent line naming the coach must be ticked or nothing is sent; flag off unchanged. | enquiry-inbox, v4plus-sharing-enquiry, visitor-v4 |
+| 10.10 | A batch tapped on the page preselects that published batch (trial when open, waitlist when full); unknown batch shows the list. | enquiry-inbox, v4plus-sharing-enquiry |
+| 10.11 | Inbox shows "N new requests · M unanswered questions" (counts only) and pages 25 at a time with "Show more requests". Partial: the unanswered-questions count is passed in by the host (FAQ, lane L8). | enquiry-inbox, v4plus-sharing-enquiry |
+| 10.13 | An enquiry is inserted through the anon `submit_visitor_request_v2` path (insert only) and moves into Trial requests, then the V4 trial and family invite path. | enquiry-inbox, visitor-v4 |
+

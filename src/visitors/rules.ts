@@ -50,3 +50,23 @@ export async function moveToTrials(c: RpcLike | null | undefined, id: string, ba
     return { ok: true, trialId: String(r.data) }; }
   catch { return fail('Could not move it. Check the connection and try again.'); }
 }
+// V4+ W3.8 (lane L10, additive): enquiry wiring for the public page (D-V4P-09). Consent line (10.09), preferred batch (10.10),
+// inbox paging and counts (10.11). The anon path stays submit_visitor_request_v2 (insert only, rate limits unchanged).
+export function checkEnquiryConsent(consented: boolean, coachName: string): string | null {
+  return consented ? null : `Please agree to share these details with ${coachName.trim() || 'the coach'} only.`;
+}
+export function preferredPick(batches: PageBatch[], preferredId: string | null | undefined): { b: PageBatch; kind: VisitorKind } | null {
+  const b = preferredId ? batches.find(x => x.id === preferredId) : undefined;
+  return b ? { b, kind: b.seats === 'open' ? 'trial' : 'waitlist' } : null;
+}
+export const ENQUIRY_PAGE_SIZE = 25;
+export function pageRequests(rows: VisitorRequest[], page: number): { rows: VisitorRequest[]; hasMore: boolean } {
+  const sorted = sortRequests(rows), p = Math.max(0, Math.floor(page)), start = p * ENQUIRY_PAGE_SIZE;
+  return { rows: sorted.slice(start, start + ENQUIRY_PAGE_SIZE), hasMore: sorted.length > start + ENQUIRY_PAGE_SIZE };
+}
+// Counts only, never who visited or asked (10.14).
+export function inboxSummary(rows: VisitorRequest[], unanswered: number): { newRequests: number; unansweredQuestions: number; label: string } {
+  const n = rows.filter(r => r.status === 'new').length, q = Math.max(0, Math.floor(unanswered || 0));
+  const parts = [n ? `${n} new request${n === 1 ? '' : 's'}` : 'No new requests', ...(q ? [`${q} unanswered question${q === 1 ? '' : 's'}`] : [])];
+  return { newRequests: n, unansweredQuestions: q, label: parts.join(' · ') };
+}
