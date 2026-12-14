@@ -10,9 +10,13 @@ import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } f
 export type RoadmapStudioProps = {
   pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string; ageBand?: AgeBand; equipment?: string[];
   approvedThemes?: string[] | null; approving?: boolean; error?: string;
+  // The host blocks approval (for example while some rows are unsafe for the group, P144 #487); the reason is shown and linked.
+  approveDisabled?: boolean; approveDisabledReason?: string;
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
+// 13.06: the pack has no roadmap made for this age group (never another age's roadmap).
+export const NO_ROADMAP_FOR_AGE = 'There is no roadmap for this age group yet. Plan classes one at a time in the plan studio.';
 export const UNSAFE_ROW = 'Not for this group’s age or equipment yet. Add them in the plan studio, or choose another theme for this week.';
 export const REMOVED_PLAN = 'This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.';
 
@@ -37,7 +41,8 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   const themes = roadmap.weeks.map(w => w.theme);
   const approved = props.approvedThemes ?? null;
   const same = !!approved && approved.length === themes.length && approved.every((t, i) => t === themes[i]);
-  const blocked = Object.keys(errors).length > 0 || !!props.approving;
+  const empty = !roadmap.weeks.length;
+  const blocked = Object.keys(errors).length > 0 || !!props.approving || !!props.approveDisabled || empty;
   const last = roadmap.weeks.length - 1;
 
   return <Screen title="Your next four weeks" onBack={props.onBack}>
@@ -45,6 +50,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
       <Title dark>{roadmap.title}</Title>
       <P dark>{roadmapSessionCount(roadmap)} suggested sessions for {props.batchName}</P>
     </Card>
+    {empty && <Card warn><P>{roadmap.unavailable === 'age' ? NO_ROADMAP_FOR_AGE : 'There is no roadmap for this batch yet.'}</P></Card>}
     {roadmap.weeks.map((w, i) => {
       const suggested = variant?.weeks[Math.min(i, (variant?.weeks.length ?? 1) - 1)];
       return <Card key={i}>
@@ -66,7 +72,8 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
     {!!props.error && <Alert>{props.error}</Alert>}
-    <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} onPress={() => props.onApprove(roadmap)} />
+    <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} describedBy={props.approveDisabled && props.approveDisabledReason ? 'approve-blocked' : undefined} onPress={() => { if (!blocked) props.onApprove(roadmap); }} />
+    {props.approveDisabled && !!props.approveDisabledReason && <P muted id="approve-blocked">{props.approveDisabledReason}</P>}
     {approved && <Card><H3>What parents will see (in the app)</H3><P muted>This month we explore: {approved.join(', ')}.</P></Card>}
   </Screen>;
 }

@@ -5,6 +5,6 @@ export { PlanStudio } from './PlanStudio';
 export type { PlanStudioProps, StudioBatch } from './PlanStudio';
 export { TryThisScreen } from './TryThisScreen';
 export type { TryThisScreenProps } from './TryThisScreen';
-export { RoadmapStudio, REMOVED_PLAN, UNSAFE_PLAN } from './RoadmapStudio';
+export { NO_ROADMAP_FOR_AGE, RoadmapStudio, REMOVED_PLAN, UNSAFE_PLAN } from './RoadmapStudio';
 export type { RoadmapStudioProps } from './RoadmapStudio';
 export { InsightsScreen } from './InsightsScreen';
