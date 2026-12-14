@@ -37,7 +37,7 @@ function target(fromFile: string, spec: string): { module: string; rest: string 
 }
 // UI public entries (React, for screens such as src/today/TodayTop.tsx); index.ts stays React-free (P125, 14 Dec, lane L1).
 // Entries are exact files (no extension); importing the folder `../identity/avatars` resolves to its index.
-const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], possibilities: ['ui'] };
+const UI_ENTRIES: Record<string, string[]> = { experience: ['ui'], identity: ['avatars/index'], possibilities: ['ui'], faq: ['ui'] };
 const publicPath = (rest: string, module = '') => rest === '' || rest === 'index' || rest === 'types' || (UI_ENTRIES[module] ?? []).some(e => e === rest || e === `${rest}/index`);
 const isUiEntry = (file: string) => { const [module, ...rest] = relative(SRC, file).split(/[\\/]/); return (UI_ENTRIES[module] ?? []).includes(rest.join('/').replace(/\.tsx?$/, '')); };
 // Rule 6: presentation files (*.tsx and UI entries of any extension) never import the Supabase client.

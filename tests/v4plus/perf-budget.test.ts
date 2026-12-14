@@ -14,6 +14,7 @@
 import { describe, expect, it } from 'vitest';
 import { createTracker } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
+import { ask as faqAsk, FAQ_INTENTS } from '../../src/faq';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
@@ -47,6 +48,8 @@ const history: IdeaHistory = Array.from({ length: 60 }, (_, i) => ({ id: `idea-$
 const drawing = getPack('drawing');
 const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
+const FAQ_FACTS = { published: true, coachName: 'Ananya', subjects: ['Drawing'], feeNote: '₹1,500 a month', days: ['Mon'], times: ['4:00 PM'] };
+const FAQ_QUESTIONS = Array.from({ length: 64 }, (_, i) => `${['Timmings for the weekendd batchs pleese?', 'Fees kitni hai aur kab se shuru hoga mahine ka?', 'Qwertyuiop asdfghjkl zxcvbnm lorem ipsumm dolorr?', 'Can my 5-year-old daughter join the evening batch?'][i % 4]} ${FAQ_INTENTS[i % FAQ_INTENTS.length]}`);
 // W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
 const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
 const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
@@ -104,6 +107,9 @@ const cases: [string, () => unknown][] = [
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
+  // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
+  // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
+  ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
   // L6 (W4): Growth Engine and teaching continuity.
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
