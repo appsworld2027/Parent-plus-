@@ -18,6 +18,7 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
+import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
@@ -42,6 +43,9 @@ const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
 const FAQ_FACTS = { published: true, coachName: 'Ananya', subjects: ['Drawing'], feeNote: '₹1,500 a month', days: ['Mon'], times: ['4:00 PM'] };
 const FAQ_QUESTIONS = Array.from({ length: 64 }, (_, i) => `${['Timmings for the weekendd batchs pleese?', 'Fees kitni hai aur kab se shuru hoga mahine ka?', 'Qwertyuiop asdfghjkl zxcvbnm lorem ipsumm dolorr?', 'Can my 5-year-old daughter join the evening batch?'][i % 4]} ${FAQ_INTENTS[i % FAQ_INTENTS.length]}`);
+// W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
+const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
+const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
@@ -53,6 +57,7 @@ function median(fn: () => unknown): number {
 }
 
 const cases: [string, () => unknown][] = [
+  ['public page validator (5 fields, 500 learners)', () => { const ctx = { learnerTokens: learnerTokens(roster500), coachIdentity: '' }; return pageFields.map(t => validatePublic(t, ctx)); }],
   ['persona (derivePersona)', () => derivePersona({ profileName: 'Ananya Rao', batches })],
   ['classifier ×20 batch names', () => batches.map(b => classifyExpertise(b.name))],
   ['schedule observations', () => scheduleObservations({ ...schedule, holidays })],
