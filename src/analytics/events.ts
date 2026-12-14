@@ -61,10 +61,14 @@ export function createTracker(opts: TrackerOptions) {
     stats.queued = 0;
     let r: void | Promise<unknown>;
     try { r = opts.send(batch); } catch { stats.failed++; return; }
-    if (r && typeof (r as Promise<unknown>).then === 'function') {
-      stats.inFlight++;
-      (r as Promise<unknown>).then(() => { stats.sent += batch.length; }, () => { stats.failed++; }).finally(() => { stats.inFlight--; });
-    } else stats.sent += batch.length;
+    let thenable = false;
+    try { thenable = !!r && typeof (r as Promise<unknown>).then === 'function'; } catch { stats.failed++; return; }
+    if (!thenable) { stats.sent += batch.length; return; }
+    // A hostile or broken thenable (then() throws, or settles twice) must not leak an in-flight slot or throw into flush().
+    stats.inFlight++;
+    let settled = false;
+    const settle = (ok: boolean) => { if (settled) return; settled = true; stats.inFlight--; if (ok) stats.sent += batch.length; else stats.failed++; };
+    try { (r as Promise<unknown>).then(() => settle(true), () => settle(false)); } catch { settle(false); }
   };
   return {
     track(input: ProductPayload): void {

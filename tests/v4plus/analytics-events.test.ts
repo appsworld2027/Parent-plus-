@@ -136,3 +136,15 @@ describe('16.11 hardening (QA #459)', () => {
     expect(t.stats().sent).toBe(1);
   });
 });
+
+describe('16.11 hardening round 2 (QA #459)', () => {
+  const U = '7b0f1c2e-3d4a-4b5c-9d6e-7f8091a2b3c4';
+  it('a sink returning a thenable whose then() throws: flush() and track() never throw, the in-flight slot is released, failure counted', () => {
+    const t = createTracker({ send: () => ({ then() { throw new Error('bad thenable'); } }) as never, batchSize: 1, maxInFlight: 1 });
+    expect(() => t.track({ event: 'today_opened', coachId: U })).not.toThrow();
+    expect(t.stats()).toMatchObject({ inFlight: 0, failed: 1, sent: 0 });
+    t.track({ event: 'today_opened', coachId: U });                  // the slot is free again: a second batch is attempted
+    expect(() => t.flush()).not.toThrow();
+    expect(t.stats()).toMatchObject({ inFlight: 0, failed: 2, queued: 0 });
+  });
+});
