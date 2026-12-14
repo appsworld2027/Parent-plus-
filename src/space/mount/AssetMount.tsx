@@ -1,0 +1,56 @@
+// L13 mount 4: "Made for you to share" (V4+ prototype identity card → route 'assets'), the asset studio of lane L9
+// (PRs #463/#467). Both pieces render nothing unless the shared personalisedSpace flag is on. The studio reads only the
+// coach's PUBLISHED page snapshot (service.ts toAssetSnapshot); with none it says "Appears after you publish".
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import type { AssetSnapshot } from '../../creative';
+import { AssetStudio, exportPng, saveFile } from '../../creative/ui';
+import type { CoachTheme } from '../../identity';
+import { Text } from '../../ui/Typography';
+import { coachColors as c } from '../../ui/coachTheme';
+import { useSpaceFlag } from './SpaceFlag';
+
+export const SHARE_TITLE = 'Made for you to share';
+export const SHARE_SUBTITLE = 'Cards, QR, brochure and WhatsApp images';
+export type AssetData = { snapshot: AssetSnapshot | null; learnerTokens: string[]; theme: CoachTheme };
+
+export function SpaceShareEntry({ onOpen }: { onOpen: () => void }) {
+  const flag = useSpaceFlag();
+  if (!flag.ready || !flag.enabled) return null;
+  return <Pressable accessibilityRole="button" accessibilityLabel={SHARE_TITLE} onPress={onOpen} style={({ pressed }) => [s.row, pressed && { opacity: 0.75 }]}>
+    <View style={s.grow}><Text style={s.title}>{SHARE_TITLE}</Text><Text style={s.sub}>{SHARE_SUBTITLE}</Text></View>
+    <Text style={s.chev}>›</Text>
+  </Pressable>;
+}
+
+export function AssetHost(props: { load: () => Promise<AssetData>; pageOrigin: string; onPublish: () => void }) {
+  const flag = useSpaceFlag();
+  return flag.ready && flag.enabled ? <AssetLive {...props} /> : null;
+}
+
+function AssetLive({ load, pageOrigin, onPublish }: { load: () => Promise<AssetData>; pageOrigin: string; onPublish: () => void }) {
+  const [data, setData] = useState<AssetData | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let live = true; setFailed(false);
+    load().then(d => { if (live) setData(d); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (failed) return <View style={s.page}>
+    <Text accessibilityRole="alert" style={s.err}>Could not load this right now.</Text>
+    <Pressable accessibilityRole="button" accessibilityLabel="Try again" onPress={() => setAttempt(n => n + 1)} style={s.btn}><Text style={s.btnText}>Try again</Text></Pressable>
+  </View>;
+  if (!data) return <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.sub}>Loading…</Text></View>;
+  return <AssetStudio enabled snapshot={data.snapshot} theme={data.theme} learnerTokens={data.learnerTokens} pageOrigin={pageOrigin}
+    onPublish={onPublish} exporter={exportPng} onDownload={f => { saveFile(f); }} />;
+}
+
+const s = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 14, backgroundColor: c.raised },
+  grow: { flex: 1, gap: 2 }, title: { color: c.white, fontSize: 13.5, fontWeight: '700' }, sub: { color: c.muted, fontSize: 12.5, lineHeight: 18 },
+  chev: { color: c.muted, fontSize: 20, fontWeight: '700' },
+  page: { gap: 12, padding: 16 }, err: { color: c.rose, fontSize: 14, lineHeight: 20 },
+  btn: { backgroundColor: c.white, minHeight: 44, borderRadius: 12, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  btnText: { color: c.black, fontWeight: '800' },
+});
