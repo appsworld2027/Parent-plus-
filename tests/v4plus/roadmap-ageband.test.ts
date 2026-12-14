@@ -39,3 +39,27 @@ describe('13.06 buildRoadmap: no fitting roadmap is an honest empty month', () =
     expect(r.unavailable).toBeUndefined();
   });
 });
+
+// Same rule in the Course & Curriculum Engine (src/curriculum/resolve.ts variantFor): no roadmap for the age band → empty.
+import { resolveCurriculum } from '../../src/curriculum';
+describe('13.06 resolveCurriculum: no curriculum sequence from another age group', () => {
+  it('gymnastics 13+: empty sequence, objectives and programme, marked unavailable for the age group', () => {
+    const r = resolveCurriculum({ discipline: 'gymnastics', ageBand: '13+' });
+    expect(r.unavailable).toBe('age');
+    expect(r.sequence).toEqual([]);
+    expect(r.progression).toEqual([]);
+    expect(r.objectives).toEqual([]);
+    expect(r.programme).toBe('');
+    expect(r.variantId).toBe('');
+    expect(r.vocabulary.length).toBeGreaterThan(0); // observation words are not age-specific
+  });
+  it('for every pack and age band the chosen sequence comes from a roadmap made for that band', () => {
+    for (const pack of Object.values(PACKS)) for (const band of BANDS) {
+      const r = resolveCurriculum({ discipline: pack.code, ageBand: band });
+      const fits = pack.roadmaps.some(x => x.ageBands.includes(band));
+      if (!fits) { expect(r.unavailable, `${pack.code} ${band}`).toBe('age'); continue; }
+      expect(r.unavailable).toBeUndefined();
+      expect(pack.roadmaps.find(x => x.id === r.variantId)!.ageBands, `${pack.code} ${band}`).toContain(band);
+    }
+  });
+});

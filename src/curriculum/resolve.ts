@@ -18,20 +18,28 @@ export type CurriculumResult = {
   vocabulary: string[];          // observation dimensions (14.01)
   programme: string;             // programme description text; public only after coach approval (module 21)
   missing: CurriculumInput[];    // what would refine it; never forces a form
+  unavailable?: 'age';           // 13.06: no roadmap is made for the requested age band; sequence and programme are empty
 };
 
 const INPUTS: CurriculumInput[] = ['ageBand', 'level', 'minutes', 'perWeek'];
 const given = (v: unknown) => v !== undefined && v !== null && !(typeof v === 'number' && !(v > 0));
 
 // Same rule as src/teaching/roadmap.ts chooseVariant (13.06), kept here because curriculum imports no V4+ module (rule 3).
-function variantFor(pack: ExpertisePack, ageBand?: AgeBand, level?: Level): Roadmap {
-  const fits = pack.roadmaps.filter(r => (!ageBand || r.ageBands.includes(ageBand)) && (!level || !r.levels || r.levels.includes(level)));
+// The age band is a HARD filter (P12): no roadmap made for that age → null, never another age's roadmap. Level is a preference.
+function variantFor(pack: ExpertisePack, ageBand?: AgeBand, level?: Level): Roadmap | null {
+  const forAge = pack.roadmaps.filter(r => !ageBand || r.ageBands.includes(ageBand));
+  if (!forAge.length) return null;
+  const fits = forAge.filter(r => !level || !r.levels || r.levels.includes(level));
   const score = (r: Roadmap) => (level && r.levels?.includes(level) ? 2 : 0) + (ageBand && r.ageBands.length === 1 ? 1 : 0);
-  return [...(fits.length ? fits : pack.roadmaps)].sort((a, b) => score(b) - score(a))[0];
+  return [...(fits.length ? fits : forAge)].sort((a, b) => score(b) - score(a))[0];
 }
 
 export function resolveFrom(pack: ExpertisePack, req: CurriculumRequest): CurriculumResult {
   const variant = variantFor(pack, req.ageBand, req.level);
+  if (!variant) return {
+    pack: pack.code, curriculumVersion: pack.version, variantId: '', title: '', objectives: [], progression: [], sequence: [],
+    vocabulary: [...pack.observationDimensions], programme: '', missing: INPUTS.filter(k => !given(req[k])), unavailable: 'age',
+  };
   const byId = new Map(pack.sessionTemplates.map(t => [t.id, t]));
   // QA P137 M2: when the chosen variant serves the requested age band, keep only templates offered to that band
   // (the loader guarantees every week has one). A month plan never lists a session meant for older children.
