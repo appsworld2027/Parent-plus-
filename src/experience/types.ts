@@ -5,8 +5,10 @@ import type { Glance, Observation } from '../insights';
 import type { CoachType, Persona, Provenance } from '../persona';
 import type { IdeaHistory } from '../teaching';
 
-export type CardType = 'celebration' | 'nextClass' | 'addStudents' | 'tryThis' | 'roadmap' | 'page' | 'insight' | 'identity' | 'possibilities';
-export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:page', 'open:insights', 'open:possibilities', 'open:studio'] as const;
+export type CardType = 'celebration' | 'nextClass' | 'addStudents' | 'tryThis' | 'roadmap' | 'page' | 'insight' | 'identity' | 'possibilities'
+  // W2.12 (MODULE-CONTRACTS section 6): lifecycle and coach-type cards; `starter` = fixed cards before the first batch.
+  | 'welcomeBack' | 'progress' | 'travel' | 'team' | 'glance' | 'students' | 'starter';
+export const APPROVED_ACTIONS = ['open:plan', 'open:tryThis', 'open:roadmap', 'open:page', 'open:insights', 'open:possibilities', 'open:studio', 'open:students', 'open:feedback'] as const;
 export type ApprovedAction =
   | { type: 'open:plan'; sessionId: string }
   | { type: 'open:tryThis'; activityId: string }
@@ -14,7 +16,9 @@ export type ApprovedAction =
   | { type: 'open:page' }
   | { type: 'open:insights' }
   | { type: 'open:possibilities' }
-  | { type: 'open:studio' };
+  | { type: 'open:studio' }
+  | { type: 'open:students' }
+  | { type: 'open:feedback' };
 
 export type ExperienceCard = { id: string; type: CardType; version: number; priority: number; title: string;
   description?: string; artworkKey?: string; action?: ApprovedAction; contextRef?: string; expiresAt?: string };
@@ -28,11 +32,14 @@ export type Behaviour = {
   celebratedAt?: string; lastSeenAt?: string; daysUsed?: number;
 };
 export type NextSessionView = { sessionId: string; batchId: string; batchName: string; startsAt: string; date: string; label: string; minutes: number; planTitle: string | null };
+// W2.14: the five coach types. home_tutor and part_time are declared variants of independent (prefs.coachType); the
+// academy types come from the membership (persona.coachType). Never inferred from anything else.
+export type CoachVariant = 'independent' | 'home_tutor' | 'part_time' | 'academy_owner' | 'academy_coach';
 export type ContextField = 'profession' | 'coachModel' | 'lifecycle' | 'nextSession' | 'preferences' | 'operational' | 'behaviour';
 
 export type CoachContext = {
   coachId: string; now: Date; timezone: string; today: string;
-  profession: PackCode[]; primary: PackCode; coachModel: CoachType; lifecycle: Lifecycle;
+  profession: PackCode[]; primary: PackCode; coachModel: CoachType; coachVariant?: CoachVariant; lifecycle: Lifecycle;
   persona: Persona; nextSession: NextSessionView | null;
   teaching: { batches: number; studentCount: number };
   behaviour: Behaviour; preferences: { themeKey: Persona['themeKey']; avatar: Persona['avatar']; language: Persona['language'] };
@@ -41,6 +48,8 @@ export type CoachContext = {
   theme: CoachTheme; hero: HeroCopy;
   tryThis: { id: string; title: string; minutes: number } | null;
   roadmapBatchId: string | null; glance: Glance | null; observations: Observation[];
+  // W2.12 stage heroes: a class running now, and whether a class already ended today (academy-local date).
+  classNow?: { sessionId: string; batchName: string } | null; endedToday?: boolean;
   degraded: string[];
 };
 
@@ -51,4 +60,7 @@ export type CardDefinition = {
   build(ctx: CoachContext): ExperienceCard | ExperienceCard[] | null;
 };
 export type UrgentCard = { kind: OperationalKind; title: string; priority: number };
-export type Feed = { theme: CoachTheme; hero: HeroCopy; urgent: UrgentCard[]; sections: ExperienceCard[]; skipped: { type: CardType; error: string }[] };
+// W2.12 stage hero (MODULE-CONTRACTS section 6): welcome, students only, pack default, class time, class complete, welcome back.
+export type StageKind = 'welcome' | 'studentsOnly' | 'default' | 'classTime' | 'classComplete' | 'welcomeBack';
+export type StageHero = { kind: StageKind; eyebrow: string; title: string[]; sub: string; actions?: { label: string; action: ApprovedAction }[] };
+export type Feed = { theme: CoachTheme; primary: PackCode; hero: HeroCopy; stage: StageHero; urgent: UrgentCard[]; sections: ExperienceCard[]; skipped: { type: CardType; error: string }[] };
