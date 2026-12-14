@@ -125,6 +125,31 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
+# Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
+AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W3.0-01 | a shared page | the coach saves new text (save_coach_page) | guests still see the published version; the coach sees "unpublished changes" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-02 | a saved draft | publish | the server validator checks every field; all pass → snapshot version + 1, same link if already shared, new link if it was off | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-03 | a draft with a roster child's name, a phone number (digits or words), an email, a handle, a street address, a landmark, a PIN or a claim | publish | refused, nothing changes for guests, each failing field gets its error (all at once) | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-04 | the prototype README "Validator limits" strings | validate | each is refused (number-word misspellings, "snap" handle, spaced handle, landmark without place word, praise off the list, lookalike letters) | coachpage-cases.ts (both tests) |
+| V4P-W3.0-05 | a published page | a learner is added or renamed so published text names them | that field is removed from the guest view and listed for the coach under "Removed from your page"; a failing Activity takes the page down | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-06 | a shared page | unpublish or losing Verified | the snapshot is dropped; the link serves nothing; a shared row without a snapshot never falls back to the draft | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-07 | anon, another coach | read or write the snapshot or removal tables | refused or empty; guests get only the six whitelist keys; anon may execute only the two guest reads | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-08 | a batch named after a learner | guest opens the page | the batch shows as "Class group" | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-09 | one group note for two children, approved for child A only | each parent reads the feed | A's parent sees it on A; B's parent sees nothing | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-10 | a shared page | coach taps "Save changes" | draft saved, then the validated publish; if refused, draft kept, parents keep the last version, field errors shown | coachpage-service.test.ts |
+| V4P-W3.0-11 | a phone number in any of the 75 non-ASCII decimal-digit scripts (Gujarati, Malayalam, Gurmukhi, Odia…) | publish | refused on the server and in the form; the same verdict on both sides | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-12 | a learner name as a possessive without apostrophe, with accents, lookalike letters, or dotted letters (Kabirs, Kábir, Kɑbir, A.a.r.a.v); a Devanagari name | publish | refused; a longer word that only starts with the name passes | coachpage-parity-db.test.ts |
+| V4P-W3.0-13 | the prototype's full must-block and must-pass lists, the fixed table and 400 generated mixes | validate on both sides | same verdict (kind) on server and client | coachpage-parity-db.test.ts |
+| V4P-W3.0-14 | a mobile number cut across two fields (98765 in About, 43210 in the price note) | publish or save in the form | both fields refused as contact | coachpage-parity-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-15 | fields removed by the roster re-check | coach opens the page card | "Removed from your page" lists each field label with its reason; absent when none | tests/component/coachpage-removed.test.tsx |
+| V4P-W3.0-16 | a shared row whose published snapshot is missing | guest reads the page's batches | none are served | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-17 | a coach with a published page joins another academy's staff | the staff row is added | the page is re-checked against that roster; a field naming one of its learners is removed and listed | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-18 | learners "Jo", "Eva" and "Q" | publish text naming each | "Jo" and "Eva" refused (V4 CP-05: two-letter names are caught); a one-letter part is not matched | coach-page-snapshot-db.test.ts, coachpage-validate.test.ts |
+| V4P-W3.0-19 | a learner name with any invisible character (Default_Ignorable_Code_Point), any combining mark, or any UTS #39 confusable letter (Cherokee Ꮶ, small capitals ᴋᴀʙɪʀ) | publish | refused; server and client reduce every variant to the same name key (corpora generated from the Unicode properties and confusables.txt) | coachpage-parity-db.test.ts, coach-page-snapshot-db.test.ts |
+| V4P-W3.0-20 | ordinary phrases: "Discord-free practice", "Phase 1 is warm-up", "Swim lane 3", "Sales of artwork", "Main Road classes are closed", "1/2 hour warm-up", "Count one two … seven" | validate | all pass on both sides | coachpage-parity-db.test.ts |
+
 # Wave W2 — lane L3: persona store, settings, saved ideas, session plans (W2.5, W2.6, W2.14)
 Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w2-persona-data`. Screen ships behind the `personalisedSpace` flag (default off). Database candidates 1800 (edited), 1810, 1820 are NOT APPLIED to `parentplus-dev`.
 
@@ -171,6 +196,37 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W4-L3-06 | Parent preview: nothing unless the family is connected (V4 families rule); then only that child's approved in-app items (never another child, a draft, WhatsApp or public content); null entries skipped; empty state. Caller contract: withdrawn or edited-after-approval items arrive with approved false, and group text is checked with the coach-page child-name rule before it is passed in | 14.08, A8 | home-practice.test.ts |
 | V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; a theme with digits of any script, a number word or a demand claim (shared copyClaimError) is not used | 14.06 | feedback-weekly-suggestions.test.ts |
 | V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
+
+# Wave W2 — lane L2: studios, teaching path bridge, page draft prefill (W2.4, W2.7, W2.8)
+Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not separately approved**. Branch `v4plus/w2-studios`. Screens live in `src/space/ui.ts` behind `SpaceGate` (flag `personalisedSpace`, default off); mounting from Today (`open:studio`) is lane L1's, services are lane L3's (PR #447), page wiring is lane L5's.
+
+## Acceptance criteria (W2, lane L2)
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L2-01 | a drawing coach, no age, level or equipment given (1.07) | plan studio opens | a full plan for the class length; no age or equipment questions | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-02 | a gymnastics coach without both age group and equipment (P12) | plan studio opens | "Specific exercises after two details"; only ground-level (base equipment) templates; "Add age and equipment to use this plan" disabled; after both: "Your group and equipment" and Use this plan | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-03 | a plan (11.09) | coach edits a stage title, changes length or batch, taps Another idea | the edit is kept in the plan handed over; an empty or blocked title shows the reason; Another idea gives the next template deterministically | v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-04 | Try This (12.07) | Save idea, Useful, Tried it, Not relevant, Add to my next class | marks reported; saving keeps the idea on screen; Not relevant shows another; Add hands the idea to the plan, which shows "Try this: …" in the explore stage with the same total minutes | v4plus-studio-try-this.test.tsx, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-05 | Try This on a physical pack before age and equipment | idea chosen | coach-supervised ideas within the base equipment only; "Coach-supervised. Adapt for age and ability." | studio-model.test.ts, v4plus-studio-try-this.test.tsx |
+| V4P-W2-L2-06 | the four-week roadmap (13.05) | coach taps Open session plan | that session's plan; a template removed by a newer curriculum shows a message, never a crash | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-07 | the roadmap (13.07) | rename, move up/down, use the suggested theme | edits apply; an empty or blocked theme shows the reason and blocks approval | v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-08 | Approve my roadmap (13.08) | approved | a new teaching path version (one stage per week) stamped with the curriculum version; sessions linked to their plans; RoadmapApproved {batchId, curriculumVersion, pathVersion}; a hand draft stays a draft | teachingpath-bridge.test.ts |
+| V4P-W2-L2-09 | a newer pack version (13.08) | path read | offered as an update only; accepting adds a version with the same stages and emits CurriculumUpdateAccepted | teachingpath-bridge.test.ts |
+| V4P-W2-L2-10 | candidate 202612141860 on a disposable database | owner publishes with a curriculum version | stored with the version, never lowered; other coach and anon refused; the parent function's columns unchanged | teachingpath-bridge-db.test.ts |
+| V4P-W2-L2-11 | an approved roadmap (13.10) | parent summary built | "This month we explore: …" from approved themes only; edits after approval do not change it until approved again | teachingpath-bridge.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-12 | Ananya's schedule (5.05, 5.06) | insights screen | metrics, scheduled teaching time, Monday-first bars each labelled ("Monday: 3 classes"), one comparison row per batch; empty schedule invites a first batch; never "availability" | studio-model.test.ts, v4plus-studio-insights.test.tsx |
+| V4P-W2-L2-13 | a persona and pack (8.01, 8.04) | page draft made | activity and about prefilled, age group only when given, area and price empty; nothing invented for an unknown subject; no experience claims; own words dropped when they break the text or promise rules; every filled field passes validatePage | studio-page-draft.test.ts |
+| V4P-W2-L2-14 | flag off | any studio rendered through SpaceGate | nothing renders (V4 unchanged) | v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-15 | QA-452 HIGH 1: gymnastics, 6–8 years, only open floor space (every template needs mats); or 13+ | plan studio | no plan offered, "No plan fits this age group and equipment yet…", Use this plan disabled; with a safe template, only safe ones for every Another idea; engine-level fix tracked as an expected failure for L4 | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-16 | QA-452 HIGH 2: an added idea (plank, 6–12) or crab football without ball and cones | added, or age changed to 3–5 | refused or dropped from the plan with "This idea does not fit this age group or equipment, so it is not in the plan." | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-17 | QA-452 MEDIUM: a roadmap-based path edited by hand in the teaching path editor | approved | the new version keeps the curriculum version; sharing uses the versioned publish | teachingpath-bridge.test.ts |
+| V4P-W2-L2-18 | QA-452 round 2: gymnastics roadmap for a 3–5 group whose week 3 plan is the 6+ strength circuit | Open session plan | not opened; "This class plan does not fit your group’s age or equipment…"; with nothing known only ground-level all-age plans open | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-19 | QA-452 round 2: three batches with their own age and equipment | switch batch; Reuse for my other batches | the batch's own answers are used; reuse offers only batches the plan is safe for; a gated plan lists no unconfirmed equipment | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+
+Known gap (QA-452 M2): the strictest-rule safety table and the "Supervise: check age and equipment" alternative for coach-written stage and roadmap text are not built here (L7 `gateActivity`, then L4 engine wiring). Rows 11.09, 12.07, 13.05 and 13.07 stay Partial until then.
+
+Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
 
 ## W5 later packs and lazy loading (lane L7, BUILD-PLAN W5, W5.1)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and engine only; no screen changes.
