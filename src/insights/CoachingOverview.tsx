@@ -40,6 +40,7 @@ export function CoachingOverview({ enabled, theme, input }: CoachingOverviewProp
     <Card theme={theme} title={m.dashboardTitle}>
       {m.insights.map(i => <View key={i.kind}><Line theme={theme} strong>{i.title}</Line><Line theme={theme}>{i.body}</Line></View>)}
       {m.waiting.map(w => <Line theme={theme} key={w}>{w}</Line>)}
+      {m.issues.map(w => <Line theme={theme} key={w}>{w}</Line>)}
     </Card>
     <Card theme={theme} title={m.estimateTitle}>
       <Line theme={theme}>{m.inputs[0]}</Line>

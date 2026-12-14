@@ -9,7 +9,8 @@ import type { Batch } from '../roster/model';
 export type ScheduleChangeInput = {
   now: Date; timezone: string; batches: Batch[]; sessions: ClassSession[]; holidays: { on_date: string; name: string }[]; sessionId: string;
 };
-export type PreviewChoice = { toWeekday: number; toTime?: string };
+// 'move' (default): the changed class's weekday moves to another day/time; 'add': the batch gains one more weekday (4.10).
+export type PreviewChoice = { mode?: 'move' | 'add'; toWeekday: number; toTime?: string };
 export type PreviewView = { ok: true; lines: string[]; clashes: string[]; noClash: string | null } | { ok: false; error: string };
 export type ScheduleChangeModel = {
   title: string; missing: string | null; classLine: string | null; weekday: number | null; time: string | null;
@@ -29,13 +30,18 @@ export function scheduleChangeModel(input: ScheduleChangeInput, choice: PreviewC
     title: 'Need a different time?', slotsTitle: 'Suggested for your approval', slotsNote: 'Nothing is created until you choose and save.',
     previewTitle: 'Preview a change', previewPrompt: 'Pick a day to preview moving this batch.', previewNote: 'Preview only. Nothing changes until you save.',
   };
-  if (!s) return { ...common, missing: 'This class is no longer on your schedule.', classLine: null, weekday: null, time: null, slots: [], slotsEmpty: null, preview: null };
+  const empty = (missing: string) => ({ ...common, missing, classLine: null, weekday: null, time: null, slots: [], slotsEmpty: null, preview: null });
+  if (!s) return empty('This class is no longer on your schedule.');
+  // A batch missing from the list or archived has no weekly load to preview (it would read 0 → 0); say so instead.
+  if (!input.batches.some(b => b.id === s.batch_id && !b.archived_at)) return empty('This batch is no longer active.');
   const { date, time } = localParts(s.starts_at, input.timezone);
   const weekday = weekdayOf(date);
   const slots = replacementSlots(input, s.id);
   let preview: PreviewView | null = null;
   if (choice) {
-    const p = previewChange(input, { kind: 'move_batch', batchId: s.batch_id, fromWeekday: weekday, toWeekday: choice.toWeekday, toTime: choice.toTime ?? time });
+    const p = choice.mode === 'add'
+      ? previewChange(input, { kind: 'add_day', batchId: s.batch_id, weekday: choice.toWeekday, time: choice.toTime ?? time })
+      : previewChange(input, { kind: 'move_batch', batchId: s.batch_id, fromWeekday: weekday, toWeekday: choice.toWeekday, toTime: choice.toTime ?? time });
     if (!p.ok) preview = { ok: false, error: p.error };
     else {
       const clashes = p.newConflicts.map(c => {

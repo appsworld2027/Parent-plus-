@@ -25,9 +25,16 @@ const Line = ({ theme, children, strong }: { theme: CoachTheme; children: React.
 export function ScheduleChangeV4plus({ enabled, theme, input, onChoose }: ScheduleChangeV4plusProps) {
   const [toWeekday, setToWeekday] = useState<number | null>(null);
   const [toTime, setToTime] = useState<string | null>(null);
+  const [mode, setMode] = useState<'move' | 'add'>('move');
   if (!enabled) return null;
   const base = scheduleChangeModel(input, null);
-  const m = toWeekday === null ? base : scheduleChangeModel(input, { toWeekday, toTime: toTime ?? base.time ?? undefined });
+  const m = toWeekday === null ? base : scheduleChangeModel(input, { mode, toWeekday, toTime: toTime ?? base.time ?? undefined });
+  const radio = (label: string, on: boolean, onPress: () => void, text: string) =>
+    <Pressable key={label} role="radio" aria-checked={on} aria-label={label} onPress={onPress}
+      style={{ minHeight: TAP, minWidth: TAP, borderRadius: 12, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
+        backgroundColor: on ? theme.accent : theme.raised }}>
+      <Text style={{ color: on ? theme.onAccent : theme.text, fontSize: 13, fontWeight: '700' }}>{text}</Text>
+    </Pressable>;
 
   return <View style={{ padding: 16, backgroundColor: theme.base }}>
     <Text accessibilityRole="header" aria-level={1} style={{ color: theme.text, fontSize: 20, fontWeight: '800' }}>{m.title}</Text>
@@ -42,15 +49,12 @@ export function ScheduleChangeV4plus({ enabled, theme, input, onChoose }: Schedu
         <Line theme={theme}>{m.slotsNote}</Line>
       </Card>
       <Card theme={theme} title={m.previewTitle}>
+        <View role="radiogroup" aria-label="What to preview" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {radio('Move this class', mode === 'move', () => setMode('move'), 'Move this class')}
+          {radio('Add a day', mode === 'add', () => setMode('add'), 'Add a day')}
+        </View>
         <View role="radiogroup" aria-label="Day for the preview" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {ORDER.map(d => {
-            const on = toWeekday === d;
-            return <Pressable key={d} accessibilityRole="button" aria-label={`Preview on ${WEEKDAYS[d]}`} aria-selected={on} onPress={() => setToWeekday(d)}
-              style={{ minHeight: TAP, minWidth: TAP, borderRadius: 12, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center',
-                backgroundColor: on ? theme.accent : theme.raised }}>
-              <Text style={{ color: on ? theme.onAccent : theme.text, fontSize: 13, fontWeight: '700' }}>{WEEKDAYS[d].slice(0, 3)}</Text>
-            </Pressable>;
-          })}
+          {ORDER.map(d => radio(`Preview on ${WEEKDAYS[d]}`, toWeekday === d, () => setToWeekday(d), WEEKDAYS[d].slice(0, 3)))}
         </View>
         <TextInput aria-label="Time for the preview" value={toTime ?? base.time ?? ''} onChangeText={setToTime} placeholder="HH:MM"
           style={{ minHeight: TAP, borderRadius: 12, paddingHorizontal: 12, color: theme.text, backgroundColor: theme.raised }} />

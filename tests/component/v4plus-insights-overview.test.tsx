@@ -130,3 +130,45 @@ describe('honest copy, privacy and accessibility', () => {
     }
   });
 });
+
+// QA fix-first (P137 on #473 @a8760402): surviving mutations and the stale-data empty card.
+describe('QA fixes: defaults, clamps, stale data, odd attendance (5.08, 5.09)', () => {
+  let host: HTMLDivElement; let root: Root;
+  beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { await act(async () => { root.unmount(); }); });
+  const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
+
+  it('the model starts the estimate at 0 minutes when the coach has set nothing', () => {
+    expect(overviewModel(base()).estimate.minutesPerClass).toBe(0);
+  });
+  it('the minutes stop at 0: one tap below 0 then one tap up gives 1, not 0', async () => {
+    await act(async () => { root.render(<CoachingOverview enabled theme={V4_THEME} input={base()} />); });
+    await tap('Fewer minutes saved per class');
+    await tap('More minutes saved per class');
+    expect(host.textContent).toContain('(you set this): 1');
+  });
+  it('the minutes stop at 30: one tap above 30 then one tap down gives 29, not 30', async () => {
+    await act(async () => { root.render(<CoachingOverview enabled theme={V4_THEME} input={base({ minutesPerClass: 30 })} />); });
+    await tap('More minutes saved per class');
+    await tap('Fewer minutes saved per class');
+    expect(host.textContent).toContain('(you set this): 29');
+  });
+  it('old data only (nothing in the last 4 weeks): every kind still says something honest, never an empty card', () => {
+    const stale = base({ attendance: [{ date: '2026-10-01', present: 3, marked: 5 }], fees: [{ due_on: '2026-10-01', paid: true }] });
+    const m = overviewModel(stale);
+    expect(m.insights).toEqual([]);
+    expect(m.waiting).toEqual([
+      'No classes were marked in the last 4 weeks.',
+      'Enrolment insights appear after 4 weeks of records.',
+      'No fees were due in the last 4 weeks.',
+    ]);
+    const t = text(html(stale));
+    for (const line of m.waiting) expect(t).toContain(line);
+  });
+  it('more present than marked: never above 100%, and the screen says the records were adjusted', () => {
+    const odd = base({ attendance: [...fiveWeeks.slice(0, 4), { date: '2026-12-07', present: 9, marked: 5 }] });
+    const t = text(html(odd));
+    for (const pct of t.match(/\d+%/g) ?? []) expect(Number(pct.slice(0, -1))).toBeLessThanOrEqual(100);
+    expect(t).toContain('Some classes record more present than marked; counted as marked.');
+  });
+});

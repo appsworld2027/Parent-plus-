@@ -11,7 +11,7 @@ import { scheduleChangeModel, type ScheduleChangeInput } from '../../src/classes
 import type { ReplacementSlot } from '../../src/classes/replacementSlots';
 import { V4_THEME } from '../../src/identity';
 import { copyClaimError } from '../../src/possibilities';
-import { ananya, batch, NOW, session, TZ } from '../v4plus/fixtures';
+import { ananya, batch, MWF, NOW, session, TZ, weekly } from '../v4plus/fixtures';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 // Cancel Little Strokes 4 PM on Wednesday 16 Dec.
@@ -89,7 +89,7 @@ describe('scenario preview (4.10)', () => {
     await act(async () => { root.render(<ScheduleChangeV4plus enabled theme={V4_THEME} input={base()} onChoose={() => {}} />); });
     await tap('Preview on Tuesday');
     const chip = host.querySelector('[aria-label="Preview on Tuesday"]') as HTMLElement;
-    expect(chip.getAttribute('aria-selected')).toBe('true');
+    expect(chip.getAttribute('aria-checked')).toBe('true');
     expect(chip.style.minHeight).toBe('44px');
     expect(host.textContent).toContain('Classes a week: 9 → 9');
     expect(host.textContent).toContain('No new clashes.');
@@ -103,4 +103,61 @@ describe('honest copy and privacy', () => {
     expect(copyClaimError(t, ['Little Strokes 4 PM', '16:00', '17:00', '15 16 17 19 Dec', '3'])).toBeNull();
   });
   it('no child name or contact on the screen', () => { expect(text(html(base()))).not.toMatch(/@|\+91/); });
+});
+
+// QA fix-first (P137 on #473 @a8760402): surviving mutations, missing batch, radio semantics.
+describe('QA fixes (4.07, 4.10)', () => {
+  // Early Birds at 04:00 IST Mon/Wed/Fri: in UTC those classes fall on the previous day (22:30), so the weekday must be local.
+  const early = { batches: [batch('e1', 'Early Birds'), batch('t1', 'Thursday Club')], sessions: [...weekly('e1', MWF, '04:00'), ...weekly('t1', [4], '04:00')] };
+  const earlyWed = early.sessions.find(s => s.batch_id === 'e1' && s.starts_at === '2026-12-15T22:30:00.000Z')!;
+  const withTuesday = base({ batches: [...ananya.batches, batch('z1', 'Tuesday Painters')], sessions: [...ananya.sessions, ...weekly('z1', [2], '16:00')] });
+  let host: HTMLDivElement; let root: Root;
+  beforeEach(() => { document.body.innerHTML = ''; host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+  afterEach(async () => { await act(async () => { root.unmount(); }); });
+  const tap = async (label: string) => { await act(async () => { (host.querySelector(`[aria-label="${label}"]`) as HTMLElement).click(); }); };
+
+  it('the weekday is the coach\'s local day, not the UTC day', () => {
+    const m = scheduleChangeModel(base({ ...early, sessionId: earlyWed.id }), { toWeekday: 4 });
+    expect(m.classLine).toBe('Early Birds · Wednesday, 16 Dec · 04:00');
+    expect(m.preview?.ok ? m.preview.clashes : null).toEqual(['Clashes with Thursday Club on 17 Dec, 24 Dec, 31 Dec, 7 Jan']);
+  });
+  it('before → after are in that order: adding a Tuesday raises the load', () => {
+    expect(scheduleChangeModel(base(), { mode: 'add', toWeekday: 2 }).preview)
+      .toEqual({ ok: true, lines: ['Classes a week: 9 → 10', 'Hours a week: 9 → 10'], clashes: [], noClash: 'No new clashes.' });
+  });
+  it('with a clash, "No new clashes." is not shown', () => {
+    const m = scheduleChangeModel(base(), { toWeekday: 1, toTime: '17:00' });
+    expect(m.preview).toMatchObject({ ok: true, noClash: null });
+  });
+  it('the default time is the class\'s own time: moving to Tuesday at 16:00 clashes with Tuesday Painters', async () => {
+    expect(scheduleChangeModel(withTuesday, { toWeekday: 2 }).preview).toMatchObject({ clashes: ['Clashes with Tuesday Painters on 22 Dec, 29 Dec, 5 Jan'], noClash: null });
+    await act(async () => { root.render(<ScheduleChangeV4plus enabled theme={V4_THEME} input={withTuesday} onChoose={() => {}} />); });
+    expect((host.querySelector('[aria-label="Time for the preview"]') as HTMLInputElement).value).toBe('16:00');
+    await tap('Preview on Tuesday');
+    expect(host.textContent).toContain('Clashes with Tuesday Painters on 22 Dec, 29 Dec, 5 Jan');
+    expect(host.textContent).not.toContain('No new clashes.');
+  });
+  it('a class whose batch is missing or archived: says so, no suggestions and no 0 → 0 preview', () => {
+    for (const batches of [ananya.batches.filter(b => b.id !== 'a1'), ananya.batches.map(b => b.id === 'a1' ? { ...b, archived_at: '2026-12-01T00:00:00Z' } : b)]) {
+      const m = scheduleChangeModel(base({ batches }), { toWeekday: 2 });
+      expect(m.missing).toBe('This batch is no longer active.');
+      expect(m.slots).toEqual([]);
+      expect(m.preview).toBeNull();
+      expect(text(html(base({ batches })))).not.toMatch(/→/);
+    }
+  });
+  it('day and mode pickers are radio groups: role=radio with aria-checked', async () => {
+    await act(async () => { root.render(<ScheduleChangeV4plus enabled theme={V4_THEME} input={base()} onChoose={() => {}} />); });
+    await tap('Preview on Tuesday');
+    const days = host.querySelector('[role="radiogroup"][aria-label="Day for the preview"]')!;
+    const tue = days.querySelector('[aria-label="Preview on Tuesday"]')!;
+    expect(tue.getAttribute('role')).toBe('radio');
+    expect(tue.getAttribute('aria-checked')).toBe('true');
+    expect(days.querySelector('[aria-label="Preview on Monday"]')!.getAttribute('aria-checked')).toBe('false');
+    const modes = host.querySelector('[role="radiogroup"][aria-label="What to preview"]')!;
+    expect(modes.querySelector('[aria-label="Move this class"]')!.getAttribute('aria-checked')).toBe('true');
+    await tap('Add a day');
+    expect(host.textContent).toContain('Classes a week: 9 → 10');
+    expect(modes.querySelector('[aria-label="Add a day"]')!.getAttribute('aria-checked')).toBe('true');
+  });
 });
