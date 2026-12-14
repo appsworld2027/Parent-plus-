@@ -37,7 +37,8 @@ describe('Ananya (three back-to-back drawing batches)', () => {
   });
   it('no conflict, holiday or cancellation observation when there is none', () => {
     expect(kind(obs, 'conflict')).toEqual([]);
-    expect(kind(obs, 'holiday_conflict')).toEqual([]);
+    // W2.16 (4.08): the fixture's Friday classes include 25 Dec, a fixed national holiday; no academy holiday is marked.
+    expect(kind(obs, 'holiday_conflict').map(o => o.body)).toEqual([expect.stringContaining('Christmas Day (Friday, 25 Dec), a national holiday')]);
     expect(kind(obs, 'cancellation_impact')).toEqual([]);
   });
   it('never calls free time "available"', () => {
