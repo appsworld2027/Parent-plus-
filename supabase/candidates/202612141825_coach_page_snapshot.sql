@@ -14,7 +14,7 @@
 --  9. Backfill: every page shared today gets a snapshot of its current public text, then the roster re-check runs over it.
 -- Depends on 202611270022, 202611270023, 202611290040, 202611290060..0063. Validated on PGlite only (tests/v4plus/coach-page-snapshot-db.test.ts).
 -- Rollback: re-create get_shared_coach_page, get_my_coach_page and publish_coach_page from 202611290040 FIRST (they read the new tables),
--- then drop the trigger recheck_on_roster_change on public.students, the trigger drop_snapshot_when_off on public.coach_pages, the functions
+-- then drop the triggers recheck_on_roster_change on public.students and recheck_on_staff_change on public.academy_staff (if present), the trigger drop_snapshot_when_off on public.coach_pages, the functions
 -- below and the two tables. Draft rows in coach_pages are never touched.
 begin;
 
@@ -215,6 +215,9 @@ $$;
 create function coach_private.recheck_published_page(owner uuid, tokens text[]) returns integer language plpgsql security definer set search_path = '' as $$
 declare s public.coach_page_snapshots; errs jsonb; k text;
 begin
+  -- Same row lock as publish_coach_page (coach_pages FOR UPDATE): a roster change and a publish for one coach run one after the other,
+  -- so a publish that read the roster before a new learner was added is re-checked after it commits (not concurrency-tested on PGlite).
+  perform 1 from public.coach_pages where user_id = owner for update;
   select * into s from public.coach_page_snapshots where user_id = owner for update;
   if not found then return 0; end if;
   errs := coach_private.page_field_errors(jsonb_build_object('activity', s.activity, 'about', s.about, 'age_group', s.age_group, 'area', s.area, 'price_note', s.price_note), tokens);
@@ -244,6 +247,22 @@ begin
 end $$;
 create trigger recheck_on_roster_change after insert or update on public.students for each row execute function coach_private.recheck_on_roster_change();
 
+-- A coach who joins (or moves to) another academy's staff now knows that roster too: re-check their published page against it.
+-- The trigger exists only where public.academy_staff exists when this candidate is applied (202612051510; applied on parentplus-dev).
+create function coach_private.recheck_on_staff_change() returns trigger language plpgsql security definer set search_path = '' as $$
+declare names text[];
+begin
+  if tg_op = 'UPDATE' and new.academy_id is not distinct from old.academy_id and new.user_id is not distinct from old.user_id then return null; end if;
+  select coalesce(array_agg(s.name), '{}') into names from public.students s where s.academy_id = new.academy_id;
+  perform coach_private.recheck_published_page(new.user_id, coach_private.roster_tokens(names));
+  return null;
+end $$;
+do $$ begin
+  if to_regclass('public.academy_staff') is not null then
+    execute 'create trigger recheck_on_staff_change after insert or update on public.academy_staff for each row execute function coach_private.recheck_on_staff_change()';
+  end if;
+end $$;
+
 -- A page that is not shared has no published copy (unpublish, losing Verified, roster take-down).
 create function coach_private.drop_snapshot_when_off() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -259,7 +278,7 @@ select coach_private.recheck_published_page(s.user_id, coach_private.learner_tok
 
 revoke all on function coach_private.fold_text(text), coach_private.normalise_public_text(text), coach_private.digit_runs(text), coach_private.name_separators(), coach_private.roster_tokens(text[]),
   coach_private.public_text_error(text, text[]), coach_private.learner_tokens(uuid), coach_private.page_field_message(text),
-  coach_private.page_field_errors(jsonb, text[]), coach_private.recheck_published_page(uuid, text[]), coach_private.recheck_on_roster_change(), coach_private.drop_snapshot_when_off() from public, anon, authenticated;
+  coach_private.page_field_errors(jsonb, text[]), coach_private.recheck_published_page(uuid, text[]), coach_private.recheck_on_roster_change(), coach_private.recheck_on_staff_change(), coach_private.drop_snapshot_when_off() from public, anon, authenticated;
 revoke all on function public.get_my_coach_page(), public.publish_coach_page(), public.get_shared_coach_page(text) from public, anon, authenticated;
 grant execute on function public.get_my_coach_page(), public.publish_coach_page() to authenticated;
 grant execute on function public.get_shared_coach_page(text) to anon, authenticated;

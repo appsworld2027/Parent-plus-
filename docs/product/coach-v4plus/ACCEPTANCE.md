@@ -99,6 +99,9 @@ AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS 
 | V4P-W3.0-13 | the prototype's full must-block and must-pass lists, the fixed table and 400 generated mixes | validate on both sides | same verdict (kind) on server and client | coachpage-parity-db.test.ts |
 | V4P-W3.0-14 | a mobile number cut across two fields (98765 in About, 43210 in the price note) | publish or save in the form | both fields refused as contact | coachpage-parity-db.test.ts, coachpage-validate.test.ts |
 | V4P-W3.0-15 | fields removed by the roster re-check | coach opens the page card | "Removed from your page" lists each field label with its reason; absent when none | tests/component/coachpage-removed.test.tsx |
+| V4P-W3.0-16 | a shared row whose published snapshot is missing | guest reads the page's batches | none are served | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-17 | a coach with a published page joins another academy's staff | the staff row is added | the page is re-checked against that roster; a field naming one of its learners is removed and listed | coach-page-snapshot-db.test.ts |
+| V4P-W3.0-18 | learners "Jo" and "Eva" | publish text naming each | "Eva" refused; "Jo" (two letters) not matched (D-V4P-L5-05, residual risk) | coach-page-snapshot-db.test.ts |
 
 ## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.

@@ -176,6 +176,12 @@ describe('5.2 item 1: batch labels on the shared page are validated (live timing
     const token = await tokenOf(coach); await as(null); const r = (await one('select public.get_shared_page_batches($1) b', [token])).b;
     expect(r.map((b: any) => b.name).sort()).toEqual(['Class group', 'Fictional Pots']); expect(JSON.stringify(r)).not.toMatch(/Aarav/);
   });
+  it('P126 DB M10: a shared row with no published snapshot serves no batches either', async () => {
+    const token = await tokenOf(coach); await db.exec('reset role; set session_replication_role = replica');
+    await db.query('delete from public.coach_page_snapshots where user_id = $1', [coach]); await db.exec('set session_replication_role = origin');
+    await as(null); expect((await one('select public.get_shared_page_batches($1) b', [token])).b).toEqual([]);
+    await as(coach); expect((await publish()).published).toBe(true);
+  });
 });
 
 describe('16.09 staff coaches: the roster of an academy they work in counts too', () => {
@@ -187,6 +193,19 @@ describe('16.09 staff coaches: the roster of an academy they work in counts too'
     await as(staff); await save([good[0], 'Weekend clay classes, Tara style: slow and playful.', good[2], good[3], good[4]]); expect((await publish()).published).toBe(true);
     await db.exec('reset role'); await db.query(`insert into public.students(academy_id,name) values ($1,'Tara Sen')`, [academy]);
     expect((await guest(await tokenOf(staff))).about).toBe('');
+  });
+  it('P126 DB follow-up 2: joining another academy\'s staff re-checks the coach\'s published page against that roster', async () => {
+    await as(staff); await save([good[0], 'Weekend clay classes, Zoya style: slow and playful.', good[2], good[3], good[4]]); expect((await publish()).published).toBe(true);
+    const token = await tokenOf(staff); expect((await guest(token)).about).toMatch(/Zoya/);
+    await db.exec('reset role'); await db.query('insert into public.academy_staff(academy_id,user_id) values ($1,$2)', [rivalAcademy, staff]);
+    expect((await guest(token)).about).toBe(''); await as(staff); expect((await mine()).removed.map((r: any) => r.field)).toContain('about');
+  });
+  it('P126 DB follow-up 3 (D-V4P-L5-05, documented residual risk): a learner name of two letters is not matched; three letters is', async () => {
+    await db.exec('reset role'); await db.query(`insert into public.students(academy_id,name) values ($1,'Jo'),($1,'Eva')`, [academy]);
+    const toks = (await one('select coach_private.learner_tokens($1) t', [coach])).t as string[]; expect(toks).toContain('eva'); expect(toks).not.toContain('jo');
+    await as(coach); expect((await save([good[0], 'Weekend clay classes, Jo style: slow and playful.', good[2], good[3], good[4]])).error).toBe(''); expect((await publish()).published).toBe(true);
+    await as(coach); await save([good[0], 'Weekend clay classes, Eva style: slow and playful.', good[2], good[3], good[4]]); expect((await publish()).field_errors).toHaveProperty('about');
+    await as(coach); await save(); expect((await publish()).published).toBe(true);
   });
 });
 
