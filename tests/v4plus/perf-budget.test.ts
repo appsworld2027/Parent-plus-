@@ -14,8 +14,11 @@
 import { describe, expect, it } from 'vitest';
 import { createTracker } from '../../src/analytics';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
+import { ask as faqAsk, FAQ_INTENTS } from '../../src/faq';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
+import { V4_THEME } from '../../src/identity';
+import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
@@ -23,11 +26,12 @@ import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
 import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
-import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
+import { compareFees, currentSetup, freeWindows, onlineNotSuggested, opportunities, simulate, trialConcept } from '../../src/possibilities';
 import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPlan, weekdayBars } from '../../src/space';
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
+import { CTX, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -47,6 +51,8 @@ const history: IdeaHistory = Array.from({ length: 60 }, (_, i) => ({ id: `idea-$
 const drawing = getPack('drawing');
 const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
+const FAQ_FACTS = { published: true, coachName: 'Ananya', subjects: ['Drawing'], feeNote: '₹1,500 a month', days: ['Mon'], times: ['4:00 PM'] };
+const FAQ_QUESTIONS = Array.from({ length: 64 }, (_, i) => `${['Timmings for the weekendd batchs pleese?', 'Fees kitni hai aur kab se shuru hoga mahine ka?', 'Qwertyuiop asdfghjkl zxcvbnm lorem ipsumm dolorr?', 'Can my 5-year-old daughter join the evening batch?'][i % 4]} ${FAQ_INTENTS[i % FAQ_INTENTS.length]}`);
 // W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
 const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
 const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
@@ -104,12 +110,25 @@ const cases: [string, () => unknown][] = [
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
+  // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
+  // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
+  ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
   // L6 (W4): Growth Engine and teaching continuity.
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  // L4b (W4 UI): everything the Growth studio and simulator screens compute per render (6.01–6.10, 7.01–7.07).
+  ['growth studio + simulator screen data (6.01–7.07)', () => { const ws = freeWindows(schedule); const a = currentSetup({ schedule }).assumptions;
+    return [opportunities(drawing, ws, { month: 4 }), trialConcept(drawing), onlineNotSuggested(drawing), simulate(a), compareFees(a, [a.feePerMonth, a.feePerMonth + 500, a.feePerMonth - 500])]; }],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
+  // W3.4/W3.5 (lane L9): Creative & Asset Engine. All six templates (three carry the page QR), the QR matrix, and a QR PNG.
+  ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME, CTX))],
+  ['creative: QR matrix', () => qrMatrix('https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e')],
+  ['creative: QR PNG (scale 8)', () => qrPng('https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'branded', V4_THEME, 8)],
+  // W3.6 (lane L9): brochure PDF (2 pages, 12 themes, QR drawn as rectangles) and the welcome kit PDF.
+  ['creative: brochure PDF (2 pages)', () => brochurePdf(publishedSnap({ roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME, CTX)],
+  ['creative: welcome kit PDF', () => welcomeKitPdf(publishedSnap({ bring: 'A sketchbook', howClassesRun: ['Warm-up', 'Practice'] }), V4_THEME, CTX)],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

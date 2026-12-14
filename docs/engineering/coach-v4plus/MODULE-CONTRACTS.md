@@ -411,18 +411,26 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 7. **Requirements · wave**: 8.01–8.14, 10.01–10.03, 10.12, 16.07–16.09 · draft prefill W2.8; publish snapshot and v2 page W3.
 
 #### 22. Creative & Asset Engine
-1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts.
-2. **Owns**: SVG templates (code); `source_version` on generated assets to detect stale ones (16.08).
+1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative, page QR. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts; illustrations only (D-V4P-13).
+2. **Owns**: SVG templates (code); `sourceVersion` on generated assets to detect stale ones (16.08). Nothing persistent.
 3. **Interface**
 ```ts
-// New (W3.5, W3.6, src/identity/assets/)
-renderAsset(kind: AssetKind, snap: PublishedPage, theme: CoachTheme): { svg: string; sourceVersion: number }
-isStale(asset: { sourceVersion: number }, snap: PublishedPage): boolean       // 9.14 "Update available"
-exportPng(svg: string, size: { w: number; h: number }): Promise<Blob>; exportBrochurePdf(pages: string[]): Promise<Uint8Array>
+// Built (W3.4/W3.5, lane L9, src/creative/index.ts, React-free). AssetSnapshot = the published snapshot fields an asset may print
+// (status, version, url, coachName, activity, area, ageGroup, about, timings[], groupName?, feeText?, roadmapThemes? (approved only), bring?, howClassesRun?); module 21 maps onto it.
+renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx?: { learnerTokens?: string[] }): RenderResult
+//   { ok: true; asset: { kind, svg, width, height, sourceVersion, hasQr, texts } } | { ok: false; reason: 'not_published' | 'missing_name' | 'unsafe_text'; field? }
+isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean    // 9.14 "Update available"; unpublished = stale
+TEMPLATES, templateFor(kind), ASSET_KINDS                                          // 16.05 template library
+qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
+encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
+// UI entry src/creative/ui.ts (React): AssetStudio (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
+// Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
+//   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").
+// TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: none yet (New). Related V4: `src/coachpage/page.ts` `shareMessage`.
-6. **Test alone**: New `tests/v4plus/assets.test.ts` (no child name, no count, circle-safe DP, guards on every string).
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `helvetica.ts`, `theme.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related: `src/coachpage/validate.ts` (`validatePublic`, `learnerTokens`, `crossFieldContact`, the shared W3.0 validator, reused by `guard.ts`), `src/coachpage/page.ts` `shareMessage`.
+6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/v4plus/creative-pdf.test.ts` (PDF structure and xref, A4, page count, text, guard on edits), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 
 #### 23. Sharing Engine
@@ -473,11 +481,15 @@ copyClaimError(text, facts): string | null                    // honest-copy gua
 currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
 SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 // Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)
+// UI entry (src/possibilities/ui.ts, lane L4b; React, behind personalisedSpace via `enabled`; no rules, no IO except the scenario service)
+GrowthStudio({ enabled, pack, schedule, theme, month?, ageBand?, equipment?, typicalMinutes?, onTurnIntoBatch(draft), onOpenSimulator() })   // 6.01–6.10
+OpportunityCard({ opportunity, theme, trial?, typicalMinutes?, onTurnIntoBatch })   FreeWindows({ windows, theme })
+Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null })   // 7.01–7.08; no client → no save control
 ```
 4. **Consumers**: Experience (19, possibilities teaser), studios; Batch Management (3) receives the 6.10 draft through the existing add-batch form. Reads Insights (24, `weeklySlots`, `coachingGlance`), Curriculum (10, packs) and Session Planning (11, `buildPlan` for the trial).
-5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
-6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`.
-7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines and service; UI pending).
+5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; UI `src/possibilities/{ui.ts,GrowthStudio,OpportunityCard,FreeWindows,Simulator,Parts}.tsx` (L4b); candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
+6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`. UI: `tests/component/v4plus-growth-studio.test.tsx`, `v4plus-growth-simulator.test.tsx`.
+7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines, service and UI built; reachable once the `open:possibilities` route mounts the screens, D-V4P-L4b-01).
 
 ### E. Parent-facing
 
@@ -545,13 +557,18 @@ SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
 3. **Interface**
 ```ts
-// New (W3.3, src/faq/)
-matchIntent(question: string): Intent | null              // whole words; typo distance 1 on words of 5+ letters; Hinglish
-answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'expressInterest' | 'askCoach' }
+// Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
+matchIntent(question: string): Intent | null              // whole words; typo distance 1 on unknown words of 5+ letters; Hinglish
+answer(intent: Intent | null, facts: FaqFacts): FaqAnswer // { text; route?: 'expressInterest' | 'askCoach'; missing } from published facts only
+ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then answer
+fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
+DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
+// Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
+// New (W3.3 slice 2): coach_faq table (migration 1840), editor screen, published custom answers for fees, seats, what to bring
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
-5. **Code**: none yet (`src/faq` New; listed in the boundary test).
-6. **Test alone**: New `faq.test.ts` (30 phrasings per intent, 10.05), `faq-db.test.ts`.
+5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; New `faq-db.test.ts` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics
