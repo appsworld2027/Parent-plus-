@@ -29,13 +29,13 @@ export const Card = ({ children, warn, banner, accent }: { children?: ReactNode;
 export const Eyebrow = ({ children, dark }: { children?: ReactNode; dark?: boolean }) => <Text style={[s.eyebrow, dark && s.eyebrowDark]}>{children}</Text>;
 export const Title = ({ children, dark }: { children?: ReactNode; dark?: boolean }) => <Text role="heading" aria-level={2} style={[s.h2, dark && s.inkDark]}>{children}</Text>;
 export const H3 = ({ children }: { children?: ReactNode }) => <Text role="heading" aria-level={3} style={s.h3}>{children}</Text>;
-export const P = ({ children, dark, muted }: { children?: ReactNode; dark?: boolean; muted?: boolean }) => <Text style={[s.p, muted && s.muted, dark && s.inkDark]}>{children}</Text>;
+export const P = ({ children, dark, muted, id }: { children?: ReactNode; dark?: boolean; muted?: boolean; id?: string }) => <Text nativeID={id} style={[s.p, muted && s.muted, dark && s.inkDark]}>{children}</Text>;
 export const Small = ({ children }: { children?: ReactNode }) => <Text style={s.small}>{children}</Text>;
 export const Tag = ({ children }: { children?: ReactNode }) => <Text style={s.tag}>{children}</Text>;
 export const Alert = ({ children }: { children?: ReactNode }) => <Text accessibilityRole="alert" style={s.alert}>{children}</Text>;
 
-export function Btn({ label, onPress, disabled, kind = 'primary', a11y }: { label: string; onPress: () => void; disabled?: boolean; kind?: 'primary' | 'secondary' | 'quiet'; a11y?: string }) {
-  return <Pressable accessibilityRole="button" accessibilityLabel={a11y ?? label} accessibilityState={{ disabled: !!disabled }} disabled={disabled}
+export function Btn({ label, onPress, disabled, kind = 'primary', a11y, describedBy }: { label: string; onPress: () => void; disabled?: boolean; kind?: 'primary' | 'secondary' | 'quiet'; a11y?: string; describedBy?: string }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={a11y ?? label} aria-describedby={describedBy} accessibilityState={{ disabled: !!disabled }} disabled={disabled}
     onPress={() => { if (!disabled) onPress(); }} style={[s.btn, kind !== 'primary' && s.btn2, kind === 'quiet' && s.btnQuiet, disabled && s.off]}>
     <Text style={kind === 'primary' ? s.btnText : s.btn2Text}>{label}</Text>
   </Pressable>;
