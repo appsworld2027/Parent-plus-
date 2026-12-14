@@ -1,5 +1,5 @@
 // Requirement 10.14: reads the coach's own rows of public.coach_page_daily_stats (owner-only RLS; candidate
-// supabase/candidates/202612141870_page_daily_stats.sql, NOT APPLIED until the orchestrator applies it). Mapping only; errors fail closed
+// supabase/candidates/202612141875_page_daily_stats.sql, NOT APPLIED until the orchestrator applies it). Mapping only; errors fail closed
 // to "not shown". The caller passes the client (no Supabase import here) and `today`.
 import { pageStats, PAGE_STATS_DAYS, type PageDayRow, type PageStats } from './pageStats';
 

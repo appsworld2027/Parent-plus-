@@ -538,7 +538,7 @@ answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'exp
 
 #### 32. Product Analytics
 1. **Purpose and scope**: privacy-safe product events (activation, discovery, useful actions, retention): event name, coach id, pack, card. Never child data or page text.
-2. **Owns**: event store (New W5; no table yet); page counters `coach_page_daily_stats` (10.14; one row per coach per day; owner-only; candidate 202612141870, NOT APPLIED). V4 `src/diagnostics.ts` records diagnostics, not product events.
+2. **Owns**: event store (New W5; no table yet); page counters `coach_page_daily_stats` (10.14; one row per coach per day; owner-only; candidate 202612141875, NOT APPLIED). V4 `src/diagnostics.ts` records diagnostics, not product events.
 3. **Interface**
 ```ts
 // Exists: src/diagnostics.ts createDiagnostics, diagnostics
@@ -546,11 +546,11 @@ answer(intent: Intent | null, snap: PublishedPage): { text: string; route?: 'exp
 // Exists (10.14, src/analytics/index.ts, lane L4b): pageStats(rows: PageDayRow[], { today, days? }): { visible, days, views, requests, topQuestions, lines }
 //   rows = the coach's own coach_page_daily_stats; visible only with ≥ 1 real event; unknown question keys become "Other questions"; no identity in or out
 // loadPageStats(client, today) → { ok, stats }   (owner-only read; error → not shown)
-// Server (candidate 202612141870, NOT APPLIED): record_page_event(token, 'view' | 'question', intent?) for guests on a PUBLISHED page only;
+// Server (candidate 202612141875, NOT APPLIED): record_page_event(token, 'view' | 'question', intent?) for guests on a PUBLISHED page only;
 //   requests counted by trigger on visitor_requests (never by a guest call)
 ```
 4. **Consumers**: founders' metrics (PRD section 8).
-5. **Code**: `src/diagnostics.ts`; `src/analytics/{pageStats,service,index}.ts` (10.14); candidate `supabase/candidates/202612141870_page_daily_stats.sql`.
+5. **Code**: `src/diagnostics.ts`; `src/analytics/{pageStats,service,index}.ts` (10.14); candidate `supabase/candidates/202612141875_page_daily_stats.sql`.
 6. **Test alone**: New analytics test (payload key set is exactly the four allowed keys); `tests/v4plus/page-aggregates.test.ts`, DB `page-aggregates-db.test.ts` (PGlite).
 7. **Requirements · wave**: 16.11, 10.14 · W5.
 
