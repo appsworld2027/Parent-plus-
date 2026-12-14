@@ -42,9 +42,10 @@ export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch, nam
   }
 }
 
-// Contract: savePersona(client, overrides). Stores only the fields given.
-export function savePersona(client: RpcLike, overrides: PersonaOverrides): Promise<SaveResult> {
-  return savePersonaPatch(client, { ...overrides });
+// Contract: savePersona(client, overrides, names?). Stores only the fields given. A display name needs the name context
+// (roster + profile name, QA #477); without it the display name is refused (fail closed).
+export function savePersona(client: RpcLike, overrides: PersonaOverrides, names?: NameContext): Promise<SaveResult> {
+  return savePersonaPatch(client, { ...overrides }, names);
 }
 
 // Contract: resetPersona(client, field). "Reset to suggested" for one field (1.10).
