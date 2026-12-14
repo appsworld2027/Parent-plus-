@@ -37,7 +37,7 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   const last = roadmap.weeks.length - 1;
 
   return <Screen title="Your next four weeks" onBack={props.onBack}>
-    <Card banner>
+    <Card banner accent={props.pack.theme.accent}>
       <Title dark>{roadmap.title}</Title>
       <P dark>{roadmapSessionCount(roadmap)} suggested sessions for {props.batchName}</P>
     </Card>

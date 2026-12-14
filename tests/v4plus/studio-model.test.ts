@@ -16,17 +16,17 @@ describe('1.07 optional questions live inside the feature and skipping them keep
   it('a drawing plan builds with no age, level or equipment and is never gated', () => {
     const r = studioPlan({ pack: drawing, minutes: 60 });
     expect(r.gated).toBe(false);
-    expect(r.plan.stages.reduce((n, s) => n + s.minutes, 0)).toBe(60);
+    expect(r.plan!.stages.reduce((n, s) => n + s.minutes, 0)).toBe(60);
   });
   it('a physical plan without age and equipment still builds, gated to the base (ground-level) equipment only', () => {
     const r = studioPlan({ pack: gym, minutes: 45 });
     expect(r.gated).toBe(true);
     const base = new Set(baseEquipment(gym));
-    const t = gym.sessionTemplates.find(x => x.id === r.plan.templateId)!;
+    const t = gym.sessionTemplates.find(x => x.id === r.plan!.templateId)!;
     expect(t.equipment.every(e => base.has(e))).toBe(true);
     // Every "another idea" while gated stays inside the base equipment.
     for (let n = 0; n < 8; n++) {
-      const p = studioPlan({ pack: gym, minutes: 45, another: n }).plan;
+      const p = studioPlan({ pack: gym, minutes: 45, another: n }).plan!;
       expect(gym.sessionTemplates.find(x => x.id === p.templateId)!.equipment.every(e => base.has(e))).toBe(true);
     }
   });
@@ -48,9 +48,9 @@ describe('1.07 optional questions live inside the feature and skipping them keep
 
 describe('11.09 Another idea picks the next template deterministically', () => {
   it('same input, same plan; another = 1 gives a different template; it cycles', () => {
-    const a = studioPlan({ pack: drawing, minutes: 60 }).plan, b = studioPlan({ pack: drawing, minutes: 60 }).plan;
+    const a = studioPlan({ pack: drawing, minutes: 60 }).plan!, b = studioPlan({ pack: drawing, minutes: 60 }).plan;
     expect(a).toEqual(b);
-    const c = studioPlan({ pack: drawing, minutes: 60, another: 1 }).plan;
+    const c = studioPlan({ pack: drawing, minutes: 60, another: 1 }).plan!;
     expect(c.templateId).not.toBe(a.templateId);
   });
 });
@@ -78,15 +78,15 @@ describe('12.07 Try This respects the safety gate and an idea joins the next pla
   it('studioPlan with an idea puts it into the explore stage and keeps the class length', () => {
     const idea = drawing.activities[0];
     const r = studioPlan({ pack: drawing, minutes: 60, idea });
-    const explore = r.plan.stages.find(s => s.kind === 'explore')!;
+    const explore = r.plan!.stages.find(s => s.kind === 'explore')!;
     expect(explore.steps[0]).toContain(`Try this: ${idea.title}`);
-    expect(r.plan.stages.reduce((n, s) => n + s.minutes, 0)).toBe(60);
+    expect(r.plan!.stages.reduce((n, s) => n + s.minutes, 0)).toBe(60);
     expect(r.ideaError).toBeUndefined();
   });
   it('an idea from another pack is refused with a message, and the plan still shows', () => {
     const r = studioPlan({ pack: drawing, minutes: 60, idea: gym.activities[0] });
     expect(r.ideaError).toBe('This idea belongs to another pack.');
-    expect(r.plan.stages.length).toBeGreaterThan(0);
+    expect(r.plan!.stages.length).toBeGreaterThan(0);
   });
 });
 
@@ -137,5 +137,70 @@ describe('5.05 weekday bars and 5.06 batch comparison', () => {
   });
   it('5.06 a fortnightly batch reads as a fraction, not rounded up to weekly', () => {
     expect(batchComparison({ ...glance, byBatch: [{ batchId: 'f', name: 'F', perWeek: 0.5, minutes: 45, days: ['Saturday'], time: '10:00' }] })[0].often).toBe('Every other week');
+  });
+});
+
+// QA P126 on #452 (14 Dec): the studio fails closed on age and equipment even when the W1 engine's refine() falls back
+// to the full template list (planner.ts:20, owned by L4). Every plan and idea the studio offers is re-checked here.
+describe('QA-452 HIGH 1: the studio never offers a physical plan that fails age or equipment', () => {
+  const fits = (pack: ExpertisePack, id: string, ageBand: string | undefined, have: string[]) => {
+    const t = pack.sessionTemplates.find(x => x.id === id)!;
+    return t.equipment.every(e => have.includes(e)) && (ageBand ? t.ageBands.includes(ageBand as never) : true);
+  };
+  it("exact repro: 6-8 with only 'open floor space' never gives 'Find your balance' (needs mats) or an enabled plan", () => {
+    for (let n = 0; n < 6; n++) {
+      const r = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space'], another: n });
+      expect(r.plan).toBeNull(); // every gymnastics template needs mats: nothing is offered
+      expect(r.usable).toBe(false);
+      expect(r.blockedReason).toBe('No plan fits this age group and equipment yet. Add the equipment you have or choose another age group.');
+    }
+  });
+  it('13+ (no template made for it) is blocked, never a fallback to a younger plan', () => {
+    const r = studioPlan({ pack: gym, minutes: 45, ageBand: '13+', equipment: packEquipment(gym) });
+    expect(r.usable).toBe(false);
+  });
+  it('when a safe template exists it is the one offered, for every Another idea', () => {
+    for (let n = 0; n < 8; n++) {
+      const r = studioPlan({ pack: gym, minutes: 45, ageBand: '3-5', equipment: ['open floor space', 'mats'], another: n });
+      expect(r.usable).toBe(true);
+      expect(fits(gym, r.plan!.templateId, '3-5', ['open floor space', 'mats'])).toBe(true);
+    }
+  });
+  it('MEDIUM: before age and equipment are known only templates for every age band are offered (no 6+ strength circuit)', () => {
+    for (let n = 0; n < 8; n++) {
+      const t = gym.sessionTemplates.find(x => x.id === studioPlan({ pack: gym, minutes: 45, another: n }).plan!.templateId)!;
+      expect(t.id).not.toBe('gy-strength');
+      expect(['3-5', '6-8', '9-12'].every(a => t.ageBands.includes(a as never))).toBe(true);
+    }
+    expect(tryThisPack(gym, {}).activities.some(a => a.id === 'gy-a-plank')).toBe(false);
+  });
+  // Engine level (L4 owns src/teaching/planner.ts). Expected to fail until the planner stops falling back on age and
+  // equipment; when L4's fix lands this turns red and must become a plain it().
+  it.fails('engine (L4): buildPlan itself never falls back to a template that needs missing equipment', async () => {
+    const { buildPlan } = await import('../../src/teaching');
+    const p = buildPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space'] });
+    expect(fits(gym, p.templateId, '6-8', ['open floor space'])).toBe(true);
+  });
+});
+
+describe('QA-452 HIGH 2 (12.07): an added idea is re-checked against age and equipment', () => {
+  const all = packEquipment(gym);
+  const idea = (id: string) => gym.activities.find(a => a.id === id)!;
+  it('a 6–12 idea (plank) is refused for a 3–5 group', () => {
+    const r = studioPlan({ pack: gym, minutes: 45, ageBand: '3-5', equipment: all, idea: idea('gy-a-plank') });
+    expect(r.ideaError).toBe('This idea does not fit this age group or equipment, so it is not in the plan.');
+    expect(JSON.stringify(r.plan)).not.toContain('Plank count');
+  });
+  it('crab football is refused without its ball and cones', () => {
+    const r = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space', 'mats'], idea: idea('gy-a-crab-football') });
+    expect(r.ideaError).toBeDefined();
+    expect(JSON.stringify(r.plan)).not.toContain('Crab football');
+  });
+  it('an idea accepted for 6–8 is dropped when the age changes to 3–5', () => {
+    const ok = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: all, idea: idea('gy-a-plank') });
+    expect(ok.ideaError).toBeUndefined();
+    expect(JSON.stringify(ok.plan)).toContain('Plank count');
+    const after = studioPlan({ pack: gym, minutes: 45, ageBand: '3-5', equipment: all, idea: idea('gy-a-plank') });
+    expect(JSON.stringify(after.plan)).not.toContain('Plank count');
   });
 });

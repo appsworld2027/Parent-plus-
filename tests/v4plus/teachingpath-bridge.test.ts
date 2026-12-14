@@ -138,3 +138,12 @@ describe('13.08 sharing an approved roadmap path stores its curriculum version (
     expect(rpc).toHaveBeenCalledWith('publish_teaching_path', { target_batch: 'a1', new_stages: hand.versions[0].stages });
   });
 });
+
+describe('QA-452 MEDIUM: a hand edit of a roadmap path keeps its curriculum version', () => {
+  it('approving an edited draft through the teaching path editor keeps the version it was edited from', () => {
+    const p = approveRoadmapPath(emptyPath('a1'), roadmap, drawing, NOW).path;
+    const edited = approvePath(saveDraft(p, [{ name: 'Our own first week', when: 'Week 1', acts: [], signs: [] }], 'Written by you'), LATER);
+    expect(edited.versions[1].curriculumVersion).toBe(drawing.version);
+    expect(curriculumVersionOf(edited)).toBe(drawing.version);
+  });
+});

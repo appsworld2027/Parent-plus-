@@ -28,20 +28,19 @@ export function PlanStudio(props: PlanStudioProps) {
   const base = useMemo(() => studioPlan({ pack, minutes, another, ageBand, equipment, idea: props.idea, batchId }), [pack, minutes, another, ageBand, equipment, props.idea, batchId]);
   // Stage edits sit on top of the engine plan; an edit the engine refuses keeps the last good title and shows why.
   let plan = base.plan; const fieldErrors: Record<number, string> = {};
-  for (const e of edits) { try { plan = editStage(plan, e.index, { title: e.title }); } catch (err) { fieldErrors[e.index] = err instanceof Error ? err.message : 'This title cannot be used.'; } }
+  if (plan) for (const e of edits) { try { plan = editStage(plan, e.index, { title: e.title }); } catch (err) { fieldErrors[e.index] = err instanceof Error ? err.message : 'This title cannot be used.'; } }
   const gated = base.gated;
   const reset = () => setEdits([]);
   const safety = (next: Safety) => { props.onSafety?.(next); };
   const setTitle = (index: number, title: string) => setEdits([...edits.filter(e => e.index !== index), { index, title }]);
-  const shown = (i: number) => edits.find(e => e.index === i)?.title ?? plan.stages[i].title;
+  const shown = (i: number) => edits.find(e => e.index === i)?.title ?? plan?.stages[i].title ?? '';
   const eq = packEquipment(pack);
   const eyebrow = [pack.label, batch?.name, batch?.when].filter(Boolean).join(' · ').toUpperCase();
 
   return <Screen title="Your suggested session" onBack={props.onBack}>
-    <Card banner>
+    <Card banner accent={pack.theme.accent}>
       <Eyebrow dark>{eyebrow}</Eyebrow>
-      <Title dark>{plan.title}</Title>
-      <P dark>{plan.minutes} minutes · {plan.objective}</P>
+      {plan ? <><Title dark>{plan.title}</Title><P dark>{plan.minutes} minutes · {plan.objective}</P></> : <P dark>{minutes} minutes</P>}
     </Card>
     {props.batches.length > 1 && <Chips label="For batch">{props.batches.map(b => <Chip key={b.id} label={b.name} on={b.id === batchId} onPress={() => { setBatchId(b.id); reset(); }} />)}</Chips>}
     <Chips label="Class length">{PLAN_LENGTHS.map(m => <Chip key={m} label={String(m)} a11y={`${m} minutes`} on={m === minutes} onPress={() => { setMinutes(m); reset(); }} />)}</Chips>
@@ -56,18 +55,19 @@ export function PlanStudio(props: PlanStudioProps) {
     </Card>}
     {!!base.ideaError && <Alert>{base.ideaError}</Alert>}
     {!!props.continuity && <Tag>{props.continuity}</Tag>}
-    {plan.stages.map((st, i) => <View key={`${plan.templateId}-${i}`} style={{ marginTop: 14 }}>
+    {!!base.blockedReason && <Card warn><Alert>{base.blockedReason}</Alert></Card>}
+    {plan && plan.stages.map((st, i) => <View key={`${plan.templateId}-${i}`} style={{ marginTop: 14 }}>
       <Field label={`Stage ${i + 1} (editable)`} value={shown(i)} onChange={v => setTitle(i, v)} error={fieldErrors[i]} />
       <Small>{st.minutes} min · edit to make it yours</Small>
       {st.steps.filter(x => x.startsWith('Try this: ')).map(x => <P key={x}>{x}</P>)}
     </View>)}
-    <Card>
+    {plan && <Card>
       <H3>Have these ready</H3><P muted>{plan.materials.length ? plan.materials.join(', ') : 'Nothing special'}</P>
       <H3>Look for</H3><P muted>{plan.observe.join(' · ')}</P>
-    </Card>
+    </Card>}
     {pack.physical && <P muted>Confirm abilities and supervision before using this plan.</P>}
-    <Btn label={props.saved && !gated ? 'Saved to your next class ✓' : gated ? 'Add age and equipment to use this plan' : 'Use this plan'} disabled={gated} onPress={() => props.onUse(plan)} />
+    <Btn label={props.saved && base.usable ? 'Saved to your next class ✓' : gated ? 'Add age and equipment to use this plan' : 'Use this plan'} disabled={!base.usable || !plan} onPress={() => { if (plan && base.usable) props.onUse(plan); }} />
     <Btn label="Another idea" kind="secondary" onPress={() => { setAnother(another + 1); reset(); }} />
-    {props.batches.length > 1 && props.onReuse && !gated && <Btn label="Reuse for my other batches" kind="quiet" onPress={() => props.onReuse!(plan)} />}
+    {props.batches.length > 1 && props.onReuse && base.usable && plan && <Btn label="Reuse for my other batches" kind="quiet" onPress={() => props.onReuse!(plan!)} />}
   </Screen>;
 }

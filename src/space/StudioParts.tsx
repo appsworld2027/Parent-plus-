@@ -5,6 +5,7 @@ import React, { type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Typography';
 import { coachV4 } from '../ui/coachTheme';
+import type { AccentKey } from '../curriculum';
 
 const c = coachV4.color;
 export const studioColors = c;
@@ -21,8 +22,10 @@ export function Screen({ title, onBack, children }: { title: string; onBack?: ()
     {children}
   </ScrollView>;
 }
-export const Card = ({ children, warn, banner }: { children?: ReactNode; warn?: boolean; banner?: boolean }) =>
-  <View style={[s.card, warn && s.warn, banner && s.banner]}>{children}</View>;
+// Banner colour follows the subject pack's accent (prototype: the pack theme), dark text on a pastel (> 4.5:1).
+const ACCENT: Record<AccentKey, string> = { peach: '#F5C6A2', lavender: '#CDBBEB', mint: '#AEDFC8', gold: '#F2D58A', rose: '#F1B9C7', sky: '#B2D4F0' };
+export const Card = ({ children, warn, banner, accent }: { children?: ReactNode; warn?: boolean; banner?: boolean; accent?: AccentKey }) =>
+  <View style={[s.card, warn && s.warn, banner && s.banner, banner && accent && { backgroundColor: ACCENT[accent], borderColor: ACCENT[accent] }]}>{children}</View>;
 export const Eyebrow = ({ children, dark }: { children?: ReactNode; dark?: boolean }) => <Text style={[s.eyebrow, dark && s.eyebrowDark]}>{children}</Text>;
 export const Title = ({ children, dark }: { children?: ReactNode; dark?: boolean }) => <Text role="heading" aria-level={2} style={[s.h2, dark && s.inkDark]}>{children}</Text>;
 export const H3 = ({ children }: { children?: ReactNode }) => <Text role="heading" aria-level={3} style={s.h3}>{children}</Text>;
@@ -53,7 +56,7 @@ export function Field({ label, value, onChange, error }: { label: string; value:
 }
 
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: c.paper }, content: { padding: coachV4.space.gutter, paddingBottom: 32 },
+  screen: { flex: 1, backgroundColor: c.paper }, content: { padding: coachV4.space.gutter, paddingBottom: 32, width: '100%', maxWidth: 560, alignSelf: 'center' },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
   back: { minWidth: 44, minHeight: 44, borderRadius: 22, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }, backText: { color: c.ink, fontSize: 20 },
   h1: { color: c.ink, fontSize: 22, fontWeight: '700', flexShrink: 1 },

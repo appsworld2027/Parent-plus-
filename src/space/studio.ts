@@ -3,7 +3,7 @@
 // 5.05, 5.06 (docs/product/coach-v4plus/03-MODULE-SPECS.md). Engines are reached through their index.ts only.
 import type { Activity, AgeBand, ExpertisePack, Level } from '../curriculum';
 import type { Glance } from '../insights';
-import { addActivityToPlan, buildPlan, pickTryThis, planForRoadmapSession, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../teaching';
+import { addActivityToPlan, buildPlan, chooseTemplates, pickTryThis, planForRoadmapSession, type IdeaHistory, type MonthRoadmap, type SessionPlan } from '../teaching';
 
 export const PLAN_LENGTHS = [30, 45, 60, 90] as const;
 export const AGE_BANDS: AgeBand[] = ['3-5', '6-8', '9-12', '13+'];
@@ -23,34 +23,53 @@ export function baseEquipment(pack: ExpertisePack): string[] {
 // A physical pack is gated until BOTH an age band and at least one equipment item are known.
 export const isGated = (pack: ExpertisePack, s: Safety) => pack.physical && !(s.ageBand && s.equipment && s.equipment.length);
 
+// Fail closed in the studio (QA-452): every physical template or idea is re-checked here, whatever the W1 engine's
+// refine() fell back to. Equipment: within the base set while gated, else within what the coach has. Age: the coach's
+// band when given; before that, only content made for every age band the pack serves (ground level for all, no 6+ work).
+const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+const have = (pack: ExpertisePack, s: Safety) => isGated(pack, s) ? baseEquipment(pack) : (s.equipment ?? []);
+function fitsSafety(pack: ExpertisePack, s: Safety, item: { ageBands: AgeBand[]; equipment: string[] }): boolean {
+  if (!pack.physical) return true;
+  const kit = have(pack, s);
+  const age = s.ageBand ? item.ageBands.includes(s.ageBand) : packBands(pack).every(b => item.ageBands.includes(b));
+  return age && item.equipment.every(e => kit.includes(e));
+}
+export const ideaFits = (pack: ExpertisePack, s: Safety, idea: Activity) => !pack.physical || (idea.supervised && fitsSafety(pack, s, idea));
+export const NO_SAFE_PLAN = 'No plan fits this age group and equipment yet. Add the equipment you have or choose another age group.';
+export const IDEA_MISFIT = 'This idea does not fit this age group or equipment, so it is not in the plan.';
+
 export type StudioPlanInput = Safety & {
   pack: ExpertisePack; minutes: number; another?: number; level?: Level; idea?: Activity | null;
   batchId?: string; sessionId?: string; recentTemplateIds?: string[]; roadmapWeek?: number;
 };
-export type StudioPlan = { plan: SessionPlan; gated: boolean; ideaError?: string };
+// plan is null only when no template of a physical pack is safe for the given age and equipment.
+export type StudioPlan = { plan: SessionPlan | null; gated: boolean; usable: boolean; blockedReason?: string; ideaError?: string };
 
 export function studioPlan(input: StudioPlanInput): StudioPlan {
   const { pack, idea, ...rest } = input;
   const gated = isGated(pack, input);
-  const base = gated ? baseEquipment(pack) : undefined;
-  const plan = buildPlan({
-    pack, minutes: rest.minutes, another: rest.another, level: rest.level, recentTemplateIds: rest.recentTemplateIds, roadmapWeek: rest.roadmapWeek,
-    ageBand: rest.ageBand, equipment: base ?? (rest.equipment?.length ? rest.equipment : undefined),
-    ...(rest.batchId ? { batchId: rest.batchId } : {}), ...(rest.sessionId ? { sessionId: rest.sessionId } : {}),
-  });
-  if (!idea) return { plan, gated };
-  if (gated && !idea.equipment.every(e => base!.includes(e))) return { plan, gated, ideaError: 'Add age and equipment before adding this idea.' };
-  try { return { plan: addActivityToPlan(plan, idea, pack), gated }; }
-  catch (e) { return { plan, gated, ideaError: e instanceof Error ? e.message : 'This idea could not be added.' }; }
+  const ids = { ...(rest.batchId ? { batchId: rest.batchId } : {}), ...(rest.sessionId ? { sessionId: rest.sessionId } : {}) };
+  const common = { pack, minutes: rest.minutes, level: rest.level, recentTemplateIds: rest.recentTemplateIds, roadmapWeek: rest.roadmapWeek, ageBand: rest.ageBand, ...ids };
+  let plan: SessionPlan;
+  if (!pack.physical) plan = buildPlan({ ...common, another: rest.another, equipment: rest.equipment?.length ? rest.equipment : undefined });
+  else {
+    const ranked = chooseTemplates({ ...common, equipment: have(pack, input) }).filter(t => fitsSafety(pack, input, t));
+    const safe = ranked.length ? ranked : pack.sessionTemplates.filter(t => fitsSafety(pack, input, t));
+    if (!safe.length) return { plan: null, gated, usable: false, blockedReason: NO_SAFE_PLAN, ...(idea ? { ideaError: IDEA_MISFIT } : {}) };
+    const n = Math.trunc(rest.another ?? 0) || 0;
+    plan = buildPlan({ ...common, templateId: safe[((n % safe.length) + safe.length) % safe.length].id });
+  }
+  const usable = !gated;
+  if (!idea) return { plan, gated, usable };
+  if (!ideaFits(pack, input, idea)) return { plan, gated, usable, ideaError: pack.activities.some(a => a.id === idea.id) ? IDEA_MISFIT : 'This idea belongs to another pack.' };
+  try { return { plan: addActivityToPlan(plan, idea, pack), gated, usable }; }
+  catch (e) { return { plan, gated, usable, ideaError: e instanceof Error ? e.message : 'This idea could not be added.' }; }
 }
 
-// Try This on a physical pack: supervised ideas only (engine), and only those the gate allows.
+// Try This on a physical pack: supervised ideas only, and only those the gate allows (same rule as plans).
 export function tryThisPack(pack: ExpertisePack, s: Safety): ExpertisePack {
   if (!pack.physical) return pack;
-  const gated = isGated(pack, s);
-  const have = new Set(gated ? baseEquipment(pack) : s.equipment);
-  const activities = pack.activities.filter(a => a.supervised && a.equipment.every(e => have.has(e)) && (gated || a.ageBands.includes(s.ageBand!)));
-  return { ...pack, activities };
+  return { ...pack, activities: pack.activities.filter(a => ideaFits(pack, s, a)) };
 }
 export type StudioIdeaInput = Safety & { pack: ExpertisePack; coachId: string; date: string; history: IdeaHistory; maxMinutes?: 5 | 10 | 20 };
 export const studioIdea = (i: StudioIdeaInput): Activity | null =>

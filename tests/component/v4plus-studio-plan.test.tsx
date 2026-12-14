@@ -124,3 +124,24 @@ describe('flag: V4+ studios ship only behind personalisedSpace', () => {
     expect(on).toContain('Your suggested session');
   });
 });
+
+describe('QA-452 safety re-checks in the plan studio', () => {
+  it("HIGH 1 repro: 6–8 with only open floor space leaves Use this plan disabled with the reason", async () => {
+    const onUse = vi.fn();
+    await render(<PlanStudio pack={gym} batches={batches} minutes={45} onUse={onUse} />);
+    await click('6–8 years'); await click('open floor space');
+    const use = btn('Add age and equipment to use this plan') ?? btn('Use this plan');
+    expect(use!.getAttribute('aria-disabled')).toBe('true');
+    expect(text()).toContain('No plan fits this age group and equipment yet.');
+    await act(async () => { use!.click(); }); expect(onUse).not.toHaveBeenCalled();
+  });
+  it('HIGH 2: an idea added for 6–8 is dropped and flagged when the coach picks 3–5', async () => {
+    const plank = gym.activities.find(a => a.id === 'gy-a-plank')!;
+    await render(<PlanStudio pack={gym} batches={batches} minutes={45} ageBand="6-8" equipment={['open floor space', 'mats', 'cones']} idea={plank} onUse={vi.fn()} />);
+    expect(text()).toContain('Try this: Plank count');
+    await click('6–8 years'); await click('3–5 years');
+    expect(text()).not.toContain('Try this: Plank count');
+    expect(text()).toContain('This idea does not fit this age group or equipment, so it is not in the plan.');
+  });
+});
+
