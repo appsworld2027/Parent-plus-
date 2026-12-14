@@ -63,3 +63,11 @@ describe('14.04 hardening (QA #464)', () => {
     expect(assistDraft({ chips: [], words: 'shared the paints', known, others: ['Kabir Shah'], child: 'Riya Rao' }).warnings).toEqual([]);
   });
 });
+
+// P147 on #474 (L11 save path): the six inputs that leaked through the V4 check give a warning with the shared name key.
+describe('14.04 shared name key (P147, #474)', () => {
+  it('another child named by a 2-letter part, any case, a plural, a hidden character or an accent → warning', () => {
+    for (const words of ['Om helped today', 'OM helped', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir', 'Kabir Mehta helped'])
+      expect(assistDraft({ chips: [], words, child: 'Ria Sharma', others: ['Om Rao', 'Kabir Mehta'] }).warnings, words).toEqual(['names another child']);
+  });
+});

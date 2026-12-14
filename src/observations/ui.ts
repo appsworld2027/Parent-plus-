@@ -23,11 +23,12 @@ export function prepareFeedback(input: { chips: string[]; chosen: string[]; word
   { draft: AssistedDraft; canSave: boolean; message: string | null } {
   const allowed = new Map(input.chips.map(c => [c.trim().toLowerCase(), c]));
   const areas = input.chosen.map(c => allowed.get(c.trim().toLowerCase())).filter((c): c is string => !!c);
-  const draft = assistDraft({ chips: areas, words: input.words, child: input.student.name, others: input.others.filter(o => o.id !== input.student.id).map(o => o.name) });
+  const draft = assistDraft({ chips: areas, known: input.chips, words: input.words, child: input.student.name, others: input.others.filter(o => o.id !== input.student.id).map(o => o.name) });
   if (!hasWords(input.words)) return { draft, canSave: false, message: NO_WORDS };
-  // P126 (#474): the shared name key (#450) also catches 2-letter name parts, plurals, hidden characters and accents that the
-  // V4 mentionsOtherChild check (behind the assistant's warning) misses. Either check blocks the save.
-  if (draft.warnings.length || namesOtherChild(input.words, input.student.name, input.others.filter(o => o.id !== input.student.id).map(o => o.name))) return { draft, canSave: false, message: NAMES_OTHER_CHILD };
+  // P126/P147 (#474): the save is decided by the shared name key (#450) over the coach's words, minus the name parts this
+  // child shares with another child. The assistant's own warning (L4) uses the same key but counts a shared first name
+  // (Ria Sharma / Ria Kapoor) as another child, so it is not used here; the areas line holds only pack chips, never a name.
+  if (namesOtherChild(input.words, input.student.name, input.others.filter(o => o.id !== input.student.id).map(o => o.name))) return { draft, canSave: false, message: NAMES_OTHER_CHILD };
   return { draft, canSave: !draft.empty, message: null };
 }
 

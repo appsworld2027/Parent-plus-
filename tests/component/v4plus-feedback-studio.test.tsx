@@ -67,7 +67,7 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
   });
   it('P126 HIGH/MEDIUM: another child named by a 2-letter part, a plural, a hidden character or an accent blocks the save', () => {
     const om = { id: 's-om', name: 'Om Rao' };
-    for (const words of ['Om helped today', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir']) {
+    for (const words of ['Om helped today', 'OM helped', 'Kabir Mehta helped', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir']) {
       const r = prepareFeedback({ chips, chosen: [], words, student: ria, others: [kabir, om] });
       expect(r.canSave, words).toBe(false);
       expect(r.message).toBe(NAMES_OTHER_CHILD);
