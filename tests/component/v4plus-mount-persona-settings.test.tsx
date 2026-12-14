@@ -121,7 +121,7 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
     let back = 0;
     const f = fakeClient({ prefs: { space: true } });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} onBack={() => { back++; }} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => ['Ria Sharma']} onBack={() => { back++; }} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Make it yours');
     expect(host.textContent).toContain('Ananya');
@@ -131,14 +131,22 @@ describe('PersonaSettingsHost opens "Make it yours"', () => {
   it('a failed batch load still opens settings (subject falls back to suggested)', async () => {
     const f = fakeClient({ prefs: { space: true } });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => { throw new Error('offline'); }} onBack={() => undefined} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => { throw new Error('offline'); }} loadLearnerNames={async () => []} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toContain('Make it yours');
+  });
+  it('QA #477 MEDIUM: if the learner names cannot load, the screen says so and never opens with the child check off', async () => {
+    const f = fakeClient({ prefs: { space: true } });
+    await render(<SpaceFlagProvider client={f.client} userId={USER}>
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => { throw new Error('offline'); }} onBack={() => undefined} />
+    </SpaceFlagProvider>);
+    expect(host.textContent).toContain('Could not load your learners. Try again.');
+    expect(host.textContent).not.toContain('Make it yours');
   });
   it('flag off: renders nothing', async () => {
     const f = fakeClient({ prefs: {} });
     await render(<SpaceFlagProvider client={f.client} userId={USER}>
-      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} onBack={() => undefined} />
+      <PersonaSettingsHost client={f.client} userId={USER} coachName="Ananya Rao" role="owner" loadBatches={async () => ananya.batches} loadLearnerNames={async () => ['Ria Sharma']} onBack={() => undefined} />
     </SpaceFlagProvider>);
     expect(host.textContent).toBe('');
   });

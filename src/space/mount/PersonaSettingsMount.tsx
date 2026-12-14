@@ -24,20 +24,26 @@ export function PersonaSettingsEntry({ onOpen }: { onOpen: () => void }) {
 }
 
 type Batch = PersonaInput['batches'][number];
-export function PersonaSettingsHost({ client, userId, coachName, role, loadBatches, onBack }: {
+// loadLearnerNames (QA #477 MEDIUM): the coach's learners' names for the display-name child check. If they cannot load, the
+// screen does not open (fail closed), so the check is never silently off.
+export function PersonaSettingsHost({ client, userId, coachName, role, loadBatches, loadLearnerNames, onBack }: {
   client: PersonaClient; userId: string; coachName: string; role: NonNullable<PersonaInput['role']>;
-  loadBatches: () => Promise<Batch[]>; onBack: () => void;
+  loadBatches: () => Promise<Batch[]>; loadLearnerNames: () => Promise<string[]>; onBack: () => void;
 }) {
   const flag = useSpaceFlag();
   const [batches, setBatches] = useState<Batch[] | null>(null);
+  const [roster, setRoster] = useState<string[] | 'error' | null>(null);
   useEffect(() => {
     if (!flag.enabled) return;
     let live = true;
     loadBatches().then(b => { if (live) setBatches(b); }, () => { if (live) setBatches([]); });
+    loadLearnerNames().then(r => { if (live) setRoster(Array.isArray(r) ? r : 'error'); }, () => { if (live) setRoster('error'); });
     return () => { live = false; };
   }, [flag.enabled]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!flag.ready || !flag.enabled || !batches) return null;
-  return <PersonaSettings client={client} userId={userId} base={{ profileName: coachName, batches, role }} onBack={onBack} />;
+  if (!flag.ready || !flag.enabled) return null;
+  if (roster === 'error') return <Text accessibilityRole="alert" style={s.sub}>Could not load your learners. Try again.</Text>;
+  if (!batches || !roster) return null;
+  return <PersonaSettings client={client} userId={userId} base={{ profileName: coachName, batches, role }} roster={roster} onBack={onBack} />;
 }
 
 const s = StyleSheet.create({

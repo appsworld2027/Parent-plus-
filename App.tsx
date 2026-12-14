@@ -302,7 +302,7 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
               return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
                 supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
             persist={supabase ? personalPersistFor(supabase as never) : undefined}
-            settings={supabase && auth.session ? (onBack, base) => <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} onBack={onBack} /> : undefined}
+            settings={supabase && auth.session ? (onBack, base) => <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} roster={needsYouStudents.map(x => x.name)} onBack={onBack} /> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
             onAction={a => { if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
@@ -391,7 +391,8 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           {auth.academy ? <QuickView key={auth.academy.id} academy={auth.academy.id} timezone={auth.academy.timezone ?? 'Asia/Kolkata'} onReady={session => { setClassLaunch({ session }); navigate('Schedule'); }} /> : <Text style={styles.small}>Sign in to start a class.</Text>}
         </> : menuView === 'settings' && personaOpen && auth.session && supabase ? <>
           <PersonaSettingsHost key={auth.session.user.id} client={supabase as never} userId={auth.session.user.id} coachName={coachName} role={role === 'Owner' ? 'owner' : role === 'Admin' ? 'admin' : 'coach'}
-            loadBatches={async () => auth.academy ? (await loadRoster(auth.academy.id)).batches : []} onBack={() => setPersonaOpen(false)} />
+            loadBatches={async () => auth.academy ? (await loadRoster(auth.academy.id)).batches : []}
+            loadLearnerNames={async () => auth.academy ? (await loadRoster(auth.academy.id)).students.map(x => x.name) : []} onBack={() => setPersonaOpen(false)} />
         </> : menuView === 'settings' ? <>
           <Text accessibilityRole="header" style={styles.heading}>Settings and account</Text>
           <Text style={styles.subtitle}>Preferences, password, data</Text>

@@ -2,7 +2,7 @@
 // database: reads coach_persona (owner-only RLS) and writes through the coach_persona_save RPC. Mapping only; the rules
 // live in derive.ts and declared.ts. Candidate SQL: supabase/candidates/202612131800_coach_persona.sql (not applied yet).
 import { derivePersona, type Persona, type PersonaInput, type PersonaOverrides } from './derive';
-import { declaredCoachType, patchError, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
+import { declaredCoachType, patchError, type NameContext, prefsOf, storedToOverrides, type DeclaredCoachType, type PersonaPatch, type PersonaPrefs, type StoredPersona } from './declared';
 
 type Res = { data: unknown; error: { message?: string } | null };
 export type RpcLike = { rpc: (name: string, args?: Record<string, unknown>) => PromiseLike<Res> };
@@ -29,8 +29,8 @@ export async function loadPersona(client: ReadClient, userId: string, base: Omit
   }
 }
 
-export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch, roster: string[] = []): Promise<SaveResult> {
-  const bad = patchError(patch, roster);
+export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch, names?: NameContext): Promise<SaveResult> {
+  const bad = patchError(patch, names);
   if (bad) return { ok: false, error: bad };
   const clean: PersonaPatch = { ...patch };
   if (typeof clean.displayName === 'string') clean.displayName = clean.displayName.trim();

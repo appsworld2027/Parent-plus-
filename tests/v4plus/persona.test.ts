@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, patchError, storedToOverrides } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, isStampText, patchError, savePersonaPatch, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -137,16 +137,54 @@ describe('isStampText (full ISO, parseable, real calendar date)', () => {
 // L3 public text (P125, after #450): the display name can be shown to parents and the public, so it passes the shared
 // validator checkPublicText (src/coachpage) before saving: no contact details, claims or a child's name.
 describe('patchError: display name uses the shared public-text validator', () => {
+  const ctx = (roster: string[], profileName = 'Ananya Rao') => ({ roster, profileName });
   it('a normal name passes', () => {
-    expect(patchError({ displayName: "Ananya Ma'am" }, ['Ria Sharma'])).toBeNull();
+    expect(patchError({ displayName: "Ananya Ma'am" }, ctx(['Ria Sharma']))).toBeNull();
   });
-  it('contact details, claims and a child\'s name are refused with the shared message', () => {
-    expect(patchError({ displayName: 'Call 9876543210' })).toMatch(/^No phone numbers, emails, handles or links/);
-    expect(patchError({ displayName: 'Best rated tutor' })).toMatch(/^Keep it about your teaching/);
-    expect(patchError({ displayName: 'Ria' }, ['Ria Sharma'])).toBe('Do not name children on anything parents or the public see.');
+  it('contact details, claims and a child\'s name are refused; contact has the display-name copy (no "Express interest")', () => {
+    const contact = patchError({ displayName: 'Call 9876543210' }, ctx([]));
+    expect(contact).toBe('Your display name cannot include phone numbers, emails, handles or links.');
+    expect(contact).not.toMatch(/Express interest/);
+    expect(patchError({ displayName: 'Best rated tutor' }, ctx([]))).toMatch(/^Keep it about your teaching/);
+    expect(patchError({ displayName: 'Ria' }, ctx(['Ria Sharma']))).toBe('Do not name children on anything parents or the public see.');
   });
   it('a reset (null) is never blocked', () => {
-    expect(patchError({ displayName: null }, ['Ria Sharma'])).toBeNull();
+    expect(patchError({ displayName: null }, ctx(['Ria Sharma']))).toBeNull();
+  });
+  // QA #477 HIGH, D-V4P-L3-09: the coach's own account/profile name tokens are exempt; nothing else is.
+  it('the coach can save their own name even when a learner shares a first name', () => {
+    expect(patchError({ displayName: 'Ria Kapoor' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBeNull();
+    expect(patchError({ displayName: 'Ria Ma\'am' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBeNull();
+  });
+  it('only profile-name tokens are exempt: another learner\'s name typed by the coach is still refused', () => {
+    expect(patchError({ displayName: 'Ria and Kabir' }, ctx(['Ria Sharma', 'Kabir Mehta'], 'Ria Kapoor'))).toBe('Do not name children on anything parents or the public see.');
+    expect(patchError({ displayName: 'Sharma Coaching' }, ctx(['Ria Sharma'], 'Ria Kapoor'))).toBe('Do not name children on anything parents or the public see.');
+  });
+  // QA #477 MEDIUM: the child check can never be silently off.
+  it('a display name with no name context is refused (fail closed); other fields need none', () => {
+    expect(patchError({ displayName: 'Ananya' })).toBe('Could not check this name. Try again.');
+    expect(patchError({ themeKey: 'rose' })).toBeNull();
+  });
+  // QA #477 LOW: the check runs on the trimmed name.
+  it('surrounding spaces never hide a child\'s name or contact details', () => {
+    expect(patchError({ displayName: '  Ria  ' }, ctx(['Ria Sharma']))).toBe('Do not name children on anything parents or the public see.');
+    expect(patchError({ displayName: ' 9876543210 ' }, ctx([]))).toBe('Your display name cannot include phone numbers, emails, handles or links.');
   });
 });
 
+
+
+// QA #477 LOW: pin the roster at the service (service.ts savePersonaPatch) and the trimmed save.
+describe('savePersonaPatch passes the name context to the check and saves the trimmed name', () => {
+  const fake = () => { const calls: unknown[] = []; return { calls, client: { rpc: async (_n: string, a?: Record<string, unknown>) => { calls.push(a?.patch); return { data: null, error: null }; } } }; };
+  it('a child\'s name is refused before any call', async () => {
+    const f = fake();
+    expect(await savePersonaPatch(f.client as never, { displayName: 'Ria' }, { roster: ['Ria Sharma'], profileName: 'Ananya Rao' })).toEqual({ ok: false, error: 'Do not name children on anything parents or the public see.' });
+    expect(f.calls).toEqual([]);
+  });
+  it('the own name is saved, trimmed', async () => {
+    const f = fake();
+    expect(await savePersonaPatch(f.client as never, { displayName: '  Ria Kapoor  ' }, { roster: ['Ria Sharma'], profileName: 'Ria Kapoor' })).toEqual({ ok: true });
+    expect(f.calls).toEqual([{ displayName: 'Ria Kapoor' }]);
+  });
+});
