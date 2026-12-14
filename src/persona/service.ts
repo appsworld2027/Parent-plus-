@@ -29,8 +29,8 @@ export async function loadPersona(client: ReadClient, userId: string, base: Omit
   }
 }
 
-export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch): Promise<SaveResult> {
-  const bad = patchError(patch);
+export async function savePersonaPatch(client: RpcLike, patch: PersonaPatch, roster: string[] = []): Promise<SaveResult> {
+  const bad = patchError(patch, roster);
   if (bad) return { ok: false, error: bad };
   const clean: PersonaPatch = { ...patch };
   if (typeof clean.displayName === 'string') clean.displayName = clean.displayName.trim();

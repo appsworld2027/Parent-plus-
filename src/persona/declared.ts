@@ -2,6 +2,7 @@
 // coach_persona stores only what the coach declared or edited; this file maps the stored row back to PersonaOverrides
 // for derivePersona and reads the declared coach type. Anything malformed is ignored, so the value stays suggested.
 import type { AccentKey, PackCode } from '../curriculum';
+import { checkPublicText } from '../coachpage';
 import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
 
 // W2.14: the five coach types of the V4+ prototype, in its order. Declared by the coach only; never inferred.
@@ -82,10 +83,13 @@ export function isStampText(v: unknown): v is string {
 }
 
 // Client-side checks before any call (the database checks again). Returns the error text, or null when the patch is fine.
-export function patchError(patch: PersonaPatch): string | null {
+// roster: the coach's learners' names, so a display name that names a child is refused (shared validator, src/coachpage).
+export function patchError(patch: PersonaPatch, roster: string[] = []): string | null {
   const keys = Object.keys(patch) as (keyof PersonaPatch)[];
   if (!keys.length) return 'Nothing to save.';
   if (patch.displayName != null && (!patch.displayName.trim() || patch.displayName.trim().length > NAME_MAX)) return 'Enter a name of 1 to 40 characters.';
+  // The display name can reach parents and the public: the shared public-text validator decides (no contact, claim or child name).
+  if (patch.displayName != null) { const e = checkPublicText(patch.displayName.trim(), roster); if (e) return e.message; }
   if (patch.avatar != null && (!AVATAR_STYLES.includes(patch.avatar.style) || !patch.avatar.prop || patch.avatar.prop.length > NAME_MAX)) return 'Choose an avatar style and prop.';
   if (patch.themeKey != null && !ACCENT_KEYS.includes(patch.themeKey)) return 'Choose one of the themes.';
   if (patch.coachType != null && !COACH_TYPES.includes(patch.coachType)) return 'Choose one of the coach types.';

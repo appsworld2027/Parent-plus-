@@ -135,6 +135,18 @@ describe('PersonaSettings (W2.5)', () => {
     await press('Save display name');
     expect(store.calls).toEqual([{ displayName: 'Ananya Ma\'am' }]);
   });
+  it('a display name with contact details or a child\'s name is refused with the shared message; nothing saved', async () => {
+    const store = fakeStore(null);
+    await act(async () => { root.render(<PersonaSettings client={store.client} userId={USER} base={base} roster={['Ria Sharma']} />); }); await tick();
+    await press('Change display name');
+    await typeInto('Display name', 'Call 9876543210');
+    await press('Save display name');
+    expect(host.textContent).toContain('No phone numbers, emails, handles or links.');
+    await typeInto('Display name', 'Ria');
+    await press('Save display name');
+    expect(host.textContent).toContain('Do not name children on anything parents or the public see.');
+    expect(store.calls).toEqual([]);
+  });
   it('2.10: "Return to original V4 look" is stored and can be undone', async () => {
     const store = fakeStore(null);
     await mount(store);

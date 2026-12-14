@@ -55,4 +55,20 @@ describe('weeklySuggestions (14.06)', () => {
     const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme: 'Popular with parents' }] };
     expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: r, newFamilies: false, hasChildren: true })[0].text).toBe('What we explored: creativity');
   });
+  it('L3 public text: a theme with contact details or a child\'s name is not used (shared checkPublicText)', () => {
+    for (const theme of ["Ria's colour wheel", 'Shapes with shapes@x.com']) {
+      const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme }] };
+      expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: r, newFamilies: false, hasChildren: true, roster: ['Ria Sharma'] })[0].text).toBe('What we explored: creativity');
+    }
+  });
+  it('P126 mutation guard: a circled digit is caught only because of NFKC (Shapes ③)', () => {
+    const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme: 'Shapes ③' }] };
+    expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: r, newFamilies: false, hasChildren: true })[0].text).toBe('What we explored: creativity');
+  });
+  it('P126 pack-fallback guard: when the pack theme also fails, the Wednesday item is left out', () => {
+    const badPack = { ...drawing, copy: { ...drawing.copy, monthTheme: 'Top 3 tricks' } };
+    const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme: 'Shapes 3' }] };
+    expect(weeklySuggestions({ weekStart: '2026-12-14', pack: badPack, roadmap: r, newFamilies: true, hasChildren: true }).map(x => x.kind)).toEqual(['welcome', 'observation']);
+  });
 });
+

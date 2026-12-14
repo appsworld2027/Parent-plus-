@@ -133,3 +133,20 @@ describe('isStampText (full ISO, parseable, real calendar date)', () => {
     expect(patchError({ lastSeenAt: '2026-12-14T09:00<script>' })).toBe('Unknown time.');
   });
 });
+
+// L3 public text (P125, after #450): the display name can be shown to parents and the public, so it passes the shared
+// validator checkPublicText (src/coachpage) before saving: no contact details, claims or a child's name.
+describe('patchError: display name uses the shared public-text validator', () => {
+  it('a normal name passes', () => {
+    expect(patchError({ displayName: "Ananya Ma'am" }, ['Ria Sharma'])).toBeNull();
+  });
+  it('contact details, claims and a child\'s name are refused with the shared message', () => {
+    expect(patchError({ displayName: 'Call 9876543210' })).toMatch(/^No phone numbers, emails, handles or links/);
+    expect(patchError({ displayName: 'Best rated tutor' })).toMatch(/^Keep it about your teaching/);
+    expect(patchError({ displayName: 'Ria' }, ['Ria Sharma'])).toBe('Do not name children on anything parents or the public see.');
+  });
+  it('a reset (null) is never blocked', () => {
+    expect(patchError({ displayName: null }, ['Ria Sharma'])).toBeNull();
+  });
+});
+
