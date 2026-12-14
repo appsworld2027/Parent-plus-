@@ -68,7 +68,8 @@ import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { FamiliesRing } from './src/today/FamiliesRing';
-import { OneMinuteCard, SpeakFeedbackCard, TimingClashRow } from './src/today/TodayTop';
+import { OneMinuteCard, PersonalSpaceTop, SpeakFeedbackCard, TimingClashRow, loadPersonalInput } from './src/today/TodayTop';
+import { personalisedSpaceEnabled, spaceEnv } from './src/space';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
 import { loadCoachName } from './src/roster/coachName';
@@ -290,6 +291,12 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
         })() : screen === 'Today' ? <>
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
+          {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
+          {auth.academy && <PersonalSpaceTop key={`space-${auth.academy.id}`} enabled={personalisedSpaceEnabled({ env: spaceEnv() })} reloadKey={weekKey}
+            load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+              return loadPersonalInput({ academy: a, coachName, now: new Date(), operational: [{ kind: 'fee_overdue', count: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length }] }); }}
+            onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
+            onAction={a => { if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
           {auth.academy && role === 'Owner' && <OwnerNoticesCard key={`owner-notices-${auth.academy.id}`} academyId={auth.academy.id} onOpenCase={() => { navigate('Support'); setMenuView('support'); }} />}
           {auth.academy && !needsYouLoading && header && <TodayTiles

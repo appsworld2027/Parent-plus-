@@ -1,0 +1,51 @@
+// W2.2 shared card parts for the personalised Today (MODULE-CONTRACTS module 19). Presentation only: no data access, no rules.
+// Colours come from the coach's theme (CoachTheme: V4 foundation + pack accent, contrast measured ≥ 4.5:1 in theme.test.ts);
+// every tap target is at least 44 px high and labelled (accessibility rule, BUILD-PLAN W2).
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import type { CoachTheme } from '../identity';
+import { Text } from '../ui/Typography';
+import { coachV4 as v4 } from '../ui/coachTheme';
+import type { ApprovedAction, CardType, ExperienceCard } from './types';
+
+export const TAP = v4.size.tap; // 44
+// Renders an illustration for an artwork key `<pack>/<slot>`; the app passes the avatar library (src/identity/avatars).
+export type ArtRenderer = (key: string, size: number) => React.ReactNode;
+export type CardViewProps = {
+  card: ExperienceCard; theme: CoachTheme; art?: ArtRenderer;
+  onAction: (a: ApprovedAction) => void; onDismiss?: (type: CardType) => void;
+};
+
+export function Eyebrow({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
+  return <Text style={{ color: theme.accent, fontSize: 11, fontWeight: '800', letterSpacing: 1.2 }}>{children}</Text>;
+}
+export function Title({ theme, children, big }: { theme: CoachTheme; children: React.ReactNode; big?: boolean }) {
+  return <Text accessibilityRole="header" style={{ color: theme.text, fontSize: big ? 20 : 15, fontWeight: '800', lineHeight: big ? 25 : 20 }}>{children}</Text>;
+}
+export function Body({ theme, children }: { theme: CoachTheme; children: React.ReactNode }) {
+  return <Text style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{children}</Text>;
+}
+
+// One card: the main area is one button (label = what it opens); optional "Not now" sits beside it, never inside.
+export function CardShell({ theme, label, onPress, art, children, notNow, tint }: {
+  theme: CoachTheme; label: string; onPress?: () => void; art?: React.ReactNode; children: React.ReactNode; notNow?: { label: string; onPress: () => void; text?: string }; tint?: string;
+}) {
+  return <View style={{ borderRadius: v4.radius.card, marginTop: 10, backgroundColor: tint ?? theme.surface, borderWidth: 1, borderColor: theme.raised, overflow: 'hidden' }}>
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={!onPress}
+      style={{ minHeight: TAP, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <View style={{ flex: 1, gap: 4 }}>{children}</View>
+      {art}
+    </Pressable>
+    {notNow && <Pressable accessibilityRole="button" accessibilityLabel={notNow.label} onPress={notNow.onPress}
+      style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start' }}>
+      <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{notNow.text ?? 'Not now'}</Text>
+    </Pressable>}
+  </View>;
+}
+
+export function AccentButton({ theme, label, onPress }: { theme: CoachTheme; label: string; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
+    style={{ minHeight: TAP, borderRadius: v4.radius.button, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accent }}>
+    <Text style={{ color: theme.onAccent, fontSize: 13.5, fontWeight: '800' }}>{label}</Text>
+  </Pressable>;
+}
