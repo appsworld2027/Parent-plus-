@@ -1,5 +1,6 @@
 // 9.12: one share message per format in English or Hindi. Text comes only from published fields plus the page link.
 // Guard: no learner name (whole words, any case) and no contact detail other than the page link.
+import { learnerTokens, validatePublic } from '../coachpage';
 import type { ShareFormat, ShareLang, ShareResult, ShareSnapshot } from './types';
 
 export const FORMAT_LABELS: Record<ShareFormat, string> = {
@@ -25,17 +26,16 @@ const HI: Record<ShareFormat, (s: string, n: string, l: string) => string> = {
   status: (_s, _n, l) => `नई बैच टाइमिंग मेरे पेज पर: ${l}`,
 };
 
-const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const CONTACT = [/@/, /https?:\/\//i, /www\./i, /\d(?:[^\d]{0,3}\d){7,}/];
-// Returns a reason when the text must not be shared, or null when it is safe.
-export function shareGuard(text: string, url: string, learnerNames: string[]): string | null {
-  const body = text.split(url).join(' ').replace(/\p{Cf}/gu, '');
-  for (const name of learnerNames) {
-    const n = name.trim(); if (!n) continue;
-    if (new RegExp(`(^|[^\\p{L}\\p{N}])${esc(n)}($|[^\\p{L}\\p{N}])`, 'iu').test(body)) return 'Remove learner names from your page before sharing.';
-  }
-  if (CONTACT.some(re => re.test(body))) return 'Share messages carry only your page link. Remove phone numbers, emails and other links.';
-  return null;
+// The guard is THE shared public-text validator (module 21, src/coachpage/index.ts; the server runs the same rules): lookalike,
+// accented and other-script names, any-script digits, spelled-out contacts, bare domains and addresses are caught as on the page.
+// The page link is removed first, so it is the only contact a message may carry.
+export function shareGuard(text: string, url: string, learnerNames: string[], coachName = ''): string | null {
+  const body = url ? text.split(url).join(' ') : text;
+  const e = validatePublic(body, { learnerTokens: learnerTokens(learnerNames), coachIdentity: coachName });
+  if (!e) return null;
+  if (e.kind === 'child') return 'Remove learner names from your page before sharing.';
+  if (e.kind === 'contact') return 'Share messages carry only your page link. Remove phone numbers, emails and other links.';
+  return e.message;
 }
 
 export function shareText(snap: ShareSnapshot, format: ShareFormat, lang: ShareLang, learnerNames: string[]): ShareResult {
@@ -43,6 +43,6 @@ export function shareText(snap: ShareSnapshot, format: ShareFormat, lang: ShareL
   const table = lang === 'hi' ? HI : EN;
   const make = table[format] ?? table.page;
   const text = make(snap.subject.trim() || 'Coaching', snap.coachName.trim() || 'your coach', snap.url);
-  const bad = shareGuard(text, snap.url, learnerNames);
+  const bad = shareGuard(text, snap.url, learnerNames, snap.coachName);
   return bad ? { ok: false, reason: bad } : { ok: true, text };
 }

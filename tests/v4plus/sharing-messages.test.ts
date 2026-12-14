@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SHARE_FORMATS, shareAllowed, shareText, shareGuard, type ShareSnapshot } from '../../src/sharing';
 
 const snap: ShareSnapshot = { published: true, url: 'https://coachplus.in/c/tok123', coachName: 'Fictional Ananya', subject: 'Drawing', version: 3 };
-const learners = ['Fictional Aarav', 'Riya'];
+const learners = ['Aarav Mehta', 'Riya']; // shared validator blocks every name part, so learner names share no word with the coach
 
 describe('9.12 share message generator', () => {
   it('9.12 every format has an English and a Hindi message that carries the published link', () => {
@@ -31,7 +31,7 @@ describe('9.12 share message generator', () => {
   it('9.12 guard: a learner name in the public text blocks the message (A8)', () => {
     const r = shareText({ ...snap, subject: 'Drawing with Riya' }, 'page', 'en', learners);
     expect(r).toEqual({ ok: false, reason: 'Remove learner names from your page before sharing.' });
-    expect(shareGuard('Drawing with fictional aarav', snap.url!, learners)).not.toBeNull();
+    expect(shareGuard('Drawing with aarav mehta', snap.url!, learners)).not.toBeNull();
     expect(shareGuard('Drawing with Ariyan', snap.url!, learners)).toBeNull(); // whole words only
   });
   it('9.12 guard: no contact other than the link (phone, email, another link)', () => {

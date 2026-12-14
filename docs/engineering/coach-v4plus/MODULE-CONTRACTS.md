@@ -417,7 +417,7 @@ exportPng(svg: string, size: { w: number; h: number }): Promise<Blob>; exportBro
 // Exists: src/outbound/familyWhatsapp.ts whatsappLink, whatsappNumber; src/privacy/childContentChannels.ts childContentOutsideAppAllowed
 // New (W3.4, lane L9): qrMatrix(url: string): boolean[][]
 // Built (W3.7, lane L10, src/sharing/index.ts, React-free): SHARE_FORMATS, FORMAT_LABELS; shareText(snap: ShareSnapshot, format, lang, learnerNames): { ok: true; text } | { ok: false; reason }
-//   shareGuard(text, url, learnerNames): string | null · shareAllowed(kind: 'public' | 'child-report'): boolean (child-report always false, A8; no wa.me builder outside src/outbound, V4 R-G2 allow-list)
+//   shareGuard(text, url, learnerNames, coachName?): string | null (the shared validator `validatePublic` from src/coachpage/index.ts, page link removed first) · shareAllowed(kind: 'public' | 'child-report'): boolean (child-report always false, A8; no wa.me builder outside src/outbound, V4 R-G2 allow-list)
 //   runShare(caps, payload): share sheet → download → { ok: false, retry: true, copyLink } · copyLink(caps, url) · sharingEntitlements(role) (16.10) · sharingTeaser(ent, published) (3.08) · assetFor(format) (adapter to module 22, TODO L9)
 // UI entry src/sharing/ui.ts: SharingStudio({ prefs, role, snapshot, learnerNames, caps? }) behind personalisedSpace
 ```
@@ -687,7 +687,7 @@ The same schedule is never stored twice: Today, the page, insights and assets al
 6. **Approval is the publish step for roadmap content**; a later subject or specialisation change needs approval again before parents see new themes.
 7. **Server-side checks are required in the build.** The prototype validator is pattern-based; its known bypasses are listed in [prototype README "Validator limits"](../../product/coach-v4plus/prototype/README.md) and become database or Edge Function checks in W3 (on save, before anything reaches a parent).
 
-Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). There is no separate published snapshot yet. BUILD-PLAN W3.0 adds it (section 7, item 1). Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
+Where the V4 code stands: `coach_pages` has one live row; `save_coach_page` updates it even while the page is shared, so guests see an edit as soon as it is saved (it is screened by the table's check constraints, `coach_private.page_text_ok`). BUILD-PLAN W3.0 adds the published snapshot (candidates 202612141825 to 202612141827, NOT APPLIED until the orchestrator applies them): guests read `coach_page_snapshots` only, `publish_coach_page` runs `coach_private.public_text_error` over every field (client mirror `src/coachpage/validate.ts`, one case table `tests/v4plus/coachpage-cases.ts`), roster changes re-check the published copy, and `public_coach_page_v2` (W3.1) must read the snapshot too. Teaching paths (`publish_teaching_path`) and feedback (`queue_parent_feedback`, per-child approval) already follow the rule.
 
 ---
 
