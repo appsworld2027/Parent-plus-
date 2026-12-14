@@ -1,6 +1,6 @@
 // Requirements 6.02–6.10: ideas "to consider" from the coach's expertise pack. Never demand, never local market claims;
 // every idea names its evidence from the coach's own data (the subject they teach, a free block in their schedule).
-import type { ExpertisePack } from '../curriculum';
+import { claimError, type ExpertisePack } from '../curriculum';
 import { buildPlan } from '../teaching';
 import type { BatchDraft, FreeWindow, Opportunity, OpportunityKind, OpportunityOptions, TrialConcept, TrialStage } from './types';
 
@@ -9,21 +9,36 @@ const WEEKS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, six: 
 export const SAFETY_NOTE = 'Supervise closely';
 const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
 
-// Honest copy (PRD P4, QA #448). Every shown string (title, note, evidence) is checked against `facts` only: values from
-// the coach's own data (free-window times) and values the engine computed (trial minutes, programme weeks). Never against
-// the pack text or the idea's own evidence. Blocks: an unbacked number (grouping like 1,500 normalised first), non-Latin
-// digits, a number word or vague quantity before people, and demand-style claims. Returns why, or null when honest.
-const NUMBER_WORD = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|dozens?|several|many|most|all|lots of|plenty of)\s+(of\s+)?(the\s+)?(local\s+)?(parents|families|students|learners|children|kids|people|coaches|enquiries|requests)\b/i;
-const CLAIM = /\b(asked|asking|enquir\w*|requests?|requested|wants?|wanted|keen|interested|waiting list|demand\w*|popular|bestselling|trending|sought[- ]after)\b/i;
+// Honest copy (PRD P3, P4; QA on #448). Every shown string (title, note, evidence) is checked against `facts` only: phrases
+// from the coach's own data or computed by the engine, each with its unit ("07:00", "30 minutes", "2-week", "₹1500"), so
+// a window time never backs a count of children. Descriptive numbers (ages, grades, 2D/3D, "5+") are allowed. Blocks:
+// non-Latin digits, any other number, and the shared claim list (src/curriculum/claims.ts). Returns why, or null.
+const DESCRIPTIVE = /\b(?:ages?\s+\d+(?:\s*[-–]\s*\d+)?\+?|grades?\s+\d+(?:\s*[-–]\s*\d+)?|class\s+\d+|std\.?\s*\d+|\d+\s*D)\b|\b\d+\+/gi;
+const ungroup = (t: string) => t.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function copyClaimError(text: string, facts: string[]): string | null {
   if (/[^\P{Nd}0-9]/u.test(text)) return 'uses digits we cannot check';
-  const nums = (t: string) => (t.replace(/(\d),(?=\d)/g, '$1').match(/\d+/g) ?? []);
-  const backed = new Set(facts.flatMap(nums));
-  const unbacked = nums(text).filter(n => !backed.has(n));
-  if (unbacked.length) return `states a number not from your data (${unbacked.join(', ')})`;
-  if (NUMBER_WORD.test(text)) return 'states a count of people we cannot know';
-  if (CLAIM.test(text)) return 'claims interest or demand we cannot know';
-  return null;
+  let rest = ungroup(text);
+  for (const f of facts.map(ungroup).filter(f => /\d/.test(f))) rest = rest.replace(new RegExp(`(?<!\\d)${escape(f)}(?!\\d)`, 'g'), ' ');
+  rest = rest.replace(DESCRIPTIVE, ' ');
+  const unbacked = rest.match(/\d+/g);
+  if (unbacked) return `states a number not from your data (${unbacked.join(', ')})`;
+  return claimError(text);
+}
+
+// Build-time pack lint (QA on #448): names every pack string the runtime guard would silently drop, so honest wording is
+// fixed in the pack instead of disappearing. Run over every pack in tests/v4plus/possibilities-claims.test.ts.
+export function packCopyErrors(pack: ExpertisePack): string[] {
+  const o = pack.opportunities, out: string[] = [];
+  const check = (field: string, text: string) => { const e = copyClaimError(text, []); if (e) out.push(`${field} "${text}": ${e}`); };
+  check('label', pack.label);
+  o.weekend.forEach((t, i) => check(`opportunities.weekend[${i}]`, t));
+  check('opportunities.oneToOne', o.oneToOne);
+  o.short.forEach((t, i) => check(`opportunities.short[${i}]`, t));
+  o.seasonal.forEach((t, i) => check(`opportunities.seasonal[${i}].idea`, t.idea));
+  check('opportunities.advanced', o.advanced);
+  o.complementary.forEach((t, i) => check(`opportunities.complementary[${i}]`, t));
+  return out;
 }
 
 const subject = (pack: ExpertisePack) => pack.code === 'general' ? 'your classes' : pack.label.toLowerCase();
@@ -63,9 +78,9 @@ export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: 
   const weekend = windows.find(w => w.weekend);
   if (weekend) for (const t of o.weekend) add('weekend', t, 'Weekend programme', `${base}, and ${weekend.day} ${weekend.from}–${weekend.to} is free in Coach Plus.`, true, [weekend.from, weekend.to]);
   add('one_to_one', o.oneToOne, 'One-to-one', `${base}.`);                                                          // 6.03
-  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, [String(w ?? '')]); } // 6.04
+  for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, w ? [`${w}-week`] : []); } // 6.04
   const trial = trialConcept(pack, opts);                                                                             // 6.05
-  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [String(trial.minutes)]);
+  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [`${trial.minutes} minutes`]);
   if (opts.month && opts.month >= 1 && opts.month <= 12)                                                              // 6.06
     for (const s of o.seasonal) if (s.months.includes(opts.month)) add('seasonal', s.idea, 'Seasonal', `${base}; shown in ${listMonths(s.months)}.`);
   add('advanced', o.advanced, 'Advanced programme', `${base}.`);                                                     // 6.07
