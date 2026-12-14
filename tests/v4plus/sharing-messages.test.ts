@@ -24,6 +24,10 @@ describe('9.12 share message generator', () => {
   it('9.12 an unpublished page has no message (nothing to link to)', () => {
     expect(shareText({ ...snap, published: false, url: null }, 'page', 'en', [])).toEqual({ ok: false, reason: 'Publish your page to get a link to share.' });
   });
+  it('9.12 QA L1: published false blocks the message even when a URL is set (never share a stale or draft link)', () => {
+    expect(shareText({ ...snap, published: false }, 'page', 'en', [])).toEqual({ ok: false, reason: 'Publish your page to get a link to share.' });
+    expect(shareText({ ...snap, url: '' }, 'qr', 'hi', [])).toEqual({ ok: false, reason: 'Publish your page to get a link to share.' });
+  });
   it('9.12 guard: a learner name in the public text blocks the message (A8)', () => {
     const r = shareText({ ...snap, subject: 'Drawing with Riya' }, 'page', 'en', learners);
     expect(r).toEqual({ ok: false, reason: 'Remove learner names from your page before sharing.' });

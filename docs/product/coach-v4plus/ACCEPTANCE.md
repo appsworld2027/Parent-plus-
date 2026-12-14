@@ -158,16 +158,29 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
 
+# Wave W4 — lane L3: feedback and family engines (engine only)
+Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
+
+| ID | Criterion | Requirement | Test |
+|---|---|---|---|
+| V4P-W4-L3-01 | Useful ranks up most, saved next (kept after trying); "not relevant" hidden 30 days then ranked last; the newest record by date wins; stable, deterministic, inputs unchanged; bad history ignored | 1.08 | preferences-learning.test.ts |
+| V4P-W4-L3-02 | Chips = pack observation dimensions; an approved plan's areas first; no duplicates; at most 8; another pack's plan ignored | 14.02, 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-03 | Prompts are questions naming the class and its first three areas (or "today" without a plan) | 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-04 | Template = chosen real chips + the coach's words; no words, no draft (invisible characters, punctuation, symbols and emoji alone are not words); no praise or rating added | 14.04, 15.03 | feedback-chips.test.ts |
+| V4P-W4-L3-05 | Home practice = the easier version of the plan's Try This idea, labelled optional; none for movement packs or without an idea; per-child in-app unapproved draft | 14.05 | home-practice.test.ts |
+| V4P-W4-L3-06 | Parent preview: nothing unless the family is connected (V4 families rule); then only that child's approved in-app items (never another child, a draft, WhatsApp or public content); null entries skipped; empty state. Caller contract: withdrawn or edited-after-approval items arrive with approved false, and group text is checked with the coach-page child-name rule before it is passed in | 14.08, A8 | home-practice.test.ts |
+| V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; a theme with digits of any script, a number word or a demand claim (shared copyClaimError) is not used | 14.06 | feedback-weekly-suggestions.test.ts |
+| V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
 ## W3.7 and W3.8, lane L10: sharing studio and enquiry wiring (AI-drafted 14 Dec 2026, not separately approved)
 | ID | Acceptance | Test |
 |---|---|---|
 | 3.08 | Teaser "Made for you to share" opens the sharing studio; hidden for coaches without identity assets; "Publish your page to unlock sharing" before publish. Partial: the Today/identity registry card is wired by lanes L1/L2. | sharing-contract, v4plus-sharing-studio |
-| 9.11 | Seven formats as a selector (page link, card, DP, group icon, brochure, QR, status), one selected (aria-selected); image formats say the image is coming until lane L9 merges. | sharing-contract, v4plus-sharing-studio |
+| 9.11 | Seven formats as a selector (page link, card, DP, group icon, brochure, QR, status), one selected (aria-selected); image formats say the image is coming until lane L9 merges. Partial: the studio is not mounted on a screen yet (L1/L2); its input is `shareSnapshotFrom(get_shared_coach_page result, page link)`, the published record only. | sharing-contract, v4plus-sharing-studio |
 | 9.12 | One message per format in English or Hindi from the published snapshot only; a learner name or a contact other than the page link blocks the message with a reason; only public text may leave the app (share sheet, WhatsApp included); child reports never. | sharing-messages, v4plus-sharing-studio |
 | 9.13 | Share sheet where supported, download on the web otherwise; a failure shows "Try again" and "Copy link"; a cancelled sheet is not an error; unpublished page shows no share controls. | sharing-actions, v4plus-sharing-studio |
 | 16.10 | Owner and admin manage identity assets; coach and assistant see the teaching studio only and an "academy manages the page" note; unknown role sees nothing (D-V4P-L10-01). | sharing-entitlements, v4plus-sharing-studio |
 | 10.09 | Express interest uses the V4 visitor form; with the flag on a consent line naming the coach must be ticked or nothing is sent; flag off unchanged. | enquiry-inbox, v4plus-sharing-enquiry, visitor-v4 |
-| 10.10 | A batch tapped on the page preselects that published batch (trial when open, waitlist when full); unknown batch shows the list. | enquiry-inbox, v4plus-sharing-enquiry |
+| 10.10 | A batch tapped on the page preselects that published batch (trial when open, waitlist when full); unknown batch shows the list. Partial: `PublicCoachPage` (lane L5) does not yet pass `preferredBatch`, so the guest picks the batch from the published list inside the form. The consent line names the coach from the published page (`loadPublishedCoachName`, anon `get_shared_coach_page`), with "the coach" as fallback. | enquiry-inbox, v4plus-sharing-enquiry |
 | 10.11 | Inbox shows "N new requests · M unanswered questions" (counts only) and pages 25 at a time with "Show more requests". Partial: the unanswered-questions count is passed in by the host (FAQ, lane L8). | enquiry-inbox, v4plus-sharing-enquiry |
 | 10.13 | An enquiry is inserted through the anon `submit_visitor_request_v2` path (insert only) and moves into Trial requests, then the V4 trial and family invite path. | enquiry-inbox, visitor-v4 |
 | 10.09–10.13 journey | Browser journey with the flag on: guest page → published batch → consent required → request sent (guest never reads requests) → coach inbox shows it with the counts line. Run: `npx playwright test -c testing/v4plus/e2e/playwright.config.ts`. | testing/v4plus/e2e/guest-enquiry.e2e.ts |

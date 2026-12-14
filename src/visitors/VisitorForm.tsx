@@ -4,7 +4,7 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { supabase } from '../auth/client';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
-import { checkEnquiryConsent, checkVisitor, checkVisitorV4, loadPageBatches, preferredPick, submitVisitor, submitVisitorV4, type PageBatch, type RpcLike, type VisitorKind } from './rules';
+import { checkEnquiryConsent, checkVisitor, loadPublishedCoachName, checkVisitorV4, loadPageBatches, preferredPick, submitVisitor, submitVisitorV4, type PageBatch, type RpcLike, type VisitorKind } from './rules';
 
 // Visitor form on the shared coach page (G9, v4 per QA-DEF-2407). No sign-in. Each batch offers "Ask for a trial" when seats
 // are open or "Join the waitlist" when full. With no batches (or if they cannot load) the simple request form stays available.
@@ -16,12 +16,14 @@ export function VisitorForm({ token, client = supabase as unknown as RpcLike | n
   { token: string; client?: RpcLike | null; v4plus?: boolean; coachName?: string; preferredBatch?: string }) {
   const [batches, setBatches] = useState<PageBatch[] | null>(null), [pick, setPick] = useState<{ b: PageBatch; kind: VisitorKind } | null>(null);
   const [child, setChild] = useState(''), [age, setAge] = useState(''), [parent, setParent] = useState(''), [phone, setPhone] = useState(''), [note, setNote] = useState('');
-  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState<string | null>(null), [consent, setConsent] = useState(false);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [sent, setSent] = useState<string | null>(null), [consent, setConsent] = useState(false), [pubName, setPubName] = useState('');
   const lock = useRef(false);
   useEffect(() => { let alive = true; void loadPageBatches(client, token).then(r => { if (!alive) return; setBatches(r.batches); if (v4plus) { const p = preferredPick(r.batches, preferredBatch); if (p) setPick(p); } }); return () => { alive = false; }; }, [client, token, v4plus, preferredBatch]);
+  useEffect(() => { if (!v4plus || coachName.trim()) return; let alive = true; void loadPublishedCoachName(client, token).then(n => { if (alive) setPubName(n); }); return () => { alive = false; }; }, [client, token, v4plus, coachName]);
+  const coach = coachName.trim() || pubName;
   async function send() {
     if (busy || lock.current) return;
-    const bad = (pick ? checkVisitorV4({ child, age, parent, phone, note }) : checkVisitor({ child, phone, note })) ?? (v4plus ? checkEnquiryConsent(consent, coachName) : null); if (bad) { setError(bad); return; }
+    const bad = (pick ? checkVisitorV4({ child, age, parent, phone, note }) : checkVisitor({ child, phone, note })) ?? (v4plus ? checkEnquiryConsent(consent, coach) : null); if (bad) { setError(bad); return; }
     lock.current = true; setBusy(true); setError('');
     const r = pick ? await submitVisitorV4(client, token, { batch: pick.b.id, kind: pick.kind, child, age, parent, phone, note }) : await submitVisitor(client, token, { child, phone, note });
     if (r.ok) setSent(pick?.kind === 'waitlist' ? `Thank you. ${child.trim()} is on the waitlist for ${pick.b.name}. The coach will contact you on the number you gave if a seat opens.` : 'Thank you. The coach will contact you on the number you gave.');
@@ -31,7 +33,7 @@ export function VisitorForm({ token, client = supabase as unknown as RpcLike | n
   if (batches === null) return <View style={s.box}><Text style={s.small}>Loading classes…</Text></View>;
   const field = (label: string, value: string, set: (v: string) => void, max: number, placeholder: string, kb?: 'phone-pad' | 'number-pad') =>
     <TextInput accessibilityLabel={label} value={value} onChangeText={v => { set([...v].slice(0, max).join('')); setError(''); }} placeholder={placeholder} keyboardType={kb} style={s.input} />;
-  const consentLine = `I agree to share these details with ${coachName.trim() || 'the coach'} only.`;
+  const consentLine = `I agree to share these details with ${coach || 'the coach'} only.`;
   const contact = <>{field('Your phone number', phone, setPhone, 20, 'Your phone number', 'phone-pad')}{field('Note for the coach', note, setNote, 200, 'Anything the coach should know (optional)')}
     {v4plus && <Pressable accessibilityRole="checkbox" accessibilityLabel={consentLine} accessibilityState={{ checked: consent }} aria-checked={consent} onPress={() => { setConsent(v => !v); setError(''); }} style={s.check}>
       <Text style={s.box2}>{consent ? '☑' : '☐'}</Text><Text style={s.checkText}>{consentLine}</Text></Pressable>}

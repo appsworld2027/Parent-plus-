@@ -70,3 +70,10 @@ export function inboxSummary(rows: VisitorRequest[], unanswered: number): { newR
   const parts = [n ? `${n} new request${n === 1 ? '' : 's'}` : 'No new requests', ...(q ? [`${q} unanswered question${q === 1 ? '' : 's'}`] : [])];
   return { newRequests: n, unansweredQuestions: q, label: parts.join(' · ') };
 }
+// 10.09: the consent line names the coach. The name comes from the published page (anon get_shared_coach_page, the same record the
+// guest page shows); any failure gives '' and the line says "the coach".
+export async function loadPublishedCoachName(c: RpcLike | null | undefined, token: string): Promise<string> {
+  if (!c || token.length !== 64) return '';
+  try { const r = await c.rpc('get_shared_coach_page', { p_token: token }); const n = (r.data as { coach_name?: unknown } | null)?.coach_name;
+    return !r.error && typeof n === 'string' ? n.trim().slice(0, 80) : ''; } catch { return ''; }
+}

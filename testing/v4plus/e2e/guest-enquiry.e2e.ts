@@ -25,14 +25,14 @@ async function service(page: Page) {
       if (!url.hostname.endsWith('.supabase.co')) return original(input, init);
       const method = init?.method ?? (input instanceof Request ? input.method : 'GET');
       const reply = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+      log(`${method} ${url.pathname.replace(/^\/rest\/v1\//, '')}${init?.method === 'HEAD' || /count=/.test(String((init?.headers as Record<string, string> | undefined)?.Prefer ?? '')) ? ' (count)' : ''}`);
       const pg = JSON.parse(localStorage.getItem('__coach_page')!);
       if (url.pathname.endsWith('/visitor_requests') && method === 'GET') {
-        log('GET visitor_requests'); const st = (url.searchParams.get('status') ?? '').replace(/^eq\./, '');
+        const st = (url.searchParams.get('status') ?? '').replace(/^eq\./, '');
         return reply(st ? rows().filter(r => r.status === st) : rows());
       }
       const rpc = /\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)?.[1];
       const body = init?.body ? JSON.parse(String(init.body)) : {};
-      if (rpc) log(rpc);
       if (rpc === 'get_shared_coach_page') return reply(pg.status === 'shared' && body.p_token === pg.token ? { coach_name: 'Fictional Ananya', ...pg.values } : null);
       if (rpc === 'get_shared_page_batches') return reply(body.p_token === pg.token ? batches : []);
       if (rpc === 'submit_visitor_request_v2') {
@@ -40,6 +40,10 @@ async function service(page: Page) {
         const r = rows(); r.push({ id: `visitor-${r.length + 1}`, child_name: body.child_in, guardian_phone: body.phone_in, note: body.note_in || null, status: 'new',
           created_at: new Date(1797200000000 + r.length * 1000).toISOString(), batch_id: body.batch_in, kind: body.kind_in, child_age: body.age_in, parent_first_name: body.parent_in, trial_request_id: null });
         localStorage.setItem('__visitor_requests', JSON.stringify(r)); return reply(true);
+      }
+      if (rpc === 'move_visitor_request_to_trials') {
+        const r = rows(), row = r.find(x => x.id === body.target_request); if (!row || row.trial_request_id) return reply({ message: 'Already moved to Trial requests' }, 400);
+        row.trial_request_id = 'trial-1'; row.status = 'seen'; localStorage.setItem('__visitor_requests', JSON.stringify(r)); return reply('trial-1');
       }
       if (rpc === 'get_my_coach_page') return reply({ eligible: true, status: pg.status, token: pg.token, shared_at: null, values: pg.values });
       return original(input, init);
@@ -50,30 +54,35 @@ const calls = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 
 test('V4P-W3-E2E-L10-01 guest enquiry: published batch, consent required, request reaches the coach inbox (10.09, 10.10, 10.11, 10.13)', async ({ page, context }, info) => {
   const guest = await context.newPage();
+  // M1 (QA): every backend request the guest page makes, seen on the network and through the stand-in.
+  const guestNetwork: string[] = []; guest.on('request', r => { if (new URL(r.url()).hostname.endsWith('.supabase.co')) guestNetwork.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   await service(guest);
   await guest.goto(`/c/${TOKEN}`);
   await expect(guest.getByRole('heading', { name: 'Fictional Drawing', exact: true })).toBeVisible();
   // 10.10: the published batches are offered; a full batch offers the waitlist.
   await expect(guest.getByRole('button', { name: 'Join the waitlist for Fictional Saturday', exact: true })).toBeVisible();
   await guest.getByRole('button', { name: 'Ask for a trial in Fictional 5 PM', exact: true }).click();
+  await expect(guest.getByRole('heading', { name: 'Ask for a trial · Fictional 5 PM', exact: true })).toBeVisible(); // the tapped batch is the one in the form
   await guest.getByRole('textbox', { name: 'Child first name', exact: true }).fill('Fictional Ria');
   await guest.getByRole('textbox', { name: 'Child age', exact: true }).fill('6');
   await guest.getByRole('textbox', { name: 'Your first name', exact: true }).fill('Fictional Anita');
   await guest.getByRole('textbox', { name: 'Your phone number', exact: true }).fill('98765 43210');
   // 10.09: the consent line is required with the V4+ flag on; nothing is sent before it is ticked.
-  const consent = guest.getByRole('checkbox', { name: /I agree to share these details with .* only\./ });
+  const consent = guest.getByRole('checkbox', { name: 'I agree to share these details with Fictional Ananya only.', exact: true });
   await expect(consent).toBeVisible();
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
-  await expect(guest.getByRole('alert').filter({ hasText: /Please agree to share these details with .* only\./ })).toBeVisible();
+  await expect(guest.getByRole('alert').filter({ hasText: 'Please agree to share these details with Fictional Ananya only.' })).toBeVisible();
   expect(await calls(guest)).not.toContain('submit_visitor_request_v2');
   await consent.click();
   await guest.getByRole('button', { name: 'Send request', exact: true }).click();
   await expect(guest.getByText('Thank you. The coach will contact you on the number you gave.')).toBeVisible();
   await info.attach('guest-enquiry-sent', { body: await guest.screenshot({ fullPage: true }), contentType: 'image/png' });
-  // Anon can only insert: the guest page never read visitor requests.
+  // Anon can only insert: the guest made only these three published-page calls, nothing else (no table read, no count, no other RPC).
+  const ALLOWED = ['POST rpc/get_shared_coach_page', 'POST rpc/get_shared_page_batches', 'POST rpc/submit_visitor_request_v2'];
   const guestCalls = await calls(guest);
-  expect(guestCalls).toContain('submit_visitor_request_v2');
-  expect(guestCalls).not.toContain('GET visitor_requests');
+  expect(guestCalls).toContain('POST rpc/submit_visitor_request_v2');
+  expect(guestCalls.filter(c => !ALLOWED.includes(c))).toEqual([]);
+  expect(guestNetwork).toEqual([]); // nothing reached the network around the stand-in
   await guest.close();
 
   // 10.11 / 10.13: the coach sees the request with its batch, the counts line and the move into Trial requests.
@@ -85,6 +94,9 @@ test('V4P-W3-E2E-L10-01 guest enquiry: published batch, consent required, reques
   await expect(page.getByText(/^1 new request$/)).toBeVisible();
   await expect(page.getByText('New · Fictional Ria · 9876543210', { exact: true })).toBeVisible();
   await expect(page.getByText(/Trial · .* · age 6 · parent Fictional Anita/)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Move Fictional Ria to Trial requests', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Move Fictional Ria to Trial requests', exact: true }).click();
+  await expect(page.getByText('Fictional Ria is now in Trial requests. Propose a time there.', { exact: true })).toBeVisible();
+  await expect(page.getByText('Moved to Trial requests', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('__visitor_requests') ?? '[]')[0].trial_request_id)).toBe('trial-1');
   await info.attach('coach-enquiry-inbox', { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
 });
