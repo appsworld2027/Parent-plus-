@@ -17,6 +17,7 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
+import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
 import { rankByPreference } from '../../src/experience/preferences';
 import { feedbackWorkspace } from '../../src/observations/chips';
 import { homePractice, weeklySuggestions } from '../../src/learning';
@@ -42,6 +43,9 @@ const history: IdeaHistory = Array.from({ length: 60 }, (_, i) => ({ id: `idea-$
 const drawing = getPack('drawing');
 const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
+// W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
+const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
+const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
@@ -53,6 +57,7 @@ function median(fn: () => unknown): number {
 }
 
 const cases: [string, () => unknown][] = [
+  ['public page validator (5 fields, 500 learners)', () => { const ctx = { learnerTokens: learnerTokens(roster500), coachIdentity: '' }; return pageFields.map(t => validatePublic(t, ctx)); }],
   ['persona (derivePersona)', () => derivePersona({ profileName: 'Ananya Rao', batches })],
   ['classifier ×20 batch names', () => batches.map(b => classifyExpertise(b.name))],
   ['schedule observations', () => scheduleObservations({ ...schedule, holidays })],
