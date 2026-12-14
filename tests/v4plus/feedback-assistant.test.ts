@@ -69,6 +69,9 @@ describe('14.04 shared name key (P147, #474)', () => {
   it('another child named by a 2-letter part, any case, a plural, a hidden character or an accent → warning', () => {
     for (const words of ['Om helped today', 'OM helped', 'shared with Kabirs', 'shared with Kab\u200bir', 'shared with Kábir', 'Kabir Mehta helped'])
       expect(assistDraft({ chips: [], words, child: 'Ria Sharma', others: ['Om Rao', 'Kabir Mehta'] }).warnings, words).toEqual(['names another child']);
+  });
+});
+
 // D-V4P-L11-08 (P125, PROVISIONAL): the child's own name tokens are subtracted before the other-child check, so a shared
 // surname or first name does not block that child's own note; the other child's own parts still do.
 describe('14.04 shared name parts (D-V4P-L11-08)', () => {
