@@ -1,6 +1,7 @@
 -- Coach Plus V4+ W4 (14 Dec 2026; requirement 7.08, lane L6): saved growth scenarios, owner-only. Stores only the coach's
 -- own scenario numbers (no child, roster or contact data). Limits mirror src/possibilities/simulator.ts SIM_LIMITS and
--- ARCHITECTURE section 17.2 (20 saved per coach) and 17.3 (index user_id, created_at desc). Additive only. NOT APPLIED.
+-- ARCHITECTURE section 17.2 (20 saved per coach) and 17.3 (index user_id, created_at desc). Additive only. APPLIED on parentplus-dev
+-- 14 Dec 2026 as 20261214061720 (P125; docs/engineering/DATABASE_CHANGES.md "V4+ batch 1"). This file stays the source of record.
 -- ROLLBACK: drop table public.growth_scenarios; drop function public.growth_scenarios_limit().
 create table if not exists public.growth_scenarios (
   id uuid primary key default gen_random_uuid(),
