@@ -17,6 +17,9 @@ import { buildContext, composeFeed } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
+import { rankByPreference } from '../../src/experience/preferences';
+import { feedbackWorkspace } from '../../src/observations/chips';
+import { homePractice, weeklySuggestions } from '../../src/learning';
 import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
@@ -72,6 +75,10 @@ const cases: [string, () => unknown][] = [
   }))],
   ['avatar + activity art (4 packs × 3 styles × props)', () => ['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(code =>
     getPack(code as 'drawing').avatarProps.flatMap(prop => [activityArt({ prop, accent: '#F5C6A2' }), ...AVATAR_STYLES.map(style => avatarArt({ style, prop, accent: '#F5C6A2' }))]))],
+  // L3 (W4, P129): preference ranking, feedback workspace, home practice and weekly plan, once per batch (20 batches).
+  ['W4 preference ranking ×20 (all pack ideas, 60-day history)', () => batches.map(() => rankByPreference(['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(c => getPack(c as 'drawing').activities), history, '2026-12-14'))],
+  ['W4 feedback workspace + home practice + weekly plan ×20', () => batches.map(b => { const plan = buildPlan({ pack: drawing, minutes: 60, batchId: b.id });
+    return [feedbackWorkspace(drawing, plan), homePractice(plan, drawing), weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, newFamilies: true, hasChildren: true })]; })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

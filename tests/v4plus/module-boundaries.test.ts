@@ -4,7 +4,9 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space'];
+const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space',
+  'learning', // W4 (lane L3, P129): V4+ engines homePractice.ts and weeklySuggestions.ts live beside the V4 feedbackContext.ts
+];
 const files = (dir: string): string[] => existsSync(dir) ? readdirSync(dir).flatMap(f => { const p = join(dir, f); return statSync(p).isDirectory() ? files(p) : /\.tsx?$/.test(f) ? [p] : []; }) : [];
 const imports = (file: string) => [...readFileSync(file, 'utf8').matchAll(/from\s+'([^']+)'/g)].map(m => m[1]);
 

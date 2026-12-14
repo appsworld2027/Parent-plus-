@@ -129,3 +129,18 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-06 | marks and notes arriving over a month | the monthly report is built | empty says nothing recorded, thin says short update, counts only that month, drops notes naming another child | m15-audit.test.ts (15.06) |
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
+
+# Wave W4 — lane L3: feedback and family engines (engine only)
+Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
+
+| ID | Criterion | Requirement | Test |
+|---|---|---|---|
+| V4P-W4-L3-01 | Useful ranks up most, saved next (kept after trying); "not relevant" hidden 30 days then ranked last; stable, deterministic, inputs unchanged; bad history ignored | 1.08 | preferences-learning.test.ts |
+| V4P-W4-L3-02 | Chips = pack observation dimensions; an approved plan's areas first; no duplicates; at most 8; another pack's plan ignored | 14.02, 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-03 | Prompts are questions naming the class and its first three areas (or "today" without a plan) | 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-04 | Template = chosen real chips + the coach's words; no words, no draft; no praise or rating added | 14.04, 15.03 | feedback-chips.test.ts |
+| V4P-W4-L3-05 | Home practice = the easier version of the plan's Try This idea, labelled optional; none for movement packs or without an idea; per-child in-app unapproved draft | 14.05 | home-practice.test.ts |
+| V4P-W4-L3-06 | Parent preview shows only that child's approved in-app items (never another child, a draft, WhatsApp or public content); empty state | 14.08, A8 | home-practice.test.ts |
+| V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; no numbers; guard-failing themes not used | 14.06 | feedback-weekly-suggestions.test.ts |
+| V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
+
