@@ -9,6 +9,8 @@ const variant = gym.roadmaps[0];
 const approved = (templateId: string) => buildPlan({ pack: gym, minutes: 45, templateId, ageBand: '6-8', equipment: ['open floor space', 'mats'] });
 const roadmap = buildRoadmap({ pack: gym, batchId: 'g1', sessions: arjun.sessions, now: NOW, timezone: TZ });
 
+// A known class (age band and full kit), so these tests check continuity, not the G+1 safety gate (gate tests stay without it).
+const KNOWN = { ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] };
 describe('11.12 the next suggestion follows the roadmap week and the last approved plan', () => {
   it('follows the roadmap row for the session, skipping the plan just approved', () => {
     const row = roadmap.weeks[1].sessions[0];
@@ -28,12 +30,12 @@ describe('11.12 the next suggestion follows the roadmap week and the last approv
   });
   it('uses the roadmap row as is when it differs from the last approved plan', () => {
     const row = roadmap.weeks[1].sessions[0];
-    expect(nextSuggestion({ pack: gym, minutes: 45, roadmap, sessionId: row.sessionId, lastApproved: approved('gy-body-awareness') }).plan.templateId).toBe('gy-rolls');
+    expect(nextSuggestion({ pack: gym, minutes: 45, roadmap, sessionId: row.sessionId, lastApproved: approved('gy-body-awareness'), ...KNOWN }).plan.templateId).toBe('gy-rolls');
   });
   it('without a roadmap row, continues after the last approved plan in the pack roadmap', () => {
-    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-body-awareness') })).toMatchObject({ plan: { templateId: 'gy-flexibility' }, follows: { roadmapWeek: 1, after: 'gy-body-awareness' } });
-    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-flexibility') })).toMatchObject({ plan: { templateId: 'gy-rolls' }, follows: { roadmapWeek: 2 } });
-    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-bring-together') })).toMatchObject({ plan: { templateId: 'gy-body-awareness' }, follows: { roadmapWeek: 1 } });
+    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-body-awareness'), ...KNOWN })).toMatchObject({ plan: { templateId: 'gy-flexibility' }, follows: { roadmapWeek: 1, after: 'gy-body-awareness' } });
+    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-flexibility'), ...KNOWN })).toMatchObject({ plan: { templateId: 'gy-rolls' }, follows: { roadmapWeek: 2 } });
+    expect(nextSuggestion({ pack: gym, minutes: 45, lastApproved: approved('gy-bring-together'), ...KNOWN })).toMatchObject({ plan: { templateId: 'gy-body-awareness' }, follows: { roadmapWeek: 1 } });
   });
   it('with nothing approved yet, starts at week 1', () => {
     expect(nextSuggestion({ pack: gym, minutes: 45 })).toMatchObject({ plan: { templateId: variant.weeks[0].templateIds[0] }, follows: { roadmapWeek: 1, after: null } });

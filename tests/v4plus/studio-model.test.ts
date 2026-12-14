@@ -223,6 +223,15 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
     const ok = rows.find(r => r.templateId === 'gy-body-awareness')!;
     expect(roadmapRowPlan(gymRoadmap, ok.sessionId, gym).kind).toBe('plan');
   });
+  it('P145 pin (studio.ts roadmapRowPlan): a 6–8 class with open floor space, mats and cones opens the gy-jumps row as a plan', () => {
+    // Fails if roadmapRowPlan stops passing { ageBand, equipment } to planForRoadmapSession: the planner then sees an unknown
+    // class and refuses gy-jumps (needs cones) with "Supervise closely…".
+    const jumps = rows.find(r => r.templateId === 'gy-jumps')!;
+    expect(jumps).toBeDefined();
+    const r = roadmapRowPlan(gymRoadmap, jumps.sessionId, gym, { ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'] });
+    expect(r.kind).toBe('plan');
+    expect(r.kind === 'plan' && r.plan.templateId).toBe('gy-jumps');
+  });
   it('a drawing roadmap row is never blocked by the safety check', () => {
     const r = buildRoadmap({ pack: drawing, batchId: 'a1', sessions: weekly('a1', [1], '16:00'), now: NOW, timezone: TZ });
     expect(roadmapRowPlan(r, r.weeks[0].sessions[0].sessionId, drawing, { ageBand: '3-5' }).kind).toBe('plan');
