@@ -9,3 +9,5 @@ export type { Decision } from './decide';
 export { composeFeed } from './compose';
 export { createEventBus, EVENT_TYPES } from './events';
 export type { EventBus, ExperienceEvent } from './events';
+export { runFirstValue } from './pipelines';
+export type { FirstValueInput, FirstValueResult, FirstValueStages, PageDraftOutcome } from './pipelines';
