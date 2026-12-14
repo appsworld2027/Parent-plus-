@@ -1,0 +1,117 @@
+// Physical safety rules (P12, D-V4P-06, 16.12). Ported from the V4+ prototype SAFETY table
+// (docs/product/coach-v4plus/prototype/src/data.js; README review 3 C and review 5 M2), using this app's equipment words.
+// Strictest rule wins: every matching rule is evaluated; the highest minimum age and the union of required equipment apply.
+// A blocked activity gets the strictest rule's safe alternative and a one-line "Supervise" reason. Pure; no IO.
+import { PACK_MANIFESTS, type AnyPack, type AnyPackCode } from './manifests';
+import type { AgeBand } from '../types';
+
+export type SafetyRule = { match: RegExp; label: string; minAge: number; requires: string[]; alternative: string };
+const r = (match: RegExp, label: string, minAge: number, requires: string[], alternative: string): SafetyRule => ({ match, label, minAge, requires, alternative });
+const INVERTED = r(/cartwheel|headstand|handstand|somersault|backflip|\bflips?\b|vault|\brings\b/i, 'Inverted and flight skills (cartwheels, handstands, flips, vaults, rings)', 8, ['mats', 'spotter (second adult)'], 'Floor-level shape practice');
+
+// Keys: 'pack:<code>' for a subject's own content; otherwise a specialisation label from the pack manifest (lower case).
+export const SAFETY_RULES: Record<string, SafetyRule[]> = {
+  'pack:gymnastics': [INVERTED, r(/\broll|\blanding/i, 'Rolls and landings', 5, ['mats'], 'Rocking shapes on the floor'), r(/station/i, 'Practice stations', 5, ['mats'], 'Floor-level shape practice')],
+  'artistic gymnastics': [r(/\broll/i, 'Rolls', 5, ['mats'], 'Rocking shapes on the floor'), r(/beam/i, 'Low beam', 6, ['low beam', 'mats'], 'Balance walk along a floor line'), r(/\blanding/i, 'Landings', 5, ['mats'], 'Soft-knee stops on the floor'), r(/station/i, 'Station rotation', 6, ['mats'], 'Floor-level shape practice')],
+  'rhythmic gymnastics': [r(/ribbon/i, 'Ribbon work', 5, ['ribbons'], 'Arm waves to music'), r(/routine/i, 'Routine', 6, ['mats'], 'Two-move pattern on the spot')],
+  'pre-school gymnastics': [r(/\bjump|\blanding/i, 'Jumps and landings', 3, ['mats'], 'Stepping and stopping game'), r(/circuit/i, 'Circuit', 3, ['mats'], 'Follow-the-leader walk')],
+  'trampoline': [r(/trampoline|bounc|in the air|sequence/i, 'Trampoline work', 6, ['trampoline', 'spotter (second adult)'], 'Stop-and-freeze shapes on the floor')],
+  'pack:football': [r(/heading|header|slide tackle/i, 'Heading and slide tackles', 12, ['soft ball'], 'Passing in pairs'), r(/diving|\bdive\b/i, 'Diving', 8, ['mats'], 'Ready stance and side steps'), r(/small games|small-group|small-sided/i, 'Small games', 5, ['soft ball', 'cones'], 'Passing in pairs')],
+  'grassroots football': [r(/small-sided/i, 'Small-sided games', 5, ['soft ball', 'small goal'], 'Passing in pairs')],
+  'goalkeeping': [r(/\bdiv/i, 'Diving', 8, ['mats', 'goalkeeper gloves'], 'Ready stance and side steps'), r(/catch|collection/i, 'Catching', 5, ['soft ball'], 'Ready stance and footwork')],
+  'futsal': [r(/small spaces|mini game/i, 'Mini games', 6, ['soft ball', 'small goal'], 'Passing in a square')],
+  'pack:dance': [INVERTED, r(/routine/i, 'Routine', 6, ['music player'], 'Two-step pattern on the spot')],
+  'bharatanatyam': [r(/araimandi/i, 'Araimandi holds', 6, ['music player'], 'Standing tall posture')],
+  'kathak': [r(/chakkar|spin/i, 'Chakkars (spins)', 7, ['music player'], 'Slow turns on the spot')],
+  'bollywood dance': [r(/direction change|routine/i, 'Routine', 6, ['music player'], 'Groove on the spot')],
+  'contemporary': [r(/floor work|floor and breath|release/i, 'Floor work', 7, ['music player', 'studio with mirror'], 'Standing flow')],
+  'hip hop': [r(/head ?spin|back ?spin|power move|windmill|flare/i, 'Spins and power moves', 13, ['mats', 'spotter (second adult)'], 'Groove on the spot')],
+  'folk': [r(/dandiya|props/i, 'Dandiya', 6, ['dandiya sticks'], 'Clap patterns in a circle')],
+  // Wording-proof (QA P137 M3): one-leg balances and sun sequences are gated by what they are, not by one phrase.
+  'pack:yoga': [INVERTED, r(/balance pose|supervised balance|standing balance|\btree\b|one (leg|foot)|single[- ]leg/i, 'Balance poses', 6, ['mats'], 'Seated balance games'),
+    r(/salutation|sun ?flow|sun salute|surya namaskar/i, 'Sun salutation', 8, ['mats'], 'Seated breathing flow')],
+  'kids yoga': [r(/partner balance|balance poses/i, 'Partner balance', 5, ['mats'], 'Seated balance games')],
+  'hatha': [r(/salutation|standing poses/i, 'Sun salutation and standing poses', 8, ['mats'], 'Seated breathing flow')],
+  'mindfulness': [r(/body scan/i, 'Body scan', 6, ['quiet space'], 'Listening game')],
+};
+
+// Equipment words a pack may use for a required item (case-insensitive).
+const SATISFIES: Record<string, string[]> = {
+  'mats': ['mats', 'mat', 'yoga mat', 'yoga mats'],
+  'soft ball': ['soft ball', 'soft balls', 'soft size-appropriate balls', 'ball', 'balls', 'futsal ball'],
+  'small goal': ['small goal', 'small goals', 'small goal or two cones'],
+  'cones': ['cones', 'coloured cones', 'flat markers'],
+  'music player': ['music player', 'open floor and music player'],
+  'quiet space': ['quiet space', 'open floor space'],
+};
+const has = (equipment: string[], need: string) => { const set = new Set(equipment.map(e => e.trim().toLowerCase())); return (SATISFIES[need] ?? [need]).some(n => set.has(n)); };
+export const BAND_MIN_AGE: Record<AgeBand, number> = { '3-5': 3, '6-8': 6, '9-12': 9, '13+': 13 };
+const youngest = (bands: AgeBand[]) => bands.length ? Math.min(...bands.map(b => BAND_MIN_AGE[b])) : 0;
+
+export type Gate = { allowed: boolean; minAge: number; requires: string[]; rules: string[]; alternative?: string; reason?: string };
+export type GateInput = { specialisation?: string; youngestAge?: number; equipment?: string[] };
+
+const norm = (v: unknown) => (typeof v === 'string' ? v.trim().toLowerCase() : '');
+const UNKNOWN: Gate = { allowed: false, minAge: 0, requires: [], rules: ['Unknown subject'], alternative: 'Floor-level shape practice', reason: 'Supervise: this subject is not recognised, so no movement activity is offered.' };
+
+// Fail closed (QA P137 M1): subject and specialisation are trimmed and case-folded; an unknown subject is denied.
+// specialisation 'all' applies every specialisation rule of the subject (used before the specialisation is known).
+export function gateActivity(subject: AnyPackCode | string, text: string, input: GateInput): Gate {
+  const code = norm(subject) as AnyPackCode;
+  const manifest = Object.prototype.hasOwnProperty.call(PACK_MANIFESTS, code) ? PACK_MANIFESTS[code] : undefined;
+  if (!manifest) return { ...UNKNOWN, rules: [...UNKNOWN.rules] };
+  if (!manifest.physical) return { allowed: true, minAge: 0, requires: [], rules: [] };
+  const spec = norm(input.specialisation);
+  const specRules = spec === 'all' ? Object.keys(manifest.specialisations).flatMap(k => SAFETY_RULES[k.toLowerCase()] ?? []) : spec ? SAFETY_RULES[spec] ?? [] : [];
+  const rules = [...(SAFETY_RULES[`pack:${code}`] ?? []), ...specRules].filter(x => x.match.test(text ?? ''));
+  if (!rules.length) return { allowed: true, minAge: 0, requires: [], rules: [] };
+  const minAge = Math.max(...rules.map(x => x.minAge));
+  const requires = [...new Set(rules.flatMap(x => x.requires))];
+  const known = typeof input.youngestAge === 'number' && Number.isFinite(input.youngestAge) && Array.isArray(input.equipment);
+  const allowed = known && input.youngestAge! >= minAge && requires.every(n => has(input.equipment!, n));
+  // The safe alternative comes from the strictest rule: highest minimum age, then most required items.
+  const strictest = [...rules].sort((a, b) => b.minAge - a.minAge || b.requires.length - a.requires.length)[0];
+  const labels = [...new Set(rules.map(x => x.label))];
+  return allowed ? { allowed, minAge, requires, rules: labels }
+    : { allowed, minAge, requires, rules: labels, alternative: strictest.alternative, reason: `Supervise: ${labels.join('; ')} need age ${minAge}+ and ${requires.join(', ')}.` };
+}
+
+// Pack-level check run at load (loader.ts) and in tests: a physical pack's own content must already meet its strictest rules,
+// and a template may list only materials that are in its own equipment (so an age-and-equipment-gated plan never shows more).
+export function packSafetyErrors(pack: AnyPack): string[] {
+  if (!pack.physical) return [];
+  const errors: string[] = [];
+  const check = (at: string, text: string, bands: AgeBand[], equipment: string[]) => {
+    for (const rule of (SAFETY_RULES[`pack:${pack.code}`] ?? []).filter(x => x.match.test(text))) {
+      if (youngest(bands) < rule.minAge) errors.push(`${at} ${rule.label} needs age ${rule.minAge}+ but is offered from age ${youngest(bands)}`);
+      for (const need of rule.requires) if (!has(equipment, need)) errors.push(`${at} ${rule.label} needs ${need} in its equipment`);
+    }
+  };
+  pack.sessionTemplates.forEach((t, i) => {
+    const at = `sessionTemplates[${i}] (${t.id})`;
+    const have = new Set(t.equipment.map(e => e.toLowerCase()));
+    for (const m of t.materials) if (!have.has(m.toLowerCase())) errors.push(`${at} material "${m}" is not in its equipment`);
+    check(at, [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' \n '), t.ageBands, t.equipment);
+  });
+  pack.activities.forEach((a, i) => check(`activities[${i}] (${a.id})`, [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n '), a.ageBands, a.equipment));
+  return errors;
+}
+
+// Pre-gate kit (age and equipment not yet known): fixed and fail closed. It is never derived from a pack's smallest template kit,
+// so apparatus (trampoline, beam, spotter, balls, cones) can never appear before the coach confirms age and equipment.
+// The one rule for Today, the studios, the planner and Try This (P125, via L1).
+export const SAFE_PRE_EQUIPMENT: readonly string[] = Object.freeze(['open floor space', 'mats']);
+const SAFE_PRE_WORDS = new Set(['open floor space', ...SATISFIES.mats]);
+export const withinSafePre = (equipment: string[]) => equipment.every(e => SAFE_PRE_WORDS.has(e.trim().toLowerCase()));
+const templateText = (t: AnyPack['sessionTemplates'][number]) => [t.title, t.objective, ...t.stages.flatMap(s => [s.title, ...s.steps])].join(' \n ');
+const activityText = (a: AnyPack['activities'][number]) => [a.title, a.objective, ...a.preparation, ...a.steps, a.easier, a.harder].join(' \n ');
+// What a coach may be shown before the gate: non-physical packs show everything; physical packs only content that needs no more
+// than the pre-gate kit and names no skill gated by the subject or by any of its specialisations (fail closed, QA P137).
+export function preGateTemplates(pack: AnyPack): AnyPack['sessionTemplates'] {
+  if (!pack.physical) return pack.sessionTemplates;
+  return pack.sessionTemplates.filter(t => withinSafePre(t.equipment) && withinSafePre(t.materials) && gateActivity(pack.code, templateText(t), { specialisation: 'all' }).allowed);
+}
+export function preGateActivities(pack: AnyPack): AnyPack['activities'] {
+  if (!pack.physical) return pack.activities;
+  return pack.activities.filter(a => withinSafePre(a.equipment) && gateActivity(pack.code, activityText(a), { specialisation: 'all' }).allowed);
+}
