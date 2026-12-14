@@ -45,4 +45,14 @@ describe('weeklySuggestions (14.06)', () => {
     const bad = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme: 'Only 2 seats left, book now!' }] };
     expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: bad, newFamilies: false, hasChildren: true })[0].text).toBe('What we explored: creativity');
   });
+  it('P126 M1: a theme with an ASCII digit, another script\'s digit or a number word is not used', () => {
+    for (const theme of ['Shapes 3', 'Shapes ३', 'Shapes ٣', 'Shapes ３', 'three shapes', 'Twenty colours', 'a dozen dots']) {
+      const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme }] };
+      expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: r, newFamilies: false, hasChildren: true })[0].text).toBe('What we explored: creativity');
+    }
+  });
+  it('P126 M1: a demand claim in a theme is not used (shared copyClaimError rule)', () => {
+    const r = { ...roadmap, weeks: [{ ...roadmap.weeks[0], theme: 'Popular with parents' }] };
+    expect(weeklySuggestions({ weekStart: '2026-12-14', pack: drawing, roadmap: r, newFamilies: false, hasChildren: true })[0].text).toBe('What we explored: creativity');
+  });
 });

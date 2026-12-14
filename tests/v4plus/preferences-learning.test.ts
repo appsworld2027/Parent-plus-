@@ -45,4 +45,13 @@ describe('preference learning (1.08)', () => {
     expect(rankByPreference(drawing.activities.slice(0, 5), bad, TODAY).map(a => a.id)).toEqual(ids);
     expect(() => rankByPreference(drawing.activities.slice(0, 5), [], 'today')).toThrow('Unknown date.');
   });
+  it('P126 LOW: the newest record by date wins, not the array order', () => {
+    const history = [
+      { id: ids[0], state: 'useful', date: '2026-12-12' },
+      { id: ids[0], state: 'not_relevant', date: '2026-12-05' },
+    ] as IdeaHistory;
+    expect(preferenceScore(ids[0], history, TODAY)).toBe(PREFERENCE_WEIGHTS.useful);
+    expect(preferenceScore(ids[0], [...history].reverse(), TODAY)).toBe(PREFERENCE_WEIGHTS.useful);
+  });
 });
+

@@ -4,6 +4,7 @@
 // public content). Safety (D-V4P-06): movement packs get no home practice (no unsupervised exercise).
 import type { ExpertisePack } from '../curriculum';
 import type { SessionPlan } from '../teaching';
+import type { FamilyStatus } from '../roster/families';
 
 export type PreviewKind = 'feedback' | 'homePractice' | 'theme';
 export type PreviewItem = { childId: string; kind: PreviewKind; channel: 'in_app'; approved: boolean; text: string };
@@ -24,8 +25,19 @@ export function homePracticeDraft(childId: string, plan: SessionPlan, pack: Expe
   return { childId, kind: 'homePractice', channel: 'in_app', approved: false, text };
 }
 
-// 14.08: what one parent would see. Anything not approved, not in-app or for another child is left out (fail closed).
-export function parentPreview(childId: string, items: readonly PreviewItem[]): { label: string; childId: string; items: PreviewItem[]; empty: boolean } {
-  const shown = items.filter(i => !!childId && i.childId === childId && i.approved === true && i.channel === 'in_app' && typeof i.text === 'string' && i.text.trim() !== '');
-  return { label: PREVIEW_LABEL, childId, items: shown, empty: shown.length === 0 };
+// 14.08: what one parent would see, using the V4 families rule (src/roster/families.ts parentPreview): nothing unless the
+// family is connected; then only this child's approved, in-app items. Anything else is left out (fail closed).
+// Caller contracts (P126 on #456): (1) an item withdrawn, or edited after approval, must arrive with approved: false;
+// this engine trusts the flag. (2) Group or batch text that names another child must be checked by the caller with the
+// coach-page child-name rule (src/coachpage validatePage) before it is passed in; this engine matches by childId only.
+export const NOT_CONNECTED = 'This family is not connected, so they see nothing.';
+export type ParentPreviewResult =
+  | { label: string; childId: string; connected: true; items: PreviewItem[]; empty: boolean }
+  | { label: string; childId: string; connected: false; items: []; empty: true; message: string };
+export function parentPreview(childId: string, items: readonly PreviewItem[] | null | undefined, status: FamilyStatus): ParentPreviewResult {
+  if (status !== 'connected') return { label: PREVIEW_LABEL, childId, connected: false, items: [], empty: true, message: NOT_CONNECTED };
+  const list = Array.isArray(items) ? items : [];
+  const shown = list.filter((i): i is PreviewItem => !!i && typeof i === 'object' && !!childId && i.childId === childId && i.approved === true
+    && i.channel === 'in_app' && typeof i.text === 'string' && i.text.trim() !== '');
+  return { label: PREVIEW_LABEL, childId, connected: true, items: shown, empty: shown.length === 0 };
 }

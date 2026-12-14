@@ -12,7 +12,8 @@ const dayNumber = (d: string) => Date.parse(`${d}T00:00:00Z`) / 86_400_000;
 
 function latest(history: IdeaHistory, id: string): IdeaRecord | null {
   let found: IdeaRecord | null = null;
-  for (const r of history) if (r && r.id === id && STATES.has(r.state) && DAY.test(r.date) && !Number.isNaN(dayNumber(r.date))) found = r;
+  // The newest record by date wins (P126); on the same date, the later entry.
+  for (const r of history) if (r && r.id === id && STATES.has(r.state) && DAY.test(r.date) && !Number.isNaN(dayNumber(r.date)) && (!found || r.date >= found.date)) found = r;
   return found;
 }
 

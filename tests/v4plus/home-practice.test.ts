@@ -46,13 +46,29 @@ describe('parentPreview (14.08): what this parent sees', () => {
     { childId: 'ria', kind: 'theme', channel: 'public' as never, approved: true, text: 'Public text.' },
   ];
   it('shows only this child\'s approved, in-app items, in order, under a preview label', () => {
-    expect(parentPreview('ria', items)).toEqual({ label: 'Preview: what this parent sees', childId: 'ria', items: [items[0], items[3]], empty: false });
+    expect(parentPreview('ria', items, 'connected')).toEqual({ label: 'Preview: what this parent sees', childId: 'ria', connected: true, items: [items[0], items[3]], empty: false });
   });
   it('never includes another child, a draft, WhatsApp or public content', () => {
-    const texts = parentPreview('ria', items).items.map(i => i.text).join(' ');
+    const texts = parentPreview('ria', items, 'connected').items.map(i => i.text).join(' ');
     expect(texts).not.toMatch(/Another child|not approved|never show|Public/);
   });
   it('empty state when nothing is approved yet', () => {
-    expect(parentPreview('kabir', items.filter(i => i.childId !== 'kabir'))).toEqual({ label: 'Preview: what this parent sees', childId: 'kabir', items: [], empty: true });
+    expect(parentPreview('kabir', items.filter(i => i.childId !== 'kabir'), 'connected')).toEqual({ label: 'Preview: what this parent sees', childId: 'kabir', connected: true, items: [], empty: true });
   });
 });
+
+describe('parentPreview hardening (P126 LOW on #456)', () => {
+  const ok: PreviewItem = { childId: 'ria', kind: 'feedback', channel: 'in_app', approved: true, text: 'Drew with steady lines.' };
+  it('a family that is not connected sees nothing (same rule as the V4 families preview)', () => {
+    for (const status of ['not_invited', 'invited', 'requested', 'left'] as const) {
+      expect(parentPreview('ria', [ok], status)).toEqual({ label: 'Preview: what this parent sees', childId: 'ria', connected: false, items: [], empty: true, message: 'This family is not connected, so they see nothing.' });
+    }
+  });
+  it('null or malformed list entries are skipped, never thrown on', () => {
+    const list = [null, undefined, 7, { childId: 'ria' }, ok] as unknown as PreviewItem[];
+    expect(() => parentPreview('ria', list, 'connected')).not.toThrow();
+    expect(parentPreview('ria', list, 'connected').items).toEqual([ok]);
+    expect(parentPreview('ria', null as unknown as PreviewItem[], 'connected').items).toEqual([]);
+  });
+});
+

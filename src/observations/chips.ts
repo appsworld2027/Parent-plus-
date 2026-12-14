@@ -30,7 +30,8 @@ export function feedbackPrompts(pack: ExpertisePack, approvedPlan?: SessionPlan 
 // 14.04 / 15.03: chosen areas (only real chips) + the coach's words. No coach words → no draft (nothing invented).
 export function feedbackTemplate(chosen: string[], coachWords: string, chips: string[]): string | null {
   const words = clean(coachWords);
-  if (!words) return null;
+  // P126 M2: invisible characters, punctuation, symbols and emoji are not words; without a letter or digit there is no draft.
+  if (!/[\p{L}\p{N}]/u.test(words.replace(/\p{Default_Ignorable_Code_Point}/gu, ''))) return null;
   const allowed = new Map(chips.map(c => [c.toLowerCase(), c]));
   const areas = [...new Set(chosen.map(c => allowed.get(clean(c).toLowerCase())).filter((c): c is string => !!c))];
   return areas.length ? `Focus today: ${areas.join(', ')}. ${words}` : words;

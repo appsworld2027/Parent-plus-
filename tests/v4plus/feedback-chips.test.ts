@@ -49,6 +49,11 @@ describe('feedbackTemplate (14.04, 15.03): the coach\'s words, never a judgement
     expect(feedbackTemplate(['genius', 'focus'], 'Worked well.', feedbackChips(drawing))).toBe('Focus today: focus. Worked well.');
     expect(feedbackTemplate([], 'Worked well.', feedbackChips(drawing))).toBe('Worked well.');
   });
+  it('P126 M2: invisible, punctuation-only or emoji-only "words" count as no words (no draft)', () => {
+    const chips = feedbackChips(drawing);
+    for (const w of ['\u200b', '\u2060', '\u00ad', '...', '!!', '🎨', '👍🏽', '\u200b🎨\u2060', '\ufe0f', '— –']) expect(feedbackTemplate(['colour use'], w, chips)).toBeNull();
+    expect(feedbackTemplate(['colour use'], 'Mixed 2 colours 🎨', chips)).toBe('Focus today: colour use. Mixed 2 colours 🎨');
+  });
   it('generated text contains no praise or rating words of its own', () => {
     const t = feedbackTemplate(feedbackChips(drawing, plan), 'Note.', feedbackChips(drawing, plan))!;
     expect(t.replace('Note.', '')).not.toMatch(/excellent|great|good|poor|best|star|\d+\s*\/\s*\d+|%/i);
