@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { createEventBus, EVENT_TYPES } from '../../src/experience';
 
 describe('experience events', () => {
-  it('knows exactly the four events', () => {
-    expect(EVENT_TYPES).toEqual(['BatchCreated', 'SessionTaught', 'PagePublished', 'PersonaChanged']);
+  it('starts with the four W1 events (W2.11 adds five more; full list in contracts/experience.contract.test.ts)', () => {
+    expect(EVENT_TYPES.slice(0, 4)).toEqual(['BatchCreated', 'SessionTaught', 'PagePublished', 'PersonaChanged']);
   });
   it('delivers to listeners of that type only and supports unsubscribe', () => {
     const bus = createEventBus();
