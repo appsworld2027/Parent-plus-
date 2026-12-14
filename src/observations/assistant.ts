@@ -2,7 +2,16 @@
 // from the pack, L3's chips.ts) and the coach's own words become a draft note for the existing draft → per-child approval
 // path (V4 voice/observations). It never adds a judgement the coach did not make: the only text it writes is the neutral
 // "We worked on: …" line; everything else is the coach's words. It never names the child and never sends anything.
-import { checkPublicText } from '../coachpage';
+import { learnerTokens, validatePublic } from '../coachpage';
+
+// THE other-child rule for per-child text (D-V4P-L11-08): the shared name key (#450 learnerTokens/validatePublic: 2-letter
+// parts, plurals, accents, zero-width and look-alike letters) for the other children, minus the parts this child shares with
+// them (Ria Sharma and Tara Sharma: "Sharma family" stays allowed; "Tara" does not). Also used by the L11 studio save.
+export function namesOtherChild(text: string, self: string, others: string[]): boolean {
+  const mine = new Set(learnerTokens(self ? [self] : []));
+  const tokens = learnerTokens(others.filter(o => o && o !== self)).filter(t => !mine.has(t));
+  return tokens.length > 0 && !!text.trim() && validatePublic(text, { learnerTokens: tokens, coachIdentity: '' })?.kind === 'child';
+}
 
 // Evaluative words the assistant itself never writes (tests check any in a draft came from the coach).
 export const JUDGEMENT_WORDS = ['excellent', 'good', 'great', 'poor', 'weak', 'struggles', 'struggled', 'improved', 'improving', 'needs',
@@ -28,7 +37,6 @@ export function assistDraft(input: AssistInput): AssistedDraft {
   const said = sentence(input.words);
   const lines = [said, areas.length ? `We worked on: ${areas.join(', ')}.` : ''].filter(Boolean);
   // The whole draft is checked with the shared public-text rules (folding accents, zero-width and look-alike letters, #450).
-  const roster = (input.others ?? []).filter(o => o && o !== input.child);
-  const warnings = roster.length && checkPublicText(lines.join('\n'), roster)?.kind === 'child' ? ['names another child'] : [];
+  const warnings = namesOtherChild(lines.join('\n'), input.child ?? '', input.others ?? []) ? ['names another child'] : [];
   return { note: lines.join('\n'), areas, empty: !lines.length, status: 'draft', requiresApproval: true, warnings };
 }

@@ -2,7 +2,7 @@
 // draft that goes through the existing draft → per-child approval path. The assistant never adds a judgement the coach did
 // not make, never names the child and never sends anything. Fictional data only. Lane L4 (P128).
 import { describe, expect, it } from 'vitest';
-import { assistDraft, JUDGEMENT_WORDS } from '../../src/observations/assistant';
+import { assistDraft, JUDGEMENT_WORDS, namesOtherChild } from '../../src/observations/assistant';
 
 const K = ['line control', 'colour use', 'confidence', 'focus', 'imagination', 'a', 'b', 'c', 'd', 'e', 'f'];
 describe('14.04 feedback assistant', () => {
@@ -61,5 +61,23 @@ describe('14.04 hardening (QA #464)', () => {
     for (const words of ['Kábir shared the paints', 'Kab​ir shared the paints', 'KABIR shared the paints'])
       expect(assistDraft({ chips: [], words, known, others: ['Kabir Shah'], child: 'Riya Rao' }).warnings).toContain('names another child');
     expect(assistDraft({ chips: [], words: 'shared the paints', known, others: ['Kabir Shah'], child: 'Riya Rao' }).warnings).toEqual([]);
+  });
+});
+
+// D-V4P-L11-08 (P125, PROVISIONAL): the child's own name tokens are subtracted before the other-child check, so a shared
+// surname or first name does not block that child's own note; the other child's own parts still do.
+describe('14.04 shared name parts (D-V4P-L11-08)', () => {
+  it('a surname or first name shared with another child does not flag this child\'s own note', () => {
+    expect(assistDraft({ chips: [], words: 'Sharma family practised at home', child: 'Ria Sharma', others: ['Tara Sharma'] }).warnings).toEqual([]);
+    expect(assistDraft({ chips: [], words: 'Ria drew a calm spiral', child: 'Ria Sharma', others: ['Ria Kapoor'] }).warnings).toEqual([]);
+  });
+  it('the other child\'s own name part is still flagged', () => {
+    expect(assistDraft({ chips: [], words: 'Tara helped today', child: 'Ria Sharma', others: ['Tara Sharma'] }).warnings).toEqual(['names another child']);
+    expect(assistDraft({ chips: [], words: 'Drew with Kapoor', child: 'Ria Sharma', others: ['Ria Kapoor'] }).warnings).toEqual(['names another child']);
+  });
+  it('namesOtherChild is the one shared rule (exported for the L11 studio save)', () => {
+    expect(namesOtherChild('Sharma family practised', 'Ria Sharma', ['Tara Sharma'])).toBe(false);
+    expect(namesOtherChild('Om helped today', 'Ria Sharma', ['Om Rao'])).toBe(true);
+    expect(namesOtherChild('anything', 'Ria Sharma', [])).toBe(false);
   });
 });
