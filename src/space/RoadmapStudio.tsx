@@ -1,0 +1,67 @@
+// W2.4 roadmap studio: "Your next four weeks" (V4+ prototype roadmap screen). Requirements 13.05, 13.07; approval (13.08)
+// and the parent summary (13.10) come from the host through src/teachingpath/bridge.ts. UI state only.
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import type { ExpertisePack } from '../curriculum';
+import { editRoadmap, type MonthRoadmap, type RoadmapEdit, type SessionPlan } from '../teaching';
+import { roadmapRowPlan, roadmapSessionCount } from './studio';
+import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } from './StudioParts';
+
+export type RoadmapStudioProps = {
+  pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string;
+  approvedThemes?: string[] | null; approving?: boolean; error?: string;
+  onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
+};
+export const REMOVED_PLAN = 'This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.';
+
+export function RoadmapStudio(props: RoadmapStudioProps) {
+  const [roadmap, setRoadmap] = useState(props.roadmap);
+  const [typed, setTyped] = useState<Record<number, string>>({});
+  const [errors, setErrors] = useState<Record<number, string>>({});
+  const [notice, setNotice] = useState('');
+  const variant = props.pack.roadmaps.find(r => r.id === roadmap.variantId);
+  const apply = (edit: RoadmapEdit) => { setRoadmap(editRoadmap(roadmap, edit, props.pack)); setTyped({}); setErrors({}); setNotice(''); };
+  const rename = (week: number, theme: string) => {
+    setTyped({ ...typed, [week]: theme });
+    try { setRoadmap(editRoadmap(roadmap, { kind: 'rename', week, theme }, props.pack)); const { [week]: _gone, ...rest } = errors; setErrors(rest); }
+    catch (e) { setErrors({ ...errors, [week]: e instanceof Error ? e.message : 'This theme cannot be used.' }); }
+  };
+  const open = (sessionId: string) => {
+    const r = roadmapRowPlan(roadmap, sessionId, props.pack);
+    if (r.kind === 'plan') { setNotice(''); props.onOpenPlan(r.plan); } else setNotice(REMOVED_PLAN);
+  };
+  const themes = roadmap.weeks.map(w => w.theme);
+  const approved = props.approvedThemes ?? null;
+  const same = !!approved && approved.length === themes.length && approved.every((t, i) => t === themes[i]);
+  const blocked = Object.keys(errors).length > 0 || !!props.approving;
+  const last = roadmap.weeks.length - 1;
+
+  return <Screen title="Your next four weeks" onBack={props.onBack}>
+    <Card banner>
+      <Title dark>{roadmap.title}</Title>
+      <P dark>{roadmapSessionCount(roadmap)} suggested sessions for {props.batchName}</P>
+    </Card>
+    {roadmap.weeks.map((w, i) => {
+      const suggested = variant?.weeks[Math.min(i, (variant?.weeks.length ?? 1) - 1)];
+      return <Card key={i}>
+        <Eyebrow>WEEK {i + 1}</Eyebrow>
+        <Field label={`Week ${i + 1} theme`} value={typed[i] ?? w.theme} onChange={v => rename(i, v)} error={errors[i]} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Chip label="↑" a11y={`Move week ${i + 1} up`} disabled={i === 0} onPress={() => apply({ kind: 'reorder', from: i, to: i - 1 })} />
+          <Chip label="↓" a11y={`Move week ${i + 1} down`} disabled={i === last} onPress={() => apply({ kind: 'reorder', from: i, to: i + 1 })} />
+        </View>
+        {suggested && (typed[i] ?? w.theme) !== suggested.theme && <Btn kind="quiet" label={`Use the suggested theme for week ${i + 1}`} onPress={() => apply({ kind: 'replace', week: i, withWeek: Math.min(i, variant!.weeks.length - 1) })} />}
+        {w.sessions.length ? w.sessions.map(x => <View key={x.sessionId}>
+          <Small>{x.label}</Small>
+          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} onPress={() => open(x.sessionId)} />
+        </View>) : <P muted>No class this week</P>}
+      </Card>;
+    })}
+    {!!notice && <Alert>{notice}</Alert>}
+    <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
+    {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
+    {!!props.error && <Alert>{props.error}</Alert>}
+    <Btn label={same ? 'Roadmap approved ✓ (teaching path)' : props.approving ? 'Approving…' : 'Approve my roadmap'} disabled={blocked || same} onPress={() => props.onApprove(roadmap)} />
+    {approved && <Card><H3>What parents will see (in the app)</H3><P muted>This month we explore: {approved.join(', ')}.</P></Card>}
+  </Screen>;
+}
