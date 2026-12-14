@@ -32,11 +32,12 @@ begin new.updated_at := now(); return new; end $$;
 drop trigger if exists coach_persona_touch on public.coach_persona;
 create trigger coach_persona_touch before update on public.coach_persona for each row execute function public.coach_persona_touch();
 
--- P126 follow-up on #447: a stored time must be a full ISO instant that Postgres can read (not just start like one).
+-- P126 follow-up on #447/#455: a stored time must be a full ISO instant that Postgres can read, with the same ranges as the
+-- client (src/persona/declared.ts isStampText): years 1970-2999, hours 00-23, minutes/seconds 00-59, offsets up to 15:59.
 create or replace function coach_private.persona_stamp_ok(t text) returns boolean language plpgsql stable set search_path = '' as $$
 begin
   if t is null or char_length(t) > 32
-     or t !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}([.][0-9]{1,6})?)?(Z|[+-][0-9]{2}:[0-9]{2})$' then
+     or t !~ '^(19[7-9][0-9]|2[0-9]{3})-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9]([.][0-9]{1,6})?)?(Z|[+-](0[0-9]|1[0-5]):[0-5][0-9])$' then
     return false;
   end if;
   perform t::timestamptz;

@@ -67,9 +67,10 @@ export type PersonaPatch = {
 };
 
 // celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
-// A full ISO 8601 instant with a zone (Z or ±hh:mm), a real calendar date and a real time; nothing after it. The database
+// A full ISO 8601 instant with a zone (Z or ±hh:mm up to 15:59), a real calendar date (years 1970-2999) and a real time
+// (hours 00-23, minutes and seconds 00-59); nothing after it. The database
 // checks the same (candidate 1800, coach_private.persona_stamp_ok). P126 follow-up on #447.
-const ISO = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,6})?)?(?:Z|[+-](\d{2}):(\d{2}))$/;
+const ISO = /^((?:19[7-9]|2\d\d)\d)-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,6})?)?(?:Z|[+-](0\d|1[0-5]):([0-5]\d))$/;
 export function isStampText(v: unknown): v is string {
   if (typeof v !== 'string' || v.length > 32) return false;
   const m = ISO.exec(v);
