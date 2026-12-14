@@ -122,6 +122,18 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
+## Acceptance criteria (W5 row 10.14, lane L4b: webpage aggregates, engine + candidate)
+AI-drafted 14 Dec 2026 (P138), not separately approved. No screen yet and candidate NOT APPLIED, so the row is Partial. Decisions D-V4P-L4b-05, 06 (D-V4P-L4b-01..04 arrive with PR #475).
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-10.14-01 | no rows or zero rows | summarised | not shown (no "0 views" card) | page-aggregates.test.ts |
+| V4P-W5-10.14-02 | one view, request or question in the last 28 days | summarised | shown: "N page views in the last 28 days", "N requests to join", "Most asked: …" (top 3, plain labels, unknown keys "Other questions") | page-aggregates.test.ts |
+| V4P-W5-10.14-03 | rows carrying ip, visitor id, name or phone; bad numbers | summarised | output keys fixed, nothing echoed, bad numbers 0, never NaN | page-aggregates.test.ts |
+| V4P-W5-10.14-04 | a guest on a published page | view or FAQ question | +1 in today's row (India date); no identity column exists | page-aggregates-db.test.ts |
+| V4P-W5-10.14-05 | unknown token, unpublished page, unknown kind, guest "request" | called | nothing counted, no error (no token probing) | page-aggregates-db.test.ts |
+| V4P-W5-10.14-06 | a real join request stored | trigger | +1 request, nothing copied; a coach with no page row still gets the request | page-aggregates-db.test.ts |
+| V4P-W5-10.14-07 | other coach, anon, direct writes | read or write | owner-only read; anon 42501; direct insert/update 42501; SECURITY DEFINER with empty search_path | page-aggregates-db.test.ts |
+
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 

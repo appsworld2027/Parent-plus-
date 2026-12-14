@@ -27,6 +27,7 @@ import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPl
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
+import { pageStats } from '../../src/analytics';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -49,6 +50,7 @@ const schedule = { batches, sessions, now: NOW, timezone: TZ };
 // W3.0 (L5): the public-page validator over five fields (one at the 600-character limit) against a 500-learner roster.
 const roster500 = Array.from({ length: 500 }, (_, i) => `Learner${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + ((i * 7) % 26))} Surname${i}`);
 const pageFields = ['Clay modelling', 'Weekend clay classes for young children, taught my way. '.repeat(10).slice(0, 600), '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
+const pageRows = Array.from({ length: 365 }, (_, i) => ({ day: addDays('2025-12-15', i), views: i, requests: i % 3, questions: Object.fromEntries(['fees', 'timings', 'age', 'location', 'trial', 'batch', 'a', 'b', 'c', 'd', 'e', 'other'].map((k, j) => [k, i + j])) }));
 const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
@@ -105,6 +107,8 @@ const cases: [string, () => unknown][] = [
   ['free windows (6.01)', () => freeWindows(schedule)],
   ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
   ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  // L4b (10.14): page aggregates over a year of daily rows with 12 question keys each (more than the 28-day window reads).
+  ['page aggregates (10.14, 365 daily rows)', () => pageStats(pageRows, { today: '2026-12-14' })],
   ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
   ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
 ];
