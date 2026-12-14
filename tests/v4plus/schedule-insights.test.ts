@@ -35,7 +35,7 @@ describe('Ananya (three back-to-back drawing batches)', () => {
     expect(p.title).toBe('Prepare once. Adapt three times.');
     expect(p.body).toMatch(/similar skill levels, a common lesson framework could reduce preparation/);
   });
-  it('no conflict, holiday or cancellation observation when there is none', () => {
+  it('no conflict or cancellation observation when there is none; only the national holiday (25 Dec) is flagged', () => {
     expect(kind(obs, 'conflict')).toEqual([]);
     // W2.16 (4.08): the fixture's Friday classes include 25 Dec, a fixed national holiday; no academy holiday is marked.
     expect(kind(obs, 'holiday_conflict').map(o => o.body)).toEqual([expect.stringContaining('Christmas Day (Friday, 25 Dec), a national holiday')]);

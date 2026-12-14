@@ -90,7 +90,7 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-07 | a new `src/` folder in neither list, a V4 file importing a V4+ private file (double quotes or `import()`), a V4+ `*.tsx` importing the Supabase client | boundary test | it fails, naming the file | module-boundaries.test.ts |
 | V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
 | V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
-| V4P-W2-L4-10 | the same card for a drawing coach | own-pack artwork vs generic; opened yesterday vs 10 days ago | pack fit +10 and freshness −150 change the score itself (16.03, D-V4P-L4-03) | w1-gaps.test.ts |
+| V4P-W2-L4-10 | the same card for a drawing coach | own-pack artwork vs generic; opened yesterday vs 10 days ago | pack fit +10 and freshness −150 change the score; freshness also changes the live feed order; pack order change waits for per-card packs in the registry (16.03 Partial, D-V4P-L4-03) | w1-gaps.test.ts |
 
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.

@@ -1,7 +1,7 @@
 // W2.16 W1 review gaps (BUILD-PLAN W2.16): 4.08 national holidays, 11.08 group size, 16.03 pack and freshness in the score.
 import { describe, expect, it } from 'vitest';
 import { getPack } from '../../src/curriculum';
-import { buildContext, decide, type CardDefinition, type CoachContext } from '../../src/experience';
+import { buildContext, composeFeed, decide, type CardDefinition, type CoachContext } from '../../src/experience';
 import { scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, chooseTemplates } from '../../src/teaching';
@@ -62,7 +62,9 @@ describe('11.08 group size refines the template choice', () => {
   });
 });
 
-describe('16.03 pack and freshness change the recommendation score, not only the order', () => {
+// QA P126 (review #3): today every registry card uses `${ctx.primary}/…` artwork, so the pack bonus lifts all cards equally and
+// changes no order on the live feed; per-card pack needs L1's registry. 16.03 stays Partial (D-V4P-L4-03). Freshness does reorder.
+describe('16.03 pack and freshness in the recommendation score (pack: score only; freshness: score and live order)', () => {
   const ctxFor = (who: typeof ananya, name: string, over: Partial<CoachContext['behaviour']> = {}) => buildContext({
     coachId: `coach-${name}`, persona: derivePersona({ profileName: who.name, batches: who.batches }), now: NOW, timezone: TZ,
     batches: who.batches, sessions: who.sessions, holidays: [], studentCount: 5,
@@ -91,6 +93,19 @@ describe('16.03 pack and freshness change the recommendation score, not only the
     const def = probe(c => `${c.primary}/activity`);
     expect(score(recent, def)).toBeLessThan(score(fresh, def));
     expect(score(old, def)).toBe(score(fresh, def));
+  });
+  it('freshness changes the ORDER of the live Today feed: Try This opened yesterday evening drops below the roadmap card', () => {
+    const order = (c: CoachContext) => composeFeed(c).sections.map(x => x.type);
+    const fresh = order(ctxFor(ananya, 'ananya'));
+    // 12 h before 09:00 IST = 21:00 IST yesterday: inside Try This's one-day cooldown, not counted against today's limit.
+    const opened = order(ctxFor(ananya, 'ananya', { opened: [{ card: 'tryThis', at: new Date(NOW.getTime() - 12 * 3_600_000).toISOString() }] }));
+    expect(fresh.indexOf('tryThis')).toBeLessThan(fresh.indexOf('roadmap'));
+    expect(opened.indexOf('tryThis')).toBeGreaterThan(opened.indexOf('roadmap'));
+  });
+  it('known limit (Partial): with the current registry the pack bonus is uniform, so the live order is the same as without it', () => {
+    const ctx = ctxFor(ananya, 'ananya');
+    const feed = composeFeed(ctx).sections;
+    expect(feed.filter(c => c.artworkKey).every(c => c.artworkKey!.startsWith(`${ctx.primary}/`))).toBe(true);
   });
   it('the score is deterministic and stays within a class-work-safe range (discovery never outranks nextClass)', () => {
     const ctx = ctxFor(ananya, 'ananya');
