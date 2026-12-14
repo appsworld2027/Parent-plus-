@@ -138,3 +138,31 @@ describe('QA P145 on #487: per-batch pack and roadmap safety', () => {
     expect(next.batch_id).not.toBe('a1');
   });
 });
+
+describe('QA P145 MEDIUM pin: Add to my next class lists only batches of the idea’s pack', () => {
+  const mixed = (): StudioData => ({ ...data(), packOf: { a1: 'gymnastics', a2: 'drawing', a3: 'drawing' } });
+  it('the plan studio offers the drawing batches only (not the gymnastics batch)', async () => {
+    await mount({ kind: 'tryThis' }, deps({ load: vi.fn(async () => mixed()) }));
+    await click('Add to my next class');
+    expect(btn('Sketching Juniors 5 PM')).toBeTruthy();
+    expect(btn('Drawing Club 6 PM')).toBeTruthy();
+    expect(btn('Little Strokes 4 PM')).toBeNull();
+  });
+  it('empty state: no batch teaches the idea’s pack → an honest message and Back, no plan', async () => {
+    const onBack = vi.fn();
+    const all = (): StudioData => ({ ...data(), packOf: { a1: 'gymnastics', a2: 'gymnastics', a3: 'gymnastics' } });
+    await mount({ kind: 'tryThis' }, deps({ load: vi.fn(async () => all()) }), true, onBack);
+    await click('Add to my next class');
+    expect(text()).toContain('None of your batches teaches drawing yet, so this idea has no class to join.');
+    expect(text()).not.toContain('Your suggested session');
+    expect(btn('Back')).toBeTruthy();
+  });
+  it('LOW: switching batch inside the plan studio before Use saves the plan for that batch’s next class', async () => {
+    const d = deps();
+    await mount({ kind: 'plan' }, d);
+    await click('Drawing Club 6 PM');
+    await click('Use this plan');
+    const next = ananya.sessions.filter(s => s.batch_id === 'a3' && Date.parse(s.starts_at) >= NOW.getTime()).sort((x, y) => x.starts_at.localeCompare(y.starts_at))[0];
+    expect(d.savePlan).toHaveBeenCalledWith(expect.objectContaining({ batchId: 'a3', sessionId: next.id }));
+  });
+});
