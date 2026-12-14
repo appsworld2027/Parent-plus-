@@ -455,7 +455,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 
 #### 25. Growth Engine
 1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10). Every idea names its evidence from the coach's own data; free time is "Free in Coach Plus (you may be busy)", never availability or demand (P4).
-2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, NOT APPLIED until the orchestrator applies it; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
+2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, applied on parentplus-dev 14 Dec 2026 as 20261214061720; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
 3. **Interface**
 ```ts
 // Exists (W4, src/possibilities/index.ts); pure unless marked service
