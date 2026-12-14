@@ -4,7 +4,8 @@ import { Text, TextInput } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { deviceStorage } from '../deviceStorage';
 import { supabase } from '../auth/client';
-import { loadCoachPath, reconcileServer, sharePath, type RpcClient, type ServerPath } from './sync';
+import { loadCoachPath, reconcileServer, type RpcClient, type ServerPath } from './sync';
+import { shareRoadmapPath } from './bridge';
 import { addStage, removeStage, approvePath, draftWithFallback, latestUnshared, linesToList, listToLines, markShared, parentView, saveDraft, templateDrafter, validateStages, TALK_QUESTIONS, TALK_HINT, SAMPLE_NOTE, SAMPLE_PATHS, samplePath, type PathDrafter, type Stage, type TeachingPath } from './path';
 import { loadPath, savePathLocal, type KV } from './store';
 
@@ -116,7 +117,8 @@ export function TeachingPathCard({ academy, batch, storage = deviceStorage as KV
   // Safe fallback: the approved path always stays on this device; if sharing fails the coach is told and can retry.
   async function share(p: TeachingPath, afterApprove = false) {
     if (sharing) return; setSharing(true);
-    const r = await sharePath(client, p);
+    // A roadmap-based version also stores its curriculum version (W2.7); a hand-written one uses the plain publish.
+    const r = await shareRoadmapPath(client, p);
     if (r.ok) { const v = p.versions[p.versions.length - 1]; if (v && !v.shared) await persist(markShared(latest.current ?? p, v.version)); setNotice(afterApprove ? 'Path approved and shared with parents of this batch.' : 'Shared with parents of this batch.'); }
     else setNotice(`${afterApprove ? 'Path approved and kept on this device. ' : ''}${r.reason} Tap Share with parents to try again.`);
     setSharing(false);
