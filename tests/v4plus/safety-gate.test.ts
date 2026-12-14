@@ -117,3 +117,15 @@ describe('prep reuse copy (4.09): "Adapt twice times" bug', () => {
     expect(title(12)).toBe('Prepare once. Adapt 12 times.');
   });
 });
+
+describe('roadmap row → plan passes the coach age group and kit to the gate (13.05 + G+1)', () => {
+  it('a row the gate allows with the coach kit opens; without the kit it is refused, never an unsafe plan', async () => {
+    const { buildRoadmap, planForRoadmapSession } = await import('../../src/teaching');
+    const { arjun, NOW, TZ } = await import('./fixtures');
+    const roadmap = buildRoadmap({ pack: gym, batchId: 'g1', sessions: arjun.sessions, now: NOW, timezone: TZ });
+    const row = roadmap.weeks.flatMap(w => w.sessions).find(s => s.templateId === 'gy-jumps')!;
+    expect(row).toBeTruthy();
+    expect(planForRoadmapSession(roadmap, row.sessionId, gym, { ageBand: '6-8', equipment: ['open floor space', 'mats', 'cones'] })!.templateId).toBe('gy-jumps');
+    expect(() => planForRoadmapSession(roadmap, row.sessionId, gym)).toThrow(/^Supervise closely: /);
+  });
+});
