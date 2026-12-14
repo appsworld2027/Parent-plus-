@@ -6,6 +6,7 @@ import { Pressable, View } from 'react-native';
 import type { CoachTheme } from '../identity';
 import { Text } from '../ui/Typography';
 import { coachV4 as v4 } from '../ui/coachTheme';
+import { CARD_STATES, type CardStateKind } from './cardStates';
 import type { ApprovedAction, CardType, ExperienceCard } from './types';
 
 export const TAP = v4.size.tap; // 44
@@ -48,4 +49,17 @@ export function AccentButton({ theme, label, onPress }: { theme: CoachTheme; lab
     style={{ minHeight: TAP, borderRadius: v4.radius.button, paddingHorizontal: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.accent }}>
     <Text style={{ color: theme.onAccent, fontSize: 13.5, fontWeight: '800' }}>{label}</Text>
   </Pressable>;
+}
+
+// QA M2: one card in its loading, empty or error state. Loading is marked busy; error offers "Try again" when the caller can.
+export function CardState({ type, state, theme, onRetry }: { type: CardType; state: CardStateKind; theme: CoachTheme; onRetry?: () => void }) {
+  const line = CARD_STATES[type]?.[state] ?? CARD_STATES.starter[state];
+  return <View testID={`card-state-${state}`} accessibilityState={{ busy: state === 'loading' }} aria-busy={state === 'loading' ? true : undefined}
+    style={{ borderRadius: v4.radius.card, marginTop: 10, padding: 14, minHeight: TAP, backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.raised, gap: 6 }}>
+    <Text accessibilityRole={state === 'error' ? 'alert' : undefined} style={{ color: theme.muted, fontSize: 13, lineHeight: 18 }}>{line}</Text>
+    {state === 'error' && onRetry ? <Pressable accessibilityRole="button" accessibilityLabel={`Try again: ${line}`} onPress={onRetry}
+      style={{ minHeight: TAP, minWidth: TAP, justifyContent: 'center', alignSelf: 'flex-start' }}>
+      <Text style={{ color: theme.accent, fontSize: 13, fontWeight: '800' }}>Try again</Text>
+    </Pressable> : null}
+  </View>;
 }
