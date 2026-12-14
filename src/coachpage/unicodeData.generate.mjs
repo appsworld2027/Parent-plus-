@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 // Generator (W3.0, P126 review round 3 of #450): ONE Unicode data set for the public-text validator, written for both sides.
 // Usage: node src/coachpage/unicodeData.generate.mjs <path to UTS #39 confusables.txt>
-//   PINNED: download https://www.unicode.org/Public/security/18.0.0/confusables.txt (not committed: Unicode terms of use).
-//   The generator refuses any other version; to move to a new version, change PINNED_VERSION and regenerate both files together.
+//   PINNED: download https://www.unicode.org/Public/18.0.0/security/confusables.txt (not committed: Unicode terms of use).
+//   The generator refuses any other version or any other file (SHA-256 pin below); to move to a new version, change PINNED_VERSION and regenerate both files together.
 // Note: properties come from this Node's Unicode tables (17.0 when generated); hosted Postgres normalize()/lower() may be on an older
 // Unicode version, so a character new to Unicode can fold differently on the server (residual risk in PR #450).
 // Writes:
 //   src/coachpage/unicodeData.ts                                  (client: DIGIT_ZEROS, STRIP_RANGES, CONFUSABLES)
 //   supabase/candidates/202612141825_unicode_name_data.sql         (server: digits, strip class and confusables as SQL functions)
 // Properties (\p{Nd}, \p{Default_Ignorable_Code_Point}, \p{M}) come from this Node's Unicode tables; the version is written into both files.
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const src = process.argv[2];
@@ -16,6 +17,9 @@ if (!src) { console.error('usage: node src/coachpage/unicodeData.generate.mjs <c
 const text = readFileSync(src, 'utf8');
 const PINNED_VERSION = '18.0.0';
 const version = (/# Version: ([0-9.]+)/.exec(text) ?? [])[1] ?? 'unknown';
+const PINNED_SHA256 = '6ed3ee967c9dfdf6677d563c9985182fbc50a2efb7d6059cd57b2e2ce18f5b92';
+const sha = createHash('sha256').update(readFileSync(src)).digest('hex');
+if (sha !== PINNED_SHA256) { console.error(`confusables.txt SHA-256 is ${sha}; this generator is pinned to ${PINNED_SHA256}`); process.exit(1); }
 if (version !== PINNED_VERSION) { console.error(`confusables.txt is ${version}; this generator is pinned to ${PINNED_VERSION}`); process.exit(1); }
 const uni = process.versions.unicode;
 const ch = (c) => String.fromCodePoint(c);
