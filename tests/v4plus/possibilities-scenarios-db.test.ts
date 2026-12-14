@@ -1,4 +1,4 @@
-// Requirement 7.08: save a growth scenario (owner-only table). Validates supabase/candidates/202612141950_growth_scenarios.sql
+// Requirement 7.08: save a growth scenario (owner-only table). Validates supabase/candidates/202612141850_growth_scenarios.sql
 // on a DISPOSABLE in-memory database only (never a live project). Fictional data only.
 import { readFileSync } from 'node:fs';
 import type { PGlite } from '@electric-sql/pglite';
@@ -16,7 +16,7 @@ const mine = async () => (await db.query<{ user_id: string; name: string }>('sel
 
 beforeAll(async () => {
   db = await supabaseDatabase();
-  await db.exec(readFileSync('supabase/candidates/202612141950_growth_scenarios.sql', 'utf8'));
+  await db.exec(readFileSync('supabase/candidates/202612141850_growth_scenarios.sql', 'utf8'));
   await db.exec('reset role');
   await db.query('insert into auth.users(id) values ($1),($2)', [owner, other]);
 }, 120_000);

@@ -6,3 +6,5 @@ export { IDEA_STATES, markIdea, pickTryThis, savedIdeas } from './tryThis';
 export type { IdeaHistory, IdeaRecord, IdeaState, TryThisInput } from './tryThis';
 export { buildRoadmap, chooseVariant, editRoadmap, planForRoadmapSession } from './roadmap';
 export type { MonthRoadmap, RoadmapEdit, RoadmapInput, RoadmapPlanWeek, RoadmapSession } from './roadmap';
+export { continueRoadmap, nextSuggestion } from './continuity';
+export type { ContinuedRoadmap, ContinueRoadmapInput, NextSuggestion, NextSuggestionInput } from './continuity';

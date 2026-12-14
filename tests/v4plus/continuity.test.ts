@@ -1,8 +1,7 @@
 // Session Planning Engine (module 11) continuity, requirements 11.12 and 13.09. Pure: no clock, no storage. Fictional data.
 import { describe, expect, it } from 'vitest';
 import { getPack } from '../../src/curriculum';
-import { buildPlan, buildRoadmap, editRoadmap } from '../../src/teaching';
-import { continueRoadmap, nextSuggestion } from '../../src/teaching/continuity';
+import { buildPlan, buildRoadmap, continueRoadmap, editRoadmap, nextSuggestion } from '../../src/teaching';
 import { arjun, NOW, TZ, weekly } from './fixtures';
 
 const gym = getPack('gymnastics');

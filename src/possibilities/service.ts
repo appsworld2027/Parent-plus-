@@ -1,5 +1,5 @@
 // Requirement 7.08: saved growth scenarios (table growth_scenarios, owner-only RLS; candidate
-// supabase/candidates/202612141950_growth_scenarios.sql, NOT APPLIED until the orchestrator applies it). Mapping only:
+// supabase/candidates/202612141850_growth_scenarios.sql, NOT APPLIED until the orchestrator applies it). Mapping only:
 // values are validated by the simulator first, the database sets user_id from the session, errors become plain words.
 import { compareFees, simulate } from './simulator';
 import type { SimInput } from './types';
