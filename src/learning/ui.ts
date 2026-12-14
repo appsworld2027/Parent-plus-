@@ -42,7 +42,10 @@ export function homePracticeView(plan: SessionPlan, pack: ExpertisePack, student
 export function safeParentPreview(childId: string, items: readonly PreviewItem[] | null | undefined, status: FamilyStatus, students: FamilyStudent[]): ParentPreviewResult & { held: number } {
   const base = parentPreview(childId, items, status);
   if (!base.connected) return { ...base, held: 0 };
-  const others = checker(students.filter(s => s.id !== childId).map(s => s.name));
+  // Other children's name keys minus the parts this child shares with them (Ria Sharma, Ria Kapoor).
+  const mine = new Set(learnerTokens(students.filter(s => s.id === childId).map(s => s.name)));
+  const otherTokens = learnerTokens(students.filter(s => s.id !== childId).map(s => s.name)).filter(t => !mine.has(t));
+  const others = (text: string) => otherTokens.length && text.trim() ? validatePublic(text, { learnerTokens: otherTokens, coachIdentity: '' }) : null;
   const all = checker(students.map(s => s.name));
   // Per-child items: held only when they name another child (same validator, roster = the other children).
   const shown = base.items.filter(i => i.kind === 'theme' ? all(i.text) === null : others(i.text)?.kind !== 'child');

@@ -108,6 +108,21 @@ describe('homePracticeView and safeParentPreview (14.05, 14.08)', () => {
     expect(p.connected && p.items.map(i => i.text)).toEqual(['What we explored: spirals']);
     expect(p.held).toBe(2);
   });
+  it('P126 HIGH/MEDIUM: per-child items naming another child by a 2-letter part, plural, hidden character or accent are held', () => {
+    const om = { id: 's-om', name: 'Om Rao' }; const all = [...kids, om];
+    const items = ['Om helped today', 'Drew with Kabirs', 'Drew with Kab\u200bir', 'Drew with Kábir', 'Drew a calm spiral.'].map(text => item({ text }));
+    const p = safeParentPreview('s-ria', items, 'connected', all);
+    expect(p.connected && p.items.map(i => i.text)).toEqual(['Drew a calm spiral.']);
+    expect(p.held).toBe(4);
+  });
+  it('P126 MEDIUM: group text with a plural, hidden character or accent in a name is held', () => {
+    for (const t of ['What we explored: Kabirs spirals', 'What we explored: Kab\u200bir spirals', 'What we explored: Kábir spirals', 'Om led the warm-up'])
+      expect(groupTextError(t, [...names, 'Om Rao']), t).not.toBeNull();
+  });
+  it('a name part shared with another child does not hold this child\'s own item (Ria Sharma, Ria Kapoor)', () => {
+    const p = safeParentPreview('s-ria', [item({ text: 'Ria drew a calm spiral.' }), item({ text: 'Drew with Kapoor' })], 'connected', [ria, { id: 's-riak', name: 'Ria Kapoor' }]);
+    expect(p.connected && p.items.map(i => i.text)).toEqual(['Ria drew a calm spiral.']);
+  });
   it('not connected → nothing, with the V4 message', () => {
     const p = safeParentPreview('s-ria', [item({})], 'invited', kids);
     expect(p.connected).toBe(false);
