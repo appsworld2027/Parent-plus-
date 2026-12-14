@@ -108,6 +108,9 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
 | V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
 | V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+| V4P-W5-L4-01 | a product event with extra keys (child name, page text, counts) or an unknown event, pack, card or a non-id coach id | tracked | only event, coachId, pack, card leave; unknown or text values dropped and counted (16.11) | analytics-events.test.ts |
+| V4P-W5-L4-02 | a tracker with batch size, sample rate and queue cap; a throwing or rejecting sink | events tracked | one send per full batch; same coach always in or out of the sample; queue never above the cap; sink failure never reaches the caller (16.11) | analytics-events.test.ts |
+| V4P-W5-L4-03 | a batch of events | counted for founders | counts per event only, no coach ids (16.11) | analytics-events.test.ts |
 
 ## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
 AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
@@ -208,4 +211,51 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W4-L3-06 | Parent preview: nothing unless the family is connected (V4 families rule); then only that child's approved in-app items (never another child, a draft, WhatsApp or public content); null entries skipped; empty state. Caller contract: withdrawn or edited-after-approval items arrive with approved false, and group text is checked with the coach-page child-name rule before it is passed in | 14.08, A8 | home-practice.test.ts |
 | V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; a theme with digits of any script, a number word or a demand claim (shared copyClaimError) is not used | 14.06 | feedback-weekly-suggestions.test.ts |
 | V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
+
+# Wave W2 — lane L2: studios, teaching path bridge, page draft prefill (W2.4, W2.7, W2.8)
+Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not separately approved**. Branch `v4plus/w2-studios`. Screens live in `src/space/ui.ts` behind `SpaceGate` (flag `personalisedSpace`, default off); mounting from Today (`open:studio`) is lane L1's, services are lane L3's (PR #447), page wiring is lane L5's.
+
+## Acceptance criteria (W2, lane L2)
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L2-01 | a drawing coach, no age, level or equipment given (1.07) | plan studio opens | a full plan for the class length; no age or equipment questions | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-02 | a gymnastics coach without both age group and equipment (P12) | plan studio opens | "Specific exercises after two details"; only ground-level (base equipment) templates; "Add age and equipment to use this plan" disabled; after both: "Your group and equipment" and Use this plan | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-03 | a plan (11.09) | coach edits a stage title, changes length or batch, taps Another idea | the edit is kept in the plan handed over; an empty or blocked title shows the reason; Another idea gives the next template deterministically | v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-04 | Try This (12.07) | Save idea, Useful, Tried it, Not relevant, Add to my next class | marks reported; saving keeps the idea on screen; Not relevant shows another; Add hands the idea to the plan, which shows "Try this: …" in the explore stage with the same total minutes | v4plus-studio-try-this.test.tsx, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-05 | Try This on a physical pack before age and equipment | idea chosen | coach-supervised ideas within the base equipment only; "Coach-supervised. Adapt for age and ability." | studio-model.test.ts, v4plus-studio-try-this.test.tsx |
+| V4P-W2-L2-06 | the four-week roadmap (13.05) | coach taps Open session plan | that session's plan; a template removed by a newer curriculum shows a message, never a crash | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-07 | the roadmap (13.07) | rename, move up/down, use the suggested theme | edits apply; an empty or blocked theme shows the reason and blocks approval | v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-08 | Approve my roadmap (13.08) | approved | a new teaching path version (one stage per week) stamped with the curriculum version; sessions linked to their plans; RoadmapApproved {batchId, curriculumVersion, pathVersion}; a hand draft stays a draft | teachingpath-bridge.test.ts |
+| V4P-W2-L2-09 | a newer pack version (13.08) | path read | offered as an update only; accepting adds a version with the same stages and emits CurriculumUpdateAccepted | teachingpath-bridge.test.ts |
+| V4P-W2-L2-10 | candidate 202612141860 on a disposable database | owner publishes with a curriculum version | stored with the version, never lowered; other coach and anon refused; the parent function's columns unchanged | teachingpath-bridge-db.test.ts |
+| V4P-W2-L2-11 | an approved roadmap (13.10) | parent summary built | "This month we explore: …" from approved themes only; edits after approval do not change it until approved again | teachingpath-bridge.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-12 | Ananya's schedule (5.05, 5.06) | insights screen | metrics, scheduled teaching time, Monday-first bars each labelled ("Monday: 3 classes"), one comparison row per batch; empty schedule invites a first batch; never "availability" | studio-model.test.ts, v4plus-studio-insights.test.tsx |
+| V4P-W2-L2-13 | a persona and pack (8.01, 8.04) | page draft made | activity and about prefilled, age group only when given, area and price empty; nothing invented for an unknown subject; no experience claims; own words dropped when they break the text or promise rules; every filled field passes validatePage | studio-page-draft.test.ts |
+| V4P-W2-L2-14 | flag off | any studio rendered through SpaceGate | nothing renders (V4 unchanged) | v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-15 | QA-452 HIGH 1: gymnastics, 6–8 years, only open floor space (every template needs mats); or 13+ | plan studio | no plan offered, "No plan fits this age group and equipment yet…", Use this plan disabled; with a safe template, only safe ones for every Another idea; engine-level fix tracked as an expected failure for L4 | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-16 | QA-452 HIGH 2: an added idea (plank, 6–12) or crab football without ball and cones | added, or age changed to 3–5 | refused or dropped from the plan with "This idea does not fit this age group or equipment, so it is not in the plan." | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+| V4P-W2-L2-17 | QA-452 MEDIUM: a roadmap-based path edited by hand in the teaching path editor | approved | the new version keeps the curriculum version; sharing uses the versioned publish | teachingpath-bridge.test.ts |
+| V4P-W2-L2-18 | QA-452 round 2: gymnastics roadmap for a 3–5 group whose week 3 plan is the 6+ strength circuit | Open session plan | not opened; "This class plan does not fit your group’s age or equipment…"; with nothing known only ground-level all-age plans open | studio-model.test.ts, v4plus-studio-roadmap.test.tsx |
+| V4P-W2-L2-19 | QA-452 round 2: three batches with their own age and equipment | switch batch; Reuse for my other batches | the batch's own answers are used; reuse offers only batches the plan is safe for; a gated plan lists no unconfirmed equipment | studio-model.test.ts, v4plus-studio-plan.test.tsx |
+
+Known gap (QA-452 M2): the strictest-rule safety table and the "Supervise: check age and equipment" alternative for coach-written stage and roadmap text are not built here (L7 `gateActivity`, then L4 engine wiring). Rows 11.09, 12.07, 13.05 and 13.07 stay Partial until then.
+
+Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
+## W5 later packs and lazy loading (lane L7, BUILD-PLAN W5, W5.1)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and engine only; no screen changes.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-01 | the nine later packs (football, dance, music, chess, maths, storytelling, yoga, handwriting, tuition) | guards run | no errors; ≥ 4 templates, ≥ 8 activities, ≥ 1 four-week roadmap, 4–6 observation dimensions; concept theme, Try This, plan and roadmap present (12.02) | expertise-packs-later.test.ts |
+| V4P-W5-02 | football, dance, yoga | reviewed | every activity supervised, age-banded and equipped; templates list equipment; never online; safety checked (16.02, P12) | expertise-packs-later.test.ts |
+| V4P-W5-03 | the registry | a pack is asked for | the nine later packs are fetched once by dynamic import() and kept (frozen) for the session; the launch packs and `general` stay in the first bundle (D-V4P-L7-05); no app screen calls `loadPack` yet, so a later subject shows `general` content until the Today/persona lanes preload it | pack-loader.test.ts, pack-wiring.test.ts |
+| V4P-W5-04 | an unknown code, a failed fetch, a wrong code, a pack failing a guard | loaded | `general` is returned with the reason; a failed fetch is retried on the next call (16.02 validated at load) | pack-loader.test.ts |
+| V4P-W5-05 | a physical-manifest pack whose file says physical: false | loaded | treated as physical; an unsupervised activity makes it fall back to `general` (strictest rule wins, D-V4P-L7-06) | pack-loader.test.ts |
+| V4P-W5-07 | any physical pack | loaded | each template's materials are inside its own equipment (a mats-only coach never sees cones); a leak falls back to `general` | pack-safety.test.ts |
+| V4P-W5-08 | text naming a gated skill (roll, beam, handstand, heading, diving, spin) | gated | every matching rule applies: highest minimum age, all required equipment; before age and equipment are known it is blocked with the strictest rule's safe alternative and a "Supervise" line | pack-safety.test.ts |
+| V4P-W5-11 | QA P137 findings on #458 | each re-run | strictest rule gives the alternative; gate passes only with known age and kit; case/space-insensitive, unknown subject denied; month plans keep only templates for the requested age band and every roadmap week serves each of its bands; one-leg balances 6+ and sun sequences 8+ by wording; empty, malformed, timed-out or non-string loads fall back to `general`; cached packs frozen; pre-gate lists apply every specialisation rule | pack-review-fixes.test.ts |
+| V4P-W5-10 | age and equipment not yet known | content is offered | only the fixed kit (open floor space, mats) and no gated skill; a pack whose smallest kit is apparatus offers nothing pre-gate (fail closed); every physical pack still has pre-gate plans and activities | pack-safety.test.ts |
+| V4P-W5-09 | the thirteen packs | loaded | their own content already meets every pack-level safety rule (gymnastics v2: rolls, landings, stations 6+; 3–5 floor-play month) | pack-safety.test.ts |
+| V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
+Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
 
