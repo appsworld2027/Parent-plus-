@@ -111,3 +111,30 @@ describe('StudioHost (flag off)', () => {
     expect(d.load).not.toHaveBeenCalled();
   });
 });
+
+describe('QA P145 on #487: per-batch pack and roadmap safety', () => {
+  // Drawing is the primary pack; batch a1 is a gymnastics batch (persona.batchExpertise).
+  const mixed = (): StudioData => ({ ...data(), packOf: { a1: 'gymnastics', a2: 'drawing', a3: 'drawing' } });
+  it('HIGH 2: the roadmap of a gymnastics batch is a gymnastics roadmap, not the primary pack', async () => {
+    await mount({ kind: 'roadmap', batchId: 'a1' }, deps({ load: vi.fn(async () => mixed()) }));
+    expect(text()).toContain('A proposed gymnastics roadmap');
+    expect(text()).not.toContain('A proposed drawing roadmap');
+  });
+  it('HIGH 1: a physical roadmap with unknown age and equipment is not approved or shared; the reason is shown', async () => {
+    const d = deps({ load: vi.fn(async () => mixed()) });
+    await mount({ kind: 'roadmap', batchId: 'a1' }, d);
+    await click('Approve my roadmap');
+    expect(d.approveRoadmap).not.toHaveBeenCalled();
+    expect(text()).toContain('Some classes in this roadmap do not fit your group’s age or equipment yet.');
+    expect(text()).not.toContain('Roadmap approved ✓');
+  });
+  it('MEDIUM 3: Add to my next class picks the next class of a batch with the idea’s pack', async () => {
+    const d = deps({ load: vi.fn(async () => mixed()) });
+    await mount({ kind: 'tryThis' }, d);
+    await click('Add to my next class');
+    await click('Use this plan');
+    const next = ananya.sessions.filter(s => s.batch_id !== 'a1' && Date.parse(s.starts_at) >= NOW.getTime()).sort((x, y) => x.starts_at.localeCompare(y.starts_at))[0];
+    expect(d.savePlan).toHaveBeenCalledWith(expect.objectContaining({ batchId: next.batch_id, sessionId: next.id, pack: 'drawing' }));
+    expect(next.batch_id).not.toBe('a1');
+  });
+});

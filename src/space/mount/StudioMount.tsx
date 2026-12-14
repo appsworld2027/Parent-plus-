@@ -2,9 +2,9 @@
 // (next class → plan, Try this card → idea, roadmap teaser → roadmap, glance → overview). Behind the shared
 // personalisedSpace flag: off or still loading → nothing loads or renders. Data and saving come through StudioDeps
 // (service.ts); this file holds UI state only.
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { Activity, ExpertisePack } from '../../curriculum';
+import { getPack, type Activity, type ExpertisePack, type PackCode } from '../../curriculum';
 import type { ApprovedAction } from '../../experience';
 import { themeFor, type CoachTheme } from '../../identity';
 import { coachingGlance } from '../../insights';
@@ -15,6 +15,7 @@ import type { ClassSession } from '../../classes/model';
 import type { Batch } from '../../roster/model';
 import { Text } from '../../ui/Typography';
 import { coachColors as c } from '../../ui/coachTheme';
+import { roadmapRowPlan, type Safety } from '../studio';
 import { InsightsScreen, PlanStudio, RoadmapStudio, TryThisScreen } from '../ui';
 import { useSpaceFlag } from './SpaceFlag';
 
@@ -33,8 +34,11 @@ export function studioRouteFor(a: ApprovedAction): StudioRoute | null {
   }
 }
 
+// pack: the coach's primary pack (Try this); packOf: each batch's own pack (persona.batchExpertise), used for its plans and roadmap.
 // theme: the coach's look (default V4 look); learnersByBatch: active learners per batch for the simulator's current setup.
-export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; theme?: CoachTheme; learnersByBatch?: Record<string, number> };
+export type StudioData = { coachId: string; pack: ExpertisePack; batches: Batch[]; sessions: ClassSession[]; history: IdeaHistory; now: Date; timezone: string; packOf?: Record<string, PackCode>; theme?: CoachTheme; learnersByBatch?: Record<string, number> };
+
+export const UNSAFE_APPROVE = 'Some classes in this roadmap do not fit your group’s age or equipment yet. Open a class plan to add them, use it, then approve. Nothing was shared with families.';
 type Res = { ok: boolean; error?: string };
 export type StudioDeps = {
   load: () => Promise<StudioData>;
@@ -68,10 +72,14 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
     deps.load().then(d => { if (live) { setData(d); setHistory(d.history); } }, () => { if (live) setFailed(true); });
     return () => { live = false; };
   }, [attempt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Age group and equipment the coach gave in the plan studio, per batch, for this visit (no batch store exists yet).
+  const [safetyOf, setSafetyOf] = useState<Record<string, Safety>>({});
+  const lastSafety = useRef<Safety | null>(null);
   const open = (r: StudioRoute) => { setRoute(r); setSaved(false); setError(''); };
+  const packFor = (batchId?: string): ExpertisePack => { const code = batchId ? data?.packOf?.[batchId] : undefined; return code ? getPack(code) : data!.pack; };
   const active = useMemo(() => data ? data.batches.filter(b => !b.archived_at) : [], [data]);
   const upcoming = useMemo(() => data ? data.sessions.filter(s => s.status !== 'cancelled' && Date.parse(s.starts_at) >= data.now.getTime()).sort((a, b) => a.starts_at.localeCompare(b.starts_at)) : [], [data]);
-  const roadmap = useMemo(() => data && route.kind === 'roadmap' ? buildRoadmap({ pack: data.pack, batchId: route.batchId, sessions: data.sessions.filter(s => s.batch_id === route.batchId), now: data.now, timezone: data.timezone }) : null, [data, route]);
+  const roadmap = useMemo(() => data && route.kind === 'roadmap' ? buildRoadmap({ pack: packFor(route.batchId), ...safetyOf[route.batchId], batchId: route.batchId, sessions: data.sessions.filter(s => s.batch_id === route.batchId), now: data.now, timezone: data.timezone }) : null, [data, route]);
 
   if (failed) return <View style={s.page}>
     <Text accessibilityRole="alert" style={s.err}>Could not load this right now.</Text>
@@ -87,11 +95,19 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
   const notice = error ? <Text accessibilityRole="alert" style={s.err}>{error}</Text> : null;
 
   if (route.kind === 'plan') {
-    const batchId = route.batchId ?? data.sessions.find(x => x.id === route.sessionId)?.batch_id ?? upcoming[0]?.batch_id ?? active[0]?.id;
-    const batches = active.map(b => ({ id: b.id, name: b.name, when: whenOf(upcoming.find(x => x.batch_id === b.id), data.timezone) }));
+    // An idea belongs to the primary pack: only batches of that pack can take it (QA P145 MEDIUM 3).
+    const fits = active.filter(b => !route.idea || packFor(b.id).code === data.pack.code);
+    const batchId = route.batchId ?? data.sessions.find(x => x.id === route.sessionId)?.batch_id ?? upcoming.find(x => fits.some(b => b.id === x.batch_id))?.batch_id ?? fits[0]?.id;
+    const batches = fits.map(b => ({ id: b.id, name: b.name, pack: packFor(b.id), ...safetyOf[b.id], when: whenOf(upcoming.find(x => x.batch_id === b.id), data.timezone) }));
+    if (!batches.length) return <View style={s.page}>
+      <Text accessibilityRole="alert" style={s.err}>{`None of your batches teaches ${data.pack.label.toLowerCase()} yet, so this idea has no class to join.`}</Text>
+      <Btn label="Back" soft onPress={back} />
+    </View>;
     return <View>
-      <PlanStudio pack={data.pack} batches={batches} batchId={batchId} idea={route.idea ?? null} saved={saved} onBack={back}
+      <PlanStudio pack={packFor(batchId)} batches={batches} batchId={batchId} idea={route.idea ?? null} saved={saved} onBack={back}
+        onSafety={next => { lastSafety.current = next; }}
         onUse={p => {
+          if (p.batchId && lastSafety.current) { const sf = lastSafety.current; setSafetyOf(m => ({ ...m, [p.batchId!]: sf })); }
           // The plan is for one class: the session the card named when it is this batch's, else the batch's next class.
           const own = data.sessions.find(x => x.id === route.sessionId && x.batch_id === p.batchId);
           const plan = { ...p, sessionId: p.sessionId ?? own?.id ?? upcoming.find(x => x.batch_id === p.batchId)?.id };
@@ -103,17 +119,20 @@ function StudioLive({ route: start, deps, onBack, onNewBatch }: HostProps) {
     return <View>
       <TryThisScreen pack={data.pack} coachId={data.coachId} date={today} history={history} onBack={back}
         onMark={(id, state) => { setHistory(h => markIdea(h, id, state, today)); void deps.markIdea(id, state, today).then(r => { if (!r.ok) setError(r.error ?? 'Could not save. Try again.'); }, () => setError('Could not save. Try again.')); }}
-        onAddToNextClass={idea => open({ kind: 'plan', batchId: upcoming[0]?.batch_id, idea })} />
+        onAddToNextClass={idea => open({ kind: 'plan', batchId: upcoming.find(x => packFor(x.batch_id).code === data.pack.code)?.batch_id, idea })} />
       {notice}
     </View>;
   }
   if (route.kind === 'roadmap' && roadmap) {
     const name = active.find(b => b.id === route.batchId)?.name ?? '';
-    return <RoadmapStudio pack={data.pack} roadmap={roadmap} batchName={name} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
+    const pack = packFor(route.batchId); const safety = safetyOf[route.batchId] ?? {};
+    return <RoadmapStudio pack={pack} roadmap={roadmap} batchName={name} ageBand={safety.ageBand} equipment={safety.equipment} approvedThemes={approved} approving={approving} error={error || undefined} onBack={back}
       onOpenPlan={() => open({ kind: 'plan', batchId: route.batchId })}
       onApprove={r => {
+        // QA P145 HIGH 1: never approve or share a roadmap with a class that does not fit the group (fail closed).
+        if (r.weeks.some(w => w.sessions.some(x => roadmapRowPlan(r, x.sessionId, pack, safety).kind === 'unsafe'))) { setError(UNSAFE_APPROVE); return; }
         setApproving(true); setError('');
-        void deps.approveRoadmap(r, data.pack).then(res => { if (res.ok) setApproved(r.weeks.map(w => w.theme)); else setError(res.error ?? 'Could not approve. Try again.'); }, () => setError('Could not approve. Try again.'))
+        void deps.approveRoadmap(r, pack).then(res => { if (res.ok) setApproved(r.weeks.map(w => w.theme)); else setError(res.error ?? 'Could not approve. Try again.'); }, () => setError('Could not approve. Try again.'))
           .finally(() => setApproving(false));
       }} />;
   }

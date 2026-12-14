@@ -31,10 +31,11 @@ export function studioDepsFor({ client, userId, academy, coachName, role, kv, no
       const [roster, sessions] = await Promise.all([loadRoster(academy.id), loadScheduleOverview(academy.id, at.toISOString())]);
       const base = { profileName: coachName, batches: roster.batches, role };
       const [persona, ideas] = await Promise.all([loadPersona(client, userId, base), loadIdeaHistory(client, userId)]);
-      const primary = (persona.persona ?? derivePersona(base)).primary;
+      const derived = persona.persona ?? derivePersona(base);
+      const primary = derived.primary;
       const learnersByBatch = activeLearnersByBatch(roster, new Intl.DateTimeFormat('en-CA', { timeZone: academy.timezone || 'Asia/Kolkata' }).format(at));
       return { coachId: userId, pack: getPack(primary), batches: roster.batches, sessions, history: ideas.ok ? ideas.history : [], now: at, timezone: academy.timezone || 'Asia/Kolkata',
-        theme: themeFor(persona.persona), learnersByBatch };
+        packOf: derived.batchExpertise, theme: themeFor(persona.persona), learnersByBatch };
     },
     scenarios: client as unknown as ScenarioClient,
     savePlan: plan => savePlan(client, plan, 'approved'),

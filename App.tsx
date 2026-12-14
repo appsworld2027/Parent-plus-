@@ -68,7 +68,8 @@ import { HolidaysCard } from './src/holidays/HolidaysCard';
 import { VisitorRequestsCard } from './src/visitors/VisitorRequestsCard';
 import { Spotlight } from './src/today/Spotlight';
 import { FamiliesRing } from './src/today/FamiliesRing';
-import { OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput } from './src/today/TodayTop';
+import { DEFAULT_PERSONAL_DEPS, OneMinuteCard, SpeakFeedbackCard, TimingClashRow, loadPersonalInput, personalDepsFor, personalPersistFor } from './src/today/TodayTop';
+import { PersonaSettings } from './src/space/PersonaSettings';
 import { PersonaSettingsEntry, PersonaSettingsHost, SpaceFlagProvider, SpaceTodayTop, StudioHost, studioDepsFor, studioRouteFor, type StudioRoute } from './src/space/mount';
 import { warningsOn, type Week } from './src/today/myWeek';
 import { FamiliesMount } from './src/ui/FamiliesMount';
@@ -300,9 +301,12 @@ function AppContent({ exitPreview }: { exitPreview?: () => void }) {
           <Text accessibilityRole="header" style={styles.heading}>{todayGreeting(auth.academy?.timezone??'Asia/Kolkata')}</Text>
           <Text style={styles.subtitle}>{new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',timeZone:auth.academy?.timezone??'Asia/Kolkata'})}</Text>
           {/* Coach Plus V4+ personalised Today (W2.3): only behind the personalisedSpace flag (default off → nothing renders or loads). */}
-          {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={weekKey}
+          {auth.academy && <SpaceTodayTop key={`space-${auth.academy.id}`} reloadKey={`${weekKey}:${voiceDrafts.length}:${coachName}`}
             load={() => { const a = auth.academy!; const today = new Intl.DateTimeFormat('en-CA', { timeZone: a.timezone ?? 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-              return loadPersonalInput({ academy: a, coachName, now: new Date(), operational: [{ kind: 'fee_overdue', count: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length }] }); }}
+              return loadPersonalInput({ academy: a, coachName, now: new Date(), heldUpdates: voiceDrafts.length, overdueFees: role === 'Coach' ? 0 : overdueRows(needsYouInvoices, needsYouStudents, needsYouEnrolments, today).length },
+                supabase && auth.session ? { ...DEFAULT_PERSONAL_DEPS, ...personalDepsFor(supabase as never, auth.session.user.id) } : DEFAULT_PERSONAL_DEPS); }}
+            persist={supabase ? personalPersistFor(supabase as never) : undefined}
+            settings={supabase && auth.session ? (onBack, base) => <PersonaSettings client={supabase as never} userId={auth.session!.user.id} base={base} onBack={onBack} /> : undefined}
             onUrgent={kind => { if (kind === 'fee_overdue') { if (navigate('Fees')) setFeesFromOverdue(true); } else navigate(kind === 'attendance_unmarked' ? 'Schedule' : 'Post'); }}
             onAction={a => { const studioRoute = studioRouteFor(a); if (studioRoute) { setStudio(studioRoute); return; } if (a.type === 'open:plan') { setClassLaunch({ session: a.sessionId }); navigate('Schedule'); } else navigate(a.type === 'open:students' ? 'Students' : a.type === 'open:feedback' ? 'Speak' : a.type === 'open:page' ? 'Listing' : 'Schedule'); }} />}
           {/* D-K5-ALERT part 2: urgent support cases, owner only (Admin and Coach never see it; RLS also refuses them). */}
