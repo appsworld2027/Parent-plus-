@@ -55,7 +55,8 @@ export function studioPlan(input: StudioPlanInput): StudioPlan {
     const safe = ranked.length ? ranked : pack.sessionTemplates.filter(t => fitsSafety(pack, input, t));
     if (!safe.length) return { plan: null, gated, usable: false, blockedReason: NO_SAFE_PLAN, ...(idea ? { ideaError: IDEA_MISFIT } : {}) };
     const n = Math.trunc(rest.another ?? 0) || 0;
-    plan = buildPlan({ ...common, templateId: safe[((n % safe.length) + safe.length) % safe.length].id });
+    // G+1 (lane L4): the engine re-checks the chosen template against the coach's age group and kit.
+    plan = buildPlan({ ...common, equipment: input.equipment, templateId: safe[((n % safe.length) + safe.length) % safe.length].id });
     // "Have these ready" names only equipment the coach confirmed; other materials (paper, music) stay.
     const kit = packEquipment(pack), mine = input.equipment ?? [];
     plan = { ...plan, materials: plan.materials.filter(m => !kit.includes(m) || mine.includes(m)) };
@@ -86,7 +87,7 @@ export function roadmapRowPlan(roadmap: MonthRoadmap, sessionId: string, pack: E
   const t = pack.sessionTemplates.find(x => x.id === row.templateId);
   if (!t) return { kind: 'removed', templateId: row.templateId };
   if (!fitsSafety(pack, safety, t)) return { kind: 'unsafe', templateId: row.templateId };
-  const plan = planForRoadmapSession(roadmap, sessionId, pack);
+  const plan = planForRoadmapSession(roadmap, sessionId, pack, { ageBand: safety.ageBand, equipment: safety.equipment });
   return plan ? { kind: 'plan', plan } : { kind: 'missing' };
 }
 // "Reuse for my other batches": only batches teaching the same pack whose own age and equipment fit the plan.

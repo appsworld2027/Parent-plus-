@@ -227,6 +227,10 @@ withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pac
 ```ts
 // Exists (src/teaching/index.ts)
 buildPlan(input: PlanInput): SessionPlan        // PlanInput = { pack, minutes, ageBand?, level?, equipment?, roadmapWeek?, recentTemplateIds?, ... }
+// G+1 safety gate (lane L4): physical packs never fall back on age or equipment; buildPlan throws "Supervise closely: …" when nothing fits
+safePlan(input: PlanInput): { plan: SessionPlan | null; gated: boolean; alternative?: string; reason?: string }
+safeTryThis(input: TryThisInput & { equipment?: string[] }): { idea: Activity | null; gated: boolean; alternative?: string; reason?: string }
+fitsGate(pack, { ageBand?, equipment? }, item): boolean; SAFE_PRE_KIT = ['open floor space', 'mats']   // L7's SAFE_PRE_EQUIPMENT replaces it
 editStage(plan, index, patch): SessionPlan; reusePlan(plan, targetPack, batchId): SessionPlan | null; addActivityToPlan(plan, idea, pack): SessionPlan
 buildRoadmap(input: RoadmapInput): MonthRoadmap // { batchId, pack, variantId, curriculumVersion, title, weeks[] with real sessions }
 editRoadmap(roadmap, edit: RoadmapEdit, pack?): MonthRoadmap; planForRoadmapSession(roadmap, sessionId, pack): SessionPlan | null
