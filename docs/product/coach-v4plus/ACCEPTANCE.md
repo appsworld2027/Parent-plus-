@@ -94,6 +94,21 @@ Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separate
 | V4P-W2-L1-11 | flag off; flag on; load fails | Today opened | nothing loaded or drawn; the personalised Today above the V4 tiles; nothing drawn (fail closed) | v4plus-today-mount.test.tsx |
 | V4P-W2-L1-12 | every button on the personalised Today | rendered | labelled, at least 44 px high; unknown card types never rendered | v4plus-today-hero.test.tsx |
 
+## Acceptance criteria (W2, lane L4: contracts and integrity; W2.11, W2.13, W2.16)
+Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separately approved**. Engines and tests only; nothing visible to coaches.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L4-01 | a discipline only, or with age band, level, minutes, per week | `resolveCurriculum` | pack, `curriculumVersion`, objectives, progression, weekly sequence of real template ids, vocabulary, programme text; `missing` names each absent input; same input → same result; unknown discipline → general | contracts/curriculum.contract.test.ts |
+| V4P-W2-L4-02 | RosterChanged, RoadmapApproved, PlanApproved, FeedbackApproved, CurriculumUpdateAccepted | emitted | ids and version numbers only; a throwing listener never blocks others | contracts/experience.contract.test.ts |
+| V4P-W2-L4-03 | a roadmap built on pack version 1 | the pack improves to version 2 and the coach edits the roadmap | the roadmap keeps version 1 (never changed silently) | contracts/teaching.contract.test.ts |
+| V4P-W2-L4-04 | a first saved batch | Pipeline A (`runFirstValue`) runs | celebration first and `celebratedAt` returned once (3.01); plan, Try This, glance, observations, page draft with no further input (3.02); BatchCreated emitted once | pipeline-first-value.test.ts |
+| V4P-W2-L4-05 | page draft fails, a listener throws, the time zone is broken, or the context fails | Pipeline A runs | never throws; failures listed in `degraded`; Today still renders (feed null only when the context fails) | pipeline-first-value.test.ts |
+| V4P-W2-L4-06 | the same input | Pipeline A runs twice | the same result; the page draft reports "exists", not a duplicate | pipeline-first-value.test.ts |
+| V4P-W2-L4-07 | a new `src/` folder in neither list, a V4 file importing a V4+ private file (double quotes or `import()`), a V4+ `*.tsx` or UI entry (`experience/ui.ts`, `identity/avatars/index.tsx`) importing the Supabase client | boundary test | it fails, naming the file | module-boundaries.test.ts |
+| V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
+| V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
+| V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+
 ## Decisions
 See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
 
