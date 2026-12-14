@@ -464,7 +464,7 @@ coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, 
 
 #### 25. Growth Engine
 1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10). Every idea names its evidence from the coach's own data; free time is "Free in Coach Plus (you may be busy)", never availability or demand (P4).
-2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, NOT APPLIED until the orchestrator applies it; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
+2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, applied on parentplus-dev 14 Dec 2026 as 20261214061720; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
 3. **Interface**
 ```ts
 // Exists (W4, src/possibilities/index.ts); pure unless marked service
@@ -575,7 +575,7 @@ DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
 
 #### 32. Product Analytics
 1. **Purpose and scope**: privacy-safe product events (activation, discovery, useful actions, retention): event name, coach id, pack, card. Never child data or page text.
-2. **Owns**: event list and payload rules (`src/analytics`, W5); event store (no table yet; sink injected). V4 `src/diagnostics.ts` records diagnostics, not product events.
+2. **Owns**: event list and payload rules (`src/analytics`, W5); event store (no table yet; sink injected); page counters `coach_page_daily_stats` (10.14; one row per coach per day; owner-only; candidate 202612141875, NOT APPLIED). V4 `src/diagnostics.ts` records diagnostics, not product events.
 3. **Interface**
 ```ts
 // Exists: src/diagnostics.ts createDiagnostics, diagnostics
@@ -583,11 +583,15 @@ DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
 // own-key values; coachId is personal data (UUID only); track never throws; at most maxInFlight (4) sends pending
 toPayload(e): ProductPayload | null; createTracker({ send, batchSize?, sampleRate?, maxQueue?, maxInFlight? }): { track(e): void; flush(): void; stats() }
 countEvents(events): Partial<Record<ProductEvent, number>>   // counts only, for founders' metrics
-// New (W5, 10.14): page aggregates from published snapshots (after W3.0)
+// Exists (10.14, src/analytics/index.ts, lane L4b): pageStats(rows: PageDayRow[], { today, days? }): { visible, days, views, requests, topQuestions, lines }
+//   rows = the coach's own coach_page_daily_stats; visible only with ≥ 1 real event; unknown question keys become "Other questions"; no identity in or out
+// loadPageStats(client, today) → { ok, stats }   (owner-only read; error → not shown)
+// Server (candidate 202612141875, NOT APPLIED): record_page_event(token, 'view' | 'question', intent?) for guests on a PUBLISHED page only;
+//   requests counted by trigger on visitor_requests (never by a guest call)
 ```
 4. **Consumers**: founders' metrics (PRD section 8).
-5. **Code**: `src/diagnostics.ts`.
-6. **Test alone**: New analytics test (payload key set is exactly the four allowed keys).
+5. **Code**: `src/diagnostics.ts`; `src/analytics/{events,pageStats,service,index}.ts` (16.11 events, 10.14 page aggregates); candidate `supabase/candidates/202612141875_page_daily_stats.sql`.
+6. **Test alone**: New analytics test (payload key set is exactly the four allowed keys); `tests/v4plus/page-aggregates.test.ts`, DB `page-aggregates-db.test.ts` (PGlite).
 7. **Requirements · wave**: 16.11, 10.14 · W5.
 
 ---
