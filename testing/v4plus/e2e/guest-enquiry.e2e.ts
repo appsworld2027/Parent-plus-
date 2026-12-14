@@ -6,9 +6,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { login } from '../../../e2e/support/backend';
 import { complete, ids, newStore, providerBackend } from '../../../e2e/support/providerBackend';
 
-// Flag-on journey: runs only under testing/v4plus/e2e/playwright.config.ts (the root config serves the app with the flag off).
-test.skip(process.env.V4PLUS_E2E !== 'on', 'V4+ journey: run with -c testing/v4plus/e2e/playwright.config.ts (flag on)');
-
+// Flag-on journey, named *.e2e.ts so only testing/v4plus/e2e/playwright.config.ts runs it (the root config matches *.spec.ts
+// with the flag off).
 const TOKEN = 'e'.repeat(64);
 const PAGE = { status: 'shared', token: TOKEN, values: { activity: 'Fictional Drawing', about: 'Weekend drawing classes for young children, fictional.', age_group: '6 to 9', area: 'Sample Area', price_note: 'Sample 1500 per month' } };
 const BATCHES = [{ id: 'batch-5pm', name: 'Fictional 5 PM', seats: 'open' }, { id: 'batch-sat', name: 'Fictional Saturday', seats: 'full' }];

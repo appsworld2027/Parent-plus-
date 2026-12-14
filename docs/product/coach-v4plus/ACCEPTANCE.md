@@ -170,5 +170,5 @@ Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
 | 10.10 | A batch tapped on the page preselects that published batch (trial when open, waitlist when full); unknown batch shows the list. | enquiry-inbox, v4plus-sharing-enquiry |
 | 10.11 | Inbox shows "N new requests · M unanswered questions" (counts only) and pages 25 at a time with "Show more requests". Partial: the unanswered-questions count is passed in by the host (FAQ, lane L8). | enquiry-inbox, v4plus-sharing-enquiry |
 | 10.13 | An enquiry is inserted through the anon `submit_visitor_request_v2` path (insert only) and moves into Trial requests, then the V4 trial and family invite path. | enquiry-inbox, visitor-v4 |
-| 10.09–10.13 journey | Browser journey with the flag on: guest page → published batch → consent required → request sent (guest never reads requests) → coach inbox shows it with the counts line. Run: `npx playwright test -c testing/v4plus/e2e/playwright.config.ts`. | testing/v4plus/e2e/guest-enquiry.spec.ts |
+| 10.09–10.13 journey | Browser journey with the flag on: guest page → published batch → consent required → request sent (guest never reads requests) → coach inbox shows it with the counts line. Run: `npx playwright test -c testing/v4plus/e2e/playwright.config.ts`. | testing/v4plus/e2e/guest-enquiry.e2e.ts |
 
