@@ -4,7 +4,8 @@
 // Placement follows the V4+ prototype card 'Your personal style' → route 'settings' ("Make it yours"). Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('../../src/auth/client', () => ({ supabase: null })); // the mount index also exports the Today mount (TodayTop → services)
 import { PersonaSettingsEntry, PersonaSettingsHost, SpaceFlagProvider, useSpaceFlag } from '../../src/space/mount';
 import { ananya } from '../v4plus/fixtures';
 

@@ -2,3 +2,4 @@
 export { SpaceFlagProvider, useSpaceFlag } from './SpaceFlag';
 export type { SpaceFlagState } from './SpaceFlag';
 export { PERSONAL_STYLE_SUBTITLE, PERSONAL_STYLE_TITLE, PersonaSettingsEntry, PersonaSettingsHost } from './PersonaSettingsMount';
+export { SpaceTodayTop } from './TodayMount';
