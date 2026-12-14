@@ -215,10 +215,13 @@ editRoadmap(roadmap, edit: RoadmapEdit, pack?): MonthRoadmap; planForRoadmapSess
 // New (W2.6, W2.7)
 savePlan(client: RpcLike, plan: SessionPlan, status: 'draft' | 'approved'): Promise<{ ok: boolean; version?: number; error?: string }>
 approveRoadmap(client: RpcLike, roadmap: MonthRoadmap): Promise<{ ok: boolean; pathVersion?: number; error?: string }>  // emits RoadmapApproved
+// Exists (W4, src/teaching/continuity.ts, exported from index.ts): continuity, pure
+nextSuggestion(input: { pack; minutes; roadmap?; sessionId?; lastApproved?; ageBand?; level?; equipment?; batchId? }): { plan: SessionPlan; follows: { roadmapWeek: number | null; after: string | null } }  // 11.12
+continueRoadmap(input: { previous: MonthRoadmap; taughtSessionIds: string[]; pack; sessions; now; timezone; ageBand?; level? }): MonthRoadmap & { continuedFrom: { variantId; completedWeeks } }  // 13.09; keeps the approved curriculum version
 ```
 4. **Consumers**: Experience Composer (19, next-class and roadmap cards), Feedback (14, observation areas first), Parent Engagement (28, approved themes only), Creative (22, brochure themes).
-5. **Code**: `src/teaching/{nextSession,planner,roadmap}.ts`, `src/teachingpath/*`, `src/classshare/plan.ts`.
-6. **Test alone**: `tests/v4plus/planner.test.ts`, `roadmap.test.ts`, `next-session.test.ts`, `w1-review.test.ts`; New `teaching.contract.test.ts`; DB test for `session_plans` (PGlite) in W2.6.
+5. **Code**: `src/teaching/{nextSession,planner,roadmap,continuity}.ts`, `src/teachingpath/*`, `src/classshare/plan.ts`.
+6. **Test alone**: `tests/v4plus/planner.test.ts`, `roadmap.test.ts`, `next-session.test.ts`, `w1-review.test.ts`, `continuity.test.ts` (W4); New `teaching.contract.test.ts`; DB test for `session_plans` (PGlite) in W2.6.
 7. **Requirements · wave**: 11.01–11.12, 13.01–13.10 · W0–W1 engines (done), W2 UI and storage, W4 continuity (11.12, 13.09).
 
 #### 12. Activity & Resource Library
@@ -427,25 +430,36 @@ weeklySlots(input: ScheduleInput): Slot[]                    // ScheduleInput = 
 scheduleObservations(input: ObservationInput): Observation[] // + holidays, batchExpertise?
 coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, weeklyHours, monthlyAverageSessions, annualHours, byBatch
 ```
-4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25, free windows).
+4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25: `weeklySlots` for `freeWindows`, `coachingGlance` for the simulator's current setup; no new Insights export was needed in W4).
 5. **Code**: `src/insights/{pattern,schedule,glance}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.
 6. **Test alone**: `tests/v4plus/schedule-insights.test.ts`, `glance.test.ts`, `w0-followups.test.ts`.
 7. **Requirements · wave**: 4.01–4.06, 4.08, 4.09, 4.11, 5.01–5.09 · W0 (done), UI W2, 5.07–5.09 W4. 4.07 and 4.10 are shown here but owned by Scheduling (4), which provides `replacementSlots` and `previewChange`.
 
 #### 25. Growth Engine
-1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10).
-2. **Owns**: saved scenarios (in `coach_saved_items`, kind `scenario`, New).
+1. **Purpose and scope**: optional opportunities and an illustrative simulator. Never on the first screen above class work; always "to consider" (P7, D-V4P-10). Every idea names its evidence from the coach's own data; free time is "Free in Coach Plus (you may be busy)", never availability or demand (P4).
+2. **Owns**: saved scenarios in `growth_scenarios` (owner-only, max 20 per coach, save or delete only; candidate `supabase/candidates/202612141850_growth_scenarios.sql`, NOT APPLIED until the orchestrator applies it; D-V4P-L6-03 chose this table over `coach_saved_items` kind `scenario`).
 3. **Interface**
 ```ts
-// New (W4, src/possibilities/)
-freeWindows(input: ScheduleInput): { day: string; from: string; to: string }[]
-opportunities(pack: ExpertisePack, windows: ReturnType<typeof freeWindows>): { title: string; note: string }[]
-simulate(assumptions: { feePerMonth: number; batches: number; studentsPerBatch: number }): { monthly: number; perHour: number; label: 'illustrative' }
+// Exists (W4, src/possibilities/index.ts); pure unless marked service
+freeWindows(input: ScheduleInput): FreeWindow[]              // { day, from, to, minutes, weekend }: 60+ min blocks 07:00–20:00 with no class (6.01)
+opportunities(pack: ExpertisePack, windows: FreeWindow[], opts?: { month?: number; ageBand?: AgeBand; equipment?: string[] }): Opportunity[]
+  // Opportunity = { id, kind, title, note, evidence, label: 'to consider', draft: { name, programmeWeeks, minutes } | null } (6.02–6.09); no month → no seasonal ideas
+trialConcept(pack, opts?): TrialConcept                      // 30 min (45 physical) from roadmap week 1; physical without age band + equipment → warm-up, observation, "Supervise closely" (6.05)
+onlineNotSuggested(pack): string | null                      // why online is not suggested (6.08)
+toBatchDraft(opportunity, opts?: { typicalMinutes?: number }): { name; minutes; programmeWeeks; saved: false }   // pre-fill only; throws for the trial (6.10)
+simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch? }): SimResult
+  // { batches, studentsPerBatch, feePerMonth (clamped), adjusted, enrolments, monthly, annual, monthlyHours, perHour | null, plusOneBatch | null, label: 'illustrative', footer } (7.01–7.06)
+compareFees(input, fees: number[]): { rows: { fee; monthly; annual; adjusted }[]; ignored: number }   // first three fees, clamps named (7.03)
+formatINR(n: number): string                                  // ₹5,40,000; non-finite → ₹—; never '-₹0' (7.04)
+copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: numbers only from the coach's own data or computed values; no number words, non-Latin digits or demand claims; an idea that fails is never shown
+currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
+SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
+// Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)
 ```
-4. **Consumers**: Experience (19, possibilities teaser), studios.
-5. **Code**: none yet (`src/possibilities` New; already listed in the boundary test).
-6. **Test alone**: New `opportunities.test.ts`, `simulator.test.ts`.
-7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4.
+4. **Consumers**: Experience (19, possibilities teaser), studios; Batch Management (3) receives the 6.10 draft through the existing add-batch form. Reads Insights (24, `weeklySlots`, `coachingGlance`), Curriculum (10, packs) and Session Planning (11, `buildPlan` for the trial).
+5. **Code**: `src/possibilities/{types,freeWindows,opportunities,simulator,service,index}.ts`; candidate `supabase/candidates/202612141850_growth_scenarios.sql`.
+6. **Test alone**: `tests/v4plus/possibilities-free-windows.test.ts`, `possibilities-opportunities.test.ts`, `possibilities-simulator.test.ts`, `possibilities-scenarios-service.test.ts`, DB `possibilities-scenarios-db.test.ts` (PGlite), contract `possibilities-contract.test.ts` (imports only `index.ts`); perf cases in `perf-budget.test.ts`.
+7. **Requirements · wave**: 6.01–6.10, 7.01–7.08 · W4 (engines and service; UI pending).
 
 ### E. Parent-facing
 
