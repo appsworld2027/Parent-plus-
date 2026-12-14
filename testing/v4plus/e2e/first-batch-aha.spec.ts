@@ -1,0 +1,135 @@
+// V4+ W2.9 first-batch "aha" journeys (lane QA-E2E, P141), flag on, local stack, fictional data only.
+// Assertions come from docs/product/coach-v4plus/03-MODULE-SPECS.md (M2 theme 2.01/2.04/2.05, M3 Today activation
+// 3.01–3.09/3.13, M4 schedule observations 4.01, P12 physical safety) and the V4+ prototype personas, not from the
+// builders' tests. Known product defects are separate `test.fail` cases named after the defect, so the suite stays
+// green while the defect is open and turns red ("unexpectedly passed") the moment it is fixed, telling us to drop the mark.
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { ANANYA, seedCoach, signIn, storedPersona, v4plusCalls, type Coach } from './fixtures/coaches';
+
+// V4PLUS_E2E_STRICT=1 runs the defect cases unmarked, to show their real failure (evidence for the defect report).
+export const OPEN_DEFECT = process.env.V4PLUS_E2E_STRICT !== '1';
+const PEACH = 'rgb(245, 198, 162)'; // #F5C6A2 drawing (2.01, 2.05)
+const HEADLINES: Record<string, string[][]> = {
+  ananya: [['Little strokes.', 'Big imagination.'], ['One line at a time.', 'A world of colour.'], ['Small hands.', 'Bold ideas.']],
+  neha: [['Little sounds.', 'Big discoveries.'], ['One sound at a time.', 'A world of words.'], ['Listen. Discover.', 'Say it proud.']],
+  arjun: [['Small moves.', 'Big confidence.'], ['Find your balance.', 'Grow your strength.'], ['Step by step.', 'Move with confidence.']],
+};
+
+const feed = (page: Page) => ({
+  eyebrow: page.getByText('YOUR CLASSES ARE READY', { exact: true }),
+  celebration: page.getByText("Look what you've set up.", { exact: true }),
+  gotIt: page.getByRole('button', { name: 'Got it', exact: true }).or(page.getByText('Got it', { exact: true })).first(),
+  makeItYours: page.getByRole('button', { name: 'Make it yours', exact: true }),
+  nextClass: page.getByText('Your next class', { exact: true }),
+  peek: page.getByText(/^Peek at your plan: .+/),
+  tryThis: page.getByText(/^TRY THIS TODAY · \d+ MIN$/),
+  roadmap: page.getByText(/^A month of .+ awaits$/),
+  pageTeaser: page.getByText('Your own page', { exact: true }),
+  glance: page.getByText('A little look at your coaching world', { exact: true }),
+  observations: page.getByText('OBSERVATION', { exact: true }),
+  oneMinute: page.getByText('Run one-minute class', { exact: true }).first(),
+});
+const top = async (l: Locator) => (await l.first().boundingBox())!.y;
+async function shoot(page: Page, info: { attach: (n: string, o: { body: Buffer; contentType: string }) => Promise<void> }, name: string) {
+  for (const width of [390, 1024, 1500]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.waitForTimeout(300);
+    const dir = process.env.V4PLUS_E2E_SHOTS; // optional: also write the files (PR evidence)
+    await info.attach(`${name}-${width}`, { body: await page.screenshot({ fullPage: true, ...(dir ? { path: `${dir}/${name}-${width}.png` } : {}) }), contentType: 'image/png' });
+  }
+  await page.setViewportSize({ width: 412, height: 915 });
+}
+async function openToday(page: Page, coach: Coach) {
+  await seedCoach(page, coach);
+  await signIn(page);
+  await expect(feed(page).eyebrow).toBeVisible({ timeout: 20_000 });
+}
+// Shared first-visit checks for every persona (3.01, 3.02, 3.03, 2.01, M3 order).
+async function firstVisit(page: Page, coach: Coach, accent: string, classesAWeek: number) {
+  const f = feed(page);
+  // 3.01 one-time celebration, 3.02 everything exists without further input.
+  await expect(f.celebration).toBeVisible();
+  await expect(page.getByText(`${classesAWeek} classes a week. Your next-class plan, a new idea and a private page draft are waiting.`, { exact: true })).toBeVisible();
+  // 2.04 / 3.03 pack headline (two lines) from the coach's own pack.
+  const body = await page.locator('body').innerText();
+  expect(HEADLINES[coach.key].some(([a, b]) => body.includes(`${a}\n${b}`)), `one of the ${coach.key} pack headlines is shown`).toBe(true);
+  await expect(page.locator('svg').first()).toBeVisible(); // avatar illustration (2.02: SVG, no photo)
+  // 2.01 the pack accent applies with no extra step.
+  await expect(page.getByText('Make it yours', { exact: true })).toHaveCSS('color', accent);
+  // 3.02 the next-class plan, Try This, roadmap teaser, page draft and glance are there.
+  for (const l of [f.nextClass, f.peek, f.tryThis, f.roadmap, f.pageTeaser, f.glance]) await expect(l.first()).toBeVisible();
+  // 3.09 at most two observations on Today.
+  expect(await f.observations.count()).toBeLessThanOrEqual(2);
+  // M3 order (flag on): hero → next class → Try This → roadmap teaser → page teaser → glance → observations, all above V4 class work.
+  const ys = [await top(f.eyebrow), await top(f.nextClass), await top(f.tryThis), await top(f.roadmap), await top(f.pageTeaser), await top(f.glance)];
+  if (await f.observations.count()) ys.push(await top(f.observations));
+  expect(ys, 'M3 feed order').toEqual([...ys].sort((a, b) => a - b));
+  expect(ys[ys.length - 1]).toBeLessThan(await top(f.oneMinute));
+}
+
+test.describe('W2.9 first-batch aha — Ananya (drawing, 3 batches Mon/Wed/Fri 4, 5, 6 PM)', () => {
+  test('V4P-W2-E2E-01 Ananya first visit: celebration once, drawing theme and copy, full feed in M3 order, observation names her batches', async ({ page }, info) => {
+    await openToday(page, ANANYA);
+    await firstVisit(page, ANANYA, PEACH, 9);
+    // 3.04 next class: day, time, batch and plan title (her first class after today is a Mon/Wed/Fri at 16:00).
+    await expect(page.getByText(/^(Monday|Wednesday|Friday), \d{1,2} [A-Z][a-z]{2} · 16:00 · Fictional Watercolour 4 PM$/)).toBeVisible();
+    // 3.06 the roadmap teaser uses the drawing month theme.
+    await expect(page.getByText('A month of creativity awaits', { exact: true })).toBeVisible();
+    // 4.01 back-to-back classes (gap < 10 min) are named with their days, once.
+    const breathing = page.getByText('A little breathing room?', { exact: true });
+    await expect(breathing).toHaveCount(1);
+    await expect(page.getByText('Fictional Watercolour 4 PM, Fictional Sketching 5 PM and Fictional Drawing 6 PM run back to back on Monday, Wednesday and Friday. Explore a short transition between classes.', { exact: true })).toBeVisible();
+    // Nothing in the feed says "available" for unscheduled time (M4 rule).
+    expect(await page.getByText(/\bavailable\b/i).count()).toBe(0);
+    await shoot(page, info, 'ananya-first-visit');
+
+    // 3.01 the celebration is stored once and not shown on the next visit.
+    await feed(page).gotIt.click();
+    await expect(feed(page).celebration).toHaveCount(0);
+    expect((await storedPersona(page))?.prefs.celebratedAt, 'celebratedAt stored through coach_persona_save').toBeTruthy();
+    const writes = (await v4plusCalls(page)).filter(c => c.includes('celebratedAt')).length;
+    expect(writes).toBeGreaterThanOrEqual(1);
+    await page.reload();
+    await expect(feed(page).nextClass).toBeVisible({ timeout: 20_000 });
+    await expect(feed(page).celebration).toHaveCount(0);
+    await expect(feed(page).eyebrow).toBeVisible(); // the hero stays; only the one-time card is gone
+    expect((await v4plusCalls(page)).filter(c => c.includes('celebratedAt')).length, 'no new celebration on the next visit').toBe(writes);
+  });
+
+  test('V4P-W2-E2E-02 Ananya "Not now" hides a discovery card and it stays hidden after a reload (3.13)', async ({ page }) => {
+    await openToday(page, ANANYA);
+    const card = page.getByText('A month of creativity awaits', { exact: true });
+    await expect(card).toBeVisible();
+    // The "Not now" inside the roadmap teaser card (the card is the nearest ancestor holding both texts).
+    const roadmapCard = page.locator('div').filter({ has: card }).filter({ has: page.getByText('Not now', { exact: true }) }).last();
+    await roadmapCard.getByText('Not now', { exact: true }).click();
+    await expect(card).toHaveCount(0);
+    expect(JSON.stringify((await storedPersona(page))?.prefs.dismissed ?? []), 'dismissal stored').toContain('roadmap');
+    await page.reload();
+    await expect(feed(page).nextClass).toBeVisible({ timeout: 20_000 });
+    await expect(card).toHaveCount(0);
+  });
+
+  test('V4P-W2-E2E-03 [DEFECT P141-D1] the hero greets Ananya by first name (2.04, 3.03)', async ({ page }) => {
+    test.fail(OPEN_DEFECT, 'P141-D1: Today loads before profiles.display_name arrives and never reloads, so the hero says "Hi there"');
+    await openToday(page, ANANYA);
+    expect(await v4plusCalls(page)).toContain('GET profiles.display_name');
+    await expect(page.getByText(/^Hi Ananya\./)).toBeVisible({ timeout: 5_000 });
+  });
+
+  for (const [id, label, open, heading] of [
+    ['04', 'Peek at your plan opens the plan (3.04)', (p: Page) => feed(p).peek.click(), 'Your suggested session'],
+    ['05', 'Try This opens the idea screen (3.05)', (p: Page) => p.getByText('Something new for your next class.', { exact: true }).click(), 'Try this out'],
+    ['06', 'the roadmap teaser opens the roadmap (3.06)', (p: Page) => feed(p).roadmap.click(), 'Your next four weeks'],
+    ['07', 'the glance and observations open the insights screen (3.09)', (p: Page) => feed(p).glance.click(), 'Your coaching at a glance'],
+  ] as const) {
+    test(`V4P-W2-E2E-${id} [DEFECT P141-D2] Ananya: ${label}`, async ({ page }) => {
+      test.fail(OPEN_DEFECT, 'P141-D2: App.tsx onAction sends open:plan to the one-minute class launcher and every other studio action to Schedule; src/space studios are not mounted');
+      await openToday(page, ANANYA);
+      await open(page);
+      await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible({ timeout: 5_000 });
+      await expect(page.getByText('Attendance opens on the class day.')).toHaveCount(0);
+    });
+  }
+});
+
