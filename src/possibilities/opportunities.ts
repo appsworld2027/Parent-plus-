@@ -26,27 +26,29 @@ const ungroup = (t: string) => t.replace(/(\d),(?=\d{2,3}\b)/g, '$1');
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 export function copyClaimError(text: string, facts: string[]): string | null {
   if (/[^\P{Nd}0-9]/u.test(text)) return 'uses digits we cannot check';
-  const claim = claimError(text);
-  if (claim) return claim;
+  // Facts first (P147 round 3): a backed value ("₹400" from the coach's own data) is not a promise, so it is removed
+  // before the claim list runs; "Earn ₹400 per class you teach" is honest when ₹400 is the coach's fee.
   let rest = ungroup(text);
   for (const f of facts.map(ungroup).filter(f => /\d/.test(f))) rest = rest.replace(new RegExp(`(?<!\\d)${escape(f)}(?!\\d)`, 'g'), ' ');
+  const claim = claimError(rest);
+  if (claim) return claim;
   rest = rest.replace(DESCRIPTIVE, ' ');
   const unbacked = rest.match(/\d+/g);
   return unbacked ? `states a number not from your data (${unbacked.join(', ')})` : null;
 }
 
-// Build-time pack lint (QA on #448): names every pack string the runtime guard would silently drop, so honest wording is
-// fixed in the pack instead of disappearing. Run over every pack in tests/v4plus/possibilities-claims.test.ts.
+// Build-time pack lint (QA on #448 and #460): walks every string in the shown sections of a pack (its label, copy,
+// opportunities, welcome kit and FAQ defaults), so a new field is covered without being listed. Names each string the
+// runtime guard would drop. Teaching steps are checked by the curriculum pack guard (packGuardErrors), not here.
+export const LINTED_SECTIONS = ['label', 'copy', 'opportunities', 'welcomeKit', 'faqDefaults'] as const;
 export function packCopyErrors(pack: ExpertisePack): string[] {
-  const o = pack.opportunities, out: string[] = [];
-  const check = (field: string, text: string) => { const e = copyClaimError(text, []); if (e) out.push(`${field} "${text}": ${e}`); };
-  check('label', pack.label);
-  o.weekend.forEach((t, i) => check(`opportunities.weekend[${i}]`, t));
-  check('opportunities.oneToOne', o.oneToOne);
-  o.short.forEach((t, i) => check(`opportunities.short[${i}]`, t));
-  o.seasonal.forEach((t, i) => check(`opportunities.seasonal[${i}].idea`, t.idea));
-  check('opportunities.advanced', o.advanced);
-  o.complementary.forEach((t, i) => check(`opportunities.complementary[${i}]`, t));
+  const out: string[] = [];
+  const walk = (value: unknown, path: string) => {
+    if (typeof value === 'string') { const e = copyClaimError(value, []); if (e) out.push(`${path} "${value}": ${e}`); return; }
+    if (Array.isArray(value)) { value.forEach((v, i) => walk(v, `${path}[${i}]`)); return; }
+    if (value && typeof value === 'object') for (const [k, v] of Object.entries(value)) walk(v, `${path}.${k}`);
+  };
+  for (const section of LINTED_SECTIONS) walk(pack[section], section);
   return out;
 }
 // Lint over every key of the packs given (default: all of PACKS, later packs included). Only packs with errors appear.

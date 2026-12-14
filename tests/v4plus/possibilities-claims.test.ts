@@ -27,6 +27,12 @@ describe('claimError: counts of people and demand or sales claims (shared list)'
     'Guaranteed income every month', 'sure to fill', 'Full house guaranteed', 'Sells out fast', 'Parents near you are looking for this',
     'Top rated coach', 'Earn more every month', 'Extra income', 'बीस parents waiting', 'बहुत माँग है', 'log maang rahe hain',
     'कई माता-पिता', 'bahut log poochte hain', 'parents waiting',
+    // P147 round 3 on #460: Hindi/Hinglish income and guarantee; folding (ZWSP, doubled spaces, NBSP, non-breaking hyphen,
+    // Cyrillic lookalikes, accents); more promises
+    'गारंटी', 'हर महीने गारंटी', 'पक्की आमदनी', 'पक्का मुनाफ़ा', 'अच्छी कमाई', 'har mahine pakka paisa', 'paise hi paise',
+    'Guar\u200Banteed results', 'Sold  out', 'Top\u00A0rated', 'Top\u2011rated', 'Surе to fill', 'Top ratéd', 'Always full', 'earn big', 'soldout',
+    // single-phrase mutation pins (each trips exactly one rule)
+    'Income every month', 'Full house', 'Families near you', 'Money-back guarantee', 'Top-rated',
     'Top coach in Pune', 'most-loved', 'Parents’ favourite', "Parents' favorite", 'Most loved class', 'Favourite of parents', 'Loved locally', 'top choice for families',
   ])('blocks "%s"', text => expect(claimError(text)).not.toBeNull());
   it.each([
@@ -34,6 +40,7 @@ describe('claimError: counts of people and demand or sales claims (shared list)'
     'You teach drawing.', 'Goes well with gymnastics', 'A format that suits drawing', 'Individual portfolio guidance',
     'Balance on top of the mat', 'Tabletop pose', 'Draw your favourite animal', 'Stop and listen',
     'Earn a sticker for every sound', 'Learn and play', 'Wait your turn',
+    'Guarantee everyone a turn', 'Look for the blue mat nearby', 'Ages 6-12 kids',
   ])('allows honest wording "%s"', text => expect(claimError(text)).toBeNull());
 });
 
@@ -55,6 +62,10 @@ describe('copyClaimError: numbers are backed only by a fact with the same unit',
   it('a number before a people noun is always a count we cannot know, whatever its form (QA HIGH on #460)', () => {
     for (const t of ['500+ parents', 'Join 40+ happy families', 'Class 30 students', '12 kids', '1,200 learners', 'Age 5+ children: 20 children'])
       expect(copyClaimError(t, []), t).not.toBeNull();
+  });
+  it('facts are applied before claims: a backed amount is not an income promise (P147 round 3)', () => {
+    expect(copyClaimError('Earn ₹400 per class you teach', ['₹400'])).toBeNull();
+    expect(copyClaimError('Earn ₹400 per class you teach', [])).not.toBeNull();
   });
   it('normalises grouping and blocks non-Latin digits', () => {
     expect(copyClaimError('₹1,500 a month', ['₹1500'])).toBeNull();
@@ -84,6 +95,20 @@ describe('pack lint (build-time): honest pack copy is never silently dropped', (
     const sentinel = { ...drawing, code: 'sentinel' as never, opportunities: { ...drawing.opportunities, advanced: 'Top coach in town' } };
     expect(allPackCopyErrors({ ...PACKS, sentinel })).toEqual({ sentinel: ['opportunities.advanced "Top coach in town": claims interest, demand, praise or urgency we cannot know'] });
     expect(allPackCopyErrors()).toEqual({});
+  });
+  it('the lint walks whole sections: a bad phrase in any shown field of label, copy, opportunities, welcome kit or FAQ defaults is named (P147 round 3)', () => {
+    const bad = 'Top coach in town';
+    const cases: [string, typeof drawing][] = [
+      ['label', { ...drawing, label: bad }],
+      ['copy.roadmapTitle', { ...drawing, copy: { ...drawing.copy, roadmapTitle: bad } }],
+      ['copy.headlines[0][1]', { ...drawing, copy: { ...drawing.copy, headlines: [[drawing.copy.headlines[0][0], bad], ...drawing.copy.headlines.slice(1)] } }],
+      ['copy.monthTheme', { ...drawing, copy: { ...drawing.copy, monthTheme: bad } }],
+      ['opportunities.oneToOne', { ...drawing, opportunities: { ...drawing.opportunities, oneToOne: bad } }],
+      ['welcomeKit.howClassesRun', { ...drawing, welcomeKit: { ...drawing.welcomeKit, howClassesRun: bad } }],
+      ['welcomeKit.bring[0]', { ...drawing, welcomeKit: { ...drawing.welcomeKit, bring: [bad] } }],
+      ['faqDefaults.learn', { ...drawing, faqDefaults: { ...drawing.faqDefaults, learn: bad } }],
+    ];
+    for (const [field, pack] of cases) expect(packCopyErrors(pack).map(e => e.split(' "')[0]), field).toEqual([field]);
   });
   it('names the field and the reason for a pack string that would be dropped', () => {
     const errors = packCopyErrors({ ...drawing, opportunities: { ...drawing.opportunities, weekend: ['Workshop for 40 families'] } });
