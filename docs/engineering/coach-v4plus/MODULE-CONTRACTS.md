@@ -390,18 +390,24 @@ runFirstValue(deps: FirstValueDeps, batchId: string): Promise<{ stages: { name: 
 7. **Requirements · wave**: 8.01–8.14, 10.01–10.03, 10.12, 16.07–16.09 · draft prefill W2.8; publish snapshot and v2 page W3.
 
 #### 22. Creative & Asset Engine
-1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts.
-2. **Owns**: SVG templates (code); `source_version` on generated assets to detect stale ones (16.08).
+1. **Purpose and scope**: visiting card, WhatsApp picture, group icon, welcome image, brochure, welcome kit, poster, Status creative, page QR. Generated on the device from the published snapshot (D-V4P-08); no child data, no member counts; illustrations only (D-V4P-13).
+2. **Owns**: SVG templates (code); `sourceVersion` on generated assets to detect stale ones (16.08). Nothing persistent.
 3. **Interface**
 ```ts
-// New (W3.5, W3.6, src/identity/assets/)
-renderAsset(kind: AssetKind, snap: PublishedPage, theme: CoachTheme): { svg: string; sourceVersion: number }
-isStale(asset: { sourceVersion: number }, snap: PublishedPage): boolean       // 9.14 "Update available"
-exportPng(svg: string, size: { w: number; h: number }): Promise<Blob>; exportBrochurePdf(pages: string[]): Promise<Uint8Array>
+// Built (W3.4/W3.5, lane L9, src/creative/index.ts, React-free). AssetSnapshot = the published snapshot fields an asset may print
+// (status, version, url, coachName, activity, area, ageGroup, about, timings[], groupName?, feeText?); module 21 maps onto it.
+renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: CoachTheme, ctx?: { learnerTokens?: string[] }): RenderResult
+//   { ok: true; asset: { kind, svg, width, height, sourceVersion, hasQr, texts } } | { ok: false; reason: 'not_published' | 'missing_name' | 'unsafe_text'; field? }
+isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean    // 9.14 "Update available"; unpublished = stale
+TEMPLATES, templateFor(kind), ASSET_KINDS                                          // 16.05 template library
+qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
+encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
+// UI entry src/creative/ui.ts (React): AssetStudio (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
+// Next (W3.6): exportBrochurePdf / welcome kit (9.05, 9.06).
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: none yet (New). Related V4: `src/coachpage/page.ts` `shareMessage`.
-6. **Test alone**: New `tests/v4plus/assets.test.ts` (no child name, no count, circle-safe DP, guards on every string).
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related V4: `src/coachpage/page.ts` `shareMessage`, `looksLikeContact` (reused by the guard).
+6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 
 #### 23. Sharing Engine

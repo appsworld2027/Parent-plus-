@@ -15,10 +15,13 @@ import { describe, expect, it } from 'vitest';
 import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
+import { V4_THEME } from '../../src/identity';
+import { ASSET_KINDS, qrMatrix, qrPng, renderAsset } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
+import { publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -77,6 +80,10 @@ const cases: [string, () => unknown][] = [
   ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
     coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
     behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
+  // W3.4/W3.5 (lane L9): Creative & Asset Engine. All six templates (three carry the page QR), the QR matrix, and a QR PNG.
+  ['creative: all 6 assets (renderAsset)', () => ASSET_KINDS.map(k => renderAsset(k, publishedSnap(), V4_THEME))],
+  ['creative: QR matrix', () => qrMatrix('https://coachplus.in/c/k7Qp2xVb9')],
+  ['creative: QR PNG (scale 8)', () => qrPng('https://coachplus.in/c/k7Qp2xVb9', 'branded', V4_THEME, 8)],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
