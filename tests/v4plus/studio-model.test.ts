@@ -5,7 +5,7 @@ import { getPack, type ExpertisePack } from '../../src/curriculum';
 import { coachingGlance } from '../../src/insights';
 import { buildRoadmap, editRoadmap } from '../../src/teaching';
 import {
-  baseEquipment, batchComparison, packEquipment, roadmapRowPlan, studioPlan, studioIdea, tryThisPack, weekdayBars, PLAN_LENGTHS,
+  baseEquipment, batchComparison, packEquipment, reuseTargets, roadmapRowPlan, studioPlan, studioIdea, tryThisPack, weekdayBars, PLAN_LENGTHS,
 } from '../../src/space';
 import { ananya, batch, NOW, TZ, weekly } from './fixtures';
 
@@ -202,5 +202,43 @@ describe('QA-452 HIGH 2 (12.07): an added idea is re-checked against age and equ
     expect(JSON.stringify(ok.plan)).toContain('Plank count');
     const after = studioPlan({ pack: gym, minutes: 45, ageBand: '3-5', equipment: all, idea: idea('gy-a-plank') });
     expect(JSON.stringify(after.plan)).not.toContain('Plank count');
+  });
+});
+
+// QA P126 round 2 on #452 (c0ba0cbf): every plan-producing path in src/space goes through the same fail-closed re-check.
+describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for physical packs', () => {
+  const gymRoadmap = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '3-5' });
+  const rows = gymRoadmap.weeks.flatMap(w => w.sessions);
+  const strengthRow = rows.find(r => r.templateId === 'gy-strength')!;
+  it('HIGH repro: a 3–5 roadmap row whose plan is the 6+ strength circuit does not open it', () => {
+    expect(strengthRow).toBeDefined();
+    expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym, { ageBand: '3-5', equipment: ['open floor space', 'mats'] })).toEqual({ kind: 'unsafe', templateId: 'gy-strength' });
+  });
+  it('with no age or equipment given a roadmap row opens only ground-level plans for every age band', () => {
+    expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym).kind).toBe('unsafe');
+    const ok = rows.find(r => r.templateId === 'gy-body-awareness')!;
+    expect(roadmapRowPlan(gymRoadmap, ok.sessionId, gym).kind).toBe('plan');
+  });
+  it('a drawing roadmap row is never blocked by the safety check', () => {
+    const r = buildRoadmap({ pack: drawing, batchId: 'a1', sessions: weekly('a1', [1], '16:00'), now: NOW, timezone: TZ });
+    expect(roadmapRowPlan(r, r.weeks[0].sessions[0].sessionId, drawing, { ageBand: '3-5' }).kind).toBe('plan');
+  });
+  it('reuse: only target batches whose own age and equipment fit the plan are offered', () => {
+    const plan = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: packEquipment(gym), another: 0 }).plan!;
+    const targets = reuseTargets(plan, gym, [
+      { id: 'young', ageBand: '3-5', equipment: packEquipment(gym) },
+      { id: 'none' },
+      { id: 'same', ageBand: '6-8', equipment: packEquipment(gym) },
+    ]);
+    const t = gym.sessionTemplates.find(x => x.id === plan.templateId)!;
+    expect(targets).toEqual([...(t.ageBands.includes('3-5') ? ['young'] : []), ...(t.ageBands.length >= 3 && t.equipment.every(e => ['open floor space', 'mats'].includes(e)) ? ['none'] : []), 'same']);
+  });
+  it('LOW: a gated plan does not list equipment the coach has not confirmed under Have these ready', () => {
+    const r = studioPlan({ pack: gym, minutes: 45 });
+    expect(r.gated).toBe(true);
+    expect(r.plan!.materials).not.toContain('mats');
+    expect(r.plan!.materials).not.toContain('cones');
+    const open = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: ['open floor space', 'mats'] });
+    for (const m of open.plan!.materials) expect(!packEquipment(gym).includes(m) || ['open floor space', 'mats'].includes(m)).toBe(true);
   });
 });

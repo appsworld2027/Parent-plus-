@@ -5,14 +5,15 @@ import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
 import type { Activity, AgeBand, ExpertisePack } from '../curriculum';
 import { editStage, type SessionPlan } from '../teaching';
-import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, studioPlan, type Safety } from './studio';
+import { AGE_BANDS, ageLabel, packEquipment, PLAN_LENGTHS, reuseTargets, studioPlan, type Safety } from './studio';
 import { Alert, Btn, Card, Chip, Chips, Eyebrow, Field, H3, P, Screen, Small, Tag, Title } from './StudioParts';
 
-export type StudioBatch = { id: string; name: string; when?: string; pack?: ExpertisePack };
+// A batch may carry its own age group and equipment (asked once per batch); switching batch uses that batch's own.
+export type StudioBatch = { id: string; name: string; when?: string; pack?: ExpertisePack; ageBand?: AgeBand; equipment?: string[] };
 export type PlanStudioProps = {
   pack: ExpertisePack; batches: StudioBatch[]; batchId?: string; minutes?: number; ageBand?: AgeBand; equipment?: string[];
   idea?: Activity | null; saved?: boolean; continuity?: string;
-  onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan) => void; onBack?: () => void;
+  onUse: (plan: SessionPlan) => void; onSafety?: (s: Safety) => void; onReuse?: (plan: SessionPlan, batchIds: string[]) => void; onBack?: () => void;
 };
 type Edit = { index: number; title: string };
 
@@ -20,8 +21,9 @@ export function PlanStudio(props: PlanStudioProps) {
   const [batchId, setBatchId] = useState(props.batchId ?? props.batches[0]?.id);
   const [minutes, setMinutes] = useState(props.minutes ?? 60);
   const [another, setAnother] = useState(0);
-  const [ageBand, setAge] = useState<AgeBand | undefined>(props.ageBand);
-  const [equipment, setEquipment] = useState<string[]>(props.equipment ?? []);
+  const first = props.batches.find(b => b.id === (props.batchId ?? props.batches[0]?.id));
+  const [ageBand, setAge] = useState<AgeBand | undefined>(props.ageBand ?? first?.ageBand);
+  const [equipment, setEquipment] = useState<string[]>(props.equipment ?? first?.equipment ?? []);
   const [edits, setEdits] = useState<Edit[]>([]);
   const batch = props.batches.find(b => b.id === batchId);
   const pack = batch?.pack ?? props.pack;
@@ -35,6 +37,7 @@ export function PlanStudio(props: PlanStudioProps) {
   const setTitle = (index: number, title: string) => setEdits([...edits.filter(e => e.index !== index), { index, title }]);
   const shown = (i: number) => edits.find(e => e.index === i)?.title ?? plan?.stages[i].title ?? '';
   const eq = packEquipment(pack);
+  const reuse = plan ? reuseTargets(plan, pack, props.batches.filter(b => b.id !== batchId)) : [];
   const eyebrow = [pack.label, batch?.name, batch?.when].filter(Boolean).join(' · ').toUpperCase();
 
   return <Screen title="Your suggested session" onBack={props.onBack}>
@@ -42,7 +45,7 @@ export function PlanStudio(props: PlanStudioProps) {
       <Eyebrow dark>{eyebrow}</Eyebrow>
       {plan ? <><Title dark>{plan.title}</Title><P dark>{plan.minutes} minutes · {plan.objective}</P></> : <P dark>{minutes} minutes</P>}
     </Card>
-    {props.batches.length > 1 && <Chips label="For batch">{props.batches.map(b => <Chip key={b.id} label={b.name} on={b.id === batchId} onPress={() => { setBatchId(b.id); reset(); }} />)}</Chips>}
+    {props.batches.length > 1 && <Chips label="For batch">{props.batches.map(b => <Chip key={b.id} label={b.name} on={b.id === batchId} onPress={() => { setBatchId(b.id); setAge(b.ageBand); setEquipment(b.equipment ?? []); reset(); }} />)}</Chips>}
     <Chips label="Class length">{PLAN_LENGTHS.map(m => <Chip key={m} label={String(m)} a11y={`${m} minutes`} on={m === minutes} onPress={() => { setMinutes(m); reset(); }} />)}</Chips>
     {pack.physical && <Card warn={gated}>
       {gated ? <><H3>Specific exercises after two details</H3>
@@ -68,6 +71,6 @@ export function PlanStudio(props: PlanStudioProps) {
     {pack.physical && <P muted>Confirm abilities and supervision before using this plan.</P>}
     <Btn label={props.saved && base.usable ? 'Saved to your next class ✓' : gated ? 'Add age and equipment to use this plan' : 'Use this plan'} disabled={!base.usable || !plan} onPress={() => { if (plan && base.usable) props.onUse(plan); }} />
     <Btn label="Another idea" kind="secondary" onPress={() => { setAnother(another + 1); reset(); }} />
-    {props.batches.length > 1 && props.onReuse && base.usable && plan && <Btn label="Reuse for my other batches" kind="quiet" onPress={() => props.onReuse!(plan!)} />}
+    {props.onReuse && base.usable && plan && reuse.length > 0 && <Btn label="Reuse for my other batches" kind="quiet" onPress={() => props.onReuse!(plan!, reuse)} />}
   </Screen>;
 }

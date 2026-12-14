@@ -2,16 +2,17 @@
 // and the parent summary (13.10) come from the host through src/teachingpath/bridge.ts. UI state only.
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import type { ExpertisePack } from '../curriculum';
+import type { AgeBand, ExpertisePack } from '../curriculum';
 import { editRoadmap, type MonthRoadmap, type RoadmapEdit, type SessionPlan } from '../teaching';
 import { roadmapRowPlan, roadmapSessionCount } from './studio';
 import { Alert, Btn, Card, Chip, Eyebrow, Field, H3, P, Screen, Small, Title } from './StudioParts';
 
 export type RoadmapStudioProps = {
-  pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string;
+  pack: ExpertisePack; roadmap: MonthRoadmap; batchName: string; ageBand?: AgeBand; equipment?: string[];
   approvedThemes?: string[] | null; approving?: boolean; error?: string;
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
+export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
 export const REMOVED_PLAN = 'This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.';
 
 export function RoadmapStudio(props: RoadmapStudioProps) {
@@ -27,8 +28,8 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
     catch (e) { setErrors({ ...errors, [week]: e instanceof Error ? e.message : 'This theme cannot be used.' }); }
   };
   const open = (sessionId: string) => {
-    const r = roadmapRowPlan(roadmap, sessionId, props.pack);
-    if (r.kind === 'plan') { setNotice(''); props.onOpenPlan(r.plan); } else setNotice(REMOVED_PLAN);
+    const r = roadmapRowPlan(roadmap, sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment });
+    if (r.kind === 'plan') { setNotice(''); props.onOpenPlan(r.plan); } else setNotice(r.kind === 'unsafe' ? UNSAFE_PLAN : REMOVED_PLAN);
   };
   const themes = roadmap.weeks.map(w => w.theme);
   const approved = props.approvedThemes ?? null;

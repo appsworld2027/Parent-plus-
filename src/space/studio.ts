@@ -58,6 +58,9 @@ export function studioPlan(input: StudioPlanInput): StudioPlan {
     if (!safe.length) return { plan: null, gated, usable: false, blockedReason: NO_SAFE_PLAN, ...(idea ? { ideaError: IDEA_MISFIT } : {}) };
     const n = Math.trunc(rest.another ?? 0) || 0;
     plan = buildPlan({ ...common, templateId: safe[((n % safe.length) + safe.length) % safe.length].id });
+    // "Have these ready" names only equipment the coach confirmed; other materials (paper, music) stay.
+    const kit = packEquipment(pack), mine = input.equipment ?? [];
+    plan = { ...plan, materials: plan.materials.filter(m => !kit.includes(m) || mine.includes(m)) };
   }
   const usable = !gated;
   if (!idea) return { plan, gated, usable };
@@ -77,13 +80,23 @@ export const studioIdea = (i: StudioIdeaInput): Activity | null =>
 
 // 13.05: a roadmap row opens its plan. planForRoadmapSession throws when the row's template is no longer in the pack
 // (a newer curriculum version removed it); the screen gets "removed" instead of a crash.
-export type RoadmapRowResult = { kind: 'plan'; plan: SessionPlan } | { kind: 'missing' } | { kind: 'removed'; templateId: string };
-export function roadmapRowPlan(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack): RoadmapRowResult {
+// A physical row whose plan does not fit the group's age and equipment is "unsafe" (QA-452): never opened from the roadmap.
+export type RoadmapRowResult = { kind: 'plan'; plan: SessionPlan } | { kind: 'missing' } | { kind: 'removed'; templateId: string } | { kind: 'unsafe'; templateId: string };
+export function roadmapRowPlan(roadmap: MonthRoadmap, sessionId: string, pack: ExpertisePack, safety: Safety = {}): RoadmapRowResult {
   const row = roadmap.weeks.flatMap(w => w.sessions).find(s => s.sessionId === sessionId);
   if (!row) return { kind: 'missing' };
-  if (!pack.sessionTemplates.some(t => t.id === row.templateId)) return { kind: 'removed', templateId: row.templateId };
+  const t = pack.sessionTemplates.find(x => x.id === row.templateId);
+  if (!t) return { kind: 'removed', templateId: row.templateId };
+  if (!fitsSafety(pack, safety, t)) return { kind: 'unsafe', templateId: row.templateId };
   const plan = planForRoadmapSession(roadmap, sessionId, pack);
   return plan ? { kind: 'plan', plan } : { kind: 'missing' };
+}
+// "Reuse for my other batches": only batches teaching the same pack whose own age and equipment fit the plan.
+export type ReuseTarget = Safety & { id: string; pack?: ExpertisePack };
+export function reuseTargets(plan: SessionPlan, pack: ExpertisePack, targets: ReuseTarget[]): string[] {
+  const t = pack.sessionTemplates.find(x => x.id === plan.templateId);
+  if (!t) return [];
+  return targets.filter(x => (x.pack ?? pack).code === plan.pack && fitsSafety(pack, x, t)).map(x => x.id);
 }
 export const roadmapSessionCount = (r: MonthRoadmap) => r.weeks.reduce((n, w) => n + w.sessions.length, 0);
 

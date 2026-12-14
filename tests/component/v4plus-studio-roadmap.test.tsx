@@ -115,3 +115,18 @@ describe('13.08 approve and 13.10 what parents see', () => {
     expect(host.querySelector('[role=alert]')!.textContent).toBe('Could not share with parents yet.');
   });
 });
+
+describe('QA-452 round 2: a gymnastics roadmap never opens an unsafe plan', () => {
+  it('a 3–5 group does not get the 6+ strength circuit from a roadmap row; the reason is shown', async () => {
+    const gym = getPack('gymnastics');
+    const gr = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '3-5' });
+    const row = gr.weeks.flatMap(w => w.sessions).find(r => r.templateId === 'gy-strength')!;
+    const onOpenPlan = vi.fn();
+    await render(<RoadmapStudio pack={gym} roadmap={gr} batchName="Tumble Tots" ageBand="3-5" equipment={['open floor space', 'mats']} onApprove={vi.fn()} onOpenPlan={onOpenPlan} />);
+    await click(`Open plan for ${row.label}`);
+    expect(onOpenPlan).not.toHaveBeenCalled();
+    const alert = host.querySelector('[role=alert]')!.textContent;
+    expect(alert).toBe('This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.');
+  });
+});
+

@@ -145,3 +145,22 @@ describe('QA-452 safety re-checks in the plan studio', () => {
   });
 });
 
+describe('QA-452 round 2 (LOW): batch switch and reuse', () => {
+  it("switching batch uses that batch's own age and equipment, not the previous batch's", async () => {
+    const two = [{ id: 'g1', name: 'Tumble Tots', ageBand: '6-8' as const, equipment: ['open floor space', 'mats'] }, { id: 'g2', name: 'Little Movers' }];
+    await render(<PlanStudio pack={gym} batches={two} minutes={45} onUse={vi.fn()} />);
+    expect(text()).toContain('Your group and equipment');
+    await click('Little Movers');
+    expect(text()).toContain('Specific exercises after two details');
+  });
+  it('Reuse for my other batches hands only the batches the plan is safe for', async () => {
+    const onReuse = vi.fn();
+    const three = [{ id: 'g1', name: 'Tumble Tots', ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] }, { id: 'g2', name: 'Little Movers' }, { id: 'g3', name: 'Big Movers', ageBand: '6-8' as const, equipment: ['open floor space', 'mats', 'cones'] }];
+    await render(<PlanStudio pack={gym} batches={three} minutes={45} onUse={vi.fn()} onReuse={onReuse} />);
+    await click('Reuse for my other batches');
+    const [, targets] = onReuse.mock.calls[0];
+    expect(targets).toContain('g3');
+    expect(targets).not.toContain('g1');
+  });
+});
+

@@ -2,9 +2,9 @@
 export { personalisedSpaceEnabled, spaceEnv } from './flag';
 export type { SpaceFlagInput } from './flag';
 export {
-  AGE_BANDS, ageLabel, baseEquipment, batchComparison, IDEA_MISFIT, ideaFits, isGated, NO_SAFE_PLAN, packEquipment, PLAN_LENGTHS, roadmapRowPlan, roadmapSessionCount,
+  AGE_BANDS, ageLabel, baseEquipment, batchComparison, IDEA_MISFIT, ideaFits, isGated, NO_SAFE_PLAN, packEquipment, PLAN_LENGTHS, reuseTargets, roadmapRowPlan, roadmapSessionCount,
   studioIdea, studioPlan, tryThisPack, weekdayBars,
 } from './studio';
-export type { BatchRow, DayBar, RoadmapRowResult, Safety, StudioIdeaInput, StudioPlan, StudioPlanInput } from './studio';
+export type { BatchRow, DayBar, ReuseTarget, RoadmapRowResult, Safety, StudioIdeaInput, StudioPlan, StudioPlanInput } from './studio';
 export { draftFromPersona } from './pageDraft';
 export type { PageDraft, PageDraftOptions, PageDraftValues } from './pageDraft';
