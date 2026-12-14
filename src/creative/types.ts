@@ -1,3 +1,4 @@
+import type { CoachPhoto } from './photo';
 // Module 22 Creative & Asset Engine: types (MODULE-CONTRACTS.md section 2, module 22; lane L9, W3.4–W3.6).
 // Assets are generated on the device from the PUBLISHED page snapshot only (section 5.2; D-V4P-08). The snapshot shape is
 // the structural minimum this engine reads; the Public Profile engine (module 21) maps its published snapshot onto it.
@@ -20,6 +21,7 @@ export type AssetSnapshot = {
   roadmapThemes?: string[];  // APPROVED roadmap themes only (brochure 9.05); absent until the coach approves
   bring?: string;            // what to bring, as published (welcome kit 9.06)
   howClassesRun?: string[];  // published class stages, e.g. ['Warm-up', 'Demo', 'Practice'] (welcome kit 9.06)
+  photo?: CoachPhoto | null;  // the coach's own photo (D-V4P-13): card, picture, poster, brochure only; needs noChildren === true
 };
 
 export const ASSET_KINDS = ['card', 'dp', 'group', 'welcome', 'poster', 'status'] as const;
@@ -38,7 +40,7 @@ export type RenderedAsset = { kind: AssetKind; svg: string; width: number; heigh
 
 // Brochure fields the coach may edit before export (9.05). They pass the same guard as published text.
 export type BrochureEdits = { headline?: string; intro?: string; closing?: string };
-export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_link' } | { ok: false; reason: 'no_roster' } | { ok: false; reason: 'bad_theme' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot | keyof BrochureEdits };
+export type RenderFailure = { ok: false; reason: 'not_published' } | { ok: false; reason: 'missing_name' } | { ok: false; reason: 'unsafe_link' } | { ok: false; reason: 'no_roster' } | { ok: false; reason: 'bad_theme' } | { ok: false; reason: 'photo_unconfirmed' } | { ok: false; reason: 'photo_invalid' } | { ok: false; reason: 'unsafe_text'; field: keyof AssetSnapshot | keyof BrochureEdits };
 export type PdfResult = { ok: true; pdf: Uint8Array; pages: number; texts: PlacedText[] } | RenderFailure;
 export type RenderResult = { ok: true; asset: RenderedAsset } | RenderFailure;
 

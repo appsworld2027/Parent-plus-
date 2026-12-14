@@ -17,7 +17,7 @@ import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curricu
 import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { V4_THEME } from '../../src/identity';
-import { ASSET_KINDS, brochurePdf, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
+import { ASSET_KINDS, brochurePdf, preparePhoto, qrMatrix, qrPng, renderAsset, welcomeKitPdf } from '../../src/creative';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
 import { learnerTokens, validatePublic } from '../../src/coachpage/validate';
@@ -30,7 +30,7 @@ import { batchComparison, draftFromPersona, roadmapRowPlan, studioIdea, studioPl
 import { approveRoadmapPath, programmeSummary } from '../../src/teachingpath/bridge';
 import { emptyPath } from '../../src/teachingpath/path';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
-import { CTX, publishedSnap } from './creative-fixtures';
+import { CTX, jpegWithExif, publishedSnap } from './creative-fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
 export const ENGINE_BUDGET_MS = 50;
@@ -120,6 +120,9 @@ const cases: [string, () => unknown][] = [
   // W3.6 (lane L9): brochure PDF (2 pages, 12 themes, QR drawn as rectangles) and the welcome kit PDF.
   ['creative: brochure PDF (2 pages)', () => brochurePdf(publishedSnap({ roadmapThemes: Array.from({ length: 12 }, (_, i) => `Theme ${i + 1}`) }), V4_THEME, CTX)],
   ['creative: welcome kit PDF', () => welcomeKitPdf(publishedSnap({ bring: 'A sketchbook', howClassesRun: ['Warm-up', 'Practice'] }), V4_THEME, CTX)],
+  // v4plus/w3-creative-3 (lane L9): the coach photo (D-V4P-13): strip, then card + picture + poster + brochure with the photo.
+  ['creative: coach photo on card, DP, poster and brochure', () => { const p = preparePhoto(jpegWithExif()); const photo = p.ok ? { ...p.photo, noChildren: true } : null;
+    return [...(['card', 'dp', 'poster'] as const).map(k => renderAsset(k, publishedSnap({ photo }), V4_THEME, CTX)), brochurePdf(publishedSnap({ photo }), V4_THEME, CTX)]; }],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

@@ -423,13 +423,15 @@ isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean  
 TEMPLATES, templateFor(kind), ASSET_KINDS                                          // 16.05 template library
 qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
 encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
-// UI entry src/creative/ui.ts (React): AssetStudio (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
+// Coach photo (D-V4P-13, w3-creative-3): preparePhoto(bytes): { ok: true; photo: { bytes, mime, ext, width, height } } | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' }
+//   (EXIF/GPS/XMP stripped); photoPath(uid, photo) → '<uid>/coach-photo.<ext>' | null; AssetSnapshot.photo = { ...photo, noChildren } → card, DP, poster, brochure (JPEG).
+// UI entry src/creative/ui.ts (React): AssetStudio and CoachPhotoPicker (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
 // Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
 //   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").
 // TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
 ```
 4. **Consumers**: Sharing (23), studios (`src/space`).
-5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `helvetica.ts`, `theme.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related: `src/coachpage/validate.ts` (`validatePublic`, `learnerTokens`, `crossFieldContact`, the shared W3.0 validator, reused by `guard.ts`), `src/coachpage/page.ts` `shareMessage`.
+5. **Code**: `src/creative/` (`types.ts`, `qr.ts`, `png.ts`, `pdf.ts`, `photo.ts`, `helvetica.ts`, `theme.ts`, `guard.ts`, `layout.ts`, `assets.ts`, `index.ts`, `AssetStudio.tsx`, `CoachPhotoPicker.tsx`, `ui.ts`). Libraries: `qrcode` (MIT, encoding only). Related: `src/coachpage/validate.ts` (`validatePublic`, `learnerTokens`, `crossFieldContact`, the shared W3.0 validator, reused by `guard.ts`), `src/coachpage/page.ts` `shareMessage`.
 6. **Test alone**: `tests/v4plus/creative-assets.test.ts` (sizes, no child name, no count, circle-safe DP, contrast >= 4.5:1 on every theme, guards on every string, staleness), `tests/v4plus/creative-qr.test.ts` (decode round trip with `jsqr`, quiet zone, branded contrast), `tests/v4plus/creative-png.test.ts` (PNG round trip), `tests/v4plus/creative-pdf.test.ts` (PDF structure and xref, A4, page count, text, guard on edits), `tests/component/v4plus-creative-studio.test.tsx` (studio, flag off, empty state, Update available).
 7. **Requirements · wave**: 9.01–9.08, 9.11, 9.14, 16.05, 16.06, 16.08 · W3.
 

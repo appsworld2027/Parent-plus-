@@ -1,0 +1,94 @@
+// @vitest-environment happy-dom
+// Coach photo upload (D-V4P-13, founder 14 Dec: the coach's own photo is allowed on public assets, children's never; the
+// "no children in this photo" confirmation is required; illustrations stay the default). #488 owns the storage call
+// (setPagePhoto(path, noChildren), bucket coach-photos); this UI is lane L9's. Behind personalisedSpace. Fictional data only.
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { V4_THEME } from '../../src/identity';
+import { CoachPhotoPicker } from '../../src/creative/ui';
+import { has, jpegWithExif } from '../v4plus/creative-fixtures';
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+let host: HTMLDivElement, root: Root;
+beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
+afterEach(() => { act(() => root.unmount()); host.remove(); });
+const UID = '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e';
+const text = () => host.textContent ?? '';
+const el = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLElement | null;
+const press = async (label: string) => { const e = el(label); expect(e, label).not.toBeNull(); await act(async () => { e!.click(); }); };
+const mount = (props: Partial<React.ComponentProps<typeof CoachPhotoPicker>> = {}) => {
+  const p = { enabled: true, userId: UID, hasPhoto: false, theme: V4_THEME,
+    pickFile: vi.fn(async () => jpegWithExif()), savePhoto: vi.fn(async () => ({ ok: true as const })), removePhoto: vi.fn(async () => ({ ok: true as const })), ...props };
+  act(() => root.render(<CoachPhotoPicker {...p} />));
+  return p;
+};
+
+describe('CoachPhotoPicker (D-V4P-13)', () => {
+  it('renders nothing when the personalisedSpace flag is off', () => {
+    mount({ enabled: false });
+    expect(host.innerHTML).toBe('');
+  });
+  it('explains the rule: your own photo only, never children; illustrations stay until you add one', () => {
+    mount();
+    expect(text()).toContain('Your photo (optional)');
+    expect(text()).toContain('Only a photo of you. Never a photo with children in it.');
+    expect(text()).toContain('Your images use illustrations until you add a photo.');
+  });
+  it('saving needs a chosen photo AND the "no children in this photo" confirmation', async () => {
+    const p = mount();
+    expect(el('Save photo')?.getAttribute('aria-disabled')).toBe('true');
+    await press('Choose photo');
+    expect(el('Save photo')?.getAttribute('aria-disabled')).toBe('true');
+    await press('Save photo');
+    expect(p.savePhoto).not.toHaveBeenCalled();
+    const box = el('There are no children in this photo');
+    expect(box?.getAttribute('role')).toBe('checkbox');
+    expect(box?.getAttribute('aria-checked')).toBe('false');
+    await press('There are no children in this photo');
+    expect(el('There are no children in this photo')?.getAttribute('aria-checked')).toBe('true');
+    await press('Save photo');
+    expect(p.savePhoto).toHaveBeenCalledTimes(1);
+    const [path, bytes, mime, noChildren] = (p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [string, Uint8Array, string, boolean];
+    expect(path).toBe(`${UID}/coach-photo.jpg`);
+    expect(mime).toBe('image/jpeg');
+    expect(noChildren).toBe(true);
+    expect(has(bytes, 'Exif') || has(bytes, 'GPS')).toBe(false); // metadata stripped before upload
+    expect(text()).toContain('Your photo is saved. It shows on your card, WhatsApp picture, poster and brochure.');
+  });
+  it('choosing another photo clears the confirmation (each photo is confirmed on its own)', async () => {
+    mount();
+    await press('Choose photo');
+    await press('There are no children in this photo');
+    await press('Choose photo');
+    expect(el('There are no children in this photo')?.getAttribute('aria-checked')).toBe('false');
+  });
+  it('an unsupported or too-large file shows a plain message and nothing is saved', async () => {
+    const p = mount({ pickFile: vi.fn(async () => Uint8Array.from([71, 73, 70, 56, 57, 97])) });
+    await press('Choose photo');
+    expect(text()).toContain('Choose a JPEG, PNG or WebP photo.');
+    const big = new Uint8Array(5 * 1024 * 1024 + 1); big.set(jpegWithExif());
+    const q = mount({ pickFile: vi.fn(async () => big) });
+    await press('Choose photo');
+    expect(text()).toContain('This photo is larger than 5 MB. Choose a smaller one.');
+    expect(p.savePhoto).not.toHaveBeenCalled(); expect(q.savePhoto).not.toHaveBeenCalled();
+  });
+  it('a save the server refuses shows its reason and keeps the photo unsaved', async () => {
+    mount({ savePhoto: vi.fn(async () => ({ ok: false as const, message: 'Please confirm there are no children in the photo.' })) });
+    await press('Choose photo');
+    await press('There are no children in this photo');
+    await press('Save photo');
+    expect(text()).toContain('Please confirm there are no children in the photo.');
+    expect(text()).not.toContain('Your photo is saved');
+  });
+  it('a saved photo can be removed; the images go back to illustrations', async () => {
+    const p = mount({ hasPhoto: true });
+    await press('Remove photo');
+    expect(p.removePhoto).toHaveBeenCalledTimes(1);
+    expect(text()).toContain('Photo removed. Your images use illustrations again.');
+  });
+  it('buttons are 44 px targets with labels', () => {
+    mount({ hasPhoto: true });
+    for (const l of ['Choose photo', 'Save photo', 'Remove photo', 'There are no children in this photo']) expect(el(l), l).not.toBeNull();
+  });
+});

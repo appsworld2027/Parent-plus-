@@ -4,8 +4,8 @@
 // Contract test: imports only src/creative/index.ts. Fictional data only.
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
-import { brochurePdf, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, type PdfResult } from '../../src/creative';
-import { CTX, publishedSnap } from './creative-fixtures';
+import { brochurePdf, encodePng, preparePhoto, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, type CoachPhoto, type PdfResult } from '../../src/creative';
+import { CTX, has, jpegWithExif, publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
 const latin1 = (b: Uint8Array) => Array.from(b, c => String.fromCharCode(c)).join('');
@@ -168,5 +168,27 @@ describe('QA #467 M2 (round 2): no fee wording anywhere in the welcome kit', () 
   });
   it('9.06 ordinary times, ages and amounts of materials still pass', () => {
     expect(welcomeKitPdf(publishedSnap({ timings: ['Mon, Wed, Fri · 4:00 PM', 'Sat · 10:30 AM'], bring: 'A sketchbook, 2 pencils and an eraser', howClassesRun: ['Warm-up 5 min', 'Practice'] }), V4_THEME, CTX).ok).toBe(true);
+  });
+});
+
+describe('D-V4P-13 the coach photo in the brochure (9.05)', () => {
+  const photoOf = (bytes: Uint8Array, noChildren = true): CoachPhoto => { const r = preparePhoto(bytes); if (!r.ok) throw new Error('prepare'); return { ...r.photo, noChildren }; };
+  it('9.05 a confirmed JPEG photo is embedded on page 1 as a JPEG image, without EXIF, and the file stays valid', () => {
+    const r = okPdf(brochurePdf(publishedSnap({ photo: photoOf(jpegWithExif()) }), V4_THEME, CTX));
+    const s = checkStructure(r.pdf, 2);
+    expect(s).toMatch(/\/Type \/XObject \/Subtype \/Image \/Width 160 \/Height 120 \/ColorSpace \/DeviceRGB \/BitsPerComponent 8 \/Filter \/DCTDecode/);
+    expect(s).toMatch(/\/XObject << \/Im1 \d+ 0 R >>/);
+    expect(s).toMatch(/\/Im1 Do/);
+    for (const x of ['Exif', 'GPS', 'PhoneCo', 'secret']) expect(has(r.pdf, x), x).toBe(false);
+  });
+  it('9.05 a PNG or WebP photo leaves the brochure on illustrations (JPEG only in PDFs for now)', () => {
+    const png = encodePng(2, 2, new Uint8Array(16).fill(200));
+    const s = latin1(okPdf(brochurePdf(publishedSnap({ photo: photoOf(png) }), V4_THEME, CTX)).pdf);
+    expect(s).not.toMatch(/\/Subtype \/Image/);
+  });
+  it('9.05 / 9.06 without the "no children in this photo" confirmation nothing is made; the kit never shows a photo', () => {
+    expect(brochurePdf(publishedSnap({ photo: photoOf(jpegWithExif(), false) }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'photo_unconfirmed' });
+    const kit = latin1(okPdf(welcomeKitPdf(publishedSnap({ photo: photoOf(jpegWithExif()) }), V4_THEME, CTX)).pdf);
+    expect(kit).not.toMatch(/\/Subtype \/Image/);
   });
 });
