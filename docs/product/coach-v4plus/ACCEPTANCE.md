@@ -77,8 +77,60 @@ In: W0 review follow-ups; planner (11.02–11.09, 11.11), Try This (12.01, 12.03
 | V4P-W1-39 | BatchCreated, SessionTaught, PagePublished, PersonaChanged | emitted | typed delivery, unsubscribe works, a throwing listener never blocks others, unknown events refused | experience-events.test.ts |
 | V4P-W1-40 | env on/off, coach preference, nothing | flag read | env wins, then preference, default and anything unexpected off | space-flag.test.ts |
 
+## Acceptance criteria (W2, lane L1 Today UI: W2.1, W2.2, W2.3, W2.12, Today side of W2.14)
+Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separately approved**. Branch `v4plus/w2-today-ui`. Visible only with the `personalisedSpace` flag on (default off); with it off Today is exactly V4.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L1-01 | each launch pack × neutral/female/male | avatar drawn | original vector layers only (no photo, no image); default "Not set (neutral)"; unknown style drawn neutral; the prop comes from the pack (2.02, 2.03) | avatars.test.ts, v4plus-today-avatar.test.tsx |
+| V4P-W2-L1-02 | the same coach with each avatar style | theme and Today composed | identical theme, hero and cards; only the hair layer differs (presentation never changes theme or content) | avatars.test.ts |
+| V4P-W2-L1-03 | an artwork key `<pack>/<slot>`, an unknown pack or prop | illustration drawn | hero → avatar with the pack prop; other slots → pack activity art; unknown → general star (2.06) | avatars.test.ts, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-04 | Ananya after her first batch | Today shown | "Hi Ananya. Your classes are ready.", a pack headline, her avatar, small Coach Plus wordmark, peach accent; Neha lavender (2.01, 2.04, 3.03) | v4plus-today-hero.test.tsx |
+| V4P-W2-L1-05 | a next class / none | Today shown | "Your next class", day · time · batch, plan title, "Peek at your plan" / "Add your class days to see your next plan" (3.04) | v4plus-today-hero.test.tsx |
+| V4P-W2-L1-06 | Try This, roadmap, page, glance, observations | Today shown | "TRY THIS TODAY · N MIN" with "Not now"; "A month of … awaits"; "Your own page"; "A little look at your coaching world"; at most two observations (3.05–3.07, 3.09) | v4plus-today-hero.test.tsx |
+| V4P-W2-L1-07 | unmarked attendance, held updates, overdue fees | Today shown | urgent rows above the hero in that order; taps go to the V4 screen for that work (3.14) | v4plus-today-hero.test.tsx, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-08 | the 13 stages of MODULE-CONTRACTS section 6 | feed composed | the matrix order and stage heroes (welcome, students only, pack, class time, class complete, welcome back); differences in D-V4P-L1-01/02 | lifecycle-matrix.test.ts |
+| V4P-W2-L1-09 | the 5 coach types | feed composed | home tutor: travel after next class; owner: academy team card; academy coach: no page card; part-time: next class plus at most 4 cards, "Fits around your week."; declared types only, never inferred | lifecycle-matrix.test.ts |
+| V4P-W2-L1-10 | first class taught 55/56 days ago; 13/14 days unused | lifecycle read | active/established; not returning/returning | lifecycle-matrix.test.ts |
+| V4P-W2-L1-11 | flag off; flag on; load fails | Today opened | nothing loaded or drawn; the personalised Today above the V4 tiles; nothing drawn (fail closed) | v4plus-today-mount.test.tsx |
+| V4P-W2-L1-12 | every button on the personalised Today | rendered | labelled, at least 44 px high; unknown card types never rendered | v4plus-today-hero.test.tsx |
+
+## Acceptance criteria (W2, lane L4: contracts and integrity; W2.11, W2.13, W2.16)
+Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separately approved**. Engines and tests only; nothing visible to coaches.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-L4-01 | a discipline only, or with age band, level, minutes, per week | `resolveCurriculum` | pack, `curriculumVersion`, objectives, progression, weekly sequence of real template ids, vocabulary, programme text; `missing` names each absent input; same input → same result; unknown discipline → general | contracts/curriculum.contract.test.ts |
+| V4P-W2-L4-02 | RosterChanged, RoadmapApproved, PlanApproved, FeedbackApproved, CurriculumUpdateAccepted | emitted | ids and version numbers only; a throwing listener never blocks others | contracts/experience.contract.test.ts |
+| V4P-W2-L4-03 | a roadmap built on pack version 1 | the pack improves to version 2 and the coach edits the roadmap | the roadmap keeps version 1 (never changed silently) | contracts/teaching.contract.test.ts |
+| V4P-W2-L4-04 | a first saved batch | Pipeline A (`runFirstValue`) runs | celebration first and `celebratedAt` returned once (3.01); plan, Try This, glance, observations, page draft with no further input (3.02); BatchCreated emitted once | pipeline-first-value.test.ts |
+| V4P-W2-L4-05 | page draft fails, a listener throws, the time zone is broken, or the context fails | Pipeline A runs | never throws; failures listed in `degraded`; Today still renders (feed null only when the context fails) | pipeline-first-value.test.ts |
+| V4P-W2-L4-06 | the same input | Pipeline A runs twice | the same result; the page draft reports "exists", not a duplicate | pipeline-first-value.test.ts |
+| V4P-W2-L4-07 | a new `src/` folder in neither list, a V4 file importing a V4+ private file (double quotes or `import()`), a V4+ `*.tsx` or UI entry (`experience/ui.ts`, `identity/avatars/index.tsx`) importing the Supabase client | boundary test | it fails, naming the file | module-boundaries.test.ts |
+| V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
+| V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
+| V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
+
+# Wave W2 — lane L3: persona store, settings, saved ideas, session plans (W2.5, W2.6, W2.14)
+Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w2-persona-data`. Screen ships behind the `personalisedSpace` flag (default off). Database candidates 1800 (edited), 1810, 1820 are NOT APPLIED to `parentplus-dev`.
+
+| ID | Criterion | Requirement | Test |
+|---|---|---|---|
+| V4P-W2-L3-01 | `coach_persona` stores only what the coach edited; derived values are recomputed; a null resets to suggested; other prefs keys survive | 16.01, 1.10 | coach-persona-db.test.ts, persona-service.test.ts |
+| V4P-W2-L3-02 | The five coach types are stored as declared `prefs.coachType`, read by `declaredCoachType()`; unknown values refused by the database and ignored by the reader; never inferred | 1.05 (W2.14) | persona.test.ts, coach-persona-db.test.ts |
+| V4P-W2-L3-03 | Settings "Make it yours" lists name, subject, coach type, avatar, theme and language with where each came from; "Change" for the name; "Reset to suggested" only on changed values | 1.10 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-04 | Avatar presentation (female, male, neutral; never inferred) and prop are previewed before saving; avatar never changes the theme | 2.08 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-05 | A theme preview changes only what is shown until "Save my look"; Cancel restores; "Return to original V4 look" is stored and undoable | 2.10 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-06 | "Not now" 7 days, "Show fewer like this" 30 days survive a reload; class work cannot be hidden; a failed save keeps the card | 3.13 | experience-dismissals-db.test.ts |
+| V4P-W2-L3-07 | Approving saves the plan to that class session, versioned; only a class the coach can see, in the same batch | 11.10 | session-plans-db.test.ts |
+| V4P-W2-L3-08 | Only an approved plan of the same pack is reused on another batch; the copy is a draft with its source recorded | 11.11 | session-plans-db.test.ts |
+| V4P-W2-L3-09 | "My ideas" lists saved ideas newest first, 25 a page; useful and tried keep an idea saved, not relevant removes it | 12.06, 12.08 | saved-items-db.test.ts |
+| V4P-W2-L3-10 | Owner-only: another coach cannot read or write any of these rows; anon has no access; failures return a message, never a crash | 16.01, A8 | all four `*-db` tests |
+| V4P-W2-L3-11 | Flag off: the settings screen renders nothing (V4 unchanged); labelled controls of at least 44 px; chip selection exposed as `aria-pressed`; "Loading your look…" while reading when the env flag is on | W2.5 | v4plus-persona-settings.test.tsx |
+| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
+
+Not in this lane: the screens that call the saved-ideas, session-plan and dismissal services (Try This, plan studio, Today cards: lanes L1 and L2); the `coachModel` mapping and Today differences per coach type (L1); the entry link to "Make it yours" from Profile or Today. Decisions D-V4P-L3-01 to 04 in [05-DECISIONS.md](05-DECISIONS.md).
 
 ## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.

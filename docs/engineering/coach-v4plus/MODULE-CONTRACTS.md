@@ -169,10 +169,10 @@ getPack(code: PackCode): ExpertisePack                      // unknown → gener
 classifyExpertise(text: string): Classification             // { code, specialisation?, score }
 packGuardErrors(pack: ExpertisePack): string[]; textGuardError(text: string): string | null
 PACKS: Record<PackCode, ExpertisePack>; LAUNCH_PACKS: PackCode[]
-// New (W2.11): the founder's input/output contract
+// Exists (W2.11, src/curriculum/resolve.ts, exported from index.ts): the founder's input/output contract
 type CurriculumRequest = { discipline: PackCode; specialisation?: string; ageBand?: AgeBand; level?: Level; minutes?: number; perWeek?: number };
 type CurriculumResult = {
-  pack: PackCode; curriculumVersion: number; title: string;
+  pack: PackCode; curriculumVersion: number; variantId: string; title: string;   // variantId = the roadmap variant chosen
   objectives: string[]; progression: string[];               // skill progression, easy to hard
   sequence: { week: number; theme: string; templateIds: string[] }[];   // recommended sequence (roadmap variant)
   vocabulary: string[];                                      // observation dimensions (14.01)
@@ -301,14 +301,18 @@ feedbackChips(pack: ExpertisePack, approvedPlan?: SessionPlan): string[]   // pl
 ```ts
 // Exists (src/experience/index.ts)
 buildContext(input: ContextInput): CoachContext
-// ContextInput = { coachId, persona, now, timezone, batches, sessions, holidays, studentCount, behaviour, operational, page: 'none'|'draft'|'shared' }
+// ContextInput = { coachId, persona, now, timezone, batches, sessions, holidays, studentCount, behaviour, operational, page: 'none'|'draft'|'shared',
+//   declaredCoachType?: unknown }   // W2.14 adapter input (coach_persona.prefs.coachType) until src/persona exposes it (L3)
 lifecycleOf({ sessions, now, lastSeenAt? }): 'new' | 'active' | 'established' | 'returning'
+// W2.12/W2.14 (L1, 14 Dec): CoachContext also carries optional coachVariant, classNow, endedToday
+coachVariantOf(persona, declared): CoachVariant   // src/experience/context.ts; 'independent' | 'home_tutor' | 'part_time' | 'academy_owner' | 'academy_coach'
+// home_tutor and part_time only as declared variants of independent; academy types from the membership; anything else → derived type
 // New (W2.6): a loader that gathers ContextInput from services and records which sources failed in ctx.degraded
 loadContextInput(clients: Clients, coachId: string, now: Date): Promise<ContextInput>
 ```
 4. **Consumers**: Recommendation (18), Experience Composer (19), Journey Orchestrator (20).
 5. **Code**: `src/experience/context.ts`, `src/experience/types.ts`.
-6. **Test alone**: `tests/v4plus/today-discovery.test.ts`; New `experience.contract.test.ts` (same input → same context; a failing source adds to `degraded`, never throws).
+6. **Test alone**: `tests/v4plus/today-discovery.test.ts`; `tests/v4plus/lifecycle-matrix.test.ts` (coach types, lifecycle 55/56 and 13/14-day edges); New `experience.contract.test.ts` (same input → same context; a failing source adds to `degraded`, never throws).
 7. **Requirements · wave**: 3.11, 3.12, 1.08 (observed behaviour) · W1 (done), loader W2.
 
 #### 17. Theme & Persona Engine
@@ -319,12 +323,16 @@ loadContextInput(clients: Clients, coachId: string, now: Date): Promise<ContextI
 // Exists (src/identity/index.ts)
 themeFor(persona: { themeKey: AccentKey; avatar?: unknown } | null): CoachTheme; themePreview(saved, shown?): ThemePreview
 heroCopy(input: HeroInput): HeroCopy; illustrationKey(pack: PackCode, slot: IllustrationSlot): string; contrastRatio(a, b): number
-// New (W2.1): <Avatar style={AvatarStyle} prop={string} size={number} />  (src/identity/avatars/*.tsx)
+// W2.1 (L1, 14 Dec), UI entry src/identity/avatars (index.tsx; React) over pure src/identity/avatars/parts.ts:
+<Avatar style={unknown} prop={string} accent={string} size={number} skin?={SkinTone} plain?={boolean} />   // unknown style → neutral
+<ActivityArt prop={string} accent={string} size={number} plain?={boolean} />
+avatarArt({ style, prop, accent, skin? }): AvatarArt; activityArt({ prop, accent }); avatarPropFor(pack, prop?): string
+AVATAR_STYLES = ['neutral','female','male']; AVATAR_STYLE_LABELS.neutral = 'Not set (neutral)'; PROP_SHAPES (every launch-pack prop)
 // New (W2.2): <CoachThemeProvider theme={CoachTheme}> React context wrapper
 ```
 4. **Consumers**: Experience Composer (19), Public Profile (21), Creative & Asset (22), studios (`src/space`).
 5. **Code**: `src/identity/theme.ts`, `src/identity/copy.ts`, `src/ui/prototypeTheme.ts` (layer 1, V4).
-6. **Test alone**: `tests/v4plus/theme.test.ts` (WCAG AA contrast for every theme); New `tests/component/v4plus/avatar.test.tsx` (W2.1); New `identity.contract.test.ts`.
+6. **Test alone**: `tests/v4plus/theme.test.ts` (WCAG AA contrast for every theme); `tests/v4plus/avatars.test.ts` and `tests/component/v4plus-today-avatar.test.tsx` (W2.1; style changes only the hair layer, never theme or feed); New `identity.contract.test.ts`.
 7. **Requirements · wave**: 2.01–2.10, 1.09 · W1 (engine, done), W2 (avatars, provider, settings).
 
 #### 18. Recommendation Engine
@@ -347,14 +355,17 @@ dismissCard(behaviour: Behaviour, card: CardType, mode: 'not_now' | 'fewer', now
 3. **Interface**
 ```ts
 // Exists (src/experience/index.ts)
-composeFeed(ctx: CoachContext, registry?: CardDefinition[]): Feed   // Feed = { theme, hero, urgent: UrgentCard[], sections: ExperienceCard[], skipped }
+composeFeed(ctx: CoachContext, registry?: CardDefinition[]): Feed   // Feed = { theme, primary, hero, stage: StageHero, urgent: UrgentCard[], sections: ExperienceCard[], skipped }
+stageHero(ctx, urgent): StageHero   // kind: welcome | studentsOnly | default | classTime | classComplete | welcomeBack (W2.12)
 CARD_REGISTRY: CardDefinition[]; APPROVED_ACTIONS: readonly string[]
 type ExperienceCard = { id; type: CardType; version; priority; title; description?; artworkKey?; action?: ApprovedAction; contextRef?; expiresAt? }
-// New (W2.2): <TodayFeed feed={Feed} onAction={(a: ApprovedAction) => void} /> renders each CardType through a component registry
+// W2.2 (L1, 14 Dec), UI entry src/experience/ui.ts (React; index.ts stays React-free):
+<TodayFeed feed={Feed} onAction={(a: ApprovedAction) => void} onDismiss?={(t: CardType) => void} onUrgent?={(k: OperationalKind) => void} art?={ArtRenderer} plain?={boolean} />
+// CARD_VIEWS renders each registered CardType; any other type is dropped. ApprovedAction adds open:students, open:feedback.
 ```
-4. **Consumers**: `src/today/TodayTop.tsx` (mount behind the flag, W2.3), studios in `src/space`.
+4. **Consumers**: `src/today/TodayTop.tsx` (`PersonalSpaceTop`, mounted in `App.tsx` behind the flag, W2.3), studios in `src/space`.
 5. **Code**: `src/experience/{compose,registry,decide,types}.ts`.
-6. **Test alone**: `tests/v4plus/today-discovery.test.ts`; New `tests/component/v4plus/today-hero.test.tsx` (W2.2); lifecycle matrix test (section 6, W2.12).
+6. **Test alone**: `tests/v4plus/today-discovery.test.ts`; `tests/component/v4plus-today-hero.test.tsx` and `tests/component/v4plus-today-mount.test.tsx` (W2.2, W2.3); `tests/v4plus/lifecycle-matrix.test.ts` (section 6, W2.12).
 7. **Requirements · wave**: 3.01–3.14, 16.04 · W1 engine (done), W2 UI.
 
 #### 20. Journey Orchestrator
@@ -563,11 +574,11 @@ Today the event bus is in-app and typed (`src/experience/events.ts`): a listener
 | `SessionTaught` | `{ sessionId, batchId }` | Attendance (6) after a saved register | Context (lifecycle), Feedback (14, chips), Teaching (11, continuity) | Exists (type); emit W2 |
 | `PagePublished` | `{}` | Public Profile (21) | Creative (22, stale assets), Sharing (23), Context | Exists (type); emit W3 |
 | `PersonaChanged` | `{}` | Coach Profile (1), Theme (17) | Context, Composer (19), Creative (22, update available) | Exists (type); emit W2 |
-| `RosterChanged` | `{ batchId?: string }` | Student Management (5) | Public Profile (21, re-check published text against learner names), Context | New W2.11 |
-| `RoadmapApproved` | `{ batchId, curriculumVersion, pathVersion }` | Session Planning (11) | Parent Engagement (28), Creative (22, brochure themes), Public Profile (21) | New W2.11 |
-| `PlanApproved` | `{ sessionId, version }` | Session Planning (11) | Feedback (14), Context | New W2.11 |
-| `FeedbackApproved` | `{ observationId, studentId }` | Feedback (14) | Parent Relationships (9, in-app delivery), Progress (15) | New W2.11 (type), W4 (use) |
-| `CurriculumUpdateAccepted` | `{ batchId, from: number, to: number }` | Session Planning (11) | Parent Engagement (28), Creative (22) | New W2.11 |
+| `RosterChanged` | `{ batchId?: string }` | Student Management (5) | Public Profile (21, re-check published text against learner names), Context | Exists (type, W2.11); emit by producer |
+| `RoadmapApproved` | `{ batchId, curriculumVersion, pathVersion }` | Session Planning (11) | Parent Engagement (28), Creative (22, brochure themes), Public Profile (21) | Exists (type, W2.11); emit by producer |
+| `PlanApproved` | `{ sessionId, version }` | Session Planning (11) | Feedback (14), Context | Exists (type, W2.11); emit by producer |
+| `FeedbackApproved` | `{ observationId, studentId }` | Feedback (14) | Parent Relationships (9, in-app delivery), Progress (15) | Exists (type, W2.11); use W4 |
+| `CurriculumUpdateAccepted` | `{ batchId, from: number, to: number }` | Session Planning (11) | Parent Engagement (28), Creative (22) | Exists (type, W2.11); emit by producer |
 | `EnquiryReceived` | `{ requestId }` | Trial & Admissions (8) (server row; app learns on read) | Context (urgent card) | New W3 |
 | `SessionCancelled` | `{ sessionId, batchId }` | Scheduling (4) | Insights (24), Teaching (11) | Later |
 
@@ -618,7 +629,7 @@ The founder's internal structure, adapted to this repository. We keep `src/<modu
 5. Business rules never live in hooks or components; hooks load data and hold UI state only.
 6. Presentation components never query the database; they call a service through a hook.
 
-**What `tests/v4plus/module-boundaries.test.ts` actually enforces today** (read 13 Dec): rules 1–3 for a **hard-coded list** of nine folders (`curriculum`, `persona`, `insights`, `teaching`, `possibilities`, `faq`, `identity`, `experience`, `space`), and that `curriculum`, `persona`, `insights`, `teaching` exist with an `index.ts`. Gaps: a new V4+ folder outside that list is not checked; V4 files (for example `src/today/TodayTop.tsx`) importing a V4+ private file are not checked; only `from '...'` with single quotes is parsed (double quotes and `import()` are missed); rules 4–6 are not checked. BUILD-PLAN W2.13 extends it (any unlisted `src/` folder fails the test, V4 → V4+ imports checked, both quote styles and `import()`, rule 6 for `*.tsx`). Rules 4 and 5 stay review items (a test cannot tell a business rule from UI state).
+**What `tests/v4plus/module-boundaries.test.ts` enforces** (W2.13, 14 Dec, lane L4): every `src/` folder must be on its V4 list or its V4+ list (a new folder fails the test until it is listed); rule 1 for imports into a V4+ module from **any** `src/` file, V4 files included (`index.ts`, `types.ts`, or a registered UI entry: `experience/ui.ts`, `identity/avatars/index.tsx`, each for its own module only); rule 2 for V4+ non-UI, non-service files (UI entries exempt); rule 3; rule 6 (no Supabase client import in V4+ `*.tsx` or in a UI entry of any extension); `curriculum`, `persona`, `insights`, `teaching` exist with an `index.ts`. Imports are parsed in single and double quotes, `export … from`, side-effect `import '…'` and `import()`. A self-check in the same file proves the parser and resolver. Rules 4 and 5 stay review items (a test cannot tell a business rule from UI state).
 
 **Building blocks mapped to folders**
 | Building block (founder) | Role | Our concrete place |
@@ -627,7 +638,7 @@ The founder's internal structure, adapted to this repository. We keep `src/<modu
 | Wrappers | theme, permissions, error handling | `src/auth/AuthGate.tsx`, `src/ErrorBoundary.tsx`, `src/space` flag gate; `CoachThemeProvider` New W2 |
 | Services | module functions for other modules | `src/<module>/index.ts` exports (pure) and `service.ts` (data) |
 | APIs | capabilities across application boundaries | Supabase RPCs and RLS tables in `supabase/migrations`, `supabase/candidates`; Edge Functions in `supabase/functions` |
-| Pipelines | coordinate several modules | `src/experience/pipelines.ts` (New W2.11); V4 `src/quickstart/plan.ts` |
+| Pipelines | coordinate several modules | `src/experience/pipelines.ts` (`runFirstValue`, Pipeline A, W2.11); V4 `src/quickstart/plan.ts` |
 | Events | inform interested modules | `src/experience/events.ts` |
 | Repositories | access to a module's authoritative data | `service.ts` per module |
 | Adapters | external providers | Edge Functions (`voice-draft`), `src/outbound` |
@@ -718,7 +729,7 @@ Persona: Ananya (independent tutor, drawing, Playful). Lifecycle is what the pro
 | glance, schedule | a batch | facts from the real schedule (M4, M5) |
 | possibilities | after "new" or 3+ opened cards | optional growth, never before value (P7, 3.10) |
 
-**What the code has today** (`src/experience/registry.ts`): `celebration`, `nextClass`, `addStudents`, `tryThis`, `roadmap`, `page`, `insight` (max 2, covers glance and schedule observations), `identity` (hidden until built), `possibilities`; urgent items come from `composeFeed` (`attendance_unmarked`, `update_held`, `fee_overdue`). Not yet in code: `welcomeBack`, `progress`, `travel`, `team`, `share` (as a separate card), the enquiry urgent item, and the stage-specific heroes (class time, class complete, welcome back). W2.12 adds the missing types and a test that reproduces this matrix from fixtures; W3 owns `share` and the enquiry item. Where the code's fixed priorities differ from the prototype scores, the order of the matrix is the acceptance reference (prototype is the W2/W3 UI reference, BUILD-PLAN W2); record any deliberate difference in the PR.
+**What the code has today** (`src/experience/registry.ts`, `compose.ts`; L1 14 Dec): `welcomeBack`, `celebration`, `nextClass`, `travel` (home tutor), `progress` (established), `tryThis`, `roadmap`, `addStudents` (no students) / `students` (some), `page` (not academy coach), `team` (academy owner), `glance`, `insight` (max 2, schedule observations), `identity` and `possibilities` (hidden until built); fixed `starter` cards before the first batch; stage heroes (welcome, students only, pack, class time, class complete, welcome back); part-time keeps next class plus four cards. Urgent items come from `composeFeed` (`attendance_unmarked`, `update_held`, `fee_overdue`). Scores differ from the prototype's but are spaced so the ORDER matches this matrix whatever the daily rotation (`tests/v4plus/lifecycle-matrix.test.ts`, one case per row plus coach types). Deliberate differences: D-V4P-L1-01..06 in `05-DECISIONS.md` (glance and schedule observations stay separate; rows 6/7 use the order of 3/5 until W2.7 tells the composer a course is confirmed; "Make a parent's day" waits for the welcome card). W3 owns `share` and the enquiry item.
 
 ---
 
