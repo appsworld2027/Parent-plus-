@@ -4,6 +4,9 @@
 import { defineConfig } from '@playwright/test';
 import base from '../../../playwright.config';
 
+// Marks runs of this config: V4+ journeys need the flag on, so a spec here runs only under this config. Playwright adds
+// `**/` to the root testMatch `e2e/**/*.spec.ts`, so the root run (flag off) also finds these files and must not run them.
+process.env.V4PLUS_E2E = 'on';
 const web = base.webServer && !Array.isArray(base.webServer) ? base.webServer : undefined;
 export default defineConfig({
   ...base,
