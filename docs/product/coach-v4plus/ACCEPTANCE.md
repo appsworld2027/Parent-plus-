@@ -98,3 +98,16 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W2-L3-11 | Flag off: the settings screen renders nothing (V4 unchanged); labelled controls of at least 44 px | W2.5 | v4plus-persona-settings.test.tsx |
 
 Not in this lane: the screens that call the saved-ideas, session-plan and dismissal services (Try This, plan studio, Today cards: lanes L1 and L2); the `coachModel` mapping and Today differences per coach type (L1); the entry link to "Make it yours" from Profile or Today. Decisions D-V4P-L3-01 to 04 in [05-DECISIONS.md](05-DECISIONS.md).
+
+## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W2-M15-01 | Today with the V4+ flag off (default) or on | Today renders | the V4 class card is mounted for every coach and opens Schedule, which hosts attendance, class close, cancel notice and reminders | m15-audit.test.ts |
+| V4P-W2-M15-02 | two batches, a paused, an archived and a leaving child | a day's register is read | each batch has its own register from enrolments; the class register uses the same rule; one definition only | m15-audit.test.ts (15.01) |
+| V4P-W2-M15-03 | three classes today, one cancelled, one saved | Today loads | active classes in time order with Start class / Open attendance (44 px); a load failure shows retry, never zero | m15-audit.test.ts, v4plus-m15-today-classes.test.tsx (15.02) |
+| V4P-W2-M15-04 | attendance saved, one child present, one absent | the coach closes the class | topics, then private notes for present children only, then an in-app group update naming no child; no attendance written | m15-audit.test.ts, v4plus-m15-class-close.test.tsx (15.04) |
+| V4P-W2-M15-05 | a class is cancelled with a reason | before and after Send notice | the coach's reason is the notice (shortened only there), nothing is sent until tapped, restore can tell families it is on again | m15-audit.test.ts (15.05) |
+| V4P-W2-M15-06 | marks and notes arriving over a month | the monthly report is built | empty says nothing recorded, thin says short update, counts only that month, drops notes naming another child | m15-audit.test.ts (15.06) |
+| V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
+Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
