@@ -32,8 +32,12 @@ function variantFor(pack: ExpertisePack, ageBand?: AgeBand, level?: Level): Road
 
 export function resolveFrom(pack: ExpertisePack, req: CurriculumRequest): CurriculumResult {
   const variant = variantFor(pack, req.ageBand, req.level);
-  const sequence = variant.weeks.map((w, i) => ({ week: i + 1, theme: w.theme, templateIds: [...w.templateIds] }));
   const byId = new Map(pack.sessionTemplates.map(t => [t.id, t]));
+  // QA P137 M2: when the chosen variant serves the requested age band, keep only templates offered to that band
+  // (the loader guarantees every week has one). A month plan never lists a session meant for older children.
+  const band = req.ageBand && variant.ageBands.includes(req.ageBand) ? req.ageBand : undefined;
+  const fits = (id: string) => !band || !!byId.get(id)?.ageBands.includes(band);
+  const sequence = variant.weeks.map((w, i) => ({ week: i + 1, theme: w.theme, templateIds: w.templateIds.filter(fits) }));
   const objectives = [...new Set(sequence.flatMap(s => s.templateIds.map(id => byId.get(id)?.objective).filter((o): o is string => !!o)))];
   const rhythm = given(req.minutes) && given(req.perWeek) ? ` Classes of ${req.minutes} minutes, ${req.perWeek} ${req.perWeek === 1 ? 'time' : 'times'} a week.` : '';
   return {

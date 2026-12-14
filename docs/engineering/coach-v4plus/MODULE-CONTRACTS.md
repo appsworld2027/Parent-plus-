@@ -180,6 +180,24 @@ type CurriculumResult = {
   missing: ('ageBand' | 'level' | 'minutes' | 'perWeek')[];  // what would refine it; never forces a form
 };
 resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input → same output
+// New (W5.1, src/curriculum/registry.ts, loader.ts; lane L7): the nine later packs load lazily. The launch packs, `general`, the
+// manifests and the safety rules stay in the first bundle (D-V4P-L7-05). No app path calls loadPack yet (preload: L1/L3 follow-up).
+PACK_MANIFESTS: Record<AnyPackCode, PackManifest>           // code, label, physical, keywords, specialisations (classifier input)
+PACK_LOADERS: Record<AnyPackCode, () => Promise<AnyPack>>   // code → dynamic import('./packs/<code>')
+loadPack(code: unknown): Promise<AnyPack>                   // fetched once per session, frozen; unknown or non-string code, failed or timed-out fetch,
+                                                            // wrong code, malformed or too-small pack, or a guard failure → general
+packStructureErrors(pack): string[]                         // structure, minimum content, every roadmap week serves each of its age bands
+loadPackResult(code: string): Promise<{ pack; fellBack: 'unknown'|'load-failed'|'code-mismatch'|'guard-failed'|null; errors: string[] }>
+peekPack(code: string): AnyPack | undefined                 // already loaded this session (sync)
+// Strictest rule wins: physical if the manifest or the pack says so; the supervision, age-band and equipment guard then applies.
+// New (W5, src/curriculum/packs/safety.ts): prototype SAFETY table; at load packSafetyErrors(pack) must be empty.
+gateActivity(code, text, { specialisation?, youngestAge?, equipment? }): { allowed; minAge; requires; rules; alternative?; reason? }
+SAFE_PRE_EQUIPMENT = ['open floor space', 'mats']                // fixed pre-gate kit, fail closed; never a pack's smallest kit
+withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pack)   // what may show before age and equipment are known
+// Consumers to wire (L1 Today, L2 studios, L4 planner and Try This, after this PR): use these exports, not local copies.
+// Since the W5 wiring step PackCode lists all thirteen codes; everything above is exported from src/curriculum/index.ts.
+// getPack(code) stays synchronous: a bundled pack, else a later pack already loaded this session, else general. classifyExpertise
+// reads the manifests, so later subjects are recognised before their content is fetched. Consumers preload with loadPack.
 ```
 4. **Consumers ("Who can use this engine", founder table)**
 
@@ -197,8 +215,8 @@ resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input
 
 **Curriculum versioning rule**: every pack carries `version`. Plans and roadmaps record the version they were built from (`SessionPlan.curriculumVersion`, `MonthRoadmap.curriculumVersion`, both exist). Once the coach approves an assignment (a roadmap approved as a teaching path version, or an approved session plan), that assignment **keeps its version** even when the pack improves. The coach sees "An update to this curriculum is available" and the new version applies only when the coach accepts it (accepting creates a new teaching path version; parents keep seeing the last approved version until then). Never change an ongoing teaching programme silently. Persistence of the accepted version is New (W2.7 stores `curriculum_version` with the approved path; contract test in W2.11).
 
-5. **Code**: `src/curriculum/{types,classify,guards,hash,index}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
-6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
+5. **Code**: `src/curriculum/{types,classify,guards,hash,index,registry,loader}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`, later packs (W5) `src/curriculum/packs/{football,dance,music,chess,maths,storytelling,yoga,handwriting,tuition}.ts`, manifests `src/curriculum/packs/manifests.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
+6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-packs-later.test.ts` (nine later packs, review checklist), `tests/v4plus/pack-loader.test.ts` (W5.1 lazy loading, fallbacks, strictest rule), `tests/v4plus/pack-safety.test.ts` (materials within equipment, prototype safety rules), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
 7. **Requirements · wave**: 1.02–1.04, 14.01, 16.02, 16.12 · W0 (done); contract W2; 9 more packs W5.
 
 #### 11. Session Planning Engine
@@ -543,11 +561,15 @@ DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
 
 #### 32. Product Analytics
 1. **Purpose and scope**: privacy-safe product events (activation, discovery, useful actions, retention): event name, coach id, pack, card. Never child data or page text.
-2. **Owns**: event store (New W5; no table yet). V4 `src/diagnostics.ts` records diagnostics, not product events.
+2. **Owns**: event list and payload rules (`src/analytics`, W5); event store (no table yet; sink injected). V4 `src/diagnostics.ts` records diagnostics, not product events.
 3. **Interface**
 ```ts
 // Exists: src/diagnostics.ts createDiagnostics, diagnostics
-// New (W5): track(e: { event: ProductEvent; coachId: string; pack?: PackCode; card?: CardType }): void   // fire and forget; never blocks
+// Exists (W5, src/analytics/index.ts, lane L4): payload exactly { event, coachId, pack?, card? }, primitives read once; closed
+// own-key values; coachId is personal data (UUID only); track never throws; at most maxInFlight (4) sends pending
+toPayload(e): ProductPayload | null; createTracker({ send, batchSize?, sampleRate?, maxQueue?, maxInFlight? }): { track(e): void; flush(): void; stats() }
+countEvents(events): Partial<Record<ProductEvent, number>>   // counts only, for founders' metrics
+// New (W5, 10.14): page aggregates from published snapshots (after W3.0)
 ```
 4. **Consumers**: founders' metrics (PRD section 8).
 5. **Code**: `src/diagnostics.ts`.

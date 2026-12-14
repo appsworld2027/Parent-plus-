@@ -10,7 +10,9 @@ import { describe, expect, it } from 'vitest';
 const V4PLUS = ['curriculum', 'persona', 'insights', 'teaching', 'possibilities', 'faq', 'identity', 'experience', 'space',
   // W4 (lane L3, P129): moved from V4 so the new engines (homePractice.ts, weeklySuggestions.ts) get the purity and index
   // rules. No src file imports src/learning; the V4 builder feedbackContext.ts already meets the engine rules.
-  'learning'];
+  'learning',
+  // W5 (lane L4, P128): product analytics (16.11).
+  'analytics'];
 // V4 folders (working V4 code; not reshuffled, ARCHITECTURE section 11). Adding a src/ folder means adding it to one list.
 const V4 = [
   'account', 'auth', 'checkins', 'class-media', 'classes', 'classshare', 'coachpage', 'contracts', 'fees', 'followups',
