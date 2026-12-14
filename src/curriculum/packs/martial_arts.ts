@@ -77,5 +77,5 @@ export const martialArts: AnyPack = {
     seasonal: [{ months: [4, 5], idea: 'Summer focus camp' }], advanced: 'Steady technique group', onlineAllowed: false, complementary: ['Yoga for kids', 'Gymnastics'],
   },
   welcomeKit: { bring: ['Comfortable clothes', 'Water bottle', 'Hair tied back, no jewellery'], howClassesRun: 'Every class starts and ends with a bow, practises stances first, then supervised technique into the air on mats.' },
-  review: { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review before G+1', date: '2026-12-14', safetyChecked: true },
+  review: { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review before G+1', date: '2026-12-14', safetyChecked: true, reviewRequired: true },
 };

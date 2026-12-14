@@ -2,6 +2,7 @@
 // Both physical and high-risk: strictest-rule safety entries, protective gear, no contact or sparring for young children, nothing
 // gated before age and kit are known, and a qualified human coach review before G+1. Fictional data only.
 import { describe, expect, it } from 'vitest';
+import { resolveFrom } from '../../src/curriculum/resolve';
 import { classifyExpertise, gateActivity, loadPack, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, type ExpertisePack } from '../../src/curriculum';
 
 const GEAR = ['skates', 'helmet', 'knee guards', 'elbow guards', 'wrist guards'];
@@ -68,5 +69,43 @@ describe('the two packs', () => {
     const m = await loadPack('martial_arts');
     for (const a of m.activities) if (/spar|contact/i.test([a.title, ...a.steps].join(' '))) for (const b of a.ageBands) expect(['13+']).toContain(b);
     expect(text(m).join(' ')).not.toMatch(/(kick|strike|punch)\w* (to|at) the head/i);
+  });
+});
+
+// QA #484 (P137, FIX FIRST). Fixed by P134 (lane L8) for closed lane L7 at P125's request.
+describe('QA #484 H1: a month plan never serves sessions meant for older children', () => {
+  it.each(['skating', 'martial_arts'] as const)('%s, ages 3-5: no roadmap fits, so the plan is empty (never the 6+ month)', async code => {
+    const p = await loadPack(code);
+    const r = resolveFrom(p, { discipline: code, ageBand: '3-5' });
+    expect(r.sequence).toEqual([]); expect(r.objectives).toEqual([]); expect(r.progression).toEqual([]);
+    const listed = r.sequence.flatMap(w => w.templateIds);
+    for (const id of ['sk-fall', 'sk-glide', 'sk-stop', 'sk-turns']) expect(listed).not.toContain(id);
+  });
+  it('any pack, any age band: every template in the plan is offered to that band', async () => {
+    for (const code of ['skating', 'martial_arts', 'gymnastics', 'drawing', 'phonetics'] as const) {
+      const p = await loadPack(code);
+      for (const band of ['3-5', '6-8', '9-12', '13+'] as const) {
+        const r = resolveFrom(p, { discipline: code, ageBand: band });
+        const byId = new Map(p.sessionTemplates.map(t => [t.id, t]));
+        for (const id of r.sequence.flatMap(w => w.templateIds)) expect([code, band, id, byId.get(id)?.ageBands.includes(band)]).toEqual([code, band, id, true]);
+      }
+    }
+  });
+  it('without an age band the plan is unchanged (6+ month shows; the age gate stays the safety net)', async () => {
+    const r = resolveFrom(await loadPack('skating'), { discipline: 'skating' });
+    expect(r.sequence.length).toBeGreaterThan(0);
+  });
+});
+
+describe('QA #484 M2: high-risk packs carry a machine-readable review flag (D-V4P-L7-10)', () => {
+  it.each(['skating', 'martial_arts'] as const)('%s has review.reviewRequired = true', async code => {
+    expect((await loadPack(code)).review.reviewRequired).toBe(true);
+  });
+});
+
+describe('QA #484 LOW: classifier edges', () => {
+  it.each([['Kickboxing for teens', 'martial_arts'], ['MMA juniors', 'martial_arts'], ['Jiu jitsu club', 'martial_arts'], ['Boxing basics', 'martial_arts'],
+    ['Ice skating lessons', 'general'], ['Roller coaster club', 'general']])('"%s" → %s', (t, c) => {
+    expect(classifyExpertise(t).code).toBe(c);
   });
 });

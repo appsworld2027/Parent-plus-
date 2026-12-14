@@ -33,6 +33,7 @@ export type ExpertisePack = {
   faqDefaults: { learn: string; bring: string };
   opportunities: Opportunities;
   welcomeKit: { bring: string[]; howClassesRun: string };
-  review: { reviewer: string; date: string; safetyChecked: boolean };
+  // reviewRequired (QA #484 M2, D-V4P-L7-10): a qualified human coach must review this pack before G+1 (advisory until then).
+  review: { reviewer: string; date: string; safetyChecked: boolean; reviewRequired?: boolean };
 };
 export type Classification = { code: PackCode; specialisation?: string; score: number };

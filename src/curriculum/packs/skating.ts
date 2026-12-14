@@ -77,5 +77,5 @@ export const skating: AnyPack = {
     seasonal: [{ months: [4, 5], idea: 'Summer skating camp' }], advanced: 'Steady skaters group', onlineAllowed: false, complementary: ['Balance games', 'Yoga for kids'],
   },
   welcomeKit: { bring: ['Skates that fit', 'Helmet', 'Knee, elbow and wrist guards', 'Water bottle'], howClassesRun: 'Every class starts with a kit check and balance in shoes, then supervised practice on flat ground, and ends with skates off and a stretch.' },
-  review: { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review before G+1', date: '2026-12-14', safetyChecked: true },
+  review: { reviewer: 'AI-drafted, safety rules applied; needs qualified human coach review before G+1', date: '2026-12-14', safetyChecked: true, reviewRequired: true },
 };
