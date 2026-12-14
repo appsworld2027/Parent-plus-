@@ -21,6 +21,12 @@ describe('4.07 replacement suggestions', () => {
     const lateNow = new Date('2026-12-18T00:00:00Z');
     expect(replacementSlots({ ...input, now: lateNow }, wed.id).map(s => s.date)).toEqual(['2026-12-19', '2026-12-20']);
   });
+  it('a late slot that runs past midnight into a holiday is not offered (QA on #465)', () => {
+    const late = session('a1', '2026-12-16', '23:30', 60);
+    const r = replacementSlots({ ...input, sessions: [...ananya.sessions, late], holidays: [{ on_date: '2026-12-16', name: 'Fictional holiday' }] }, late.id);
+    expect(r.map(x => x.date)).toEqual(['2026-12-17', '2026-12-14', '2026-12-18']);
+    expect(r.every(x => x.date !== '2026-12-15')).toBe(true); // Tue 23:30–Wed 00:30 ends on the holiday
+  });
   it('ignores archived batches and cancelled classes when looking for clashes', () => {
     const b = [...ananya.batches, batch('old', 'Old batch', '2026-12-01T00:00:00Z')];
     const s = [...ananya.sessions, session('old', '2026-12-15', '16:00'), { ...session('a3', '2026-12-17', '16:00'), status: 'cancelled' as const }];
