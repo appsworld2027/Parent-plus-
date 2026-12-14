@@ -36,6 +36,13 @@ export const PROP_SHAPES: Record<string, AvatarLayer[]> = {
   'letter-card': [{ part: 'prop', kind: 'rect', x: 15, y: 145, width: 83, height: 72, rx: 8, fill: PAPER, rotate: -12 }, p('M34 196l10-30 10 30M38 186h12M62 178a8 8 0 1 0 0.1 0M70 170v18', undefined, INK, 4)],
   'alphabet-blocks': [{ part: 'prop', kind: 'rect', x: 8, y: 176, width: 36, height: 36, rx: 5, fill: ROSE }, { part: 'prop', kind: 'rect', x: 48, y: 176, width: 36, height: 36, rx: 5, fill: GOLD }, { part: 'prop', kind: 'rect', x: 28, y: 138, width: 36, height: 36, rx: 5, fill: '#AEDFC8' }, p('M18 204l8-20 8 20M56 184v20h8a5 5 0 0 0 0-10h-8M54 160a8 8 0 1 0 0 0.1', undefined, INK, 3)],
 };
+// Measured bounds of each prop shape (x0, y0, x1, y1 in avatar units, strokes and the letter card's rotation included).
+// activityArt fits the prop into its 160 × 140 card from these, so no prop is clipped (QA: Neha's letter card was).
+export const PROP_BOX: Record<string, [number, number, number, number]> = {
+  brush: [0, 45, 72, 190], palette: [8, 148, 92, 212], easel: [17, 117, 79, 217], pencil: [20, 110, 74, 216], star: [11, 140, 79, 205],
+  book: [8, 150, 88, 210], 'balance-beam': [5, 149, 47, 195], cone: [14, 140, 74, 212], mat: [4, 196, 100, 214], ribbon: [0, 66, 40, 218],
+  'letter-card': [15, 127, 112, 216], 'alphabet-blocks': [8, 138, 84, 212],
+};
 const PROP_NAMES: Record<string, string> = { 'balance-beam': 'balance beam', 'letter-card': 'letter card', 'alphabet-blocks': 'alphabet blocks' };
 
 const HAIR: Record<AvatarStyleKey, AvatarLayer[]> = {
@@ -76,11 +83,14 @@ export function avatarArt({ style, prop, accent, skin = 'medium' }: { style: unk
 }
 
 // 2.06 activity illustration: the pack prop on a card tinted with the theme accent (prototype activitySVG). The prop shapes
-// are drawn for a 230-wide avatar; the group offset places them in the middle of the 160 × 140 card.
+// are drawn for a 230-wide avatar; the offset centres and scales each prop from PROP_BOX so it fits the 160 × 140 card.
 export function activityArt({ prop, accent }: { prop: string; accent: string }): AvatarArt & { offset: { x: number; y: number; scale: number } } {
   const shape = PROP_SHAPES[prop] ? prop : 'star';
+  const [x0, y0, x1, y1] = PROP_BOX[shape];
+  const scale = Math.min(1.1, 136 / (x1 - x0), 116 / (y1 - y0));
+  const offset = { x: (160 - (x1 - x0) * scale) / 2 - x0 * scale, y: (140 - (y1 - y0) * scale) / 2 - y0 * scale, scale };
   return {
-    viewBox: '0 0 160 140', label: `Illustrated teaching activity with a ${PROP_NAMES[shape] ?? shape}`, offset: { x: 40, y: -60, scale: 1.1 },
+    viewBox: '0 0 160 140', label: `Illustrated teaching activity with a ${PROP_NAMES[shape] ?? shape}`, offset,
     layers: [
       { part: 'glow', kind: 'rect', x: 0, y: 0, width: 160, height: 140, rx: 18, fill: accent },
       { part: 'spark', kind: 'circle', cx: 125, cy: 28, r: 14, fill: '#FFFFFF', opacity: 0.45 },

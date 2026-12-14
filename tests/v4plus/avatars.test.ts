@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { getPack, type PackCode } from '../../src/curriculum';
 import { buildContext, composeFeed } from '../../src/experience';
 import { themeFor } from '../../src/identity';
-import { activityArt, AVATAR_STYLES, AVATAR_STYLE_LABELS, avatarArt, avatarPropFor, avatarStyleOf, PROP_SHAPES, SKIN_TONES } from '../../src/identity/avatars/parts';
+import { activityArt, PROP_BOX, AVATAR_STYLES, AVATAR_STYLE_LABELS, avatarArt, avatarPropFor, avatarStyleOf, PROP_SHAPES, SKIN_TONES } from '../../src/identity/avatars/parts';
 import { derivePersona } from '../../src/persona';
 import { ananya, NOW, TZ } from './fixtures';
 
@@ -71,6 +71,24 @@ describe('2.06 activity illustrations keyed by pack', () => {
     expect(a.layers[0]).toMatchObject({ kind: 'rect', fill: '#CDBBEB' });
     expect(a.layers.filter(l => l.part === 'prop')).toEqual(PROP_SHAPES['letter-card']);
     expect(a.label).toBe('Illustrated teaching activity with a letter card');
+  });
+  it('QA: every launch-pack prop fits inside the 160 × 140 activity frame (Neha\'s letter card was clipped)', () => {
+    for (const code of LAUNCH) for (const prop of getPack(code).avatarProps) {
+      const { offset } = activityArt({ prop, accent: '#CDBBEB' });
+      const [x0, y0, x1, y1] = PROP_BOX[prop];
+      const at = (x: number, y: number) => [offset.x + x * offset.scale, offset.y + y * offset.scale];
+      const [ax, ay] = at(x0, y0), [bx, by] = at(x1, y1);
+      expect(ax, `${prop} left`).toBeGreaterThanOrEqual(4); expect(ay, `${prop} top`).toBeGreaterThanOrEqual(4);
+      expect(bx, `${prop} right`).toBeLessThanOrEqual(156); expect(by, `${prop} bottom`).toBeLessThanOrEqual(136);
+      expect(offset.scale).toBeGreaterThan(0.5);
+    }
+  });
+  it('QA: every prop also fits inside the 230 × 260 avatar frame', () => {
+    for (const [prop, [x0, y0, x1, y1]] of Object.entries(PROP_BOX)) {
+      expect(x0, prop).toBeGreaterThanOrEqual(0); expect(y0, prop).toBeGreaterThanOrEqual(0);
+      expect(x1, prop).toBeLessThanOrEqual(230); expect(y1, prop).toBeLessThanOrEqual(260);
+    }
+    expect(Object.keys(PROP_BOX).sort()).toEqual(Object.keys(PROP_SHAPES).sort());
   });
   it('an unknown prop draws the general star', () => {
     expect(activityArt({ prop: 'nope', accent: '#AEDFC8' }).layers).toEqual(activityArt({ prop: 'star', accent: '#AEDFC8' }).layers);
