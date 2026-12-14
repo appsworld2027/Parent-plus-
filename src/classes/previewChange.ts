@@ -15,7 +15,7 @@ export type SchedulePreview =
       newConflicts: ConflictPair[]; saved: false; note: string }
   | { ok: false; error: string };
 
-const DAY = 86_400_000, WINDOW_DAYS = 28;
+const DAY = 86_400_000, WINDOW_DAYS = 28, MIN_LEN = 10, MAX_LEN = 240; // class length limits as the planner and toBatchDraft
 const NOTE = 'Preview only. Nothing changes until you save.';
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const addDays = (date: string, n: number) => new Date(Date.parse(`${date}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
@@ -43,6 +43,10 @@ const load = (g: Glance): Load => ({ weeklySessions: g.weeklySessions, weeklyHou
 
 export function previewChange(input: ScheduleInput & { holidays?: { on_date: string; name: string }[] }, change: ScheduleChange): SchedulePreview {
   const now = input.now.getTime();
+  if (!['move_batch', 'add_day', 'remove_day'].includes((change as { kind?: string })?.kind ?? '')) return fail('That change cannot be previewed.');
+  if (change.kind === 'move_batch' && change.toTime === undefined && change.toWeekday === undefined) return fail('Choose a new day or time to preview.');
+  if (change.kind === 'add_day' && change.minutes !== undefined && !(Number.isInteger(change.minutes) && change.minutes >= MIN_LEN && change.minutes <= MAX_LEN))
+    return fail(`Choose a class length between ${MIN_LEN} and ${MAX_LEN} minutes.`);
   const own = input.sessions.filter(s => s.batch_id === change.batchId && s.status !== 'cancelled' && Date.parse(s.starts_at) > now && Date.parse(s.starts_at) <= now + WINDOW_DAYS * DAY);
   if (!own.length) return fail('That batch has no upcoming classes to preview.');
   const days = [change.kind === 'move_batch' ? change.fromWeekday : change.weekday, change.kind === 'move_batch' ? change.toWeekday : undefined];

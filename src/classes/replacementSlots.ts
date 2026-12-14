@@ -34,6 +34,7 @@ export function replacementSlots(input: ReplacementInput, cancelledSessionId: st
     try { start = Date.parse(wallTime(d, time, input.timezone)); } catch { continue; } // DST gap or ambiguous time: never guess
     const end = start + minutes * 60_000;
     if (start <= input.now.getTime()) continue;
+    if (holidays.has(localParts(new Date(end - 1).toISOString(), input.timezone).date)) continue; // ends after midnight on a holiday
     if (live.some(s => Date.parse(s.starts_at) < end && Date.parse(s.ends_at) > start)) continue;
     const to = localParts(new Date(end).toISOString(), input.timezone).time;
     const dt = new Date(`${d}T12:00:00Z`);

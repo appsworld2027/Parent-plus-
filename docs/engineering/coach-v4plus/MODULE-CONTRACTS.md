@@ -86,7 +86,7 @@ replacementSlots(input: { batches; sessions; now; timezone; holidays? }, cancell
   // up to 3 { batchId, date, from, to, starts_at, ends_at, label, note: 'for your approval' }: same week, same time and length, no overlap, no holiday, not past (4.07)
 previewChange(input: ScheduleInput & { holidays? }, change: ScheduleChange): SchedulePreview
   // change: move_batch (toTime and/or fromWeekday→toWeekday), add_day (weekday, time?, minutes?), remove_day; returns before/after weekly classes and hours,
-  // per-day counts, overlaps grouped by batch pair (before, after, new), saved: false, note "Preview only. Nothing changes until you save."; or { ok: false, error } (4.10)
+  // per-day counts, overlaps grouped by batch pair (before, after, new), saved: false, note "Preview only. Nothing changes until you save."; or { ok: false, error } for an unknown batch or change, an empty move, a bad day, time or length (10–240 min) (4.10)
 ```
 4. **Consumers**: Insights (24), Session Planning (11), Context (16), Public Profile (21, supplies the live structured timings for 8.13; owner Public Profile 21), Attendance (6).
 5. **Code**: `src/classes/*`, `src/holidays/*`, `src/today/myWeek.ts`.
@@ -436,8 +436,8 @@ scheduleObservations(input: ObservationInput): Observation[] // + holidays, batc
 coachingGlance(input: ScheduleInput): Glance                 // weeklySessions, weeklyHours, monthlyAverageSessions, annualHours, byBatch
 // Exists (W4, lane L6)
 milestones(input: { sessions; parentConnections: { connected_at }[]; now; timezone? }): { key; title; reachedOn }[]   // real events only: first class, 10/25/50/100/250/500 classes taught (completed, not future), first parent connected; no scores (5.07, 15.09)
-dataInsights(input: { now; attendance: { date; present; marked }[]; enrolments: { starts_on; ends_on }[]; fees: { due_on; paid }[] }): { insights; waiting }   // each kind only after 28 days of its data; aggregate counts only (5.08)
-timeSavedEstimate(input: { minutesPerClass; weeklyClasses }): { label: 'your estimate'; minutesPerClass; weeklyClasses; weeklyHours; monthlyHours; text }   // the coach's own inputs only (5.09)
+dataInsights(input: { now; attendance: { date; present; marked }[]; enrolments: { starts_on; ends_on }[]; fees: { due_on; paid }[] }): { insights; waiting; issues }   // each kind only after 28 days of its data; aggregate counts only; present clamped to marked and flagged in issues (5.08)
+timeSavedEstimate(input: { minutesPerClass; weeklyClasses }): { label: 'your estimate'; minutesPerClass; weeklyClasses; weeklyHours; monthlyHours; adjusted; text }   // the coach's own inputs only; caps 30 min / 200 classes named in adjusted (5.09)
 ```
 4. **Consumers**: Context (16), Experience (19, glance and insight cards), Growth (25: `weeklySlots` for `freeWindows`, `coachingGlance` for the simulator's current setup; no new Insights export was needed in W4).
 5. **Code**: `src/insights/{pattern,schedule,glance,milestones,dataInsights,estimator}.ts`; V4 `src/today/myWeek.ts`, `src/classes/weekClash.ts`.

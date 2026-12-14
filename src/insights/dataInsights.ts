@@ -8,7 +8,7 @@ export type DataInsightInput = {
   fees: { due_on: string; paid: boolean }[];
 };
 export type DataInsight = { kind: DataInsightKind; title: string; body: string };
-export type DataInsights = { insights: DataInsight[]; waiting: { kind: DataInsightKind; note: string }[] };
+export type DataInsights = { insights: DataInsight[]; waiting: { kind: DataInsightKind; note: string }[]; issues: string[] };
 
 const DAY = 86_400_000, NEED_DAYS = 28;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -16,13 +16,15 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 export function dataInsights(input: DataInsightInput): DataInsights {
   const now = input.now.getTime(), from = now - NEED_DAYS * DAY;
   const t = (d: string) => Date.parse(`${d}T12:00:00Z`);
-  const spans = (dates: string[]) => dates.length > 0 && Math.min(...dates.map(t)) <= from;
+  const spans = (dates: string[]) => dates.reduce((m, d) => Math.min(m, t(d)), Infinity) <= from; // no spread: 200k rows safe
   const inWindow = (d: string | null) => d !== null && t(d) > from && t(d) <= now;
-  const out: DataInsights = { insights: [], waiting: [] };
+  const out: DataInsights = { insights: [], waiting: [], issues: [] };
 
   if (spans(input.attendance.map(a => a.date))) {
     const recent = input.attendance.filter(a => inWindow(a.date));
-    const marked = recent.reduce((n, a) => n + Math.max(0, a.marked), 0), present = recent.reduce((n, a) => n + Math.max(0, a.present), 0);
+    const marked = recent.reduce((n, a) => n + Math.max(0, a.marked), 0);
+    const present = recent.reduce((n, a) => n + Math.min(Math.max(0, a.present), Math.max(0, a.marked)), 0); // never above marked
+    if (recent.some(a => a.present > a.marked)) out.issues.push('Some classes record more present than marked; counted as marked.');
     if (marked > 0) out.insights.push({ kind: 'attendance', title: 'Attendance', body: `${Math.round((present / marked) * 100)}% of marked places were present over the last 4 weeks.` });
   } else out.waiting.push({ kind: 'attendance', note: 'Attendance insights appear after 4 weeks of marked classes.' });
 
@@ -33,7 +35,7 @@ export function dataInsights(input: DataInsightInput): DataInsights {
 
   if (spans(input.fees.map(f => f.due_on))) {
     const due = input.fees.filter(f => inWindow(f.due_on)), paid = due.filter(f => f.paid).length;
-    if (due.length) out.insights.push({ kind: 'fees', title: 'Fees', body: `${paid} of ${plural(due.length, 'fee')} due over the last 4 weeks ${paid === 1 ? 'is' : 'are'} marked paid.` });
+    if (due.length) out.insights.push({ kind: 'fees', title: 'Fees', body: `Marked paid: ${paid} of ${plural(due.length, 'fee')} due over the last 4 weeks.` });
   } else out.waiting.push({ kind: 'fees', note: 'Fee insights appear after 4 weeks of records.' });
   return out;
 }

@@ -36,4 +36,11 @@ describe('4.10 schedule scenario preview', () => {
     expect(preview(input, { kind: 'add_day', batchId: 'a1', weekday: 9 })).toMatchObject({ ok: false, error: 'Choose a day of the week.' });
     expect(JSON.stringify(input.sessions)).toBe(before);
   });
+  it('refuses a bad class length, an unknown change and an empty move (QA on #465)', () => {
+    for (const minutes of [-60, 0, Number.NaN, 9, 241, 45.5])
+      expect(preview(input, { kind: 'add_day', batchId: 'a1', weekday: 2, minutes }), String(minutes)).toEqual({ ok: false, error: 'Choose a class length between 10 and 240 minutes.' });
+    expect(preview(input, { kind: 'teleport', batchId: 'a1' } as unknown as ScheduleChange)).toEqual({ ok: false, error: 'That change cannot be previewed.' });
+    expect(preview(input, { kind: 'move_batch', batchId: 'a1' })).toEqual({ ok: false, error: 'Choose a new day or time to preview.' });
+    expect(preview(input, { kind: 'move_batch', batchId: 'a1', fromWeekday: 1 })).toEqual({ ok: false, error: 'Choose a new day or time to preview.' });
+  });
 });
