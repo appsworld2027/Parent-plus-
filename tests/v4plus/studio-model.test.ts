@@ -205,9 +205,15 @@ describe('QA-452 HIGH 2 (12.07): an added idea is re-checked against age and equ
 
 // QA P126 round 2 on #452 (c0ba0cbf): every plan-producing path in src/space goes through the same fail-closed re-check.
 describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for physical packs', () => {
-  const gymRoadmap = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '3-5' });
+  // Gymnastics v2 (W5, lane L7) no longer puts the 6+ strength circuit in the 3-5 month, so the fixture uses the 6+ month and asks
+  // for its strength row on behalf of a 3-5 batch: the row must still be refused as unsafe.
+  const gymRoadmap = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '6-8' });
   const rows = gymRoadmap.weeks.flatMap(w => w.sessions);
   const strengthRow = rows.find(r => r.templateId === 'gy-strength')!;
+  it('a roadmap built for 3–5 never schedules the 6+ strength circuit (W5 packs; P137 on the QA-452 fixture change)', () => {
+    const young = buildRoadmap({ pack: gym, batchId: 'g1', sessions: weekly('g1', [1, 3, 5], '16:00'), now: NOW, timezone: TZ, ageBand: '3-5' });
+    expect(young.weeks.flatMap(w => w.sessions).some(r => r.templateId === 'gy-strength')).toBe(false);
+  });
   it('HIGH repro: a 3–5 roadmap row whose plan is the 6+ strength circuit does not open it', () => {
     expect(strengthRow).toBeDefined();
     expect(roadmapRowPlan(gymRoadmap, strengthRow.sessionId, gym, { ageBand: '3-5', equipment: ['open floor space', 'mats'] })).toEqual({ kind: 'unsafe', templateId: 'gy-strength' });
