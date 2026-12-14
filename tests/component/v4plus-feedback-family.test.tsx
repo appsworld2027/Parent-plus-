@@ -55,6 +55,15 @@ describe('groupTextError (coach-page child-name validator on group text)', () =>
     expect(groupTextError('Thanks Mary-Jo', ['Mary-Jo Lee'])).not.toBeNull();
     expect(groupTextError('Thanks to everyone', ['Mary-Jo Lee', 'Anya D\'Souza'])).toBeNull();
   });
+  it('uses the shared public-text validator (#450): look-alike letters, accents and spacing tricks still find the name', () => {
+    expect(groupTextError('Thanks Rіa for the colours', names)).not.toBeNull();   // Cyrillic і
+    expect(groupTextError('Thanks Rïa for the colours', names)).not.toBeNull();       // accent
+    expect(groupTextError('Thanks K a b i r for the colours', names)).not.toBeNull(); // spaced letters
+    expect(groupTextError('Thanks Riya and Kabira', names)).toBeNull();               // other words are not names
+  });
+  it('uses the shared public-text validator (#450): demand claims are held too', () => {
+    expect(groupTextError('Only 2 seats left, book now!', names)).not.toBeNull();
+  });
   it('contact details in group text are held too (fail closed)', () => {
     expect(groupTextError('Call 98765 43210 for the class', names)).not.toBeNull();
   });
