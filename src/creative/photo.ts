@@ -139,10 +139,11 @@ export function restrip(photo: CoachPhoto): PreparedPhoto | null {
 // The one rule for the picker's Save button and its handler: a prepared photo AND the explicit no-children tick.
 export const canSavePhoto = (photo: PreparedPhoto | null, noChildren: boolean) => !!photo && noChildren === true;
 
-// Storage path for #488's coach-photos bucket: <auth user id>/<photo id>.<ext>; the id is the opaque name the service picks
-// (1–60 of A-Z a-z 0-9 _ -, as the server's check allows). Anything else is refused.
-export function photoPath(userId: string, photo: PreparedPhoto, photoId = 'coach-photo'): string | null {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId) && /^[A-Za-z0-9_-]{1,60}$/.test(photoId) ? `${userId}/${photoId}.${photo.ext}` : null;
+// Storage path for #488's private coach-photos bucket: <opaque photo folder>/<photo id>.<ext>. The folder is
+// get_my_coach_page.photo_folder (a UUID, never the auth user id); the id is 1–60 of A-Z a-z 0-9 _ - as the server's check
+// allows. #488's uploadPagePhoto builds the same shape itself; this is for screens that need the path. Anything else → null.
+export function photoPath(folder: string, photo: PreparedPhoto, photoId = 'coach-photo'): string | null {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(folder) && /^[A-Za-z0-9_-]{1,60}$/.test(photoId) ? `${folder}/${photoId}.${photo.ext}` : null;
 }
 
 // SVG/PDF transform for an EXIF orientation, as (a b c d) in screen coordinates (y down), about the image centre.

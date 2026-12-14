@@ -74,11 +74,11 @@ describe('16.06 photo preparation: format check and metadata stripping (nothing 
     const big = new Uint8Array(MAX_PHOTO_BYTES + 1); big.set(jpegWithExif());
     expect(preparePhoto(big)).toEqual({ ok: false, reason: 'too_large' });
   });
-  it('16.06 the storage path is <user id>/coach-photo.<ext> (bucket coach-photos, #488) and refuses odd user ids', () => {
+  it('16.06 the storage path is <opaque photo folder>/coach-photo.<ext> (#488 photo_folder, a UUID; never the user id) and refuses odd folders', () => {
     const r = preparePhoto(jpegWithExif());
     if (!r.ok) throw new Error('prepare');
     expect(photoPath('5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e', r.photo)).toBe('5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e/coach-photo.jpg');
-    for (const uid of ['', '../x', 'a/b', '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e/..']) expect(photoPath(uid, r.photo)).toBeNull();
+    for (const folder of ['', '../x', 'a/b', '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e/..', 'ananya']) expect(photoPath(folder, r.photo)).toBeNull();
   });
 });
 

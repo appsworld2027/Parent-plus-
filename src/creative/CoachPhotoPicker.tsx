@@ -1,20 +1,22 @@
 // Coach photo upload (D-V4P-13, founder 14 Dec 2026: the coach's own photo may appear on public assets, children's photos never;
 // the "no children in this photo" confirmation is required; illustrations stay the default). Lane L9 owns this UI; #488 owns
-// the storage call (setPagePhoto(path, noChildren), bucket coach-photos) and the server refuses a photo without the confirmation.
+// the storage call: the mounting screen passes uploadPagePhoto(photo, noChildren) from src/coachpage/service.ts as savePhoto (it puts
+// the file in the coach's opaque folder of the private coach-photos bucket; the server refuses a photo without the confirmation).
 // Presentation only: the photo rules live in ./photo (format check, metadata stripping, path); file picking and saving are
 // passed in by the screen that mounts this (no Supabase import here, rule 6). Shown only when personalisedSpace is on.
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import type { CoachTheme } from '../identity';
-import { canSavePhoto, photoPath, preparePhoto, uploadBytes, type PhotoMime, type PreparedPhoto } from './index';
+import { canSavePhoto, preparePhoto, uploadBytes, type PhotoMime, type PreparedPhoto } from './index';
 import { base64 } from './photo';
 
 type Done = { ok: true } | { ok: false; message: string };
 export type CoachPhotoPickerProps = {
-  enabled: boolean; userId: string; hasPhoto: boolean; theme: CoachTheme;
+  enabled: boolean; hasPhoto: boolean; theme: CoachTheme;
   pickFile: () => Promise<Uint8Array | null>;
-  savePhoto: (path: string, bytes: Uint8Array, mime: PhotoMime, noChildren: true) => Promise<Done>;
+  // Same shape as #488's uploadPagePhoto(photo: StrippedPhoto, noChildren); the service picks the folder and file name.
+  savePhoto: (photo: { bytes: Uint8Array; mime: PhotoMime; ext: PreparedPhoto['ext'] }, noChildren: true) => Promise<Done>;
   removePhoto: () => Promise<Done>;
 };
 // Preview transform for each EXIF orientation (same meaning as the asset and PDF transforms in ./photo ORIENT).
@@ -22,7 +24,7 @@ type T = { rotate: string } | { scaleX: number } | { scaleY: number };
 const TURN: Record<number, T[]> = { 2: [{ scaleX: -1 }], 3: [{ rotate: '180deg' }], 4: [{ scaleY: -1 }], 5: [{ rotate: '90deg' }, { scaleX: -1 }], 6: [{ rotate: '90deg' }], 7: [{ rotate: '270deg' }, { scaleX: -1 }], 8: [{ rotate: '270deg' }] };
 const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 2 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.' } as const;
 
-export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, savePhoto, removePhoto }: CoachPhotoPickerProps) {
+export function CoachPhotoPicker({ enabled, hasPhoto, theme, pickFile, savePhoto, removePhoto }: CoachPhotoPickerProps) {
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
   const [noChildren, setNoChildren] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -41,9 +43,7 @@ export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, s
   };
   const save = async () => {
     if (!photo || !canSavePhoto(photo, noChildren)) return;
-    const path = photoPath(userId, photo);
-    if (!path) { setNote('Your account could not be checked. Sign in again and retry.'); return; }
-    const r = await savePhoto(path, uploadBytes(photo), photo.mime, true);
+    const r = await savePhoto({ bytes: uploadBytes(photo), mime: photo.mime, ext: photo.ext }, true);
     if (!r.ok) { setNote(r.message); return; }
     setSaved(true); setPhoto(null); setNoChildren(false);
     setNote('Your photo is saved. It shows on your card, WhatsApp picture, poster and brochure.');

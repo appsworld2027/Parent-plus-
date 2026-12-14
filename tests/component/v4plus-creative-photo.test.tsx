@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // Coach photo upload (D-V4P-13, founder 14 Dec: the coach's own photo is allowed on public assets, children's never; the
 // "no children in this photo" confirmation is required; illustrations stay the default). #488 owns the storage call
-// (setPagePhoto(path, noChildren), bucket coach-photos); this UI is lane L9's. Behind personalisedSpace. Fictional data only.
+// (uploadPagePhoto(photo, noChildren) puts it in the coach's opaque folder of the private coach-photos bucket); this UI is lane L9's. Behind personalisedSpace. Fictional data only.
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,12 +13,11 @@ import { has, jpegWithExif, jpegWithOrientation } from '../v4plus/creative-fixtu
 let host: HTMLDivElement, root: Root;
 beforeEach(() => { host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); });
-const UID = '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e';
 const text = () => host.textContent ?? '';
 const el = (label: string) => host.querySelector(`[aria-label="${label}"]`) as HTMLElement | null;
 const press = async (label: string) => { const e = el(label); expect(e, label).not.toBeNull(); await act(async () => { e!.click(); }); };
 const mount = (props: Partial<React.ComponentProps<typeof CoachPhotoPicker>> = {}) => {
-  const p = { enabled: true, userId: UID, hasPhoto: false, theme: V4_THEME,
+  const p = { enabled: true, hasPhoto: false, theme: V4_THEME,
     pickFile: vi.fn(async () => jpegWithExif()), savePhoto: vi.fn(async () => ({ ok: true as const })), removePhoto: vi.fn(async () => ({ ok: true as const })), ...props };
   act(() => root.render(<CoachPhotoPicker {...p} />));
   return p;
@@ -49,9 +48,11 @@ describe('CoachPhotoPicker (D-V4P-13)', () => {
     expect(el('There are no children in this photo')?.getAttribute('aria-checked')).toBe('true');
     await press('Save photo');
     expect(p.savePhoto).toHaveBeenCalledTimes(1);
-    const [path, bytes, mime, noChildren] = (p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [string, Uint8Array, string, boolean];
-    expect(path).toBe(`${UID}/coach-photo.jpg`);
-    expect(mime).toBe('image/jpeg');
+    // Same shape as #488's uploadPagePhoto(photo, noChildren): the service picks the opaque folder and file name, never the user id.
+    const [sent, noChildren] = (p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [{ bytes: Uint8Array; mime: string; ext: string }, boolean];
+    const bytes = sent.bytes;
+    expect(Object.keys(sent).sort()).toEqual(['bytes', 'ext', 'mime']);
+    expect(sent).toMatchObject({ mime: 'image/jpeg', ext: 'jpg' });
     expect(noChildren).toBe(true);
     expect(has(bytes, 'Exif') || has(bytes, 'GPS')).toBe(false); // metadata stripped before upload
     expect(text()).toContain('Your photo is saved. It shows on your card, WhatsApp picture, poster and brochure.');
@@ -107,7 +108,7 @@ describe('CoachPhotoPicker (D-V4P-13)', () => {
     expect(el('Preview of your chosen photo')?.outerHTML).toMatch(/rotate\(90deg\)/);
     await press('There are no children in this photo');
     await press('Save photo');
-    const bytes = ((p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [string, Uint8Array])[1];
+    const bytes = ((p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [{ bytes: Uint8Array }])[0].bytes;
     expect(has(bytes, 'PhoneCo') || has(bytes, 'GPS')).toBe(false);
     expect(has(bytes, 'Exif')).toBe(true); // orientation-only marker
   });

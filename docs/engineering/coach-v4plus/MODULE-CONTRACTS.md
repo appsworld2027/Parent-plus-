@@ -425,9 +425,9 @@ qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(mat
 encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
 // Coach photo (D-V4P-13, w3-creative-3): preparePhoto(bytes): { ok: true; photo: { bytes, mime, ext, width, height, displayWidth, displayHeight, orientation } }
 //   | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' } (allow-list rebuild: no EXIF/GPS/XMP/comments anywhere; ICC kept; <= 2 MB);
-//   uploadBytes(photo) adds an orientation-only EXIF; photoPath(uid, photo, photoId) → '<uid>/<photoId>.<ext>' | null; canSavePhoto(photo, noChildren);
+//   uploadBytes(photo) adds an orientation-only EXIF; photoPath(folder, photo, photoId) → '<photo_folder>/<photoId>.<ext>' | null (folder = get_my_coach_page.photo_folder, never the user id); canSavePhoto(photo, noChildren);
 //   AssetSnapshot.photo = { ...photo, noChildren } → card, DP, poster, brochure (JPEG), drawn upright with alt text.
-// UI entry src/creative/ui.ts (React): AssetStudio and CoachPhotoPicker (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
+// UI entry src/creative/ui.ts (React): AssetStudio and CoachPhotoPicker (behind personalisedSpace; savePhoto = #488 uploadPagePhoto(photo, noChildren)), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
 // Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
 //   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").
 // TEMPLATES now lists image (svg) and document (pdf) templates; IMAGE_TEMPLATES = the six SVG ones.
