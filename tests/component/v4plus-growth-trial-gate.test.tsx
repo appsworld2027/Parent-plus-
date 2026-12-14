@@ -17,7 +17,7 @@ const text = (h: string) => h.replace(/<[^>]+>/g, ' ').replace(/&#x27;/g, "'").r
 
 describe('trial card under the safety gate', () => {
   it('a card handed an unavailable trial shows no plan and no minutes, and never throws', () => {
-    const idea = opportunities(gym, freeWindows(schedule), { month: 12 }).find(o => o.kind === 'trial')!;
+    const idea = opportunities(gym, freeWindows(schedule), { month: 12, ageBand: '3-5' }).find(o => o.kind === 'trial')!;
     const unavailable = trialConcept(gym, { ageBand: '13+', equipment: ['open floor space', 'mats'] });
     expect(unavailable).toEqual({ available: false, reason: NO_SAFE_TRIAL });
     const h = text(renderToStaticMarkup(<OpportunityCard opportunity={idea} theme={theme} trial={unavailable} onTurnIntoBatch={() => {}} />));
@@ -25,8 +25,8 @@ describe('trial card under the safety gate', () => {
     expect(h).not.toMatch(/Rolling safely|Little strength circuit/);
   });
   it('an offered trial still shows its plan and the supervise note', () => {
-    const idea = opportunities(gym, freeWindows(schedule), { month: 12 }).find(o => o.kind === 'trial')!;
-    const h = text(renderToStaticMarkup(<OpportunityCard opportunity={idea} theme={theme} trial={trialConcept(gym)} onTurnIntoBatch={() => {}} />));
+    const idea = opportunities(gym, freeWindows(schedule), { month: 12, ageBand: '3-5' }).find(o => o.kind === 'trial')!;
+    const h = text(renderToStaticMarkup(<OpportunityCard opportunity={idea} theme={theme} trial={trialConcept(gym, { ageBand: '3-5' })} onTurnIntoBatch={() => {}} />));
     expect(h).toContain('Trial class · 45 minutes');
     expect(h).toContain('Supervise closely');
   });

@@ -66,7 +66,8 @@ const listMonths = (ms: number[]) => { const n = ms.map(m => MONTHS[m - 1]); ret
 
 // 6.05: a 30-minute trial (45 for a physical pack) from the first template, in roadmap order, that the shared curriculum
 // safety gate allows (P12, D-V4P-06; src/curriculum/packs/safety.ts, never a local copy; P147 on #465). While age or kit is
-// unknown: only preGateTemplates (fixed pre-gate kit, no gated skill), narrowed by any stated age band and kit. Once both are
+// unknown: only preGateTemplates (fixed pre-gate kit, no gated skill), narrowed by the stated age band (no age: the template
+// must serve every band the pack serves) and any stated kit. Once both are
 // known: the template serves that band, needs only the stated kit, and gateActivity allows its text for that age and kit.
 // A template the planner refuses is skipped. Never throws, never an unsafe template: nothing fits = NO_SAFE_TRIAL.
 export const NO_SAFE_TRIAL = 'No safe trial idea for this age group and equipment yet. Choose the equipment you have or another age group.';
@@ -77,9 +78,10 @@ export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions,
   const stated = opts.equipment?.length ? opts.equipment.map(e => e.trim().toLowerCase()) : null;
   const specific = !pack.physical || (!!opts.ageBand && !!stated);
   const pre = new Set(preGateTemplates(pack).map(t => t.id));
+  const bands = [...new Set(pack.sessionTemplates.flatMap(t => t.ageBands))];
   const fits = (t: Template) => {
     if (!pack.physical) return true;
-    if (opts.ageBand && !t.ageBands.includes(opts.ageBand)) return false;
+    if (opts.ageBand ? !t.ageBands.includes(opts.ageBand) : !bands.every(b => t.ageBands.includes(b))) return false; // no age: all-ages only (P147)
     if (stated && !t.equipment.every(e => stated.includes(e.trim().toLowerCase()))) return false;
     if (!specific) return pre.has(t.id);
     return gateActivity(pack.code, templateText(t), { youngestAge: BAND_MIN_AGE[opts.ageBand!], equipment: stated! }).allowed;

@@ -50,7 +50,7 @@ describe('6.05 trial class concept', () => {
     expect(t.safetyNote).toBeNull();
   });
   it('physical packs get 45 minutes and, without age band and equipment, only warm-up, observation and "Supervise closely"', () => {
-    const t = trialOk(gym);
+    const t = trialOk(gym, { ageBand: '3-5' }); // no age gives no gymnastics trial (all-ages rule); a stated age with no kit is still gated
     expect(t.minutes).toBe(45);
     expect(t.specific).toBe(false);
     expect(t.stages.map(s => s.kind)).toEqual(['warmup', 'observe']);
@@ -64,7 +64,8 @@ describe('6.05 trial class concept', () => {
     expect(t.safetyNote).toBe('Supervise closely');
   });
   it('appears once in the opportunity list', () => {
-    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toHaveLength(1);
+    expect(kinds(opportunities(gym, windows, { month: 12, ageBand: '3-5' }), 'trial')).toHaveLength(1);
+    expect(kinds(opportunities(gym, windows, { month: 12 }), 'trial')).toEqual([]); // no age: no all-ages gymnastics trial
   });
 });
 
@@ -155,7 +156,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('every shown idea passes the guard on title, note and evidence against the coach\'s own data only', () => {
     for (const code of [...LAUNCH_PACKS, 'general' as const]) for (const o of opportunities(PACKS[code], windows, { month: 4 })) {
-      const facts = [...windows.flatMap(w => [w.from, w.to]), `${trialOk(PACKS[code]).minutes} minutes`, `${o.draft?.programmeWeeks ?? ''}-week`];
+      const facts = [...windows.flatMap(w => [w.from, w.to]), (t => t.available ? `${t.minutes} minutes` : '')(trialConcept(PACKS[code])), `${o.draft?.programmeWeeks ?? ''}-week`];
       for (const text of [o.title, o.note, o.evidence]) expect(copyClaimError(text, facts), text).toBeNull();
     }
   });
