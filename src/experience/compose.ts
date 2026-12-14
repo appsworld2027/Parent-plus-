@@ -45,7 +45,9 @@ export function stageHero(ctx: CoachContext, urgent: UrgentCard[]): StageHero {
   if (ctx.endedToday && urgent.some(u => u.kind === 'attendance_unmarked' || u.kind === 'update_held'))
     return { kind: 'classComplete', eyebrow: 'CLASS COMPLETE', title: ['A little progress today.'], sub: 'Capture what made this class special.' };
   const status = ctx.hero.status.replace(/\.?$/, '.');
-  return { kind: 'default', eyebrow: ctx.lifecycle === 'new' ? 'YOUR CLASSES ARE READY' : 'YOUR STUDIO', title: [...ctx.hero.headline],
+  // QA-E2E D4: with no class days yet (and the schedule not merely unavailable) the hero asks for class days, never "ready".
+  const noClassDays = !ctx.nextSession && !ctx.degraded.includes('nextSession');
+  return { kind: 'default', eyebrow: noClassDays ? 'ADD YOUR CLASS DAYS' : ctx.lifecycle === 'new' ? 'YOUR CLASSES ARE READY' : 'YOUR STUDIO', title: [...ctx.hero.headline],
     sub: `${ctx.hero.greeting}. ${status}${ctx.coachVariant === 'part_time' ? ' Fits around your week.' : ''}` };
 }
 
