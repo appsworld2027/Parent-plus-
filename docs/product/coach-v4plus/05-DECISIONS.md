@@ -47,3 +47,10 @@ Rule (AGENTS.md A5, C11): product decisions are taken as PROVISIONAL with the re
 | D-V4P-L4b-04 | 14 Dec 2026 | Saving scenarios with no signed-in client | **A: no save control; "Sign in to save scenarios." (nothing pretends to save)** · B: keep the button and fail on tap | PROVISIONAL (P138, L4b) |
 
 Conflicts with V4 records: D-V4P-03 and D-V4P-13 keep the stricter V4 rule (CP contract, A8) until the founder decides.
+
+## Founder decisions, 14 Dec 2026 (chat, to P125)
+- **D-V4P-03 decided:** the coach's public page gets a readable web address and may be indexed by search engines (published snapshot only; drafts never indexed). Supersedes the "unlisted + noindex" safe default.
+- **D-V4P-13 decided:** coaches may use their own real photos on public posters and cards; children's photos are never allowed on public assets (the coach confirms "no children in this photo" on upload; illustrations remain the default).
+- **Sessions:** open more parallel AI sessions, beyond 15 if useful (supersedes the 10-session limit for the V4+ build).
+- **CI:** founder authorised a small PR to `.github/workflows/**` to fix the `lab` check on v4plus PRs and run `testing/v4plus/e2e` in CI.
+- **Test DB:** apply V4+ candidates to parentplus-dev after checkpoint and read-back (fictional data only).
