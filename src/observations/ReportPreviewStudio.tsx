@@ -8,12 +8,20 @@ import { sampleCardPreview, SAMPLE_LABEL } from '../reports/childCard';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 
-export type ReportPreviewStudioProps = { flag?: SpaceFlagInput; month: string; academy: string; areas: string[]; timezone?: string };
+export type ReportPreviewStudioProps = { flag?: SpaceFlagInput; month: string; academy: string; areas: string[]; known?: string[]; timezone?: string };
 
-export function ReportPreviewStudio({ flag, month, academy, areas, timezone }: ReportPreviewStudioProps) {
+// known: the pack's observation areas; only those reach the sample note (L4 sampleCardPreview, fail closed). A month the
+// engine refuses shows its message instead of crashing the screen.
+export function ReportPreviewStudio({ flag, month, academy, areas, known, timezone }: ReportPreviewStudioProps) {
   const enabled = personalisedSpaceEnabled(flag ?? { env: spaceEnv(), prefs: null });
-  const preview = useMemo(() => enabled ? sampleCardPreview({ month, academy, areas, timezone }) : null, [enabled, month, academy, areas, timezone]);
-  if (!preview) return null;
+  const result = useMemo(() => {
+    if (!enabled) return null;
+    try { return { preview: sampleCardPreview({ month, academy, areas, known: known ?? areas, timezone }) }; }
+    catch (e) { return { error: e instanceof Error ? e.message : 'The sample could not be shown.' }; }
+  }, [enabled, month, academy, areas, known, timezone]);
+  if (!result) return null;
+  if ('error' in result) return <View style={s.card}><Text accessibilityRole="alert" style={s.body}>{result.error}</Text></View>;
+  const { preview } = result;
   return <View style={s.card}>
     <View style={s.head}>
       <Text accessibilityRole="header" style={s.h3}>Progress report preview</Text>

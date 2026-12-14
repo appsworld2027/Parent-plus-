@@ -180,6 +180,41 @@ describe('interaction (7.01 recompute, 7.03 fees, 7.08 save)', () => {
     expect(q('Save this scenario')).toBeNull();
     expect(text()).toContain('Sign in to save scenarios.');
   });
+  it('QA #475 (a): tapping Save twice quickly saves once (in-flight guard; the button says so)', async () => {
+    const t = fakeTable();
+    await mount({ client: t.client });
+    await typeInto('Scenario name', 'Twice');
+    const btn = q('Save this scenario')!;
+    await act(async () => { btn.click(); btn.click(); });
+    await tick(); await tick();
+    expect(t.inserts).toHaveLength(1);
+    expect(text()).toContain('Scenario saved.');
+  });
+  it('QA #475 (b): only decimal digits are accepted; "0x10", "1e3", " 5", "-2" and "3.5" are not read as numbers', async () => {
+    await mount();
+    await typeInto('Batches', '0x10');
+    expect(text()).toContain('Batches · 1');
+    expect(text()).toContain('Use whole numbers (digits only).');
+    await typeInto('Monthly fee per learner (₹)', '1e3');
+    expect(text()).toMatch(/Monthly fee per learner \(₹\) · 0/);
+    await typeInto('Fee option 2', '0x10');
+    expect(text()).toContain(`${formatINR(0)} a month`);
+    await typeInto('Batches', '12');
+    expect(text()).toContain('Batches · 12');
+    expect(text()).toContain('Use whole numbers (digits only).'); // the fee field still holds "1e3"
+    await typeInto('Monthly fee per learner (₹)', '1500');
+    expect(text()).not.toContain('Use whole numbers (digits only).');
+  });
+  it('QA #475 (c): when saved scenarios fail to load, "Try again" reloads them', async () => {
+    let fail = true;
+    const t = fakeTable();
+    const flaky: ScenarioClient = { from: (x: 'growth_scenarios') => { const c: any = t.client.from(x); const then = c.then; c.then = (ok: any) => fail ? Promise.resolve({ data: null, error: { message: 'offline' } }).then(ok) : then(ok); return c; } };
+    await mount({ client: flaky });
+    expect(text()).toContain('Saved scenarios could not be loaded.');
+    fail = false;
+    await press('Try loading saved scenarios again');
+    expect(text()).toContain('No saved scenarios yet.');
+  });
   it('accessibility: every button and input is labelled and at least 44 px high', async () => {
     await mount({ client: fakeTable().client });
     const controls = [...host.querySelectorAll('[role="button"], input')] as HTMLElement[];

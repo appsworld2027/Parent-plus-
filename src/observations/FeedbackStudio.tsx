@@ -73,9 +73,9 @@ export function FeedbackStudio({ flag, pack, approvedPlan, students, batchId, se
     {prepared && prepared.studentId === student.id && prepared.message ? <Text accessibilityRole="alert" style={s.body}>{prepared.message}</Text> : null}
     {ready ? <View style={s.card}>
       <Text style={s.eyebrow}>DRAFT · NEEDS YOUR APPROVAL</Text>
-      {ready.draft.note.split('\n').map(line => <Text key={line} style={s.body}>{line}</Text>)}
+      {ready.draft.note.split('\n').map((line, i) => <Text key={`${i}-${line}`} style={s.body}>{line}</Text>)}
       <Text style={s.small}>{`Only ${student.name}'s family sees this, in the app, after you approve it.`}</Text>
-      {state === 'saved' ? <Text style={s.body}>{`Saved as a draft. Approve it in Review before it reaches ${student.name}'s family.`}</Text>
+      {state === 'saved' ? <Text accessibilityLiveRegion="polite" aria-live="polite" style={s.body}>{`Saved as a draft. Approve it in Review before it reaches ${student.name}'s family.`}</Text>
         : <Btn label={`Review before sharing: ${student.name}`} text={state === 'saving' ? 'Saving…' : 'Review before sharing'} primary disabled={state === 'saving'} onPress={() => { void save(); }} />}
       {state === 'failed' ? <Text accessibilityRole="alert" style={s.body}>{SAVE_FAILED}</Text> : null}
     </View> : null}
