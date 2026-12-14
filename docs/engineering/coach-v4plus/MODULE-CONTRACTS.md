@@ -168,7 +168,7 @@ nextSession<T extends Pick<ClassSession, 'starts_at' | 'status'>>(sessions: T[],
 getPack(code: PackCode): ExpertisePack                      // unknown → general
 classifyExpertise(text: string): Classification             // { code, specialisation?, score }
 packGuardErrors(pack: ExpertisePack): string[]; textGuardError(text: string): string | null
-claimError(text: string): string | null; CLAIMS: RegExp          // shared honest-copy claim list (src/curriculum/claims.ts, owner lane L6, 14 Dec): counts of people and demand or sales claims
+claimError(text: string): string | null; CLAIMS: RegExp          // shared honest-copy claim list (src/curriculum/claims.ts, owner lane L6, 14 Dec): any count of people (digits, words, Roman numerals, quantifiers; ages excepted) and demand, praise, rating, urgency or result claims
 PACKS: Record<PackCode, ExpertisePack>; LAUNCH_PACKS: PackCode[]
 // Exists (W2.11, src/curriculum/resolve.ts, exported from index.ts): the founder's input/output contract
 type CurriculumRequest = { discipline: PackCode; specialisation?: string; ageBand?: AgeBand; level?: Level; minutes?: number; perWeek?: number };
