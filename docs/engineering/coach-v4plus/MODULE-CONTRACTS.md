@@ -192,7 +192,9 @@ gateActivity(code, text, { specialisation?, youngestAge?, equipment? }): { allow
 SAFE_PRE_EQUIPMENT = ['open floor space', 'mats']                // fixed pre-gate kit, fail closed; never a pack's smallest kit
 withinSafePre(equipment): boolean; preGateTemplates(pack); preGateActivities(pack)   // what may show before age and equipment are known
 // Consumers to wire (L1 Today, L2 studios, L4 planner and Try This, after this PR): use these exports, not local copies.
-// AnyPackCode = PackCode + the nine later codes until the wiring step widens PackCode (types.ts); then AnyPack is ExpertisePack.
+// Since the W5 wiring step PackCode lists all thirteen codes; everything above is exported from src/curriculum/index.ts.
+// getPack(code) stays synchronous: a bundled pack, else a later pack already loaded this session, else general. classifyExpertise
+// reads the manifests, so later subjects are recognised before their content is fetched. Consumers preload with loadPack.
 ```
 4. **Consumers ("Who can use this engine", founder table)**
 

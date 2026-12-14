@@ -4,6 +4,8 @@ import { drawing } from './packs/drawing';
 import { general } from './packs/general';
 import { gymnastics } from './packs/gymnastics';
 import { phonetics } from './packs/phonetics';
+import { PACK_MANIFESTS } from './packs/manifests';
+import { peekPack } from './loader';
 import { resolveFrom } from './resolve';
 import type { CurriculumRequest, CurriculumResult } from './resolve';
 import type { Classification, ExpertisePack, PackCode } from './types';
@@ -13,16 +15,25 @@ export { packGuardErrors, textGuardError } from './guards';
 export { normaliseText } from './classify';
 export { fnv1a } from './hash';
 export type { CurriculumInput, CurriculumRequest, CurriculumResult, CurriculumWeek } from './resolve';
+// W5 (lane L7): lazy packs, the physical safety gate and the fixed pre-gate kit. Consumers use these, never local copies.
+export { ALL_PACK_CODES, LATER_PACK_CODES, PACK_LOADERS, PACK_MANIFESTS } from './registry';
+export type { LaterPackCode, PackLoader, PackManifest } from './registry';
+export { createPackCache, loadPack, loadPackResult, peekPack } from './loader';
+export type { FallBack, LoadResult } from './loader';
+export { BAND_MIN_AGE, gateActivity, packSafetyErrors, preGateActivities, preGateTemplates, SAFE_PRE_EQUIPMENT, SAFETY_RULES, withinSafePre } from './packs/safety';
+export type { Gate, GateInput, SafetyRule } from './packs/safety';
 
-// Order matters only for ties in classification (earlier wins).
-export const PACKS: Record<PackCode, ExpertisePack> = { drawing, phonetics, gymnastics, general };
+// The packs in the first bundle (D-V4P-L7-05): the launch packs and the fallback. The nine later packs load lazily (loadPack).
+export const PACKS: Partial<Record<PackCode, ExpertisePack>> = { drawing, phonetics, gymnastics, general };
 export const LAUNCH_PACKS: PackCode[] = ['drawing', 'phonetics', 'gymnastics'];
 
+// Synchronous: a bundled pack, else a later pack already loaded this session (await loadPack(code) first), else general.
 export function getPack(code: PackCode): ExpertisePack {
-  return PACKS[code] ?? PACKS.general;
+  return PACKS[code] ?? peekPack(code) ?? general;
 }
+// Classifies over every subject's manifest (order matters only for ties: earlier wins, launch packs first).
 export function classifyExpertise(text: string): Classification {
-  return classifyWith(Object.values(PACKS), text);
+  return classifyWith(Object.values(PACK_MANIFESTS), text);
 }
 // W2.11: the founder's input/output contract; an unknown discipline resolves the general pack (same rule as getPack).
 export function resolveCurriculum(req: CurriculumRequest): CurriculumResult {

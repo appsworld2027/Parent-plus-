@@ -7,7 +7,6 @@ import { packGuardErrors } from './guards';
 import { general } from './packs/general';
 import { packSafetyErrors } from './packs/safety';
 import { PACK_LOADERS, PACK_MANIFESTS, type AnyPack, type AnyPackCode, type PackLoader } from './registry';
-import type { ExpertisePack } from './types';
 
 export type FallBack = 'unknown' | 'load-failed' | 'code-mismatch' | 'guard-failed';
 export type LoadResult = { pack: AnyPack; fellBack: FallBack | null; errors: string[] };
@@ -25,8 +24,7 @@ export function createPackCache(loaders: Record<AnyPackCode, PackLoader> = PACK_
     if (!loaded || loaded.code !== code) return fallback('code-mismatch', [`asked for ${code}, got ${loaded?.code}`]);
     const physical = loaded.physical || PACK_MANIFESTS[code].physical;
     const pack = physical === loaded.physical ? loaded : { ...loaded, physical };
-    // The guards read content only; the code union widens with the wiring step (types.ts), so the cast is structural.
-    const errors = [...packGuardErrors(pack as unknown as ExpertisePack), ...packSafetyErrors(pack)];
+    const errors = [...packGuardErrors(pack), ...packSafetyErrors(pack)];
     if (errors.length) return fallback('guard-failed', errors);
     ready.set(code, pack);
     return { pack, fellBack: null, errors: [] };

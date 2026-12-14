@@ -6,9 +6,9 @@ import type { ExpertisePack, PackCode } from '../types';
 
 export const LATER_PACK_CODES = ['football', 'dance', 'music', 'chess', 'maths', 'storytelling', 'yoga', 'handwriting', 'tuition'] as const;
 export type LaterPackCode = (typeof LATER_PACK_CODES)[number];
-export type AnyPackCode = PackCode | LaterPackCode;
-// Until PackCode in ../types.ts lists the later codes (wiring step), a later pack is an ExpertisePack with its own code.
-export type AnyPack = Omit<ExpertisePack, 'code'> & { code: AnyPackCode };
+// PackCode (../types.ts) lists every code since the W5 wiring step; these aliases stay for the loader and pack files.
+export type AnyPackCode = PackCode;
+export type AnyPack = ExpertisePack;
 export type PackManifest = Pick<AnyPack, 'code' | 'label' | 'physical' | 'keywords' | 'specialisations'>;
 
 const m = <C extends AnyPackCode>(code: C, label: string, physical: boolean, keywords: string[], specialisations: Record<string, string[]>) =>
