@@ -98,7 +98,7 @@ Merged into `MM/development`: #277, #283, #286, #271, #294 (with #293), #295, #2
 | **AI (P28)** | (1) On the founder's GO, checkpoint, then apply on parentplus-dev in this order and read each back: 202612070300 (trials), 0310 (draft privacy), 0320 (coach read), 0330 (admin read), 0400 (parent fees), 0600 + 0610 (coach writes). Before 0320: move the 7 remaining direct `batches` reads to `loadStaffBatches()` (MyWeekMore, today/MyWeekCard, today/CoachAnnounce, today/todayTilesService, roster/familiesService.loadBatchMembership, visitors/VisitorRequestsCard, voice/service.batchAcademy), or Coaches see blank class names. (2) Review and merge P118 (5211 export, 1904, 2702, G6 F4/F5). (3) Follow-ups: push for Coach announcements (notify-batch checks the owner); Admin writes; QA-DEF-504 a11y; role cache in src/staff/staffBatches.ts not cleared on sign-out (low). (4) Collect QA round 3 and R7; post the M1 preview once S2 rows are closed. |
 | **Founder** | Decisions open (7 Dec): (a) GO for the dev-only DB applies above (A: AI applies with checkpoint and read-back, recommended; B: ask each time). The founder interrupted an approval prompt at 19:0x UTC, so applies are HELD. (b) G6 F3: does a family-confirmed trial keep the seat until enrolled (A, recommended) or lapse after 48 h (B)? (c) Close stale PR #156 (recommended: yes). (d) Raise the `foundation` job timeout from 15 to 25 min in .github/workflows/checks.yml (founder-requested PR; recommended; it cancels most runs at ~640/690 tests). (e) Contract fix for flaky locked SI-09 (e2e/acceptance/login-signin-verification.spec.ts: add clock pauseAt, as #418 did for S-25). (f) Then: M1 phone test; launch items (separate production DB, voice provider key, lawyer review of consent text, Play Store or web only). |
 
-## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P134)
+## 4. Sessions (index P<n>; tag Active / Closed; children nested under their creator; next index P144)
 All lanes were told to finish only the task in hand at the 5 Dec stop and close with a handover. On resume, start from section 2d; open new sessions only as the backlog needs them.
 | # | Tag | Session title (exact) | State at stop |
 |---|---|---|---|
@@ -114,6 +114,16 @@ All lanes were told to finish only the task in hand at the 5 Dec stop and close 
 |  └ P131 | **Active** | `Active \| P131 \| V4+ L6 Possibilities engines` | W4 engines |
 |  └ P132 | **Active** | `Active \| P132 \| V4+ L7 Packs (W5)` | W2.10 merged (#446); now W5 packs |
 |  └ P133 | **Active** | `Active \| P133 \| V4+ L2 Studios` | W2.4, W2.7, W2.8 (#452) |
+|  └ P134 | **Active** | `Active \| P134 \| V4+ L8 FAQ` | W3 FAQ editor (#461) |
+|  └ P135 | **Active** | `Active \| P135 \| V4+ L9 Creative` | W3 assets, PDF (#463, #467) |
+|  └ P136 | **Active** | `Active \| P136 \| V4+ L10 Sharing` | W3 sharing (#462, #466) |
+|  └ P137 | **Active** | `Active \| P137 \| V4+ QA-2` | Independent QA, W3/W5 lanes |
+|  └ P138 | **Active** | `Active \| P138 \| V4+ L4b Growth UI` | #475 |
+|  └ P139 | **Active** | `Active \| P139 \| V4+ L11 Feedback UI` | #474 |
+|  └ P140 | **Active** | `Active \| P140 \| V4+ L12 Insights and schedule UI` | #473 (FIX FIRST) |
+|  └ P141 | **Active** | `Active \| P141 \| V4+ QA-E2E` | #471 (hold until deps merge); qa/lab Post update spec fix |
+|  └ P142 | Closed | `Closed \| P142 \| V4+ CI fix` | #469 merged 8feead1b; branches ci/v4plus-lab-and-e2e (MERGED) and ci/v4plus-e2e-evidence (#470 closed) READY TO RETIRE (rename refused by proxy 403) |
+|  └ P143 | **Active** | `Active \| P143 \| V4+ Founder seed` | #472: seed RUN on dev 14 Dec; rollback fix pending |
 |  └ P93 | Closed | `Closed \| P93 \| Test integrity (S-44 sync, register refresh)` | Handover 6 Dec: synced #293/#294 (both merged via #294 4ad87d4; #293 closed as superseded); committed `testing/v4/tools/derive-register.mjs` (tests in `testing/v4/unit/tools/`); REGISTER re-derived (#304 at 8c6c805, then again at 20b88eb after #299/#302): 44 PASS, 2 BLOCKED (S-15 P42; S-30 P36), 0 fail, 0 not run; `check:v4-clock` +60 and +400 PASS (2964 + 2 expected fail; the +60 attendance time bomb was fixed in e09af98). Next for the lane: re-run `node testing/v4/tools/derive-register.mjs --run` after each lane merge (for example #295 S-16) |
 |  └ P100 | Closed | `Closed \| P100 \| Defect fixes before M1` | Merged #324, #325, #327, #328 (two before review); opened #330–#333; handed over to P101 at 14:19 UTC |
 |  &nbsp;&nbsp;└ P101 | Closed | `Closed \| P101 \| Defect fix lane (M1)` | Merged #334, #335, #337; handed the rest to P107 |
