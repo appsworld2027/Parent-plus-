@@ -18,7 +18,8 @@ import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
-import { buildPlan, buildRoadmap, nextSession, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { buildPlan, buildRoadmap, continueRoadmap, nextSession, nextSuggestion, pickTryThis, type IdeaHistory } from '../../src/teaching';
+import { currentSetup, freeWindows, opportunities, simulate } from '../../src/possibilities';
 import { addDays, batch, NOW, TZ, weekly } from './fixtures';
 import type { ClassSession } from '../../src/classes/model';
 
@@ -41,6 +42,7 @@ const persona = derivePersona({ profileName: 'Ananya Rao', batches });
 const schedule = { batches, sessions, now: NOW, timezone: TZ };
 const FAQ_FACTS = { published: true, coachName: 'Ananya', subjects: ['Drawing'], feeNote: '₹1,500 a month', days: ['Mon'], times: ['4:00 PM'] };
 const FAQ_QUESTIONS = Array.from({ length: 64 }, (_, i) => `${['Timmings for the weekendd batchs pleese?', 'Fees kitni hai aur kab se shuru hoga mahine ka?', 'Qwertyuiop asdfghjkl zxcvbnm lorem ipsumm dolorr?', 'Can my 5-year-old daughter join the evening batch?'][i % 4]} ${FAQ_INTENTS[i % FAQ_INTENTS.length]}`);
+const perfRoadmap = buildRoadmap({ pack: drawing, batchId: 'b1', sessions, now: NOW, timezone: TZ });
 
 function median(fn: () => unknown): number {
   for (let i = 0; i < 2; i++) fn();
@@ -83,6 +85,12 @@ const cases: [string, () => unknown][] = [
   // W3.3 (lane L8): FAQ intent match + answer (10.05 "< 50 ms per question"). 64 questions in ONE timed call (long, typo-heavy,
   // unknown words take the slowest fuzzy path), so each question is far inside the per-question budget.
   ['FAQ ask ×64 questions (match + answer)', () => FAQ_QUESTIONS.map(q => faqAsk(q, FAQ_FACTS))],
+  // L6 (W4): Growth Engine and teaching continuity.
+  ['free windows (6.01)', () => freeWindows(schedule)],
+  ['opportunities (6.02–6.09)', () => opportunities(drawing, freeWindows(schedule), { month: 4 })],
+  ['simulator + current setup (7.01–7.07)', () => simulate(currentSetup({ schedule }).assumptions)],
+  ['next suggestion (11.12)', () => nextSuggestion({ pack: drawing, minutes: 60, roadmap: perfRoadmap, sessionId: perfRoadmap.weeks[1].sessions[0]?.sessionId })],
+  ['continue roadmap (13.09)', () => continueRoadmap({ previous: perfRoadmap, taughtSessionIds: perfRoadmap.weeks[0].sessions.map(s => s.sessionId), pack: drawing, sessions, now: NOW, timezone: TZ })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {
