@@ -556,7 +556,7 @@ Simulator({ enabled, setup: CurrentSetup, theme, client?: ScenarioClient | null 
 
 #### 31. Content & Knowledge
 1. **Purpose and scope**: FAQ intents and answers, templates, lightweight query matching for the public page. Answers only from published fields; unknown → "I don't have that information – ask the coach". No LLM (D-V4P-05).
-2. **Owns**: `coach_faq` (New W3.3, migration 1840); intent tables (code).
+2. **Owns**: `coach_faq`, `coach_faq_published`, `coach_faq_removals` (candidate 202612141840, NOT APPLIED); intent tables (code).
 3. **Interface**
 ```ts
 // Exists (W3.3 slice 1, src/faq/index.ts; 16 intents, FAQ_INTENTS)
@@ -566,11 +566,14 @@ ask(question: string, facts: FaqFacts): FaqAnswer          // matchIntent then a
 fromSharedPage(row: SharedPageRow): FaqFacts               // facts from get_shared_coach_page (whitelisted fields; null = not published)
 DEFAULT_CHIPS: readonly { intent: Intent; label: string }[] // 10.04, six chips
 // Exists (src/faq/ui.ts, React): FaqChips({ facts, onRoute?, showQuestionBox?, enabled? })  // behind personalisedSpace
-// New (W3.3 slice 2): coach_faq table (migration 1840), editor screen, published custom answers for fees, seats, what to bring
+fromSharedPage(row, publishedAnswers?): FaqFacts          // + published custom answers from get_shared_coach_faq (10.08)
+// W3.3 slice 2 (10.08): draftErrors(answers) (page validator, on device); service loadMyFaq, saveFaq(client, answers, publish), loadSharedFaq(client, token)
+// UI (src/faq/ui.ts): FaqEditor({ client, defaultBring?, onTryFaq?, enabled? })  // behind personalisedSpace
+// RPCs (candidate 1840, NOT APPLIED): get_my_coach_faq, save_coach_faq(jsonb), publish_coach_faq, anon get_shared_coach_faq(token)
 ```
 4. **Consumers**: Public Profile (21, guest FAQ chips), Trial & Admissions (8).
 5. **Code**: `src/faq/` (`match.ts`, `compose.ts`, `types.ts`, `index.ts`; UI entry `ui.ts` → `FaqChips.tsx`); listed in the boundary test with UI entry `faq/ui`.
-6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; New `faq-db.test.ts` (10.08).
+6. **Test alone**: `tests/v4plus/faq.test.ts` (30+ phrasings per intent, 10.04–10.07), `tests/component/v4plus-faq-chips.test.tsx`; `tests/v4plus/faq-db.test.ts`, `tests/component/v4plus-faq-editor.test.tsx` (10.08).
 7. **Requirements · wave**: 10.04–10.08 · W3.
 
 #### 32. Product Analytics
