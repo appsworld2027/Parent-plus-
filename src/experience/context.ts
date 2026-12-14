@@ -2,7 +2,7 @@
 // `degraded` and Today still renders from the persona.
 import type { ClassSession } from '../classes/model';
 import { localParts } from '../classes/model';
-import { getPack } from '../curriculum';
+import { getPack, type AgeBand, type ExpertisePack } from '../curriculum';
 import { heroCopy, themeFor } from '../identity';
 import { coachingGlance, scheduleObservations, type Glance, type Observation } from '../insights';
 import type { CoachType, Persona } from '../persona';
@@ -19,7 +19,35 @@ export type ContextInput = {
   declaredCoachType?: unknown;
   // W2.3 follow-up (QA M1): the first class taught, when it is older than the loaded schedule window (ISO time or null).
   firstTaughtAt?: string | null;
+  // G+1 safety: per-batch age band and equipment once known (studio choices; L2/L7). Absent = unknown = gated.
+  batchSafety?: Record<string, BatchSafety>;
 };
+export type BatchSafety = { ageBand?: AgeBand; equipment?: string[] };
+
+// G+1 safety (P12; same fail-closed rule as the studios, L2 src/space/studio.ts isGated/fitsSafety; L7 gateActivity will
+// replace both). A physical pack is gated until BOTH an age band and at least one equipment item are known. Gated: only
+// items within the smallest template kit; age: the batch band when known, else only items made for every band the pack
+// serves. Ideas must also be coach-supervised. Non-physical packs are unchanged. Nothing falls back to an unsafe item.
+const GROUND_LEVEL = ['open floor space', 'mats'];
+export function todaySafePack(pack: ExpertisePack, safety: BatchSafety = {}): ExpertisePack {
+  if (!pack.physical) return pack;
+  const gated = !(safety.ageBand && safety.equipment && safety.equipment.length);
+  // The smallest template kit, limited to ground-level items: if a pack's smallest kit were apparatus (a trampoline, a
+  // beam), nothing would pass while gated. Fail closed.
+  const base = ([...pack.sessionTemplates].sort((a, b) => a.equipment.length - b.equipment.length)[0]?.equipment ?? []).filter(e => GROUND_LEVEL.includes(e));
+  const kit = gated ? base : safety.equipment!;
+  const bands = [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
+  const fits = (x: { ageBands: AgeBand[]; equipment: string[] }) =>
+    (safety.ageBand ? x.ageBands.includes(safety.ageBand) : bands.every(b => x.ageBands.includes(b))) && x.equipment.every(e => kit.includes(e));
+  return { ...pack, sessionTemplates: pack.sessionTemplates.filter(fits), activities: pack.activities.filter(a => a.supervised && fits(a)) };
+}
+// Try This is one idea for the coach, not one batch: it uses a batch's safety only when every active batch of that pack
+// shares the same known age band; equipment is what all of them have. Otherwise gated.
+function ideaSafety(packCode: string, batchIds: string[], persona: Persona, safety: Record<string, BatchSafety> = {}): BatchSafety {
+  const mine = batchIds.filter(id => (persona.batchExpertise[id] ?? persona.primary) === packCode).map(id => safety[id] ?? {});
+  if (!mine.length || mine.some(x => !x.ageBand || !x.equipment?.length) || new Set(mine.map(x => x.ageBand)).size !== 1) return {};
+  return { ageBand: mine[0].ageBand, equipment: mine[0].equipment!.filter(e => mine.every(x => x.equipment!.includes(e))) };
+}
 
 const DAY = 86_400_000;
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -71,11 +99,14 @@ export function buildContext(input: ContextInput): CoachContext {
     const s = nextSession(own, now);
     if (!s) return null;
     const minutes = Math.round((Date.parse(s.ends_at) - Date.parse(s.starts_at)) / 60_000);
-    const batchPack = getPack(persona.batchExpertise[s.batch_id] ?? persona.primary);
-    const planTitle = attempt<string | null>('plan', degraded, null, () => buildPlan({ pack: batchPack, minutes: Math.min(240, Math.max(10, minutes)), batchId: s.batch_id, sessionId: s.id }).title);
+    const batchPack = todaySafePack(getPack(persona.batchExpertise[s.batch_id] ?? persona.primary), input.batchSafety?.[s.batch_id]);
+    const planTitle = batchPack.sessionTemplates.length
+      ? attempt<string | null>('plan', degraded, null, () => buildPlan({ pack: batchPack, minutes: Math.min(240, Math.max(10, minutes)), batchId: s.batch_id, sessionId: s.id, ageBand: input.batchSafety?.[s.batch_id]?.ageBand }).title)
+      : null;
     return { sessionId: s.id, batchId: s.batch_id, batchName: active.find(b => b.id === s.batch_id)?.name ?? '', startsAt: s.starts_at, date: localParts(s.starts_at, timezone).date, label: sessionLabel(s.starts_at, timezone), minutes, planTitle };
   });
-  const idea = attempt('tryThis', degraded, null, () => pickTryThis({ pack, coachId: input.coachId, date: today, history: input.behaviour.ideas }));
+  const ideaRule = ideaSafety(pack.code, active.map(b => b.id), persona, input.batchSafety);
+  const idea = attempt('tryThis', degraded, null, () => pickTryThis({ pack: todaySafePack(pack, ideaRule), coachId: input.coachId, date: today, history: input.behaviour.ideas, ageBand: ideaRule.ageBand }));
   const glance = attempt<Glance | null>('glance', degraded, null, () => coachingGlance({ batches: input.batches, sessions: input.sessions, now, timezone }));
   const observations = attempt<Observation[]>('observations', degraded, [], () => scheduleObservations({ batches: input.batches, sessions: input.sessions, holidays: input.holidays, now, timezone, batchExpertise: persona.batchExpertise }));
   const lifecycle = attempt<Lifecycle>('lifecycle', degraded, 'new', () => lifecycleOf({ sessions: own, now, lastSeenAt: input.behaviour.lastSeenAt, firstTaughtAt: input.firstTaughtAt }));
