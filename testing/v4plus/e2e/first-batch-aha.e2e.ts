@@ -244,7 +244,10 @@ test.describe('W2.9 first-batch aha — Arjun (gymnastics, 2 batches Tue/Thu, sa
     await page.clock.install({ time: new Date('2026-12-15T14:00:00Z') }); // Tuesday 19:30 Asia/Kolkata
     await seedCoach(page, ARJUN, { fromDay: 0 });
     await signIn(page);
-    const urgent = page.getByText('Mark attendance for 2 classes', { exact: true });
+    // Prototype V4+ urgent card: title "Mark today’s attendance", description "Your class has finished". #454 counts
+    // classes instead ("Mark attendance for 2 classes", its acceptance row V4P-W2-L1-13) with no logged decision (P141-D5,
+    // low): accept either wording; 3.14 itself only fixes the position.
+    const urgent = page.getByText(/^Mark (today[’']s attendance|attendance for 2 classes)$/);
     await expect(urgent).toBeVisible({ timeout: 20_000 });
     const hero = page.getByText('coachplus.', { exact: true });
     expect(await top(urgent)).toBeLessThan(await top(hero));
