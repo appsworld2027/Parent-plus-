@@ -5,6 +5,9 @@ import { getPack, LAUNCH_PACKS, PACKS, textGuardError } from '../../src/curricul
 import { freeWindows, onlineNotSuggested, opportunities, toBatchDraft, trialConcept, copyClaimError, type Opportunity } from '../../src/possibilities';
 import { ananya, batch, NOW, TZ, weekly } from './fixtures';
 
+// Narrow to an offered trial (a 'no safe trial' result fails the test with its reason).
+const trialOk = (...a: Parameters<typeof trialConcept>) => { const t = trialConcept(...a); if (!t.available) throw new Error(t.reason); return t; };
+
 const drawing = getPack('drawing'), gym = getPack('gymnastics'), phonics = getPack('phonetics');
 const windows = freeWindows({ batches: ananya.batches, sessions: ananya.sessions, now: NOW, timezone: TZ });
 const kinds = (list: Opportunity[], kind: Opportunity['kind']) => list.filter(o => o.kind === kind);
@@ -40,14 +43,14 @@ describe('6.03, 6.04, 6.07 pack programme ideas', () => {
 
 describe('6.05 trial class concept', () => {
   it('is a 30-minute plan built from the pack intro session (non-physical)', () => {
-    const t = trialConcept(drawing);
+    const t = trialOk(drawing);
     expect(t.minutes).toBe(30);
     expect(t.templateId).toBe(drawing.roadmaps[0].weeks[0].templateIds[0]);
     expect(t.stages.reduce((n, s) => n + s.minutes, 0)).toBe(30);
     expect(t.safetyNote).toBeNull();
   });
   it('physical packs get 45 minutes and, without age band and equipment, only warm-up, observation and "Supervise closely"', () => {
-    const t = trialConcept(gym);
+    const t = trialOk(gym);
     expect(t.minutes).toBe(45);
     expect(t.specific).toBe(false);
     expect(t.stages.map(s => s.kind)).toEqual(['warmup', 'observe']);
@@ -55,7 +58,7 @@ describe('6.05 trial class concept', () => {
     expect(t.safetyNote).toBe('Supervise closely');
   });
   it('physical packs show the full plan once age band and equipment are set', () => {
-    const t = trialConcept(gym, { ageBand: '6-8', equipment: ['open floor space', 'mats'] });
+    const t = trialOk(gym, { ageBand: '6-8', equipment: ['open floor space', 'mats'] });
     expect(t.specific).toBe(true);
     expect(t.stages.map(s => s.kind)).toEqual(['warmup', 'main', 'explore', 'close']);
     expect(t.safetyNote).toBe('Supervise closely');
@@ -152,7 +155,7 @@ describe('honest copy across every idea (PRD P3, P4)', () => {
   });
   it('every shown idea passes the guard on title, note and evidence against the coach\'s own data only', () => {
     for (const code of [...LAUNCH_PACKS, 'general' as const]) for (const o of opportunities(PACKS[code], windows, { month: 4 })) {
-      const facts = [...windows.flatMap(w => [w.from, w.to]), String(trialConcept(PACKS[code]).minutes), String(o.draft?.programmeWeeks ?? '')];
+      const facts = [...windows.flatMap(w => [w.from, w.to]), String(trialOk(PACKS[code]).minutes), String(o.draft?.programmeWeeks ?? '')];
       for (const text of [o.title, o.note, o.evidence]) expect(copyClaimError(text, facts), text).toBeNull();
     }
   });

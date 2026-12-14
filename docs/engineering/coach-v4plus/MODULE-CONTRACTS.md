@@ -453,7 +453,7 @@ timeSavedEstimate(input: { minutesPerClass; weeklyClasses }): { label: 'your est
 freeWindows(input: ScheduleInput): FreeWindow[]              // { day, from, to, minutes, weekend }: 60+ min blocks 07:00–20:00 with no class (6.01)
 opportunities(pack: ExpertisePack, windows: FreeWindow[], opts?: { month?: number; ageBand?: AgeBand; equipment?: string[] }): Opportunity[]
   // Opportunity = { id, kind, title, note, evidence, label: 'to consider', draft: { name, programmeWeeks, minutes } | null } (6.02–6.09); no month → no seasonal ideas
-trialConcept(pack, opts?): TrialConcept                      // 30 min (45 physical) from roadmap week 1; physical without age band + equipment → warm-up, observation, "Supervise closely" (6.05)
+trialConcept(pack, opts?): TrialConcept                      // { available: true, … } 30 min (45 physical) from the first gate-passing template in roadmap order; gated → warm-up, observation, "Supervise closely"; nothing fits → { available: false, reason: NO_SAFE_TRIAL }; never throws (6.05)
 onlineNotSuggested(pack): string | null                      // why online is not suggested (6.08)
 toBatchDraft(opportunity, opts?: { typicalMinutes?: number }): { name; minutes; programmeWeeks; saved: false }   // pre-fill only; throws for the trial (6.10)
 simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch? }): SimResult

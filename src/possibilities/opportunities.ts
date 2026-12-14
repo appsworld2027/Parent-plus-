@@ -32,19 +32,34 @@ const weeksIn = (title: string): number | null => { const m = title.toLowerCase(
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const listMonths = (ms: number[]) => { const n = ms.map(m => MONTHS[m - 1]); return n.length <= 1 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`; };
 
-// 6.05: the pack's intro session (first template of roadmap week 1), 45 min for physical packs, else 30.
-// Physical packs show specific exercises only when age band and equipment are set (P12, D-V4P-06).
+// 6.05: a 30-minute trial (45 for a physical pack) from the first template, in roadmap order, that the safety gate allows
+// (P12, D-V4P-06; L4 finding on #465). Physical packs: a stated age band must be served; unknown age needs a template made
+// for every band the pack serves; kit is the stated kit once age and kit are known, else ground-level kit only. A template
+// the planner refuses is skipped. Never throws and never falls back to an unsafe template: nothing fits = NO_SAFE_TRIAL.
+export const NO_SAFE_TRIAL = 'No safe trial idea for this age group and equipment yet. Choose the equipment you have or another age group.';
+const PRE_KIT = ['open floor space', 'mats'];
 export function trialConcept(pack: ExpertisePack, opts: Pick<OpportunityOptions, 'ageBand' | 'equipment'> = {}): TrialConcept {
-  const templateId = pack.roadmaps[0]?.weeks[0]?.templateIds[0] ?? pack.sessionTemplates[0]?.id;
   const minutes = pack.physical ? 45 : 30;
-  const plan = buildPlan({ pack, minutes, templateId, ageBand: opts.ageBand, equipment: opts.equipment });
-  const specific = !pack.physical || (!!opts.ageBand && !!opts.equipment?.length);
-  let stages: TrialStage[] = plan.stages.map(s => ({ kind: s.kind, title: s.title, minutes: s.minutes, steps: [...s.steps] }));
-  if (!specific) {
-    const warm = stages.find(s => s.kind === 'warmup') ?? stages[0];
-    stages = [{ ...warm }, { kind: 'observe', title: 'Observe and note', minutes: minutes - warm.minutes, steps: plan.observe.map(o => `Notice ${o}`) }];
+  const stated = opts.equipment?.length ? opts.equipment.map(e => e.trim().toLowerCase()) : null;
+  const specific = !pack.physical || (!!opts.ageBand && !!stated);
+  const kit = new Set(specific ? stated ?? [] : PRE_KIT.filter(e => !stated || stated.includes(e)));
+  const bands = [...new Set(pack.sessionTemplates.flatMap(t => t.ageBands))];
+  const fits = (t: ExpertisePack['sessionTemplates'][number]) => !pack.physical || (
+    (opts.ageBand ? t.ageBands.includes(opts.ageBand) : bands.every(b => t.ageBands.includes(b))) && t.equipment.every(e => kit.has(e.toLowerCase())));
+  const order = [...new Set([...(pack.roadmaps[0]?.weeks ?? []).flatMap(w => w.templateIds), ...pack.sessionTemplates.map(t => t.id)])];
+  for (const id of order) {
+    const t = pack.sessionTemplates.find(x => x.id === id);
+    if (!t || !fits(t)) continue;
+    let plan;
+    try { plan = buildPlan({ pack, minutes, templateId: id, ageBand: opts.ageBand, equipment: opts.equipment }); } catch { continue; } // the planner's own gate refused it
+    let stages: TrialStage[] = plan.stages.map(s => ({ kind: s.kind, title: s.title, minutes: s.minutes, steps: [...s.steps] }));
+    if (!specific) {
+      const warm = stages.find(s => s.kind === 'warmup') ?? stages[0];
+      stages = [{ ...warm }, { kind: 'observe', title: 'Observe and note', minutes: minutes - warm.minutes, steps: plan.observe.map(o => `Notice ${o}`) }];
+    }
+    return { available: true, templateId: plan.templateId, title: plan.title, objective: plan.objective, minutes, stages, specific, safetyNote: pack.physical ? SAFETY_NOTE : null };
   }
-  return { templateId: plan.templateId, title: plan.title, objective: plan.objective, minutes, stages, specific, safetyNote: pack.physical ? SAFETY_NOTE : null };
+  return { available: false, reason: NO_SAFE_TRIAL };
 }
 
 // 6.08: online or hybrid only where the pack allows; otherwise say why (shown instead of the idea).
@@ -65,7 +80,7 @@ export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: 
   add('one_to_one', o.oneToOne, 'One-to-one', `${base}.`);                                                          // 6.03
   for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, [String(w ?? '')]); } // 6.04
   const trial = trialConcept(pack, opts);                                                                             // 6.05
-  add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [String(trial.minutes)]);
+  if (trial.available) add('trial', 'Trial class', `${trial.minutes} minutes · ${trial.stages.map(s => s.title).join(' → ')}`, `${base}; built from your first roadmap session.`, false, [String(trial.minutes)]);
   if (opts.month && opts.month >= 1 && opts.month <= 12)                                                              // 6.06
     for (const s of o.seasonal) if (s.months.includes(opts.month)) add('seasonal', s.idea, 'Seasonal', `${base}; shown in ${listMonths(s.months)}.`);
   add('advanced', o.advanced, 'Advanced programme', `${base}.`);                                                     // 6.07
