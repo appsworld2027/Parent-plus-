@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 // W2.3 mount (requirements 3.14, 2.01, 2.04): the personalised Today renders above the V4 Today only behind the
-// personalisedSpace flag. Flag off → nothing is loaded or drawn (V4 unchanged). A failed load also draws nothing (fail closed).
+// personalisedSpace flag. Flag off → nothing is loaded or drawn (V4 unchanged). A failed load shows one error card (QA M2).
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,9 +40,9 @@ describe('PersonalSpaceTop (W2.3)', () => {
     expect(el('Illustrated coach avatar with a brush (original illustration, not a likeness)')).not.toBeNull();
     expect(host.textContent).toContain('Your next class');
   });
-  it('a failed load draws nothing; the V4 Today below still works', async () => {
+  it('a failed load shows one error card with "Try again" (QA M2: never silence); the V4 Today below still works', async () => {
     await mount({ load: async () => { throw new Error('offline'); } });
-    expect(host.innerHTML).toBe('');
+    expect(host.textContent).toBe('Your personal Today could not load. Your classes below still work.Try again');
   });
   it('"Not now" hides Try This for this visit and reports the dismissal', async () => {
     const dismissed: string[] = [];
@@ -60,6 +60,122 @@ describe('PersonalSpaceTop (W2.3)', () => {
     await act(async () => { el('Mark attendance for 1 class')!.click(); el('Peek at your plan')!.click(); });
     expect(urgent).toEqual(['attendance_unmarked']);
     expect(actions).toEqual(['open:plan']);
+  });
+});
+
+describe('M1: choices persist across visits (injected store; L3 service)', () => {
+  it('marks the visit seen once after a successful load, never on a failed load', async () => {
+    const seen = vi.fn(async () => {});
+    await mount({ persist: { seen } });
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect((seen.mock.calls[0] as unknown[])[0]).toBe(NOW);
+    const again = vi.fn(async () => {});
+    await act(async () => { root.unmount(); }); root = createRoot(host);
+    await mount({ load: async () => { throw new Error('x'); }, persist: { seen: again } });
+    expect(again).not.toHaveBeenCalled();
+  });
+  it('"Got it" stores the celebration; "Not now" stores the dismissal; both hide the card', async () => {
+    const celebrated = vi.fn(async () => true), dismissed = vi.fn(async () => true);
+    await mount({ persist: { celebrated, dismiss: dismissed } });
+    await act(async () => { el('Got it')!.click(); }); await tick();
+    expect(celebrated).toHaveBeenCalledWith(NOW);
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
+    expect(dismissed).toHaveBeenCalledWith('tryThis', NOW, expect.objectContaining({ dismissed: [] }));
+    expect(host.textContent).not.toContain(idea);
+  });
+  it('a failed save keeps the card and says so (fail safe)', async () => {
+    await mount({ persist: { dismiss: async () => false } });
+    const idea = composeFeed(buildContext(input())).sections.find(c => c.type === 'tryThis')!.title;
+    await act(async () => { el(`Not now: ${idea}`)!.click(); }); await tick();
+    expect(host.textContent).toContain(idea);
+    expect(host.textContent).toContain('Could not save. The card stays for now.');
+  });
+});
+
+describe('"Make it yours" (W2.5 entry on Today)', () => {
+  it('a labelled 44 px entry opens the persona settings in place; Back returns to Today and reloads it', async () => {
+    const load = vi.fn(async () => input());
+    await mount({ load, settings: (onBack: () => void) => <button aria-label="Fake settings back" onClick={onBack}>settings open</button> });
+    const entry = el('Make it yours')!;
+    expect(entry.getAttribute('style')).toContain('min-height: 44px');
+    await act(async () => { entry.click(); }); await tick();
+    expect(host.textContent).toContain('settings open');
+    expect(host.textContent).not.toContain('Your next class');
+    await act(async () => { el('Fake settings back')!.click(); }); await tick();
+    expect(host.textContent).toContain('Your next class');
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+  it('no settings available → no entry (never a dead button)', async () => {
+    await mount({});
+    expect(el('Make it yours')).toBeNull();
+  });
+});
+
+describe('QA round 2 (#454): one visit, one lifecycle; the celebration is shown once', () => {
+  const returning = (lastSeenAt: string) => input({ behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: '2026-12-01T00:00:00.000Z', lastSeenAt } });
+  it('"Welcome back" stays for the whole visit when Today reloads (e.g. voice drafts arrive late); seen is recorded once', async () => {
+    let calls = 0;
+    const load = vi.fn(async () => (calls++ === 0 ? returning('2026-11-24T10:00:00.000Z') : returning(NOW.toISOString())));
+    const seen = vi.fn(async () => {});
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ seen }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('Welcome back, Ananya.');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ seen }} reloadKey="b" />); }); await tick();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('Welcome back, Ananya.');
+    expect(seen).toHaveBeenCalledTimes(1);
+  });
+  it('the celebration is stored as shown the first time it appears (no tap needed), once per visit', async () => {
+    const celebrated = vi.fn(async () => true);
+    const load = vi.fn(async () => input());
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    expect(celebrated).toHaveBeenCalledTimes(1);
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="b" />); }); await tick();
+    expect(celebrated).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('QA #454 r2: the celebration stays for the visit; a read that never resolves times out', () => {
+  it('the first-batch celebration stays when Today reloads mid-visit (it was stored as shown); "Got it" still hides it', async () => {
+    let calls = 0;
+    const load = vi.fn(async () => (calls++ === 0 ? input() : input({ behaviour: { opened: [], dismissed: [], ideas: [], celebratedAt: NOW.toISOString() } })));
+    const celebrated = vi.fn(async () => true);
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="a" />); }); await tick();
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="b" />); }); await tick();
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(host.textContent).toContain('FIRST BATCH CREATED');
+    await act(async () => { el('Got it')!.click(); }); await tick();
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+    await act(async () => { root.render(<PersonalSpaceTop enabled load={load} onAction={() => {}} onUrgent={() => {}} persist={{ celebrated }} reloadKey="c" />); }); await tick();
+    expect(host.textContent).not.toContain('FIRST BATCH CREATED');
+  });
+  it('a load that never resolves shows the error card with "Try again" after the timeout', async () => {
+    vi.useFakeTimers();
+    try {
+      await act(async () => { root.render(<PersonalSpaceTop enabled load={() => new Promise(() => {})} onAction={() => {}} onUrgent={() => {}} loadTimeoutMs={5000} />); });
+      expect(host.textContent).not.toContain('could not load');
+      await act(async () => { vi.advanceTimersByTime(5001); });
+      await act(async () => { await Promise.resolve(); });
+      expect(host.textContent).toContain('Your personal Today could not load. Your classes below still work.');
+    } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('App wiring (LOW: fails if the M1 save/load hooks are removed from App.tsx)', () => {
+  it('App passes the L3 sources, the stores and the settings screen to the Today mount (SpaceTodayTop, flag from #478)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const app = readFileSync('App.tsx', 'utf8');
+    const mount = app.slice(app.indexOf('<SpaceTodayTop'), app.indexOf('/>', app.indexOf('<PersonaSettings client')) + 2);
+    expect(mount).toContain('personalDepsFor(supabase');
+    expect(mount).toContain('persist={supabase ? personalPersistFor(supabase');
+    expect(mount).toContain('<PersonaSettings client={supabase');
+    // #478: the shared flag (env or coach_persona.prefs.space) lives in SpaceTodayTop; App passes no `enabled`.
+    expect(mount).not.toMatch(/enabled=/);
+    // QA-E2E D1: the coach name loads after the academy; Today reloads when it arrives (no "Hi there").
+    expect(mount).toMatch(/reloadKey=\{`[^`]*\$\{coachName\}/);
   });
 });
 
