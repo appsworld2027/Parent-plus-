@@ -21,10 +21,10 @@ describe('pack registry (W5.1, 16.02)', () => {
     expect(ALL_PACK_CODES).toHaveLength(13);
     for (const code of ALL_PACK_CODES) { expect(typeof PACK_LOADERS[code]).toBe('function'); expect(PACK_MANIFESTS[code].code).toBe(code); }
   });
-  it('only general and the manifests are imported statically; every other pack is a dynamic import()', () => {
+  it('only general, the manifests and the safety rules are imported statically; every other pack is a dynamic import()', () => {
     const files = ['src/curriculum/registry.ts', 'src/curriculum/loader.ts', 'src/curriculum/packs/manifests.ts'].map(f => readFileSync(join(root, f), 'utf8'));
     const statics = files.flatMap(t => [...t.matchAll(/^import\s+(?!type\b)[^;]*from\s+'([^']+)'/gm)].map(m => m[1]));
-    expect(statics.filter(p => p.includes('/packs/') || p.startsWith('./packs')).filter(p => !/packs\/(general|manifests)$/.test(p))).toEqual([]);
+    expect(statics.filter(p => p.includes('/packs/') || p.startsWith('./packs')).filter(p => !/packs\/(general|manifests|safety)$/.test(p))).toEqual([]);
     const registry = files[0];
     for (const code of ALL_PACK_CODES.filter(c => c !== 'general')) expect(registry).toContain(`import('./packs/${code}')`);
   });

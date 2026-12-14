@@ -17,7 +17,7 @@ export const dance: AnyPack = {
     roadmapTitle: 'A month of rhythm awaits.', monthTheme: 'rhythm',
   },
   sessionTemplates: [
-    template({ id: 'da-movement-expression', title: 'Movement and expression', objective: 'Show a feeling through face, arms and steps.', ageBands: A, equipment: FLOOR,
+    template({ id: 'da-movement-expression', title: 'Movement and expression', objective: 'Show a feeling through face, arms and steps.', ageBands: A, equipment: [...FLOOR, 'feeling picture cards'],
       stages: [stage('warmup', 'Wake up the body', 1, 'March on the spot, roll shoulders, circle wrists and ankles slowly.', 'Coach checks every child has space around them.'),
         stage('main', 'Feelings in motion', 3, 'Coach calls a feeling (happy, sleepy, brave); children show it with arms and face.', 'Add simple steps that match each feeling.'),
         stage('explore', 'Feeling pairs', 2, 'In pairs, one child shows a feeling and the partner guesses it.', 'Water break before switching roles.'),
@@ -28,7 +28,7 @@ export const dance: AnyPack = {
         stage('main', 'Eight counts', 3, 'Step forward for four counts and back for four counts.', 'Add a clap on counts four and eight.'),
         stage('explore', 'Echo the beat', 2, 'Coach claps a short pattern; children echo it with their feet.'),
         stage('close', 'Slow beat cool-down', 1, 'Gentle stretches to a slow count, then a water break.')],
-      materials: ['music player', 'a drum or steady clap'], observe: ['rhythm', 'listening', 'coordination'] }),
+      materials: ['music player'], observe: ['rhythm', 'listening', 'coordination'] }),
     template({ id: 'da-space-levels', title: 'High, middle and low', objective: 'Move at different levels and through the room with care.', ageBands: A, equipment: ['open floor space', 'music player', 'cones'],
       stages: [stage('warmup', 'Travel warm-up', 1, 'Walk, tiptoe and side-step around the room, keeping away from others.'),
         stage('main', 'Level changes', 3, 'Reach high on tiptoe, move at middle height, then crouch low and stand slowly.', 'Coach shows each level first.'),

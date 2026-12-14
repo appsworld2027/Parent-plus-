@@ -102,6 +102,9 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and 
 | V4P-W5-03 | the registry | a pack is asked for | only `general` and the manifests are static; others are fetched once by dynamic import() and kept for the session | pack-loader.test.ts |
 | V4P-W5-04 | an unknown code, a failed fetch, a wrong code, a pack failing a guard | loaded | `general` is returned with the reason; a failed fetch is retried on the next call (16.02 validated at load) | pack-loader.test.ts |
 | V4P-W5-05 | a physical-manifest pack whose file says physical: false | loaded | treated as physical; an unsupervised activity makes it fall back to `general` (strictest rule wins, D-V4P-L7-06) | pack-loader.test.ts |
+| V4P-W5-07 | any physical pack | loaded | each template's materials are inside its own equipment (a mats-only coach never sees cones); a leak falls back to `general` | pack-safety.test.ts |
+| V4P-W5-08 | text naming a gated skill (roll, beam, handstand, heading, diving, spin) | gated | every matching rule applies: highest minimum age, all required equipment; before age and equipment are known it is blocked with the strictest rule's safe alternative and a "Supervise" line | pack-safety.test.ts |
+| V4P-W5-09 | the thirteen packs | loaded | their own content already meets every pack-level safety rule (gymnastics v2: rolls, landings, stations 6+; 3–5 floor-play month) | pack-safety.test.ts |
 | V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
 Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
 

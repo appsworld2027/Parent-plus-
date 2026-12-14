@@ -1,9 +1,11 @@
 // Lazy pack loader (BUILD-PLAN W5.1; requirement 16.02 "validated at load"). A pack is fetched once per session and kept;
 // concurrent first calls share one fetch. Fail closed to `general`: an unknown code, a failed fetch (retried next call), a pack
 // whose code differs from the one asked for, or a pack that fails a guard. Strictest rule wins: when the manifest or the pack
-// says physical, the pack is treated as physical, so the supervision, age-band and equipment gate always applies.
+// says physical, the pack is treated as physical, so the supervision, age-band and equipment gate always applies, and its
+// content must meet every matching prototype safety rule (packs/safety.ts; highest minimum age, all required equipment).
 import { packGuardErrors } from './guards';
 import { general } from './packs/general';
+import { packSafetyErrors } from './packs/safety';
 import { PACK_LOADERS, PACK_MANIFESTS, type AnyPack, type AnyPackCode, type PackLoader } from './registry';
 import type { ExpertisePack } from './types';
 
@@ -24,7 +26,7 @@ export function createPackCache(loaders: Record<AnyPackCode, PackLoader> = PACK_
     const physical = loaded.physical || PACK_MANIFESTS[code].physical;
     const pack = physical === loaded.physical ? loaded : { ...loaded, physical };
     // The guards read content only; the code union widens with the wiring step (types.ts), so the cast is structural.
-    const errors = packGuardErrors(pack as unknown as ExpertisePack);
+    const errors = [...packGuardErrors(pack as unknown as ExpertisePack), ...packSafetyErrors(pack)];
     if (errors.length) return fallback('guard-failed', errors);
     ready.set(code, pack);
     return { pack, fellBack: null, errors: [] };
