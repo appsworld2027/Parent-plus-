@@ -2,3 +2,6 @@
 export { CoachingOverview } from './CoachingOverview';
 export type { CoachingOverviewProps } from './CoachingOverview';
 export type { OverviewInput, OverviewModel } from './overview';
+export { PossibilitiesTeaserCard } from './PossibilitiesTeaserCard';
+export { possibilitiesTeaserView, TEASER_LINE } from './teaser';
+export type { PossibilitiesTeaserView } from './teaser';
