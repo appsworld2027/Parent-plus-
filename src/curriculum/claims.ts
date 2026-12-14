@@ -42,7 +42,23 @@ export const CLAIMS = new RegExp([
   'seats? (?:left|filling)', 'fill(?:s|ing)? (?:up )?fast', 'selling fast', 'book now', 'enrol+ now', 'sign up now', 'last chance', '\\bhurry\\b', 'act now',
 ].join('|'), 'i');
 
+// Hindi and Hinglish (P137 on #475): Devanagari number or quantity words before people, demand and waiting words.
+// No \b around Devanagari (JS word boundaries are ASCII-only); Latin Hinglish words are word-bounded.
+const HI_QUANTITY = '(?:एक|दो|तीन|चार|पाँच|पांच|छह|सात|आठ|नौ|दस|ग्यारह|बारह|पंद्रह|बीस|तीस|चालीस|पचास|सौ|हज़ार|हजार|कई|बहुत|सभी|ज़्यादातर|ज्यादातर)';
+const HI_PEOPLE = '(?:लोग|माता-पिता|अभिभावक|बच्चे|बच्चों|परिवार|छात्र)';
+const HI_COUNT = new RegExp(`${HI_QUANTITY}\\s+(?:\\S+\\s+)?(?:${HI_PEOPLE}|${PEOPLE}\\b)`, 'i');
+const HI_CLAIMS = /माँग|मांग|डिमांड|इंतज़ार|इंतजार|कमाई|\b(?:maang|mang rahe|demand hai|kamai|kamao|intezaar|intezar)\b|\b(?:bahut|kai|sab|saare) (?:log|parents|bachche|families)\b|\blog\b[^.]{0,20}\b(?:maang|dhoondh|pooch|intezaar)\w*/i;
+// Income promises and demand near the coach (P137 on #475), word-bounded so "Earn a sticker" stays honest.
+const INCOME_DEMAND = new RegExp([
+  '\\bearn(?:s|ed|ing)? (?:more|money|extra|income|₹|rs\\.?\\s?\\d|\\d)', '\\b(?:extra|more|monthly|steady|guaranteed|passive) (?:income|earnings|money)\\b',
+  '\\bincome\\b', '\\bprofit(?:s|able)?\\b', '\\bmake money\\b', '\\bsure to (?:fill|sell)\\b', '\\bsell(?:s|ing)? out\\b', '\\bfull house\\b',
+  '\\b(?:near you|nearby|in your area|around you)\\b', '\\b(?:are )?(?:looking|searching) for (?:this|you|a coach|classes)\\b',
+  `\\b${ANY_PEOPLE}\\s+(?:are\\s+)?waiting\\b`,
+].join('|'), 'i');
+
 export function claimError(text: string): string | null {
+  if (HI_COUNT.test(text)) return 'states a count of people we cannot know';
+  if (HI_CLAIMS.test(text) || INCOME_DEMAND.test(text)) return 'claims interest, demand, praise or urgency we cannot know';
   if (QUANTITY.test(text) || DIGIT_COUNT.test(text) || ROMAN_COUNT.test(text)) return 'states a count of people we cannot know';
   if (CLAIMS.test(text)) return 'claims interest, demand, praise or urgency we cannot know';
   return null;

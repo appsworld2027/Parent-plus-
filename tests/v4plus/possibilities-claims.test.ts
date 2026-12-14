@@ -23,12 +23,17 @@ describe('claimError: counts of people and demand or sales claims (shared list)'
     'Only a few left', 'Almost full', 'Selling fast', 'book now', 'Enrol now', 'Last chance', 'Limited time', 'trending',
     'viral class', 'five-star sessions', '★★★★★', 'Popular demand', 'Huge demand', 'Proven results', 'xii families',
     // QA round 2 on #460: praise and ranking
+    // P137 on #475: income and demand promises in English, Hindi and Hinglish
+    'Guaranteed income every month', 'sure to fill', 'Full house guaranteed', 'Sells out fast', 'Parents near you are looking for this',
+    'Top rated coach', 'Earn more every month', 'Extra income', 'बीस parents waiting', 'बहुत माँग है', 'log maang rahe hain',
+    'कई माता-पिता', 'bahut log poochte hain', 'parents waiting',
     'Top coach in Pune', 'most-loved', 'Parents’ favourite', "Parents' favorite", 'Most loved class', 'Favourite of parents', 'Loved locally', 'top choice for families',
   ])('blocks "%s"', text => expect(claimError(text)).not.toBeNull());
   it.each([
     'Children want to move', 'Keen learners club', 'Popular games like tag', 'Parent-child painting session',
     'You teach drawing.', 'Goes well with gymnastics', 'A format that suits drawing', 'Individual portfolio guidance',
     'Balance on top of the mat', 'Tabletop pose', 'Draw your favourite animal', 'Stop and listen',
+    'Earn a sticker for every sound', 'Learn and play', 'Wait your turn',
   ])('allows honest wording "%s"', text => expect(claimError(text)).toBeNull());
 });
 
