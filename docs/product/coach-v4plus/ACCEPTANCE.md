@@ -93,9 +93,13 @@ Status: AI-drafted 14 Dec 2026 (P130), recommended options taken; **not separate
 | V4P-W2-L1-10 | first class taught 55/56 days ago; 13/14 days unused | lifecycle read | active/established; not returning/returning | lifecycle-matrix.test.ts |
 | V4P-W2-L1-11 | flag off; flag on; load fails | Today opened | nothing loaded or drawn; the personalised Today above the V4 tiles; nothing drawn (fail closed) | v4plus-today-mount.test.tsx |
 | V4P-W2-L1-12 | every button on the personalised Today | rendered | labelled, at least 44 px high; unknown card types never rendered | v4plus-today-hero.test.tsx |
+| V4P-W2-L1-13 | a class ended without attendance, 2 held voice updates, 1 overdue fee | Today loads | "Mark attendance for N classes", "2 updates are waiting for you", "1 fee is overdue" above the hero, in that order (QA M3) | v4plus-today-loader.test.tsx |
+| V4P-W2-L1-14 | the load is pending / fails / a card or source fails / a source is empty | Today shown | skeleton marked busy / one error card with "Try again" / that card's error state with "Try again" / that card's empty state; every card type has honest loading, empty and error copy (QA M2) | v4plus-today-states.test.tsx |
+| V4P-W2-L1-15 | a stored look, declared coach type, celebration, last visit, dismissals and a first class taught 70 days ago | Today loads | they reach the context (travel card, no repeat celebration, welcome back, established); "Got it" and "Not now" are stored; a failed save keeps the card and says so; optional sources failing never fail the load (QA M1) | v4plus-today-loader.test.tsx, v4plus-today-mount.test.tsx |
+| V4P-W2-L1-16 | an academy membership with no or an unknown role | Today loads | the persona is an academy coach (same rule as the app shell), never an owner | v4plus-today-loader.test.tsx |
 
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-07.
 
 ## W2.10 M15 audit (lane L7, BUILD-PLAN W2.10)
 Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of existing V4 everyday features against 03-MODULE-SPECS M15 and the founder master list; "P1 audit = a test or a recorded check that the V4 feature is reachable from the V4+ Today; no parallel copies". No screen changes. 15.03 is W4.
