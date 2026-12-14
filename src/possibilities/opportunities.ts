@@ -9,11 +9,21 @@ const WEEKS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, six: 
 export const SAFETY_NOTE = 'Supervise closely';
 const PLAN_MIN = 10, PLAN_MAX = 240; // planner limits (src/teaching/planner.ts)
 
-// Honest copy (PRD P4, QA #448): every number in shown text must appear in its backing sources (the pack's own text, the
-// coach's evidence, a computed length). Returns the numbers that are not backed; an idea with any is never shown.
-export function unbackedNumbers(text: string, sources: string[]): string[] {
-  const backed = new Set(sources.join(' ').match(/\d+/g) ?? []);
-  return (text.match(/\d+/g) ?? []).filter(n => !backed.has(n));
+// Honest copy (PRD P4, QA #448). Every shown string (title, note, evidence) is checked against `facts` only: values from
+// the coach's own data (free-window times) and values the engine computed (trial minutes, programme weeks). Never against
+// the pack text or the idea's own evidence. Blocks: an unbacked number (grouping like 1,500 normalised first), non-Latin
+// digits, a number word or vague quantity before people, and demand-style claims. Returns why, or null when honest.
+const NUMBER_WORD = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|hundred|dozens?|several|many|most|all|lots of|plenty of)\s+(of\s+)?(the\s+)?(local\s+)?(parents|families|students|learners|children|kids|people|coaches|enquiries|requests)\b/i;
+const CLAIM = /\b(asked|asking|enquir\w*|requests?|requested|wants?|wanted|keen|interested|waiting list|demand\w*|popular|bestselling|trending|sought[- ]after)\b/i;
+export function copyClaimError(text: string, facts: string[]): string | null {
+  if (/[^\P{Nd}0-9]/u.test(text)) return 'uses digits we cannot check';
+  const nums = (t: string) => (t.replace(/(\d),(?=\d)/g, '$1').match(/\d+/g) ?? []);
+  const backed = new Set(facts.flatMap(nums));
+  const unbacked = nums(text).filter(n => !backed.has(n));
+  if (unbacked.length) return `states a number not from your data (${unbacked.join(', ')})`;
+  if (NUMBER_WORD.test(text)) return 'states a count of people we cannot know';
+  if (CLAIM.test(text)) return 'claims interest or demand we cannot know';
+  return null;
 }
 
 const subject = (pack: ExpertisePack) => pack.code === 'general' ? 'your classes' : pack.label.toLowerCase();
@@ -44,15 +54,14 @@ export function onlineNotSuggested(pack: ExpertisePack): string | null {
 
 export function opportunities(pack: ExpertisePack, windows: FreeWindow[], opts: OpportunityOptions = {}): Opportunity[] {
   const o = pack.opportunities, base = because(pack), out: Opportunity[] = [];
-  const packText = JSON.stringify(o);
-  const add = (kind: OpportunityKind, title: string, note: string, evidence: string, convertible = true, backing: string[] = []) => {
-    if (unbackedNumbers(`${title} ${note}`, [packText, evidence, ...backing]).length) return; // fail closed: never invent a count
+  const add = (kind: OpportunityKind, title: string, note: string, evidence: string, convertible = true, facts: string[] = []) => {
+    if ([title, note, evidence].some(t => copyClaimError(t, facts))) return; // fail closed: an idea that invents a count or claim is never shown
     out.push({ id: `${pack.code}:${kind}:${slug(title)}`, kind, title, note, evidence, label: 'to consider', draft: convertible ? { name: title, programmeWeeks: weeksIn(title), minutes: pack.physical ? 45 : 60 } : null });
   };
 
   // 6.02 only when a weekend block is free in Coach Plus (the evidence for suggesting a weekend).
   const weekend = windows.find(w => w.weekend);
-  if (weekend) for (const t of o.weekend) add('weekend', t, 'Weekend programme', `${base}, and ${weekend.day} ${weekend.from}–${weekend.to} is free in Coach Plus.`);
+  if (weekend) for (const t of o.weekend) add('weekend', t, 'Weekend programme', `${base}, and ${weekend.day} ${weekend.from}–${weekend.to} is free in Coach Plus.`, true, [weekend.from, weekend.to]);
   add('one_to_one', o.oneToOne, 'One-to-one', `${base}.`);                                                          // 6.03
   for (const t of o.short) { const w = weeksIn(t); add('short', t, w ? `${w}-week programme` : 'Short programme', `${base}.`, true, [String(w ?? '')]); } // 6.04
   const trial = trialConcept(pack, opts);                                                                             // 6.05

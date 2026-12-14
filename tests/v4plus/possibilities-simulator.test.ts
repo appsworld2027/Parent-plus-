@@ -42,6 +42,7 @@ describe('7.02 and 7.04 enrolments and gross', () => {
     expect(formatINR(1499.6)).toBe('₹1,500');
     expect(formatINR(Number.NaN)).toBe('₹—');
     expect(formatINR(Number.POSITIVE_INFINITY)).toBe('₹—');
+    expect(formatINR(-0.4)).toBe('₹0');                                  // QA #448: no '-₹0'
   });
 });
 

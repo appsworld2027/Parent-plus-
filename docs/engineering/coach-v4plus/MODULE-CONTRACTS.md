@@ -450,8 +450,8 @@ toBatchDraft(opportunity, opts?: { typicalMinutes?: number }): { name; minutes; 
 simulate(input: { batches; studentsPerBatch; feePerMonth; weeklyMinutesPerBatch? }): SimResult
   // { batches, studentsPerBatch, feePerMonth (clamped), adjusted, enrolments, monthly, annual, monthlyHours, perHour | null, plusOneBatch | null, label: 'illustrative', footer } (7.01–7.06)
 compareFees(input, fees: number[]): { rows: { fee; monthly; annual; adjusted }[]; ignored: number }   // first three fees, clamps named (7.03)
-formatINR(n: number): string                                  // ₹5,40,000; non-finite → ₹— (7.04)
-unbackedNumbers(text, sources): string[]                     // honest-copy guard: an idea whose numbers are not backed by pack or evidence is never shown
+formatINR(n: number): string                                  // ₹5,40,000; non-finite → ₹—; never '-₹0' (7.04)
+copyClaimError(text, facts): string | null                    // honest-copy guard on title, note and evidence: numbers only from the coach's own data or computed values; no number words, non-Latin digits or demand claims; an idea that fails is never shown
 currentSetup({ schedule: ScheduleInput; learnersByBatch? }): { assumptions; source: Record<key, 'your data' | 'assumption'>; note }   // 7.07
 SIM_LIMITS, SIM_FOOTER, SIM_DEFAULTS, FREE_WINDOW_LABEL, SAFETY_NOTE
 // Service (src/possibilities/service.ts): saveScenario(client, scenario, fees?), listScenarios(client), deleteScenario(client, id) → { ok, error? } (7.08)

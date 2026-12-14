@@ -46,7 +46,7 @@ export function compareFees(input: SimInput, fees: number[]): FeeComparison {
 // A value that is not a finite number shows a dash, never "NaN" or "Infinity" (QA #448).
 export function formatINR(n: number): string {
   if (!Number.isFinite(n)) return '₹—';
-  const sign = n < 0 ? '-' : '', digits = String(Math.round(Math.abs(n)));
+  const digits = String(Math.round(Math.abs(n))), sign = n < 0 && digits !== '0' ? '-' : '';
   const last3 = digits.slice(-3), rest = digits.slice(0, -3);
   return `${sign}₹${rest ? `${rest.replace(/\B(?=(\d{2})+$)/g, ',')},${last3}` : last3}`;
 }

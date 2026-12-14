@@ -52,6 +52,7 @@ describe('7.08 growth_scenarios (owner-only saved scenarios)', () => {
     expect(await save('x', 3, 10, 1500, '{60000}')).toBe('23514');
     expect(await save('x', 3, 10, 1500, '{NULL}')).toBe('23514');        // QA #448: no NULL fee
     expect(await save('x', 3, 10, 1500, '{{1},{2}}')).toBe('23514');     // QA #448: one-dimensional only
+    expect(await save('x', 3, 10, 1500, '[5:5]={7}')).toBe('23514');     // QA #448: arrays start at 1
     expect(await save('A'.repeat(61))).toBe('23514');
     expect(await save('  ')).toBe('23514');
   });
