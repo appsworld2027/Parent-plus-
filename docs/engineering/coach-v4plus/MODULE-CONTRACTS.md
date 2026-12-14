@@ -180,6 +180,14 @@ type CurriculumResult = {
   missing: ('ageBand' | 'level' | 'minutes' | 'perWeek')[];  // what would refine it; never forces a form
 };
 resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input → same output
+// New (W5.1, src/curriculum/registry.ts, loader.ts; lane L7): lazy packs. Only `general` and the manifests are in the first bundle.
+PACK_MANIFESTS: Record<AnyPackCode, PackManifest>           // code, label, physical, keywords, specialisations (classifier input)
+PACK_LOADERS: Record<AnyPackCode, () => Promise<AnyPack>>   // code → dynamic import('./packs/<code>')
+loadPack(code: string): Promise<AnyPack>                    // fetched once per session; unknown, failed fetch, wrong code or a guard failure → general
+loadPackResult(code: string): Promise<{ pack; fellBack: 'unknown'|'load-failed'|'code-mismatch'|'guard-failed'|null; errors: string[] }>
+peekPack(code: string): AnyPack | undefined                 // already loaded this session (sync)
+// Strictest rule wins: physical if the manifest or the pack says so; the supervision, age-band and equipment guard then applies.
+// AnyPackCode = PackCode + the nine later codes until the wiring step widens PackCode (types.ts); then AnyPack is ExpertisePack.
 ```
 4. **Consumers ("Who can use this engine", founder table)**
 
@@ -197,8 +205,8 @@ resolveCurriculum(req: CurriculumRequest): CurriculumResult  // pure; same input
 
 **Curriculum versioning rule**: every pack carries `version`. Plans and roadmaps record the version they were built from (`SessionPlan.curriculumVersion`, `MonthRoadmap.curriculumVersion`, both exist). Once the coach approves an assignment (a roadmap approved as a teaching path version, or an approved session plan), that assignment **keeps its version** even when the pack improves. The coach sees "An update to this curriculum is available" and the new version applies only when the coach accepts it (accepting creates a new teaching path version; parents keep seeing the last approved version until then). Never change an ongoing teaching programme silently. Persistence of the accepted version is New (W2.7 stores `curriculum_version` with the approved path; contract test in W2.11).
 
-5. **Code**: `src/curriculum/{types,classify,guards,hash,index}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
-6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
+5. **Code**: `src/curriculum/{types,classify,guards,hash,index,registry,loader}.ts`, `src/curriculum/packs/{drawing,phonetics,gymnastics,general}.ts`, later packs (W5) `src/curriculum/packs/{football,dance,music,chess,maths,storytelling,yoga,handwriting,tuition}.ts`, manifests `src/curriculum/packs/manifests.ts`. Related V4: `src/teachingpath/skills.ts` (skill checklist templates).
+6. **Test alone**: `tests/v4plus/expertise-packs.test.ts` (guards, minimum content), `tests/v4plus/expertise-packs-later.test.ts` (nine later packs, review checklist), `tests/v4plus/pack-loader.test.ts` (W5.1 lazy loading, fallbacks, strictest rule), `tests/v4plus/expertise-classifier.test.ts`; New `curriculum.contract.test.ts` (inputs optional except discipline; `missing` lists absent inputs; version present; no other V4+ module imported, already enforced by `module-boundaries.test.ts`).
 7. **Requirements · wave**: 1.02–1.04, 14.01, 16.02, 16.12 · W0 (done); contract W2; 9 more packs W5.
 
 #### 11. Session Planning Engine
