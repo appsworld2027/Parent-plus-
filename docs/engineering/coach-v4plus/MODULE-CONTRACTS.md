@@ -423,8 +423,10 @@ isStale(asset: { sourceVersion: number }, snap: AssetSnapshot | null): boolean  
 TEMPLATES, templateFor(kind), ASSET_KINDS                                          // 16.05 template library
 qrMatrix(url: string): boolean[][]; pageQr(snap, style, theme, size?); qrSvg(matrix, style, theme, size); qrColours(style, theme)  // 9.09, 9.10 (consumed by Sharing 23)
 encodePng(w, h, rgba): Uint8Array; matrixToRgba(matrix, opts); qrPng(url, style, theme, scale?): Uint8Array                       // pure-JS PNG
-// Coach photo (D-V4P-13, w3-creative-3): preparePhoto(bytes): { ok: true; photo: { bytes, mime, ext, width, height } } | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' }
-//   (EXIF/GPS/XMP stripped); photoPath(uid, photo) → '<uid>/coach-photo.<ext>' | null; AssetSnapshot.photo = { ...photo, noChildren } → card, DP, poster, brochure (JPEG).
+// Coach photo (D-V4P-13, w3-creative-3): preparePhoto(bytes): { ok: true; photo: { bytes, mime, ext, width, height, displayWidth, displayHeight, orientation } }
+//   | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' } (allow-list rebuild: no EXIF/GPS/XMP/comments anywhere; ICC kept; <= 2 MB);
+//   uploadBytes(photo) adds an orientation-only EXIF; photoPath(uid, photo, photoId) → '<uid>/<photoId>.<ext>' | null; canSavePhoto(photo, noChildren);
+//   AssetSnapshot.photo = { ...photo, noChildren } → card, DP, poster, brochure (JPEG), drawn upright with alt text.
 // UI entry src/creative/ui.ts (React): AssetStudio and CoachPhotoPicker (behind personalisedSpace), exportPng(svg, size): Promise<{ ok: true; blob } | { ok: false; reason }>, saveFile
 // Built (W3.6): brochurePdf(snap, theme, ctx?, edits?: { headline?, intro?, closing? }) and welcomeKitPdf(snap, theme, ctx?): PdfResult
 //   { ok: true; pdf: Uint8Array; pages; texts } | RenderFailure (edits pass the same guard). Pure-JS PDF 1.4, A4, Helvetica/WinAnsi (₹ → "Rs").

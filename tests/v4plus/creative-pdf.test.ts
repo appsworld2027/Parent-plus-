@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../../src/identity';
 import { brochurePdf, encodePng, preparePhoto, renderAsset, TEMPLATES, textWidthPt, welcomeKitPdf, type CoachPhoto, type PdfResult } from '../../src/creative';
-import { CTX, has, jpegWithExif, publishedSnap } from './creative-fixtures';
+import { CTX, has, jpegWithExif, jpegWithOrientation, publishedSnap } from './creative-fixtures';
 
 const themes: CoachTheme[] = [V4_THEME, ...Object.keys(ACCENTS).map(k => themeFor({ themeKey: k as keyof typeof ACCENTS }))];
 const latin1 = (b: Uint8Array) => Array.from(b, c => String.fromCharCode(c)).join('');
@@ -201,5 +201,17 @@ describe('QA #467 LOW follow-up: more fee formats, fewer false alarms in the wel
   it('9.06 ordinary words are not fees: "Pay attention to safety", "Charge your tablet", "Monthly recital"', () => {
     const r = welcomeKitPdf(publishedSnap({ bring: 'Charge your tablet the night before', howClassesRun: ['Pay attention to safety', 'Practice', 'Monthly recital'] }), V4_THEME, CTX);
     expect(r.ok).toBe(true);
+  });
+});
+
+describe('QA #489 M2 in the brochure: a phone portrait is drawn upright', () => {
+  it('9.05 orientation 6 is drawn rotated 90° clockwise (PDF y-up matrix 0 -1 1 0), orientation 1 without a turn', () => {
+    const p6 = preparePhoto(jpegWithOrientation(6)); if (!p6.ok) throw new Error('p6');
+    const s6 = latin1(okPdf(brochurePdf(publishedSnap({ photo: { ...p6.photo, noChildren: true } }), V4_THEME, CTX)).pdf);
+    expect(s6).toMatch(/ 0 -1 1 0 0 0 cm /);
+    expect(has(okPdf(brochurePdf(publishedSnap({ photo: { ...p6.photo, noChildren: true } }), V4_THEME, CTX)).pdf, 'PhoneCo')).toBe(false);
+    const p1 = preparePhoto(jpegWithExif()); if (!p1.ok) throw new Error('p1');
+    const s1 = latin1(okPdf(brochurePdf(publishedSnap({ photo: { ...p1.photo, noChildren: true } }), V4_THEME, CTX)).pdf);
+    expect(s1).not.toMatch(/ 0 -1 1 0 0 0 cm /);
   });
 });

@@ -4,10 +4,11 @@
 // Presentation only: the photo rules live in ./photo (format check, metadata stripping, path); file picking and saving are
 // passed in by the screen that mounts this (no Supabase import here, rule 6). Shown only when personalisedSpace is on.
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import type { CoachTheme } from '../identity';
-import { photoPath, preparePhoto, type PhotoMime, type PreparedPhoto } from './index';
+import { canSavePhoto, photoPath, preparePhoto, uploadBytes, type PhotoMime, type PreparedPhoto } from './index';
+import { base64 } from './photo';
 
 type Done = { ok: true } | { ok: false; message: string };
 export type CoachPhotoPickerProps = {
@@ -16,7 +17,10 @@ export type CoachPhotoPickerProps = {
   savePhoto: (path: string, bytes: Uint8Array, mime: PhotoMime, noChildren: true) => Promise<Done>;
   removePhoto: () => Promise<Done>;
 };
-const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 5 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.' } as const;
+// Preview transform for each EXIF orientation (same meaning as the asset and PDF transforms in ./photo ORIENT).
+type T = { rotate: string } | { scaleX: number } | { scaleY: number };
+const TURN: Record<number, T[]> = { 2: [{ scaleX: -1 }], 3: [{ rotate: '180deg' }], 4: [{ scaleY: -1 }], 5: [{ rotate: '90deg' }, { scaleX: -1 }], 6: [{ rotate: '90deg' }], 7: [{ rotate: '270deg' }, { scaleX: -1 }], 8: [{ rotate: '270deg' }] };
+const PICK_ERROR = { unsupported: 'Choose a JPEG, PNG or WebP photo.', too_large: 'This photo is larger than 2 MB. Choose a smaller one.', corrupt: 'This photo could not be read. Choose another one.' } as const;
 
 export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, savePhoto, removePhoto }: CoachPhotoPickerProps) {
   const [photo, setPhoto] = useState<PreparedPhoto | null>(null);
@@ -24,7 +28,7 @@ export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, s
   const [note, setNote] = useState<string | null>(null);
   const [saved, setSaved] = useState(hasPhoto);
   if (!enabled) return null;
-  const canSave = !!photo && noChildren;
+  const canSave = canSavePhoto(photo, noChildren);
   const c = { color: theme.text }, m = { color: theme.muted };
 
   const choose = async () => {
@@ -36,10 +40,10 @@ export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, s
     setPhoto(r.photo);
   };
   const save = async () => {
-    if (!photo || !noChildren) return;
+    if (!photo || !canSavePhoto(photo, noChildren)) return;
     const path = photoPath(userId, photo);
     if (!path) { setNote('Your account could not be checked. Sign in again and retry.'); return; }
-    const r = await savePhoto(path, photo.bytes, photo.mime, true);
+    const r = await savePhoto(path, uploadBytes(photo), photo.mime, true);
     if (!r.ok) { setNote(r.message); return; }
     setSaved(true); setPhoto(null); setNoChildren(false);
     setNote('Your photo is saved. It shows on your card, WhatsApp picture, poster and brochure.');
@@ -58,6 +62,12 @@ export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, s
       <Pressable accessibilityRole="button" accessibilityLabel="Choose photo" aria-label="Choose photo" onPress={() => { void choose(); }}
         style={[s.btn, { borderColor: theme.accent, borderWidth: 1 }]}><Text style={[s.btnText, c]}>{photo ? 'Choose another photo' : 'Choose photo'}</Text></Pressable>
       {photo && <Text style={m}>Photo ready ({photo.width} × {photo.height}). Location and camera details were removed.</Text>}
+      <View testID="photo-confirm-row" style={s.row}>
+        {photo && (
+          // QA #489 M3: the coach sees the exact photo next to the tick (turned upright for a phone portrait).
+          <Image accessibilityLabel="Preview of your chosen photo" aria-label="Preview of your chosen photo" source={{ uri: `data:${photo.mime};base64,${base64(photo.bytes)}` }}
+            style={[s.preview, { borderColor: theme.accent }, TURN[photo.orientation] ? { transform: TURN[photo.orientation] } : null]} />
+        )}
       <Pressable accessibilityRole="checkbox" accessibilityLabel="There are no children in this photo" aria-label="There are no children in this photo"
         aria-checked={noChildren} accessibilityState={{ checked: noChildren }} onPress={() => setNoChildren(v => !v)} style={s.check}>
         <View style={[s.box, { borderColor: theme.accent, backgroundColor: noChildren ? theme.accent : 'transparent' }]}>
@@ -65,6 +75,7 @@ export function CoachPhotoPicker({ enabled, userId, hasPhoto, theme, pickFile, s
         </View>
         <Text style={[s.btnText, c]}>There are no children in this photo</Text>
       </Pressable>
+      </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Save photo" aria-label="Save photo" disabled={!canSave} accessibilityState={{ disabled: !canSave }}
         onPress={() => { if (canSave) void save(); }} style={[s.btn, { backgroundColor: canSave ? theme.accent : theme.raised }]}>
         <Text style={[s.btnText, { color: canSave ? theme.onAccent : theme.muted }]}>Save photo</Text>
@@ -83,7 +94,9 @@ const s = StyleSheet.create({
   h2: { fontSize: 17, fontWeight: '700' },
   btn: { minHeight: 44, minWidth: 44, borderRadius: 12, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center' },
   btnText: { fontSize: 15, fontWeight: '600' },
-  check: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  preview: { width: 72, height: 72, borderRadius: 36, borderWidth: 2 },
+  check: { flexShrink: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
   box: { width: 26, height: 26, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   note: { fontSize: 14 },
 });

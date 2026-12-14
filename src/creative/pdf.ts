@@ -8,7 +8,7 @@ import { unsafeField, unsafeText } from './guard';
 import { glyphWidth } from './helvetica';
 import { qrMatrix, safePageUrl } from './qr';
 import { themeOk } from './theme';
-import { preparePhoto, type PreparedPhoto } from './photo';
+import { ORIENT, restrip, type PreparedPhoto } from './photo';
 import type { AssetSnapshot, BrochureEdits, PdfResult, PlacedText, RenderContext } from './types';
 
 export const A4 = { w: 595.28, h: 841.89 } as const;
@@ -73,8 +73,11 @@ class Page {
   // Header band in the coach accent with onAccent text (contrast chosen by themeFor).
   photo(img: PreparedPhoto, cx: number, cyTop: number, r: number) {
     this.image = img;
+    // QA #489 M2: EXIF orientation, converted from screen (y down) to PDF (y up) by negating the off-diagonal terms.
+    const [oa, ob, oc, od] = ORIENT[img.orientation] ?? ORIENT[1];
+    const turn = img.orientation > 1 ? ` ${oa} ${-ob} ${-oc} ${od} 0 0 cm` : '';
     const cy = A4.h - cyTop, k = 0.5523 * r, s = 2 * r, sw = s * Math.max(1, img.width / img.height), sh = s * Math.max(1, img.height / img.width);
-    this.ops.push(`q ${n(cx + r)} ${n(cy)} m ${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)} c ${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)} c ${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)} c ${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)} c W n ${n(sw)} 0 0 ${n(sh)} ${n(cx - sw / 2)} ${n(cy - sh / 2)} cm /Im1 Do Q`);
+    this.ops.push(`q ${n(cx + r)} ${n(cy)} m ${n(cx + r)} ${n(cy + k)} ${n(cx + k)} ${n(cy + r)} ${n(cx)} ${n(cy + r)} c ${n(cx - k)} ${n(cy + r)} ${n(cx - r)} ${n(cy + k)} ${n(cx - r)} ${n(cy)} c ${n(cx - r)} ${n(cy - k)} ${n(cx - k)} ${n(cy - r)} ${n(cx)} ${n(cy - r)} c ${n(cx + k)} ${n(cy - r)} ${n(cx + r)} ${n(cy - k)} ${n(cx + r)} ${n(cy)} c W n 1 0 0 1 ${n(cx)} ${n(cy)} cm${turn} ${n(sw)} 0 0 ${n(sh)} ${n(-sw / 2)} ${n(-sh / 2)} cm /Im1 Do Q`);
   }
   band(theme: CoachTheme, eyebrow: string, title: string, photo: PreparedPhoto | null = null) {
     this.rect(0, 0, A4.w, 150, theme.accent);
@@ -147,8 +150,8 @@ function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext,
   // D-V4P-13: a photo needs the "no children in this photo" confirmation; its bytes are re-checked and re-stripped.
   if (!snap.photo) return { url, photo: null };
   if (snap.photo.noChildren !== true) return { fail: { ok: false, reason: 'photo_unconfirmed' } };
-  const ph = preparePhoto(snap.photo.bytes);
-  return ph.ok ? { url, photo: ph.photo } : { fail: { ok: false, reason: 'photo_invalid' } };
+  const ph = restrip(snap.photo);
+  return ph ? { url, photo: ph } : { fail: { ok: false, reason: 'photo_invalid' } };
 }
 const timingsOf = (s: AssetSnapshot) => (s.timings.filter(x => x.trim()).length ? s.timings.filter(x => x.trim()) : ['Timings to be confirmed']);
 const done = (pages: Page[]): PdfResult => ({ ok: true, pdf: writePdf(pages), pages: pages.length, texts: pages.flatMap(p => p.texts) });

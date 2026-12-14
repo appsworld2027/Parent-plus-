@@ -6,72 +6,105 @@
 // - size limit 5 MB.
 
 export type PhotoMime = 'image/jpeg' | 'image/png' | 'image/webp';
-export type PreparedPhoto = { bytes: Uint8Array; mime: PhotoMime; ext: 'jpg' | 'png' | 'webp'; width: number; height: number };
+// width/height: the stored pixels; displayWidth/displayHeight: after the EXIF orientation (1–8) is applied.
+export type PreparedPhoto = { bytes: Uint8Array; mime: PhotoMime; ext: 'jpg' | 'png' | 'webp'; width: number; height: number; displayWidth: number; displayHeight: number; orientation: number };
 // A photo as an asset reads it: prepared bytes plus the coach's confirmation that no child is in it.
 export type CoachPhoto = PreparedPhoto & { noChildren: boolean };
 export type PhotoResult = { ok: true; photo: PreparedPhoto } | { ok: false; reason: 'unsupported' | 'too_large' | 'corrupt' };
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+export const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // the coach-photos bucket limit (#488)
 
 const startsWith = (b: Uint8Array, sig: number[], at = 0) => sig.every((v, i) => b[at + i] === v);
 const tag = (b: Uint8Array, at: number) => String.fromCharCode(b[at], b[at + 1], b[at + 2], b[at + 3]);
+const text = (b: Uint8Array, at: number, n: number) => String.fromCharCode(...b.subarray(at, at + n));
 const concat = (parts: Uint8Array[]) => { const out = new Uint8Array(parts.reduce((s, p) => s + p.length, 0)); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; };
+const sized = (p: Omit<PreparedPhoto, 'displayWidth' | 'displayHeight' | 'orientation'>, orientation = 1): PreparedPhoto =>
+  ({ ...p, orientation, displayWidth: orientation >= 5 ? p.height : p.width, displayHeight: orientation >= 5 ? p.width : p.height });
 
+// EXIF orientation (tag 0x0112) from an APP1 "Exif\0\0" payload; 1 when absent or unreadable.
+function exifOrientation(b: Uint8Array, start: number, end: number): number {
+  const t = start + 6; if (end - t < 8) return 1;
+  const le = b[t] === 0x49, u16 = (o: number) => (le ? b[o] | (b[o + 1] << 8) : (b[o] << 8) | b[o + 1]);
+  const u32 = (o: number) => (le ? (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) + b[o + 3] * 2 ** 24 : b[o] * 2 ** 24 + ((b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]));
+  const ifd = t + u32(t + 4); if (ifd + 2 > end) return 1;
+  const n = u16(ifd);
+  for (let i = 0; i < n && ifd + 2 + i * 12 + 12 <= end; i++) { const e = ifd + 2 + i * 12; if (u16(e) === 0x0112) { const v = u16(e + 8); return v >= 1 && v <= 8 ? v : 1; } }
+  return 1;
+}
+
+// JPEG: rebuilt from an ALLOW-list over the whole file (QA #489 M1): SOI, JFIF APP0, ICC APP2, Adobe APP14 (colour), tables,
+// frame, every scan with its entropy data (progressive files have several, with tables in between), EOI. Everything else,
+// wherever it sits (APP1 EXIF/XMP, COM, APP13, unknown markers, bytes after EOI), is dropped.
+const SOF = (m: number) => m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc;
 function jpeg(b: Uint8Array): PreparedPhoto | null {
-  const keep: Uint8Array[] = [b.subarray(0, 2)]; let p = 2, w = 0, h = 0;
-  while (p + 4 <= b.length) {
+  const keep: Uint8Array[] = [b.subarray(0, 2)]; let p = 2, w = 0, h = 0, orientation = 1, scans = 0, exifSeen = false;
+  while (p + 2 <= b.length) {
     if (b[p] !== 0xff) return null;
     const m = b[p + 1];
     if (m === 0xff) { p++; continue; }
-    const len = (b[p + 2] << 8) | b[p + 3];
-    if (len < 2 || p + 2 + len > b.length) return null;
-    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) { h = (b[p + 5] << 8) | b[p + 6]; w = (b[p + 7] << 8) | b[p + 8]; }
-    const drop = (m >= 0xe1 && m <= 0xef) || m === 0xfe; // APP1–APP15 and COM carry EXIF, GPS, XMP, IPTC, comments
-    if (!drop) keep.push(b.subarray(p, p + 2 + len));
-    if (m === 0xda) { // start of scan: the rest is image data up to EOI
-      const rest = b.subarray(p + 2 + len);
-      if (rest.length < 2 || rest[rest.length - 2] !== 0xff || rest[rest.length - 1] !== 0xd9) return null;
-      keep.push(rest);
-      return w && h ? { bytes: concat(keep), mime: 'image/jpeg', ext: 'jpg', width: w, height: h } : null;
+    if (m === 0xd9) { keep.push(b.subarray(p, p + 2)); return w && h && scans ? sized({ bytes: concat(keep), mime: 'image/jpeg', ext: 'jpg', width: w, height: h }, orientation) : null; }
+    if (p + 4 > b.length) return null;
+    const len = (b[p + 2] << 8) | b[p + 3], end = p + 2 + len;
+    if (len < 2 || end > b.length) return null;
+    const app = m >= 0xe0 && m <= 0xef;
+    let ok = m === 0xdb || m === 0xc4 || m === 0xcc || m === 0xdd || m === 0xda || SOF(m);
+    if (app) ok = (m === 0xe0 && text(b, p + 4, 5) === 'JFIF\0') || (m === 0xe2 && text(b, p + 4, 12) === 'ICC_PROFILE\0') || (m === 0xee && text(b, p + 4, 5) === 'Adobe');
+    if (m === 0xe1 && !exifSeen && text(b, p + 4, 6) === 'Exif\0\0') { exifSeen = true; orientation = exifOrientation(b, p + 4, end); } // first EXIF only: read, then drop
+    if (SOF(m)) { h = (b[p + 5] << 8) | b[p + 6]; w = (b[p + 7] << 8) | b[p + 8]; }
+    if (ok) keep.push(b.subarray(p, end));
+    p = end;
+    if (m === 0xda) { // entropy-coded data: up to the next marker that is not a stuffed 0xFF00 or a restart marker
+      let q = p;
+      while (q + 1 < b.length && !(b[q] === 0xff && b[q + 1] !== 0 && !(b[q + 1] >= 0xd0 && b[q + 1] <= 0xd7))) q++;
+      if (q + 1 >= b.length) return null;
+      keep.push(b.subarray(p, q)); p = q; scans++;
     }
-    p += 2 + len;
   }
   return null;
 }
 
-const CRITICAL = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS']);
+// PNG: image and colour chunks only; everything else (text, EXIF, time, private chunks) and anything after IEND dropped.
+const PNG_KEEP = new Set(['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'iCCP', 'sRGB', 'gAMA', 'cHRM']);
 function png(b: Uint8Array): PreparedPhoto | null {
-  const keep: Uint8Array[] = [b.subarray(0, 8)]; let p = 8, w = 0, h = 0, end = false;
+  const keep: Uint8Array[] = [b.subarray(0, 8)]; let p = 8, w = 0, h = 0;
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
   while (p + 12 <= b.length) {
     const len = dv.getUint32(p), type = tag(b, p + 4);
     if (p + 12 + len > b.length) return null;
     if (type === 'IHDR') { w = dv.getUint32(p + 8); h = dv.getUint32(p + 12); }
-    if (CRITICAL.has(type)) keep.push(b.subarray(p, p + 12 + len));
+    if (PNG_KEEP.has(type)) keep.push(b.subarray(p, p + 12 + len));
     p += 12 + len;
-    if (type === 'IEND') { end = true; break; }
+    if (type === 'IEND') return w && h ? sized({ bytes: concat(keep), mime: 'image/png', ext: 'png', width: w, height: h }) : null;
   }
-  return end && w && h ? { bytes: concat(keep), mime: 'image/png', ext: 'png', width: w, height: h } : null;
+  return null;
 }
 
+// WebP: parsed only up to the RIFF size; known image chunks only (QA #489 M1); VP8X EXIF/XMP flags cleared.
+const WEBP_KEEP = new Set(['VP8X', 'VP8 ', 'VP8L', 'ALPH', 'ANIM', 'ANMF', 'ICCP']);
 function webp(b: Uint8Array): PreparedPhoto | null {
   const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
-  if (b.length < 20 || dv.getUint32(4, true) + 8 > b.length) return null;
-  const keep: Uint8Array[] = []; let p = 12, w = 0, h = 0;
-  while (p + 8 <= b.length) {
+  if (b.length < 20) return null;
+  const limit = dv.getUint32(4, true) + 8;
+  if (limit > b.length) return null;
+  const keep: Uint8Array[] = []; let p = 12, w = 0, h = 0, icc = false;
+  while (p + 8 <= limit) {
     const id = tag(b, p), len = dv.getUint32(p + 4, true), padded = len + (len & 1);
-    if (p + 8 + len > b.length) return null;
-    if (id === 'EXIF' || id === 'XMP ') { p += 8 + padded; continue; }
-    const c = b.slice(p, Math.min(b.length, p + 8 + padded));
-    if (id === 'VP8X') { c[8] &= ~0x0c; w = 1 + (c[12] | (c[13] << 8) | (c[14] << 16)); h = 1 + (c[15] | (c[16] << 8) | (c[17] << 16)); }
-    if (id === 'VP8 ' && !w && len >= 10) { w = (b[p + 14] | (b[p + 15] << 8)) & 0x3fff; h = (b[p + 16] | (b[p + 17] << 8)) & 0x3fff; }
-    if (id === 'VP8L' && !w && len >= 5) { const v = b[p + 9] | (b[p + 10] << 8) | (b[p + 11] << 16) | (b[p + 12] << 24); w = (v & 0x3fff) + 1; h = ((v >>> 14) & 0x3fff) + 1; }
-    keep.push(c); p += 8 + padded;
+    if (p + 8 + len > limit) return null;
+    if (WEBP_KEEP.has(id)) {
+      const c = b.slice(p, Math.min(limit, p + 8 + padded));
+      if (id === 'VP8X') { w = 1 + (c[12] | (c[13] << 8) | (c[14] << 16)); h = 1 + (c[15] | (c[16] << 8) | (c[17] << 16)); }
+      if (id === 'ICCP') icc = true;
+      if (id === 'VP8 ' && !w && len >= 10) { w = (b[p + 14] | (b[p + 15] << 8)) & 0x3fff; h = (b[p + 16] | (b[p + 17] << 8)) & 0x3fff; }
+      if (id === 'VP8L' && !w && len >= 5) { const v = b[p + 9] | (b[p + 10] << 8) | (b[p + 11] << 16) | (b[p + 12] << 24); w = (v & 0x3fff) + 1; h = ((v >>> 14) & 0x3fff) + 1; }
+      keep.push(c);
+    }
+    p += 8 + padded;
   }
-  const body = concat(keep);
-  const out = new Uint8Array(12 + body.length);
+  const vp8x = keep.find(c => tag(c, 0) === 'VP8X');
+  if (vp8x) vp8x[8] = (vp8x[8] & ~0x2c) | (icc ? 0x20 : 0);
+  const body = concat(keep), out = new Uint8Array(12 + body.length);
   out.set(b.subarray(0, 12)); out.set(body, 12);
   new DataView(out.buffer).setUint32(4, out.length - 8, true);
-  return w && h ? { bytes: out, mime: 'image/webp', ext: 'webp', width: w, height: h } : null;
+  return w && h ? sized({ bytes: out, mime: 'image/webp', ext: 'webp', width: w, height: h }) : null;
 }
 
 export function preparePhoto(bytes: Uint8Array): PhotoResult {
@@ -84,10 +117,36 @@ export function preparePhoto(bytes: Uint8Array): PhotoResult {
   return photo ? { ok: true, photo } : { ok: false, reason: 'corrupt' };
 }
 
-// Storage path for #488's bucket coach-photos: <auth user id>/coach-photo.<ext>. Anything that is not a plain UUID is refused.
-export function photoPath(userId: string, photo: PreparedPhoto): string | null {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId) ? `${userId}/coach-photo.${photo.ext}` : null;
+// QA #489 M2: the copy that is uploaded keeps ONE thing from the EXIF, the orientation, in a minimal APP1 written here (no camera,
+// GPS, dates), so browsers show a phone portrait upright. Assets and PDFs use photo.bytes and rotate it themselves.
+export function uploadBytes(photo: PreparedPhoto): Uint8Array {
+  if (photo.mime !== 'image/jpeg' || photo.orientation === 1) return photo.bytes;
+  const tiff = [0x4d, 0x4d, 0, 42, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, photo.orientation, 0, 0, 0, 0, 0, 0];
+  const payload = [0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff];
+  const app1 = Uint8Array.from([0xff, 0xe1, (payload.length + 2) >> 8, (payload.length + 2) & 255, ...payload]);
+  return concat([photo.bytes.subarray(0, 2), app1, photo.bytes.subarray(2)]);
 }
+
+// Render/export time: re-strip the bytes (defence in depth) and keep the orientation read when the photo was prepared
+// (the stripped bytes no longer carry it). null when the bytes are not a valid image.
+export function restrip(photo: CoachPhoto): PreparedPhoto | null {
+  const r = preparePhoto(photo.bytes);
+  if (!r.ok) return null;
+  const o = r.photo.orientation !== 1 ? r.photo.orientation : Number.isInteger(photo.orientation) && photo.orientation >= 1 && photo.orientation <= 8 ? photo.orientation : 1;
+  return sized(r.photo, o);
+}
+
+// The one rule for the picker's Save button and its handler: a prepared photo AND the explicit no-children tick.
+export const canSavePhoto = (photo: PreparedPhoto | null, noChildren: boolean) => !!photo && noChildren === true;
+
+// Storage path for #488's coach-photos bucket: <auth user id>/<photo id>.<ext>; the id is the opaque name the service picks
+// (1–60 of A-Z a-z 0-9 _ -, as the server's check allows). Anything else is refused.
+export function photoPath(userId: string, photo: PreparedPhoto, photoId = 'coach-photo'): string | null {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(userId) && /^[A-Za-z0-9_-]{1,60}$/.test(photoId) ? `${userId}/${photoId}.${photo.ext}` : null;
+}
+
+// SVG/PDF transform for an EXIF orientation, as (a b c d) in screen coordinates (y down), about the image centre.
+export const ORIENT: Record<number, [number, number, number, number]> = { 1: [1, 0, 0, 1], 2: [-1, 0, 0, 1], 3: [-1, 0, 0, -1], 4: [1, 0, 0, -1], 5: [0, 1, 1, 0], 6: [0, 1, -1, 0], 7: [0, -1, -1, 0], 8: [0, -1, 1, 0] };
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 export function base64(b: Uint8Array): string {

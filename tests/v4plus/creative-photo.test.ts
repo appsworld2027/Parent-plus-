@@ -5,8 +5,8 @@
 import { crc32, inflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { V4_THEME } from '../../src/identity';
-import { encodePng, MAX_PHOTO_BYTES, photoPath, preparePhoto, renderAsset, type CoachPhoto } from '../../src/creative';
-import { ascii, CTX, has, jpegWithExif, publishedSnap } from './creative-fixtures';
+import { canSavePhoto, encodePng, MAX_PHOTO_BYTES, photoPath, preparePhoto, renderAsset, uploadBytes, type CoachPhoto } from '../../src/creative';
+import { ascii, CTX, has, jpegWithExif, jpegWithHiddenMetadata, jpegWithOrientation, publishedSnap } from './creative-fixtures';
 
 const chunk = (type: string, body: number[]) => { const t = Buffer.from(type, 'latin1'), b = Buffer.from(body), len = Buffer.alloc(4), crc = Buffer.alloc(4);
   len.writeUInt32BE(b.length); crc.writeUInt32BE(crc32(Buffer.concat([t, b]))); return [...len, ...t, ...b, ...crc]; };
@@ -125,5 +125,95 @@ describe('D-V4P-13: the coach photo on the card, picture and poster', () => {
       if (!r.ok) throw new Error(k);
       expect(r.asset.svg).not.toMatch(/<image/);
     }
+  });
+});
+
+describe('QA #489 M1: nothing private survives anywhere in the file', () => {
+  it('16.06 JPEG: metadata between scans, before EOI and after EOI is dropped; scans, ICC and Adobe colour data kept', () => {
+    const r = preparePhoto(jpegWithHiddenMetadata());
+    if (!r.ok) throw new Error(r.reason);
+    for (const s of ['GPS', 'Exif', 'PhoneCo', 'hidden', 'Photoshop', '8BIM', 'Riya', 'trailing']) expect(has(r.photo.bytes, s), s).toBe(false);
+    for (const s of ['ICC_PROFILE', 'Adobe', 'JFIF']) expect(has(r.photo.bytes, s), s).toBe(true);
+    const b = [...r.photo.bytes];
+    expect(b.slice(-2)).toEqual([0xff, 0xd9]);
+    expect(Buffer.from(r.photo.bytes).includes(Buffer.from([0x11, 0x22, 0xff, 0x00, 0x33, 0xff, 0xd0, 0x44]))).toBe(true); // first scan untouched (stuffed byte and RST kept)
+    expect(Buffer.from(r.photo.bytes).includes(Buffer.from([0x55, 0x66, 0xff, 0xd9]))).toBe(true); // second scan kept
+    expect(r.photo).toMatchObject({ width: 160, height: 120 });
+  });
+  it('16.06 WebP: only known chunks inside the RIFF size are kept (unknown chunks and bytes after it dropped)', () => {
+    const body = [...ascii('WEBP'), ...riffChunk('VP8X', [0x2c, 0, 0, 0, 159, 0, 0, 119, 0, 0]), ...riffChunk('ICCP', ascii('icc')), ...riffChunk('VP8 ', [1, 2, 3, 4, 5]), ...riffChunk('ZZZZ', ascii('GPS 12.97 custom'))];
+    const size = Buffer.alloc(4); size.writeUInt32LE(body.length);
+    const file = Uint8Array.from([...ascii('RIFF'), ...size, ...body, ...riffChunk('EXIF', ascii('GPS after RIFF end'))]);
+    const r = preparePhoto(file);
+    if (!r.ok) throw new Error(r.reason);
+    expect(has(r.photo.bytes, 'GPS') || has(r.photo.bytes, 'ZZZZ') || has(r.photo.bytes, 'EXIF')).toBe(false);
+    expect(has(r.photo.bytes, 'ICCP')).toBe(true);
+    const b = Buffer.from(r.photo.bytes);
+    expect(b.readUInt32LE(4)).toBe(b.length - 8);
+    expect(b[20] & 0x0c).toBe(0); expect(b[20] & 0x20).toBe(0x20); // EXIF/XMP flags off, ICC flag kept
+  });
+  it('16.06 the limit is the storage bucket\'s 2 MB (#488)', () => {
+    expect(MAX_PHOTO_BYTES).toBe(2 * 1024 * 1024);
+  });
+});
+
+describe('QA #489 M2: phone portraits are shown upright (EXIF orientation applied, then dropped)', () => {
+  it('16.06 orientation is read before the EXIF is dropped; displayed size swaps for a rotated portrait', () => {
+    const r = preparePhoto(jpegWithOrientation(6));
+    if (!r.ok) throw new Error(r.reason);
+    expect(r.photo.orientation).toBe(6);
+    expect(r.photo).toMatchObject({ width: 160, height: 120, displayWidth: 120, displayHeight: 160 });
+    expect(has(r.photo.bytes, 'Exif') || has(r.photo.bytes, 'PhoneCo')).toBe(false);
+  });
+  it('16.06 the uploaded copy keeps ONLY an orientation marker (no camera, no GPS), so browsers show it upright', () => {
+    const r = preparePhoto(jpegWithOrientation(6));
+    if (!r.ok) throw new Error(r.reason);
+    const up = uploadBytes(r.photo);
+    expect(has(up, 'PhoneCo') || has(up, 'GPS')).toBe(false);
+    const again = preparePhoto(up);
+    expect(again.ok && again.photo.orientation).toBe(6);
+    const plain = preparePhoto(jpegWithExif());
+    if (!plain.ok) throw new Error('plain');
+    expect([...uploadBytes(plain.photo)]).toEqual([...plain.photo.bytes]); // orientation 1: nothing added
+  });
+  it('9.01 / 9.02 / 9.07 the asset rotates the photo about its circle (orientation 6 = 90° clockwise, 8 = 90° anticlockwise, 3 = 180°)', () => {
+    const want: Record<number, string> = { 6: 'matrix(0 1 -1 0 0 0)', 8: 'matrix(0 -1 1 0 0 0)', 3: 'matrix(-1 0 0 -1 0 0)', 2: 'matrix(-1 0 0 1 0 0)' };
+    for (const [o, m] of Object.entries(want)) {
+      const p = preparePhoto(jpegWithOrientation(Number(o))); if (!p.ok) throw new Error('p');
+      const r = renderAsset('dp', publishedSnap({ photo: { ...p.photo, noChildren: true } }), V4_THEME, CTX); if (!r.ok) throw new Error('r');
+      expect(r.asset.svg, o).toContain(m);
+    }
+    const p1 = preparePhoto(jpegWithExif()); if (!p1.ok) throw new Error('p1');
+    const r1 = renderAsset('dp', publishedSnap({ photo: { ...p1.photo, noChildren: true } }), V4_THEME, CTX); if (!r1.ok) throw new Error('r1');
+    expect(r1.asset.svg).not.toContain('matrix(');
+  });
+});
+
+describe('QA #489 LOWs', () => {
+  it('16.06 the photo image has alt text naming the coach (no child)', () => {
+    const p = preparePhoto(jpegWithExif()); if (!p.ok) throw new Error('p');
+    const r = renderAsset('card', publishedSnap({ photo: { ...p.photo, noChildren: true } }), V4_THEME, CTX); if (!r.ok) throw new Error('r');
+    expect(r.asset.svg).toMatch(/<image [^>]*role="img" aria-label="Photo of Ananya Rao"/);
+  });
+  it('16.06 render time re-strips: a photo handed over unprepared still leaves no EXIF in the asset', () => {
+    const raw = jpegWithExif();
+    const r = renderAsset('card', publishedSnap({ photo: { bytes: raw, mime: 'image/jpeg', ext: 'jpg', width: 160, height: 120, displayWidth: 160, displayHeight: 120, orientation: 1, noChildren: true } }), V4_THEME, CTX);
+    if (!r.ok) throw new Error('r');
+    const b64 = r.asset.svg.match(/base64,([^"]+)/)![1];
+    const bytes = Uint8Array.from(Buffer.from(b64, 'base64'));
+    expect(has(bytes, 'Exif') || has(bytes, 'GPS') || has(bytes, 'secret')).toBe(false);
+  });
+  it('16.06 canSavePhoto: only a prepared photo with the no-children tick may be saved', () => {
+    const p = preparePhoto(jpegWithExif()); if (!p.ok) throw new Error('p');
+    expect(canSavePhoto(p.photo, true)).toBe(true);
+    expect(canSavePhoto(p.photo, false)).toBe(false);
+    expect(canSavePhoto(null, true)).toBe(false);
+    expect(canSavePhoto(p.photo, 'yes' as unknown as boolean)).toBe(false);
+  });
+  it('16.06 photoPath takes the opaque photo id #488 uses (1-60 safe characters) and refuses anything else', () => {
+    const p = preparePhoto(jpegWithExif()); if (!p.ok) throw new Error('p');
+    const uid = '5b1d2c3e-4f5a-4b7c-8d9e-0f1a2b3c4d5e';
+    expect(photoPath(uid, p.photo, 'p_8f2kA9x')).toBe(`${uid}/p_8f2kA9x.jpg`);
+    for (const id of ['', '../x', 'a/b', 'x'.repeat(61), 'name with space']) expect(photoPath(uid, p.photo, id), id).toBeNull();
   });
 });

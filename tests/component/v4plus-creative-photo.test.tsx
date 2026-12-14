@@ -7,7 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { V4_THEME } from '../../src/identity';
 import { CoachPhotoPicker } from '../../src/creative/ui';
-import { has, jpegWithExif } from '../v4plus/creative-fixtures';
+import { has, jpegWithExif, jpegWithOrientation } from '../v4plus/creative-fixtures';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 let host: HTMLDivElement, root: Root;
@@ -67,10 +67,10 @@ describe('CoachPhotoPicker (D-V4P-13)', () => {
     const p = mount({ pickFile: vi.fn(async () => Uint8Array.from([71, 73, 70, 56, 57, 97])) });
     await press('Choose photo');
     expect(text()).toContain('Choose a JPEG, PNG or WebP photo.');
-    const big = new Uint8Array(5 * 1024 * 1024 + 1); big.set(jpegWithExif());
+    const big = new Uint8Array(2 * 1024 * 1024 + 1); big.set(jpegWithExif());
     const q = mount({ pickFile: vi.fn(async () => big) });
     await press('Choose photo');
-    expect(text()).toContain('This photo is larger than 5 MB. Choose a smaller one.');
+    expect(text()).toContain('This photo is larger than 2 MB. Choose a smaller one.');
     expect(p.savePhoto).not.toHaveBeenCalled(); expect(q.savePhoto).not.toHaveBeenCalled();
   });
   it('a save the server refuses shows its reason and keeps the photo unsaved', async () => {
@@ -90,5 +90,25 @@ describe('CoachPhotoPicker (D-V4P-13)', () => {
   it('buttons are 44 px targets with labels', () => {
     mount({ hasPhoto: true });
     for (const l of ['Choose photo', 'Save photo', 'Remove photo', 'There are no children in this photo']) expect(el(l), l).not.toBeNull();
+  });
+  it('QA #489 M3: the chosen photo is shown right next to the "no children in this photo" tick', async () => {
+    mount();
+    expect(el('Preview of your chosen photo')).toBeNull();
+    await press('Choose photo');
+    const preview = el('Preview of your chosen photo');
+    expect(preview).not.toBeNull();
+    const box = el('There are no children in this photo')!;
+    expect(preview!.closest('[data-testid="photo-confirm-row"]')).toBe(box.closest('[data-testid="photo-confirm-row"]'));
+    expect(box.closest('[data-testid="photo-confirm-row"]')).not.toBeNull();
+  });
+  it('QA #489 M2: the preview of a phone portrait is turned upright, and the upload keeps only the orientation', async () => {
+    const p = mount({ pickFile: vi.fn(async () => jpegWithOrientation(6)) });
+    await press('Choose photo');
+    expect(el('Preview of your chosen photo')?.outerHTML).toMatch(/rotate\(90deg\)/);
+    await press('There are no children in this photo');
+    await press('Save photo');
+    const bytes = ((p.savePhoto as unknown as ReturnType<typeof vi.fn>).mock.calls[0] as unknown as [string, Uint8Array])[1];
+    expect(has(bytes, 'PhoneCo') || has(bytes, 'GPS')).toBe(false);
+    expect(has(bytes, 'Exif')).toBe(true); // orientation-only marker
   });
 });
