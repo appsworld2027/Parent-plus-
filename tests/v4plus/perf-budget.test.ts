@@ -12,8 +12,8 @@
 // timings are printed so a PR can quote them.
 // A new engine adds its case here in the same PR (AI-BUILD-LOOP.md step 7).
 import { describe, expect, it } from 'vitest';
-import { getPack, classifyExpertise } from '../../src/curriculum';
-import { buildContext, composeFeed } from '../../src/experience';
+import { getPack, classifyExpertise, resolveCurriculum } from '../../src/curriculum';
+import { buildContext, composeFeed, runFirstValue } from '../../src/experience';
 import { activityArt, AVATAR_STYLES, avatarArt } from '../../src/identity/avatars/parts';
 import { coachingGlance, scheduleObservations } from '../../src/insights';
 import { derivePersona } from '../../src/persona';
@@ -82,6 +82,11 @@ const cases: [string, () => unknown][] = [
   }))],
   ['avatar + activity art (4 packs × 3 styles × props)', () => ['drawing', 'phonetics', 'gymnastics', 'general'].flatMap(code =>
     getPack(code as 'drawing').avatarProps.flatMap(prop => [activityArt({ prop, accent: '#F5C6A2' }), ...AVATAR_STYLES.map(style => avatarArt({ style, prop, accent: '#F5C6A2' }))]))],
+  // W2.11 (lane L4): curriculum contract and Pipeline A. With no IO stage injected, runFirstValue runs synchronously.
+  ['resolveCurriculum (all inputs)', () => resolveCurriculum({ discipline: 'drawing', ageBand: '6-8', level: 'beginner', minutes: 60, perWeek: 3 })],
+  ['Pipeline A (runFirstValue, no IO stage)', () => runFirstValue({ batchId: 'b1', context: {
+    coachId: 'coach-perf', persona, now: NOW, timezone: TZ, batches, sessions, holidays, studentCount: 400,
+    behaviour: { opened: [], dismissed: [], ideas: history }, operational: [], page: 'none' } })],
 ];
 
 describe(`V4+ engine performance budget (< ${ENGINE_BUDGET_MS} ms, asserted < ${LIMIT} ms with CI margin ×${CI_MARGIN})`, () => {

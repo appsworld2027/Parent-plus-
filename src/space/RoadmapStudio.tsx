@@ -13,15 +13,16 @@ export type RoadmapStudioProps = {
   onApprove: (roadmap: MonthRoadmap) => void; onOpenPlan: (plan: SessionPlan) => void; onBack?: () => void;
 };
 export const UNSAFE_PLAN = 'This class plan does not fit your group’s age or equipment. Open the plan studio to add them, or choose another theme for this week.';
+export const UNSAFE_ROW = 'Not for this group’s age or equipment yet. Add them in the plan studio, or choose another theme for this week.';
 export const REMOVED_PLAN = 'This class plan is no longer in your curriculum. Choose the suggested theme for this week or another theme, then open it again.';
 
 export function RoadmapStudio(props: RoadmapStudioProps) {
   const [roadmap, setRoadmap] = useState(props.roadmap);
   const [typed, setTyped] = useState<Record<number, string>>({});
   const [errors, setErrors] = useState<Record<number, string>>({});
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState<{ sessionId: string; text: string } | null>(null);
   const variant = props.pack.roadmaps.find(r => r.id === roadmap.variantId);
-  const apply = (edit: RoadmapEdit) => { setRoadmap(editRoadmap(roadmap, edit, props.pack)); setTyped({}); setErrors({}); setNotice(''); };
+  const apply = (edit: RoadmapEdit) => { setRoadmap(editRoadmap(roadmap, edit, props.pack)); setTyped({}); setErrors({}); setNotice(null); };
   const rename = (week: number, theme: string) => {
     setTyped({ ...typed, [week]: theme });
     try { setRoadmap(editRoadmap(roadmap, { kind: 'rename', week, theme }, props.pack)); const { [week]: _gone, ...rest } = errors; setErrors(rest); }
@@ -29,8 +30,10 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
   };
   const open = (sessionId: string) => {
     const r = roadmapRowPlan(roadmap, sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment });
-    if (r.kind === 'plan') { setNotice(''); props.onOpenPlan(r.plan); } else setNotice(r.kind === 'unsafe' ? UNSAFE_PLAN : REMOVED_PLAN);
+    if (r.kind === 'plan') { setNotice(null); props.onOpenPlan(r.plan); } else setNotice({ sessionId, text: r.kind === 'unsafe' ? UNSAFE_PLAN : REMOVED_PLAN });
   };
+  // Physical rows whose plan does not fit the group are greyed with the reason before any tap (QA-452).
+  const unsafe = new Set(roadmap.weeks.flatMap(w => w.sessions).filter(x => roadmapRowPlan(roadmap, x.sessionId, props.pack, { ageBand: props.ageBand, equipment: props.equipment }).kind === 'unsafe').map(x => x.sessionId));
   const themes = roadmap.weeks.map(w => w.theme);
   const approved = props.approvedThemes ?? null;
   const same = !!approved && approved.length === themes.length && approved.every((t, i) => t === themes[i]);
@@ -54,11 +57,12 @@ export function RoadmapStudio(props: RoadmapStudioProps) {
         {suggested && (typed[i] ?? w.theme) !== suggested.theme && <Btn kind="quiet" label={`Use the suggested theme for week ${i + 1}`} onPress={() => apply({ kind: 'replace', week: i, withWeek: Math.min(i, variant!.weeks.length - 1) })} />}
         {w.sessions.length ? w.sessions.map(x => <View key={x.sessionId}>
           <Small>{x.label}</Small>
-          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} onPress={() => open(x.sessionId)} />
+          <Btn kind="quiet" label="Open session plan" a11y={`Open plan for ${x.label}`} disabled={unsafe.has(x.sessionId)} onPress={() => open(x.sessionId)} />
+          {unsafe.has(x.sessionId) && <P muted>{UNSAFE_ROW}</P>}
+          {notice?.sessionId === x.sessionId && <Alert>{notice.text}</Alert>}
         </View>) : <P muted>No class this week</P>}
       </Card>;
     })}
-    {!!notice && <Alert>{notice}</Alert>}
     <P muted>A proposed {props.pack.label.toLowerCase()} roadmap, not an assessment of student abilities.</P>
     {approved && !same && <Card warn><H3>Changed since you approved it</H3><P muted>Parents still see the approved themes below until you approve again.</P></Card>}
     {!!props.message && <P muted>{props.message}</P>}

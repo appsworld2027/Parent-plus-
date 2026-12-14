@@ -1,6 +1,7 @@
 // Module M4 smart schedule observations (requirements 4.01–4.06, 4.08, 4.09, 4.11). Facts from scheduled classes only;
 // an unscheduled hour is never described as the coach being free.
 import { localParts } from '../classes/model';
+import { nationalHoliday } from '../classes/nationalHolidays';
 import type { PackCode } from '../curriculum';
 import { coachingGlance } from './glance';
 import { batchWeeklyRate, dayLabel, listWords, mondayFirst, monthName, toMinutes, upcoming, weekdayOf, weeklySlots, WEEKDAYS, type ScheduleInput } from './pattern';
@@ -34,12 +35,19 @@ export function scheduleObservations(input: ObservationInput): Observation[] {
     out.push({ kind: 'conflict', title: 'Two classes overlap', body: `${name.get(a.batch_id)} and ${name.get(b.batch_id)} overlap on ${dayLabel(date)}.`, batchIds: [a.batch_id, b.batch_id] });
   }
 
-  // 4.08 classes on academy holidays, looking further ahead (90 days) so a coach can plan.
+  // 4.08 classes on academy holidays, then on fixed national holidays (src/classes/nationalHolidays.ts) the academy has not
+  // marked, looking further ahead (90 days) so a coach can plan. One card per date; the academy's own name wins.
   const horizon = upcoming(input, HOLIDAY_DAYS);
+  const holidayCard = (on: typeof horizon, label: string, date: string, isNational = false) => out.push({ kind: 'holiday_conflict', title: 'A holiday on a class day',
+    body: `${plural(on.length, 'class', 'classes')} ${on.length === 1 ? 'falls' : 'fall'} on ${label} (${dayLabel(date)})${isNational ? ', a national holiday' : ''}. Decide whether to keep or move them.`, batchIds: [...new Set(on.map(s => s.batch_id))] });
+  const marked = new Set(input.holidays.map(h => h.on_date));
   for (const h of input.holidays) {
     const on = horizon.filter(s => local(s.starts_at).date === h.on_date);
-    if (on.length) out.push({ kind: 'holiday_conflict', title: 'A holiday on a class day', body: `${plural(on.length, 'class', 'classes')} fall on ${h.name} (${dayLabel(h.on_date)}). Decide whether to keep or move them.`, batchIds: [...new Set(on.map(s => s.batch_id))] });
+    if (on.length) holidayCard(on, h.name, h.on_date);
   }
+  const national = new Map<string, typeof horizon>();
+  for (const s of horizon) { const d = local(s.starts_at).date; if (!marked.has(d) && nationalHoliday(d)) national.set(d, [...(national.get(d) ?? []), s]); }
+  for (const [d, on] of [...national].sort(([a], [b]) => a.localeCompare(b))) holidayCard(on, `${nationalHoliday(d)}`, d, true);
 
   // 4.06 cancellations this calendar month.
   const nowLocal = local(input.now.toISOString()), month = nowLocal.date.slice(0, 7);

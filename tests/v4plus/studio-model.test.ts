@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { getPack, type ExpertisePack } from '../../src/curriculum';
 import { coachingGlance } from '../../src/insights';
-import { buildRoadmap, editRoadmap } from '../../src/teaching';
+import { buildPlan, buildRoadmap, editRoadmap } from '../../src/teaching';
 import {
   baseEquipment, batchComparison, packEquipment, reuseTargets, roadmapRowPlan, studioPlan, studioIdea, tryThisPack, weekdayBars, PLAN_LENGTHS,
 } from '../../src/space';
@@ -223,15 +223,15 @@ describe('QA-452 round 2: roadmap rows, reuse and materials are re-checked for p
     const r = buildRoadmap({ pack: drawing, batchId: 'a1', sessions: weekly('a1', [1], '16:00'), now: NOW, timezone: TZ });
     expect(roadmapRowPlan(r, r.weeks[0].sessions[0].sessionId, drawing, { ageBand: '3-5' }).kind).toBe('plan');
   });
-  it('reuse: only target batches whose own age and equipment fit the plan are offered', () => {
-    const plan = studioPlan({ pack: gym, minutes: 45, ageBand: '6-8', equipment: packEquipment(gym), another: 0 }).plan!;
+  it('reuse: a 6–8 strength plan goes only to the 6–8 batch; 3–5 and unknown-age batches are excluded (QA-452 M)', () => {
+    // Built explicitly: gy-strength is for 6–12 only, so a reuseTargets that skipped the re-check would wrongly add 'young' and 'none'.
+    const plan = buildPlan({ pack: gym, minutes: 45, templateId: 'gy-strength', batchId: 'src' });
     const targets = reuseTargets(plan, gym, [
       { id: 'young', ageBand: '3-5', equipment: packEquipment(gym) },
       { id: 'none' },
       { id: 'same', ageBand: '6-8', equipment: packEquipment(gym) },
     ]);
-    const t = gym.sessionTemplates.find(x => x.id === plan.templateId)!;
-    expect(targets).toEqual([...(t.ageBands.includes('3-5') ? ['young'] : []), ...(t.ageBands.length >= 3 && t.equipment.every(e => ['open floor space', 'mats'].includes(e)) ? ['none'] : []), 'same']);
+    expect(targets).toEqual(['same']);
   });
   it('LOW: a gated plan does not list equipment the coach has not confirmed under Have these ready', () => {
     const r = studioPlan({ pack: gym, minutes: 45 });
