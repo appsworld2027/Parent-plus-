@@ -67,7 +67,19 @@ export type PersonaPatch = {
 };
 
 // celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
-export const isStampText = (v: unknown): v is string => typeof v === 'string' && v.length <= 32 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v);
+// A full ISO 8601 instant with a zone (Z or ±hh:mm up to 15:59), a real calendar date (years 1970-2999) and a real time
+// (hours 00-23, minutes and seconds 00-59); nothing after it. The database
+// checks the same (candidate 1800, coach_private.persona_stamp_ok). P126 follow-up on #447.
+const ISO = /^((?:19[7-9]|2\d\d)\d)-(\d{2})-(\d{2})T([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d{1,6})?)?(?:Z|[+-](0\d|1[0-5]):([0-5]\d))$/;
+export function isStampText(v: unknown): v is string {
+  if (typeof v !== 'string' || v.length > 32) return false;
+  const m = ISO.exec(v);
+  if (!m) return false;
+  const [y, mo, d, h, mi, se = "0", zh = "0", zm = "0"] = m.slice(1);
+  if (+h > 23 || +mi > 59 || +se > 59 || +zh > 23 || +zm > 59) return false;
+  const day = new Date(Date.UTC(+y, +mo - 1, +d));
+  return day.getUTCFullYear() === +y && day.getUTCMonth() === +mo - 1 && day.getUTCDate() === +d && !Number.isNaN(Date.parse(v));
+}
 
 // Client-side checks before any call (the database checks again). Returns the error text, or null when the patch is fine.
 export function patchError(patch: PersonaPatch): string | null {

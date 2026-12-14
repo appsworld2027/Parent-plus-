@@ -141,7 +141,7 @@ Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separate
 | V4P-W2-L3-09 | "My ideas" lists saved ideas newest first, 25 a page; useful and tried keep an idea saved, not relevant removes it | 12.06, 12.08 | saved-items-db.test.ts |
 | V4P-W2-L3-10 | Owner-only: another coach cannot read or write any of these rows; anon has no access; failures return a message, never a crash | 16.01, A8 | all four `*-db` tests |
 | V4P-W2-L3-11 | Flag off: the settings screen renders nothing (V4 unchanged); labelled controls of at least 44 px; chip selection exposed as `aria-pressed`; "Loading your look…" while reading when the env flag is on | W2.5 | v4plus-persona-settings.test.tsx |
-| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
+| V4P-W2-L3-12 | For the M1 lifecycle (lane L1): `behaviourFromPrefs` returns dismissals plus valid `celebratedAt` / `lastSeenAt`; `markCelebrated` and `markSeen` store the time and never throw; a stored time must be a full ISO instant that parses (trailing text, 30 Feb, 25:00 refused by the database and dropped by the readers, so an unreadable `lastSeenAt` never disables "returning"); `loadFirstTaughtAt` returns the earliest non-cancelled class end not after now, owner-scoped, one row | 3.10, 3.11 | experience-behaviour-db.test.ts |
 
 Not in this lane: the screens that call the saved-ideas, session-plan and dismissal services (Try This, plan studio, Today cards: lanes L1 and L2); the `coachModel` mapping and Today differences per coach type (L1); the entry link to "Make it yours" from Profile or Today. Decisions D-V4P-L3-01 to 04 in [05-DECISIONS.md](05-DECISIONS.md).
 
@@ -158,6 +158,19 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
 
+# Wave W4 — lane L3: feedback and family engines (engine only)
+Status: AI-drafted 14 Dec 2026 (P129), recommended options taken; **not separately approved**. Branch `v4plus/w4-feedback-engines`. Engines only: no screen calls them yet (rows stay Partial "engine done"). Decisions D-V4P-L3-05 to 08.
+
+| ID | Criterion | Requirement | Test |
+|---|---|---|---|
+| V4P-W4-L3-01 | Useful ranks up most, saved next (kept after trying); "not relevant" hidden 30 days then ranked last; the newest record by date wins; stable, deterministic, inputs unchanged; bad history ignored | 1.08 | preferences-learning.test.ts |
+| V4P-W4-L3-02 | Chips = pack observation dimensions; an approved plan's areas first; no duplicates; at most 8; another pack's plan ignored | 14.02, 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-03 | Prompts are questions naming the class and its first three areas (or "today" without a plan) | 14.03 | feedback-chips.test.ts |
+| V4P-W4-L3-04 | Template = chosen real chips + the coach's words; no words, no draft (invisible characters, punctuation, symbols and emoji alone are not words); no praise or rating added | 14.04, 15.03 | feedback-chips.test.ts |
+| V4P-W4-L3-05 | Home practice = the easier version of the plan's Try This idea, labelled optional; none for movement packs or without an idea; per-child in-app unapproved draft | 14.05 | home-practice.test.ts |
+| V4P-W4-L3-06 | Parent preview: nothing unless the family is connected (V4 families rule); then only that child's approved in-app items (never another child, a draft, WhatsApp or public content); null entries skipped; empty state. Caller contract: withdrawn or edited-after-approval items arrive with approved false, and group text is checked with the coach-page child-name rule before it is passed in | 14.08, A8 | home-practice.test.ts |
+| V4P-W4-L3-07 | Weekly plan: Mon welcome (new families only), Wed what we explored (that week's theme or pack theme), Fri one observation per child; drafts, per-child approval, in the app; Monday only; a theme with digits of any script, a number word or a demand claim (shared copyClaimError) is not used | 14.06 | feedback-weekly-suggestions.test.ts |
+| V4P-W4-L3-08 | Each engine under the 50 ms budget for 20 batches | ARCHITECTURE section 17 | perf-budget.test.ts |
 ## W3.7 and W3.8, lane L10: sharing studio and enquiry wiring (AI-drafted 14 Dec 2026, not separately approved)
 | ID | Acceptance | Test |
 |---|---|---|
