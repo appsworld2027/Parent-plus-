@@ -11,3 +11,4 @@ export { createEventBus, EVENT_TYPES } from './events';
 export type { EventBus, ExperienceEvent } from './events';
 export { runFirstValue } from './pipelines';
 export type { FirstValueInput, FirstValueResult, FirstValueStages, PageDraftOutcome } from './pipelines';
+export { preferenceScore, rankByPreference } from './preferences';
