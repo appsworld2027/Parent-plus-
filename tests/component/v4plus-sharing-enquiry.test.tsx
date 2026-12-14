@@ -35,9 +35,21 @@ describe('V4+ enquiry form (flag on)', () => {
     await click('I agree to share these details with Fictional Ananya only.'); expect(box.getAttribute('aria-checked')).toBe('true');
     await click('Send request'); expect(p.calls.filter(c => c[0] === 'submit_visitor_request_v2')).toHaveLength(1); expect(text()).toContain('Thank you');
   });
+  it('10.09 with no coachName given, the consent line names the coach from the published page (get_shared_coach_page)', async () => {
+    const calls: any[] = []; const client = { rpc: async (n: string, a: any) => { calls.push([n, a]); return n === 'get_shared_page_batches' ? { data: BATCHES, error: null } : n === 'get_shared_coach_page' ? { data: { coach_name: 'Fictional Neha', activity: 'Phonics' }, error: null } : { data: true, error: null }; } } as any;
+    await render(<VisitorForm token={tok} client={client} v4plus preferredBatch="b1" />);
+    expect(text()).toContain('I agree to share these details with Fictional Neha only.');
+    expect(calls.find(c => c[0] === 'get_shared_coach_page')?.[1]).toEqual({ p_token: tok });
+  });
+  it('10.09 if the published name cannot load, the line falls back to "the coach" and the form still works', async () => {
+    const client = { rpc: async (n: string) => n === 'get_shared_page_batches' ? { data: BATCHES, error: null } : n === 'get_shared_coach_page' ? { data: null, error: { message: 'x' } } : { data: true, error: null } } as any;
+    await render(<VisitorForm token={tok} client={client} v4plus preferredBatch="b1" />);
+    expect(text()).toContain('I agree to share these details with the coach only.');
+  });
   it('10.09 flag off: the V4 form is unchanged (no consent line, unknown preferred batch ignored)', async () => {
     const p = page(); await render(<VisitorForm token={tok} client={p.client} v4plus={false} preferredBatch="b1" />);
     expect(text()).not.toContain('I agree'); expect(el('Ask for a trial in Fictional 5 PM')).not.toBeNull();
+    expect(p.calls.map((c: any[]) => c[0])).toEqual(['get_shared_page_batches']);
   });
 });
 
