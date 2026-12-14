@@ -23,8 +23,12 @@ function browserCaps(): ShareCaps {
   };
 }
 
-const Btn = ({ label, text, onPress, soft, selected, role = 'button' }: { label: string; text?: string; onPress: () => void; soft?: boolean; selected?: boolean; role?: 'button' | 'tab' }) =>
-  <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role === 'tab' ? { selected: !!selected } : undefined} aria-selected={role === 'tab' ? !!selected : undefined}
+// One choice among several is a radio group (QA P145 on #462): role radio with aria-checked, not tabs (there are no tab panels).
+// Error text on the dark card surface (#132231): #B3261E was about 2.3:1; this light red is above 4.5:1 (checked in the test).
+export const SHARE_ERROR_COLOR = '#FFB4AB';
+
+const Btn = ({ label, text, onPress, soft, selected, role = 'button' }: { label: string; text?: string; onPress: () => void; soft?: boolean; selected?: boolean; role?: 'button' | 'radio' }) =>
+  <Pressable accessibilityRole={role} accessibilityLabel={label} accessibilityState={role === 'radio' ? { checked: !!selected } : undefined} aria-checked={role === 'radio' ? !!selected : undefined}
     onPress={onPress} style={[s.btn, soft && s.soft, selected && s.selected]}><Text style={soft && !selected ? s.softText : s.btnText}>{text ?? label}</Text></Pressable>;
 
 export function SharingStudio({ prefs, role, snapshot, learnerNames, caps }: Props) {
@@ -45,9 +49,9 @@ export function SharingStudio({ prefs, role, snapshot, learnerNames, caps }: Pro
   return <View style={s.card}>
     <Text accessibilityRole="header" style={s.title}>Made for you to share</Text>
     <Text style={s.small}>Format</Text>
-    <View accessibilityRole="tablist" style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="tab" label={`Format: ${FORMAT_LABELS[f]}`} text={FORMAT_LABELS[f]} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Format" style={s.row}>{SHARE_FORMATS.map(f => <Btn key={f} role="radio" label={`Format: ${FORMAT_LABELS[f]}`} text={FORMAT_LABELS[f]} soft selected={f === format} onPress={() => { setFormat(f); setFailed(null); setNote(''); }} />)}</View>
     <Text style={s.small}>Language</Text>
-    <View accessibilityRole="tablist" style={s.row}>{([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([k, t]) => <Btn key={k} role="tab" label={`Language: ${t}`} text={t} soft selected={k === lang} onPress={() => setLang(k)} />)}</View>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Language" style={s.row}>{([['en', 'English'], ['hi', 'हिन्दी']] as const).map(([k, t]) => <Btn key={k} role="radio" label={`Language: ${t}`} text={t} soft selected={k === lang} onPress={() => setLang(k)} />)}</View>
     {asset.kind === 'pending' && <Text style={s.small}>{asset.note}</Text>}
     {msg.ok ? <>
       <View style={s.msg}><Text style={s.body}>{msg.text}</Text></View>
@@ -61,7 +65,7 @@ export function SharingStudio({ prefs, role, snapshot, learnerNames, caps }: Pro
   </View>;
 }
 const s = StyleSheet.create({ card: { backgroundColor: c.surface, borderRadius: 16, padding: 16, marginTop: 12, gap: 8 }, title: { color: c.text, fontWeight: '700', fontSize: 18 },
-  small: { color: c.text, fontSize: 13 }, body: { color: c.text }, err: { color: '#B3261E' }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  small: { color: c.text, fontSize: 13 }, body: { color: c.text }, err: { color: SHARE_ERROR_COLOR }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   msg: { borderWidth: 1, borderColor: c.text, borderRadius: 12, padding: 12 },
   btn: { backgroundColor: c.text, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, minHeight: 44, alignItems: 'center', justifyContent: 'center' }, btnText: { color: c.surface, fontWeight: '700' },
   soft: { backgroundColor: 'transparent', borderWidth: 1, borderColor: c.text }, softText: { color: c.text, fontWeight: '700' }, selected: { backgroundColor: c.text } });
