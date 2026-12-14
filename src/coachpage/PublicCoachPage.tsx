@@ -4,7 +4,7 @@ import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { illustrationKey, themeFor } from '../identity';
 import type { PackCode } from '../curriculum';
-import { personalisedSpaceEnabled, spaceEnv } from '../space/flag';
+import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import type { PublicPage } from './page';
 import { CHANNEL_LABELS, MODE_LABELS, pageHead, pageSections, refFromPath, type PageHead, type PageRef, type PublicPageV2 } from './pageV2';
 import { loadPublicPageV2, loadSharedPage } from './service';

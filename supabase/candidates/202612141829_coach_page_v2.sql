@@ -249,7 +249,9 @@ begin
   return jsonb_build_object('coach_name', nm, 'activity', s.activity, 'about', s.about, 'age_group', s.age_group, 'area', s.area, 'price_note', s.price_note,
     'experience', s.experience, 'qualifications', s.qualifications, 'philosophy', s.philosophy, 'teaching_modes', to_jsonb(s.teaching_modes), 'programmes', s.programmes,
     'contact_channels', to_jsonb(s.contact_channels), 'photo_path', s.photo_path, 'theme_key', s.theme_key, 'pack', s.pack, 'slug', s.slug,
-    'timings', coach_private.page_timings(owner));
+    'timings', coach_private.page_timings(owner),
+    -- The visitor request form (V4 visitor_v4) is keyed by the page token; a slug page carries it so guests can still send a request.
+    'request_ref', (select token from public.coach_pages where user_id = owner));
 end $$;
 
 -- D-V4P-13 storage: a public-read bucket (guests see a published photo), writes only into the coach's own folder; images up to 2 MB.
