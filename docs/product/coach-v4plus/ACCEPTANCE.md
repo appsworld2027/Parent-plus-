@@ -92,6 +92,7 @@ Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Audit of exi
 | V4P-W2-M15-06 | marks and notes arriving over a month | the monthly report is built | empty says nothing recorded, thin says short update, counts only that month, drops notes naming another child | m15-audit.test.ts (15.06) |
 | V4P-W2-M15-07 | an upcoming, a past and a cancelled class | reminders are offered | only the upcoming scheduled class, only on tap, text without any child's name; Today wrap-up counts classes still needing attendance. Opt-in coach reminder settings: not built (Partial, D-V4P-L7-02) | m15-audit.test.ts (15.07) |
 Decisions D-V4P-L7-01 to D-V4P-L7-04 in [05-DECISIONS.md](05-DECISIONS.md).
+
 # Wave W2 — lane L2: studios, teaching path bridge, page draft prefill (W2.4, W2.7, W2.8)
 Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not separately approved**. Branch `v4plus/w2-studios`. Screens live in `src/space/ui.ts` behind `SpaceGate` (flag `personalisedSpace`, default off); mounting from Today (`open:studio`) is lane L1's, services are lane L3's (PR #447), page wiring is lane L5's.
 
