@@ -78,6 +78,9 @@ describe('prepareFeedback and toObservationDraft (14.04, pure)', () => {
     const riaK = { id: 's-riak', name: 'Ria Kapoor' };
     expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew a calm spiral', student: ria, others: [riaK] }).canSave).toBe(true);
     expect(prepareFeedback({ chips, chosen: [], words: 'Ria drew with Kapoor', student: ria, others: [riaK] }).canSave).toBe(false);
+    const tara = { id: 's-tara', name: 'Tara Sharma' };   // D-V4P-L11-08: shared surname
+    expect(prepareFeedback({ chips, chosen: [], words: 'Sharma family practised at home', student: ria, others: [tara] }).canSave).toBe(true);
+    expect(prepareFeedback({ chips, chosen: [], words: 'Tara helped today', student: ria, others: [tara] }).canSave).toBe(false);
   });
   it('the saved draft goes to the V4 observation path: one student, status draft, revision 0', () => {
     expect(toObservationDraft({ id: 'obs-1', batch: 'b-4pm', session: 'sess-14', studentId: 's-ria', note: 'Hello.' }))
