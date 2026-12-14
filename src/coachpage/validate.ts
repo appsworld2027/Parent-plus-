@@ -1,5 +1,5 @@
 // W3.0 (8.12, 16.09; MODULE-CONTRACTS 5.2): one validator for every public coach-page field. Client mirror of the server check
-// coach_private.public_text_error (supabase/candidates/202612141826_coach_page_snapshot.sql). The two follow the same steps in the same
+// coach_private.public_text_error (supabase/candidates/202612141826_coach_page_snapshot_b.sql). The two follow the same steps in the same
 // order; tests/v4plus/coachpage-parity-db.test.ts runs the same corpora through both (fixed rows, the prototype's full lists, every
 // decimal-digit script, 400 generated mixes). The server decides; this mirror only shows the coach the same field error earlier.
 // Pattern-based: what it does NOT catch is listed in the PR's residual risk (W3 moderation follow-up).

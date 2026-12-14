@@ -108,6 +108,9 @@ Status: AI-drafted 14 Dec 2026 (P128), recommended options taken; **not separate
 | V4P-W2-L4-08 | classes on 25 Dec with no academy holiday, or an academy holiday on the same date | observations | one card per date; national: "…on Christmas Day (Friday, 25 Dec), a national holiday."; the academy name wins (4.08, D-V4P-L4-01) | w1-gaps.test.ts |
 | V4P-W2-L4-09 | group size 1 | template choice | partner or group templates skipped, never an empty list; other sizes unchanged (11.08, D-V4P-L4-02) | w1-gaps.test.ts |
 | V4P-W2-L4-10 | the same card for a drawing coach | opened 12 h ago vs 10 days ago; own-pack vs generic artwork | freshness −150 lowers the score and Try This drops below the roadmap card in the live feed; no pack bonus (the lifecycle matrix order stands); 16.03 Partial (D-V4P-L4-03) | w1-gaps.test.ts |
+| V4P-W5-L4-01 | a product event with extra keys (child name, page text, counts) or an unknown event, pack, card or a non-id coach id | tracked | only event, coachId, pack, card leave; unknown or text values dropped and counted (16.11) | analytics-events.test.ts |
+| V4P-W5-L4-02 | a tracker with batch size, sample rate and queue cap; a throwing or rejecting sink | events tracked | one send per full batch; same coach always in or out of the sample; queue never above the cap; sink failure never reaches the caller (16.11) | analytics-events.test.ts |
+| V4P-W5-L4-03 | a batch of events | counted for founders | counts per event only, no coach ids (16.11) | analytics-events.test.ts |
 
 ## Acceptance criteria (W4, lane L6: Growth Engine and teaching continuity, engines only)
 AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a NOT APPLIED table candidate; no screen yet (UI rows stay Partial in the register). Decisions D-V4P-L6-01 to 05.
@@ -122,8 +125,20 @@ AI-drafted 14 Dec 2026 (P131), not separately approved. Engines, service and a N
 | V4P-W4-L6-07 (11.12) | a roadmap and the last approved plan | next plan suggested | follows the roadmap week, skips the plan just approved, keeps the approved curriculum version | continuity.test.ts |
 | V4P-W4-L6-08 (13.09) | sessions taught in the last roadmap | next roadmap built | unfinished weeks carry over first (with the coach's edits), then the pack roadmap continues | continuity.test.ts |
 
+## Acceptance criteria (W4, lane L4b: Growth UI, screens for 6.01–6.10 and 7.01–7.08)
+AI-drafted 14 Dec 2026 (P138), not separately approved. Screens `GrowthStudio`, `OpportunityCard`, `FreeWindows`, `Simulator` (UI entry `src/possibilities/ui.ts`), behind `personalisedSpace`; data only from the L6 engines and the scenario service. Compared with prototype routes `growth` and `simulator`. Not reachable in the app until the `open:possibilities` route mounts them (D-V4P-L4b-01), so the register rows stay Partial. Decisions D-V4P-L4b-01 to 04.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W4-L4b-01 (flag) | flag off | either screen rendered | nothing renders (V4 unchanged) | v4plus-growth-studio, v4plus-growth-simulator |
+| V4P-W4-L4b-02 (6.01) | Ananya's week; a fully booked week | Growth studio opens | every free block "Day HH:MM–HH:MM" under "Free in Coach Plus (you may be busy)" and "we only see your Coach Plus schedule"; empty state says no free block of an hour; never "availability" | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-03 (6.02–6.09) | drawing pack, April | Growth studio opens | every engine idea shown with "to consider" and "Why this idea: <evidence>"; weekend ideas only with a free weekend block; seasonal by month (none in July); trial with each stage and minutes; gymnastics: general trial, "Supervise closely", the not-online reason instead of the online idea | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-04 (6.10) | a convertible idea | "Turn into a batch draft" tapped | the pre-filled draft (name, typical class length, programme weeks, saved: false) goes to the caller; the trial has no such button | v4plus-growth-studio.test.tsx |
+| V4P-W4-L4b-05 (7.01–7.07) | current setup from the schedule | simulator opens and inputs change | "ILLUSTRATIVE MONTHLY REVENUE" ₹45,000; "30 potential enrolments · ₹5,40,000 a year"; each input shows its value and "From your data", "Assumption" or "Changed by you"; ± steppers and typed values recompute; out-of-range values clamped and named; three fee options side by side; per hour hidden at 0 h; "+1 batch" or the 20-batch limit; footer always | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-06 (7.08) | a signed-in client; none | save, list, use, delete | name required; shown values and fees saved through the service; list, use and delete; load and limit failures in plain words; no save control without a client | v4plus-growth-simulator.test.tsx |
+| V4P-W4-L4b-07 (honest copy, a11y) | all packs and months | screens rendered | no demand, interest, availability, income or profit claim (copyClaimError clean); every control labelled, ≥ 44 px, headings marked, results aria-live | both component tests |
+
 ## Decisions
-See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15 and D-V4P-L1-01 to D-V4P-L1-06.
+See [05-DECISIONS.md](05-DECISIONS.md) D-V4P-01 to D-V4P-15, D-V4P-L1-01 to D-V4P-L1-06 and D-V4P-L4b-01 to D-V4P-L4b-04.
 
 # Wave W3.0 — published snapshot of the coach page (lane L5, P127, 14 Dec 2026)
 AI-drafted, not separately approved. Requirements 8.12, 16.09; MODULE-CONTRACTS section 5.2. Decisions D-V4P-L5-01 to L5-04.
@@ -241,3 +256,21 @@ Status: AI-drafted 14 Dec 2026 (P133, lane L2), recommended options taken; **not
 Known gap (QA-452 M2): the strictest-rule safety table and the "Supervise: check age and equipment" alternative for coach-written stage and roadmap text are not built here (L7 `gateActivity`, then L4 engine wiring). Rows 11.09, 12.07, 13.05 and 13.07 stay Partial until then.
 
 Decisions: D-V4P-L2-01 to D-V4P-L2-06 in [05-DECISIONS.md](05-DECISIONS.md).
+
+## W5 later packs and lazy loading (lane L7, BUILD-PLAN W5, W5.1)
+Status: AI-drafted 14 Dec 2026 (P132), **not separately approved**. Content and engine only; no screen changes.
+| ID | Given | When | Then | Test |
+|---|---|---|---|---|
+| V4P-W5-01 | the nine later packs (football, dance, music, chess, maths, storytelling, yoga, handwriting, tuition) | guards run | no errors; ≥ 4 templates, ≥ 8 activities, ≥ 1 four-week roadmap, 4–6 observation dimensions; concept theme, Try This, plan and roadmap present (12.02) | expertise-packs-later.test.ts |
+| V4P-W5-02 | football, dance, yoga | reviewed | every activity supervised, age-banded and equipped; templates list equipment; never online; safety checked (16.02, P12) | expertise-packs-later.test.ts |
+| V4P-W5-03 | the registry | a pack is asked for | the nine later packs are fetched once by dynamic import() and kept (frozen) for the session; the launch packs and `general` stay in the first bundle (D-V4P-L7-05); no app screen calls `loadPack` yet, so a later subject shows `general` content until the Today/persona lanes preload it | pack-loader.test.ts, pack-wiring.test.ts |
+| V4P-W5-04 | an unknown code, a failed fetch, a wrong code, a pack failing a guard | loaded | `general` is returned with the reason; a failed fetch is retried on the next call (16.02 validated at load) | pack-loader.test.ts |
+| V4P-W5-05 | a physical-manifest pack whose file says physical: false | loaded | treated as physical; an unsupervised activity makes it fall back to `general` (strictest rule wins, D-V4P-L7-06) | pack-loader.test.ts |
+| V4P-W5-07 | any physical pack | loaded | each template's materials are inside its own equipment (a mats-only coach never sees cones); a leak falls back to `general` | pack-safety.test.ts |
+| V4P-W5-08 | text naming a gated skill (roll, beam, handstand, heading, diving, spin) | gated | every matching rule applies: highest minimum age, all required equipment; before age and equipment are known it is blocked with the strictest rule's safe alternative and a "Supervise" line | pack-safety.test.ts |
+| V4P-W5-11 | QA P137 findings on #458 | each re-run | strictest rule gives the alternative; gate passes only with known age and kit; case/space-insensitive, unknown subject denied; month plans keep only templates for the requested age band and every roadmap week serves each of its bands; one-leg balances 6+ and sun sequences 8+ by wording; empty, malformed, timed-out or non-string loads fall back to `general`; cached packs frozen; pre-gate lists apply every specialisation rule | pack-review-fixes.test.ts |
+| V4P-W5-10 | age and equipment not yet known | content is offered | only the fixed kit (open floor space, mats) and no gated skill; a pack whose smallest kit is apparatus offers nothing pre-gate (fail closed); every physical pack still has pre-gate plans and activities | pack-safety.test.ts |
+| V4P-W5-09 | the thirteen packs | loaded | their own content already meets every pack-level safety rule (gymnastics v2: rolls, landings, stations 6+; 3–5 floor-play month) | pack-safety.test.ts |
+| V4P-W5-06 | any pack | before switching it on for real coaches | the content review checklist (04-EXPERTISE-PACKS section 6) items 1–6 pass automatically; 7–8 need a named human reviewer | expertise-packs-later.test.ts |
+Decisions D-V4P-L7-05, D-V4P-L7-06 in [05-DECISIONS.md](05-DECISIONS.md).
+

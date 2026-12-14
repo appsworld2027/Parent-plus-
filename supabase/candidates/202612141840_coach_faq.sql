@@ -9,7 +9,7 @@
 --  6. get_shared_coach_faq(token) (anon): published answers only, under the same conditions as get_shared_coach_page; null when not shared.
 --  7. Roster re-check: a learner added or renamed whose name appears in a published answer removes that answer and lists it.
 --  8. Page status off (unpublish, roster take-down, losing Verified) drops the published answers; drafts stay.
--- Depends on 202611270022, 202611290040 and W3.0 202612141825..1827 (coach_private.public_text_error, learner_tokens, roster_tokens,
+-- Depends on 202611270022, 202611290040 and W3.0 202612141825_*..1827 (split files since PR 480) (coach_private.public_text_error, learner_tokens, roster_tokens,
 -- page_field_message, fold_text, normalise_public_text, digit_runs, coach_page_snapshots). Validated on PGlite only (tests/v4plus/faq-db.test.ts).
 -- Rollback: drop the triggers recheck_faq_on_roster_change on public.students and drop_faq_when_off on public.coach_pages, the functions below and the three tables.
 begin;

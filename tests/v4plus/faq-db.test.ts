@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
 import { supabaseDatabase } from '../support/supabaseDatabase';
+import { l5Candidates } from './coachpage-candidates';
 
 const id = (n: number) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const [coach, rival, unverifiedEmail] = [1, 2, 3].map(id);
@@ -15,7 +16,7 @@ const [academy, rivalAcademy] = [11, 12].map(id);
 const BASE = ['202611270022_verified_email_gate', '202611270023_provider_verification', '202611290040_coach_page', '202611290060_page_text_screening', '202611290061_page_text_screening_2',
   '202611290062_area_text_screening', '202611290063_page_text_wide_separators', '202611300078_visitor_requests', '202612061410_visitor_request_dedupe', '202611290035_trial_requests',
   '202611300070_trial_enrolment', '202612010003_trial_guards', '202612051500_trial_seat_holds', '202612051540_trial_fixes', '202612061300_trial_last_seat', '202612061530_visitor_v4',
-  '202612141825_unicode_name_data', '202612141826_coach_page_snapshot', '202612141827_shared_page_batch_labels'];
+  ...l5Candidates()]; // W3.0 1825 parts, 1826 a-c, 1827 (transport-safe split, #480)
 const MINE = ['202612141840_coach_faq'];
 const PAGE = ['Clay modelling', 'Weekend clay classes for young children, taught my way.', '4 to 7', 'Fictional Area', 'Fictional 1500 per month'];
 
