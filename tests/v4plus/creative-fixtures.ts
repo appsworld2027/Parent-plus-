@@ -4,7 +4,7 @@ import type { AssetSnapshot } from '../../src/creative';
 export const publishedSnap = (over: Partial<AssetSnapshot> = {}): AssetSnapshot => ({
   status: 'published',
   version: 3,
-  url: 'https://coachplus.in/c/k7Qp2xVb9',
+  url: 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e',
   coachName: 'Ananya Rao',
   activity: 'Drawing',
   area: 'Indiranagar, Bengaluru',

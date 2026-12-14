@@ -8,7 +8,7 @@ import { ACCENTS, contrastRatio, themeFor, V4_THEME, type CoachTheme } from '../
 import { matrixToRgba, pageQr, qrColours, qrMatrix, qrSvg, renderAsset, safePageUrl } from '../../src/creative';
 import { CTX, ORIGIN, publishedSnap } from './creative-fixtures';
 
-const URL = 'https://coachplus.in/c/k7Qp2xVb9';
+const URL = 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e';
 const decode = (m: boolean[][], colours?: { dark: string; light: string }) => {
   const img = matrixToRgba(m, { scale: 4, ...colours });
   return jsQR(new Uint8ClampedArray(img.data), img.width, img.height)?.data ?? null;
@@ -81,15 +81,17 @@ function decodeFromAsset(svg: string): string | null {
 }
 
 describe('QA #463 M2: QR address allowlist', () => {
-  it('9.09 safePageUrl accepts only https://<app origin>/c/<token or readable slug>', () => {
-    expect(safePageUrl('https://coachplus.in/c/k7Qp2xVb9', ORIGIN)).toBe('https://coachplus.in/c/k7Qp2xVb9');
-    expect(safePageUrl('https://coachplus.in/c/ananya-rao-drawing', ORIGIN)).toBe('https://coachplus.in/c/ananya-rao-drawing');
-    for (const bad of ['https://evil.example/c/k7Qp2xVb9', 'javascript:alert(1)', 'tel:9845012345', 'https://coachplus.in/c/k7Qp2xVb9?ref=98450', 'https://coachplus.in/c/draft-preview/x', ' ', 'not a url'])
+  it('9.09 safePageUrl accepts only https://<app origin>/c/<64-hex share token> (readable slugs wait for W3.1)', () => {
+    expect(safePageUrl('https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', ORIGIN)).toBe('https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e');
+    // QA #467: no draft or preview words, no all-digit IDs (phone numbers), no name-like IDs; only the share-token format.
+    for (const id of ['ananya-rao-drawing', 'draft-preview', '9845012345', 'riya-sharma-98450', '3F9C2A7BE41D4C0F8A6E5B1D2C3E4F5A6B7C8D9E0F1A2B3C4D5E6F7A8B9C0D1E', '3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1', '3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1ee', '0000000000000000000000000000000000000000000000000000000000000000'])
+      expect(safePageUrl(`https://coachplus.in/c/${id}`, ORIGIN), id).toBeNull();
+    for (const bad of ['https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'javascript:alert(1)', 'tel:9845012345', 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e?ref=98450', 'https://coachplus.in/c/draft-preview/x', ' ', 'not a url'])
       expect(safePageUrl(bad, ORIGIN), bad).toBeNull();
-    expect(safePageUrl('https://coachplus.in/c/k7Qp2xVb9', '')).toBeNull();
+    expect(safePageUrl('https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', '')).toBeNull();
   });
   it('9.09 pageQr refuses any other address', () => {
-    expect(pageQr(publishedSnap({ url: 'https://evil.example/c/k7Qp2xVb9' }), 'plain', V4_THEME, ORIGIN)).toEqual({ ok: false, reason: 'unsafe_link' });
+    expect(pageQr(publishedSnap({ url: 'https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e' }), 'plain', V4_THEME, ORIGIN)).toEqual({ ok: false, reason: 'unsafe_link' });
   });
   it('9.09 the QR drawn inside the card, poster and Status scans back to the page URL', () => {
     for (const k of ['card', 'poster', 'status'] as const) {

@@ -131,7 +131,7 @@ describe('AssetStudio (module 22 UI)', () => {
     expect(svg).not.toContain('Old Area Name');
   });
   it('QA #463 M2: a snapshot whose link is not the page address shows a fix message and no QR or images', () => {
-    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ url: 'https://evil.example/c/k7Qp2xVb9' })} theme={V4_THEME} />);
+    mount(<AssetStudio pageOrigin={ORIGIN} learnerTokens={[]} enabled snapshot={publishedSnap({ url: 'https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e' })} theme={V4_THEME} />);
     expect(text()).toContain('Your page link could not be checked');
     expect(host.querySelectorAll('svg[data-icon]').length).toBe(0);
   });

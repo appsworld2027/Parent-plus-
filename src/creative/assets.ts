@@ -6,6 +6,7 @@ import { unsafeField } from './guard';
 import { line, wrap, type TextSpec } from './layout';
 import { qrMatrix, qrSvg, safePageUrl } from './qr';
 import { themeOk } from './theme';
+import { hasFee } from './pdf';
 import { ASSET_KINDS, type AssetKind, type TemplateKind, type AssetSnapshot, type AssetTemplate, type PlacedText, type RenderContext, type RenderResult } from './types';
 
 export const TEMPLATES: readonly AssetTemplate[] = [
@@ -120,6 +121,8 @@ export function renderAsset(kind: AssetKind, snap: AssetSnapshot | null, theme: 
   if (!snap.coachName.trim()) return { ok: false, reason: 'missing_name' };
   const bad = unsafeField(snap, ctx.learnerTokens);
   if (bad) return { ok: false, reason: 'unsafe_text', field: bad };
+  // 9.04: the group welcome image never shows fees (same check as the welcome kit, QA #467 M2).
+  if (kind === 'welcome') for (const f of ['activity', 'coachName'] as const) if (hasFee(snap[f])) return { ok: false, reason: 'unsafe_text', field: f };
   const { width, height } = templateFor(kind);
   const d = draw(kind, { ...snap, url }, theme);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" data-kind="${kind}" data-source-version="${snap.version}">${d.parts.join('')}</svg>`;

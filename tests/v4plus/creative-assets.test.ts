@@ -163,9 +163,9 @@ describe('9.14 regeneration and 16.08 sync', () => {
 
 describe('QA #463 M2: the QR and assets only carry the published page address', () => {
   it('9.09 a URL that is not https://<app origin>/c/<token> renders nothing (fail closed) for every kind', () => {
-    const bad = ['https://evil.example/c/k7Qp2xVb9', 'https://coachplus.in/c/draft-preview?x=1', 'javascript:alert(1)', 'tel:9845012345',
-      'https://coachplus.in/c/k7Qp2xVb9?ref=9845012345', 'https://coachplus.in/c/k7Qp2xVb9#x', 'http://coachplus.in/c/k7Qp2xVb9',
-      'https://user:pw@coachplus.in/c/k7Qp2xVb9', 'https://coachplus.in/admin/k7Qp2xVb9', 'https://coachplus.in/c/', 'https://coachplus.in/c/a/b', 'https://coachplus.in.evil.example/c/k7Qp2xVb9'];
+    const bad = ['https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/c/draft-preview?x=1', 'javascript:alert(1)', 'tel:9845012345',
+      'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e?ref=9845012345', 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e#x', 'http://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e',
+      'https://user:pw@coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/admin/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/c/', 'https://coachplus.in/c/a/b', 'https://coachplus.in.evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e'];
     for (const url of bad) for (const k of ASSET_KINDS) expect(renderAsset(k, publishedSnap({ url }), V4_THEME, CTX), url).toEqual({ ok: false, reason: 'unsafe_link' });
   });
   it('9.09 without the app origin nothing renders (fail closed)', () => {
@@ -205,5 +205,13 @@ describe('QA #463 M1: one shared validator (src/coachpage, #450) on every printe
   it('16.06 ordinary published text still renders (no false alarm on timings, ages, fees)', () => {
     expect(card({}).ok).toBe(true);
     expect(renderAsset('poster', publishedSnap({ feeText: '₹1,500 a month' }), V4_THEME, { ...CTX, learnerTokens: ['Aarav Sharma'] }).ok).toBe(true);
+  });
+});
+
+describe('QA #467 M2 carried to 9.04: the group welcome image never shows fees', () => {
+  it('9.04 fee wording in the printed activity or name fails closed for the welcome image only', () => {
+    expect(renderAsset('welcome', publishedSnap({ activity: 'Drawing · Rs 500/month' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'activity' });
+    expect(renderAsset('welcome', publishedSnap({ coachName: 'Ananya Rao ₹500' }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_text', field: 'coachName' });
+    expect(renderAsset('poster', publishedSnap({ feeText: 'Rs 500 a month' }), V4_THEME, CTX).ok).toBe(true);
   });
 });

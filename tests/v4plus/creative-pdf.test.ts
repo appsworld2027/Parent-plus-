@@ -144,7 +144,7 @@ describe('QA #467 LOW', () => {
     expect([...s].every(c => c.charCodeAt(0) < 256)).toBe(true);
   });
   it('9.09 the brochure QR refuses any address but the page (javascript:, other hosts)', () => {
-    for (const url of ['javascript:alert(1)', 'https://evil.example/c/k7Qp2xVb9'])
+    for (const url of ['javascript:alert(1)', 'https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e'])
       expect(brochurePdf(publishedSnap({ url }), V4_THEME, CTX)).toEqual({ ok: false, reason: 'unsafe_link' });
   });
   it('16.06 an unknown or malformed theme fails closed for images and PDFs', () => {
@@ -154,5 +154,19 @@ describe('QA #467 LOW', () => {
       expect(brochurePdf(publishedSnap(), t, CTX)).toEqual({ ok: false, reason: 'bad_theme' });
       expect(welcomeKitPdf(publishedSnap(), t, CTX)).toEqual({ ok: false, reason: 'bad_theme' });
     }
+  });
+});
+
+describe('QA #467 M2 (round 2): no fee wording anywhere in the welcome kit', () => {
+  const FEES = ['500/month', '500 /mo', '500 rupees', '1500 a month', '५०० रुपये', 'रु ५००', 'Rs 500', '₹500', 'INR 500', 'Fees on the 5th', '500 per class'];
+  const FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
+  it('9.06 every printed field refuses every fee format (field named)', () => {
+    for (const fee of FEES) for (const f of FIELDS) {
+      const over = f === 'timings' ? { timings: [`Mon 4 PM · ${fee}`] } : f === 'howClassesRun' ? { howClassesRun: ['Warm-up', `Practice · ${fee}`] } : { [f]: `Drawing · ${fee}` };
+      expect(welcomeKitPdf(publishedSnap(over), V4_THEME, CTX), `${f}: ${fee}`).toEqual({ ok: false, reason: 'unsafe_text', field: f });
+    }
+  });
+  it('9.06 ordinary times, ages and amounts of materials still pass', () => {
+    expect(welcomeKitPdf(publishedSnap({ timings: ['Mon, Wed, Fri · 4:00 PM', 'Sat · 10:30 AM'], bring: 'A sketchbook, 2 pencils and an eraser', howClassesRun: ['Warm-up 5 min', 'Practice'] }), V4_THEME, CTX).ok).toBe(true);
   });
 });

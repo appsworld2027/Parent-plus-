@@ -3,6 +3,7 @@
 // to embed, no paid service. Characters outside WinAnsi are mapped (₹ → "Rs", dashes, quotes) or replaced with "?".
 // Pure: no clock (no CreationDate), no randomness, so the same input gives byte-identical files.
 import type { CoachTheme } from '../identity';
+import { foldText } from '../coachpage';
 import { unsafeField, unsafeText } from './guard';
 import { glyphWidth } from './helvetica';
 import { qrMatrix, safePageUrl } from './qr';
@@ -104,8 +105,12 @@ function writePdf(pages: Page[]): Uint8Array {
   return Uint8Array.from(out, c => c.charCodeAt(0) & 255);
 }
 
-// QA #467 M2: the welcome kit never carries fees, so fee wording in what-to-bring or class stages fails closed.
-const FEE_WORDS = /₹|\brs\.?\s*[0-9]|\binr\b|\bfees?\b|\bpay(ment|able|s)?\b|\bper (month|class|session)\b|\bmonthly\b|\bcharges?\b/i;
+// QA #467 M2: the welcome kit never carries fees. One check over EVERY printed field, on the raw text (Devanagari words) and on
+// the shared fold (src/coachpage foldText: any script's digits → 0-9, lookalikes, zero-width removed).
+const FEE_RAW = /₹|रुपय|रुपए|रु\.?\s*[०-९0-9]|पैसे|शुल्क|फीस/;
+const FEE_FOLD = /\brs\.?\s*[0-9]|\binr\b|\brupees?\b|\bfees?\b|\bpay(ment|able|s)?\b|\bcharges?\b|\bmonthly\b|[0-9]\s*\/\s*-?\s*(month|mo|mon|class|session|week|wk|hr|hour)\b|[0-9]\s*(a|per|each|every)\s+(month|class|session|week|hour|lesson)\b/;
+export const hasFee = (t: string) => FEE_RAW.test(t) || FEE_FOLD.test(foldText(t).toLowerCase());
+const KIT_FIELDS = ['coachName', 'activity', 'area', 'timings', 'bring', 'howClassesRun'] as const;
 type Fail = Exclude<PdfResult, { ok: true }>;
 function gate(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext, edits: BrochureEdits = {}): { fail: Fail } | { url: string } {
   if (!snap || snap.status !== 'published' || !snap.url.trim()) return { fail: { ok: false, reason: 'not_published' } };
@@ -158,8 +163,7 @@ export function brochurePdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: 
 export function welcomeKitPdf(snap: AssetSnapshot | null, theme: CoachTheme, ctx: RenderContext): PdfResult {
   const g = gate(snap, theme, ctx);
   if ('fail' in g || !snap) return 'fail' in g ? g.fail : { ok: false, reason: 'not_published' };
-  if (snap.bring && FEE_WORDS.test(snap.bring)) return { ok: false, reason: 'unsafe_text', field: 'bring' };
-  if ((snap.howClassesRun ?? []).some(x => FEE_WORDS.test(x))) return { ok: false, reason: 'unsafe_text', field: 'howClassesRun' };
+  for (const f of KIT_FIELDS) { const v = snap[f]; if ((Array.isArray(v) ? v : [v ?? '']).some(t => hasFee(String(t)))) return { ok: false, reason: 'unsafe_text', field: f }; }
   const name = snap.coachName.trim(), act = snap.activity.trim() || 'classes';
   const p = new Page();
   p.band(theme, 'Parent welcome kit', `Welcome to ${act} with ${name}`);
