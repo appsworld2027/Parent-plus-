@@ -94,3 +94,24 @@ describe('coach_persona display name: shared public-text rules on the server', (
     expect(await code('select coach_private.coach_persona_name_check()')).toMatch(/^42/);
   });
 });
+
+describe('transport safety (P125, 14 Dec): candidate 1830 is ASCII, small and sealed', () => {
+  const FILE = 'supabase/candidates/202612141830_coach_persona_name_check.sql';
+  it('is ASCII only, at most 19 KB, and re-sealing it changes nothing (the seal is current)', async () => {
+    const sql = readFileSync(FILE, 'utf8');
+    expect(/[^\x00-\x7f]/.test(sql)).toBe(false);
+    expect(Buffer.byteLength(sql)).toBeLessThanOrEqual(19 * 1024);
+    // @ts-expect-error plain .mjs module without types
+    const { seal } = await import('../../src/coachpage/sqlSeal.mjs');
+    expect(seal(sql, '202612141830_coach_persona_name_check')).toBe(sql);
+  });
+  it('the self-check aborts when the function body differs from the reviewed file (a transcription slip)', async () => {
+    const sql = readFileSync(FILE, 'utf8'), check = sql.slice(sql.indexOf('do $chk$'), sql.lastIndexOf('commit;'));
+    await db.exec('savepoint seal');
+    try {
+      await db.exec(check);
+      await db.exec(`create or replace function coach_private.coach_persona_name_check() returns trigger language plpgsql security definer set search_path = '' as $$ begin return new; end $$`);
+      await expect(db.exec(check)).rejects.toThrow(/body of coach_private.coach_persona_name_check differs/);
+    } finally { await db.exec('rollback to savepoint seal; release savepoint seal'); }
+  });
+});
