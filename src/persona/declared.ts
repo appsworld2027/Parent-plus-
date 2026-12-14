@@ -25,7 +25,8 @@ export type StoredPersona = { display_name?: unknown; avatar?: unknown; theme_ke
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 export const isDeclaredCoachType = (v: unknown): v is DeclaredCoachType => typeof v === 'string' && (DECLARED_COACH_TYPES as readonly string[]).includes(v);
 
-// The typed reader L1 consumes (src/experience/context.ts maps it to coachModel). null = not declared.
+// The typed reader for the declared type. Not wired yet: coachModel in src/experience/context.ts is still inferred from
+// the role; lane L1 maps this reader into the context (CoachContext.coachVariant) in M1. null = not declared.
 export function declaredCoachType(prefs: PersonaPrefs | null | undefined): DeclaredCoachType | null {
   return isObject(prefs) && isDeclaredCoachType(prefs.coachType) ? prefs.coachType : null;
 }
@@ -62,7 +63,11 @@ export type PersonaPatch = {
   displayName?: string | null; avatar?: { style: AvatarStyle; prop: string } | null; themeKey?: AccentKey | null;
   coachType?: CoachType | null; primary?: PackCode | null; declaredCoachType?: DeclaredCoachType | null;
   dismissed?: { card: string; until: string }[] | null; originalLook?: true | null;
+  celebratedAt?: string | null; lastSeenAt?: string | null;
 };
+
+// celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
+export const isStampText = (v: unknown): v is string => typeof v === 'string' && v.length <= 32 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v);
 
 // Client-side checks before any call (the database checks again). Returns the error text, or null when the patch is fine.
 export function patchError(patch: PersonaPatch): string | null {
@@ -74,5 +79,6 @@ export function patchError(patch: PersonaPatch): string | null {
   if (patch.coachType != null && !COACH_TYPES.includes(patch.coachType)) return 'Choose one of the coach types.';
   if (patch.primary != null && !PACK_CODES.includes(patch.primary)) return 'Choose one of your subjects.';
   if (patch.declaredCoachType != null && !isDeclaredCoachType(patch.declaredCoachType)) return 'Choose one of the five coach types.';
+  if ((patch.celebratedAt != null && !isStampText(patch.celebratedAt)) || (patch.lastSeenAt != null && !isStampText(patch.lastSeenAt))) return 'Unknown time.';
   return null;
 }

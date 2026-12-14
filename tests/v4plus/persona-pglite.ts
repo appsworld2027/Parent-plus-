@@ -27,6 +27,9 @@ export function pgliteClient(db: PGlite) {
     const b: Record<string, unknown> = {};
     b.select = (c: string) => { columns = c; return b; };
     b.eq = (c: string, v: unknown) => { values.push(v); where.push(`${c} = $${values.length}`); return b; };
+    b.neq = (c: string, v: unknown) => { values.push(v); where.push(`${c} <> $${values.length}`); return b; };
+    b.lte = (c: string, v: unknown) => { values.push(v); where.push(`${c} <= $${values.length}`); return b; };
+    b.limit = (n: number) => { limit = ` limit ${Math.floor(n)}`; return b; };
     b.not = (c: string, op: string, v: unknown) => { if (op === 'is' && v === null) where.push(`${c} is not null`); return b; };
     b.order = (c: string, o?: { ascending?: boolean }) => { order.push(`${c} ${o?.ascending === false ? 'desc' : 'asc'}`); return b; };
     b.range = (a: number, z: number) => { limit = ` limit ${z - a + 1} offset ${a}`; return b; };

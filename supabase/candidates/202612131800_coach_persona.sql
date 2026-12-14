@@ -34,7 +34,8 @@ create trigger coach_persona_touch before update on public.coach_persona for eac
 
 -- W2.6: save only what the coach edited. Keys present in the patch are set; a null value resets that field to suggested.
 -- SECURITY INVOKER: RLS above still decides; the row is always the caller's own (auth.uid()). Unknown keys fail (22023).
--- prefs keys: primary (subject), coachType (declared, W2.14), dismissed (3.13 card dismissals), originalLook (2.10).
+-- prefs keys: primary (subject), coachType (declared, W2.14), dismissed (3.13 card dismissals), originalLook (2.10),
+-- celebratedAt and lastSeenAt (lifecycle times for the experience engine, M1).
 create or replace function public.coach_persona_save(patch jsonb) returns void language plpgsql security invoker set search_path = '' as $$
 declare
   me uuid := auth.uid();
@@ -45,7 +46,7 @@ begin
   if me is null then raise exception 'Sign in required' using errcode = '42501'; end if;
   if patch is null or jsonb_typeof(patch) <> 'object' then raise exception 'Nothing to save' using errcode = '22023'; end if;
   for k in select jsonb_object_keys(patch) loop
-    if k not in ('displayName','avatar','themeKey','coachType','primary','declaredCoachType','dismissed','originalLook') then
+    if k not in ('displayName','avatar','themeKey','coachType','primary','declaredCoachType','dismissed','originalLook','celebratedAt','lastSeenAt') then
       raise exception 'Unknown persona field' using errcode = '22023';
     end if;
   end loop;
@@ -69,8 +70,15 @@ begin
   if patch ? 'originalLook' and jsonb_typeof(patch->'originalLook') not in ('null','boolean') then
     raise exception 'Original look is on or off' using errcode = '22023';
   end if;
+  -- celebratedAt, lastSeenAt (L1 lifecycle, M1): ISO timestamp strings of at most 32 characters, or null.
+  for k in select unnest(array['celebratedAt','lastSeenAt']) loop
+    if patch ? k and jsonb_typeof(patch->k) <> 'null' and not (jsonb_typeof(patch->k) = 'string' and char_length(patch->>k) <= 32
+         and (patch->>k) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}') then
+      raise exception 'Unknown time' using errcode = '22023';
+    end if;
+  end loop;
   -- prefs: patch key -> stored key.
-  for k in select unnest(array['primary','declaredCoachType','dismissed','originalLook']) loop
+  for k in select unnest(array['primary','declaredCoachType','dismissed','originalLook','celebratedAt','lastSeenAt']) loop
     if patch ? k then
       drops := drops || (case k when 'declaredCoachType' then 'coachType' else k end);
       if jsonb_typeof(patch->k) <> 'null' then

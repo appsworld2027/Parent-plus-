@@ -113,6 +113,16 @@ describe('coach_persona_save (W2.6 persona service RPC)', () => {
     expect(await save([1])).toBe('22023');
     expect(await rows()).toEqual([]);
   });
+  it('stores celebratedAt and lastSeenAt as ISO strings for L1 lifecycle (M1); refuses anything else', async () => {
+    await as(owner);
+    expect(await save({ celebratedAt: '2026-12-14T09:00:00.000Z', lastSeenAt: '2026-12-14T10:30:00.000Z' })).toBe('ok');
+    expect((await row()).prefs).toEqual({ celebratedAt: '2026-12-14T09:00:00.000Z', lastSeenAt: '2026-12-14T10:30:00.000Z' });
+    expect(await save({ lastSeenAt: null })).toBe('ok');
+    expect((await row()).prefs).toEqual({ celebratedAt: '2026-12-14T09:00:00.000Z' });
+    expect(await save({ celebratedAt: 1734167000 })).toBe('22023');
+    expect(await save({ lastSeenAt: 'yesterday' })).toBe('22023');
+    expect(await save({ lastSeenAt: '2026-12-14T10:30:00.000Z' + 'x'.repeat(10) })).toBe('22023');
+  });
   it('stores card dismissals in prefs.dismissed (3.13)', async () => {
     await as(owner);
     const dismissed = [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }, { card: 'page', until: '2027-01-13T09:00:00.000Z' }];

@@ -157,6 +157,39 @@ describe('PersonaSettings (W2.5)', () => {
     expect(q('Try loading again')).not.toBeNull();
     expect(host.textContent).not.toContain('Theme');
   });
+  it('accessibility: chip selection is exposed to assistive tech with aria-pressed (QA #447 FIX 2)', async () => {
+    const store = fakeStore({ theme_key: 'rose', prefs: { coachType: 'home_tutor' } });
+    await mount(store);
+    expect(q('Theme Rose')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Theme Peach')!.getAttribute('aria-pressed')).toBe('false');
+    expect(q('Coach type Home tutor')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Coach type Academy coach')!.getAttribute('aria-pressed')).toBe('false');
+    expect(q('Avatar presentation Neutral')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Avatar prop brush')!.getAttribute('aria-pressed')).toBe('true');
+    await press('Avatar presentation Female');
+    expect(q('Avatar presentation Female')!.getAttribute('aria-pressed')).toBe('true');
+    expect(q('Avatar presentation Neutral')!.getAttribute('aria-pressed')).toBe('false');
+    expect(q('Save my look')!.hasAttribute('aria-pressed')).toBe(false);
+  });
+  it('shows a loading state while the look is read (QA #447 LOW), then the screen', async () => {
+    let release: () => void = () => {};
+    const gate = new Promise<void>(r => { release = r; });
+    const store = fakeStore(null);
+    const slow = { ...store.client, from: (t: string) => { const b = store.client.from() as Record<string, unknown>; const then = b.then as (r: (x: unknown) => unknown) => Promise<unknown>; b.then = (res: (x: unknown) => unknown) => gate.then(() => then(res)); void t; return b; } };
+    await act(async () => { root.render(<PersonaSettings client={slow} userId={USER} base={base} />); }); await tick();
+    expect(host.textContent).toContain('Loading your look…');
+    expect(host.textContent).not.toContain('Make it yours');
+    release(); await tick(); await tick();
+    expect(host.textContent).not.toContain('Loading your look…');
+    expect(host.textContent).toContain('Make it yours');
+  });
+  it('loading state stays hidden when the flag is off by env (V4 unchanged)', async () => {
+    process.env.EXPO_PUBLIC_PERSONALISED_SPACE = 'off';
+    const store = fakeStore(null);
+    const never = { ...store.client, from: () => { const b = store.client.from() as Record<string, unknown>; b.then = () => new Promise(() => {}); return b; } };
+    await act(async () => { root.render(<PersonaSettings client={never} userId={USER} base={base} />); }); await tick();
+    expect(host.textContent).toBe('');
+  });
   it('accessibility: every control is a labelled button of at least 44 px', async () => {
     await mount(fakeStore(null));
     const buttons = [...host.querySelectorAll('[role="button"]')] as HTMLElement[];

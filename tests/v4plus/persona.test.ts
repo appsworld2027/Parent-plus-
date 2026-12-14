@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, storedToOverrides } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, patchError, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -107,5 +107,18 @@ describe('storedToOverrides (16.01)', () => {
   it('ignores malformed values instead of failing (fail safe to suggested)', () => {
     expect(storedToOverrides({ display_name: '   ', avatar: { style: 'robot', prop: 'x' }, theme_key: 'neon', coach_type: 'boss', prefs: { primary: 'hacking' } })).toEqual({});
     expect(storedToOverrides(null)).toEqual({});
+  });
+});
+
+// QA #447 ADD (for L1, M1): celebratedAt and lastSeenAt are ISO timestamp strings of at most 32 characters.
+describe('patchError: celebratedAt and lastSeenAt (M1 lifecycle prefs)', () => {
+  it('accepts ISO timestamps and null (reset)', () => {
+    expect(patchError({ celebratedAt: '2026-12-14T09:00:00.000Z' })).toBeNull();
+    expect(patchError({ lastSeenAt: '2026-12-14T09:00:00Z', celebratedAt: null })).toBeNull();
+  });
+  it('refuses non-ISO text, over-long strings and non-strings', () => {
+    expect(patchError({ lastSeenAt: 'yesterday' })).toBe('Unknown time.');
+    expect(patchError({ celebratedAt: '2026-12-14T09:00:00.000Z' + 'x'.repeat(10) })).toBe('Unknown time.');
+    expect(patchError({ celebratedAt: 5 as never })).toBe('Unknown time.');
   });
 });

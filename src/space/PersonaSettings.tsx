@@ -27,7 +27,8 @@ type Props = { client: PersonaClient; userId: string; base: Omit<PersonaInput, '
 type Draft = { themeKey: AccentKey; style: AvatarStyle; prop: string };
 
 const Btn = ({ label, text, onPress, disabled, on, soft, swatch }: { label: string; text: string; onPress: () => void; disabled?: boolean; on?: boolean; soft?: boolean; swatch?: string }) =>
-  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, selected: !!on }} disabled={disabled} onPress={onPress}
+  // react-native-web 0.21 ignores accessibilityState, so chip selection is also given as aria-pressed (QA #447).
+  <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ disabled: !!disabled, selected: !!on }} aria-pressed={on === undefined ? undefined : on} disabled={disabled} onPress={onPress}
     style={[s.btn, soft && s.soft, on && s.on, swatch ? { backgroundColor: swatch, minWidth: 44 } : null, disabled && { opacity: 0.6 }]}>
     <Text style={swatch ? s.swatchText : on ? s.onText : soft ? s.softText : s.btnText}>{text}</Text>
   </Pressable>;
@@ -60,7 +61,9 @@ export function PersonaSettings({ client, userId, base, onBack }: Props) {
     } finally { lock.current = false; setBusy(false); }
   }
 
-  if (!loaded) return null;
+  // Loading: shown only when the env flag alone already turns the space on; otherwise nothing until prefs are known (fail closed).
+  if (!loaded) return personalisedSpaceEnabled({ env: spaceEnv(), prefs: null })
+    ? <View style={s.page}><Text accessibilityLiveRegion="polite" style={s.note}>Loading your look…</Text></View> : null;
   if (!personalisedSpaceEnabled({ env: spaceEnv(), prefs: loaded.prefs })) return null;
   if (!loaded.persona || !draft) {
     return <View style={s.page}>
