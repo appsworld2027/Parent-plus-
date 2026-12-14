@@ -152,3 +152,24 @@ describe('access: owner only, anon only the guest read, fail closed', () => {
     expect(fns.filter(f => f.auth && f.sig.startsWith('coach_private.')).map(f => f.sig)).toEqual([]);
   });
 });
+
+describe('transport safety (P125, 14 Dec): candidate 1840 is ASCII, small and sealed', () => {
+  const FILE = 'supabase/candidates/202612141840_coach_faq.sql';
+  it('is ASCII only, at most 19 KB, and re-sealing it changes nothing (the seal is current)', async () => {
+    const sql = readFileSync(FILE, 'utf8');
+    expect(/[^\x00-\x7f]/.test(sql)).toBe(false);
+    expect(Buffer.byteLength(sql)).toBeLessThanOrEqual(19 * 1024);
+    // @ts-expect-error plain .mjs module without types
+    const { seal } = await import('../../src/coachpage/sqlSeal.mjs');
+    expect(seal(sql, '202612141840_coach_faq')).toBe(sql);
+  });
+  it('the self-check aborts when a function body differs from the reviewed file (a transcription slip)', async () => {
+    const sql = readFileSync(FILE, 'utf8'), check = sql.slice(sql.indexOf('do $chk$'), sql.lastIndexOf('commit;'));
+    await db.exec('reset role'); await db.exec('begin');
+    try {
+      await db.exec(check); // untouched: passes
+      await db.exec(`create or replace function public.get_shared_coach_faq(p_token text) returns jsonb language sql stable security definer set search_path = '' as $$ select '{}'::jsonb $$`);
+      await expect(db.exec(check)).rejects.toThrow(/body of public.get_shared_coach_faq differs/);
+    } finally { await db.exec('rollback'); }
+  });
+});
