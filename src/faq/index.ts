@@ -1,6 +1,6 @@
 // Content & Knowledge (module 31, W3.3): the FAQ engine's only public interface (MODULE-CONTRACTS section 2, module 31).
 // React components are exported from ./ui (kept apart so the engine and node tests stay React-free).
-export { matchIntent } from './match';
-export { answer, ask, fromSharedPage, DEFAULT_CHIPS, UNKNOWN_TEXT, NOT_PUBLISHED_TEXT } from './compose';
+export { matchIntent, QUESTION_MAX } from './match';
+export { answer, ask, fromSharedPage, safeFact, DEFAULT_CHIPS, UNKNOWN_TEXT, NOT_PUBLISHED_TEXT, CLASS_MINUTES } from './compose';
 export { FAQ_INTENTS, EDITABLE_INTENTS } from './types';
 export type { Intent, EditableIntent, FaqFacts, FaqAnswer, FaqRoute, FaqChip, SharedPageRow } from './types';

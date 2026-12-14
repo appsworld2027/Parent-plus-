@@ -136,7 +136,7 @@ describe('10.04 default chips', () => {
 
 describe('10.06 answer composer: templates filled only from published fields', () => {
   it('fills each intent from the published facts', () => {
-    expect(answer('time', full).text).toBe('Mon, Wed, Fri · 4:00 PM, 5:00 PM.');
+    expect(answer('time', full).text).toBe('Days: Mon, Wed, Fri. Times: 4:00 PM, 5:00 PM.');
     expect(answer('fees', full).text).toBe('Published fee: ₹1,500 a month.');
     expect(answer('learn', full).text).toBe('Drawing: Lines, shapes and colour through play. This month: Shapes around us, Warm and cool colours.');
     expect(answer('age', full).text).toBe('Age group: 5 to 9 years.');
@@ -212,5 +212,49 @@ describe('fromSharedPage: facts from the guest RPC (get_shared_coach_page) only'
     const f = fromSharedPage({ coach_name: 'Ananya', activity: 'Drawing', about: '', age_group: '', area: '', price_note: '', phone: '9845012345', draft_about: 'x' } as never);
     expect(JSON.stringify(f)).not.toContain('9845012345');
     expect(JSON.stringify(f)).not.toContain('draft');
+  });
+});
+
+// QA #461 (P137): H1 and the LOW findings. Defence in depth: the engine re-checks every fact with the page validator
+// (src/coachpage/validate.ts, W3.0) and refuses a fact that trips it, whatever path built the facts.
+describe('QA #461 H1: every fact passes the shared public-text validator before it is said', () => {
+  const base: FaqFacts = { published: true, coachName: 'Ananya', subjects: ['Drawing'] };
+  it.each([
+    ['fees', { feeNote: '९८४५०१२३४५' }], ['fees', { feeNote: 'Call 98450 12345' }], ['fees', { answers: { fees: 'mail me at a@b.in' } }],
+    ['seats', { seats: 'DM @ananya.art for seats' }], ['seats', { answers: { seats: 'see www.example.com' } }], ['where', { area: '12 Park Road, near the Metro station' }],
+    ['experience', { experience: 'Rated number 1 coach, 5 stars' }], ['qualification', { qualifications: 'Toppers guaranteed' }], ['age', { ageGroup: 'Call 98450 12345' }],
+    ['mode', { mode: 'whatsapp me' }], ['bring', { bring: 'Pay at #12, 3rd cross' }], ['bring', { answers: { bring: 'Instagram: ananya_art' } }],
+    ['learn', { learn: 'Visit https://example.com' }], ['size', { seats: 'Call 98450 12345' }],
+  ] as [Intent, Partial<FaqFacts>][])('%s refuses an unsafe fact %j and offers "Ask the coach"', (intent, extra) => {
+    const a = answer(intent, { ...base, ...extra });
+    expect(a.missing).toBe(true); expect(a.route).toBe('askCoach');
+    for (const v of Object.values(extra).flatMap(x => typeof x === 'string' ? [x] : Object.values(x as object))) expect(a.text).not.toContain(v);
+  });
+  it('an unsafe roadmap theme or timing is dropped; safe ones stay', () => {
+    const f = { ...base, learn: 'Shapes and colour.', themes: ['Shapes around us', 'Call 98450 12345'], days: ['Mon', 'ping @me'], times: ['4:00 PM'] };
+    expect(answer('learn', f).text).toBe('Drawing: Shapes and colour. This month: Shapes around us.');
+    expect(answer('time', f).text).toBe('Days: Mon. Times: 4:00 PM.');
+  });
+  it('an unsafe coach name or subject is never echoed', () => {
+    const a = answer('fees', { ...base, coachName: 'Call 98450 12345', subjects: ['www.example.com'] });
+    expect(a.text).toBe('The coach hasn’t added fees yet. You can ask the coach using “Ask the coach”.');
+  });
+  it('fromSharedPage drops unsafe fields too', () => {
+    const f = fromSharedPage({ coach_name: 'Ananya', activity: 'Drawing', about: '', age_group: 'Call 98450 12345', area: 'Indiranagar', price_note: 'mail a@b.in' }, { fees: '98450 12345' });
+    expect(f).toEqual({ published: true, coachName: 'Ananya', subjects: ['Drawing'], area: 'Indiranagar', answers: {} });
+  });
+});
+
+describe('QA #461 LOW findings', () => {
+  it('a very long question is cut to 300 characters before matching (bounded time)', () => {
+    const t = performance.now(); expect(matchIntent('fees ' + 'x'.repeat(10000))).toBe('fees'); expect(performance.now() - t).toBeLessThan(20);
+    expect(matchIntent('x '.repeat(200) + 'fees')).toBeNull();
+  });
+  it('a blank coach name reads "The coach … ask the coach"', () => {
+    expect(answer('age', { published: true, coachName: '  ', subjects: [] }).text).toBe('The coach hasn’t added an age group yet. You can ask the coach using “Ask the coach”.');
+  });
+  it('class length outside 5 to 300 minutes or not a whole number is treated as missing', () => {
+    for (const m of [1e9, 0, -5, 4, 301, 45.5, Number.NaN]) expect([m, answer('duration', { ...full, durationMinutes: m }).missing]).toEqual([m, true]);
+    expect(answer('duration', { ...full, durationMinutes: 300 }).text).toBe('Each class is 300 minutes.');
   });
 });

@@ -43,8 +43,10 @@ export function lev(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
+// Questions are cut to QUESTION_MAX characters before matching, so a pasted essay costs bounded time (QA #461).
+export const QUESTION_MAX = 300;
 export function matchIntent(question: string): Intent | null {
-  const raw = ' ' + String(question ?? '').toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, ' ') + ' ';
+  const raw = ' ' + String(question ?? '').slice(0, QUESTION_MAX).toLowerCase().replace(/[^a-z0-9ऀ-ॿ]+/g, ' ') + ' ';
   const toks = raw.trim().split(' ').filter(x => x && !STOP.has(x));
   if (!toks.length) return null;
   const has = (ws: string[]) => ws.some(w => toks.some(x => x === w || (!VOCAB.has(x) && x.length >= 5 && w.length >= 5 && lev(x, w) <= 1)));

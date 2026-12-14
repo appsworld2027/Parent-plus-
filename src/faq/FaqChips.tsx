@@ -8,6 +8,7 @@ import { Text, TextInput } from '../ui/Typography';
 import { useTheme } from '../ui/coachTheme';
 import { personalisedSpaceEnabled, spaceEnv } from '../space';
 import { answer, ask, DEFAULT_CHIPS, NOT_PUBLISHED_TEXT } from './compose';
+import { QUESTION_MAX } from './match';
 import type { FaqAnswer, FaqFacts, FaqRoute, Intent } from './types';
 
 export type FaqChipsProps = { facts: FaqFacts; onRoute?: (route: FaqRoute) => void; showQuestionBox?: boolean; enabled?: boolean };
@@ -41,7 +42,7 @@ export function FaqChips({ facts, onRoute, showQuestionBox = false, enabled }: F
       {showQuestionBox && (
         <View style={s.ask}>
           <Text style={{ color: c.text }}>Your question</Text>
-          <TextInput accessibilityLabel="Your question" placeholder="Ask in your own words" placeholderTextColor={c.muted} value={question} onChangeText={setQuestion}
+          <TextInput accessibilityLabel="Your question" maxLength={QUESTION_MAX} placeholder="Ask in your own words" placeholderTextColor={c.muted} value={question} onChangeText={setQuestion}
             onSubmitEditing={submit} style={[s.input, { borderColor: c.outline, color: c.text }]} />
           {btn('Ask', submit, true)}
         </View>
