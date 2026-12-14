@@ -163,9 +163,9 @@ describe('9.14 regeneration and 16.08 sync', () => {
 
 describe('QA #463 M2: the QR and assets only carry the published page address', () => {
   it('9.09 a URL that is not https://<app origin>/c/<token> renders nothing (fail closed) for every kind', () => {
-    const bad = ['https://evil.example/c/k7Qp2xVb9', 'https://coachplus.in/c/draft-preview?x=1', 'javascript:alert(1)', 'tel:9845012345',
-      'https://coachplus.in/c/k7Qp2xVb9?ref=9845012345', 'https://coachplus.in/c/k7Qp2xVb9#x', 'http://coachplus.in/c/k7Qp2xVb9',
-      'https://user:pw@coachplus.in/c/k7Qp2xVb9', 'https://coachplus.in/admin/k7Qp2xVb9', 'https://coachplus.in/c/', 'https://coachplus.in/c/a/b', 'https://coachplus.in.evil.example/c/k7Qp2xVb9'];
+    const bad = ['https://evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/c/draft-preview?x=1', 'javascript:alert(1)', 'tel:9845012345',
+      'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e?ref=9845012345', 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e#x', 'http://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e',
+      'https://user:pw@coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/admin/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e', 'https://coachplus.in/c/', 'https://coachplus.in/c/a/b', 'https://coachplus.in.evil.example/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e'];
     for (const url of bad) for (const k of ASSET_KINDS) expect(renderAsset(k, publishedSnap({ url }), V4_THEME, CTX), url).toEqual({ ok: false, reason: 'unsafe_link' });
   });
   it('9.09 without the app origin nothing renders (fail closed)', () => {

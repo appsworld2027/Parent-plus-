@@ -45,7 +45,7 @@ describe('16.06 PNG encoder', () => {
 
 describe('9.09 QR PNG download', () => {
   it('9.09 qrPng produces a PNG that scans back to the page URL (plain and branded)', () => {
-    const url = 'https://coachplus.in/c/k7Qp2xVb9';
+    const url = 'https://coachplus.in/c/3f9c2a7be41d4c0f8a6e5b1d2c3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e';
     for (const style of ['plain', 'branded'] as const) {
       const img = readPng(qrPng(url, style, V4_THEME, 4));
       expect(jsQR(img.rgba, img.width, img.height)?.data).toBe(url);

@@ -49,16 +49,20 @@ export function qrSvg(matrix: boolean[][], style: QrStyle, theme: CoachTheme, si
   return { svg, quietModules: QUIET_MODULES, colours: c };
 }
 
-// 9.09 (QA #463 M2): the only address a QR or asset may carry is the published page: https, the app's own origin, path /c/<id>
-// where <id> is the page token or a readable slug (D-V4P-03, once L5 adds it). No query, fragment, credentials or port tricks.
-const PAGE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{5,63}$/;
+// 9.09 (QA #463 M2, #467): the only address a QR or asset may carry is the published page: https, the app's own origin, path
+// /c/<share token>. The share token is exactly 64 lowercase hex characters (two random UUIDs without dashes, the server's
+// publish_coach_page; every public RPC checks length 64). So "draft-preview", all-digit IDs (phone numbers) and name-like IDs
+// are refused. Readable slugs (D-V4P-03) arrive in W3.1: then a slug must also pass the slug rules and checkPublicText.
+// checkPublicText is NOT run on tokens: random hex reads as a phone number in about 6 of 10 real tokens (measured 1255/2000).
+const SHARE_TOKEN = /^[0-9a-f]{64}$/;
+const isShareToken = (id: string) => SHARE_TOKEN.test(id) && /[a-f]/.test(id);
 export function safePageUrl(url: string, pageOrigin: string): string | null {
   try {
     const origin = new URL(pageOrigin), u = new URL(url.trim());
     if (origin.protocol !== 'https:' || u.protocol !== 'https:' || u.origin !== origin.origin) return null;
     if (u.username || u.password || u.search || u.hash || url.includes('?') || url.includes('#')) return null;
     const m = u.pathname.match(/^\/c\/([^/]+)$/);
-    return m && PAGE_ID.test(m[1]) ? `${u.origin}/c/${m[1]}` : null;
+    return m && isShareToken(m[1]) ? `${u.origin}/c/${m[1]}` : null;
   } catch { return null; }
 }
 
