@@ -58,3 +58,21 @@ describe('activeLearnersByBatch (simulator current setup, 7.01)', () => {
     expect(activeLearnersByBatch(roster, '2026-12-14')).toEqual({ a1: 2, a2: 1 });
   });
 });
+
+// QA P145 MEDIUM pin on #487: load() gives each batch its own pack (persona.batchExpertise) for a two-pack roster.
+describe('studioDepsFor.load: per-batch packs', () => {
+  it('returns packOf = { batchId: code } for a drawing batch and a gymnastics batch', async () => {
+    vi.resetModules();
+    vi.doMock('../../src/roster/service', () => ({ loadRoster: async () => ({ students: [], contacts: [], enrolments: [], batches: [
+      { id: 'd1', name: 'Drawing Club 6 PM', room: '', monthly_fee_paise: 0, archived_at: null },
+      { id: 'g1', name: 'Gymnastics Juniors', room: '', monthly_fee_paise: 0, archived_at: null },
+    ] }) }));
+    vi.doMock('../../src/classes/service', () => ({ loadScheduleOverview: async () => [] }));
+    const { studioDepsFor: fresh } = await import('../../src/space/mount/service');
+    const empty = { select: () => empty, eq: () => empty, maybeSingle: async () => ({ data: null, error: null }), order: () => empty, range: async () => ({ data: [], error: null }) };
+    const c = { rpc: async () => ({ data: [], error: null }), from: () => empty };
+    const d = await fresh({ client: c, userId: 'u', academy: { id: 'acad-1', timezone: TZ }, coachName: 'Ananya Rao', role: 'owner', kv: kv(), now: () => NOW }).load();
+    expect(d.packOf).toEqual({ d1: 'drawing', g1: 'gymnastics' });
+    vi.doUnmock('../../src/roster/service'); vi.doUnmock('../../src/classes/service');
+  });
+});
