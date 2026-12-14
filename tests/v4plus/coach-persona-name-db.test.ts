@@ -68,6 +68,26 @@ describe('coach_persona display name: shared public-text rules on the server', (
     expect(await rpc('Kabir Sir')).toBe('ok'); // unchanged name: not re-checked
     expect(await rpc('Kabir S')).toBe('22023: Do not name children on anything parents or the public see.');
   });
+  it('QA #483 (A8 cross-tenant probe): writing another coach\'s row fails the same way whether or not the name is one of their learners', async () => {
+    await as(other);
+    const inRoster = await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'Ria')`, [coach]);
+    const notInRoster = await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'Zed Fictional')`, [coach]);
+    expect(inRoster).toMatch(/^42501/);
+    expect(notInRoster).toBe(inRoster);
+    await as(coach); await rpc('Ananya R');
+    await as(other);
+    const upIn = await code(`update public.coach_persona set display_name = 'Ria' where user_id = $1`, [coach]);
+    const upOut = await code(`update public.coach_persona set display_name = 'Zed Fictional' where user_id = $1`, [coach]);
+    expect(upIn).toBe(upOut);
+    expect(await rpc('Other Coach')).toBe('ok'); // other now has a row, so both moves below take the conflict path
+    const moveIn = await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'x') on conflict (user_id) do update set user_id = $2, display_name = 'Ria'`, [other, coach]);
+    expect(moveIn).toMatch(/^42501/);
+    const moveOut = await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'x') on conflict (user_id) do update set user_id = $2, display_name = 'Zed Fictional'`, [other, coach]);
+    expect(moveIn).toBe(moveOut);
+    await as(null);
+    expect(await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'Ria')`, [coach])).toBe(await code(`insert into public.coach_persona(user_id, display_name) values ($1, 'Zed Fictional')`, [coach]));
+    await db.exec('reset role'); expect(await stored()).toBe('Ananya R');
+  });
   it('the check function is not callable by app users', async () => {
     await as(coach);
     expect(await code('select coach_private.coach_persona_name_check()')).toMatch(/^42/);
