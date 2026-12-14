@@ -1,7 +1,9 @@
 -- Coach Plus V4+ W0.9 (13 Dec 2026; requirements 1.01, 1.10, 16.01, 16.09): one persona row per coach. Stores what the
 -- coach declared or changed (overrides); derived values are recomputed in the app (src/persona). Owner-only RLS; no anon
 -- access; no child data, no contact data. Additive only. Lane L9 migration range 1800-1899.
--- ROLLBACK: drop table public.coach_persona; drop function public.coach_persona_touch().
+-- W2.6 (14 Dec 2026, lane L3; requirements 16.01, 1.05, 1.10, 2.08, 2.10, 3.13): adds the declared coach-type check and
+-- coach_persona_save(patch), the one write path the persona and experience services use. NOT APPLIED to parentplus-dev.
+-- ROLLBACK: drop function public.coach_persona_save(jsonb); drop table public.coach_persona; drop function public.coach_persona_touch().
 create table if not exists public.coach_persona (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default '' check (char_length(display_name) <= 40),
@@ -12,6 +14,8 @@ create table if not exists public.coach_persona (
   theme_key text check (theme_key in ('peach','lavender','mint','gold','rose','sky')),
   language text not null default 'en' check (language in ('en','hi')),
   prefs jsonb not null default '{}'::jsonb check (jsonb_typeof(prefs) = 'object' and octet_length(prefs::text) <= 4096),
+  -- W2.14 (1.05): the five coach types are declared by the coach (prefs.coachType), never inferred.
+  constraint coach_persona_declared_type check ((prefs->>'coachType') is null or (prefs->>'coachType') in ('independent','home_tutor','part_time','academy_owner','academy_coach')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -27,3 +31,61 @@ create or replace function public.coach_persona_touch() returns trigger language
 begin new.updated_at := now(); return new; end $$;
 drop trigger if exists coach_persona_touch on public.coach_persona;
 create trigger coach_persona_touch before update on public.coach_persona for each row execute function public.coach_persona_touch();
+
+-- W2.6: save only what the coach edited. Keys present in the patch are set; a null value resets that field to suggested.
+-- SECURITY INVOKER: RLS above still decides; the row is always the caller's own (auth.uid()). Unknown keys fail (22023).
+-- prefs keys: primary (subject), coachType (declared, W2.14), dismissed (3.13 card dismissals), originalLook (2.10).
+create or replace function public.coach_persona_save(patch jsonb) returns void language plpgsql security invoker set search_path = '' as $$
+declare
+  me uuid := auth.uid();
+  k text;
+  sets jsonb := '{}'::jsonb;
+  drops text[] := '{}';
+begin
+  if me is null then raise exception 'Sign in required' using errcode = '42501'; end if;
+  if patch is null or jsonb_typeof(patch) <> 'object' then raise exception 'Nothing to save' using errcode = '22023'; end if;
+  for k in select jsonb_object_keys(patch) loop
+    if k not in ('displayName','avatar','themeKey','coachType','primary','declaredCoachType','dismissed','originalLook') then
+      raise exception 'Unknown persona field' using errcode = '22023';
+    end if;
+  end loop;
+  if patch ? 'avatar' and jsonb_typeof(patch->'avatar') <> 'null' and not (
+       jsonb_typeof(patch->'avatar') = 'object' and coalesce(patch->'avatar'->>'style', '') in ('neutral','female','male')
+       and jsonb_typeof(patch->'avatar'->'prop') = 'string' and char_length(patch->'avatar'->>'prop') between 1 and 40) then
+    raise exception 'Choose an avatar style and prop' using errcode = '22023';
+  end if;
+  if patch ? 'primary' and jsonb_typeof(patch->'primary') <> 'null' and coalesce(patch->>'primary', '') not in
+       ('drawing','phonetics','gymnastics','football','dance','music','chess','maths','storytelling','yoga','handwriting','tuition','general') then
+    raise exception 'Unknown subject' using errcode = '22023';
+  end if;
+  if patch ? 'dismissed' and jsonb_typeof(patch->'dismissed') <> 'null' and not (
+       jsonb_typeof(patch->'dismissed') = 'array' and jsonb_array_length(patch->'dismissed') <= 20
+       and not exists (select 1 from jsonb_array_elements(patch->'dismissed') e
+         where jsonb_typeof(e) <> 'object'
+            or coalesce(e->>'card', '') not in ('celebration','nextClass','addStudents','tryThis','roadmap','page','insight','identity','possibilities')
+            or coalesce(e->>'until', '') !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}')) then
+    raise exception 'Unknown card dismissal' using errcode = '22023';
+  end if;
+  if patch ? 'originalLook' and jsonb_typeof(patch->'originalLook') not in ('null','boolean') then
+    raise exception 'Original look is on or off' using errcode = '22023';
+  end if;
+  -- prefs: patch key -> stored key.
+  for k in select unnest(array['primary','declaredCoachType','dismissed','originalLook']) loop
+    if patch ? k then
+      drops := drops || (case k when 'declaredCoachType' then 'coachType' else k end);
+      if jsonb_typeof(patch->k) <> 'null' then
+        sets := sets || jsonb_build_object(case k when 'declaredCoachType' then 'coachType' else k end, patch->k);
+      end if;
+    end if;
+  end loop;
+  insert into public.coach_persona(user_id) values (me) on conflict (user_id) do nothing;
+  update public.coach_persona set
+    display_name = case when patch ? 'displayName' then coalesce(patch->>'displayName', '') else display_name end,
+    avatar = case when patch ? 'avatar' then coalesce(nullif(patch->'avatar', 'null'::jsonb), '{}'::jsonb) else avatar end,
+    theme_key = case when patch ? 'themeKey' then patch->>'themeKey' else theme_key end,
+    coach_type = case when patch ? 'coachType' then patch->>'coachType' else coach_type end,
+    prefs = (prefs - drops) || sets
+  where user_id = me;
+end $$;
+revoke all on function public.coach_persona_save(jsonb) from public, anon;
+grant execute on function public.coach_persona_save(jsonb) to authenticated;

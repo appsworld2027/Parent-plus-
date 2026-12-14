@@ -1,6 +1,6 @@
 // V4P-W0-06, V4P-W0-07: requirements 1.01, 1.04, 1.05, 1.06.
 import { describe, expect, it } from 'vitest';
-import { derivePersona } from '../../src/persona';
+import { DECLARED_COACH_TYPES, declaredCoachType, derivePersona, storedToOverrides } from '../../src/persona';
 import { ananya, arjun, batch, neha } from './fixtures';
 
 describe('derivePersona', () => {
@@ -68,5 +68,44 @@ describe('derivePersona', () => {
     const female = derivePersona({ batches: ananya.batches, overrides: { avatar: { style: 'female', prop: 'brush' } } });
     const male = derivePersona({ batches: ananya.batches, overrides: { avatar: { style: 'male', prop: 'brush' } } });
     expect(female.themeKey).toBe(male.themeKey);
+  });
+});
+
+// W2.14 (1.05): the five coach types are what the coach declared, stored as prefs.coachType; never inferred.
+describe('declared coach type (W2.14, 1.05)', () => {
+  it('lists exactly the five prototype coach types in prototype order', () => {
+    expect(DECLARED_COACH_TYPES).toEqual(['independent', 'home_tutor', 'part_time', 'academy_owner', 'academy_coach']);
+  });
+  it('reads each declared type back from prefs', () => {
+    for (const t of DECLARED_COACH_TYPES) expect(declaredCoachType({ coachType: t })).toBe(t);
+  });
+  it('is never inferred: missing, unknown or malformed prefs give null (fail closed)', () => {
+    expect(declaredCoachType(null)).toBeNull();
+    expect(declaredCoachType(undefined)).toBeNull();
+    expect(declaredCoachType({})).toBeNull();
+    expect(declaredCoachType({ coachType: 'academy_employed' })).toBeNull();
+    expect(declaredCoachType({ coachType: 'Home tutor' })).toBeNull();
+    expect(declaredCoachType({ coachType: 3 })).toBeNull();
+    expect(declaredCoachType([] as unknown as Record<string, unknown>)).toBeNull();
+  });
+  it('declaring a type does not change the derived persona (no inference either way)', () => {
+    const a = derivePersona({ batches: ananya.batches, role: 'owner' });
+    expect(declaredCoachType({ coachType: 'home_tutor' })).toBe('home_tutor');
+    expect(derivePersona({ batches: ananya.batches, role: 'owner' })).toEqual(a);
+  });
+});
+
+// 16.01: coach_persona stores only what the coach edited; the row maps back to overrides for derivePersona.
+describe('storedToOverrides (16.01)', () => {
+  it('an empty row gives no overrides, so every value stays suggested', () => {
+    expect(storedToOverrides({ display_name: '', avatar: {}, theme_key: null, coach_type: null, prefs: {} })).toEqual({});
+  });
+  it('maps each stored column and prefs.primary', () => {
+    expect(storedToOverrides({ display_name: 'Ananya Ma\'am', avatar: { style: 'female', prop: 'palette' }, theme_key: 'rose', coach_type: 'academy_owner', prefs: { primary: 'drawing' } }))
+      .toEqual({ displayName: 'Ananya Ma\'am', avatar: { style: 'female', prop: 'palette' }, themeKey: 'rose', coachType: 'academy_owner', primary: 'drawing' });
+  });
+  it('ignores malformed values instead of failing (fail safe to suggested)', () => {
+    expect(storedToOverrides({ display_name: '   ', avatar: { style: 'robot', prop: 'x' }, theme_key: 'neon', coach_type: 'boss', prefs: { primary: 'hacking' } })).toEqual({});
+    expect(storedToOverrides(null)).toEqual({});
   });
 });

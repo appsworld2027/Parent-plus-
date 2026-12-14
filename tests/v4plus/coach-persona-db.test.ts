@@ -68,3 +68,63 @@ describe('coach_persona (V4+ persona store)', () => {
     expect(await rows()).toEqual([]);
   });
 });
+
+// W2.6 / W2.14 (requirements 16.01, 1.05, 1.10, 2.08, 2.10, 3.13): coach_persona_save stores only edited values, resets with
+// null, keeps prefs keys it was not asked to change, and refuses anything it does not know (fail closed).
+describe('coach_persona_save (W2.6 persona service RPC)', () => {
+  const save = (patch: unknown) => code('select public.coach_persona_save(patch => $1::jsonb)', [JSON.stringify(patch)]);
+  const row = async (u = owner) => (await db.query<{ display_name: string; avatar: unknown; theme_key: string | null; coach_type: string | null; prefs: Record<string, unknown> }>(
+    'select display_name, avatar, theme_key, coach_type, prefs from public.coach_persona where user_id = $1', [u])).rows[0];
+  it('creates the row on first save and stores each edited field (16.01)', async () => {
+    await as(owner);
+    expect(await save({ displayName: 'Ananya', avatar: { style: 'female', prop: 'palette' }, themeKey: 'rose', primary: 'drawing' })).toBe('ok');
+    expect(await row()).toEqual({ display_name: 'Ananya', avatar: { style: 'female', prop: 'palette' }, theme_key: 'rose', coach_type: null, prefs: { primary: 'drawing' } });
+  });
+  it('null resets one field to suggested and leaves the others (1.10, 2.10)', async () => {
+    await as(owner);
+    await save({ displayName: 'Ananya', avatar: { style: 'female', prop: 'palette' }, themeKey: 'rose', primary: 'drawing' });
+    expect(await save({ themeKey: null, avatar: null, primary: null })).toBe('ok');
+    expect(await row()).toEqual({ display_name: 'Ananya', avatar: {}, theme_key: null, coach_type: null, prefs: {} });
+  });
+  it('stores each of the five declared coach types in prefs.coachType and keeps other prefs (W2.14, 1.05)', async () => {
+    await as(owner);
+    await db.exec(`reset role; insert into public.coach_persona(user_id, prefs) values ('${owner}', '{"space": true}')`); await as(owner);
+    for (const t of ['independent', 'home_tutor', 'part_time', 'academy_owner', 'academy_coach']) {
+      expect(await save({ declaredCoachType: t })).toBe('ok');
+      expect((await row()).prefs).toEqual({ space: true, coachType: t });
+    }
+    expect(await save({ declaredCoachType: null })).toBe('ok');
+    expect((await row()).prefs).toEqual({ space: true });
+  });
+  it('refuses an unknown coach type, also by a direct table write (check constraint)', async () => {
+    await as(owner);
+    expect(await save({ declaredCoachType: 'academy_employed' })).toBe('23514');
+    expect(await code(`insert into public.coach_persona(user_id, prefs) values ($1, '{"coachType":"boss"}')`, [owner])).toBe('23514');
+  });
+  it('refuses unknown fields, bad avatars, bad subjects and bad dismissals (22023)', async () => {
+    await as(owner);
+    expect(await save({ isAdmin: true })).toBe('22023');
+    expect(await save({ avatar: { style: 'robot', prop: 'brush' } })).toBe('22023');
+    expect(await save({ avatar: { style: 'female', prop: '' } })).toBe('22023');
+    expect(await save({ primary: 'hacking' })).toBe('22023');
+    expect(await save({ dismissed: [{ card: 'nextClass2', until: '2026-12-21T00:00:00.000Z' }] })).toBe('22023');
+    expect(await save({ dismissed: [{ card: 'tryThis', until: 'soon' }] })).toBe('22023');
+    expect(await save({ dismissed: Array.from({ length: 21 }, () => ({ card: 'tryThis', until: '2026-12-21T00:00:00.000Z' })) })).toBe('22023');
+    expect(await save([1])).toBe('22023');
+    expect(await rows()).toEqual([]);
+  });
+  it('stores card dismissals in prefs.dismissed (3.13)', async () => {
+    await as(owner);
+    const dismissed = [{ card: 'tryThis', until: '2026-12-21T09:00:00.000Z' }, { card: 'page', until: '2027-01-13T09:00:00.000Z' }];
+    expect(await save({ dismissed })).toBe('ok');
+    expect((await row()).prefs).toEqual({ dismissed });
+  });
+  it('only ever writes the caller\'s own row; anon cannot call it (fail closed)', async () => {
+    await as(owner); await save({ displayName: 'Ananya' });
+    await as(other); expect(await save({ displayName: 'Other' })).toBe('ok');
+    await db.exec('reset role');
+    expect((await row(owner)).display_name).toBe('Ananya');
+    expect((await row(other)).display_name).toBe('Other');
+    await as(null); expect(await save({ displayName: 'x' })).toBe('42501');
+  });
+});
