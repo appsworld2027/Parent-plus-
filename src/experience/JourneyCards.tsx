@@ -8,7 +8,7 @@ const press = ({ card, onAction }: CardViewProps) => (card.action ? () => onActi
 // One-time "Look what you've set up" after the first batch (3.01); "Got it" hides it.
 export function CelebrationCard(p: CardViewProps) {
   const { card, theme, onDismiss } = p;
-  return <CardShell theme={theme} label={card.title} onPress={press(p)} notNow={onDismiss ? { label: 'Got it', onPress: () => onDismiss(card.type) } : undefined}>
+  return <CardShell theme={theme} label={card.title} onPress={press(p)} notNow={onDismiss ? { label: 'Got it', text: 'Got it', onPress: () => onDismiss(card.type) } : undefined}>
     <Eyebrow theme={theme}>FIRST BATCH CREATED</Eyebrow>
     <Title theme={theme}>{card.title}</Title>
     {card.description ? <Body theme={theme}>{card.description}</Body> : null}

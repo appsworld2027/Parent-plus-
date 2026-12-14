@@ -64,6 +64,13 @@ describe('cards (3.04–3.07, 3.09, 2.06)', () => {
     expect(h).toContain('Something new for your next class.');
     expect(h).toContain('aria-label="Not now: ' + idea.title + '"');
   });
+  it('first-batch celebration: "Look what you\'ve set up." with a "Got it" button, not "Not now" (3.01)', () => {
+    const h = html(feedOf(), { onDismiss: () => {} });
+    const card = h.slice(h.indexOf('FIRST BATCH CREATED'), h.indexOf('Your next class'));
+    expect(card).toContain('Look what you&#x27;ve set up.');
+    expect(card).toMatch(/aria-label="Got it"[^>]*>.*Got it</);
+    expect(card).not.toContain('Not now');
+  });
   it('roadmap teaser "A month of … awaits" (3.06) and page teaser "Your own page" (3.07)', () => {
     const h = html(feedOf());
     expect(h).toContain('A month of creativity awaits');

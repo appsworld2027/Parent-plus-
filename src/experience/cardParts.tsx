@@ -28,7 +28,7 @@ export function Body({ theme, children }: { theme: CoachTheme; children: React.R
 
 // One card: the main area is one button (label = what it opens); optional "Not now" sits beside it, never inside.
 export function CardShell({ theme, label, onPress, art, children, notNow, tint }: {
-  theme: CoachTheme; label: string; onPress?: () => void; art?: React.ReactNode; children: React.ReactNode; notNow?: { label: string; onPress: () => void }; tint?: string;
+  theme: CoachTheme; label: string; onPress?: () => void; art?: React.ReactNode; children: React.ReactNode; notNow?: { label: string; onPress: () => void; text?: string }; tint?: string;
 }) {
   return <View style={{ borderRadius: v4.radius.card, marginTop: 10, backgroundColor: tint ?? theme.surface, borderWidth: 1, borderColor: theme.raised, overflow: 'hidden' }}>
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={!onPress}
@@ -38,7 +38,7 @@ export function CardShell({ theme, label, onPress, art, children, notNow, tint }
     </Pressable>
     {notNow && <Pressable accessibilityRole="button" accessibilityLabel={notNow.label} onPress={notNow.onPress}
       style={{ minHeight: TAP, minWidth: TAP, paddingHorizontal: 14, justifyContent: 'center', alignSelf: 'flex-start' }}>
-      <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>Not now</Text>
+      <Text style={{ color: theme.muted, fontSize: 12.5, fontWeight: '700' }}>{notNow.text ?? 'Not now'}</Text>
     </Pressable>}
   </View>;
 }
