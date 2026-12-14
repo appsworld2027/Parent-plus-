@@ -3,7 +3,7 @@ import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '../ui/Typography';
 import { coachColors as c } from '../ui/coachTheme';
 import { PAGE_FIELDS, emptyValues, publishBlockers, shareMessage, validatePage, type PageValues } from './page';
-import { loadChildNames, loadMyPage, publishPage, savePage, sharedUrl, unpublishPage, type MyPage } from './service';
+import { PublishRefused, loadChildNames, loadMyPage, publishPage, removedFromPage, savePage, saveSharedPage, sharedUrl, unpublishPage, type MyPage } from './service';
 
 function Button({ label, onPress, disabled, secondary }: { label: string; onPress: () => void; disabled?: boolean; secondary?: boolean }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} style={[s.button, secondary && s.secondary, disabled && s.disabled]}><Text style={[s.buttonLabel, secondary && s.secondaryLabel]}>{label}</Text></Pressable>;
@@ -31,12 +31,15 @@ export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { 
   const names = async () => { try { return await loadChildNames(); } catch { setMessage('We could not check the names on your roster, so nothing was saved. Try again.'); return null; } };
   const saveNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const found = validatePage(values, roster); setErrors(found); if (Object.keys(found).length) return;
-    const next = await savePage(values); setPage(next); setValues(next.values); setMessage(shared ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', true);
+    // W3.0: on a shared page the save goes through the validated publish step; if the server refuses, the draft is kept and parents keep the last shared version.
+    try { const next = shared ? await saveSharedPage(values) : await savePage(values); setPage(next); setValues(next.values); setMessage(shared ? 'Changes saved. The page parents see is updated.' : 'Draft saved. Nothing is shared yet.', true); }
+    catch (e) { if (!(e instanceof PublishRefused)) throw e; setErrors(e.fieldErrors as Partial<Record<keyof PageValues, string>>); setPage(await loadMyPage()); setMessage('Your changes are saved as a draft. Parents still see the last shared version. Fix the fields marked below, then save again.'); }
   }, 'Your page was not saved. Your entries are still here; try again.');
   const publishNow = () => void guarded(async () => {
     const roster = await names(); if (!roster) return; const blockers = publishBlockers(page.eligible ? 'verified' : 'pending', values, roster, saved);
     if (blockers.length) { setMessage(blockers[0] === 'Get verified first' ? 'Get verified first, then you can share a page. You can preview now.' : `Before sharing: ${blockers.join(', ')}.`); return; }
-    const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true);
+    try { const next = await publishPage(); setPage(next); setPreview(false); setMessage('Your page is shared. Anyone with the link can read it.', true); }
+    catch (e) { if (!(e instanceof PublishRefused)) throw e; setErrors(e.fieldErrors as Partial<Record<keyof PageValues, string>>); setMessage('Your page was not shared. Fix the fields marked below.'); }
   }, 'Your page was not shared. Try again.');
   const unpublishNow = () => void guarded(async () => { const next = await unpublishPage(); setPage(next); setMessage('Your page is off. The old link no longer works.', true); }, 'Your page was not changed. Try again.');
   const url = page.token ? sharedUrl(page.token) : '';
@@ -57,6 +60,7 @@ export function CoachPageCard({ onOpenProfile, initial, previewRequest = 0 }: { 
       <Button label="Share link" secondary onPress={() => void Share.share({ message: shareMessage('', values.activity, url) }).catch(() => setMessage('Sharing is not available here. Copy the link above.'))} />
       <Button label="Stop sharing" secondary disabled={busy} onPress={unpublishNow} />
     </> : <Button label="Share page by link" disabled={busy} onPress={publishNow} />}
+    {!!page.removed?.length && <View testID="coach-page-removed" style={s.preview}><Text style={s.strong}>Removed from your page</Text>{removedFromPage(page.removed).map(line => <Text key={line} style={s.hint}>{line}</Text>)}<Text style={s.hint}>Parents no longer see these. Edit them and save to share again.</Text></View>}
     {!!message && <Text testID="coach-page-message" accessibilityRole="alert" accessibilityLiveRegion="polite" style={note.ok ? s.hint : s.error}>{message}</Text>}
   </View>;
 }
