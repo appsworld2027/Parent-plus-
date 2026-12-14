@@ -1,0 +1,84 @@
+// Requirements 1.05 (W2.14), 1.10, 16.01 (docs/product/coach-v4plus/03-MODULE-SPECS.md, module M1). Pure: no I/O, no clock.
+// coach_persona stores only what the coach declared or edited; this file maps the stored row back to PersonaOverrides
+// for derivePersona and reads the declared coach type. Anything malformed is ignored, so the value stays suggested.
+import type { AccentKey, PackCode } from '../curriculum';
+import type { AvatarStyle, CoachType, PersonaOverrides } from './derive';
+
+// W2.14: the five coach types of the V4+ prototype, in its order. Declared by the coach only; never inferred.
+export const DECLARED_COACH_TYPES = ['independent', 'home_tutor', 'part_time', 'academy_owner', 'academy_coach'] as const;
+export type DeclaredCoachType = (typeof DECLARED_COACH_TYPES)[number];
+// Prototype copy (COACH_TYPES and COACH_TYPE_NOTE in the V4+ prototype), word for word.
+export const COACH_TYPE_LABELS: Record<DeclaredCoachType, string> = {
+  independent: 'Independent tutor', home_tutor: 'Home tutor', part_time: 'Part-time coach', academy_owner: 'Academy owner', academy_coach: 'Academy coach',
+};
+export const COACH_TYPE_NOTES: Record<DeclaredCoachType, string> = {
+  independent: 'Your own page and identity are yours to publish.',
+  home_tutor: 'You travel to learners: we add travel time between homes.',
+  part_time: 'Your classes fit around other work: we keep Today short.',
+  academy_owner: 'You manage the academy page and your team.',
+  academy_coach: 'Your academy manages the public page; your teaching studio is yours.',
+};
+
+export type PersonaPrefs = Record<string, unknown>;
+export type StoredPersona = { display_name?: unknown; avatar?: unknown; theme_key?: unknown; coach_type?: unknown; prefs?: unknown };
+
+const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+export const isDeclaredCoachType = (v: unknown): v is DeclaredCoachType => typeof v === 'string' && (DECLARED_COACH_TYPES as readonly string[]).includes(v);
+
+// The typed reader for the declared type. Not wired yet: coachModel in src/experience/context.ts is still inferred from
+// the role; lane L1 maps this reader into the context (CoachContext.coachVariant) in M1. null = not declared.
+export function declaredCoachType(prefs: PersonaPrefs | null | undefined): DeclaredCoachType | null {
+  return isObject(prefs) && isDeclaredCoachType(prefs.coachType) ? prefs.coachType : null;
+}
+
+// 2.10: "Return to original V4 look" is a stored choice; the personalised values are kept so the coach can switch back.
+export function prefersOriginalLook(prefs: PersonaPrefs | null | undefined): boolean {
+  return isObject(prefs) && prefs.originalLook === true;
+}
+
+export const prefsOf = (row: StoredPersona | null | undefined): PersonaPrefs => (row && isObject(row.prefs) ? row.prefs : {});
+
+const ACCENT_KEYS: AccentKey[] = ['peach', 'lavender', 'mint', 'gold', 'rose', 'sky'];
+const AVATAR_STYLES: AvatarStyle[] = ['neutral', 'female', 'male'];
+const COACH_TYPES: CoachType[] = ['independent', 'academy_owner', 'academy_employed'];
+const PACK_CODES: PackCode[] = ['drawing', 'phonetics', 'gymnastics', 'general'];
+export const NAME_MAX = 40;
+
+export function storedToOverrides(row: StoredPersona | null | undefined): PersonaOverrides {
+  if (!row) return {};
+  const o: PersonaOverrides = {};
+  const name = typeof row.display_name === 'string' ? row.display_name.trim() : '';
+  if (name) o.displayName = name.slice(0, NAME_MAX);
+  const a = row.avatar;
+  if (isObject(a) && AVATAR_STYLES.includes(a.style as AvatarStyle) && typeof a.prop === 'string' && a.prop) o.avatar = { style: a.style as AvatarStyle, prop: a.prop };
+  if (ACCENT_KEYS.includes(row.theme_key as AccentKey)) o.themeKey = row.theme_key as AccentKey;
+  if (COACH_TYPES.includes(row.coach_type as CoachType)) o.coachType = row.coach_type as CoachType;
+  const primary = prefsOf(row).primary;
+  if (PACK_CODES.includes(primary as PackCode)) o.primary = primary as PackCode;
+  return o;
+}
+
+// The patch coach_persona_save accepts. A null value resets that field to suggested.
+export type PersonaPatch = {
+  displayName?: string | null; avatar?: { style: AvatarStyle; prop: string } | null; themeKey?: AccentKey | null;
+  coachType?: CoachType | null; primary?: PackCode | null; declaredCoachType?: DeclaredCoachType | null;
+  dismissed?: { card: string; until: string }[] | null; originalLook?: true | null;
+  celebratedAt?: string | null; lastSeenAt?: string | null;
+};
+
+// celebratedAt / lastSeenAt: ISO timestamps (at most 32 characters), as the database checks.
+export const isStampText = (v: unknown): v is string => typeof v === 'string' && v.length <= 32 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(v);
+
+// Client-side checks before any call (the database checks again). Returns the error text, or null when the patch is fine.
+export function patchError(patch: PersonaPatch): string | null {
+  const keys = Object.keys(patch) as (keyof PersonaPatch)[];
+  if (!keys.length) return 'Nothing to save.';
+  if (patch.displayName != null && (!patch.displayName.trim() || patch.displayName.trim().length > NAME_MAX)) return 'Enter a name of 1 to 40 characters.';
+  if (patch.avatar != null && (!AVATAR_STYLES.includes(patch.avatar.style) || !patch.avatar.prop || patch.avatar.prop.length > NAME_MAX)) return 'Choose an avatar style and prop.';
+  if (patch.themeKey != null && !ACCENT_KEYS.includes(patch.themeKey)) return 'Choose one of the themes.';
+  if (patch.coachType != null && !COACH_TYPES.includes(patch.coachType)) return 'Choose one of the coach types.';
+  if (patch.primary != null && !PACK_CODES.includes(patch.primary)) return 'Choose one of your subjects.';
+  if (patch.declaredCoachType != null && !isDeclaredCoachType(patch.declaredCoachType)) return 'Choose one of the five coach types.';
+  if ((patch.celebratedAt != null && !isStampText(patch.celebratedAt)) || (patch.lastSeenAt != null && !isStampText(patch.lastSeenAt))) return 'Unknown time.';
+  return null;
+}

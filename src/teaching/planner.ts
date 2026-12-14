@@ -17,6 +17,7 @@ const STAGE_ORDER: StageKind[] = ['warmup', 'main', 'explore', 'close'];
 const MIN_MINUTES = 10, MAX_MINUTES = 240;
 
 // Keep a filter only when it leaves something to choose from (a refinement never empties the list).
+const NEEDS_GROUP = /\b(pairs?|partners?|teams?|each other|small groups?)\b/i;
 const refine = <T>(list: T[], keep: (t: T) => boolean) => { const r = list.filter(keep); return r.length ? r : list; };
 
 export function chooseTemplates(input: Omit<PlanInput, 'minutes'>): SessionTemplate[] {
@@ -25,6 +26,8 @@ export function chooseTemplates(input: Omit<PlanInput, 'minutes'>): SessionTempl
   let list = pack.sessionTemplates;
   if (input.ageBand) list = refine(list, t => t.ageBands.includes(input.ageBand!));
   if (input.level) list = refine(list, t => t.levels.includes(input.level!));
+  // 11.08: one-to-one (group size 1) skips templates that need a partner, a team or a group.
+  if (input.groupSize === 1) list = refine(list, t => !NEEDS_GROUP.test(t.stages.flatMap(s => [s.title, ...s.steps]).join(' ')));
   if (input.equipment) { const have = new Set(input.equipment); list = refine(list, t => t.equipment.every(e => have.has(e))); }
   if (input.roadmapWeek) {
     const week = pack.roadmaps[0]?.weeks[input.roadmapWeek - 1];
