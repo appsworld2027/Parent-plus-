@@ -1,6 +1,6 @@
 // Module M12 Try This Out (requirements 12.01, 12.03–12.06, 12.08). One idea a day per coach, deterministic.
 import { fnv1a, type Activity, type AgeBand, type ExpertisePack } from '../curriculum';
-import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseNoFit, SUPERVISE_GATED } from './planner';
+import { fitsGate, isGated, SAFE_ALTERNATIVE, superviseReason } from './planner';
 
 export const IDEA_STATES = ['shown', 'saved', 'tried', 'useful', 'not_relevant'] as const;
 export type IdeaState = (typeof IDEA_STATES)[number];
@@ -46,6 +46,6 @@ export function safeTryThis(input: TryThisInput): SafeIdea {
   const gated = isGated(input.pack, input);
   const idea = pickTryThis(input);
   if (!input.pack.physical) return { idea, gated: false };
-  if (!idea) return { idea, gated, alternative: SAFE_ALTERNATIVE, reason: gated ? SUPERVISE_GATED : superviseNoFit(input.ageBand!, input.equipment!) };
-  return gated ? { idea, gated, reason: SUPERVISE_GATED } : { idea, gated };
+  if (!idea) return { idea, gated, alternative: SAFE_ALTERNATIVE, reason: superviseReason(input.pack, input) };
+  return gated ? { idea, gated, reason: superviseReason(input.pack, input) } : { idea, gated };
 }

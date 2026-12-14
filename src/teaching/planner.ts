@@ -28,21 +28,37 @@ const refine = <T>(list: T[], keep: (t: T) => boolean) => { const r = list.filte
 export const SAFE_PRE_KIT: readonly string[] = Object.freeze(['open floor space', 'mats']);
 export const SAFE_ALTERNATIVE = 'Warm-up and observation only';
 export const SUPERVISE_GATED = 'Supervise closely: choose the age group and the equipment you have to see every exercise.';
+export const SUPERVISE_NEED_AGE = 'Supervise closely: choose the age group to see every exercise.';
+export const SUPERVISE_NEED_KIT = 'Supervise closely: choose the equipment you have to see every exercise.';
 export const superviseNoFit = (ageBand: AgeBand, equipment: string[]) =>
   `Supervise closely: nothing here fits ages ${ageBand} with ${equipment.length ? equipment.join(', ') : 'no equipment'}. Add the equipment you have or choose another age group.`;
+export const superviseNoAge = (ageBand: string) => `Supervise closely: nothing here is made for ages ${ageBand}. Choose another age group.`;
 export type SafetyInput = { ageBand?: AgeBand; equipment?: string[] };
 export type GateItem = { ageBands: AgeBand[]; equipment: string[] };
+const AGE_BANDS: readonly string[] = ['3-5', '6-8', '9-12', '13+'];
 const norm = (e: string) => e.trim().toLowerCase();
-export const isGated = (pack: ExpertisePack, s: SafetyInput) => pack.physical && !(s.ageBand && s.equipment && s.equipment.length);
+const hasKit = (s: SafetyInput) => !!(s.equipment && s.equipment.length);
+const hasAge = (s: SafetyInput) => s.ageBand !== undefined;
+export const isGated = (pack: ExpertisePack, s: SafetyInput) => pack.physical && !(hasAge(s) && hasKit(s));
 const packBands = (pack: ExpertisePack) => [...new Set([...pack.sessionTemplates, ...pack.activities].flatMap(x => x.ageBands))];
-// True when a physical-pack item is safe for this coach's age group and kit (non-physical packs: always true).
+// Strictest wins (QA #457). Kit: while gated, only the ground-level kit AND only what the coach stated (intersection); once
+// both are known, the stated kit. Age: a stated band is always honoured (an invalid band or one the pack does not serve gives
+// nothing); unknown age = content made for every band the pack serves.
 export function fitsGate(pack: ExpertisePack, s: SafetyInput, item: GateItem): boolean {
   if (!pack.physical) return true;
-  const kit = new Set((isGated(pack, s) ? SAFE_PRE_KIT : s.equipment!).map(norm));
-  const age = isGated(pack, s) ? packBands(pack).every(b => item.ageBands.includes(b)) : item.ageBands.includes(s.ageBand!);
+  const stated = hasKit(s) ? new Set(s.equipment!.map(norm)) : null;
+  const pre = new Set(SAFE_PRE_KIT.map(norm));
+  const kit = isGated(pack, s) ? (stated ? new Set([...pre].filter(e => stated.has(e))) : pre) : stated!;
+  const age = hasAge(s) ? AGE_BANDS.includes(s.ageBand as string) && item.ageBands.includes(s.ageBand!) : packBands(pack).every(b => item.ageBands.includes(b));
   return age && item.equipment.every(e => kit.has(norm(e)));
 }
-const gateReason = (pack: ExpertisePack, s: SafetyInput) => isGated(pack, s) ? SUPERVISE_GATED : superviseNoFit(s.ageBand!, s.equipment!);
+// The reason names what is missing; an age the pack does not serve is said plainly (not "add equipment").
+function gateReason(pack: ExpertisePack, s: SafetyInput): string {
+  if (hasAge(s) && !(AGE_BANDS.includes(s.ageBand as string) && packBands(pack).includes(s.ageBand!))) return superviseNoAge(String(s.ageBand));
+  if (!isGated(pack, s)) return superviseNoFit(s.ageBand!, s.equipment!);
+  return !hasAge(s) && !hasKit(s) ? SUPERVISE_GATED : !hasAge(s) ? SUPERVISE_NEED_AGE : SUPERVISE_NEED_KIT;
+}
+export { gateReason as superviseReason };
 
 export function chooseTemplates(input: Omit<PlanInput, 'minutes'>): SessionTemplate[] {
   const { pack } = input;
@@ -102,7 +118,7 @@ export function buildPlan(input: PlanInput): SessionPlan {
 export type SafePlan = { plan: SessionPlan | null; gated: boolean; alternative?: string; reason?: string };
 export function safePlan(input: PlanInput): SafePlan {
   const gated = isGated(input.pack, input);
-  const reason = input.pack.physical && gated ? { reason: SUPERVISE_GATED } : {};
+  const reason = input.pack.physical && gated ? { reason: gateReason(input.pack, input) } : {};
   if (input.pack.physical && !chooseTemplates(input).length) return { plan: null, gated, alternative: SAFE_ALTERNATIVE, reason: gateReason(input.pack, input) };
   return { plan: buildPlan(input), gated, ...reason };
 }

@@ -38,22 +38,44 @@ describe('planner: age and equipment never fall back on a physical pack', () => 
     expect(r.gated).toBe(false);
     expect(r.reason).toBeUndefined();
   });
-  it('before age band and equipment are known: ground-level templates for every age band only (gated)', () => {
+  it('before age band and equipment are both known (gated): ground level only; a stated age is honoured; the reason names what is missing', () => {
     expect(SAFE_PRE_KIT).toEqual(['open floor space', 'mats']);
-    for (const input of [{}, { ageBand: '6-8' as const }, { equipment: ['open floor space', 'mats', 'cones'] }, { ageBand: '6-8' as const, equipment: [] }]) {
-      const list = chooseTemplates({ pack: gym, ...input });
+    const cases = [
+      { input: {}, bands: ['3-5', '6-8', '9-12'], reason: 'Supervise closely: choose the age group and the equipment you have to see every exercise.' },
+      { input: { ageBand: '6-8' as const }, bands: ['6-8'], reason: 'Supervise closely: choose the equipment you have to see every exercise.' },
+      { input: { ageBand: '6-8' as const, equipment: [] }, bands: ['6-8'], reason: 'Supervise closely: choose the equipment you have to see every exercise.' },
+      { input: { equipment: ['open floor space', 'mats', 'cones'] }, bands: ['3-5', '6-8', '9-12'], reason: 'Supervise closely: choose the age group to see every exercise.' },
+    ];
+    for (const c of cases) {
+      const list = chooseTemplates({ pack: gym, ...c.input });
       expect(list.length).toBeGreaterThan(0);
       for (const t of list) {
         expect(t.equipment.every(e => SAFE_PRE_KIT.includes(e))).toBe(true);
-        expect(['3-5', '6-8', '9-12'].every(b => t.ageBands.includes(b as never))).toBe(true);
+        expect(c.bands.every(b => t.ageBands.includes(b as never))).toBe(true);
       }
       expect(ids(list)).not.toContain('gy-jumps');
-      expect(ids(list)).not.toContain('gy-strength');
-      const r = safePlan({ pack: gym, minutes: 45, ...input });
+      const r = safePlan({ pack: gym, minutes: 45, ...c.input });
       expect(r.gated).toBe(true);
       expect(r.plan).not.toBeNull();
-      expect(r.reason).toBe('Supervise closely: choose the age group and the equipment you have to see every exercise.');
+      expect(r.reason).toBe(c.reason);
     }
+  });
+  it('HIGH A (QA #457): while gated, the kit is the INTERSECTION of the ground-level kit and the stated kit (strictest wins)', () => {
+    const floorOnly = chooseTemplates({ pack: gym, equipment: ['open floor space'] });
+    expect(floorOnly).toEqual([]);                                         // every gym template also needs mats
+    expect(chooseTemplates({ pack: gym, equipment: ['trampoline'] })).toEqual([]);
+    expect(pickTryThis({ pack: gym, coachId: 'arjun', date: '2026-12-14', history: [], equipment: ['trampoline'] })?.equipment ?? []).toEqual([]);
+    const r = safePlan({ pack: gym, minutes: 45, equipment: ['open floor space'] });
+    expect(r).toMatchObject({ plan: null, gated: true, alternative: 'Warm-up and observation only' });
+  });
+  it('HIGH B (QA #457): an age band the pack does not serve, or an invalid one, gives nothing even while gated', () => {
+    for (const ageBand of ['13+', '2-3', 'adult', ''] as never[]) {
+      expect(chooseTemplates({ pack: gym, ageBand, equipment: [] })).toEqual([]);
+      expect(safePlan({ pack: gym, minutes: 45, ageBand, equipment: [] }).plan).toBeNull();
+      expect(pickTryThis({ pack: gym, coachId: 'arjun', date: '2026-12-14', history: [], ageBand })).toBeNull();
+    }
+    expect(safePlan({ pack: gym, minutes: 45, ageBand: '13+', equipment: ['open floor space', 'mats'] }).reason)
+      .toBe('Supervise closely: nothing here is made for ages 13+. Choose another age group.');
   });
   it('the pre-gate never falls back: a physical pack whose every template needs apparatus gives no plan while gated', () => {
     const apparatus = { ...gym, sessionTemplates: bands(['gy-jumps']) };
