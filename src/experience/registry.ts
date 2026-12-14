@@ -24,7 +24,8 @@ export const CARD_REGISTRY: CardDefinition[] = [
   { type: 'celebration', version: 1, priority: 900, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 1 },
     eligible: ctx => hasClasses(ctx) && !ctx.behaviour.celebratedAt, relevance: () => 100,
     build: ctx => card(ctx, { type: 'celebration', priority: 900, title: 'Look what you\'ve set up.', artworkKey: `${ctx.primary}/hero`,
-      description: `${ctx.glance ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
+      // QA-E2E D4: no class days yet → no "0 classes a week" and no "plan waiting".
+      description: !ctx.nextSession ? 'Add your class days and your first plan appears here.' : `${ctx.glance && ctx.glance.weeklySessions > 0 ? `${ctx.glance.weeklySessions} ${ctx.glance.weeklySessions === 1 ? 'class' : 'classes'} a week. ` : ''}${ctx.coachVariant === 'academy_coach' ? 'Your next-class plan and a new idea are waiting.' : 'Your next-class plan, a new idea and a private page draft are waiting.'}` }) },
   { type: 'nextClass', version: 1, priority: 800, dismissible: false, frequency: { cooldownDays: 0, maxPerDay: 99 },
     eligible: hasClasses, relevance: ctx => (ctx.nextSession && ctx.nextSession.date === ctx.today ? 100 : 50),
     build: ctx => ctx.nextSession
