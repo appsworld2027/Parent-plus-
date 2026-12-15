@@ -38,6 +38,8 @@ describe('Coaching overview in the insights screen', () => {
     expect(t).toContain('First parent connected');
     expect(t).toContain('Your classes in numbers');
     expect(t.indexOf('Batch comparison')).toBeLessThan(t.indexOf('Milestones'));
+    // One screen, one title (QA W2.9 e2e strict heading check): only L2's "Your coaching at a glance" heading.
+    expect([...host.querySelectorAll('[role=heading],h1,h2')].filter(h => h.textContent === 'Your coaching at a glance')).toHaveLength(1);
   });
   it('a failed overview load says so and shows no milestones or numbers (the weekday bars stay)', async () => {
     await mount(deps({ loadOverview: vi.fn(async () => { throw new Error('offline'); }) }));

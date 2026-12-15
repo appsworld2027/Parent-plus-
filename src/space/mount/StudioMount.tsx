@@ -166,7 +166,7 @@ function OverviewSection({ deps, data, theme }: { deps: StudioDeps; data: Studio
   }, []); // eslint-disable-line react-hooks/exhaustive-deps -- once per opening (the app rebuilds deps on each render)
   if (failed) return <Text accessibilityRole="alert" style={s.err}>Could not load your milestones and class numbers.</Text>;
   if (!extras) return null;
-  return <CoachingOverview enabled theme={theme} input={{ now: data.now, timezone: data.timezone, batches: data.batches, sessions: extras.history,
+  return <CoachingOverview enabled hideTitle theme={theme} input={{ now: data.now, timezone: data.timezone, batches: data.batches, sessions: extras.history,
     attendance: extras.attendance, enrolments: extras.enrolments, fees: extras.fees, parentConnections: extras.parentConnections }} />;
 }
 
